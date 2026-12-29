@@ -3,6 +3,19 @@ import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
 
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
+import {
+    catalogDescriptionOf,
+    CatalogLoadJob,
+    type CatalogLoadSettings,
+    CatalogOverlayJob,
+    type CatalogOverlaySettings,
+    CatalogQueryJob,
+    type CatalogQuerySettings,
+    removeCatalog,
+    setCatalogStyle,
+    VizierTableSearchJob,
+    type VizierTableSearchSettings
+} from "./CatalogJobs";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
@@ -221,6 +234,82 @@ export class ScriptingStore {
      */
     stopPvPreview = (previewId: number): void => {
         this.pvPreviews.stop(previewId);
+    };
+
+    /**
+     * Starts a job that opens a catalog file on the image with the file ID `fileId`. It does not open
+     * a catalog widget. The result describes the catalog, as `getCatalog` does.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startLoadCatalog = (fileId: number, settings: CatalogLoadSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogLoadJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that draws a catalog on its image, as the Plot button of the catalog widget does,
+     * after it applies the filters and the row limit. The job ends when every row is drawn. Its result has the
+     * columns that were used and the number of sources.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startCatalogOverlay = (catalogId: number, settings?: CatalogOverlaySettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogOverlayJob.start(this.nextId++, this.appStore, catalogId, settings)), options);
+    };
+
+    /**
+     * Starts a job that queries SIMBAD or VizieR for the objects in a circle, and opens each result as
+     * a catalog on the image with the file ID `fileId`. It does not use the online query dialog or a
+     * catalog widget. Draw a catalog with `startCatalogOverlay`.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startQueryCatalog = (fileId: number, settings: CatalogQuerySettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogQueryJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that lists the VizieR tables with sources in a circle, and that match keywords.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSearchVizierTables = (settings: VizierTableSearchSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(VizierTableSearchJob.start(this.nextId++, settings)), options);
+    };
+
+    /**
+     * Returns the columns, filters, overlay and style of a catalog.
+     *
+     * @throws A `ScriptingError` when there is no catalog with the file ID `catalogId`.
+     */
+    getCatalog = (catalogId: number) => {
+        return catalogDescriptionOf(catalogId);
+    };
+
+    /** Returns every open catalog, or the catalogs of the image with the file ID `fileId`, as `getCatalog` describes them. */
+    listCatalogs = (fileId?: number | null) => {
+        const catalogStore = this.appStore.catalogStore;
+        const ids = fileId === undefined || fileId === null ? Array.from(catalogStore.catalogProfileStores.keys()) : catalogStore.catalogsOn(fileId);
+        return ids.sort((a, b) => a - b).map(catalogId => catalogDescriptionOf(catalogId));
+    };
+
+    /**
+     * Changes the style of a catalog. It takes the keys of `getCatalog().style`, in the format that a
+     * workspace saves. A key that is not given keeps its value.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a column is not valid.
+     */
+    setCatalogStyle = (catalogId: number, style: Parameters<typeof setCatalogStyle>[1]) => {
+        return setCatalogStyle(catalogId, style);
+    };
+
+    /**
+     * Closes a catalog and removes its overlay.
+     *
+     * @throws A `ScriptingError` when there is no such catalog, or when the backend does not close it.
+     */
+    removeCatalog = (catalogId: number): void => {
+        removeCatalog(catalogId);
     };
 
     /**
@@ -497,6 +586,14 @@ export class ScriptingStore {
         getPvPreview: {params: ["previewId"], job: false},
         listPvPreviews: {params: [], job: false},
         stopPvPreview: {params: ["previewId"], job: false},
+        startLoadCatalog: {params: ["fileId", "settings", "options"], job: true},
+        startCatalogOverlay: {params: ["catalogId", "settings", "options"], job: true},
+        startQueryCatalog: {params: ["fileId", "settings", "options"], job: true},
+        startSearchVizierTables: {params: ["settings", "options"], job: true},
+        getCatalog: {params: ["catalogId"], job: false},
+        listCatalogs: {params: ["fileId"], job: false},
+        setCatalogStyle: {params: ["catalogId", "style"], job: false},
+        removeCatalog: {params: ["catalogId"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }
