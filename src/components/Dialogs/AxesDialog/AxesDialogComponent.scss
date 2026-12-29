@@ -1,0 +1,55 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.axes-dialog {
+    .#{$ns}-dialog-body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .axes-presets {
+        flex: none;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    // The sentence below stays in view when a file has many axes.
+    .axes-table-container {
+        flex: 0 1 auto;
+        overflow: auto;
+    }
+
+    .axes-table {
+        width: 100%;
+
+        td {
+            vertical-align: middle !important;
+            height: 38px;
+        }
+
+        .axis-length {
+            text-align: right;
+            padding-right: 20px;
+        }
+
+        .single-place {
+            opacity: 0.6;
+        }
+    }
+
+    .axis-place {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+
+        .#{$ns}-input {
+            width: 64px;
+        }
+    }
+
+    .axes-summary {
+        flex: none;
+        margin: 14px 0 0;
+    }
+}

@@ -3,6 +3,7 @@ import {ContourDialogTabs, FittingResultTabs, OnlineDataQueryDialogTabs, Prefere
 
 export enum DialogId {
     About = "about-dialog",
+    Axes = "axes-dialog",
     OnlineDataQuery = "online-data-query-dialog",
     Snippet = "snippet-dialog",
     Contour = "contour-dialog",

@@ -85,6 +85,7 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
+import {AxesDialogStore} from "stores/AxesDialogStore/AxesDialogStore";
 import {
     axisPositionMessagesOf,
     type AxisPositions,
@@ -389,6 +390,7 @@ export class AppStore {
     readonly regionAnalyses = new RegionAnalysisStore(this);
     readonly sessionRestore = new SessionRestoreStore(this);
     readonly maskEditor = new ImageMaskEditorStore(this);
+    readonly axesDialog = new AxesDialogStore(this);
     /** Why lines of an image are missing, as the user was told */
     private readonly missingLines = new WeakMap<FrameStore, Set<string>>();
 
