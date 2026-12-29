@@ -34,6 +34,11 @@ export function isAnnulusRegionType(regionType: CARTA.RegionType): boolean {
 
 export const ANNULUS_SHAPE_TOLERANCE = 1e-5;
 
+/** Whether the size of a region is that of an ellipse, whose first value is the vertical semi-axis at a rotation of 0. */
+export function isEllipseShapeType(regionType: CARTA.RegionType): boolean {
+    return regionType === CARTA.RegionType.ELLIPSE || regionType === CARTA.RegionType.ANNELLIPSE || isAnnulusRegionType(regionType);
+}
+
 /** Checks that an annulus's inner and outer ellipses have matching axis ratios. */
 export function hasValidAnnulusShape(outerSize: Point2D, innerSize: Point2D): boolean {
     if (outerSize.x <= 0 || outerSize.y <= 0 || innerSize.x <= 0 || innerSize.y <= 0) {
@@ -282,7 +287,7 @@ export function getRegionWcsProperties(regionType: CARTA.RegionType, controlPoin
         case CARTA.RegionType.RECTANGLE:
             return `rotbox(wcs:${system})[[${center}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
         case CARTA.RegionType.ELLIPSE:
-            return `ellipse(wcs:${system})[[${center}], [${formatSize(controlPoints[SIZE_POINT_INDEX])}], ${toFixed(rotation, 6)}deg]`;
+            return `ellipse(wcs:${system})[[${center}], [${formatSize(controlPoints[SIZE_POINT_INDEX], getAnnulusWcsAxisScale(context.pixelUnitSizeArcsec, rotation))}], ${toFixed(rotation, 6)}deg]`;
         case CARTA.RegionType.ANNULUS:
         case CARTA.RegionType.ANNANNULUS: {
             const axisScale = getAnnulusWcsAxisScale(context.pixelUnitSizeArcsec, rotation);

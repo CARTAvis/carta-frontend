@@ -24,7 +24,7 @@ export class EllipticalRegionForm extends React.Component<{region: RegionStore; 
             return null;
         }
         const size = this.props.region.size;
-        const wcsSize = this.props.frame.getWcsSizeInArcsec(size);
+        const wcsSize = this.props.frame.getAnnulusWcsSizeInArcsec(size, region.rotation);
         if (IsValidWcsPoint(wcsSize)) {
             const formattedX = formattedArcsec(wcsSize.x, WCS_PRECISION);
             const formattedY = formattedArcsec(wcsSize.y, WCS_PRECISION);
@@ -101,7 +101,7 @@ export class EllipticalRegionForm extends React.Component<{region: RegionStore; 
     private handleMajorAxisWCSChange = (wcsString: string): boolean => {
         const arcsecValue = getValueFromArcsecString(wcsString);
         if (arcsecValue !== null) {
-            const value = this.props.frame.getImageXValueFromArcsec(arcsecValue);
+            const value = arcsecValue / this.props.frame.getAnnulusWcsAxisScale(this.props.region.rotation).x;
             const existingValue = this.props.region.size.x;
             if (isFinite(value) && value > 0 && !closeTo(value, existingValue, EllipticalRegionForm.RegionPixelEps)) {
                 this.props.region.setSize({x: value, y: this.props.region.size.y});
@@ -123,7 +123,7 @@ export class EllipticalRegionForm extends React.Component<{region: RegionStore; 
     private handleMinorAxisWCSChange = (wcsString: string): boolean => {
         const arcsecValue = getValueFromArcsecString(wcsString);
         if (arcsecValue !== null) {
-            const value = this.props.frame.getImageYValueFromArcsec(arcsecValue);
+            const value = arcsecValue / this.props.frame.getAnnulusWcsAxisScale(this.props.region.rotation).y;
             const existingValue = this.props.region.size.y;
             if (isFinite(value) && value > 0 && !closeTo(value, existingValue, EllipticalRegionForm.RegionPixelEps)) {
                 this.props.region.setSize({x: this.props.region.size.x, y: value});
