@@ -254,6 +254,27 @@ describe("AppStore requests that make moment and PV images", () => {
         expect(hipsImage.generation).toEqual({request: {type: "hips", query: {hips: "CDS/P/DSS2/red", width: 100, height: 80}}});
     });
 
+    test("open a HiPS image for a script only while it is wanted, and leave the errors to the script", async () => {
+        const hipsImage = {frameInfo: {fileId: 0}} as unknown as FrameStore;
+        const added = rs.spyOn(appStore, "addFrame").mockReturnValue(true);
+        rs.spyOn(appStore, "getFrame").mockReturnValue(hipsImage);
+        const closed = rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        const alerted = rs.spyOn(appStore.alertStore, "showAlert");
+        const requested = rs.spyOn(appStore.backendService, "requestRemoteFile").mockResolvedValue({success: true, openFileAck: {fileId: 7}} as CARTA.RemoteFileResponse.$Properties);
+
+        expect(await appStore.loadRemoteFile({}, () => true)).toBe(hipsImage);
+        added.mockClear();
+        expect(await appStore.loadRemoteFile({}, () => false)).toBeUndefined();
+        expect(added).not.toHaveBeenCalled();
+        expect(closed).toHaveBeenCalledWith(7);
+
+        requested.mockRejectedValue(new Error("No such survey"));
+        await expect(appStore.loadRemoteFile({}, () => true)).rejects.toThrow("No such survey");
+        expect(alerted).not.toHaveBeenCalled();
+        await expect(appStore.loadRemoteFile({})).rejects.toThrow("No such survey");
+        expect(alerted).toHaveBeenCalledTimes(1);
+    });
+
     test("save the folder of an opened image as the last used folder, and not the folder of a generated image", () => {
         const saveFolder = rs.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
         const ack = (fileId: number, name: string) => ({fileId, fileInfo: {name}, fileInfoExtended: {width: 10, height: 10, dimensions: 2, depth: 1, stokes: 1}});
