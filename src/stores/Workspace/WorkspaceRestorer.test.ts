@@ -37,6 +37,7 @@ import {
     CatalogOnlineQueryConfigStore,
     HipsQueryStore,
     MirrorSiteStore,
+    PreferenceStore,
     WorkspaceIdRegistry,
     type WorkspaceLeftOutItems,
     type WorkspaceLoadingStep,
@@ -2751,7 +2752,7 @@ describe("WorkspaceRestorer", () => {
             // The backend is asked for the statistics of the region, and answers it, before the
             // moments are asked for.
             expect(backend.setStatsRequirements.mock.calls.map(([message]) => message)).toEqual([
-                {fileId: 1, regionId: 105, statsConfigs: [{coordinate: "z", statsTypes: AppStore.DEFAULT_STATS_TYPES}]},
+                {fileId: 1, regionId: 105, statsConfigs: [{coordinate: "z", statsTypes: PreferenceStore.Instance.statistics.filter(type => typeof type === "number")}]},
                 {fileId: 1, regionId: 105, statsConfigs: []}
             ]);
             expect(backend.setStatsRequirements.mock.invocationCallOrder[1]).toBeLessThan(requestMoment.mock.invocationCallOrder[0]);

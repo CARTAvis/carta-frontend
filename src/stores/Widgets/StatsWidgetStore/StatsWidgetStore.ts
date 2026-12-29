@@ -165,10 +165,7 @@ export class StatsWidgetStore extends RegionWidgetStore implements WorkspaceLayo
                         for (let i = 0; i < updatedConfigCount; i++) {
                             const updatedConfig = sortedUpdatedConfigs[i];
                             const config = sortedConfigs[i];
-                            // Scripts can ask for other statistics than the widgets
-                            const statsTypes = new Set(config.statsTypes);
-                            const updatedStatsTypes = new Set(updatedConfig.statsTypes);
-                            if (updatedConfig.coordinate !== config.coordinate || statsTypes.size !== updatedStatsTypes.size || Array.from(updatedStatsTypes).some(type => !statsTypes.has(type))) {
+                            if (updatedConfig.coordinate !== config.coordinate) {
                                 diffList.push(updatedRegionRequirements);
                                 return;
                             }

@@ -3,7 +3,7 @@ import {comparer, reaction} from "mobx";
 
 import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
 import {BackendService} from "services";
-import {AppStore} from "stores";
+import {PreferenceStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {transformPoint} from "utilities/wcs/wcs";
 
@@ -254,7 +254,8 @@ export function waitForRegionData<T extends string>(frame: FrameStore, regionId:
     const backendService = BackendService.Instance;
     const fileId = frame.frameInfo.fileId;
     const widgetConfigs = widgetStatsOf()?.statsConfigs;
-    const sentConfigs = widgetConfigs?.length ? widgetConfigs : [{coordinate: "z", statsTypes: AppStore.DEFAULT_STATS_TYPES}];
+    const widgetStatsTypes = PreferenceStore.Instance.statistics.filter((type): type is CARTA.StatsType => typeof type === "number");
+    const sentConfigs = widgetConfigs?.length ? widgetConfigs : [{coordinate: "z", statsTypes: widgetStatsTypes}];
     let finish: (outcome: "ready" | "closed" | T) => void = () => {};
     const ready = new Promise<"ready" | "closed" | T>(resolve => {
         let isSettled = false;
