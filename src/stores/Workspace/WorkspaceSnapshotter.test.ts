@@ -1175,6 +1175,10 @@ describe("WorkspaceSnapshotter", () => {
         Object.assign(frame, {cursorInfo: {posImageSpace: {x: NaN, y: 4}}});
         expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
 
+        // AST's value for a point that matching could not transform
+        Object.assign(frame, {cursorInfo: {posImageSpace: {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}}});
+        expect(new WorkspaceSnapshotter().capture().workspace.cursor).toEqual({frozen: false});
+
         // A restore puts the cursor back only on a saved image. A PV preview is not saved.
         const preview = createFrame(5);
         Object.assign(preview, {cursorInfo: {posImageSpace: {x: 1, y: 2}}});
@@ -1193,6 +1197,13 @@ describe("WorkspaceSnapshotter", () => {
 
         Object.assign(appStore, {shouldMatchMoment: false});
         expect(new WorkspaceSnapshotter().capture().workspace.momentAutoMatching).toBe(false);
+    });
+
+    test("saves a complex image by its file name, not by the expression of its amplitude", () => {
+        const {frame} = createSession();
+        Object.assign(frame.frameInfo, {openedFilename: "vis.image", fileInfo: {name: "AMPLITUDE(vis.image)"}});
+
+        expect(new WorkspaceSnapshotter().capture().workspace.files?.[0].source).toMatchObject({type: "file", directory: "/data", filename: "vis.image"});
     });
 
     test("saves the image that the Beam tab shows only when it is not the image in front", () => {

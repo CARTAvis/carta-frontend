@@ -381,6 +381,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     };
 
     @action setPreviewFrame = (frame: FrameStore | null) => {
+        if (this.previewFrame !== frame) {
+            this.clearPendingPreviewView();
+        }
         this.previewFrame = frame;
     };
 
@@ -390,7 +393,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
 
     @action removePreviewFrame = (id: number) => {
         AppStore.Instance.removePreviewFrame(id);
-        this.previewFrame = null;
+        this.setPreviewFrame(null);
         this.pvCutRegionId = null;
         this.previewRequest = undefined;
     };
@@ -496,6 +499,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         const isPlaced = [panel?.defaultX, panel?.defaultY, panel?.defaultWidth, panel?.defaultHeight].every(value => typeof value === "number" && Number.isFinite(value));
         const request = this.previewRequest;
         const imageId = request ? ids.imageIdOf(request.fileId) : undefined;
+        // A restored preview behind another tab has no render size until the user selects it.
+        const frame = this.previewFrame;
+        const view = frame && frame.renderWidth > 1 && frame.renderHeight > 1 ? PvGeneratorWidgetStore.workspaceViewOf(frame) : this.pendingViewForCurrentPreview();
         return {
             ...(request && imageId !== undefined
                 ? {
@@ -514,7 +520,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                 : {}),
             ...(this.previewFrame ? {renderConfig: this.previewFrame.renderConfig.toConfig()} : {}),
             ...(this.previewFrame && AppStore.Instance.activeFrame === this.previewFrame ? {isActive: true} : {}),
-            ...(this.previewFrame && this.previewFrame.renderWidth > 1 && this.previewFrame.renderHeight > 1 ? {view: PvGeneratorWidgetStore.workspaceViewOf(this.previewFrame)} : {}),
+            ...(view ? {view} : {}),
             // The size of the preview that is shown, which the widget settings can differ from.
             ...(typeof (this.previewCubeSize ?? this.estimatedCubeSize) === "number" ? {cubeSize: this.previewCubeSize ?? this.estimatedCubeSize} : {}),
             ...(panel && isPlaced ? {panel: {x: panel.defaultX as number, y: panel.defaultY as number, width: panel.defaultWidth as number, height: panel.defaultHeight as number, ...PvGeneratorWidgetStore.widgetsBelowOf(panel)}} : {})
@@ -623,7 +629,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      */
     private restorePreviewView = (view: WorkspacePvPreview["view"]): void => {
         const frame = this.previewFrame;
-        this.pendingPreviewView = undefined;
+        this.clearPendingPreviewView();
         if (!frame || !view || typeof view !== "object" || !isValidImageViewSize(view.viewSize)) {
             return;
         }
@@ -633,6 +639,25 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         this.settlePendingPreviewView();
     };
 
+    private clearPendingPreviewView(): void {
+        this.pendingPreviewView = undefined;
+        this.cancelPreviewViewTimer();
+    }
+
+    private cancelPreviewViewTimer(): void {
+        clearTimeout(this.pendingPreviewViewTimer);
+        document.removeEventListener("visibilitychange", this.onPreviewTabShown);
+    }
+
+    private pendingViewForCurrentPreview(): WorkspacePvPreview["view"] {
+        const pending = this.pendingPreviewView;
+        if (!pending || this.previewFrame !== pending.frame) {
+            return undefined;
+        }
+        const size = pending.frame.frameInfo.fileInfoExtended;
+        return size.width === pending.width && size.height === pending.height ? pending.view : undefined;
+    }
+
     /**
      * Applies the saved view of the preview, scaled by how the size of the viewer changed, as for an
      * image. A new preview of another size, such as one from a moved cut, drops the saved view.
@@ -640,14 +665,13 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      * @returns whether the view was applied.
      */
     private applyPendingPreviewView(): boolean {
-        const pending = this.pendingPreviewView;
-        if (!pending) {
+        if (!this.pendingPreviewView) {
             return false;
         }
-        const {frame, view} = pending;
-        const size = frame.frameInfo.fileInfoExtended;
-        if (this.previewFrame !== frame || size.width !== pending.width || size.height !== pending.height) {
-            this.pendingPreviewView = undefined;
+        const frame = this.previewFrame;
+        const view = this.pendingViewForCurrentPreview();
+        if (!frame || !view) {
+            this.clearPendingPreviewView();
             return false;
         }
         // A size of 1 or less means that the viewer is not shown yet.
@@ -671,9 +695,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      * A tab in the background reports no sizes, so the time starts when the tab is shown.
      */
     private settlePendingPreviewView(): void {
-        clearTimeout(this.pendingPreviewViewTimer);
-        document.removeEventListener("visibilitychange", this.onPreviewTabShown);
-        if (!this.pendingPreviewView) {
+        this.cancelPreviewViewTimer();
+        const frame = this.pendingPreviewView?.frame;
+        if (!frame || !(frame.renderWidth > 1 && frame.renderHeight > 1)) {
             return;
         }
         if (document.hidden) {
@@ -749,8 +773,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     };
 
     public dispose = () => {
-        this.pendingPreviewView = undefined;
-        this.settlePendingPreviewView();
+        this.clearPendingPreviewView();
         this.disposers.forEach(disposer => disposer());
         this.disposers.length = 0;
     };

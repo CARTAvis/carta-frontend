@@ -1,0 +1,21 @@
+[
+    {
+        "type": "file",
+        "name": "index",
+        "label": "Documents"
+    },
+    {
+        "type": "dir",
+        "name": "code-snippet-tutorial",
+        "label": "Code snippet tutorial",
+        "collapsible": true,
+        "collapsed": false
+    },
+    {
+        "type": "dir",
+        "name": "contributing",
+        "label": "Contributing",
+        "collapsible": true,
+        "collapsed": false
+    }
+]

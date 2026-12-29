@@ -18,9 +18,9 @@ import {App} from "./App";
 
 import "./index.scss";
 
-for (const val of [allMaps, linearPng, logPng, sqrtPng, squaredPng, gammaPng, powerPng, sinhPng, asinhPng]) {
-    new Image().src = val;
-}
+[allMaps, linearPng, logPng, sqrtPng, squaredPng, gammaPng, powerPng, sinhPng, asinhPng].forEach(src => {
+    new Image().src = src;
+});
 
 // Remove focus on tabs
 FocusStyleManager.onlyShowFocusOnTabs();

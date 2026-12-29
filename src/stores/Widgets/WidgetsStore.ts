@@ -11,6 +11,7 @@ import {
     CatalogPlotComponent,
     ChannelMapControlComponent,
     CursorInfoComponent,
+    FloatingWidgetComponent,
     HistogramComponent,
     ImageViewComponent,
     LayerListComponent,
@@ -1502,18 +1503,7 @@ export class WidgetsStore {
         if (floatingSettingsAppliedWidgets.indexOf(parentType) === -1) {
             return;
         }
-        // Get floating settings config
-        const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
-        const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
-        if (id !== null) {
-            const widgetConfig = new WidgetConfig(id, defaultConfig);
-            widgetConfig.title = parentType === "image-view" ? "Image View Settings" : parentTitle + " Settings";
-            widgetConfig.parentId = parentId;
-            widgetConfig.parentType = parentType;
-            if (widgetConfig.id) {
-                this.addFloatingWidget(widgetConfig);
-            }
-        }
+        this.createFloatingSettingsWidget(parentType === "image-view" ? "Image View" : parentTitle, parentId, parentType);
     };
 
     @action unpinWidget = (node: TabNode) => {
@@ -1992,6 +1982,9 @@ export class WidgetsStore {
 
     // region Floating Settings
     createFloatingSettingsWidget = (title: string, parentId: string, parentType: string) => {
+        if (this.showSettingsWidgetOf(parentId)) {
+            return;
+        }
         const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
         const id = this.addFloatingSettingsWidget(null, parentId, defaultConfig.type);
         if (id !== null) {
@@ -2001,11 +1994,30 @@ export class WidgetsStore {
             config.parentType = parentType;
             if (config.id) {
                 this.addFloatingWidget(config);
-            } else {
-                const settingWidgetId = parentId + "-floating-settings-0";
-                AppStore.Instance.zIndexManager.updateIndexOnSelect(settingWidgetId);
             }
         }
+    };
+
+    /**
+     * Shows the settings widget that is already open for the widget `parentId`: brings it above the
+     * other floating widgets, or selects its tab when it is docked. Returns false when none is open.
+     */
+    @action private showSettingsWidgetOf = (parentId: string): boolean => {
+        const settingsId = [...this.floatingSettingsWidgets].find(([, id]) => id === parentId)?.[0];
+        if (!settingsId) {
+            return false;
+        }
+        const floatingWidget = this.floatingWidgets.find(w => w.id === settingsId);
+        if (floatingWidget) {
+            AppStore.Instance.zIndexManager.updateIndexOnSelect(floatingWidget.componentId || floatingWidget.id);
+            return true;
+        }
+        const layoutModel = LayoutStore.Instance.layoutModel;
+        const tabNode = layoutModel?.getNodeById(settingsId) as TabNode | undefined;
+        if (layoutModel && tabNode?.getType() === "tab" && !tabNode.isSelected()) {
+            layoutModel.doAction(Actions.selectTab(settingsId));
+        }
+        return true;
     };
 
     /**
@@ -2064,7 +2076,16 @@ export class WidgetsStore {
     @action addFloatingWidget = (widget: WidgetConfig) => {
         if (widget.defaultX === undefined || widget.defaultY === undefined || !(widget.defaultX >= 0 && widget.defaultY >= 0)) {
             const offset = this.getFloatingWidgetOffset();
-            widget.setDefaultPosition(offset, offset);
+            if (widget.type === "floating-settings" && widget.parentType === SpectralProfilerComponent.WidgetConfig.type) {
+                // Move the Moments panel up before shrinking it so Generate stays reachable on shorter screens.
+                const bottom = window.innerHeight - FloatingWidgetComponent.HEADER_HEIGHT;
+                const top = FloatingWidgetComponent.ROOT_MENU_HEIGHT;
+                const height = Math.max(widget.minHeight, Math.min(widget.defaultHeight, bottom - top));
+                widget.setDefaultSize(widget.defaultWidth, height);
+                widget.setDefaultPosition(offset, Math.max(top, Math.min(offset, bottom - height)));
+            } else {
+                widget.setDefaultPosition(offset, offset);
+            }
         }
         this.floatingWidgets.push(widget);
 
@@ -2143,10 +2164,11 @@ export class WidgetsStore {
      */
     public openPvPreviewViewer = (generatorId: string, generator: PvGeneratorWidgetStore) => {
         const hasViewer = [...this.floatingSettingsWidgets.values()].includes(generatorId);
-        this.createFloatingSettingsWidget("PV Preview Viewer", generatorId, PvGeneratorComponent.WidgetConfig.type);
         if (hasViewer) {
+            // A workspace may have restored this viewer behind another tab. Keep the saved selection.
             generator.onResizePreviewWidget(generator.previewFullViewWidth, generator.previewFullViewHeight);
         } else {
+            this.createFloatingSettingsWidget("PV Preview Viewer", generatorId, PvGeneratorComponent.WidgetConfig.type);
             generator.onResizePreviewWidget(PvGeneratorComponent.WidgetConfig.defaultWidth, PvGeneratorComponent.WidgetConfig.defaultHeight);
         }
     };

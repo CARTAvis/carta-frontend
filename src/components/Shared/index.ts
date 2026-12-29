@@ -7,6 +7,7 @@ export * from "./ColorPicker/ColorPickerComponent";
 export * from "./CoordinateComponent/CoordinateComponent";
 export * from "./CoordinateComponent/CoordinateComponent";
 export * from "./CoordNumericInput/CoordNumericInput";
+export * from "./DataSourceSelect/DataSourceSelectComponent";
 export * from "./ExportImageMenu/ExportImageMenuComponent";
 export * from "./FontSelect/FontSelect";
 export * from "./LinePlot/LinePlotComponent";

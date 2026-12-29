@@ -58,7 +58,8 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
     }
 
     private fitZoomOfLoadingMultipleFiles = () => {
-        if (AppStore.Instance.isLoadingMultipleFiles && AppStore.Instance.preferenceStore.zoomMode === Zoom.FIT) {
+        // Fitting a matched secondary would recenter and rescale the entire group.
+        if (AppStore.Instance.isLoadingMultipleFiles && AppStore.Instance.preferenceStore.zoomMode === Zoom.FIT && !this.frame?.spatialReference) {
             this.fitZoomFrameAndRegion();
         }
     };
@@ -181,7 +182,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
                             isDocked={this.props.docked}
                             unit={frame.requiredUnit}
                             top={frame.overlayStore.padding.top}
-                            currentStokes={appStore.activeFrame?.requiredPolarizationInfo}
+                            currentStokes={frame.requiredPolarizationInfo}
                             hasCursorValueToPercentage={frame.requiredUnit === "%"}
                             isPreview={frame.isPreview}
                         />

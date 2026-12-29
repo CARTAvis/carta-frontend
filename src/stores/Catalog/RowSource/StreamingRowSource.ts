@@ -71,7 +71,7 @@ export class StreamingRowSource implements CatalogRowSource {
         return this.loadedRowCount < available && this.loadedRowCount < this.rowLimit;
     }
 
-    get tableOrder(): undefined {
+    get tableOrder(): number[] | undefined {
         return undefined;
     }
 

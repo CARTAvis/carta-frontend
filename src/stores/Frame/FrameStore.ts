@@ -3,6 +3,7 @@ import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
 
+import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
 import {
     CatalogControlMap,
@@ -71,7 +72,6 @@ import {
     getTransformedChannel,
     getTransformedRegionProperties,
     getUnformattedWCSPoint,
-    getValidFormattedWCSPoint,
     getValueFromArcsecString,
     isAstBad,
     isAstBadPoint,
@@ -100,6 +100,11 @@ import {RegionSetStore} from "./Region/RegionSetStore";
 
 export interface FrameInfo {
     fileId: number;
+    /**
+     * The file name that opened the image. The backend opens a complex image as an expression of its
+     * amplitude, and `fileInfo` then has the expression. Undefined for an image that no file opened.
+     */
+    openedFilename?: string;
     /** The folder of the image file. It is empty for a generated image, which only the backend holds. */
     directory: string;
     lelExpr: boolean;
@@ -199,6 +204,8 @@ export class FrameStore {
 
     private spectralTransformAST: AST.FrameSet | null = null;
     private cachedTransformedWcsInfo: AST.FrameSet = -1;
+    /** The image that the zoom was last fitted to, which can be a matched image, and the zoom of that fit. */
+    private lastFit: {frame: FrameStore; zoom: number} | undefined;
     private zoomTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
 
     private dirAxis: number = -1;
@@ -1537,7 +1544,7 @@ export class FrameStore {
         this.titleCustomText = this.defaultTitleText;
         this.intensityUnit = this.headerUnit;
 
-        // synchronize AST overlay's color/grid/label with preference when frame is created
+        // let the shared overlay settings take the preferences that changed since the last image opened
         const overlaySettings = AppStore.Instance.overlaySettings;
         overlaySettings.followPreferencesForNewImage();
 
@@ -1571,6 +1578,7 @@ export class FrameStore {
                     overlaySettings.global.setDefaultEquinox(equinox);
                     overlaySettings.global.setDefaultEpoch(epoch);
                     overlaySettings.global.setValidWcs(true);
+                    overlaySettings.defaultsFrame = this;
                 }
 
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
@@ -1599,7 +1607,6 @@ export class FrameStore {
         } else {
             // init WCS
             const astFrameSet = this.initFrame();
-            overlaySettings.global.setValidWcs(false); // initialize validWcs to false
             if (astFrameSet) {
                 this.spectralFrame = AST.getSpectralFrame(astFrameSet);
                 if (frameInfo.fileInfoExtended.depth > 1) {
@@ -1661,6 +1668,7 @@ export class FrameStore {
         const initialZoom = preferenceStore.isZoomRAWMode ? 1.0 : this.zoomLevelForFit;
         this.zoomLevel = initialZoom;
         this.axisZoomLevel = {x: initialZoom, y: initialZoom};
+        this.lastFit = preferenceStore.isZoomRAWMode ? undefined : {frame: this, zoom: initialZoom};
         const pixelSizesArcsec = getPixelSizes(this, 6);
         this.pixelUnitSizeArcsec = this.isNormalImage && isFinite(pixelSizesArcsec.x) && isFinite(pixelSizesArcsec.y) ? pixelSizesArcsec : null;
 
@@ -1893,7 +1901,8 @@ export class FrameStore {
         const zIndexes = this.spectral === 3 ? new Float64Array(indexes) : new Float64Array(N).fill(this.dirX === 3 ? refPix?.x : refPix?.y);
 
         const values = AST.transform3DPointArrays(this.wcsInfo3D, xIndexes, yIndexes, zIndexes);
-        return Array.from(this.spectral === 1 ? values?.x : this.spectral === 2 ? values?.y : values?.z);
+        // AST's bad value is a finite number, which every use of the values would take for a real one
+        return Array.from(this.spectral === 1 ? values?.x : this.spectral === 2 ? values?.y : values?.z, value => (isAstBad(value) ? NaN : value));
     };
 
     private getSpectralIndexFromNativeWcs = (value: number): number => {
@@ -2189,11 +2198,25 @@ export class FrameStore {
                 // Otherwise, coordinate conversion will be incorrect.
                 AST.putFits(fitsChan, epoch);
             }
-            return AST.getFrameFromFitsChan(fitsChan, false);
+            return this.readFrameSet(fitsChan, false);
         } finally {
             AST.deleteObject(fitsChan);
         }
     };
+
+    /**
+     * Reads the frame set of the header cards. DATE-OBS is left out of the cards, because the sky
+     * coordinates do not use it. The spectral axis needs it to convert between topocentric and
+     * other velocity frames, so the observation time is set on that axis only.
+     */
+    private readFrameSet(fitsChan: AST.FitsChan, shouldCheckSkyDomain: boolean): AST.FrameSet {
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, shouldCheckSkyDomain);
+        const obsTimeMjdUtc = this.obsTimeMjdUtc;
+        if (frameSet && obsTimeMjdUtc !== undefined) {
+            AST.setSpectralEpoch(frameSet, obsTimeMjdUtc);
+        }
+        return frameSet;
+    }
 
     private initFrame2D = (): AST.FrameSet => {
         // Define regular expressions
@@ -2337,7 +2360,7 @@ export class FrameStore {
             // Otherwise, coordinate conversion will be incorrect.
             AST.putFits(fitsChan, epoch);
         }
-        return AST.getFrameFromFitsChan(fitsChan, shouldCheckSkyDomain);
+        return this.readFrameSet(fitsChan, shouldCheckSkyDomain);
     };
 
     private initSpectralVsDirectionFrame = (): AST.FrameSet => {
@@ -2406,7 +2429,7 @@ export class FrameStore {
             // Otherwise, coordinate conversion will be incorrect.
             AST.putFits(fitsChan, epoch);
         }
-        return AST.getFrameFromFitsChan(fitsChan, false);
+        return this.readFrameSet(fitsChan, false);
     };
 
     private updateSpectralVsDirectionWcs = () => {
@@ -2497,7 +2520,7 @@ export class FrameStore {
      * world coordinate overflows, has null for x and y.
      */
     getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
-        return posList.map(p => getValidFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
+        return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
     };
 
     public getRegion = (regionId: number): RegionStore | undefined => {
@@ -2719,8 +2742,8 @@ export class FrameStore {
             return undefined;
         }
         const native = this.isNativeSpectralValue(type, unit, system) ? x : AST.transformSpectralPoint(this.spectralFrame, type, unit, system, x, false);
-        const position = isFinite(native) ? this.getSpectralIndexFromNativeWcs(native) : NaN;
-        return isFinite(position) ? position : undefined;
+        const position = isAstBad(native) ? NaN : this.getSpectralIndexFromNativeWcs(native);
+        return isAstBad(position) ? undefined : position;
     };
 
     /** Returns whether a spectral value in the given type, unit and system needs no conversion to the native coordinate of the image. */
@@ -2840,10 +2863,14 @@ export class FrameStore {
 
     /**
      * Toggle of the offset coordinates. This function initially sets the current view center (instead of the image center) as the offset center.
+     * The offset coordinates stay off when that center is outside the sky.
      */
     @action toggleOffsetCoord = () => {
         const center = this.offsetCenter ?? this.center;
-        this.setOffsetCenter(center.x, center.y);
+        if (!this.setOffsetCenter(center.x, center.y) && !this.isOffsetCoord) {
+            AppToaster.show(WarningToast("The center of the view is outside the sky. Move it onto the sky to show offset coordinates."));
+            return;
+        }
         this.setIsOffsetCoord(!this.isOffsetCoord);
     };
 
@@ -2876,14 +2903,14 @@ export class FrameStore {
             return;
         }
 
-        if (this.wcsInfoOffset) {
-            AST.deleteObject(this.wcsInfoOffset);
-            this.wcsInfoOffset = undefined;
-        }
-
         const centerInRad = getUnformattedWCSPoint(this.wcsInfo, this.offsetCenter);
         if (!centerInRad) {
             return;
+        }
+
+        if (this.wcsInfoOffset) {
+            AST.deleteObject(this.wcsInfoOffset);
+            this.wcsInfoOffset = undefined;
         }
 
         this.wcsInfoOffset = AST.createOffsetFrameset(this.wcsInfo, centerInRad.x, centerInRad.y, this.offsetCenter.x, this.offsetCenter.y, this.skyRefIs);
@@ -2943,8 +2970,13 @@ export class FrameStore {
             if (shouldEnableSpatialTransform) {
                 centerPointRefImage = this.spatialTransform.transformCoordinate({x, y}, true);
             }
-            this.spatialReference.setOffsetCenter(centerPointRefImage.x, centerPointRefImage.y);
+            if (!this.spatialReference.setOffsetCenter(centerPointRefImage.x, centerPointRefImage.y)) {
+                return false;
+            }
         } else {
+            if (this.wcsInfo && !getUnformattedWCSPoint(this.wcsInfo, {x, y})) {
+                return false;
+            }
             this.offsetCenter = {x, y};
             for (const frame of this.secondarySpatialImages) {
                 if (frame.spatialTransform) {
@@ -3364,7 +3396,7 @@ export class FrameStore {
             return;
         }
         if (this.spatialReference && this.spatialTransform) {
-            const referenceAnchorPoint = this.spatialTransformAST ? transformPoint(this.spatialTransformAST, point, true) : point;
+            const referenceAnchorPoint = this.getZoomPointInReference(point);
             this.spatialReference.zoomToPointAxis(axis, referenceAnchorPoint, zoom);
         } else {
             const safeZoom = clamp(zoom, 1e-5, 1e5);
@@ -3480,7 +3512,13 @@ export class FrameStore {
 
     @action setCursorPosition = (posImageSpace: Point2D) => {
         if (this.spatialReference && this.spatialTransformAST) {
-            this.spatialReference.setCursorPosition(transformPoint(this.spatialTransformAST, posImageSpace, true));
+            const posRefImage = transformPoint(this.spatialTransformAST, posImageSpace, true);
+            this.spatialReference.setCursorPosition(posRefImage);
+            // The reference cannot show every point of a matched image, such as one on the far side of the sky. The cursor is
+            // then not shown on the other images, but it stays on this one.
+            if (isAstBadPoint(posRefImage)) {
+                this.cursorInfo = this.getCursorInfo(posImageSpace);
+            }
         } else {
             this.cursorInfo = this.getCursorInfo(posImageSpace);
             for (const frame of this.secondarySpatialImages) {
@@ -3510,6 +3548,9 @@ export class FrameStore {
         if (this.spatialReference && this.spatialTransformAST) {
             const pointRefImage = transformPoint(this.spatialTransformAST, pos, true);
             this.spatialReference.updateCursorRegion(pointRefImage);
+            if (isAstBadPoint(pointRefImage) && isHoverImage) {
+                this.frameRegionSet.updateCursorRegionPosition(pos);
+            }
         } else if (isHoverImage) {
             this.frameRegionSet.updateCursorRegionPosition(pos);
         }
@@ -3527,12 +3568,22 @@ export class FrameStore {
         }
     };
 
+    /**
+     * Returns a point to zoom at in the spatial reference. A point outside the sky, or in a part of the sky that the
+     * reference cannot show, has no place there. The zoom then keeps the center of the view.
+     */
+    private getZoomPointInReference = (point: Point2D): Point2D => {
+        const reference = this.spatialReference as FrameStore;
+        const pointRefImage = this.spatialTransformAST ? transformPoint(this.spatialTransformAST, point, true) : point;
+        return isAstBadPoint(pointRefImage) ? reference.center : pointRefImage;
+    };
+
     // Sets a new zoom level and pans to keep the given point fixed
     @action zoomToPoint = (x: number, y: number, zoom: number, isAbsolute: boolean = false) => {
         if (this.spatialReference && this.spatialTransform && this.spatialTransformAST) {
             // Adjust zoom by scaling factor if zoom level is not absolute
             const adjustedZoom = isAbsolute ? zoom : zoom / this.spatialTransform.scale;
-            const pointRefImage = transformPoint(this.spatialTransformAST, {x, y}, true);
+            const pointRefImage = this.getZoomPointInReference({x, y});
             this.spatialReference.zoomToPoint(pointRefImage.x, pointRefImage.y, adjustedZoom);
         } else {
             if (this.isAxisZoomable) {
@@ -3568,10 +3619,12 @@ export class FrameStore {
             const zoom = Math.min(zoomX, zoomY);
             this.spatialReference.setZoom(zoom, true);
             this.spatialReference.axisZoomLevel = {x: zoom, y: zoom};
+            this.spatialReference.lastFit = {frame: this, zoom};
             return zoom;
         } else {
             this.zoomLevel = this.zoomLevelForFit;
             this.axisZoomLevel = {x: this.zoomLevel, y: this.zoomLevel};
+            this.lastFit = {frame: this, zoom: this.zoomLevel};
             this.initCenter();
             for (const frame of this.secondarySpatialImages) {
                 if (frame.spatialTransform) {
@@ -3581,6 +3634,19 @@ export class FrameStore {
             }
             return this.zoomLevel;
         }
+    };
+
+    /**
+     * Fits the zoom again after the size of the view changes, to the same image as the last time. Keeps a zoom that was
+     * set after the last fit. Does nothing for a matched image, because it follows its reference.
+     */
+    @action refitZoom = () => {
+        const {x, y} = this.effectiveZoomLevel;
+        if (this.spatialReference || !this.lastFit || x !== this.lastFit.zoom || y !== this.lastFit.zoom) {
+            return;
+        }
+        const {frame} = this.lastFit;
+        (frame.spatialReference === this ? frame : this).fitZoom();
     };
 
     @action setAnimationRange = (range: NumberRange) => {
@@ -3705,6 +3771,10 @@ export class FrameStore {
             this.spatialReference = null;
             return false;
         }
+        // The new reference can still be matched to this image. Two images that refer to each other pass every change back and forth without end.
+        if (frame.spatialReference === this) {
+            frame.clearSpatialReference();
+        }
         this.spatialReference = frame;
         console.log(`Setting spatial reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
@@ -3762,7 +3832,9 @@ export class FrameStore {
         // udpate center position for setting inputs
         this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
         if (this.isOffsetCoord) {
-            this.setOffsetCenter(this.center.x, this.center.y);
+            // Matching keeps the offset center of the reference, and gives this image the same position.
+            const offsetCenter = frame.offsetCenter ?? frame.center;
+            frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
         this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
@@ -4074,7 +4146,7 @@ export class FrameStore {
             this.renderConfig.setPreviewHistogramMin(null);
             this.renderConfig.updateChannelHistogram(previewData.histogram);
         } else {
-            if (previewData.histogramBounds?.max && previewData.histogramBounds?.min) {
+            if (typeof previewData.histogramBounds?.max === "number" && typeof previewData.histogramBounds.min === "number") {
                 this.renderConfig.setPreviewHistogramMax(previewData.histogramBounds.max);
                 this.renderConfig.setPreviewHistogramMin(previewData.histogramBounds.min);
             }

@@ -11,6 +11,12 @@
     }
 
     .moment-panel {
+        // Match the bottom margin of a form group, so that each section is centered between its dividers
+        > .#{$ns}-divider {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
         .label-info {
             max-width: calc(100% - 4em);
             text-overflow: ellipsis;
