@@ -23,6 +23,7 @@ export type SessionEvent =
     | "biasContrastChanged"
     | "catalogClosed"
     | "catalogLoaded"
+    | "catalogSelectionChanged"
     | "channelChanged"
     | "colorMapChanged"
     | "contourConfigApplied"
@@ -313,7 +314,13 @@ export class ScriptActivity {
             () => Array.from(CatalogStore.Instance.catalogProfileStores.keys()),
             catalogId => {
                 this.record("catalogLoaded", {catalogId});
-                return [];
+                const catalog = CatalogStore.Instance.catalogProfileStores.get(catalogId);
+                return [
+                    quiet(
+                        () => catalog?.selectedPointIndices ?? [],
+                        indices => this.record("catalogSelectionChanged", {catalogId}, {numRows: indices.length})
+                    )
+                ];
             },
             catalogId => {
                 this.addedCatalogs.delete(catalogId);

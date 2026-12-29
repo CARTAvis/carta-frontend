@@ -1,6 +1,6 @@
 import {CARTA} from "carta-protobuf";
 
-import {CatalogDatabase, DialogId, type HipsCoord, type HipsProjection, ImageType, RegionId, RegionOpacity, WORKSPACE_DIALOG_TABS, WORKSPACE_DIALOGS, WorkspaceItemKind} from "enums";
+import {CatalogDatabase, CatalogType, DialogId, type HipsCoord, type HipsProjection, ImageType, RegionId, RegionOpacity, WORKSPACE_DIALOG_TABS, WORKSPACE_DIALOGS, WorkspaceItemKind} from "enums";
 import {
     type AbstractCatalogProfileStore,
     CARTA_INFO,
@@ -27,7 +27,7 @@ import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryS
 import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
-import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toRowRanges} from "utilities";
+import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
 import {describeValue, settingNameOf} from "utilities/schema/leaveOutInvalid";
 
 /** What a capture produced, and what it could not take with it. */
@@ -68,6 +68,9 @@ export class WorkspaceSnapshotter {
      * A run takes about 14 bytes, so the selections take at most about 1.4 MB.
      */
     public static readonly MAX_SAVED_SELECTION_RUNS = 100_000;
+
+    /** The most bytes of JSON that the tables of scripts take in a workspace. By default, a controller stores no workspace above 10 MB. */
+    public static readonly MAX_SAVED_TABLE_BYTES = 4_000_000;
 
     /**
      * The reasons that a request for generated images is not saved. Each reason has a hint that says
@@ -825,11 +828,15 @@ export class WorkspaceSnapshotter {
     private captureCatalogs(): void {
         const catalogs: WorkspaceCatalog[] = [];
         this.savedSelectionRuns = 0;
+        let savedTableBytes = 0;
         this.appStore.catalogStore.catalogProfileStores.forEach((profileStore, catalogFileId) => {
             const catalogInfo = profileStore.catalogInfo;
             let source: WorkspaceCatalogSource | undefined = catalogInfo.query;
             if (!source && profileStore.isFileBasedCatalog) {
                 source = {type: "file", directory: catalogInfo.directory, filename: catalogInfo.fileInfo.name ?? ""};
+            }
+            if (profileStore.catalogType === CatalogType.TABLE) {
+                source = {type: "table", name: catalogInfo.fileInfo.name ?? "", columns: toCatalogTableColumns(profileStore.catalogHeader, profileStore.rows.originalData)};
             }
             if (!source) {
                 this.issues.push({
@@ -866,6 +873,20 @@ export class WorkspaceSnapshotter {
                 return;
             }
 
+            if (source.type === "table") {
+                const numBytes = new TextEncoder().encode(JSON.stringify(source)).length;
+                if (savedTableBytes + numBytes > WorkspaceSnapshotter.MAX_SAVED_TABLE_BYTES) {
+                    this.issues.push({
+                        kind: WorkspaceItemKind.Catalog,
+                        subject: source.name,
+                        message: `Could not save the catalog ${source.name}: the tables of scripts take more than ${WorkspaceSnapshotter.MAX_SAVED_TABLE_BYTES / 1e6} MB, which a workspace keeps at most`,
+                        hint: "Save the table as a file, and open the file as a catalog"
+                    });
+                    return;
+                }
+                savedTableBytes += numBytes;
+            }
+
             // Deliberately do not create display state while saving.
             const displayStore = this.appStore.catalogStore.getCatalogDisplayStore(catalogFileId);
             const rowRanges = toRowRanges(profileStore.rows.getSortedIndices(profileStore.selectedPointIndices));
@@ -896,7 +917,7 @@ export class WorkspaceSnapshotter {
                 tableConfig: profileStore.toTableConfig(),
                 // Only an online catalog is worth fingerprinting: it is queried again rather than
                 // stored, and it is the only kind that holds all of its rows in the session.
-                contentHash: profileStore.isFileBasedCatalog ? undefined : hashCatalogContent(profileStore.catalogHeader, profileStore.rows.originalData),
+                contentHash: profileStore.isFileBasedCatalog || source.type === "table" ? undefined : hashCatalogContent(profileStore.catalogHeader, profileStore.rows.originalData),
                 displayConfig: displayStore?.toConfig(),
                 selection: selection && (selection.rowRanges.length || selection.isShowingSelectedData) ? selection : undefined
             });

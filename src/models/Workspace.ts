@@ -708,6 +708,9 @@ export function describeCatalogSource(source: WorkspaceCatalogSource): string {
     if (source.type === "file") {
         return source.filename;
     }
+    if (source.type === "table") {
+        return source.name;
+    }
     // Reads after "the catalog", as in "the catalog from the SIMBAD query".
     const service = source.type === "simbad" ? "SIMBAD" : "VizieR";
     const tableDescription = source.table ? ` for ${source.table}` : "";
@@ -735,7 +738,23 @@ export interface WorkspaceCatalogQuerySource {
     keywords?: string;
 }
 
-export type WorkspaceCatalogSource = WorkspaceCatalogFileSource | WorkspaceCatalogQuerySource;
+export interface WorkspaceCatalogTableColumn {
+    name: string;
+    type: "number" | "integer" | "string" | "boolean";
+    unit?: string;
+    description?: string;
+    /** One value for each row. A missing value is null. An integer above 2^53 is a string of its digits, because JSON readers round it. */
+    values: (number | string | boolean | null)[];
+}
+
+/** A table that a script made. It has no file, so the workspace holds its rows. */
+export interface WorkspaceCatalogTableSource {
+    type: "table";
+    name: string;
+    columns: WorkspaceCatalogTableColumn[];
+}
+
+export type WorkspaceCatalogSource = WorkspaceCatalogFileSource | WorkspaceCatalogQuerySource | WorkspaceCatalogTableSource;
 
 export interface WorkspaceCatalogSelection {
     /** The selected rows, by their index in the catalog data. A restore applies the saved table settings first, so that the same rows get the same indices. */

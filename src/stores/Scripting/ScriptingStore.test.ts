@@ -612,6 +612,23 @@ describe("ScriptingStore", () => {
             await expect(store.deleteWorkspace("figure")).rejects.toMatchObject({reason: "storage_failed"});
         });
 
+        test("are shared only when a server keeps them, and the link opens them", async () => {
+            const {store, apiService} = createWorkspaceSession();
+            const getSharedWorkspaceKey = rs.fn(async (id: string): Promise<string | undefined> => `key-${id}`);
+            Object.assign(apiService, {getSharedWorkspaceKey});
+            const isOnServer = rs.spyOn(ApiService, "isUserDataOnServer", "get").mockReturnValue(false);
+            await expect(store.shareWorkspace("figure")).rejects.toMatchObject({reason: "sharing_unavailable"});
+            isOnServer.mockReturnValue(true);
+            apiService.getWorkspaceList.mockResolvedValue([{name: "figure", id: "a1", date: 5}] as never);
+            const {name, url} = await store.shareWorkspace(" figure ");
+            expect(name).toBe("figure");
+            expect(url).toBe(`${window.location.href.split("?")[0]}?key=key-a1`);
+            await expect(store.shareWorkspace("x")).rejects.toMatchObject({reason: "workspace_not_found", parameter: "name"});
+            getSharedWorkspaceKey.mockResolvedValue(undefined);
+            await expect(store.shareWorkspace("figure")).rejects.toMatchObject({reason: "sharing_unavailable"});
+            isOnServer.mockRestore();
+        });
+
         test("refuse bad names, read-only storage and a session that the GUI would not save", async () => {
             const {store, workspaceState, apiService} = createWorkspaceSession();
             await expect(store.saveWorkspace(" ")).rejects.toMatchObject({reason: "invalid_name"});

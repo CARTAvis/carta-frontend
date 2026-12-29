@@ -240,6 +240,9 @@ export class WorkspacePreflightStore {
             if (source.type === "file") {
                 return {id: catalog.id, name: source.filename, file: {key: `catalog-${catalog.id}`, kind: "catalog", itemId: catalog.id, part: "file", directory: source.directory ?? "", filename: source.filename}};
             }
+            if (source.type === "table") {
+                return {id: catalog.id, name: source.name};
+            }
             const name = describeCatalogSource(source).replace(/^from the /, "");
             return {id: catalog.id, name: name.charAt(0).toUpperCase() + name.slice(1), database: databaseOf(source)};
         });

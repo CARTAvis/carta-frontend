@@ -250,8 +250,15 @@ export const WorkspaceInfoComponent = observer((props: {preflight?: WorkspacePre
             }
         ];
     });
+    // The workspace holds the table of a script, so there is nothing to check.
+    const tableRow = (name: string) => (
+        <div className="summary-row" data-testid="workspace-info-table">
+            <span className="row-name">{name}</span>
+            {shouldShowChecks && <span className="row-action" />}
+        </div>
+    );
     const catalogNodes: TreeNodeInfo[] = catalogs.flatMap(catalog => {
-        const row = catalog.file ? fileRow(catalog.file, catalog.name, false) : catalog.database !== undefined ? mirrorRow(catalog.id, catalog.name, catalog.database) : null;
+        const row = catalog.file ? fileRow(catalog.file, catalog.name, false) : catalog.database !== undefined ? mirrorRow(catalog.id, catalog.name, catalog.database) : tableRow(catalog.name);
         return row ? [leaf(`catalog-${catalog.id}`, row)] : [];
     });
 

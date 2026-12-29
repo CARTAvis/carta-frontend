@@ -1,6 +1,6 @@
 import * as React from "react";
 import {Classes, HotkeysProvider, OverlaysProvider, PortalProvider} from "@blueprintjs/core";
-import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
+import {Actions, type BorderNode, DockLocation, type IJsonTabNode, type ITabRenderValues, type ITabSetRenderValues, type Node, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
 import {PopoutKeyboardForwarder} from "HotkeyWrapper";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {Observer} from "mobx-react";
@@ -1552,6 +1552,72 @@ export class WidgetsStore {
         this.beingUnpinned.delete(id);
     };
 
+    /** Returns the tab that shows a floating widget in the layout. */
+    private static tabJsonOf(widgetConfig: WidgetConfig): IJsonTabNode {
+        const {id, type, title, parentId} = widgetConfig;
+        const canPopout = canPopoutWidget(type);
+        const config = type === PlaceholderComponent.WidgetConfig.type ? {id, label: title} : {id: type === PvPreviewComponent.WidgetConfig.type ? parentId : id};
+        return {type: "tab", component: type, name: title || type, id, enablePopout: canPopout, enablePopoutIcon: canPopout, config};
+    }
+
+    /** Returns the panel with the image view, and the largest other panel. Panels in browser windows of their own are left out. */
+    private findPanels(): {imagePanel?: TabSetNode; largestPanel?: TabSetNode} {
+        const panels: TabSetNode[] = [];
+        const addPanels = (node: Node) => (node.getType() === "tabset" ? panels.push(node as TabSetNode) : node.getChildren().forEach(addPanels));
+        const rootRow = LayoutStore.Instance.layoutModel?.getRootRow();
+        if (rootRow) {
+            addPanels(rootRow);
+        }
+        const hasImageView = (panel: TabSetNode) => panel.getChildren().some(tab => (tab as TabNode).getComponent() === ImageViewComponent.WidgetConfig.type);
+        const areaOf = (panel: TabSetNode) => panel.getRect().width * panel.getRect().height;
+        const others = panels.filter(panel => !hasImageView(panel));
+        return {imagePanel: panels.find(hasImageView), largestPanel: others.length ? others.reduce((largest, panel) => (areaOf(panel) > areaOf(largest) ? panel : largest)) : undefined};
+    }
+
+    /** Docks a floating widget as a tab of the largest panel without the image view, else as a new panel to the right of the image view. */
+    @action dockFloatingWidget = (widgetConfig: WidgetConfig): void => {
+        const {imagePanel, largestPanel} = this.findPanels();
+        const target = largestPanel ?? imagePanel;
+        if (target) {
+            LayoutStore.Instance.layoutModel?.doAction(Actions.addTab(WidgetsStore.tabJsonOf(widgetConfig), target.getId(), largestPanel ? DockLocation.CENTER : DockLocation.RIGHT, -1, true));
+            this.removeFloatingWidget(widgetConfig.id, true);
+        }
+    };
+
+    /**
+     * Moves a floating widget to where it does not cover the image view. It is docked when the panel is large enough for it. Otherwise it
+     * floats over the other panels, when they have the space.
+     */
+    @action placeBesideImage = (widgetConfig: WidgetConfig): void => {
+        const {imagePanel, largestPanel} = this.findPanels();
+        const {minWidth, minHeight, defaultWidth, defaultHeight} = widgetConfig;
+        // The smallest sizes are generous. A widget is still of use when it is a bit smaller.
+        const isLargeEnough = ({width, height}: {width: number; height: number}) => width >= 0.7 * minWidth && height >= 0.7 * minHeight;
+        const image = imagePanel?.getRect();
+        const layout = LayoutStore.Instance.layoutModel?.getRootRow()?.getRect();
+        if (image && layout && largestPanel && !isLargeEnough(largestPanel.getRect())) {
+            const spaces = [
+                {x: image.getRight(), y: layout.y, width: layout.getRight() - image.getRight(), height: layout.height},
+                {x: layout.x, y: layout.y, width: image.x - layout.x, height: layout.height},
+                {x: layout.x, y: image.getBottom(), width: layout.width, height: layout.getBottom() - image.getBottom()}
+            ].filter(isLargeEnough);
+            if (spaces.length) {
+                const space = spaces.reduce((largest, other) => (other.width * other.height > largest.width * largest.height ? other : largest));
+                // The layout starts below the menu, and floating widgets are placed from the top of the window.
+                const [x, y] = [space.x + 5, space.y + FloatingWidgetComponent.ROOT_MENU_HEIGHT];
+                const [width, height] = [space.width - 5, space.height];
+                // Leave the header of each widget that is there already in sight.
+                const step = FloatingWidgetComponent.HEADER_HEIGHT;
+                const numThere = this.floatingWidgets.filter(other => other !== widgetConfig && other.defaultX === x && (other.defaultY ?? 0) >= y).length;
+                const top = Math.min(y + numThere * step, y + height - 0.7 * minHeight);
+                widgetConfig.setDefaultPosition(x, top);
+                widgetConfig.setDefaultSize(Math.min(defaultWidth, width), Math.min(defaultHeight, y + height - top - step));
+                return;
+            }
+        }
+        this.dockFloatingWidget(widgetConfig);
+    };
+
     @action popoutFloatingWidget = (widgetConfig: WidgetConfig) => {
         const layoutModel = LayoutStore.Instance.layoutModel;
         if (!layoutModel) {
@@ -1562,24 +1628,7 @@ export class WidgetsStore {
         }
 
         const id = widgetConfig.id;
-        const canPopout = canPopoutWidget(widgetConfig.type);
-        const tabJson: any = {
-            type: "tab",
-            component: widgetConfig.type,
-            name: widgetConfig.title || widgetConfig.type,
-            id,
-            enablePopout: canPopout,
-            enablePopoutIcon: canPopout
-        };
-
-        if (widgetConfig.type === PlaceholderComponent.WidgetConfig.type) {
-            tabJson.config = {id, label: widgetConfig.title};
-        } else if (widgetConfig.type === PvPreviewComponent.WidgetConfig.type) {
-            tabJson.config = {id: widgetConfig.parentId};
-        } else {
-            tabJson.config = {id};
-        }
-
+        const tabJson = WidgetsStore.tabJsonOf(widgetConfig);
         const firstTabSet = layoutModel.getFirstTabSet();
         this.floatingOriginPopouts.set(id, widgetConfig);
         this.beingUnpinned.add(id);

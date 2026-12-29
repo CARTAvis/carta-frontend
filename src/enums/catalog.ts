@@ -1,7 +1,9 @@
 export enum CatalogType {
     VIZIER,
     SIMBAD,
-    FILE
+    FILE,
+    /** A table that a script made. The session holds all of its rows. */
+    TABLE
 }
 
 export enum CatalogDatabase {
