@@ -76,6 +76,7 @@ import {
     StreamingRowSource,
     type WorkspaceLoadingStep
 } from "stores";
+import {restoreChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {
     BEAM_SETTING_RULES,
     type FrameStore,
@@ -578,6 +579,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (!this.isCurrent) {
             return this.issues;
         }
+        // Before the zoom is fitted to the size of the view, because the saved size is that of a panel of the map.
+        restoreChannelMap(this.appStore.channelMapStore, this.workspace.channelMap).forEach(message => this.report(WorkspaceItemKind.Setting, "Channel map", message));
         yield* this.restoreFieldOfView();
         if (!this.isCurrent) {
             return this.issues;
@@ -1168,6 +1171,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         CatalogApiService.Instance.cancelPendingQueries("The online catalog query was given up on to open a workspace");
         appStore.catalogStore.interruptRequests("The previous workspace restore was interrupted");
         appStore.animatorStore.stopAnimation();
+        // The images open into the normal view. The channel map of the workspace comes when they are ready.
+        appStore.channelMapStore.setChannelMapEnabled(false);
         appStore.tileService.clearRequestQueue();
         appStore.removeAllFrames();
         appStore.overlaySettings.forgetRestoredSettings();
