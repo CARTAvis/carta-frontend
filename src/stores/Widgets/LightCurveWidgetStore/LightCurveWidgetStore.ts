@@ -295,6 +295,20 @@ export class LightCurveWidgetStore
         return RELATIVE_UNITS.find(({days}) => range >= 2 * days) ?? RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
     }
 
+    /** Where the times are on the X axis, also those without a value */
+    @computed get timePositions(): number[] {
+        return TimeSeriesStore.Instance.measurableElements.map(({mjdUtc}, index) => this.positionOf(mjdUtc, index));
+    }
+
+    /** Shows all times again if none is in the zoomed range any more, such as after the images of the series are others. */
+    @action dropEmptyZoom = () => {
+        const {xMin = -Infinity, xMax = Infinity} = this.zoom;
+        const {timePositions} = this;
+        if (timePositions.length && !timePositions.some(x => x >= xMin && x <= xMax)) {
+            this.zoom = {...this.zoom, xMin: undefined, xMax: undefined};
+        }
+    };
+
     /** Where a time is on the X axis */
     positionOf = (mjdUtc: number | undefined, index: number): number => {
         switch (this.effectiveTimeFormat) {
@@ -383,7 +397,8 @@ export class LightCurveWidgetStore
             method === LightCurveMethod.PointSource
                 ? [`Point source at the center of ${regionName}`, "beam of each image", `fit within ${fitRadius} beams`, isBackgroundFitted ? "background fitted" : "background 0", "errors from the noise nearby, without the calibration"]
                 : [`Pixels of ${regionName}`];
-        return [...how, polarizationName, frequency, `${measured.length} of ${samples.length} times`].filter(part => part).join(" · ");
+        const pale = this.pointsOf(this.selectedCurve).some(({isDetected}) => !isDetected) ? `pale: below ${DETECTION_LIMIT} sigma` : "";
+        return [...how, polarizationName, frequency, `${measured.length} of ${samples.length} times`, pale].filter(part => part).join(" · ");
     }
 
     /** What can make the selected curve wrong or misleading */

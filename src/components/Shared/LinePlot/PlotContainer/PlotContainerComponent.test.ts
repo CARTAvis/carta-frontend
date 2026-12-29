@@ -363,11 +363,11 @@ test("[unit] a plot with errors gives them and the colors of the points to the c
                 ],
                 type: PlotType.POINTS,
                 borderColor: "red",
-                errors: [0.5, undefined],
+                errorRanges: [[1.5, 2.5], undefined],
                 pointColors: ["red", "pink"]
             }
         ]
     ]);
     const chart = new PlotContainerComponent({width: 120, height: 80, multiPlotPropsMap: plots}).render() as any;
-    expect(chart.props.data.datasets.at(-1)).toMatchObject({errors: [0.5, undefined], pointBackgroundColor: ["red", "pink"]});
+    expect(chart.props.data.datasets.at(-1)).toMatchObject({errorRanges: [[1.5, 2.5], undefined], pointBackgroundColor: ["red", "pink"]});
 });

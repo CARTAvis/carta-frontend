@@ -7,11 +7,13 @@ import tinycolor from "tinycolor2";
 
 import {LinePlotComponent, type LinePlotComponentProps} from "components/Shared/LinePlot/LinePlotComponent";
 import type {MultiPlotProps} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
+import {ResizeDetector} from "components/Shared/ResizeDetector/ResizeDetector";
 import {HelpType, PlotType, RegionId, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
 import {isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, type LightCurve, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/LightCurve";
+import {reducePoints} from "stores/LightCurve/plotReduction";
 import {type LightCurvePlotPoint, LightCurveWidgetStore, MAX_LIGHT_CURVES} from "stores/Widgets";
 import {clamp, exportTsvFile, getColorForTheme, toFixed} from "utilities";
 
@@ -55,6 +57,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     private readonly subscriptions: Subscription[] = [];
 
     @observable private cursorX: number | undefined = undefined;
+    @observable private plotWidth: number = 0;
 
     constructor(props: WidgetProps) {
         super(props);
@@ -89,6 +92,10 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 () => this.widgetStore.curves.map(({id, wish, isUpdateNeeded}) => `${id}:${isUpdateNeeded}:${typeof wish === "string" ? wish : wish.key}`).join("\n"),
                 () => this.widgetStore.curves.forEach(curve => curve.update()),
                 {delay: UPDATE_DELAY, fireImmediately: true}
+            ),
+            reaction(
+                () => this.widgetStore.timePositions,
+                () => this.widgetStore.dropEmptyZoom()
             )
         );
     }
@@ -98,6 +105,10 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         this.disposers.forEach(disposer => disposer());
         this.widgetStore.curves.forEach(curve => curve.cancel());
     }
+
+    @action private handleResized = (width: number) => {
+        this.plotWidth = width;
+    };
 
     @action private handleCursorMoved = (x: number) => {
         this.cursorX = x;
@@ -124,13 +135,18 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     };
 
     @computed private get plots(): Map<string, MultiPlotProps> {
-        const {curves, plotType, pointSize, lineWidth, selectedCurve} = this.widgetStore;
+        const {curves, plotType, pointSize, lineWidth, selectedCurve, zoom} = this.widgetStore;
         const plots = new Map<string, MultiPlotProps>();
+        const {fullRange} = this;
+        if (!fullRange) {
+            return plots;
+        }
         for (const curve of curves) {
-            const points = this.widgetStore.pointsOf(curve);
-            if (!points.length) {
+            const allPoints = this.widgetStore.pointsOf(curve).map(({x, y, error, isDetected}) => ({x, y, isDetected, errorRange: error === undefined ? undefined : ([y - error, y + error] as [number, number])}));
+            if (!allPoints.length) {
                 continue;
             }
+            const points = reducePoints(allPoints, zoom.xMin ?? fullRange.xMin, zoom.xMax ?? fullRange.xMax, Math.floor(this.plotWidth));
             const color = getColorForTheme(curve.color);
             const faint = tinycolor(color).setAlpha(FAINT_OPACITY).toRgbString();
             const data = points.map(({x, y}) => ({x, y}));
@@ -144,7 +160,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 borderColor: color,
                 pointRadius: pointSize,
                 pointColors: points.map(({isDetected}) => (isDetected ? color : faint)),
-                errors: points.map(({error}) => error)
+                errorRanges: points.map(({errorRange}) => errorRange)
             });
         }
         return plots;
@@ -331,7 +347,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 {this.renderToolbar()}
                 {this.renderCurveList()}
                 <div className="light-curve-progress">{progress !== undefined && <ProgressBar value={progress} intent="primary" />}</div>
-                <div className="light-curve-plot">{this.renderPlot()}</div>
+                <ResizeDetector onResize={this.handleResized} throttleTime={UPDATE_DELAY}>
+                    <div className="light-curve-plot">{this.renderPlot()}</div>
+                </ResizeDetector>
                 <div className="light-curve-sample" data-testid="light-curve-sample">
                     {this.renderSample()}
                 </div>

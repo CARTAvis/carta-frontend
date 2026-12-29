@@ -26,7 +26,8 @@ export const LIGHT_CURVE_STATISTICS: readonly {value: CARTA.StatsType; label: st
 /** The radius in which a point source is fitted, in FWHM of the beam */
 export const DEFAULT_FIT_RADIUS = 1.5;
 export const MIN_FIT_RADIUS = 0.5;
-export const MAX_FIT_RADIUS = 5;
+/** The noise is measured from this distance on, so the pixels of the fit are not among those of the noise. */
+export const MAX_FIT_RADIUS = 2;
 
 export type LightCurveImageInfo = CARTA.LightCurveImageInfo.$Properties;
 
@@ -104,6 +105,7 @@ export class LightCurve {
     private request: {id: number; wish: Wish; received: Set<string>; infos: Map<number, LightCurveImageInfo>} | undefined;
     @observable private measuredKey: string | undefined = undefined;
     private subject: string | undefined;
+    private hasChosenCoordinate: boolean;
     /** The region that was active last. The curve keeps it while the user looks at another image that has no active region. */
     @observable.ref private lastActive: {region: RegionStore; owner: FrameStore} | undefined = undefined;
 
@@ -112,12 +114,21 @@ export class LightCurve {
         readonly color: string,
         settings?: Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "isBackgroundFitted">>
     ) {
+        this.hasChosenCoordinate = settings?.coordinate !== undefined;
         Object.assign(this, settings);
         makeObservable(this);
     }
 
     @action set(settings: Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "isBackgroundFitted">>) {
+        this.hasChosenCoordinate ||= settings.coordinate !== undefined;
         Object.assign(this, settings);
+    }
+
+    /** A new curve takes the polarization on the screen by its name, so it stays the same when another image becomes active. */
+    private takeFirstPolarization() {
+        if (!this.hasChosenCoordinate && AppStore.Instance.activeFrame?.hasStokes) {
+            this.set({coordinate: this.effectiveCoordinate});
+        }
     }
 
     /** The region that is measured, in the pixels of `owner` */
@@ -238,6 +249,7 @@ export class LightCurve {
 
     /** Asks the backend for the points if it was not asked for the same before. A calculation that is not needed any more is stopped. */
     @action update() {
+        this.takeFirstPolarization();
         const {wish} = this;
         if (typeof wish === "string") {
             this.cancel();
