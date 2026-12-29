@@ -32,8 +32,10 @@ import {type ContourSettings, startContours, startVectorOverlay, type VectorOver
 import {getPreferences, resetPreferences, type ScriptingPreference, setPreference, type SetPreferenceOptions} from "./PreferenceTools";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
+import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, stateOf, type TextBoxOptions} from "./RegionTools";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
+import {type TextBox} from "./TextBox";
 import {closeWidget, listWidgets, type ScriptingWidget, showWidget, type ShowWidgetOptions} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -427,6 +429,52 @@ export class ScriptingStore {
         setRegionStyle(this.appStore, fileId, regionId, settings);
     };
 
+    /**
+     * Returns the regions and the selection of each image, the widgets and the animator.
+     *
+     * @param isDetailed - lists each region. Otherwise only their number and the selection.
+     */
+    getState = (isDetailed?: boolean): ScriptingState => {
+        return stateOf(this.appStore, isDetailed === true);
+    };
+
+    /**
+     * Selects regions of an image. An empty list selects none.
+     *
+     * @throws A `ScriptingError` when the image is not open, or has no such region.
+     */
+    selectRegions = (fileId: number, regionIds: number[]): void => {
+        selectRegions(this.appStore, fileId, regionIds);
+    };
+
+    /**
+     * Deletes all regions and annotations of an image, and returns their number.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when other images have the same regions and `canDeleteShared` is not set.
+     */
+    clearRegions = (fileId: number, options?: ClearRegionsOptions): number => {
+        return clearRegions(this.appStore, fileId, options);
+    };
+
+    /**
+     * Writes regions of an image to a file on the backend.
+     *
+     * @throws A `ScriptingError` when the settings are not valid, or when the file exists and `canOverwrite` is not set.
+     */
+    exportRegions = (fileId: number, settings: ExportRegionsSettings): Promise<void> => {
+        return exportRegions(this.appStore, fileId, settings);
+    };
+
+    /**
+     * Returns the box of a text annotation, and whether it cuts off a part of the text. With `shouldFit`, it makes the box as large as the
+     * text first.
+     *
+     * @throws A `ScriptingError` when the image has no text annotation with the ID.
+     */
+    measureText = (fileId: number, regionId: number, options?: TextBoxOptions): Promise<TextBox> => {
+        return measureText(this.appStore, fileId, regionId, options);
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -616,15 +664,19 @@ export class ScriptingStore {
     /**
      * Saves the session as a workspace with the name `name`, with a thumbnail of the whole app.
      *
+     * @param options - `canOverwrite` replaces a stored workspace of the same name. The default is false.
      * @returns the stored name, and the items that the workspace leaves out.
-     * @throws A `ScriptingError` when the name is not valid, when the storage is read-only, when the
+     * @throws A `ScriptingError` when the name is not valid or is taken, when the storage is read-only, when the
      *         GUI would not save now (`save_blocked`, with the reason of the GUI), or when the
      *         storage refuses the workspace.
      */
-    saveWorkspace = async (name: string): Promise<{name: string; issues: ScriptingWorkspaceIssue[]}> => {
+    saveWorkspace = async (name: string, options?: {canOverwrite?: boolean}): Promise<{name: string; issues: ScriptingWorkspaceIssue[]}> => {
         const workspaceName = workspaceNameOf(name);
         if (this.appStore.isWorkspaceStorageReadOnly) {
             throw new ScriptingError("read_only", "Workspaces cannot be saved in read-only mode");
+        }
+        if (options?.canOverwrite !== true && (await this.listWorkspaces()).some(item => item.name === workspaceName)) {
+            throw new ScriptingError("workspace_exists", `There is already a workspace "${workspaceName}"`, "name");
         }
         this.throwIfCaptureBlocked();
         const {workspace, issues} = await this.captureWorkspace(workspaceName, true);
@@ -800,7 +852,7 @@ export class ScriptingStore {
         alerts: {params: ["options"], job: false},
         setAlertsShown: {params: ["isShown"], job: false},
         listWorkspaces: {params: [], job: false},
-        saveWorkspace: {params: ["name"], job: false},
+        saveWorkspace: {params: ["name", "options"], job: false},
         exportWorkspace: {params: ["options"], job: false},
         deleteWorkspace: {params: ["name"], job: false},
         startLoadWorkspace: {params: ["name", "settings", "options"], job: true},
@@ -845,6 +897,11 @@ export class ScriptingStore {
         stopAnimation: {params: [], job: false},
         getAnimation: {params: [], job: false},
         startHipsImage: {params: ["settings", "options"], job: true},
+        getState: {params: ["isDetailed"], job: false},
+        selectRegions: {params: ["fileId", "regionIds"], job: false},
+        clearRegions: {params: ["fileId", "options"], job: false},
+        exportRegions: {params: ["fileId", "settings"], job: false},
+        measureText: {params: ["fileId", "regionId", "options"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

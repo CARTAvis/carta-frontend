@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added setting the channel map, the raster scaling, the spectral system and coordinate, and the offset coordinates for scripts in one call each, which refuse values that are not valid ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added layouts and preferences for scripts. A script cannot change the preferences that are a permission of the user ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added opening images of sky surveys (HiPS) for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added reading and selecting regions, and fitting a text annotation to its text, for scripts. Workspaces and region files are not replaced, and regions of matched images are not deleted, unless the script asks for it ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed catalog sources without a size being drawn on Windows.

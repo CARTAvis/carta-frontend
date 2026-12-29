@@ -77,6 +77,9 @@ const ERROR_CODES = {
     preference_protected: CARTA.ErrorCode.ERROR_NO_PERMISSION,
     unknown_layout: CARTA.ErrorCode.ERROR_NOT_FOUND,
     layout_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
+    unknown_region: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    regions_shared: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    workspace_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
