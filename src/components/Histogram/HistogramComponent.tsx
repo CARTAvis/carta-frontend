@@ -7,6 +7,7 @@ import {observer} from "mobx-react";
 
 import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent} from "components/Shared";
 import {HelpType, Polarizations, TickType} from "enums";
+import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {histogramKey, type ShownHistogram, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {HistogramWidgetStore} from "stores/Widgets";
@@ -201,7 +202,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
             } else if (effectivePolarization === Polarizations.Pangle) {
                 unit = "degree";
             } else {
-                unit = frame.headerUnit;
+                unit = FormatIntensityUnit(frame.headerUnit);
             }
         }
 

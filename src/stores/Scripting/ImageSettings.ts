@@ -168,7 +168,7 @@ export function setSpectralCoordinate(appStore: AppStore, fileId: number, type: 
         throw new ScriptingError("invalid_settings", message, "type");
     }
     const ofType = coordinates.filter(([, coordinate]) => coordinate.type === type);
-    const usedUnit = unit ?? SPECTRAL_DEFAULT_UNIT.get(type) ?? null;
+    const usedUnit = unit ?? (frame.spectralAxis?.type.code === type ? frame.initialSpectralUnit : SPECTRAL_DEFAULT_UNIT.get(type)) ?? null;
     const label = ofType.find(([, coordinate]) => coordinate.unit === usedUnit)?.[0];
     if (!label) {
         throw new ScriptingError("invalid_settings", `The spectral type ${type} cannot have the unit ${usedUnit}. It can have: ${ofType.map(([, coordinate]) => coordinate.unit).join(", ")}`, "unit");

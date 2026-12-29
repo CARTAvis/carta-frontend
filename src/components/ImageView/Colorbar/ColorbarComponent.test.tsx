@@ -24,6 +24,7 @@ describe("ColorbarComponent hover text", () => {
         overlaySettings.colorbar.setInteractive(true);
         const frame = {
             requiredUnit,
+            shownUnit: requiredUnit,
             overlayStore: {viewHeight: 100, viewWidth: 100, padding: {left: 0, top: 0}, renderWidth: 80},
             colorbarStore: {height: 80, yOffset: 0, texts: [], positions: []},
             renderConfig: {colorscaleArray: []}

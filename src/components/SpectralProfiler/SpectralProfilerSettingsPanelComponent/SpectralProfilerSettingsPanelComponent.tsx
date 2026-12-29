@@ -5,6 +5,7 @@ import {observer} from "mobx-react";
 
 import {LinePlotSettingsPanelComponent, type LinePlotSettingsPanelComponentProps, SafeNumericInput, ScrollShadow, SmoothingSettingsComponent, SpectralSettingsComponent} from "components/Shared";
 import {HelpType, MultiProfileCategory, PreferenceKeys, RestFrameShiftMode, SpectralProfilerSettingsTabs, VelocityConvention} from "enums";
+import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
 import {parseNumber, restFrameShiftValidationMessage} from "utilities";
@@ -249,7 +250,10 @@ export class SpectralProfilerSettingsPanelComponent extends React.Component<Widg
                                     <FormGroup label={"Intensity unit"} inline={true}>
                                         <HTMLSelect
                                             value={isMultiProfileActive ? widgetStore.intensityUnit : widgetStore.effectiveFrame?.intensityUnit}
-                                            options={widgetStore.isIntensityConvertible ? widgetStore.intensityOptions : widgetStore.effectiveFrame?.headerUnit ? [widgetStore.effectiveFrame.headerUnit] : []}
+                                            options={(widgetStore.isIntensityConvertible ? widgetStore.intensityOptions : widgetStore.effectiveFrame?.headerUnit ? [widgetStore.effectiveFrame.headerUnit] : []).map(unit => ({
+                                                value: unit,
+                                                label: FormatIntensityUnit(unit)
+                                            }))}
                                             onChange={ev => (isMultiProfileActive ? widgetStore.setMultiProfileIntensityUnit(ev.currentTarget.value) : widgetStore.effectiveFrame?.setIntensityUnit(ev.currentTarget.value))}
                                             data-testid="spectral-profiler-settings-intensity-unit-dropdown"
                                         />

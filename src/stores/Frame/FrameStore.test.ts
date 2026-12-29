@@ -592,7 +592,7 @@ describe("FrameStore", () => {
             const mockChannelInfo = rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockImplementation(() => ({values: [3621.59598486, 3622.4300286, 3623.264263]}) as any);
             try {
                 const frame = new FrameStore(LOG_WAVELENGTH_CUBEFRAME_INFO);
-                expect(frame.getFreqWithChannel(1).spectralString).toBe("Vacuum wavelength: 3622.4300 Angstrom");
+                expect(frame.getFreqWithChannel(1).spectralString).toBe("Vacuum wavelength: 3622.4300 Å");
             } finally {
                 mockChannelInfo.mockRestore();
             }

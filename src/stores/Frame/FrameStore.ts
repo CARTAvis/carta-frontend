@@ -12,6 +12,7 @@ import {
     ControlMap,
     type CursorInfo,
     FileCtypeInfo,
+    FormatIntensityUnit,
     type FrameView,
     FULL_POLARIZATIONS,
     GenCoordinateLabel,
@@ -20,9 +21,11 @@ import {
     GetSpectralTypeCode,
     HasNonlinearSpectralAxis,
     type IntensityConfig,
+    IsSpectralCtype,
     IsSpectralSystemSupported,
     IsSpectralTypeSupported,
     IsSpectralUnitSupported,
+    IsWavelengthDensityUnit,
     type Point2D,
     POLARIZATION_LABELS,
     PolarizationOfType,
@@ -199,6 +202,8 @@ export class FrameStore {
     private static readonly CursorMovementDuration = 250;
 
     private spectralFrame: AST.SpecFrame | null = null;
+    /** Whether the values along the depth axis are not known, although the header says that it is spectral, such as WAVE-TAB. Only the channels are shown then. */
+    private isSpectralAxisWithoutValues: boolean = false;
     private readonly controlMaps: Map<FrameStore, ControlMap> = new Map<FrameStore, ControlMap>();
     private readonly catalogControlMaps: Map<FrameStore, CatalogControlMap> = new Map<FrameStore, CatalogControlMap>();
     private readonly framePixelRatio: number = 1.0;
@@ -610,6 +615,11 @@ export class FrameStore {
         return undefined;
     }
 
+    /** `requiredUnit` as it is shown, with superscripts for a long unit */
+    @computed get shownUnit(): string | undefined {
+        return this.requiredUnit && FormatIntensityUnit(this.requiredUnit);
+    }
+
     @computed get shouldShowBeamForAllChannels(): boolean {
         return !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1 && this.frameInfo.beamTable.length > 1 && this.frameInfo.beamTable.some(beam => beam.channel != null && beam.channel > 0);
     }
@@ -852,13 +862,16 @@ export class FrameStore {
             config["cdelta1"] = getAngleInRad(this.pixelUnitSizeArcsec.x);
             config["cdelta2"] = getAngleInRad(this.pixelUnitSizeArcsec.y);
         }
+        if (this.isSpectralCoordinateConvertible && IsWavelengthDensityUnit(this.headerUnit)) {
+            config["wavelengths"] = AST.transformSpectralPointArray(this.spectralFrame, SpectralType.WAVE, SpectralUnit.M, null, this.channelInfo?.values);
+        }
         return config;
     };
 
     getFreqWithChannel(channel: number) {
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
-        if (!spectralType || !this.channelInfo) {
+        if (!spectralType?.name || !this.channelInfo) {
             return {spectralString: "", velocityString: "", freqString: ""};
         }
         const specsys = this.spectralAxis?.specsys;
@@ -891,6 +904,14 @@ export class FrameStore {
             const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal);
             if (freqGHz !== undefined && isFinite(freqGHz)) {
                 result.freqString = `Frequency: ${formattedFrequency(freqGHz)}`;
+            }
+        } else if (this.isSpectralCoordinateConvertible && (spectralType.code === "WAVE" || spectralType.code === "AWAV")) {
+            const unit = this.initialSpectralUnit;
+            const value = this.channelInfo.values[channel];
+            const wavelength = unit && unit !== spectralType.unit ? this.astSpectralTransform(spectralType.code as SpectralType, unit, null, value) : value;
+            if (unit && wavelength !== undefined && isFinite(wavelength)) {
+                const shownUnit = unit === SpectralUnit.ANGSTROM ? "Å" : unit === SpectralUnit.UM ? "µm" : unit;
+                result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${toFixed(wavelength, 4)} ${shownUnit}`;
             }
         }
 
@@ -1081,12 +1102,12 @@ export class FrameStore {
         }
 
         const axis = this.getImageAxis(this.spectralNumber);
-        const ctype = axis?.type?.trim().toUpperCase() ?? "";
+        const ctype = this.isSpectralAxisWithoutValues ? "" : (axis?.type?.trim().toUpperCase() ?? "");
         const typeCode = GetSpectralTypeCode(ctype);
         const standardType = STANDARD_SPECTRAL_TYPE_SETS.find(type => typeCode === type.code);
         return {
             valid: !!standardType,
-            type: standardType ? {name: standardType.name, code: standardType.code, unit: axis?.unit || standardType.unit} : {name: ctype, code: ctype, unit: axis?.unit ?? ""},
+            type: standardType ? {name: standardType.name, code: standardType.code, unit: axis?.unit || standardType.unit} : {name: ctype, code: ctype, unit: ctype ? (axis?.unit ?? "") : ""},
             ctype,
             specsys: this.imageDescription.spectralSystem?.toUpperCase() ?? "",
             value: axis?.referenceValue ?? NaN
@@ -1098,6 +1119,12 @@ export class FrameStore {
             return false;
         }
         return IsSpectralTypeSupported(this.spectralAxis.type.code as string) && IsSpectralUnitSupported(this.spectralAxis.type.unit as string);
+    }
+
+    /** The unit that the values of the spectral axis are shown in at first */
+    get initialSpectralUnit(): SpectralUnit | null {
+        const {code, unit} = this.spectralAxis?.type ?? {};
+        return code ? GetInitialSpectralUnit(code as SpectralType, unit, this.channelInfo?.values[0]) : null;
     }
 
     @computed get isSpectralSystemConvertible(): boolean {
@@ -1484,7 +1511,7 @@ export class FrameStore {
         this.contourStores = new Map<number, ContourStore>();
         this.vectorOverlayConfig = new VectorOverlayConfigStore(preferenceStore, this);
         this.vectorOverlayStore = new VectorOverlayStore(this);
-        this.defaultColorbarLabelText = this.requiredUnit === undefined || !this.requiredUnit.length ? "arbitrary units" : this.requiredUnit;
+        this.defaultColorbarLabelText = this.shownUnit || "arbitrary units";
         this.defaultTitleText = frameInfo?.fileInfo?.name;
         this.colorbarLabelCustomText = this.defaultColorbarLabelText;
         this.titleCustomText = this.defaultTitleText;
@@ -1603,6 +1630,8 @@ export class FrameStore {
             }
         }
 
+        this.isSpectralAxisWithoutValues = !this.spectralFrame && this.isSpectralChannel && frameInfo.fileInfoExtended.depth > 1 && IsSpectralCtype(this.getImageAxis(this.spectralNumber)?.type);
+
         const headerRestFreq = this.headerRestFreq;
         this.restFreqStore = new RestFreqStore(headerRestFreq);
         this.initSupportedSpectralConversion();
@@ -1623,7 +1652,7 @@ export class FrameStore {
             } else {
                 this.spectralType = this.spectralAxis.type.code as SpectralType;
                 this.spectralTypeSecondary = this.spectralAxis.type.code as SpectralType;
-                this.spectralUnit = GetInitialSpectralUnit(this.spectralType, this.spectralAxis.type.unit);
+                this.spectralUnit = this.initialSpectralUnit;
             }
             this.spectralUnitSecondary = this.spectralUnit;
         } else if (this.spectralAxis && !this.spectralAxis.ctype && this.isSpectralChannel) {
