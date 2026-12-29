@@ -375,6 +375,21 @@ describe("the messages that make images", () => {
         expect(message).not.toHaveProperty("restFreq");
     });
 
+    test("for moments have a mask range for each channel when the factor of its unit depends on the channel", () => {
+        const request = {...moment, spectralRange: {min: 1, max: 2}, pixelRange: {min: 1000, max: 1500}};
+        const rangesOf = (intensityConfig: object, pixelRangeUnit: string) => momentCalculationOf({...request, pixelRangeUnit}, {...frame, intensityConfig} as FrameStore, region, undefined, counter(20)).pixelRanges;
+
+        const jyPerKelvin = [2, 3].map(size => ((size * 100) ** 2 * size ** 2) / 1.222e6);
+        const ranges = rangesOf({nativeIntensityUnit: "Jy/beam", bmaj: [1, 2, 3], bmin: [1, 2, 3], freqGHz: [100, 200, 300]}, "K") ?? [];
+        expect(ranges).toHaveLength(2);
+        ranges.forEach((range, i) => {
+            expect(range.min).toBeCloseTo(1000 * jyPerKelvin[i]);
+            expect(range.max).toBeCloseTo(1500 * jyPerKelvin[i]);
+        });
+
+        expect(rangesOf({nativeIntensityUnit: "K"}, "mK")).toEqual([{min: 1, max: 1.5}]);
+    });
+
     test("for a PV image have the line, and no channels for the whole axis", () => {
         const pv = {fileId: 5, regionId: 1, width: 3, spectralRange: null, reverse: true, keep: false};
         expect(pvCalculationOf(pv, frame, region, undefined, counter(4))).toEqual({selection: {fileId: 5, stokes: {index: 2}, region: sentRegion}, width: 3, reverse: true, keep: false, outputFileId: 4});

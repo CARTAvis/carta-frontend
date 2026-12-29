@@ -121,6 +121,7 @@ import {
 } from "utilities";
 import * as Utils from "utilities";
 import {histogramOf} from "utilities/histogram/histogram";
+import {messageOf} from "utilities/scripting/errors";
 
 import GitCommit from "../../static/gitInfo";
 
@@ -145,6 +146,8 @@ const VELOCITY_UNITS = ["km/s", "km s-1", "km s^-1", "km.s-1"];
 const EXPORT_IMAGE_DELAY = 500;
 // The shortest wait for the canvas to be drawn. The canvas counts as drawn after 500 ms without a redraw.
 const CANVAS_MIN_WAIT_MS = 1000;
+const IMAGE_VIEW_TOO_LARGE = "The image view is too large for this browser. Make it smaller, or show fewer images.";
+
 /** What `waitForImageData` can still wait for, as the user reads it */
 const PENDING_DRAWING_NAMES: Record<string, string> = {
     tiles: "image tiles",
@@ -370,6 +373,8 @@ export class AppStore {
     @observable isToolbarExpanded: boolean = true;
     @observable imageRatio: number = 1;
     @observable isExportingImage: boolean = false;
+    /** Whether the browser cannot draw an image view of the present size, so that it stays blank */
+    @observable isImageViewTooLarge: boolean = false;
     @observable private isCanvasUpdated: boolean = false;
     /** The device pixel ratio of the screen. Unlike `pixelRatio`, it does not include the `imageRatio` of an image export. */
     @observable devicePixelRatio: number = devicePixelRatio;
@@ -1848,6 +1853,7 @@ export class AppStore {
                     channelRange: {...message.spectralRange},
                     mask: message.mask,
                     pixelRange: {...message.pixelRange},
+                    pixelRangeUnit: message.pixelRangeUnit,
                     restFreq: message.restFreq,
                     regionShape: region?.shape,
                     regionShapeOwner: region?.owner,
@@ -4096,19 +4102,20 @@ export class AppStore {
                     AppToaster.show(WarningToast(`The exported image may be incomplete, because loading took too long. Still missing: ${pending.map(item => PENDING_DRAWING_NAMES[item] ?? item).join(", ")}.`));
                 }
                 const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
-                if (this.activeFrame) {
-                    const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
-                    if (composedCanvas) {
-                        composedCanvas.toBlob(blob => {
-                            if (blob) {
-                                const link = document.createElement("a") as HTMLAnchorElement;
-                                const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                link.href = URL.createObjectURL(blob);
-                                link.dispatchEvent(new MouseEvent("click"));
-                            }
-                        }, "image/png");
-                    }
+                try {
+                    this.composeImageView(backgroundColor)?.toBlob(blob => {
+                        if (!blob) {
+                            AppToaster.show(ErrorToast(IMAGE_VIEW_TOO_LARGE));
+                            return;
+                        }
+                        const link = document.createElement("a") as HTMLAnchorElement;
+                        const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
+                        link.download = `${getExportFileName(joinedNames, "image")}.png`;
+                        link.href = URL.createObjectURL(blob);
+                        link.dispatchEvent(new MouseEvent("click"));
+                    }, "image/png");
+                } catch (err) {
+                    AppToaster.show(ErrorToast(messageOf(err)));
                 }
                 this.setIsExportingImage(false);
             });
@@ -4132,17 +4139,44 @@ export class AppStore {
         if (this.imageRatio !== 1 && this.isExportingImage === true) {
             AppToaster.show(WarningToast(`Exceeded the maximum canvas size; exporting image with ${this.imageRatio - 1}00% resolution instead.`));
             this.setImageRatio(this.imageRatio - 1);
+        } else if (this.imageRatio === 1 && !this.isImageViewTooLarge) {
+            this.setIsImageViewTooLarge(true);
+            // An export shows the message itself.
+            if (!this.isExportingImage) {
+                AppToaster.show(WarningToast(IMAGE_VIEW_TOO_LARGE));
+            }
         }
     };
 
-    getImageDataUrl = (backgroundColor: string) => {
-        if (this.activeFrame) {
-            const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
-            if (composedCanvas) {
-                return composedCanvas.toDataURL();
-            }
+    @action setIsImageViewTooLarge = (isTooLarge: boolean) => {
+        this.isImageViewTooLarge = isTooLarge;
+    };
+
+    /**
+     * Returns the image view as the viewer shows it.
+     *
+     * @throws An error when the browser cannot draw or encode an image view of this size.
+     */
+    private composeImageView(backgroundColor: string): HTMLCanvasElement | undefined {
+        if (!this.activeFrame) {
+            return undefined;
         }
-        return null;
+        if (!(this.fullViewWidth * this.pixelRatio >= 1 && this.fullViewHeight * this.pixelRatio >= 1)) {
+            throw new Error("The image view is empty");
+        }
+        if (this.isImageViewTooLarge) {
+            throw new Error(IMAGE_VIEW_TOO_LARGE);
+        }
+        return getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
+    }
+
+    getImageDataUrl = (backgroundColor: string) => {
+        const url = this.composeImageView(backgroundColor)?.toDataURL();
+        // The browser gives an empty image when a canvas is too large.
+        if (url === "data:,") {
+            throw new Error(IMAGE_VIEW_TOO_LARGE);
+        }
+        return url ?? null;
     };
 
     delay(time: number) {

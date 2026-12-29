@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import axios from "axios";
 
 import {HipsCoord, HipsProjection} from "enums";
 
@@ -169,5 +170,31 @@ describe("HipsQueryStore", () => {
 
         restored.applyWorkspaceConfig({survey: 1, coordinateSystem: "fk4", projection: "XYZ", rotation: "a"} as never);
         expect([restored.hipsSurvey, restored.coordsys, restored.projection, restored.rotationAngle, restored.isQueryByObject]).toEqual(["", HipsCoord.Icrs, HipsProjection.TAN, 0, true]);
+    });
+});
+
+describe("the list of surveys", () => {
+    it("sends encoded addresses, and shows the other lists when one cannot be read", async () => {
+        const get = rs.spyOn(axios, "get").mockImplementation(async address => {
+            if (address.includes("dataproduct_type=cube")) {
+                return {data: ["cube1"]};
+            }
+            if (address.includes("%7C%7C")) {
+                return {data: ["sky1", "sky2"]};
+            }
+            throw new Error("Request failed with status code 400");
+        });
+        rs.spyOn(console, "error").mockImplementation(() => {});
+
+        const store = new (HipsQueryStore as any)();
+        await store.fetchSurveyList();
+
+        expect(store.surveyList).toEqual([
+            {name: "sky1", type: "Sky map"},
+            {name: "sky2", type: "Sky map"},
+            {name: "cube1", type: "Cube"}
+        ]);
+        get.mock.calls.forEach(([address]) => expect(address).not.toMatch(/[| ]/));
+        rs.restoreAllMocks();
     });
 });

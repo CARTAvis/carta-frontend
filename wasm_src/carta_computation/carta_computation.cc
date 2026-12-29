@@ -54,7 +54,7 @@ void decodeArray(char* dst, size_t dstCapacity, int decimationFactor) {
 
     Block block;
 
-    // Un-shuffle data and convert from int to float based on decimation factor
+    // Un-shuffle data. The integers behind the last whole block are not shuffled
     for (v = 0; v < blockedLength; v += 4) {
         const int i = 4 * v;
         block.byteValues[0] = dst[i];
@@ -74,26 +74,21 @@ void decodeArray(char* dst, size_t dstCapacity, int decimationFactor) {
         block.byteValues[14] = dst[i + 11];
         block.byteValues[15] = dst[i + 15];
 
-        floatArray[v] = block.intValues[0] * scale;
-        floatArray[v + 1] = block.intValues[1] * scale;
-        floatArray[v + 2] = block.intValues[2] * scale;
-        floatArray[v + 3] = block.intValues[3] * scale;
+        intArray[v] = block.intValues[0];
+        intArray[v + 1] = block.intValues[1];
+        intArray[v + 2] = block.intValues[2];
+        intArray[v + 3] = block.intValues[3];
     }
 
-    for (; v < numIntegers; v++) {
-        floatArray[v] = intArray[v] * scale;
-    }
-
-    float lastX = 0;
-    float lastY = 0;
+    // Add up the steps as integers, so that a contour that ends where it starts has the same first and last vertex
+    int lastX = 0;
+    int lastY = 0;
 
     for (int i = 0; i < numIntegers - 1; i += 2) {
-        float deltaX = floatArray[i];
-        float deltaY = floatArray[i + 1];
-        lastX += deltaX;
-        lastY += deltaY;
-        floatArray[i] = lastX;
-        floatArray[i + 1] = lastY;
+        lastX += intArray[i];
+        lastY += intArray[i + 1];
+        floatArray[i] = lastX * scale;
+        floatArray[i + 1] = lastY * scale;
     }
 }
 

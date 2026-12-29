@@ -442,8 +442,8 @@ class SessionRestoreRound {
             if (!isKnown && frames.length !== request.moments.length) {
                 throw new Error("it is not known which moments the images show");
             }
-            const {channelRange, mask, pixelRange, restFreq} = request;
-            const settings = {fileId: source.frameInfo.fileId, moments: isKnown ? (moments as CARTA.Moment[]) : request.moments, regionId, spectralRange: channelRange, mask, pixelRange, keep: true, restFreq};
+            const {channelRange, mask, pixelRange, pixelRangeUnit, restFreq} = request;
+            const settings = {fileId: source.frameInfo.fileId, moments: isKnown ? (moments as CARTA.Moment[]) : request.moments, regionId, spectralRange: channelRange, mask, pixelRange, pixelRangeUnit, keep: true, restFreq};
             const message = momentCalculationOf(settings, source, region, plane, nextFileId);
             const {images} = await send(message, backendService.requestMoment(message));
             for (const {output, outcome} of images ?? []) {

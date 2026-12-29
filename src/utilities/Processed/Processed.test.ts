@@ -214,6 +214,12 @@ describe("ProtobufProcessing", () => {
             for (let i = 0; i < expectedVertices.length; i++) {
                 expect(decodedCoords[i]).toBeCloseTo(expectedVertices[i]);
             }
+
+            // The first and the last vertex of a closed contour are the same with every decimation factor.
+            for (const decimationFactor of [1, 3, 6, 7, 10]) {
+                const coordinates = ProtobufProcessing.processContourSet({...mockContourSet, decimationFactor}).coordinates!;
+                expect(Array.from(coordinates.slice(-2))).toEqual(Array.from(coordinates.slice(0, 2)));
+            }
         });
 
         test("should correctly decode Case 2 rawCoordinates using WebAssembly", () => {

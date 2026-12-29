@@ -1,6 +1,16 @@
 import {CARTA} from "carta-protobuf";
 
-import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
+import {
+    GetIntensityConversion,
+    MOMENT_TEXT,
+    NONLINEAR_SPECTRAL_AXIS_MESSAGE,
+    NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS,
+    type Point2D,
+    type WorkspaceImagePlane,
+    type WorkspaceMomentRequest,
+    type WorkspacePvRequest,
+    type WorkspaceRegionShape
+} from "models";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {regionShapeMessageOf, type ShapeInPixels, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {transformPoint} from "utilities/wcs/wcs";
@@ -26,8 +36,10 @@ export interface MomentImageRequest {
     /** The first and the last channel. */
     spectralRange: {min: number; max: number};
     mask: CARTA.MomentMask;
-    /** The pixel values of the mask, in the unit of the image. */
+    /** The pixel values of the mask */
     pixelRange: {min: number; max: number};
+    /** The unit of `pixelRange`. Left out for the unit of the image. */
+    pixelRangeUnit?: string;
     keep: boolean;
     /** In Hz. Left out if the image has none, such as a cube of velocities. */
     restFreq?: number;
@@ -208,7 +220,7 @@ export function pvProblemOf(source: FrameStore, regionId: number, channelRange?:
  * @param shouldKeep - whether the new images keep the moment images made before them.
  */
 export function momentMessageOf(settings: MomentSettings, source: FrameStore, regionId: number, shouldKeep: boolean): MomentImageRequest | undefined {
-    const {moments, channelRange, mask, pixelRange} = settings;
+    const {moments, channelRange, mask, pixelRange, pixelRangeUnit} = settings;
     if (
         !Array.isArray(moments) ||
         !moments.length ||
@@ -228,6 +240,7 @@ export function momentMessageOf(settings: MomentSettings, source: FrameStore, re
         spectralRange: {min: channelRange.min, max: channelRange.max},
         mask,
         pixelRange: {min: pixelRange.min, max: pixelRange.max},
+        ...(pixelRangeUnit ? {pixelRangeUnit} : {}),
         keep: shouldKeep,
         restFreq: source.restFreqStore?.restFreqInHz
     };
@@ -277,9 +290,21 @@ export function requestShapeOf(frame: FrameStore, regionId: number, options: Pic
     return {shape, owner: options.regionShapeOwner ?? frame.spatialReference ?? frame};
 }
 
-/** Returns the ranges of the mask of a moment request: one for all channels, or one for each channel. */
-function maskRangesOf({mask, pixelRange}: MomentImageRequest): CARTA.DoubleBounds.$Properties[] {
-    return mask === CARTA.MomentMask.None ? [] : [{min: pixelRange.min, max: pixelRange.max}];
+/**
+ * Returns the ranges of the mask of a moment request in the unit of the image: one for all channels, or one for each channel when the factor
+ * of the units depends on the channel, such as that from K to Jy/beam.
+ */
+function maskRangesOf({mask, pixelRange: {min, max}, pixelRangeUnit, spectralRange}: MomentImageRequest, frame: FrameStore): CARTA.DoubleBounds.$Properties[] {
+    if (mask === CARTA.MomentMask.None) {
+        return [];
+    }
+    const conversion = pixelRangeUnit ? GetIntensityConversion(frame.intensityConfig, pixelRangeUnit) : undefined;
+    if (!conversion) {
+        return [{min, max}];
+    }
+    const factors = conversion(new Float64Array(spectralRange.max + 1).fill(1)).subarray(spectralRange.min);
+    const ranges = Array.from(factors, factor => (factor > 0 && isFinite(factor) ? {min: min / factor, max: max / factor} : {min, max}));
+    return ranges.every(range => range.min === ranges[0].min && range.max === ranges[0].max) ? ranges.slice(0, 1) : ranges;
 }
 
 function selectionOf(frame: FrameStore, channels: {min: number; max: number} | null | undefined, plane: WorkspaceImagePlane | undefined, region: OwnedRegionShape | undefined): CARTA.ImageSelection.$Properties {
@@ -298,7 +323,7 @@ export function momentCalculationOf(request: MomentImageRequest, frame: FrameSto
         outputs: request.moments.map(moment => ({moment, fileId: newFileId()})),
         axis: CARTA.MomentAxis.SPECTRAL,
         mask: request.mask,
-        pixelRanges: maskRangesOf(request),
+        pixelRanges: maskRangesOf(request, frame),
         ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
         keep: request.keep
     };

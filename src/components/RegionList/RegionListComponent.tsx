@@ -8,7 +8,7 @@ import {action, computed, type IReactionDisposer, makeObservable, observable, re
 import {observer} from "mobx-react";
 
 import {getRegionIconOpacity, ResizeDetector} from "components/Shared";
-import {BrowserMode, DialogId, HelpType, RegionOpacity} from "enums";
+import {BrowserMode, DialogId, HelpType, RegionOpacity, SystemType} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {AppStore, type DefaultWidgetConfig, DialogStore, FileBrowserStore, type WidgetProps} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type RegionSetStore, RegionStore, WCS_PRECISION} from "stores/Frame";
@@ -758,7 +758,7 @@ export class RegionCenter extends React.Component<{region: RegionStore; frame: F
     public render() {
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = AppStore.Instance.overlaySettings.global.explicitSystem;
+        const {explicitSystem, system} = AppStore.Instance.overlaySettings.global;
         const formatX = AppStore.Instance.overlaySettings.numbers.formatTypeX;
         const formatY = AppStore.Instance.overlaySettings.numbers.formatTypeY;
         /* eslint-enable @typescript-eslint/no-unused-vars */
@@ -771,7 +771,7 @@ export class RegionCenter extends React.Component<{region: RegionStore; frame: F
 
         // The cursor info also has the world coordinates of images without celestial coordinates, such as PV images and previews
         const cursorWCSPoint = region.regionId === CURSOR_REGION_ID ? frame.cursorInfo?.infoWCS : null;
-        if (!cursorWCSPoint && !frame.isValidWcs) {
+        if (!cursorWCSPoint && (!frame.isValidWcs || system === SystemType.Image)) {
             const pixelCenter = `(${toFixed(center.x, 1)}, ${toFixed(center.y, 1)})`;
             // The cursor row of these images is in world coordinates, so the unit tells the other rows apart
             return frame.isNormalImage ? pixelCenter : `${pixelCenter} px`;

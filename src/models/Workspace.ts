@@ -465,6 +465,8 @@ export interface WorkspaceMomentRequest {
     /** How the pixel range masks the cube. */
     mask: CARTA.MomentMask;
     pixelRange: {min: number; max: number};
+    /** The unit of `pixelRange`. Left out for the unit of the image. */
+    pixelRangeUnit?: string;
     /** The rest frequency that the moments were made with, in Hz. Left out if there was none. */
     restFreq?: number;
     /** The shape of the region when the moments were made. Left out for the whole image. */

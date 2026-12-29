@@ -705,6 +705,7 @@ export class WorkspaceSnapshotter {
             channelRange: {...request.channelRange},
             mask: request.mask,
             pixelRange: {...request.pixelRange},
+            ...(request.pixelRangeUnit ? {pixelRangeUnit: request.pixelRangeUnit} : {}),
             ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
             ...this.regionShapeFieldOf(request),
             ...WorkspaceSnapshotter.planeFieldOf(request)

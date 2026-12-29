@@ -267,20 +267,14 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
             widgetStore.setSelectedChannelRange(0, 2);
             widgetStore.setSelectedDisplayMaskRange(1000, 1500);
             widgetStore.requestMoment();
-            const {pixelRange} = (appStore.requestMoment as Mock).mock.calls[0][0];
-            return [pixelRange.min, pixelRange.max];
+            const {pixelRange, pixelRangeUnit} = (appStore.requestMoment as Mock).mock.calls[0][0];
+            return {pixelRange, pixelRangeUnit};
         };
 
-        test("is sent in the unit of the image", () => {
-            expect(requestMaskRange({nativeIntensityUnit: "K"}, "K")).toEqual([1000, 1500]);
-            expect(requestMaskRange({nativeIntensityUnit: "K"}, "mK")).toEqual([1, 1.5]);
-        });
-
-        test("uses the beam and the frequency of the middle channel", () => {
-            const [min, max] = requestMaskRange({nativeIntensityUnit: "Jy/beam", bmaj: [1, 2, 3], bmin: [1, 2, 3], freqGHz: [100, 200, 300]}, "K");
-            const kelvinPerJyBeam = 1.222e6 / (200 * 200 * 2 * 2);
-            expect(min).toBeCloseTo(1000 / kelvinPerJyBeam);
-            expect(max).toBeCloseTo(1500 / kelvinPerJyBeam);
+        test("is given with the unit that the profile shows, if that is not the unit of the image", () => {
+            const pixelRange = {min: 1000, max: 1500};
+            expect(requestMaskRange({nativeIntensityUnit: "K"}, "K")).toEqual({pixelRange, pixelRangeUnit: undefined});
+            expect(requestMaskRange({nativeIntensityUnit: "K"}, "mK")).toEqual({pixelRange, pixelRangeUnit: "mK"});
         });
     });
 

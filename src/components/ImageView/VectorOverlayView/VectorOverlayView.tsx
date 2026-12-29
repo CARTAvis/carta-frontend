@@ -92,6 +92,9 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
 
             const vectorOverlayFrames = appStore.vectorOverlayFrames.get(baseFrame);
             this.resizeAndClearCanvas();
+            // The edges of the vectors fade out, over the vectors below them. The shader gives colors that are multiplied with alpha.
+            this.gl.enable(GL2.BLEND);
+            this.gl.blendFunc(GL2.ONE, GL2.ONE_MINUS_SRC_ALPHA);
             if (vectorOverlayFrames) {
                 // Render back-to-front to preserve ordering
                 for (let i = vectorOverlayFrames.length - 1; i >= 0; --i) {

@@ -1,6 +1,7 @@
 import {act, render} from "@testing-library/react";
 import {observable, runInAction} from "mobx";
 
+import {SystemType} from "enums";
 import {AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type RegionStore} from "stores/Frame";
 
@@ -36,6 +37,15 @@ describe("RegionCenter", () => {
 
     test("shows another region of such an image in pixels, with the unit", () => {
         expect(renderCenter(regionOf(1), frameOf({x: "0.5", y: "3.2"})).textContent).toBe("(1.0, 54.5) px");
+    });
+
+    test("shows pixels in an image with world coordinates when the overlay shows image coordinates", () => {
+        const {global} = AppStore.Instance.overlaySettings;
+        const system = global.system;
+        const frame = {isValidWcs: true, isNormalImage: true, wcsInfoForTransformation: 1, cursorInfo: {infoWCS: null}};
+        act(() => runInAction(() => (global.system = SystemType.Image)));
+        expect(renderCenter(regionOf(1), frame as never).textContent).toBe("(1.0, 54.5)");
+        act(() => runInAction(() => (global.system = system)));
     });
 
     test("shows Invalid when the center stops being a number", () => {

@@ -56,6 +56,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed catalog sources getting the same color, size or orientation when the values of the column are large and differ little, such as dates.
 * Fixed values of images with 64-bit pixels losing digits in the cursor information, profiles and statistics. The cursor information and the profilers show more digits when the values differ little.
 * Fixed the RMS in the spatial and spectral profilers being wrong for large values that differ little, such as dates.
+* Fixed the list of HiPS surveys being empty ([#3136](https://github.com/CARTAvis/carta-frontend/issues/3136)).
+* Fixed the mask of moment images being inaccurate when the factor of the intensity unit differs between channels ([#3219](https://github.com/CARTAvis/carta-frontend/issues/3219)).
+* Fixed gaps in closed contours ([#3145](https://github.com/CARTAvis/carta-frontend/issues/3145)).
+* Fixed seams in the blocks of vector overlays, and the lines being wider than set ([#3143](https://github.com/CARTAvis/carta-frontend/issues/3143)).
+* Fixed an export of an image view that is too large for the browser giving an empty image without a message ([#3109](https://github.com/CARTAvis/carta-frontend/issues/3109)).
+* Fixed the Region List showing world coordinates when the overlay shows image coordinates ([#3087](https://github.com/CARTAvis/carta-frontend/issues/3087)).
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.

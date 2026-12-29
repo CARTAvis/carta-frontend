@@ -237,6 +237,8 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
         if (gl.drawingBufferWidth !== gl.canvas.width || gl.drawingBufferHeight !== gl.canvas.height) {
             appStore.decreaseImageRatio();
+        } else if (appStore.isImageViewTooLarge) {
+            appStore.setIsImageViewTooLarge(false);
         }
     }
 

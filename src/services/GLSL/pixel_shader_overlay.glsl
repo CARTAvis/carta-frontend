@@ -11,25 +11,18 @@ in float v_length;
 out vec4 outColor;
 
 void main() {
-    float W = uIntensityPlot ? v_length : uCanvasSpaceLineWidth;
+    float W = uCanvasSpaceLineWidth;
     float L = v_length;
     float F = uFeatherWidth;
-    float Fx = F;
-    float x = abs(v_location.x);
-    float y = abs(v_location.y);
-    float alphaX, alphaY;
-    if (x < 0.5 * W - Fx) {
-        alphaX = 1.0;
-    } else {
-        alphaX = 1.0 - smoothstep(x, 0.5 * W - Fx, 0.5 * W + Fx);
+    float alpha = 1.0;
+    // The blocks of an intensity plot touch each other, so only lines fade out. The fade ends at the edge of the quad.
+    if (!uIntensityPlot) {
+        float x = abs(v_location.x);
+        float y = abs(v_location.y);
+        alpha = (1.0 - smoothstep(0.5 * (W - F), 0.5 * (W + F), x)) * (1.0 - smoothstep(0.5 * (L - F), 0.5 * (L + F), y));
     }
 
-    if (y < 0.5 * L - F) {
-        alphaY = 1.0;
-    } else {
-        alphaY = 1.0 - smoothstep(y, 0.5 * L - F, 0.5 * L + F);
-    }
-
-    float alpha = alphaX * alphaY;
-    outColor = vec4(v_colour.rgb, v_colour.a * alpha);
+    // The canvas takes colors that are multiplied with alpha.
+    float outAlpha = v_colour.a * alpha;
+    outColor = vec4(v_colour.rgb * outAlpha, outAlpha);
 }

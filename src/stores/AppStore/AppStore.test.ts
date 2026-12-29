@@ -1671,6 +1671,22 @@ describe("AppStore.waitForImageData", () => {
         expect(appStore.isExportingImage).toBe(false);
     });
 
+    test("gives an error for an image view that the browser cannot draw or encode", () => {
+        showImage();
+        rs.spyOn(appStore, "activeFrame", "get").mockReturnValue({overlayStore: {padding: {}}} as never);
+        const show = rs.spyOn(AppToaster, "show").mockImplementation(async () => {});
+        const size = rs.spyOn(appStore, "fullViewWidth", "get").mockReturnValue(0);
+        expect(() => appStore.getImageDataUrl("white")).toThrow("The image view is empty");
+
+        size.mockReturnValue(9000);
+        rs.spyOn(appStore, "fullViewHeight", "get").mockReturnValue(600);
+        appStore.decreaseImageRatio();
+        appStore.decreaseImageRatio();
+        expect(show).toHaveBeenCalledTimes(1);
+        expect(() => appStore.getImageDataUrl("white")).toThrow("The image view is too large for this browser");
+        appStore.setIsImageViewTooLarge(false);
+    });
+
     test("returns when the canvas has redrawn", async () => {
         rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(() => appStore.setIsCanvasUpdated(true));
         await expect(appStore.waitForImageData(5000)).resolves.toEqual([]);
