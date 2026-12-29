@@ -296,19 +296,19 @@ describe("getPanelSvg", () => {
             [50, -4, 0],
             [50, 84, 0],
             [-0.95, 40, 0],
-            [-1.1, 40, 0],
+            [-2.1, 40, 0],
             [NaN, 40, 0]
         ];
         frame.vectorOverlayStore.tiles = [{numVertices: centers.length, vertexData: Float32Array.from(centers.flatMap(([x, y, angle]) => [x, y, 0.5, angle]))}];
         const lines = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelectorAll("#vector-overlay line");
         expect(lines).toHaveLength(5);
-        expect(lines?.[0]).toHaveAttribute("x1", "-9.00");
-        expect(lines?.[1]).toHaveAttribute("x2", "109.00");
-        expect(lines?.[2]).toHaveAttribute("y2", "89.00");
-        expect(lines?.[3]).toHaveAttribute("y1", "-9.00");
+        expect(lines?.[0]).toHaveAttribute("x1", "-9.50");
+        expect(lines?.[1]).toHaveAttribute("x2", "109.50");
+        expect(lines?.[2]).toHaveAttribute("y2", "89.50");
+        expect(lines?.[3]).toHaveAttribute("y1", "-9.50");
     });
 
-    test("retains intensity squares intersecting the viewport by their set size", () => {
+    test("retains intensity squares intersecting the viewport with the pixel that the shader adds", () => {
         frame.vectorOverlayConfig.intensitySource = VectorOverlaySource.None;
         frame.vectorOverlayConfig.angularSource = VectorOverlaySource.None;
         const centers = [
@@ -316,29 +316,29 @@ describe("getPanelSvg", () => {
             [104.95, 40],
             [50, -4.95],
             [50, 84.95],
-            [-5.1, 40],
-            [105.1, 40],
-            [50, -5.1],
-            [50, 85.1]
+            [-6.1, 40],
+            [106.1, 40],
+            [50, -6.1],
+            [50, 86.1]
         ];
         frame.vectorOverlayStore.tiles = [{numVertices: centers.length, vertexData: Float32Array.from(centers.flatMap(([x, y]) => [x, y, 0.5, 0]))}];
         const squares = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelectorAll("#vector-overlay rect");
         expect(squares).toHaveLength(4);
-        squares?.forEach(square => expect(square).toHaveAttribute("width", "10.00"));
+        squares?.forEach(square => expect(square).toHaveAttribute("width", "11.00"));
     });
 
-    test.each([0.5, 2])("draws vectors at their set size for a frame with spatial scale %s", scale => {
+    test.each([0.5, 2])("draws vectors as large as the shader does for a frame with spatial scale %s", scale => {
         frame.spatialTransform = {scale, rotation: 0, translation: {x: 0, y: 0}, origin: {x: 0, y: 0}};
         frame.vectorOverlayConfig.intensitySource = VectorOverlaySource.None;
         frame.vectorOverlayStore.tiles = [{numVertices: 1, vertexData: new Float32Array([50, 40, 0.5, 0])}];
         const line = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#vector-overlay line");
-        // Thickness 2, as the shader's edge coverage adds up to it.
-        expect(line).toHaveAttribute("stroke-width", "2");
+        // Thickness 2, and the pixel that the shader adds.
+        expect(line).toHaveAttribute("stroke-width", "3");
 
         frame.vectorOverlayConfig.angularSource = VectorOverlaySource.None;
         const square = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never)?.querySelector("#vector-overlay rect");
-        // Length 10, with no feather.
-        expect(square).toHaveAttribute("width", "10.00");
+        // Length 10, and the same pixel.
+        expect(square).toHaveAttribute("width", "11.00");
     });
 
     test("omits wholly offscreen dense vector tiles from the SVG", () => {
@@ -394,7 +394,7 @@ describe("getPanelSvg", () => {
 
         expect(lines).toHaveLength(3);
         lines?.forEach((line, index) => {
-            expect(Number(line.getAttribute("x2")) - Number(line.getAttribute("x1"))).toBeCloseTo(lengths[index]);
+            expect(Number(line.getAttribute("x2")) - Number(line.getAttribute("x1"))).toBeCloseTo(lengths[index] + 1);
             expect(line.getAttribute("y2")).toBe(line.getAttribute("y1"));
             expect(line).toHaveAttribute("stroke", hasRange && index === 0 ? "rgba(0, 10, 20, 1)" : "rgba(100, 110, 120, 1)");
         });
@@ -411,7 +411,7 @@ describe("getPanelSvg", () => {
         const dx = Number(line?.getAttribute("x2")) - Number(line?.getAttribute("x1"));
         const dy = Number(line?.getAttribute("y2")) - Number(line?.getAttribute("y1"));
 
-        expect(Math.hypot(dx, dy)).toBeCloseTo(10, 1);
+        expect(Math.hypot(dx, dy)).toBeCloseTo(11, 1);
     });
 
     test("maps only the vector center through a spatial control map", () => {
@@ -430,7 +430,7 @@ describe("getPanelSvg", () => {
 
         expect(transformPoint).toHaveBeenCalledTimes(2);
         expect(getControlMap).toHaveBeenCalledTimes(1);
-        expect(Number(line?.getAttribute("y2")) - Number(line?.getAttribute("y1"))).toBeCloseTo(10);
+        expect(Number(line?.getAttribute("y2")) - Number(line?.getAttribute("y1"))).toBeCloseTo(11);
         expect(line).toHaveAttribute("x1", "40.00");
     });
 

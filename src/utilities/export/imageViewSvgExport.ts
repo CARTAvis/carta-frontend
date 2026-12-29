@@ -15,6 +15,7 @@ import {renderColorbarToSvg} from "./colorbarSvgExport";
 import {renderContoursToSvg} from "./contourSvgExport";
 import {findElementInAllDocuments, getChannelMapLabelBounds} from "./imageExportDom";
 import {createImageToCanvasMapper, createOverlayPointTransform, getDestinationFrameView} from "./imageViewSvgGeometry";
+import {canShowTextInPdf} from "./pdfFont";
 import {renderRegionsToSvg} from "./regionSvgExport";
 import {renderScaleBarToSvg} from "./scaleBarSvgExport";
 import {sampleSvgColormapColor} from "./svgColor";
@@ -231,10 +232,10 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
                 const canvasCenter = toCanvasPoint(transformedCenter);
                 const angle = style.getAngle(rawAngleDegrees);
                 if (!isFinite(canvasCenter.x) || !isFinite(canvasCenter.y) || !isFinite(angle)) continue;
-                // Retain edge-crossing geometry, including the stroke width.
+                // Retain edge-crossing geometry, including the stroke width and the pixel that the shader adds.
                 // Allow for rounding when SVG coordinates are serialized.
-                const halfWidth = (isIntensityPlot ? lineLength / 2 : (Math.abs(Math.cos(angle)) * lineLength) / 2 + lineWidth / 2) + 0.01;
-                const halfHeight = (isIntensityPlot ? lineLength / 2 : (Math.abs(Math.sin(angle)) * lineLength) / 2 + lineWidth / 2) + 0.01;
+                const halfWidth = (isIntensityPlot ? lineLength / 2 : (Math.abs(Math.cos(angle)) * lineLength) / 2 + lineWidth / 2) + pixelRatio + 0.01;
+                const halfHeight = (isIntensityPlot ? lineLength / 2 : (Math.abs(Math.sin(angle)) * lineLength) / 2 + lineWidth / 2) + pixelRatio + 0.01;
                 if (canvasCenter.x + halfWidth < 0 || canvasCenter.x - halfWidth > layerWidth || canvasCenter.y + halfHeight < 0 || canvasCenter.y - halfHeight > layerHeight) continue;
                 exportPositions.push(canvasCenter.x, canvasCenter.y, lineLength, angle);
                 strokeColors.push(style.getColor(intensity));
@@ -242,7 +243,7 @@ function buildVectorOverlaySvg(frame: FrameStore, padding: Padding, pixelRatio: 
         });
 
         if (exportPositions.length) {
-            const vectorSvg = renderVectorOverlayToSvg(exportPositions, exportPositions.length / 4, 1, lineWidth, strokeColors, padding.left * pixelRatio, padding.top * pixelRatio, isIntensityPlot);
+            const vectorSvg = renderVectorOverlayToSvg(exportPositions, exportPositions.length / 4, 1, lineWidth, strokeColors, padding.left * pixelRatio, padding.top * pixelRatio, isIntensityPlot, pixelRatio);
             group.appendChild(vectorSvg);
         }
     }
@@ -309,7 +310,7 @@ function buildChannelMapAstSvg(frame: FrameStore, image: ImageViewItem, overlayS
 }
 
 function containsUnsupportedPdfText(layer: SVGElement | null): boolean {
-    return Boolean(layer && [...layer.querySelectorAll("text")].some(text => /[^\u0000-\u00ff]/u.test(text.textContent ?? "")));
+    return Boolean(layer && [...layer.querySelectorAll("text")].some(text => !canShowTextInPdf(text.textContent ?? "")));
 }
 
 function appendRasterizedCanvases(panel: HTMLElement, canvasSelector: string, wrapperSelector: string, pixelRatio: number, target: SVGGElement): boolean {

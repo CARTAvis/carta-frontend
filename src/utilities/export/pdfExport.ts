@@ -1,6 +1,7 @@
 import {jsPDF} from "jspdf";
 import {svg2pdf} from "svg2pdf.js";
 
+import {addPdfUnicodeFont} from "./pdfFont";
 import {createSrgbIccProfile} from "./srgbIccProfile";
 import {createSvgElement, namespaceSvgIds} from "./svgExport";
 
@@ -159,6 +160,7 @@ export async function downloadPdf(svgElement: SVGSVGElement, filename: string): 
         format: [width, height]
     });
     addSrgbColorProfile(pdf);
+    await addPdfUnicodeFont(pdf, pdfSvg);
 
     await svg2pdf(pdfSvg, pdf, {x: 0, y: 0, width, height});
     pdf.save(filename);

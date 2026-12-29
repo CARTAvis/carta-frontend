@@ -45,7 +45,9 @@ export default defineConfig({
         distPath: {
             root: "build"
         },
-        assetPrefix: "auto"
+        assetPrefix: "auto",
+        // The licence of the font that PDF exports embed
+        copy: [{from: "./node_modules/@expo-google-fonts/arimo/LICENSE_FONT", to: "static/assets/Arimo-LICENSE.txt"}]
     },
     server: {
         open: true,
