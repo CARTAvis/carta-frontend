@@ -9,6 +9,7 @@ import {ImageType} from "enums";
 import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "models";
 import {NO_CHANNEL, PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
+import type {ColorBlendingStore} from "stores/ColorBlendingStore/ColorBlendingStore";
 import {type FrameStore} from "stores/Frame";
 import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, NUM_TEXTURE_COLOR_MAPS, smoothStep} from "utilities";
 
@@ -27,6 +28,14 @@ export class RasterViewComponentProps {
     channel?: number[];
 }
 
+/** The pixels that the raster shader draws. The others are transparent. The shader has the same numbers. */
+enum PixelSelection {
+    All = 0,
+    WithValue = 1,
+    NaN = 2,
+    NaNAsBlack = 3
+}
+
 @observer
 export class RasterViewComponent extends React.Component<RasterViewComponentProps> {
     private sub: Subscription;
@@ -34,6 +43,8 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     private gl: WebGL2RenderingContext;
     private updateCanvasFrame: number | undefined;
     private static readonly Float32Max = 3.402823466e38;
+    /** Where a color blending collects the pixels without a value, and those with one. */
+    private readonly maskCanvases = [document.createElement("canvas"), document.createElement("canvas")];
 
     @observable private channels: number[] | undefined;
     @observable private image: ImageItem | undefined;
@@ -165,36 +176,74 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
+        const render = (frame: FrameStore, selection: PixelSelection): boolean => {
+            const histStokesIndex = frame.renderConfig.stokesIndex;
+            const histChannel = frame.renderConfig.histChannel;
+            // The histogram of a channel is set when the frame of the channel is complete. Until then, the canvas keeps the last picture.
+            const isReady = (frame.channel === histChannel || frame.isPreview || AppStore.Instance.channelMapStore.isChannelMapEnabled) && (frame.stokes === histStokesIndex || frame.polarizations.indexOf(frame.stokes) === histStokesIndex);
+            if (isReady) {
+                this.updateUniforms(frame, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), this.props.pixelHighlightValue, selection);
+                if (channel && isFinite((channel as number[]).length)) {
+                    this.renderMultipleCanvas(frame);
+                } else {
+                    this.renderCanvas(frame, xOffset, yOffset, renderWidth, renderHeight, frame.channel);
+                }
+            }
+            return isReady;
+        };
+        const copyTo = (target: CanvasRenderingContext2D) => target.drawImage(this.gl.canvas, column * w, row * h, w, h, 0, 0, w, h);
+
         if (image?.type === ImageType.COLOR_BLENDING) {
-            ctx.globalCompositeOperation = "lighter";
+            this.drawColorBlending(ctx, image.store, render, copyTo);
+        } else {
+            render(baseFrame, PixelSelection.All);
+            copyTo(ctx);
         }
+    };
 
-        const frames = this.props.image?.type === ImageType.COLOR_BLENDING ? this.props.image?.store?.frames : [this.props.image?.store];
+    /** Adds up the layers. A pixel without a value adds nothing, and has the NaN color only where no visible layer has a value. */
+    private drawColorBlending(ctx: CanvasRenderingContext2D, {frames, alpha}: ColorBlendingStore, render: (frame: FrameStore, selection: PixelSelection) => boolean, copyTo: (target: CanvasRenderingContext2D) => void) {
+        const {width, height} = ctx.canvas;
+        const [nanPixels, valuePixels] = this.maskCanvases.map(canvas => {
+            const context = canvas.getContext("2d");
+            if (canvas.width !== width || canvas.height !== height) {
+                Object.assign(canvas, {width, height});
+            } else {
+                context?.clearRect(0, 0, width, height);
+            }
+            return context;
+        });
+        ctx.globalCompositeOperation = "lighter";
         frames.forEach((frame, index) => {
-            if (frame) {
-                const histStokesIndex = frame.renderConfig.stokesIndex;
-                const histChannel = frame.renderConfig.histChannel;
-                if (
-                    // The histogram of a channel is set when the frame of the channel is complete. Until then, the canvas keeps the last picture.
-                    (frame.channel === histChannel || frame.isPreview || AppStore.Instance.channelMapStore.isChannelMapEnabled) &&
-                    (frame.stokes === histStokesIndex || frame.polarizations.indexOf(frame.stokes) === histStokesIndex)
-                ) {
-                    this.updateUniforms(frame, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), this.props.pixelHighlightValue);
-                    if (channel && isFinite((channel as number[]).length)) {
-                        this.renderMultipleCanvas(frame);
-                    } else {
-                        this.renderCanvas(frame, xOffset, yOffset, renderWidth, renderHeight, frame.channel);
-                    }
-                }
-
-                if (image?.type === ImageType.COLOR_BLENDING) {
-                    ctx.globalAlpha = image?.store?.alpha[index];
-                }
-
-                ctx.drawImage(this.gl.canvas, column * w, row * h, w, h, 0, 0, w, h);
+            const opacity = alpha[index];
+            if (!frame || !(opacity > 0)) {
+                return;
+            }
+            // Black adds no color, and keeps the background from shining through a layer that is not opaque.
+            if (!render(frame, PixelSelection.NaNAsBlack)) {
+                return;
+            }
+            ctx.globalAlpha = opacity;
+            copyTo(ctx);
+            if (nanPixels && valuePixels) {
+                render(frame, PixelSelection.WithValue);
+                copyTo(valuePixels);
+                render(frame, PixelSelection.NaN);
+                copyTo(nanPixels);
             }
         });
-    };
+        ctx.globalAlpha = 1;
+        if (nanPixels && valuePixels) {
+            nanPixels.globalCompositeOperation = "destination-out";
+            nanPixels.drawImage(valuePixels.canvas, 0, 0);
+            nanPixels.globalCompositeOperation = "source-over";
+            ctx.globalCompositeOperation = "destination-in";
+            ctx.drawImage(valuePixels.canvas, 0, 0);
+            ctx.globalCompositeOperation = "lighter";
+            ctx.drawImage(nanPixels.canvas, 0, 0);
+        }
+        ctx.globalCompositeOperation = "source-over";
+    }
 
     private updateCanvasSize(frame: FrameStore, renderWidth: number, renderHeight: number, numImageColumns: number, numImageRows: number) {
         const webGLService = frame.isPreview ? PreviewWebGLService.Instance : TileWebGLService.Instance;
@@ -226,7 +275,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         }
     }
 
-    private updateUniforms(frame: FrameStore, renderWidth: number, renderHeight: number, pixelHighlightValue: number) {
+    private updateUniforms(frame: FrameStore, renderWidth: number, renderHeight: number, pixelHighlightValue: number, selection: PixelSelection) {
         const appStore = AppStore.Instance;
         const webGLService = frame.isPreview ? PreviewWebGLService.Instance : TileWebGLService.Instance;
         const shaderUniforms = webGLService.shaderUniforms;
@@ -239,6 +288,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             } else if (renderConfig.colorMapIndex >= NUM_TEXTURE_COLOR_MAPS && renderConfig.monoColormapHex) {
                 tileRenderService.setCustomGradientUniforms(renderConfig.monoColormapHex);
             }
+            this.gl.uniform1i(shaderUniforms.PixelSelection, selection);
             this.gl.uniform1f(shaderUniforms.MinVal, renderConfig.scaleMinVal);
             this.gl.uniform1f(shaderUniforms.MaxVal, renderConfig.scaleMaxVal);
             this.gl.uniform1i(shaderUniforms.CmapIndex, renderConfig.colorMapIndex);

@@ -24,6 +24,8 @@ uniform float uContrast;
 uniform float uGamma;
 uniform float uAlpha;
 uniform vec4 uNaNColor;
+// 0: all pixels, 1: only those with a value, 2: only NaN, 3: all, with NaN in black
+uniform int uPixelSelection;
 
 // Tile texture parameters in pixels
 uniform float uTileBorder;
@@ -86,6 +88,10 @@ void main(void) {
 
     float range = uMaxVal - uMinVal;
     float rawVal = texelFetch(uDataTexture, texCoordsPixel, 0).r;
+    if ((uPixelSelection == 1 && isNaN(rawVal)) || (uPixelSelection == 2 && !isNaN(rawVal))) {
+        outColor = vec4(0.0);
+        return;
+    }
 
     // Scaling types
     // LINEAR (Default: uScaleType == LINEAR)
@@ -150,7 +156,7 @@ void main(void) {
 
     // Apply pixel highlight
     if (isNaN(rawVal)) {
-        outColor = uNaNColor * uNaNColor.a;
+        outColor = uPixelSelection == 3 ? vec4(0.0, 0.0, 0.0, 1.0) : uNaNColor * uNaNColor.a;
     } else if (rawVal < uPixelHighlightVal) {
         outColor = vec4(x, x, x, 1);
     } else if (uCmapIndex == -1 || uCmapIndex >= uNumCmaps) {
