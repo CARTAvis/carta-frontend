@@ -2532,7 +2532,8 @@ export class AppStore {
                                 "offline",
                                 true
                             )
-                            .then(this.onReconnectAlertClosed);
+                            // Every button of the alert reconnects. When alerts are not shown, nobody was asked, and a server that is gone would be tried again without end.
+                            .then(shouldRetry => (shouldRetry === null ? undefined : this.onReconnectAlertClosed()));
 
                         if (this.layoutStore?.layoutModel) {
                             for (const [, layoutConfig] of this.layoutStore.layoutModel.getLayouts()) {

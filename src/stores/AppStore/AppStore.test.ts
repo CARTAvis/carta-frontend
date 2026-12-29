@@ -7,7 +7,7 @@ import {CatalogOverlay, CatalogSystemType, CatalogType, ConnectionStatus, ImageT
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
-import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, NoticeLog, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
@@ -1729,6 +1729,25 @@ describe("AppStore after a reconnect", () => {
         expect(requestTiles).toHaveBeenCalledTimes(1);
         // The restored image takes the last channel.
         expect(frame.channel).toBe(3);
+    });
+
+    test.each([
+        [true, 1],
+        [false, 0]
+    ])("with alerts shown: %s, a lost connection is tried again %i time(s)", async (areAlertsShown, count) => {
+        connect.mockRejectedValue("no server");
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        setStatus(ConnectionStatus.ACTIVE);
+        NoticeLog.Instance.areAlertsShown = areAlertsShown;
+        try {
+            setStatus(ConnectionStatus.CLOSED);
+            // The user closes the alert, if there is one.
+            appStore.alertStore.handleInteractiveAlertClosed(false);
+            await new Promise(resolve => setTimeout(resolve));
+            expect(connect).toHaveBeenCalledTimes(count);
+        } finally {
+            NoticeLog.Instance.areAlertsShown = true;
+        }
     });
 
     test("restores nothing when the connection fails", async () => {

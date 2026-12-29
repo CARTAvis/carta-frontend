@@ -97,9 +97,10 @@ export class AlertStore {
         return this.interactionPromise.promise;
     };
 
-    @action showRetryAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+    /** Asks whether to try again. Resolves when the user closes the alert, or to null at once when alerts are not shown, because then nobody is asked. */
+    @action showRetryAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false): Promise<boolean | null> => {
         if (!this.isShown("warning", text)) {
-            return Promise.resolve(false);
+            return Promise.resolve(null);
         }
         this.interactiveAlertText = text;
         this.alertIcon = icon;

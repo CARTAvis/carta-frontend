@@ -75,7 +75,7 @@ describe("AlertStore for scripts", () => {
         try {
             alertStore.showAlert("Hidden alert");
             await expect(alertStore.showInteractiveAlert("Continue?")).resolves.toBe(false);
-            await expect(alertStore.showRetryAlert("Reconnect?")).resolves.toBe(false);
+            await expect(alertStore.showRetryAlert("Reconnect?")).resolves.toBeNull();
             expect(alertStore.isAlertVisible).toBe(false);
         } finally {
             log.areAlertsShown = true;
