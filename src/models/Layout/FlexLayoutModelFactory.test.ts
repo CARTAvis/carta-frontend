@@ -103,6 +103,40 @@ describe("FlexLayoutModelFactory", () => {
         expect(StripInstanceIds(extractedConfig)).toStrictEqual(expectedConfig);
     });
 
+    test("leaves out the widgets of snippets, and keeps the same tab active", () => {
+        const modelJson: any = {
+            layout: {
+                type: "row",
+                children: [
+                    {
+                        type: "tabset",
+                        selected: 2,
+                        children: [
+                            {type: "tab", id: "image-view", component: "image-view"},
+                            {type: "tab", id: "plot", component: "custom"},
+                            {type: "tab", id: "log-0", component: "log"}
+                        ]
+                    },
+                    {type: "tabset", children: [{type: "tab", id: "form", component: "custom"}]}
+                ]
+            }
+        };
+
+        expect(StripInstanceIds(extractAbstractConfig(modelJson, "regular"))).toEqual({
+            type: "row",
+            content: [
+                {
+                    type: "stack",
+                    activeItemIndex: 1,
+                    content: [
+                        {type: "component", id: "image-view"},
+                        {type: "component", id: "log"}
+                    ]
+                }
+            ]
+        });
+    });
+
     test("keeps a maximized stack maximized in the layout copy of a workspace", () => {
         const dockedConfig = {
             type: "row",

@@ -213,6 +213,10 @@ export class LayoutConfig {
         const isWorkspace = persistence === "workspace";
         // Extract abstract config from FlexLayout model JSON
         const abstractConfig = extractAbstractConfig(modelJson, persistence);
+        // Only widgets of snippets are docked, and a layout does not accept an empty docked area
+        if (!abstractConfig) {
+            return null;
+        }
 
         const configToSave = {
             layoutVersion: LayoutConfig.currentSchemaVersion,
@@ -233,8 +237,8 @@ export class LayoutConfig {
             floatingWidgets.sort((a, b) => zIndexOf(a) - zIndexOf(b));
         }
         floatingWidgets.forEach((config: WidgetConfig) => {
-            // skip saving floating settings panel
-            if (config?.type === "floating-settings") {
+            // Skip the settings panels, and the widgets of snippets, which only the running snippet can fill
+            if (config?.type === "floating-settings" || config?.type === "custom") {
                 return;
             }
             const floatingConfig: any = {

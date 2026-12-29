@@ -3,13 +3,14 @@ import * as AST from "ast_wrapper";
 import axios from "axios";
 import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
+import {type ChartConfiguration} from "chart.js";
 import * as _ from "lodash";
 import Long from "long";
 import {action, autorun, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
-import {getImageViewCanvas, PvGeneratorComponent} from "components";
+import {CustomWidgetComponent, getImageViewCanvas, PvGeneratorComponent} from "components";
 import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Shared";
 import {
     AnimationMode,
@@ -81,8 +82,10 @@ import {
     SpatialProfileStore,
     SpectralProfileStore,
     TimeSeriesStore,
+    WidgetConfig,
     WidgetsStore
 } from "stores";
+import {CustomUIStore, toCustomUIHostId} from "stores/CustomUI/CustomUIStore";
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
@@ -297,6 +300,7 @@ export class AppStore {
     readonly widgetsStore: WidgetsStore;
     readonly imageFittingStore: ImageFittingStore;
     readonly channelMapStore: ChannelMapStore;
+    readonly customUIStore: CustomUIStore;
     /** Management of the virtual time-series axis. */
     readonly timeSeriesStore: TimeSeriesStore;
     /** Management of HiPS data queries. */
@@ -2445,6 +2449,50 @@ export class AppStore {
         this.imageFittingStore = ImageFittingStore.Instance;
         this.channelMapStore = ChannelMapStore.Instance;
         this.timeSeriesStore = TimeSeriesStore.Instance;
+        this.customUIStore = CustomUIStore.Instance;
+        const isCustomUIShown = (id: string, surface: "widget" | "dialog") => {
+            const hostId = toCustomUIHostId(id);
+            return surface === "widget" ? this.widgetsStore.floatingWidgets.some(w => w.id === hostId) || this.layoutStore.hasTab(hostId) : !!this.dialogStore.dialogVisible.get(hostId);
+        };
+        this.customUIStore.setHostHandlers({
+            isShown: isCustomUIShown,
+            floatWidget: (id, def) => {
+                const hostId = toCustomUIHostId(id);
+                const config = new WidgetConfig(hostId, {
+                    ...CustomWidgetComponent.WidgetConfig,
+                    id: hostId,
+                    type: CustomWidgetComponent.WidgetConfig.type,
+                    title: def.title ?? "Custom",
+                    defaultWidth: def.width ?? CustomWidgetComponent.WidgetConfig.defaultWidth,
+                    defaultHeight: def.height ?? CustomWidgetComponent.WidgetConfig.defaultHeight
+                });
+                this.widgetsStore.addFloatingWidget(config);
+            },
+            closeWidget: id => {
+                this.widgetsStore.removeFloatingWidget(toCustomUIHostId(id));
+                this.layoutStore.closeTab(toCustomUIHostId(id));
+            },
+            openDialog: id => this.dialogStore.showDialog(toCustomUIHostId(id)),
+            closeDialog: id => this.dialogStore.hideDialog(toCustomUIHostId(id))
+        });
+
+        // Detect when a custom widget/dialog is actually closed (user action or programmatic) so
+        // the CustomUIStore can fire the snippet's onClose handle callback. Custom widgets are then
+        // neither floating nor docked; custom dialogs flip to hidden in the dialog-visibility map.
+        reaction(
+            () =>
+                Array.from(this.customUIStore.definitions.values())
+                    .filter(def => isCustomUIShown(def.id, def.surface))
+                    .map(def => def.id),
+            (currentOpen, previousOpen) => {
+                const currentSet = new Set(currentOpen);
+                for (const id of previousOpen ?? []) {
+                    if (!currentSet.has(id)) {
+                        this.customUIStore.notifyClosed(id);
+                    }
+                }
+            }
+        );
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
@@ -4529,4 +4577,26 @@ export class AppStore {
             regionProfileStoreMap.get(regionId)?.resetProfilesProgress();
         });
     };
+
+    /** Snippet-facing custom UI facade, exposed as `app.ui` / `carta.ui`. */
+    get ui() {
+        const store = this.customUIStore;
+        return {
+            registerWidget: store.registerWidget,
+            registerDialog: store.registerDialog,
+            open: store.open,
+            close: store.close,
+            update: store.update,
+            getData: store.getData,
+            unregister: store.unregister,
+            clear: store.clear,
+            plot: (id: string, plot: ChartConfiguration) => {
+                store.registerWidget(id, {
+                    title: "Plot",
+                    isPlot: true,
+                    formData: {plot}
+                });
+            }
+        };
+    }
 }

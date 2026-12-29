@@ -175,6 +175,17 @@ export default defineConfig([
         }
     },
     {
+        // Snippet-driven custom UI integrates react-jsonschema-form (RJSF).
+        // These are functional widget/field/template components whose names (PascalCase
+        // components) and destructured props (RJSF's `disabled`/`readonly`/`required`/
+        // `displayLabel`, plus the theme/validator/form consts) follow RJSF conventions
+        // rather than CARTA's class-component naming rules. Relax naming-convention here.
+        files: ["src/components/CustomUI/**/*.ts", "src/components/CustomUI/**/*.tsx"],
+        rules: {
+            "@typescript-eslint/naming-convention": "off"
+        }
+    },
+    {
         files: ["**/*.{test,spec}.{js,jsx,ts,tsx}"],
         rules: {"no-restricted-globals": ["error", {name: "jest", message: "Use rs from @rstest/core."}]}
     }
