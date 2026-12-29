@@ -55,7 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added catalogs from tables of scripts, which need no file and are saved in workspaces, and reading and selecting the rows of a catalog and opening its table and plots, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added showing a profile with a fit of it in the spectral profiler, and sharing workspaces, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Widgets that a script opens no longer cover the image: they are docked in the largest other panel, or float over the other panels when that one is too small. A script can also move, resize and dock widgets ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added conversions to Jy for more intensity units in the Spectral Profiler: flux density per wavelength, such as `1E-17 erg/s/cm^2/Angstrom/spaxel`, and other spellings, such as `mJy/arcsec2` and `W/m2/Hz/sr` ([#2890](https://github.com/CARTAvis/carta-frontend/issues/2890), [#3206](https://github.com/CARTAvis/carta-frontend/issues/3206)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
+* Added the colormaps turbo, cividis, berlin, managua, vanimo and RdYlBu, and the cyclic colormaps twilight, twilight_shifted and hsv for angles. The colormap menu has groups, and shows the cyclic colormaps first for polarization angles ([carta#247](https://github.com/CARTAvis/carta/issues/247), [#2284](https://github.com/CARTAvis/carta-frontend/issues/2284)).
+
 ### Fixed
 * Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number ([#3224](https://github.com/CARTAvis/carta-frontend/issues/3224)).
 * Fixed images with a large offset losing their structure at the default compression quality, such as velocity maps in m/s ([carta-backend#1447](https://github.com/CARTAvis/carta-backend/issues/1447)).
@@ -230,6 +233,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed switching the unit of the PV preview cube size limit in the Preferences dialog changing the saved limit to the smallest or largest allowed size ([#3133](https://github.com/CARTAvis/carta-frontend/issues/3133)).
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
 * Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
+* Fixed wrong wavelengths for cubes with a wavelength table (`WAVE-TAB`) that cannot be read. Only the channels are shown.
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
 ### Changed
 * Changed the image viewer to show catalogs above contours and vector overlays, as exported images do.
@@ -247,6 +251,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Changed the settings button of a widget to bring its open settings panel to the front, or to select its tab when it is docked ([#2966](https://github.com/CARTAvis/carta-frontend/issues/2966)).
 
 ## [6.0.1]
+* Wavelengths in m are shown in Å, µm or mm, and long intensity units are shown with superscripts, such as `×10⁻¹⁷ erg/s/cm²/Å/spaxel`.
 
 ### Fixed
 * Fixed incorrect flux density values in the spectral profiler after changing the intensity unit ([#2878](https://github.com/CARTAvis/carta-frontend/issues/2878)).

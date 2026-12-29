@@ -23,6 +23,7 @@ import {
 } from "enums";
 import {
     type ConfigurableStore,
+    FormatIntensityUnit,
     GetCommonIntensityOptions,
     GetIntensityConversion,
     GetIntensityOptions,
@@ -827,7 +828,8 @@ export class SpectralProfileWidgetStore
         if (!unit) {
             return undefined;
         }
-        return this.isYAxisRestFrameActive ? `${unit} (rest frame)` : unit;
+        const shownUnit = FormatIntensityUnit(unit);
+        return this.isYAxisRestFrameActive ? `${shownUnit} (rest frame)` : shownUnit;
     }
 
     @computed get yAxisLabel(): string | undefined {
@@ -835,7 +837,8 @@ export class SpectralProfileWidgetStore
         if (!unit) {
             return undefined;
         }
-        return this.isYAxisRestFrameActive ? `Value (${unit}) (rest frame)` : `Value (${unit})`;
+        const label = `Value (${FormatIntensityUnit(unit)})`;
+        return this.isYAxisRestFrameActive ? `${label} (rest frame)` : label;
     }
 
     @computed get restFrameCorrectionExportComments(): string[] {

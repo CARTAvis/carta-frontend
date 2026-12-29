@@ -397,8 +397,8 @@ export class ContourDialogComponent extends React.Component {
         const dataSource = appStore.contourDataSource;
 
         let unitString = "Value";
-        if (dataSource.headerUnit) {
-            unitString = `Value (${dataSource.headerUnit})`;
+        if (dataSource.shownUnit) {
+            unitString = `Value (${dataSource.shownUnit})`;
         }
 
         const linePlotProps: LinePlotComponentProps = {

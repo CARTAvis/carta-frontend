@@ -169,7 +169,7 @@ export class FittingDialogComponent extends React.Component {
         );
 
         const pixUnitString = AppStore.Instance.imageFittingStore.coordinate === CoordinateMode.Image ? "(px)" : "";
-        const imageUnitString = fittingStore.effectiveFrame?.requiredUnit ? `(${fittingStore.effectiveFrame?.requiredUnit})` : "";
+        const imageUnitString = fittingStore.effectiveFrame?.requiredUnit ? `(${fittingStore.effectiveFrame?.shownUnit})` : "";
 
         return (
             <DraggableDialogComponent

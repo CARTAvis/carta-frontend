@@ -70,6 +70,28 @@ describe("a VOTable", () => {
         expect(column(ColumnType.Uint16, [65535]).types).toEqual([["int", null]]);
     });
 
+    test("takes a larger type for integers that do not fit in the type of an online catalog", () => {
+        const ids = ["4295806720038400001", "-5"].map(BigInt);
+        const {types, cells} = column(ColumnType.Int32, ids.map(Number), BigInt64Array.from(ids));
+        expect(types).toEqual([["long", null]]);
+        expect(cells).toEqual([["4295806720038400001"], ["-5"]]);
+        expect(column(ColumnType.Int16, [40000, NaN]).types).toEqual([["int", null]]);
+        expect(column(ColumnType.Uint8, [-1]).types).toEqual([["short", null]]);
+        expect(column(ColumnType.Int32, [3000000000]).types).toEqual([["long", null]]);
+        expect(column(ColumnType.Uint8, [NaN, 255]).types).toEqual([["unsignedByte", null]]);
+    });
+
+    test("finds the type of a column with a type that CARTA does not know", () => {
+        const typeOf = (data: unknown[]) => column(ColumnType.UnsupportedType, data as number[]).types[0][0];
+        expect([typeOf([12, null]), typeOf([3e9, 1]), typeOf([0.5, 1]), typeOf(["12", null]), typeOf([null])]).toEqual(["int", "long", "double", "char", "char"]);
+    });
+
+    test("reads the booleans of an online catalog, which are texts", () => {
+        const texts = ["T", "true", "1", "F", "false", "0", "", "?"] as unknown as boolean[];
+        expect(column(ColumnType.Bool, texts).cells.flat()).toEqual(["T", "T", "T", "F", "F", "F", "", ""]);
+        expect(column(ColumnType.Bool, [true, false, undefined]).cells.flat()).toEqual(["T", "F", ""]);
+    });
+
     test("uses Unicode only for a column that needs it", () => {
         expect(column(ColumnType.String, ["α Cen", null]).types).toEqual([["unicodeChar", "*"]]);
         expect(column(ColumnType.String, ["a", undefined]).cells).toEqual([["a"], [""]]);

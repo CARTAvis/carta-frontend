@@ -60,6 +60,7 @@ const MOCK_AST_WRAPPER = {
     transform3DPoint: RS.fn(() => ({x: 0, y: 0, z: 0})),
     transformSpectralPoint: RS.fn(() => 0),
     transformSpectralPointArray: RS.fn((_spectralFrame, _spectralType, _spectralUnit, _spectralSystem, values) => new Float64Array(values ?? [])),
+    readFluxUnit: RS.fn(() => undefined),
     normalizeCoordinates: RS.fn(() => ({x: 0, y: 0})),
     getTransformGrid: RS.fn(() => new Float32Array([0])),
 

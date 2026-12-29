@@ -1,4 +1,4 @@
-import {getShaderProgram, GL2, initWebGL2, loadImageTexture} from "utilities";
+import {getShaderProgram, GL2, initWebGL2, loadImageTexture, NUM_TEXTURE_COLOR_MAPS} from "utilities";
 
 import allMaps from "../static/allmaps.png";
 
@@ -100,7 +100,7 @@ export class VectorOverlayWebGLService {
         }
 
         this.gl.uniform1i(this.shaderUniforms.DataTexture, 0);
-        this.gl.uniform1i(this.shaderUniforms.NumCmaps, 79);
+        this.gl.uniform1i(this.shaderUniforms.NumCmaps, NUM_TEXTURE_COLOR_MAPS);
         this.gl.uniform1i(this.shaderUniforms.CmapTexture, 2);
     }
 

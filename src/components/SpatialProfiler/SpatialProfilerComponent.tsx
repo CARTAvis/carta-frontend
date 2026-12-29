@@ -9,7 +9,7 @@ import {observer} from "mobx-react";
 
 import {LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, RegionSelectorComponent, ResizeDetector, VERTICAL_RANGE_PADDING} from "components/Shared";
 import {HelpType, PlotType, Polarizations, SmoothingType, TickType} from "enums";
-import {type Point2D, type WCSPoint2D} from "models";
+import {FormatIntensityUnit, type Point2D, type WCSPoint2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type SpatialProfileStore, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {SpatialProfileWidgetStore} from "stores/Widgets";
@@ -626,7 +626,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     } else if (this.widgetStore.effectivePolarization === Polarizations.Pangle) {
                         unit = "degree";
                     } else {
-                        unit = this.frame.headerUnit;
+                        unit = FormatIntensityUnit(this.frame.headerUnit);
                     }
                     linePlotProps.yLabel = `Value (${unit})`;
                 }
