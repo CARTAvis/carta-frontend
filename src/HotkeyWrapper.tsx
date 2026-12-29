@@ -628,11 +628,22 @@ export const HotkeysRegistrar = () => {
 
     useHotkeys(hotkeys);
 
-    // Directly handle Shift+? to open custom hotkeys dialog
+    // Directly handle Shift+? to open custom hotkeys dialog, and dead keys
     React.useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             // Only handle if not in an editable element
             if (isEditableTarget(event.target)) {
+                return;
+            }
+
+            // On macOS, Option with some letters, such as E, is a dead key, which waits for a letter to put an accent on. Blueprint does not find
+            // the hotkey then. So send the letter of the key instead.
+            if (event.altKey && event.key === "Dead" && event.code.startsWith("Key")) {
+                event.stopImmediatePropagation();
+                const letterEvent = new KeyboardEvent(event.type, {...getForwardedKeyboardEventInit(event), key: event.code.slice("Key".length).toLowerCase()});
+                if (!(event.target ?? document).dispatchEvent(letterEvent)) {
+                    event.preventDefault();
+                }
                 return;
             }
 
