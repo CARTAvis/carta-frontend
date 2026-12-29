@@ -1200,7 +1200,8 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                         const colorbarProps: ScatterColorbarProps = {
                             from: isReversed ? maxVal : minVal,
                             to: isReversed ? minVal : maxVal,
-                            label: frame.spectralLabel ?? "Channel",
+                            // Set below, with those of the line plots
+                            label: "Channel",
                             isDarkMode: appStore.isDarkTheme,
                             getColor: position => this.getScatterColor(position, false)
                         };
@@ -1373,6 +1374,9 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
             quScatterPlotProps.comments = this.exportQUScatterHeaders;
         }
 
+        if (scatterColorbarProps) {
+            scatterColorbarProps.label = quLinePlotProps.xLabel ?? "";
+        }
         const {scatterChartArea} = this.widgetStore;
         return (
             <ResizeDetector onResize={this.onResize} throttleTime={33}>
