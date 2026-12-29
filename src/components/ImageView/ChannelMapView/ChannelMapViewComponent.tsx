@@ -9,6 +9,7 @@ import {AppStore, type FrameStore} from "stores";
 
 import {BeamProfileOverlayComponent} from "../BeamProfileOverlay/BeamProfileOverlayComponent";
 import {ColorbarComponent} from "../Colorbar/ColorbarComponent";
+import {CursorInfoSpace} from "../CursorOverlay/CursorInfoSpace";
 import {CursorOverlayComponent} from "../CursorOverlay/CursorOverlayComponent";
 import {OverlayComponent} from "../Overlay/OverlayComponent";
 import {RasterViewComponent} from "../RasterView/RasterViewComponent";
@@ -32,6 +33,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
     const isColorBlending = image?.type === ImageType.COLOR_BLENDING;
 
     const [isImageToolbarVisible, setImageToolbarVisible] = React.useState(false);
+    const [cursorInfoSpace] = React.useState(() => new CursorInfoSpace());
 
     if (!frame) {
         return <NonIdealState icon={"folder-open"} title={"No file loaded"} description={"Load a file using the menu"} />;
@@ -86,6 +88,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
         const row = Math.floor(index / channelMapStore.numColumns);
         const left = outerPadding.left + (innerRenderWidth + gapX) * column;
         const top = outerPadding.top + (innerRenderHeight + gapY) * row;
+        const coveredTop = cursorInfoSpace.inPanel(top - outerPadding.top);
         const isBottomLeftChannel = column === 0 && (row === channelMapStore.numRows - 1 || row === lastRow);
         // As in the normal view, a color blending has no beam and no scale bar.
         const isBeamShown = !isColorBlending && (shouldShowBeamForAllChannels || frame.overlayBeamSettings.channelMapMode === BeamOverlayMode.AllPanels || isBottomLeftChannel);
@@ -127,10 +130,10 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                         onClickToCenter={cursorInfo => onClickToCenter(frame, cursorInfo)}
                         dragPanningEnabled={appStore.preferenceStore.isDragPanning}
                         docked={props.isDocked}
-                        overlays={{padding: 10, isBeamShown, isScaleBarShown, channel}}
+                        overlays={{padding: 10, isBeamShown, isScaleBarShown, channel, coveredTop}}
                     />
-                    {isBeamShown && <BeamProfileOverlayComponent frame={frame} channel={channel} top={top} left={left} docked={props.isDocked} padding={10} />}
-                    {isScaleBarShown && <ScaleBarOverlayComponent frame={frame} top={top} left={left} docked={props.isDocked} padding={10} />}
+                    {isBeamShown && <BeamProfileOverlayComponent frame={frame} channel={channel} top={top} left={left} docked={props.isDocked} padding={10} coveredTop={coveredTop} />}
+                    {isScaleBarShown && <ScaleBarOverlayComponent frame={frame} top={top} left={left} docked={props.isDocked} padding={10} coveredTop={coveredTop} />}
                 </div>
             )
         );
@@ -180,6 +183,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                     hasCursorValueToPercentage={frame.requiredUnit === "%"}
                     isPreview={frame.isPreview}
                     isVisible={isImageToolbarVisible}
+                    onSizeChanged={cursorInfoSpace.setSize}
                 />
             )}
             <ToolbarComponent

@@ -48,6 +48,8 @@ export interface DraggableOverlays {
     padding: number;
     isBeamShown: boolean;
     isScaleBarShown: boolean;
+    /** The height that the cursor information covers at the top of the panel. */
+    coveredTop?: number;
     /** The channel of the beam in this panel. */
     channel?: number;
 }
@@ -849,13 +851,13 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             return undefined;
         }
         if (overlays.isScaleBarShown) {
-            const box = getScaleBarLayout(this.frame, overlays.padding)?.box;
+            const box = getScaleBarLayout(this.frame, overlays.padding, overlays.coveredTop)?.box;
             if (box && isPointInBox(point, box, OVERLAY_HIT_MARGIN)) {
                 return {target: "scaleBar", box};
             }
         }
         if (overlays.isBeamShown) {
-            const box = getBeamPlotProps(this.frame, overlays.padding, overlays.channel)?.box;
+            const box = getBeamPlotProps(this.frame, overlays.padding, overlays.channel, undefined, overlays.coveredTop)?.box;
             if (box && isPointInBox(point, box, OVERLAY_HIT_MARGIN)) {
                 return {target: "beam", box};
             }
@@ -896,7 +898,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         const panel = {width: this.frame.renderWidth, height: this.frame.renderHeight};
         // The beam pads its corner by the padding times the device pixel ratio
         const padding = drag.target === "beam" ? overlays.padding * devicePixelRatio : overlays.padding;
-        const placement = getCornerPlacement(box, panel, padding);
+        const placement = getCornerPlacement(box, panel, padding, overlays.coveredTop);
         const settings = drag.target === "beam" ? this.frame.overlayBeamSettings : this.frame.overlayScaleBarSettings;
         settings.setCorner(placement.corner);
         settings.setShiftX(placement.shiftX);
