@@ -4,6 +4,8 @@ import {observer} from "mobx-react";
 
 import {AppStore} from "stores";
 
+const LIMIT_HINT = "Included in the range. Leave it empty for no limit.";
+
 /** The Mask tab: hides pixels of an image by their value. */
 export const ImageMaskPanelComponent = observer(() => {
     const appStore = AppStore.Instance;
@@ -53,9 +55,13 @@ export const ImageMaskPanelComponent = observer(() => {
             <FormGroup inline={true} label="Range" labelInfo={unit ? `(${unit})` : undefined} helperText={hasLimit ? problem : undefined} intent={hasLimit && problem ? Intent.DANGER : Intent.NONE}>
                 <div className="image-mask-range">
                     <span>From</span>
-                    <InputGroup value={maskEditor.min} placeholder="No limit" onValueChange={maskEditor.setMin} onKeyDown={applyOnEnter} data-testid="image-mask-min" />
+                    <Tooltip content={LIMIT_HINT} position={Position.BOTTOM}>
+                        <InputGroup value={maskEditor.min} placeholder="No limit" onValueChange={maskEditor.setMin} onKeyDown={applyOnEnter} data-testid="image-mask-min" />
+                    </Tooltip>
                     <span>To</span>
-                    <InputGroup value={maskEditor.max} placeholder="No limit" onValueChange={maskEditor.setMax} onKeyDown={applyOnEnter} data-testid="image-mask-max" />
+                    <Tooltip content={LIMIT_HINT} position={Position.BOTTOM}>
+                        <InputGroup value={maskEditor.max} placeholder="No limit" onValueChange={maskEditor.setMax} onKeyDown={applyOnEnter} data-testid="image-mask-max" />
+                    </Tooltip>
                     <Tooltip
                         content={
                             <span>
