@@ -1116,9 +1116,11 @@ export class FrameStore {
         const ctype = this.isSpectralAxisWithoutValues ? "" : (axis?.type?.trim().toUpperCase() ?? "");
         const typeCode = GetSpectralTypeCode(ctype);
         const standardType = STANDARD_SPECTRAL_TYPE_SETS.find(type => typeCode === type.code);
+        // Files with the old names of AIPS, such as VELO-LSR, often have km/s and do not say so. No unit is better than a wrong one.
+        const hasKnownUnit = typeCode === ctype || !ctype.startsWith("VELO");
         return {
             valid: !!standardType,
-            type: standardType ? {name: standardType.name, code: standardType.code, unit: axis?.unit || standardType.unit} : {name: ctype, code: ctype, unit: ctype ? (axis?.unit ?? "") : ""},
+            type: standardType ? {name: standardType.name, code: standardType.code, unit: axis?.unit || (hasKnownUnit ? standardType.unit : "")} : {name: ctype, code: ctype, unit: ctype ? (axis?.unit ?? "") : ""},
             ctype,
             specsys: this.imageDescription.spectralSystem?.toUpperCase() ?? "",
             value: axis?.referenceValue ?? NaN
