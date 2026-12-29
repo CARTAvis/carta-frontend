@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import Konva from "konva";
 
 rs.mock("utilities", () => ({
     getInterpolatedPathAtDistance: rs.fn((start, points) => [start, ...points]),
@@ -11,6 +12,7 @@ import {getInterpolatedPathAtDistance} from "utilities";
 import {
     adjustPosToMutatedStage,
     adjustPosToUnityStage,
+    drawWithoutRegionHandles,
     getCanvasPathAtScreenDistance,
     getCompassLabelDefaultOffset,
     getDirectionalStageScale,
@@ -19,6 +21,7 @@ import {
     getZoomInvariantCanvasOffset,
     getZoomInvariantCanvasTransform,
     getZoomInvariantTransform,
+    REGION_HANDLE_NAME,
     transformedImageToCanvasPos
 } from "./shared";
 
@@ -143,5 +146,46 @@ describe("getCompassLabelDefaultOffset", () => {
 
     test("moves the label left when the arrow has no points", () => {
         expect(getCompassLabelDefaultOffset(textSize, [])).toEqual({x: 20, y: 5});
+    });
+});
+
+describe("drawWithoutRegionHandles", () => {
+    // jsdom has no canvas to draw on, so this stage only counts.
+    const makeStage = (container: Element, visibilities: boolean[]) => {
+        const handles = visibilities.map(isVisible => {
+            const handle = {isVisible, visible: (shouldShow = handle.isVisible) => (handle.isVisible = shouldShow)};
+            return handle;
+        });
+        const drawn: boolean[][] = [];
+        const stage = {container: () => container, find: (selector: string) => (selector === `.${REGION_HANDLE_NAME}` ? handles : []), draw: () => drawn.push(handles.map(({isVisible}) => isVisible))};
+        return {stage, handles, drawn};
+    };
+
+    test("draws the handles again after the export, and leaves hidden ones hidden", () => {
+        const container = document.createElement("div");
+        const canvas = container.appendChild(document.createElement("canvas"));
+        const {stage, handles, drawn} = makeStage(container, [true, false]);
+        const other = makeStage(document.createElement("div"), [true]);
+        const previousStages = Konva.stages;
+        Konva.stages = [other.stage, stage] as never;
+        try {
+            const draw = rs.fn(() => expect(handles.map(({isVisible}) => isVisible)).toEqual([false, false]));
+            drawWithoutRegionHandles(container, draw);
+            expect(draw).toHaveBeenCalledWith(canvas);
+            expect(() =>
+                drawWithoutRegionHandles(container, () => {
+                    throw new Error("failed");
+                })
+            ).toThrow("failed");
+        } finally {
+            Konva.stages = previousStages;
+        }
+        expect(drawn).toEqual([
+            [false, false],
+            [true, false],
+            [false, false],
+            [true, false]
+        ]);
+        expect(other.drawn).toEqual([]);
     });
 });

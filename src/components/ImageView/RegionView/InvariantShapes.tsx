@@ -6,7 +6,7 @@ import {SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 
-import {getZoomInvariantCanvasTransform} from "./shared";
+import {getZoomInvariantCanvasTransform, REGION_HANDLE_NAME} from "./shared";
 
 const SQUARE_ANCHOR_WIDTH = 7;
 const CIRCLE_ANCHOR_RADIUS = SQUARE_ANCHOR_WIDTH / Math.sqrt(2);
@@ -121,6 +121,7 @@ export const Point = (props: PointProps) => {
             <Shape x={props.x} y={props.y} opacity={props.opacity} rotation={props.rotation} fill={fill} stroke={props.color} strokeScaleEnabled={false} sceneFunc={handlePointDraw} />
             {!AppStore.Instance.activeFrame?.regionSet.isLocked && (
                 <Shape
+                    name={REGION_HANDLE_NAME}
                     x={props.x}
                     y={props.y}
                     rotation={props.rotation}
@@ -208,6 +209,7 @@ export const Anchor = (props: AnchorProps) => {
             listening={props.interactive}
             key={props.anchor}
             id={props.anchor}
+            name={REGION_HANDLE_NAME}
             onMouseEnter={props.onMouseEnter}
             onMouseOut={props.onMouseOut}
             onDragStart={props.onDragStart}
@@ -232,7 +234,7 @@ export const NonEditableAnchor = (props: NonEditableAnchorProps) => {
         HandlePointShapeDraw(ctx, shape, SQUARE_ANCHOR_WIDTH, props.rotation);
     };
 
-    return <Shape x={props.x} y={props.y} rotation={props.rotation} fill={"white"} strokeWidth={1} stroke={"black"} strokeScaleEnabled={false} opacity={0.5} listening={false} sceneFunc={handleRectDraw} />;
+    return <Shape name={REGION_HANDLE_NAME} x={props.x} y={props.y} rotation={props.rotation} fill={"white"} strokeWidth={1} stroke={"black"} strokeScaleEnabled={false} opacity={0.5} listening={false} sceneFunc={handleRectDraw} />;
 };
 
 interface CursorMarkerProps {

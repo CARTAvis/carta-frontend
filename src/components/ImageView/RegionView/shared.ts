@@ -1,3 +1,5 @@
+import Konva from "konva";
+
 import {type FrameView, type Point2D, type Transform2D} from "models";
 import {type FrameStore, type ZoomAxis} from "stores/Frame";
 import {getInterpolatedPathAtDistance, rotate2D, scale2D} from "utilities";
@@ -160,4 +162,30 @@ export function adjustPosToMutatedStage(pos: Point2D, stage: any): Point2D {
         return {x: (pos.x - origin.x) / zoom.x, y: (pos.y - origin.y) / zoom.y};
     }
     return {x: 0, y: 0};
+}
+
+/** The name of the shapes that only edit a region: its control points, and the frame of a selected point */
+export const REGION_HANDLE_NAME = "region-handle";
+
+/**
+ * Draws the regions of an image without their handles, calls `draw` with the canvas, and draws the handles again. All of it is done before the
+ * browser shows the canvas, so the user sees no change.
+ *
+ * @param container - the element of the Konva stage
+ */
+export function drawWithoutRegionHandles(container: Element, draw: (canvas: HTMLCanvasElement) => void) {
+    const stage = Konva.stages.find(candidate => candidate.container() === container);
+    const handles = stage?.find(`.${REGION_HANDLE_NAME}`).filter(handle => handle.visible()) ?? [];
+    const redraw = () => handles.length && stage?.draw();
+    handles.forEach(handle => handle.visible(false));
+    redraw();
+    try {
+        const canvas = container.querySelector("canvas");
+        if (canvas) {
+            draw(canvas);
+        }
+    } finally {
+        handles.forEach(handle => handle.visible(true));
+        redraw();
+    }
 }

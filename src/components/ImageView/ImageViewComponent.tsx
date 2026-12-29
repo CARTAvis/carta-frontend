@@ -12,6 +12,7 @@ import {toFixed} from "utilities";
 
 import {ChannelMapViewComponent} from "./ChannelMapView/ChannelMapViewComponent";
 import {ImagePanelComponent} from "./ImagePanel/ImagePanelComponent";
+import {drawWithoutRegionHandles} from "./RegionView/shared";
 
 import "./ImageViewComponent.scss";
 
@@ -186,10 +187,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
 
     if (regionDivArray?.length) {
         for (const regionDiv of regionDivArray) {
-            const regionCanvas = regionDiv?.children[0]?.querySelector("canvas");
-            if (regionCanvas) {
-                ctx.drawImage(regionCanvas, regionDiv.offsetLeft * appStore.pixelRatio, regionDiv.offsetTop * appStore.pixelRatio);
-            }
+            drawWithoutRegionHandles(regionDiv, regionCanvas => ctx.drawImage(regionCanvas, regionDiv.offsetLeft * appStore.pixelRatio, regionDiv.offsetTop * appStore.pixelRatio));
         }
     }
 
