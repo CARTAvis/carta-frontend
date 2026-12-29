@@ -15,6 +15,7 @@ import {
     HistogramComponent,
     ImageViewComponent,
     LayerListComponent,
+    LayerListSettingsPanelComponent,
     LogComponent,
     PlaceholderComponent,
     PvGeneratorComponent,
@@ -2317,6 +2318,35 @@ export class WidgetsStore {
 
             this.removeWidget(id, widget.type);
         }
+    };
+
+    /** Closes a floating widget or settings panel, as its close button does. */
+    @action closeFloatingWidget = (widget: WidgetConfig) => {
+        const previewIndexOf = (widgetId: string) => parseInt(widgetId.split("-")[2]);
+        switch (widget.type) {
+            case CatalogOverlayComponent.WidgetConfig.type:
+                if (widget.componentId) {
+                    this.removeFloatingWidgetComponent(widget.componentId);
+                    this.deleteCatalogWidget(widget.componentId);
+                }
+                return;
+            case CatalogPlotComponent.WidgetConfig.type:
+                if (widget.componentId) {
+                    this.removeFloatingWidgetComponent(widget.componentId);
+                    CatalogStore.Instance.widgetBindings.closeComponent(widget.componentId);
+                }
+                return;
+            case LayerListSettingsPanelComponent.WidgetConfig.type:
+                this.layerListWidgets.get(widget.parentId ?? "")?.resetSelectedFrameIndex();
+                break;
+            case PvPreviewComponent.WidgetConfig.type:
+                this.pvGeneratorWidgets.get(widget.parentId ?? "")?.removePreviewFrame(previewIndexOf(widget.parentId ?? ""));
+                break;
+            case PvGeneratorComponent.WidgetConfig.type:
+                this.pvGeneratorWidgets.get(widget.id)?.removePreviewFrame(previewIndexOf(widget.id));
+                break;
+        }
+        this.removeFloatingWidget(widget.id);
     };
     // endregion
 

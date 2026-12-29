@@ -35,6 +35,7 @@ export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/JobWatch";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingStore";
+export * from "./Scripting/ScriptingWidgets";
 export * from "./Snippet/SnippetStore";
 export * from "./SpatialProfileStore/SpatialProfileStore";
 export * from "./SpectralProfileStore/SpectralProfileStore";

@@ -34,6 +34,8 @@ export type ScriptingErrorCode =
     | "invalid_code"
     | "invalid_result"
     | "code_failed"
+    | "unknown_widget"
+    | "window_blocked"
     | "request_failed";
 
 /**
