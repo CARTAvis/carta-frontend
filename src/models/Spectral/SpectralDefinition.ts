@@ -1,3 +1,4 @@
+import * as AST from "ast_wrapper";
 import {type CARTA} from "carta-protobuf";
 
 import {FrequencyUnit, IntensityUnitType, SpectralSystem, SpectralType, SpectralUnit} from "enums";
@@ -41,6 +42,12 @@ export const GetSpectralTypeCode = (ctype: string | undefined): string => {
     }
     const match = value.match(/^([A-Z]{4})-([A-Z0-9]{3})$/);
     return match && SPECTRAL_ALGORITHM_CODES.includes(match[2]) ? match[1] : value;
+};
+
+/** Whether a CTYPE value is a spectral type of the FITS standard, also one with a lookup table, such as WAVE-TAB. */
+export const IsSpectralCtype = (ctype: string | null | undefined): boolean => {
+    const code = GetSpectralTypeCode(ctype ?? undefined).replace(/-TAB$/, "");
+    return STANDARD_SPECTRAL_TYPE_SETS.some(type => type.code === code);
 };
 
 export const NONLINEAR_SPECTRAL_AXIS_MESSAGE = "Not available for nonlinear spectral axes";
@@ -152,14 +159,19 @@ export const SPECTRAL_COORDS_SUPPORTED = new Map<string, {type: SpectralType; un
 
 /**
  * Get the initial unit of a spectral coordinate: the header unit if it is a supported unit of the type and not the standard base
- * unit of the type (e.g. Angstrom for a wavelength axis), otherwise the default unit of the type (e.g. GHz for a frequency axis in Hz)
+ * unit of the type (e.g. Angstrom for a wavelength axis), otherwise the default unit of the type (e.g. GHz for a frequency axis in Hz).
+ * A wavelength in m gets Angstrom, um or mm, so that its number is easy to read.
  * @param type - spectral type of the axis
  * @param headerUnit - CUNIT value of the axis
+ * @param value - a value of the axis in the header unit
  */
-export const GetInitialSpectralUnit = (type: SpectralType, headerUnit: string | undefined): SpectralUnit | null => {
+export const GetInitialSpectralUnit = (type: SpectralType, headerUnit: string | undefined, value?: number): SpectralUnit | null => {
     const standardUnit = STANDARD_SPECTRAL_TYPE_SETS.find(set => set.code === type)?.unit;
     if (headerUnit && headerUnit !== standardUnit && SPECTRAL_COORDS_SUPPORTED.has(GenCoordinateLabel(type, headerUnit as SpectralUnit))) {
         return headerUnit as SpectralUnit;
+    }
+    if ((type === SpectralType.WAVE || type === SpectralType.AWAV) && value && value > 0 && value < 1e-3) {
+        return value < 1e-6 ? SpectralUnit.ANGSTROM : SpectralUnit.UM;
     }
     return SPECTRAL_DEFAULT_UNIT.get(type) ?? null;
 };
@@ -179,6 +191,7 @@ enum Kelvin {
 const Jys = Object.values(Jansky);
 const INTENSITY_OPTIONS_MAP = new Map<IntensityUnitType, string[]>([
     [IntensityUnitType.Kelvin, Object.values(Kelvin)],
+    [IntensityUnitType.Jy, Jys.filter(jy => jy !== Jansky.MJy)],
     [IntensityUnitType.JyBeam, Jys.filter(jy => jy !== Jansky.MJy).map(jy => `${jy}/beam`)],
     [IntensityUnitType.JySr, Jys.filter(jy => jy === Jansky.MJy).map(jy => `${jy}/sr`)],
     [IntensityUnitType.JyArcsec2, Jys.filter(jy => jy !== Jansky.MJy).map(jy => `${jy}/arcsec^2`)],
@@ -201,9 +214,12 @@ export const FindIntensityUnitType = (unitStr: string): IntensityUnitType => {
     const lowercaseKelvins = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.Kelvin)?.map(unit => {
         return unit.toLowerCase();
     });
+    const lowercaseJy = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.Jy)?.map(unit => unit.toLowerCase());
     const lowercaseUnitStr = unitStr?.toLowerCase();
 
-    if (lowercaseJyBeam?.includes(lowercaseUnitStr)) {
+    if (lowercaseJy?.includes(lowercaseUnitStr)) {
+        return IntensityUnitType.Jy;
+    } else if (lowercaseJyBeam?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JyBeam;
     } else if (lowercaseJySr?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JySr;
@@ -218,8 +234,84 @@ export const FindIntensityUnitType = (unitStr: string): IntensityUnitType => {
     }
 };
 
+/** A unit of flux density or surface brightness that is not one of the options, such as "1E-17 erg/s/cm^2/Angstrom/spaxel" */
+interface OtherFluxUnit {
+    /** The unit that its values are converted to first */
+    jyUnit: string;
+    /** The factor to `jyUnit`. For a density per wavelength, the square of the wavelength in m belongs to it too. */
+    factor: number;
+    isPerWavelength: boolean;
+}
+
+const SPEED_OF_LIGHT = 299792458;
+const JY_PER_SI_UNIT = 1e26;
+const OTHER_FLUX_UNITS = new Map<string, OtherFluxUnit | undefined>();
+
+function readOtherFluxUnit(unitStr: string): OtherFluxUnit | undefined {
+    if (FindIntensityUnitType(unitStr) !== IntensityUnitType.Unsupported) {
+        return undefined;
+    }
+    let area = "";
+    const text = unitStr
+        // AST does not know pixels and beams.
+        .replace(/\s*(?:\/\s*(spaxel|pixel|pix|beam)\b|[\s.*](spaxel|pixel|pix|beam)(?:\*\*|\^)?(?:\(-1\)|-1))/i, (_, divided, inverse) => {
+            area = (divided ?? inverse).toLowerCase() === "beam" ? "/beam" : "/pixel";
+            return "";
+        })
+        .replace(/\bergs\b/gi, "erg")
+        .replace(/\b(?:angstroms?|ang)\b/gi, "Angstrom")
+        .replace(/\bmicrons?\b/gi, "um");
+    // To AST, "A" is an ampere.
+    const flux = AST.readFluxUnit(/\b(?:erg|W)\b/.test(text) ? text.replace(/\bA(?![A-Za-z])/g, "Angstrom") : text);
+    if (!flux || (area && flux.isPerSolidAngle)) {
+        return undefined;
+    }
+    const {isPerWavelength, isPerSolidAngle} = flux;
+    const jyUnit = isPerSolidAngle ? "MJy/sr" : `Jy${area}`;
+    const factor = (flux.factor * JY_PER_SI_UNIT) / (isPerSolidAngle ? 1e6 : 1) / (isPerWavelength ? SPEED_OF_LIGHT : 1);
+    return {jyUnit, factor, isPerWavelength};
+}
+
+const FindOtherFluxUnit = (unitStr: string | undefined): OtherFluxUnit | undefined => {
+    const text = unitStr?.trim();
+    if (!text) {
+        return undefined;
+    }
+    if (!OTHER_FLUX_UNITS.has(text)) {
+        OTHER_FLUX_UNITS.set(text, readOtherFluxUnit(text));
+    }
+    return OTHER_FLUX_UNITS.get(text);
+};
+
+/** Whether a unit is a flux density per wavelength. The conversion to Jy needs the wavelength of each channel. */
+export const IsWavelengthDensityUnit = (unitStr: string | undefined): boolean => FindOtherFluxUnit(unitStr)?.isPerWavelength ?? false;
+
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const ToSuperscript = (power: string): string =>
+    power
+        .replace(/[()+]/g, "")
+        .replace(/-/g, "⁻")
+        .replace(/\d/g, digit => SUPERSCRIPTS[Number(digit)]);
+
+/** Returns a unit as it is shown: "1E-17 erg/s/cm^2/Angstrom/spaxel" as "×10⁻¹⁷ erg/s/cm²/Å/spaxel". Units in Jy and K, and unknown ones, stay as they are. */
+export const FormatIntensityUnit = (unitStr: string): string => {
+    const squared = unitStr.match(/^\((.+)\)\^2$/)?.[1];
+    if (squared && FormatIntensityUnit(squared) !== squared) {
+        return `(${FormatIntensityUnit(squared)})²`;
+    }
+    if (!/\b(?:ergs?|W)\b/.test(unitStr) || !FindOtherFluxUnit(unitStr)) {
+        return unitStr;
+    }
+    return unitStr
+        .trim()
+        .replace(/^(?:10(?:\*\*|\^)(\([+-]?\d+\)|[+-]?\d+)|1(?:\.0*)?[eE]([+-]?\d+))\s*[*.]?\s*/, (_, power, exponent) => `×10${ToSuperscript(String(Number((power ?? exponent).replace(/[()]/g, ""))))} `)
+        .replace(/([A-Za-z])(?:\*\*|\^)?(\(-?\d+\)|-?\d+)/g, (_, letter, power) => `${letter}${ToSuperscript(power)}`)
+        .replace(/\b(?:angstroms?|ang)(?![a-z])/gi, "Å")
+        .replace(/\s*\/\s*/g, "/");
+};
+
 export const IsIntensitySupported = (unitStr: string): boolean => {
-    return FindIntensityUnitType(unitStr) !== IntensityUnitType.Unsupported;
+    return FindIntensityUnitType(unitStr) !== IntensityUnitType.Unsupported || FindOtherFluxUnit(unitStr) !== undefined;
 };
 
 export const IsFrequencyDensityUnit = (unitStr: string): boolean => {
@@ -229,12 +321,29 @@ export const IsFrequencyDensityUnit = (unitStr: string): boolean => {
     return isJansky || [IntensityUnitType.JyBeam, IntensityUnitType.JySr, IntensityUnitType.JyArcsec2, IntensityUnitType.JyPixel].includes(unitType);
 };
 
-export type IntensityConfig = {nativeIntensityUnit: string; bmaj?: number[]; bmin?: number[]; cdelta1?: number; cdelta2?: number; freqGHz?: number[]};
+export type IntensityConfig = {
+    nativeIntensityUnit: string;
+    bmaj?: number[];
+    bmin?: number[];
+    cdelta1?: number;
+    cdelta2?: number;
+    freqGHz?: number[];
+    /** The vacuum wavelength of each channel in m, for a unit of flux density per wavelength */
+    wavelengths?: ArrayLike<number>;
+};
+
+/** Whether the values of an image in `unit` can be converted to Jy. */
+const HasFluxFactors = (unit: OtherFluxUnit, config: IntensityConfig): boolean => {
+    return !unit.isPerWavelength || (!!config.wavelengths?.length && Array.from(config.wavelengths).every(x => isFinite(x) && x > 0));
+};
+
 const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitType[] => {
     const options: IntensityUnitType[] = [];
     const type = FindIntensityUnitType(config?.nativeIntensityUnit);
     if (type !== IntensityUnitType.Unsupported) {
-        if (type === IntensityUnitType.Kelvin) {
+        if (type === IntensityUnitType.Jy) {
+            options.push(IntensityUnitType.Jy);
+        } else if (type === IntensityUnitType.Kelvin) {
             options.push(IntensityUnitType.Kelvin);
             if (config?.bmaj?.every(x => isFinite(x)) && config?.bmin?.every(x => isFinite(x)) && config?.freqGHz?.every(x => isFinite(x))) {
                 options.push(IntensityUnitType.JyBeam);
@@ -274,6 +383,10 @@ const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitTy
 };
 
 export const GetIntensityOptions = (config: IntensityConfig): string[] => {
+    const otherUnit = FindOtherFluxUnit(config?.nativeIntensityUnit);
+    if (otherUnit) {
+        return [config.nativeIntensityUnit, ...(HasFluxFactors(otherUnit, config) ? GetIntensityOptions({...config, nativeIntensityUnit: otherUnit.jyUnit}) : [])];
+    }
     const convertibleTypes = FindConvertibleIntensityTypes(config);
     const supportedOptions: string[] = [];
     convertibleTypes?.forEach(type => {
@@ -392,6 +505,19 @@ export const GetIntensityConversion = (config: IntensityConfig | undefined, unit
         return undefined;
     }
 
+    const otherUnit = FindOtherFluxUnit(config.nativeIntensityUnit);
+    if (otherUnit) {
+        const {jyUnit, factor, isPerWavelength} = otherUnit;
+        const convertFromJy = GetIntensityConversion({...config, nativeIntensityUnit: jyUnit}, unitTo);
+        if (!HasFluxFactors(otherUnit, config) || (!convertFromJy && unitTo !== jyUnit)) {
+            return undefined;
+        }
+        return values => {
+            const jyValues = values.map((value, i) => value * factor * (isPerWavelength ? (config.wavelengths?.[i] ?? NaN) ** 2 : 1));
+            return convertFromJy ? convertFromJy(jyValues) : jyValues;
+        };
+    }
+
     const unitFromType = FindIntensityUnitType(config.nativeIntensityUnit);
     const unitToType = FindIntensityUnitType(unitTo);
     if (unitFromType === IntensityUnitType.Unsupported || unitToType === IntensityUnitType.Unsupported || config.nativeIntensityUnit === unitTo) {
@@ -411,6 +537,9 @@ export const GetIntensityConversion = (config: IntensityConfig | undefined, unit
 };
 
 export const ShouldUseSumForFluxDensity = (config: IntensityConfig, unitTo: string): boolean => {
+    if (FindOtherFluxUnit(config.nativeIntensityUnit)) {
+        return unitTo !== config.nativeIntensityUnit && FindIntensityUnitType(unitTo) !== IntensityUnitType.Unsupported;
+    }
     const unitFromType = FindIntensityUnitType(config.nativeIntensityUnit);
     const unitToType = FindIntensityUnitType(unitTo);
     return unitFromType !== IntensityUnitType.Unsupported && unitToType !== IntensityUnitType.Unsupported && unitFromType !== unitToType;
@@ -430,7 +559,7 @@ export const GetFluxDensityFromSum = (values: Float32Array | Float64Array, confi
     const intensityValues = intensityConversion ? intensityConversion(values) : values;
     const pixelAreaArcsec2 = Math.abs(pixelSizesArcsec.x * pixelSizesArcsec.y);
     return intensityValues.map((value, index) => {
-        if (unitToType === IntensityUnitType.JyPixel) {
+        if (unitToType === IntensityUnitType.JyPixel || unitToType === IntensityUnitType.Jy) {
             return value;
         } else if (unitToType === IntensityUnitType.JySr) {
             return value * pixelAreaArcsec2 * JySrToJyArcsec2();

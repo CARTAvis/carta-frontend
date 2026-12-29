@@ -68,7 +68,7 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
             <React.Fragment>
                 {valueString}
                 <br />
-                {frame.requiredUnit}
+                {frame.shownUnit}
             </React.Fragment>
         );
     };

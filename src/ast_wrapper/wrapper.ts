@@ -578,6 +578,47 @@ export function transformSpectralPointArray(spectralFrame: SpecFrame | null, typ
     );
 }
 
+/** The kinds of flux density that AST converts units of: its name, the SI unit, and what the density is per. */
+const FLUX_KINDS = [
+    {system: "FLXDN", unit: "W/m**2/Hz", isPerWavelength: false, isPerSolidAngle: false},
+    {system: "FLXDNW", unit: "W/m**2/m", isPerWavelength: true, isPerSolidAngle: false},
+    {system: "SFCBR", unit: "W/m**2/Hz/sr", isPerWavelength: false, isPerSolidAngle: true},
+    {system: "SFCBRW", unit: "W/m**2/m/sr", isPerWavelength: true, isPerSolidAngle: true}
+];
+
+/**
+ * Reads a unit of flux density or surface brightness, such as "10**(-20)*erg/s/cm**2/Angstrom".
+ *
+ * @returns the factor to the SI unit, in m and not Hz for a density per wavelength, or undefined for another unit and for one that AST cannot read.
+ */
+export function readFluxUnit(unit: string): {factor: number; isPerWavelength: boolean; isPerSolidAngle: boolean} | undefined {
+    if (!/^[\w\s.*/^()+-]+$/.test(unit)) {
+        return undefined;
+    }
+    return scoped(keep => {
+        // The package has no function that makes a FluxFrame, so read its text form.
+        const spectrum = Ast.toNative(keep(Ast.Frame.spec("System=FREQ")));
+        const fluxFrame = (system: string, frameUnit: string) =>
+            keep(
+                Ast.fromNative(
+                    `Begin FluxFrame\nNaxes = 1\nDomain = "FLUX"\nSystem = "${system}"\nAx1 =\nBegin Axis\nUnit = "${frameUnit}"\nEnd Axis\nIsA Frame\nSpcVl = 1\nSpcFr =\n${spectrum}\nFlxFr =\n${spectrum}\nEnd FluxFrame\n`
+                ) as Ast.Frame
+            );
+        for (const {system, unit: standardUnit, isPerWavelength, isPerSolidAngle} of FLUX_KINDS) {
+            try {
+                const factor = keep(fluxFrame(system, unit).convert(fluxFrame(system, standardUnit)))?.tran([Float64Array.of(1)])[0][0];
+                if (factor && isFinite(factor)) {
+                    return {factor, isPerWavelength, isPerSolidAngle};
+                }
+            } catch {
+                // AST cannot read the unit.
+                return undefined;
+            }
+        }
+        return undefined;
+    });
+}
+
 export function normalizeCoordinates(frameSet: FrameSet, x: number, y: number): Point {
     const [xOut, yOut] = attempt(() => frameSet.norm([x, y]), [x, y]);
     return {x: xOut, y: yOut};

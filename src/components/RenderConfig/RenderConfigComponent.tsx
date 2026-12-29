@@ -219,7 +219,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
 
             const frame = AppStore.Instance.activeFrame;
             if (frame?.requiredUnit) {
-                numberString += ` ${frame.requiredUnit}`;
+                numberString += ` ${frame.shownUnit}`;
             }
 
             profilerInfo.push(`Cursor: ${numberString}`);
@@ -253,7 +253,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
 
         let unitString = "Value";
         if (frame && frame.requiredUnit) {
-            unitString = `Value (${frame.requiredUnit})`;
+            unitString = `Value (${frame.shownUnit})`;
         }
 
         const imageName = frame.filename;

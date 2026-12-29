@@ -8,7 +8,7 @@ import {observer} from "mobx-react";
 import {TaskProgressDialogComponent} from "components/Dialogs";
 import {ClearableNumericInputComponent, SafeNumericInput, SpectralSettingsComponent} from "components/Shared";
 import {FrequencyUnit, MomentSelectingMode} from "enums";
-import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
+import {FormatIntensityUnit, MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
 import {AppStore, type FrameStore} from "stores";
 import {momentProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
@@ -149,7 +149,7 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
             ) : undefined;
         const spectralRangeLabelInfo = [frame?.spectralUnitStr ? `(${frame.spectralUnitStr})` : "", widgetStore.isXAxisRestFrameActive ? "(rest frame)" : ""].filter(Boolean).join(" ");
         const maskUnit = widgetStore.isIntensityConvertible && widgetStore.displayIntensityUnit ? widgetStore.displayIntensityUnit : frame?.requiredUnit;
-        const maskRangeLabelInfo = [maskUnit ? `(${maskUnit})` : "", widgetStore.isYAxisRestFrameActive ? "(rest frame)" : ""].filter(Boolean).join(" ");
+        const maskRangeLabelInfo = [maskUnit ? `(${FormatIntensityUnit(maskUnit)})` : "", widgetStore.isYAxisRestFrameActive ? "(rest frame)" : ""].filter(Boolean).join(" ");
 
         const regionPanel = (
             <React.Fragment>

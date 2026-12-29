@@ -181,7 +181,7 @@ export class ImagePanelComponent extends React.Component<ImagePanelComponentProp
                             left={frame.overlayStore.padding.left}
                             right={frame.overlayStore.padding.right}
                             isDocked={this.props.docked}
-                            unit={frame.requiredUnit}
+                            unit={frame.shownUnit}
                             top={frame.overlayStore.padding.top}
                             currentStokes={frame.requiredPolarizationInfo}
                             hasCursorValueToPercentage={frame.requiredUnit === "%"}

@@ -61,6 +61,7 @@ export enum FrequencyUnit {
 
 export enum IntensityUnitType {
     Kelvin,
+    Jy,
     JyBeam,
     JySr,
     JyArcsec2,

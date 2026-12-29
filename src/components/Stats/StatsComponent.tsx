@@ -8,7 +8,7 @@ import {observer} from "mobx-react";
 import {RegionSelectorComponent, ResizeDetector} from "components/Shared";
 import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarComponent";
 import {HelpType, Polarizations} from "enums";
-import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FULL_POLARIZATIONS, NUM_BEAMS_STATS_TYPE, STATISTICS_NAME_MAP, type StatsDisplayType} from "models";
+import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FormatIntensityUnit, FULL_POLARIZATIONS, NUM_BEAMS_STATS_TYPE, STATISTICS_NAME_MAP, type StatsDisplayType} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type ShownStatistics} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {StatsWidgetStore} from "stores/Widgets";
@@ -300,7 +300,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
                 <tr key={type}>
                     <td style={{width: StatsComponent.NameColumnWidth}}>{name}</td>
                     <td>
-                        {value.num} {value.unit}
+                        {value.num} {FormatIntensityUnit(value.unit)}
                     </td>
                 </tr>
             ));

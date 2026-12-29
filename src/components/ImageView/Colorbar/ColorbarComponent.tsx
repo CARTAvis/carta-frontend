@@ -244,7 +244,7 @@ export class ColorbarComponent extends React.Component<ColorbarComponentProps> {
             }
         }
 
-        const frameUnit = frame.requiredUnit === undefined || !frame.requiredUnit.length ? "arbitrary units" : frame.requiredUnit;
+        const frameUnit = frame.shownUnit || "arbitrary units";
         if (colorbarSettings.position === "right") {
             // adjust for rotation
             switch (colorbarSettings.labelRotation) {
@@ -282,7 +282,7 @@ export class ColorbarComponent extends React.Component<ColorbarComponentProps> {
         const hoverInfo =
             colorbarSettings.isInteractive && this.isHovering ? (
                 <div className={"colorbar-info"}>
-                    <ProfilerInfoComponent info={[`Colorscale: ${this.hoverInfoText} ${frame.requiredUnit ?? ""}`.trimEnd()]} />
+                    <ProfilerInfoComponent info={[`Colorscale: ${this.hoverInfoText} ${frame.shownUnit ?? ""}`.trimEnd()]} />
                 </div>
             ) : null;
 
