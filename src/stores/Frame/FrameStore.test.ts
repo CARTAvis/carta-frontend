@@ -1675,6 +1675,8 @@ describe("FrameStore coordinates from the backend", () => {
                 [5, 5]
             ]);
             expect([frame.isStretchedToView, frame.isValidWcs]).toEqual([true, false]);
+            const spectralPlace = selectedAxes.x === 2 ? 1 : 2;
+            expect((AST.set as Mock).mock.calls.map(call => call[1])).toContain(`Unit(${spectralPlace})=GHz`);
         }
     });
 

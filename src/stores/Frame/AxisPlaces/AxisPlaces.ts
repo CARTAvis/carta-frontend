@@ -1,6 +1,6 @@
 import type {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
 /** The places on some axes of an image, by the number of the axis. Both count from 0, and the axes are in the order of the file. */
 export type AxisPositions = ReadonlyMap<number, number>;
@@ -95,10 +95,13 @@ export class AxisPlaces {
             this.sent = target;
             try {
                 const answer = await send(new Map([...target].filter(([axis, index]) => this.shown.get(axis) !== index)));
-                this.arrive(target);
-                if (isAvailable()) {
-                    show(answer);
-                }
+                // In one step, so that nothing asks for the pixels of the new place before `show` does
+                runInAction(() => {
+                    this.shown = target;
+                    if (isAvailable()) {
+                        show(answer);
+                    }
+                });
             } catch (error) {
                 if (!isAvailable()) {
                     return;
@@ -110,10 +113,6 @@ export class AxisPlaces {
                 }
             }
         }
-    }
-
-    @action private arrive(positions: AxisPositions) {
-        this.shown = positions;
     }
 
     @action private goBack() {

@@ -261,7 +261,7 @@ export class OverlayGlobalSettings {
             const getSystemName = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean, explicitSystem: SystemType) => {
                 if (isSysPixel) {
                     return hasUnit ? "" : " (pixel)";
-                } else if ((symbolXY === "RA" || symbolXY === "Dec") && AppStore.Instance.overlaySettings.labels?.hasRaDecReference) {
+                } else if (!frame?.isMixedPlane && (symbolXY === "RA" || symbolXY === "Dec") && AppStore.Instance.overlaySettings.labels?.hasRaDecReference) {
                     return ` (${explicitSystem})`;
                 } else {
                     return "";

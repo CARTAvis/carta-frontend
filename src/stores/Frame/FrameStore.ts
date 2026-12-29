@@ -1779,6 +1779,7 @@ export class FrameStore {
             if (plane) {
                 this.spectralFrame = AST.getSpectralFrame(plane);
                 this.wcsInfo = plane;
+                this.setMixedPlaneUnits();
             }
         } else if (this.isUVImage) {
             // TODO: Refactor the code to avoid redundancy between astFrameSet and astFrameSet2D
@@ -2334,6 +2335,21 @@ export class FrameStore {
     /** The pixels of the axes that are not shown, both from 1, as AST counts them */
     private get otherAxisPixels(): Map<number, number> {
         return new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
+    }
+
+    /** Shows the values of a mixed plane as people read them: a frequency in GHz, and an angle without the letters of its format as a unit. */
+    private setMixedPlaneUnits() {
+        this.renderedAxesNumbers.forEach((axisNumber, i) => {
+            const {kind, type, unit, referenceValue} = this.getImageAxis(axisNumber) ?? {};
+            if (kind === CARTA.AxisKind.AXIS_LONGITUDE || kind === CARTA.AxisKind.AXIS_LATITUDE) {
+                AST.set(this.wcsInfo, `Unit(${i + 1})=""`);
+            } else if (kind === CARTA.AxisKind.AXIS_SPECTRAL) {
+                const shownUnit = GetInitialSpectralUnit(GetSpectralTypeCode(type?.trim().toUpperCase() ?? "") as SpectralType, unit ?? undefined, referenceValue ?? undefined);
+                if (shownUnit) {
+                    AST.set(this.wcsInfo, `Unit(${i + 1})=${shownUnit}`);
+                }
+            }
+        });
     }
 
     private updateSpectralVsDirectionWcs = () => {
