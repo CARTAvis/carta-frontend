@@ -1680,6 +1680,17 @@ describe("FrameStore coordinates from the backend", () => {
         }
     });
 
+    test("a PV image is one of a spectral axis and another also if the axes it opened with are given", () => {
+        const axes = [
+            {kind: CARTA.AxisKind.AXIS_LINEAR, type: "OFFSET", length: 5},
+            {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ", length: 5}
+        ];
+        const axesNumbers = {spatialX: 1, spatialY: 0, spectral: 2, stokes: 0, depth: 0};
+        const description = {axes, selectedAxes: {x: 0, y: 1}, isSpectralAxisLinear: true};
+        const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, depth: 1, description, axesNumbers, astFrameSet: ""}} as unknown as FrameInfo);
+        expect([frame.isPVImage, frame.isSwappedZ, frame.isMixedPlane]).toEqual([true, true, false]);
+    });
+
     test("shows the times of its channels instead of frequencies, and finds the channel of a time", () => {
         const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
         const kinds = [longitude, latitude, spectral, stokes, time];

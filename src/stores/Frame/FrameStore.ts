@@ -1149,7 +1149,7 @@ export class FrameStore {
     }
 
     get isSwappedZ(): boolean {
-        if (this.imageDescription?.selectedAxes && !(this.dirX > 0 && this.dirY > 0)) {
+        if (this.imageDescription?.selectedAxes && !this.isPVImage && !(this.dirX > 0 && this.dirY > 0)) {
             return false;
         }
         return (this.spectral === 1 && (this.dirX === 2 || this.dirY === 2)) || (this.spectral === 2 && (this.dirX === 1 || this.dirY === 1));
