@@ -82,6 +82,7 @@ import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitF
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
 import {awaited, awaitedFlow, clamp, countRowRanges, fromRowRanges, hashCatalogContent, hashCatalogRows, isValidRedshift} from "utilities";
+import {isAnnulusShape} from "utilities/region/region";
 
 /** Returns the host of a URL, such as "simbad.u-strasbg.fr", or the whole URL when it cannot be parsed. */
 function hostOf(url: string): string {
@@ -186,6 +187,9 @@ function hasShape(type: CARTA.RegionType, points: Point2D[]): boolean {
         case CARTA.RegionType.POLYGON:
         case CARTA.RegionType.ANNPOLYGON:
             return points.length >= 3;
+        case CARTA.RegionType.ANNULUS:
+        case CARTA.RegionType.ANNANNULUS:
+            return isAnnulusShape(points);
         default:
             return points.length === 2 && points[1].x > 0 && points[1].y > 0;
     }

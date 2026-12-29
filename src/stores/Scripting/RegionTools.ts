@@ -5,6 +5,7 @@ import {type Point2D} from "models";
 import {type AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type RegionStore, TextAnnotationStore} from "stores/Frame";
 import {isAddedByScript} from "stores/Frame/Region/regionOrigin";
+import {isAnnulusRegionType, refuseAnnulusAxes} from "utilities/region/region";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {openFrameOf} from "./AnalysisJobs";
@@ -24,6 +25,8 @@ export interface ScriptingRegion {
     regionType: CARTA.RegionType;
     center: Point2D;
     size: Point2D;
+    /** Only for an annulus: its inner semi-axes, where `size` has the outer ones. */
+    innerSize?: Point2D;
     rotation: number;
     color: string;
     isLocked: boolean;
@@ -62,6 +65,7 @@ function descriptionOf(region: RegionStore, isSelected: boolean): ScriptingRegio
         regionType: region.regionType,
         center: {x: region.center.x, y: region.center.y},
         size: {x: region.size.x, y: region.size.y},
+        ...(isAnnulusRegionType(region.regionType) ? {innerSize: {...region.innerSize}} : {}),
         rotation: region.rotation,
         color: region.color,
         isLocked: region.isLocked,
@@ -125,6 +129,20 @@ export function selectRegions(appStore: AppStore, fileId: number, regionIds: num
     const frame = imageOf(appStore, fileId);
     const regions = regionsWithIds(frame, regionIds, "regionIds");
     frame.regionSet.setSelectionByIds(regions.map(region => region.regionId));
+}
+
+/**
+ * Changes the outer and the inner semi-axes of an annulus. The center and the rotation stay.
+ *
+ * @throws A `ScriptingError` when the image has no such annulus, or when the axes cannot form one. Then nothing has changed.
+ */
+export function setAnnulusAxes(appStore: AppStore, fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D): void {
+    const region = regionOf(imageOf(appStore, fileId), regionId, "regionId");
+    if (!isAnnulusRegionType(region.regionType)) {
+        throw new ScriptingError("unsupported_region", `Region ${regionId} of image ${fileId} is not an annulus`, "regionId");
+    }
+    refuseAnnulusAxes([region.center, outerSize, innerSize], ["outerSize", "innerSize"]);
+    region.setControlPoints([{...region.center}, {x: outerSize.x, y: outerSize.y}, {x: innerSize.x, y: innerSize.y}]);
 }
 
 export interface ClearRegionsOptions {

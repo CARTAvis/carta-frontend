@@ -13,6 +13,7 @@ import {newRegionId} from "stores/Frame/Region/RegionIds";
 import {REGION_STYLE_RULES} from "stores/Frame/Region/regionStyleRules";
 import {
     add2D,
+    getAnnulusInnerSize,
     getApproximateEllipsePoints,
     getApproximatePolygonPoints,
     getMovedSimpleShapeSide,
@@ -21,9 +22,11 @@ import {
     getSimpleShapePointSelectionOrder,
     isAstBadPoint,
     length2D,
+    MIN_EDITED_REGION_DIMENSION,
     minMax2D,
     rotate2D,
     scale2D,
+    SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX,
     SIMPLE_SHAPE_ROTATION_POINT_INDEX,
     simplePolygonPointTest,
     simplePolygonTest,
@@ -31,6 +34,7 @@ import {
     transformPoint,
     translateRegionPoints
 } from "utilities";
+import {getLineAngle, isAnnulusRegionType, isAnnulusShape} from "utilities/region/region";
 
 export const CURSOR_REGION_ID = 0;
 /** The widths in pixels that a spatial profile along a line region can sample. */
@@ -40,12 +44,23 @@ export const FOCUS_REGION_RATIO = 0.4;
 
 export const CENTER_POINT_INDEX = 0;
 export const SIZE_POINT_INDEX = 1;
+export const INNER_SIZE_POINT_INDEX = 2;
+// A keyboard step that rotates to less than this, in pixels, along the inner axis is rounding residue
+const MIN_INNER_AXIS_KEY_STEP = 1e-9;
 
 // New region types should support point selection by default. Add a type here only
 // when selecting individual control points is intentionally unsupported.
-const POINT_SELECTION_UNSUPPORTED_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.POINT, CARTA.RegionType.ANNPOINT, CARTA.RegionType.ANNULUS]);
+const POINT_SELECTION_UNSUPPORTED_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.POINT, CARTA.RegionType.ANNPOINT]);
 
-const SIMPLE_SHAPE_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.RECTANGLE, CARTA.RegionType.ANNRECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.ANNELLIPSE, CARTA.RegionType.ANNTEXT]);
+const SIMPLE_SHAPE_REGION_TYPES = new Set<CARTA.RegionType>([
+    CARTA.RegionType.RECTANGLE,
+    CARTA.RegionType.ANNRECTANGLE,
+    CARTA.RegionType.ELLIPSE,
+    CARTA.RegionType.ANNELLIPSE,
+    CARTA.RegionType.ANNULUS,
+    CARTA.RegionType.ANNANNULUS,
+    CARTA.RegionType.ANNTEXT
+]);
 const LINE_LIKE_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.LINE, CARTA.RegionType.ANNLINE, CARTA.RegionType.ANNVECTOR, CARTA.RegionType.ANNRULER]);
 const ROTATION_SELECTABLE_LINE_LIKE_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.LINE, CARTA.RegionType.ANNLINE, CARTA.RegionType.ANNVECTOR]);
 const POLYGONAL_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.POLYGON, CARTA.RegionType.POLYLINE, CARTA.RegionType.ANNPOLYGON, CARTA.RegionType.ANNPOLYLINE]);
@@ -86,6 +101,7 @@ export class RegionStore {
     private static readonly TargetVertexCount = 200;
 
     protected readonly regionApproximationMap: Map<AST.Mapping, Point2D[]>;
+    private readonly annulusApproximationMap: Map<AST.Mapping, {outer: Point2D[]; inner: Point2D[]}>;
     public modifiedTimestamp: number;
     /** Counts the changes of the shape. Two changes can have the same time. */
     public shapeVersion = 0;
@@ -108,6 +124,10 @@ export class RegionStore {
                 return "Ellipse";
             case CARTA.RegionType.ANNELLIPSE:
                 return "Ellipse - Ann";
+            case CARTA.RegionType.ANNULUS:
+                return "Annulus";
+            case CARTA.RegionType.ANNANNULUS:
+                return "Annulus - Ann";
             case CARTA.RegionType.POLYGON:
                 return "Polygon";
             case CARTA.RegionType.ANNPOLYGON:
@@ -146,6 +166,8 @@ export class RegionStore {
             case CARTA.RegionType.POLYLINE:
             case CARTA.RegionType.ANNPOLYLINE:
             case CARTA.RegionType.ANNRULER:
+            case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
                 return true;
             default:
                 return false;
@@ -166,6 +188,9 @@ export class RegionStore {
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.ANNELLIPSE:
                 return "circle";
+            case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
+                return "annulus";
             case CARTA.RegionType.POLYGON:
             case CARTA.RegionType.ANNPOLYGON:
                 return "polygon-filter";
@@ -191,7 +216,8 @@ export class RegionStore {
         [CARTA.RegionType.RECTANGLE, "Rectangle"],
         [CARTA.RegionType.ELLIPSE, "Ellipse"],
         [CARTA.RegionType.POLYGON, "Polygon"],
-        [CARTA.RegionType.POLYLINE, "Polyline"]
+        [CARTA.RegionType.POLYLINE, "Polyline"],
+        [CARTA.RegionType.ANNULUS, "Annulus"]
     ]);
 
     public static readonly AVAILABLE_ANNOTATION_TYPES = new Map<CARTA.RegionType, string>([
@@ -199,6 +225,7 @@ export class RegionStore {
         [CARTA.RegionType.ANNLINE, "Line"],
         [CARTA.RegionType.ANNRECTANGLE, "Rectangle"],
         [CARTA.RegionType.ANNELLIPSE, "Ellipse"],
+        [CARTA.RegionType.ANNANNULUS, "Annulus"],
         [CARTA.RegionType.ANNPOLYGON, "Polygon"],
         [CARTA.RegionType.ANNPOLYLINE, "Polyline"],
         [CARTA.RegionType.ANNVECTOR, "Vector"],
@@ -240,6 +267,8 @@ export class RegionStore {
             case CARTA.RegionType.ANNRECTANGLE:
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.ANNELLIPSE:
+            case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.ANNTEXT:
             case CARTA.RegionType.ANNCOMPASS:
                 return this.controlPoints[SIZE_POINT_INDEX];
@@ -264,7 +293,23 @@ export class RegionStore {
         if (!this.size || !frame?.isValidWcs) {
             return {x: 0, y: 0};
         }
-        const wcsSize = frame.getWcsSizeInArcsec(this.size);
+        const wcsSize = isAnnulusRegionType(this.regionType) ? frame.getAnnulusWcsSizeInArcsec(this.size, this.rotation) : frame.getWcsSizeInArcsec(this.size);
+        return IsValidWcsPoint(wcsSize) ? wcsSize : {x: 0, y: 0};
+    }
+
+    @computed get innerSize(): Point2D {
+        if (isAnnulusRegionType(this.regionType) && this.controlPoints.length >= 3) {
+            return this.controlPoints[2];
+        }
+        return {x: 0, y: 0};
+    }
+
+    @computed get wcsInnerSize(): Point2D {
+        const frame = this.activeFrame;
+        if (!this.innerSize || !frame?.isValidWcs) {
+            return {x: 0, y: 0};
+        }
+        const wcsSize = frame.getAnnulusWcsSizeInArcsec(this.innerSize, this.rotation);
         return IsValidWcsPoint(wcsSize) ? wcsSize : {x: 0, y: 0};
     }
 
@@ -279,6 +324,8 @@ export class RegionStore {
                 return this.size;
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.ANNELLIPSE:
+            case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.ANNCOMPASS:
                 return scale2D(this.size, 2);
             case CARTA.RegionType.POLYGON:
@@ -328,6 +375,9 @@ export class RegionStore {
             case CARTA.RegionType.ANNELLIPSE:
             case CARTA.RegionType.ANNCOMPASS:
                 return this.controlPoints.length === 2 && this.size.x > 0 && this.size.y > 0;
+            case CARTA.RegionType.ANNULUS:
+            case CARTA.RegionType.ANNANNULUS:
+                return isAnnulusShape(this.controlPoints);
             case CARTA.RegionType.ANNTEXT:
                 return this.controlPoints.length === 2;
             case CARTA.RegionType.POLYGON:
@@ -386,7 +436,7 @@ export class RegionStore {
     @computed get selectablePointCount(): number {
         const hasSquarePixels = !!this.activeFrame?.hasSquarePixels;
         if (this.isSimpleShapeRegion) {
-            return hasSquarePixels ? 9 : 8;
+            return (hasSquarePixels ? 9 : 8) + (isAnnulusRegionType(this.regionType) ? 1 : 0);
         }
         if (this.isRotationSelectableLineLikeRegion) {
             return this.controlPoints.length + (hasSquarePixels ? 1 : 0);
@@ -395,6 +445,13 @@ export class RegionStore {
             return 1;
         }
         return this.controlPoints.length;
+    }
+
+    @computed get selectablePointIndices(): number[] {
+        if (this.isSimpleShapeRegion) {
+            return getSimpleShapePointSelectionOrder(!!this.activeFrame?.hasSquarePixels, isAnnulusRegionType(this.regionType));
+        }
+        return Array.from({length: this.selectablePointCount}, (_, index) => index);
     }
 
     @computed get isSimpleShapeRegion(): boolean {
@@ -436,7 +493,7 @@ export class RegionStore {
     }
 
     @computed get hasSelectedPoint(): boolean {
-        return this.selectedPointIndex >= 0 && this.selectedPointIndex < this.selectablePointCount;
+        return this.isSelectablePoint(this.selectedPointIndex);
     }
 
     public getRegionApproximation(astTransform: AST.Mapping): Point2D[] {
@@ -445,7 +502,7 @@ export class RegionStore {
             if (this.regionType === CARTA.RegionType.POINT) {
                 approximatePoints = [transformPoint(astTransform, this.center, false)];
             }
-            if (this.regionType === CARTA.RegionType.ELLIPSE || this.regionType === CARTA.RegionType.ANNELLIPSE) {
+            if (this.regionType === CARTA.RegionType.ELLIPSE || this.regionType === CARTA.RegionType.ANNELLIPSE || isAnnulusRegionType(this.regionType)) {
                 approximatePoints = getApproximateEllipsePoints(astTransform, this.center, this.size.y, this.size.x, this.rotation, RegionStore.TargetVertexCount);
             } else if (this.regionType === CARTA.RegionType.RECTANGLE || this.regionType === CARTA.RegionType.ANNRECTANGLE || this.regionType === CARTA.RegionType.ANNTEXT) {
                 const halfWidth = this.size.x / 2;
@@ -468,18 +525,19 @@ export class RegionStore {
         return approximatePoints;
     }
 
-    private getLineAngle = (start: Point2D, end: Point2D): number => {
-        // A line whose ends are at one point, such as a ruler made by a click, has no direction.
-        if (start.x === end.x && start.y === end.y) {
-            return 0;
+    public getAnnulusApproximation(astTransform: AST.Mapping): {outer: Point2D[]; inner: Point2D[]} {
+        let approximation = this.annulusApproximationMap.get(astTransform);
+        if (!approximation) {
+            approximation = {
+                outer: this.getRegionApproximation(astTransform),
+                inner: getApproximateEllipsePoints(astTransform, this.center, this.innerSize.y, this.innerSize.x, this.rotation, RegionStore.TargetVertexCount)
+            };
+            this.annulusApproximationMap.set(astTransform, approximation);
         }
-        let angle = (Math.atan((end.x - start.x) / (start.y - end.y)) * 180.0) / Math.PI;
-        if (end.y > start.y) {
-            angle += 180;
-        }
-        angle = (angle + 360) % 360;
-        return angle;
-    };
+        return approximation;
+    }
+
+    private getLineAngle = (start: Point2D, end: Point2D): number => getLineAngle(start, end);
 
     constructor(
         fileId: number,
@@ -511,12 +569,13 @@ export class RegionStore {
         }
         this.isSimplePolygon = true;
 
-        // Force rotation to zero if image pixes are non-square
-        if (!this.activeFrame?.hasSquarePixels) {
+        // Preserve the imported annulus orientation on rectangular pixels.
+        if (!this.activeFrame?.hasSquarePixels && !isAnnulusRegionType(regionType)) {
             this.rotation = 0;
         }
 
-        this.regionApproximationMap = new Map<AST.Mapping, Point2D[]>();
+        this.regionApproximationMap = new Map();
+        this.annulusApproximationMap = new Map();
         if (this.regionType === CARTA.RegionType.POLYGON || this.regionType === CARTA.RegionType.ANNPOLYGON) {
             this.simplePolygonTest();
         }
@@ -586,15 +645,63 @@ export class RegionStore {
             const newStart = {x: this.center.x - dx / 2, y: this.center.y - dy / 2};
             const newEnd = {x: this.center.x + dx / 2, y: this.center.y + dy / 2};
             this.setControlPoints([newStart, newEnd], shouldSkipUpdate);
+        } else if (isAnnulusRegionType(this.regionType) && this.controlPoints.length >= 3) {
+            this.setAnnulusGeometry(this.controlPoints[CENTER_POINT_INDEX], p, undefined, shouldSkipUpdate);
         } else {
             this.setControlPoint(SIZE_POINT_INDEX, p, shouldSkipUpdate);
         }
     };
 
+    @action setInnerSize = (p: Point2D, shouldSkipUpdate = false, editedAxis?: "x" | "y") => {
+        if (isAnnulusRegionType(this.regionType) && this.controlPoints.length >= 3) {
+            const diffX = Math.abs(p.x - this.innerSize.x);
+            const diffY = Math.abs(p.y - this.innerSize.y);
+            const axis = editedAxis ?? (diffY > diffX ? "y" : "x");
+            this.setControlPoint(INNER_SIZE_POINT_INDEX, getAnnulusInnerSize(this.size, p, axis), shouldSkipUpdate);
+        }
+    };
+
+    @action setAnnulusGeometry = (center: Point2D, outerSize: Point2D, innerRatio: number = this.size.y > 0 && this.innerSize.y > 0 ? this.innerSize.y / this.size.y : 0.5, shouldSkipUpdate = false) => {
+        if (isAnnulusRegionType(this.regionType) && this.controlPoints.length >= 3) {
+            const size = {
+                x: Math.max(MIN_EDITED_REGION_DIMENSION * 2, Math.abs(outerSize.x)),
+                y: Math.max(MIN_EDITED_REGION_DIMENSION * 2, Math.abs(outerSize.y))
+            };
+            const innerSize = getAnnulusInnerSize(size, {x: size.x * innerRatio, y: size.y * innerRatio});
+            this.setControlPoints([center, size, innerSize], shouldSkipUpdate);
+        }
+    };
+
+    /**
+     * Returns inner axes that fit inside the outer ellipse with its shape, keeping the inner semi-major axis where it can.
+     * Positive axes that already form a valid annulus are returned unchanged. Zero or negative axes are returned unchanged too: the region stays invalid, as an ellipse with such a size does.
+     */
+    private static containedAnnulusInnerSize(outerSize: Point2D, innerSize: Point2D): Point2D {
+        if (outerSize.x <= 0 || outerSize.y <= 0 || innerSize.x <= 0 || innerSize.y <= 0) {
+            return innerSize;
+        }
+        if (isAnnulusShape([{x: 0, y: 0}, outerSize, innerSize])) {
+            return innerSize;
+        }
+        return getAnnulusInnerSize(outerSize, innerSize, "y");
+    }
+
     @action setControlPoint = (index: number, p: Point2D, shouldSkipUpdate = false) => {
+        // An annulus keeps its inner ellipse inside the outer one and of the same shape: a new outer size scales the inner axes with it
+        if (isAnnulusRegionType(this.regionType) && this.controlPoints.length === 3 && (index === SIZE_POINT_INDEX || index === INNER_SIZE_POINT_INDEX)) {
+            const points = this.controlPoints.slice();
+            points[index] = p;
+            if (index === SIZE_POINT_INDEX && this.size.y > 0 && this.innerSize.y > 0) {
+                points[INNER_SIZE_POINT_INDEX] = scale2D(p, this.innerSize.y / this.size.y);
+            }
+            this.setControlPoints(points, shouldSkipUpdate);
+            return;
+        }
+
         // Check for control point NaN values
         if (index >= 0 && index < this.controlPoints.length && !isAstBadPoint(p) && isFinite(p?.x) && isFinite(p?.y)) {
             this.regionApproximationMap.clear();
+            this.annulusApproximationMap.clear();
             this.modifiedTimestamp = performance.now();
             this.shapeVersion++;
             this.controlPoints[index] = p;
@@ -625,7 +732,12 @@ export class RegionStore {
             }
         }
 
+        if (isAnnulusRegionType(this.regionType) && points.length === 3) {
+            points = [points[CENTER_POINT_INDEX], points[SIZE_POINT_INDEX], RegionStore.containedAnnulusInnerSize(points[SIZE_POINT_INDEX], points[INNER_SIZE_POINT_INDEX])];
+        }
+
         this.regionApproximationMap.clear();
+        this.annulusApproximationMap.clear();
         this.modifiedTimestamp = performance.now();
         this.shapeVersion++;
         this.controlPoints = points;
@@ -692,6 +804,7 @@ export class RegionStore {
         } else {
             this.rotation = (angle + 360) % 360;
             this.regionApproximationMap.clear();
+            this.annulusApproximationMap.clear();
             this.modifiedTimestamp = performance.now();
             if (!this.isEditing && !shouldSkipUpdate) {
                 this.updateRegion();
@@ -789,8 +902,18 @@ export class RegionStore {
         }
     };
 
+    private isSelectablePoint = (index: number): boolean => {
+        if (!Number.isInteger(index)) {
+            return false;
+        }
+        if (this.isSimpleShapeRegion) {
+            return this.selectablePointIndices.includes(index);
+        }
+        return index >= 0 && index < this.selectablePointCount;
+    };
+
     @action selectPoint = (index: number) => {
-        if (this.canSelectPoint && index >= 0 && index < this.selectablePointCount) {
+        if (this.canSelectPoint && this.isSelectablePoint(index)) {
             this.selectedPointIndex = index;
         }
     };
@@ -827,7 +950,7 @@ export class RegionStore {
     };
 
     private cycleSimpleShapePointSelection = (direction: 1 | -1) => {
-        const selectionOrder = getSimpleShapePointSelectionOrder(!!this.activeFrame?.hasSquarePixels);
+        const selectionOrder = this.selectablePointIndices;
         if (!selectionOrder.length) {
             return;
         }
@@ -852,6 +975,20 @@ export class RegionStore {
         }
 
         if (this.isSimpleShapeRegion) {
+            if (isAnnulusRegionType(this.regionType) && this.selectedPointIndex === SIMPLE_SHAPE_INNER_RADIUS_POINT_INDEX) {
+                const rotation = (this.rotation * Math.PI) / 180.0;
+                const localDelta = rotate2D({x: deltaX, y: deltaY}, -rotation);
+                if (Math.abs(localDelta.y) < MIN_INNER_AXIS_KEY_STEP) {
+                    return;
+                }
+                const newInnerX = this.innerSize.x + localDelta.y;
+                const nextInnerSize = getAnnulusInnerSize(this.size, {x: newInnerX, y: this.innerSize.y}, "x");
+                if (nextInnerSize.x === this.innerSize.x && nextInnerSize.y === this.innerSize.y) {
+                    return;
+                }
+                this.setInnerSize({x: newInnerX, y: this.innerSize.y}, false, "x");
+                return;
+            }
             this.moveSelectedSimpleShapeSide(deltaX, deltaY);
             return;
         }
@@ -881,7 +1018,11 @@ export class RegionStore {
             textScale: this.textAnnotationScale
         });
         if (edit) {
-            this.setControlPoints([edit.center, edit.size]);
+            if (isAnnulusRegionType(this.regionType)) {
+                this.setAnnulusGeometry(edit.center, edit.size);
+            } else {
+                this.setControlPoints([edit.center, edit.size]);
+            }
         }
     };
 

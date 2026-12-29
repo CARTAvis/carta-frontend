@@ -7,7 +7,8 @@ import {type Point2D, Transform2D} from "models";
 import {FileBrowserStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
 import {newRegionId} from "stores/Frame/Region/RegionIds";
-import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
+import {getNextRegionOpacity, getTransformedAnnulusProperties, isAstBadPoint, scale2D, transformPoint} from "utilities";
+import {isAnnulusRegionType, refuseAnnulusAxes} from "utilities/region/region";
 import {RefusedArgumentError} from "utilities/scripting/errors";
 
 import {copyRegionOrigin} from "./regionOrigin";
@@ -497,6 +498,24 @@ export class RegionSetStore {
         return this.addRegion([center, {x: semiMinor, y: semiMajor}], 0, CARTA.RegionType.ELLIPSE, isTemporary);
     };
 
+    @action addAnnulusRegion = (center: Point2D, outerSemiMajor: number, outerSemiMinor: number, innerSemiMajor: number, innerSemiMinor: number, isTemporary: boolean = false) => {
+        const points = [center, {x: outerSemiMinor, y: outerSemiMajor}, {x: innerSemiMinor, y: innerSemiMajor}];
+        // A region being drawn starts as a temporary one with zero axes
+        if (!isTemporary) {
+            refuseAnnulusAxes(points, ["outerSemiMajor", "innerSemiMajor"]);
+        }
+        return this.addRegion(points, 0, CARTA.RegionType.ANNULUS, isTemporary);
+    };
+
+    @action addAnnAnnulusRegion = (center: Point2D, outerSemiMajor: number, outerSemiMinor: number, innerSemiMajor: number, innerSemiMinor: number, isTemporary: boolean = false) => {
+        const points = [center, {x: outerSemiMinor, y: outerSemiMajor}, {x: innerSemiMinor, y: innerSemiMajor}];
+        // A region being drawn starts as a temporary one with zero axes
+        if (!isTemporary) {
+            refuseAnnulusAxes(points, ["outerSemiMajor", "innerSemiMajor"]);
+        }
+        return this.addRegion(points, 0, CARTA.RegionType.ANNANNULUS, isTemporary);
+    };
+
     @action addPolygonalRegion = (points: Point2D[], isTemporary: boolean = false) => {
         return this.addRegion(points, 0, CARTA.RegionType.POLYGON, isTemporary);
     };
@@ -600,7 +619,8 @@ export class RegionSetStore {
      * @param regionName - Optional name for the region. If it is not provided or is an empty string, a default name will be applied.
      * @returns A promise that resolves to the RegionStore object representing the added region.
      * @throws An error when a point is not finite, such as the null point that a scripting client sends for a world
-     * coordinate outside the image projection. No region is added then.
+     * coordinate outside the image projection, or when the points of an annulus, [center, outer size, inner size],
+     * cannot form one. No region is added then.
      */
     addRegionAsync = async (regionType: CARTA.RegionType, points: Point2D[], rotation: number = 0, regionName: string = ""): Promise<RegionStore> => {
         if (points.some(point => isAstBadPoint(point))) {
@@ -608,6 +628,9 @@ export class RegionSetStore {
         }
         if (rotation % 360 !== 0 && !this.frame.hasSquarePixels) {
             throw new RefusedArgumentError("rotation_unsupported", ROTATION_UNSUPPORTED_MESSAGE, "rotation");
+        }
+        if (isAnnulusRegionType(regionType)) {
+            refuseAnnulusAxes(points, ["points", "points"]);
         }
         return this.addRegion(points, rotation, regionType, false, undefined, regionName);
     };
@@ -649,6 +672,7 @@ export class RegionSetStore {
             case CARTA.RegionType.ANNVECTOR:
                 return new VectorAnnotationStore(...commonInputs, ...annotationStyles);
             case CARTA.RegionType.ANNELLIPSE:
+            case CARTA.RegionType.ANNANNULUS:
             case CARTA.RegionType.ANNRECTANGLE:
             case CARTA.RegionType.ANNPOLYGON:
             case CARTA.RegionType.ANNPOLYLINE:
@@ -810,6 +834,15 @@ export class RegionSetStore {
                             newControlPoints = [centerNewFrame, size];
                         }
                         break;
+                    case CARTA.RegionType.ANNULUS:
+                    case CARTA.RegionType.ANNANNULUS: {
+                        const transformed = getTransformedAnnulusProperties(region, spatialTransformAST, isForward);
+                        if (transformed) {
+                            newControlPoints = transformed.controlPoints;
+                            rotation = transformed.rotation;
+                        }
+                        break;
+                    }
                     case CARTA.RegionType.POINT:
                     case CARTA.RegionType.POLYGON:
                     case CARTA.RegionType.ANNPOLYGON:

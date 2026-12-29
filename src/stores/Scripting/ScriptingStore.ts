@@ -2,7 +2,7 @@ import type {CARTA} from "carta-protobuf";
 import type {ClipRule, SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
-import {InvalidWorkspaceError, type Workspace, WorkspaceWriteError} from "models";
+import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceWriteError} from "models";
 import {ApiService} from "services";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
@@ -52,7 +52,7 @@ import {getPreferences, resetPreferences, type ScriptingPreference, setPreferenc
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
-import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, stateOf, type TextBoxOptions} from "./RegionTools";
+import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, setAnnulusAxes, stateOf, type TextBoxOptions} from "./RegionTools";
 import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
 import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -618,6 +618,15 @@ export class ScriptingStore {
     };
 
     /**
+     * Changes the outer and the inner semi-axes of an annulus, in the order of an ellipse. The center and the rotation stay.
+     *
+     * @throws A `ScriptingError` when the image has no such annulus, or when the axes cannot form one.
+     */
+    setAnnulusAxes = (fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D): void => {
+        setAnnulusAxes(this.appStore, fileId, regionId, outerSize, innerSize);
+    };
+
+    /**
      * Deletes all regions and annotations of an image, and returns their number.
      *
      * @throws A `ScriptingError` when the image is not open, or when other images have the same regions and `canDeleteShared` is not set.
@@ -1158,6 +1167,7 @@ export class ScriptingStore {
         startHipsImage: {params: ["settings", "options"], job: true},
         getState: {params: ["isDetailed"], job: false},
         selectRegions: {params: ["fileId", "regionIds"], job: false},
+        setAnnulusAxes: {params: ["fileId", "regionId", "outerSize", "innerSize"], job: false},
         clearRegions: {params: ["fileId", "options"], job: false},
         exportRegions: {params: ["fileId", "settings"], job: false},
         measureText: {params: ["fileId", "regionId", "options"], job: false},
