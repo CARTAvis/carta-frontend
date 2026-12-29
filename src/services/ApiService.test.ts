@@ -37,7 +37,7 @@ describe("ApiService.getWorkspace from the browser storage", () => {
 
         await expect(apiService.getWorkspace("saved")).resolves.toMatchObject({workspaceVersion, files: [{source: {type: "file", directory: "data", filename: "image.fits"}}]});
         await expect(apiService.getWorkspaceList()).resolves.toEqual([expect.objectContaining({name: "saved"})]);
-        await expect(apiService.setWorkspace("again", stored as any)).resolves.toBeUndefined();
+        await expect(apiService.setWorkspace("again", stored as any)).rejects.toThrow("A workspace cannot have this value: workspaceVersion");
     });
 
     test("throws for a workspace that is not valid when a newer version of CARTA saved it", async () => {

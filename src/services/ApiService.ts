@@ -5,9 +5,10 @@ import tinycolor from "tinycolor2";
 
 import {AppToaster} from "components/Shared";
 import {ConvertToGB, FrameScaling, LegacyASTColor, PreferenceKeys} from "enums";
-import {LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WORKSPACE_VERSION, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
+import {InvalidWorkspaceError, LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WORKSPACE_VERSION, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {sanitizeScalingParameter} from "utilities/scaling/scaling";
+import {describeSchemaError, leaveOutInvalid, type LeftOutValue} from "utilities/schema/leaveOutInvalid";
 
 /* eslint-disable @typescript-eslint/naming-convention */
 const preferencesSchema = require("carta-schemas/preferences_schema_2.json");
@@ -731,11 +732,16 @@ export class ApiService {
         }
     };
 
+    /** Removes the values that the schema does not allow from a workspace, as far as it is still complete without them. Returns what was removed. */
+    public static leaveOutInvalidSettings(workspace: Workspace): LeftOutValue[] {
+        return leaveOutInvalid(workspace, ApiService.workspaceValidator);
+    }
+
     public setWorkspace = async (workspaceName: string, workspace: Workspace): Promise<Workspace | undefined> => {
-        const isValid = ApiService.workspaceValidator(workspace);
-        if (!isValid) {
-            console.error("Workspace validation failed:", ApiService.workspaceValidator.errors);
-            return undefined;
+        if (!ApiService.workspaceValidator(workspace)) {
+            const {errors} = ApiService.workspaceValidator;
+            console.error("Workspace validation failed:", errors);
+            throw new InvalidWorkspaceError(describeSchemaError(workspace, errors));
         }
         if (ApiService.isUserDataOnServer) {
             const body = {workspaceName, workspace};

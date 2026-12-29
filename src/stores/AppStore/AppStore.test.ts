@@ -499,6 +499,18 @@ describe("AppStore.saveWorkspace", () => {
         return profileStore;
     }
 
+    test("refuses a setting that a workspace cannot have, unless the user agrees to save without it", async () => {
+        const issue = {kind: WorkspaceItemKind.Setting, subject: "border.width", message: "border.width is 40, and must be <= 30"};
+        rs.spyOn(WorkspaceSnapshotter.prototype, "capture").mockImplementation(() => ({workspace: {} as Workspace, issues: [issue]}));
+        const saveSpy = rs.spyOn(appStore.apiService, "setWorkspace").mockResolvedValue({} as Workspace);
+
+        await expect(appStore.saveWorkspace("test-workspace")).rejects.toThrow("A workspace cannot have this value: border.width is 40, and must be <= 30.");
+        expect(saveSpy).not.toHaveBeenCalled();
+
+        await expect(appStore.saveWorkspace("test-workspace", true)).resolves.toBe(true);
+        expect(saveSpy).toHaveBeenCalledTimes(1);
+    });
+
     test("refuses to save while a catalog is still streaming", async () => {
         const streaming = addCatalog(1, "streaming.vot");
         runInAction(() => (streaming.rows.isLoading = true));

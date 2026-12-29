@@ -4,6 +4,7 @@ import {CatalogDatabase, DialogId, type HipsCoord, type HipsProjection, ImageTyp
 import {
     type AbstractCatalogProfileStore,
     CARTA_INFO,
+    LayoutConfig,
     type Workspace,
     WORKSPACE_VERSION,
     type WorkspaceCatalog,
@@ -21,11 +22,13 @@ import {
     type WorkspaceRegionShape,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
+import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toRowRanges} from "utilities";
+import {describeValue, settingNameOf} from "utilities/schema/leaveOutInvalid";
 
 /** What a capture produced, and what it could not take with it. */
 export interface WorkspaceSnapshot {
@@ -150,7 +153,28 @@ export class WorkspaceSnapshotter {
         this.captureLayout();
         this.captureSelection();
         this.capturePreferences();
-        return {workspace: this.detach(), issues: this.issues};
+        const workspace = this.detach();
+        this.leaveOutInvalidSettings(workspace);
+        return {workspace, issues: this.issues};
+    }
+
+    /**
+     * Leaves out the values that a workspace cannot have, such as a setting without a number. One of them would make the whole save fail, or
+     * in the layout, the restore of the whole layout. The user is asked before such a workspace is saved.
+     */
+    private leaveOutInvalidSettings(workspace: Workspace): void {
+        const fromLayout = workspace.layout ? LayoutConfig.leaveOutInvalidSettings(workspace.layout) : [];
+        for (const left of [...fromLayout, ...ApiService.leaveOutInvalidSettings(workspace)]) {
+            const setting = settingNameOf(left);
+            const file = workspace.files?.[Number(/^files\[(\d+)\]/.exec(left.path)?.[1])];
+            const image = file?.source?.type === "file" ? ` of ${file.source.filename}` : "";
+            this.issues.push({
+                kind: WorkspaceItemKind.Setting,
+                subject: setting,
+                message: `${setting}${image} is ${describeValue(left)}, and ${left.reason}`,
+                hint: "Change the value, so that it can be saved"
+            });
+        }
     }
 
     /**

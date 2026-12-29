@@ -147,6 +147,20 @@ describe("WorkspaceSnapshotter", () => {
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(workspace)).toBe(true);
     });
 
+    test("leaves out a setting that a workspace cannot have, and tells it, so that the rest is saved", () => {
+        const {appStore, frame} = createSession();
+        const image = {type: "component", id: "image-view", widgetSettings: {wcsOverlay: {border: {width: 40, color: "red"}}}};
+        appStore.layoutStore.currentLayoutConfig.mockReturnValue({layoutVersion: 2, docked: {type: "row", content: [image]}, floating: []} as any);
+        frame.contourConfig.toConfig.mockReturnValue({levels: [1, NaN]} as any);
+        const {workspace, issues} = new WorkspaceSnapshotter().capture();
+        expect(new Ajv().compile(WORKSPACE_SCHEMA)(workspace)).toBe(true);
+        expect(issues.map(({kind, message}) => [kind, message])).toEqual([
+            [WorkspaceItemKind.Setting, "widgetSettings.wcsOverlay.border.width is 40, and must be <= 30"],
+            [WorkspaceItemKind.Setting, "contourConfig.levels of image0.fits is [1,null], and must be number"]
+        ]);
+        expect(JSON.stringify(workspace.layout)).toContain('"border":{"color":"red"}');
+    });
+
     test("captures how each image was opened and how it is displayed, with the channel and Stokes that it is set to", () => {
         createSession();
 

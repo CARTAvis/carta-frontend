@@ -3,6 +3,7 @@ import Ajv from "ajv";
 import {createFlexLayoutModel, extractAbstractConfig, getComponentTabJson, getImageViewWeight, type LayoutPersistence, PresetLayout} from "models";
 import {AppStore, CatalogStore, type WidgetConfig} from "stores";
 import {findDeep} from "utilities";
+import {describeValue, leaveOutInvalid, type LeftOutValue, settingNameOf} from "utilities/schema/leaveOutInvalid";
 
 /* eslint-disable @typescript-eslint/naming-convention */
 const layoutSchema = require("carta-schemas/layout_schema_2.json");
@@ -12,7 +13,7 @@ const workspaceSchema = require("carta-schemas/workspace_schema_100.json");
 export class LayoutConfig {
     public static layoutValidator = new Ajv({useDefaults: "empty", strictTypes: false}).compile(layoutSchema);
     /** Validates the layout copy of a workspace, by the definition of the layout in the workspace schema. */
-    public static workspaceLayoutValidator = new Ajv({useDefaults: "empty", strictTypes: false}).compile({$ref: "#/definitions/layout", definitions: workspaceSchema.definitions});
+    public static workspaceLayoutValidator = new Ajv({useDefaults: "empty", strictTypes: false, allErrors: true}).compile({$ref: "#/definitions/layout", definitions: workspaceSchema.definitions});
     public static currentSchemaVersion = 2;
 
     public static getPresetConfig = (presetName: string) => {
@@ -91,11 +92,12 @@ export class LayoutConfig {
      * The layout copy of a workspace is upgraded and validated without changing the caller's object.
      * Layout validation applies defaults, so validating the copy in place would mutate the
      * workspace. It is validated by the definition of the layout in the workspace schema, before the
-     * current layout is cleared.
+     * current layout is cleared. A setting that is not valid is left out, and does not stop the rest.
      *
+     * @param problems - receives the settings that are left out.
      * @returns the layout to apply, or undefined when there is none or the layout copy of a workspace is not valid.
      */
-    public static prepareLayout = (layout: {layoutVersion?: number; docked?: any; floating?: any[]} | undefined | null, persistence: LayoutPersistence): any | undefined => {
+    public static prepareLayout = (layout: {layoutVersion?: number; docked?: any; floating?: any[]} | undefined | null, persistence: LayoutPersistence, problems: string[] = []): any | undefined => {
         if (!layout) {
             return undefined;
         }
@@ -112,12 +114,18 @@ export class LayoutConfig {
         }
 
         LayoutConfig.upgradeLayout(candidate);
+        LayoutConfig.leaveOutInvalidSettings(candidate).forEach(left => problems.push(`The setting ${settingNameOf(left)} is not restored: its value ${describeValue(left)} ${left.reason}`));
         if (!LayoutConfig.workspaceLayoutValidator(candidate)) {
             console.error("Layout validation failed:", LayoutConfig.workspaceLayoutValidator.errors);
             return undefined;
         }
         return candidate;
     };
+
+    /** Removes the settings that a workspace does not allow from its layout, as far as the layout is still complete without them. Returns what was removed. */
+    public static leaveOutInvalidSettings(layout: object): LeftOutValue[] {
+        return leaveOutInvalid(layout, LayoutConfig.workspaceLayoutValidator);
+    }
 
     // Note: layoutConfig is formalized(modified) during validation if valid
     public static isUserLayoutValid = (layoutName: string, layoutConfig: any): boolean => {

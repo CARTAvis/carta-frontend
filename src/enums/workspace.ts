@@ -38,7 +38,9 @@ export enum WorkspaceItemKind {
     PlotWidget = "plot-widget",
     /** A dialog whose settings a workspace saves, such as the Image Fitting dialog. */
     Dialog = "dialog",
-    Layout = "layout"
+    Layout = "layout",
+    /** A single value, such as the width of the grid. */
+    Setting = "setting"
 }
 
 /** The kinds of item a workspace refers to by an ID of its own, a subset of the kinds it reports
