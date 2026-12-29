@@ -18,6 +18,7 @@ import {
     GenCoordinateLabel,
     GetFreqInGHz,
     GetInitialSpectralUnit,
+    GetIntensityConversion,
     GetSpectralTypeCode,
     HasNonlinearSpectralAxis,
     type IntensityConfig,
@@ -843,6 +844,17 @@ export class FrameStore {
     @computed get intensityConfig(): IntensityConfig {
         return this.getIntensityConfig();
     }
+
+    /** Draft: returns the factor from the values of this image to those of another one, for its shown channel. Undefined if the units cannot be converted. */
+    getIntensityFactorTo = (other: FrameStore): number | undefined => {
+        const [from, to] = [this.headerUnit, other.headerUnit];
+        if (from === to) {
+            return 1;
+        }
+        const conversion = GetIntensityConversion(other.intensityConfig, from);
+        const factor = conversion?.(new Float64Array(other.frameInfo.fileInfoExtended.depth || 1).fill(1))[other.requiredChannel];
+        return factor && Number.isFinite(factor) ? 1 / factor : undefined;
+    };
 
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
         const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};

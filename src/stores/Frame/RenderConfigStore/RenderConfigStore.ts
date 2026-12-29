@@ -61,6 +61,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable alphaSinh: number;
     @observable alphaAsinh: number;
     @observable isInverted: boolean = false;
+    /** The number of colors, or 0 for a smooth colormap */
+    @observable numColors = 0;
     @observable channelHistogram: CARTA.Histogram.$Properties | undefined = undefined;
     @observable cubeHistogram: CARTA.Histogram.$Properties | null = null;
     @observable isUsingCubeHistogram: boolean = false;
@@ -186,7 +188,12 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
         const indexArray = Array.from(Array(colorsForValues.size).keys()).map(x => (this.isInverted ? 1 - x / colorsForValues.size : x / colorsForValues.size));
         const scaledArray = indexArray.map(x => 1.0 - scaleValueInverse(x, this.scaling, this.alpha, this.gamma, this.bias, this.contrast, AppStore.Instance?.imageViewConfigStore?.shouldUseSmoothedBiasContrast));
-        const rbgString = (index: number): string => `rgb(${colorsForValues!.color[index * 4]}, ${colorsForValues!.color[index * 4 + 1]}, ${colorsForValues!.color[index * 4 + 2]}, ${colorsForValues!.color[index * 4 + 3]})`;
+        const {numColors} = this;
+        const colorIndexOf = (index: number) => (numColors > 1 ? Math.round((Math.min(Math.floor((index / colorsForValues!.size) * numColors), numColors - 1) / (numColors - 1)) * (colorsForValues!.size - 1)) : index);
+        const rbgString = (step: number): string => {
+            const index = colorIndexOf(step);
+            return `rgb(${colorsForValues!.color[index * 4]}, ${colorsForValues!.color[index * 4 + 1]}, ${colorsForValues!.color[index * 4 + 2]}, ${colorsForValues!.color[index * 4 + 3]})`;
+        };
 
         // Fix: Explicitly type colorscale as (number | string)[]
         const colorscale: (number | string)[] = [];
@@ -622,6 +629,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      *
      * @param isInverted - True for inverting colormap.
      */
+    @action setNumColors = (numColors: number) => {
+        this.numColors = numColors;
+        this.updateSiblings();
+    };
+
     @action setInverted = (isInverted: boolean) => {
         this.isInverted = isInverted;
         this.updateSiblings();
@@ -671,8 +683,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.gamma = sanitizeScalingParameter(FrameScaling.GAMMA, other.gamma, this.gamma);
         this.bias = other.bias;
         this.contrast = other.contrast;
-        this.scaleMin[this.stokesIndex] = other.scaleMinVal;
-        this.scaleMax[this.stokesIndex] = other.scaleMaxVal;
+        const factor = other.frame.getIntensityFactorTo?.(this.frame) ?? 1;
+        this.scaleMin[this.stokesIndex] = other.scaleMinVal * factor;
+        this.scaleMax[this.stokesIndex] = other.scaleMaxVal * factor;
         this.clipRule = null;
         this.isClipRulePending = false;
         this.selectedPercentile[this.stokesIndex] = -1;
@@ -680,6 +693,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.customColormapHexEnd = other.customColormapHexEnd;
         this.customColormapHexStart = other.customColormapHexStart;
         this.isInverted = other.isInverted;
+        this.numColors = other.numColors;
     };
 
     @action applyConfig = (config: WorkspaceRenderConfig) => {

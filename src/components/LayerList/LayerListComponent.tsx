@@ -341,10 +341,16 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         if (appStore.rasterScalingReference) {
             const isRasterScalingReference = frame === appStore.rasterScalingReference;
             let tooltipSubtitle: string;
+            let canMatchScaling = true;
             if (isRasterScalingReference) {
                 tooltipSubtitle = "Click to match or unmatch all images to this reference";
             } else {
                 tooltipSubtitle = `Click to ${frame.rasterScalingReference ? "disable" : "enable"} matching to ${appStore.rasterScalingReference.filename}`;
+                const [unit, referenceUnit] = [frame.headerUnit, appStore.rasterScalingReference.headerUnit];
+                if (unit !== referenceUnit) {
+                    canMatchScaling = appStore.rasterScalingReference.getIntensityFactorTo(frame) !== undefined;
+                    tooltipSubtitle = canMatchScaling ? `${tooltipSubtitle}. The clip range is converted from ${referenceUnit} to ${unit}` : `Cannot match: there is no conversion from ${referenceUnit || "no unit"} to ${unit || "no unit"}`;
+                }
             }
             renderConfigMatchingButton = (
                 <Tooltip
@@ -364,6 +370,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
                         variant="minimal"
                         size="small"
                         active={!!frame.rasterScalingReference}
+                        disabled={!canMatchScaling}
                         intent={frame.rasterScalingReference ? "success" : "none"}
                         onClick={() => (isRasterScalingReference ? appStore.matchAllRasterScaling() : appStore.toggleRasterScalingMatching(frame))}
                         data-testid={"image-list-" + rowIndex + "-matching-r"}

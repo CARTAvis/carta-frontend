@@ -17,6 +17,7 @@ import {binarySearchByX, clamp, closestPointIndexToCursor, formattedNotation, ge
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
 import {StokesAnalysisToolbarComponent} from "./StokesAnalysisToolbarComponent/StokesAnalysisToolbarComponent";
+import {ScatterColorbar} from "./ScatterColorbar";
 
 import "./StokesAnalysisComponent.scss";
 
@@ -48,6 +49,7 @@ export function getSmoothedStokesExportName(name: StokesExportName): StokesExpor
 
 @observer
 export class StokesAnalysisComponent extends React.Component<WidgetProps> {
+    private scatterColorRange: {min: number; max: number; isReversed: boolean} | undefined;
     private widgetId: string;
     private readonly cachedWidgetStore: StokesAnalysisWidgetStore;
     private readonly disposers: IReactionDisposer[] = [];
@@ -676,6 +678,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                 }
             }
             const minMaxZ = minMaxPointArrayZ(localPoints);
+            this.scatterColorRange = {min: minMaxZ.minVal, max: minMaxZ.maxVal, isReversed: isColorMapReversed !== !!widgetStore.isInvertedColorMap};
             for (let index = 0; index < data.length; index++) {
                 const point = data[index];
                 let pointColor = this.pointDefaultColor;
@@ -1353,6 +1356,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
             quScatterPlotProps.comments = this.exportQUScatterHeaders;
         }
 
+        const spectralLabel = frame?.spectralLabel || "Channel";
         return (
             <ResizeDetector onResize={this.onResize} throttleTime={33}>
                 <div className={"stokes-widget"}>
@@ -1372,7 +1376,10 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                             </div>
                         </div>
                         <div className="profile-plot-qvsu">
-                            <ScatterPlotComponent {...quScatterPlotProps} />
+                            <div className="profile-plot-scatter">
+                                <ScatterPlotComponent {...quScatterPlotProps} />
+                            </div>
+                            {this.scatterColorRange && <ScatterColorbar {...this.scatterColorRange} label={spectralLabel} getColor={percentage => this.getScatterColor(percentage, false)} isDarkMode={appStore.isDarkTheme} />}
                         </div>
                         <ProfilerInfoComponent info={this.genProfilerInfo()} />
                     </div>

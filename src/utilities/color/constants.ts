@@ -72,7 +72,7 @@ export const CYCLIC_COLOR_MAPS: ColormapGroup = {title: "Cyclic, for angles", co
 /** The colormaps of the menu, in its order */
 export const COLOR_MAP_GROUPS: ColormapGroup[] = [
     {title: "Perceptually uniform", colormaps: [ColorMap.Cividis, ColorMap.Inferno, ColorMap.Magma, ColorMap.Plasma, ColorMap.Viridis]},
-    {title: "Sequential", colormaps: [ColorMap.Afmhot, ColorMap.Blues, ColorMap.Cubehelix, ColorMap.GistHeat, ColorMap.Gray, ColorMap.Greens, ColorMap.Greys, ColorMap.Hot, ColorMap.Reds]},
+    {title: "Sequential", colormaps: [ColorMap.Afmhot, ColorMap.Blues, ColorMap.Bone, ColorMap.Cubehelix, ColorMap.GistHeat, ColorMap.Gray, ColorMap.Greens, ColorMap.Greys, ColorMap.Hot, ColorMap.Reds]},
     {title: "Diverging, around a middle value", colormaps: [ColorMap.Berlin, ColorMap.Coolwarm, ColorMap.Managua, ColorMap.RdBu, ColorMap.RdGy, ColorMap.RdYlBu, ColorMap.Seismic, ColorMap.Spectral, ColorMap.Vanimo]},
     {title: "Rainbow and others", colormaps: [ColorMap.GistStern, ColorMap.Gnuplot, ColorMap.Gnuplot2, ColorMap.Jet, ColorMap.NipySpectral, ColorMap.Rainbow, ColorMap.Tab10, ColorMap.Turbo]},
     CYCLIC_COLOR_MAPS

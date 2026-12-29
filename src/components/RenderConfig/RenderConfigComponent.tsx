@@ -385,6 +385,61 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             }
         }
 
+        // Draft: the histogram of a logarithmic axis, which the backend will calculate
+        const draft = (window as unknown as {draftHistogram?: {center: number; width: number; binWidth: number; firstBinCenter: number; bins: number[]}}).draftHistogram;
+        if (draft) {
+            const {center, width, binWidth, firstBinCenter, bins} = draft;
+            const toAxis = (value: number) => Math.asinh((value - center) / width);
+            const toValue = (position: number) => center + width * Math.sinh(position);
+            const plot = linePlotProps.multiPlotPropsMap;
+            const histogramProps = plot?.get("histogram");
+            const curve = plot?.get("colormapScaling");
+            if (histogramProps) {
+                histogramProps.data = bins.map((count, i) => ({x: firstBinCenter + i * binWidth, y: count}));
+            }
+            linePlotProps.xMin = firstBinCenter - binWidth / 2;
+            linePlotProps.xMax = firstBinCenter + (bins.length - 0.5) * binWidth;
+            linePlotProps.yMax = Math.max(...bins);
+            linePlotProps.yMin = 0.5;
+            if (curve) {
+                const {yMin, yMax} = linePlotProps;
+                curve.data = Array.from({length: COLORSCALE_LENGTH}, (_, i) => {
+                    const position = toAxis(scaleMinVal) + (i / (COLORSCALE_LENGTH - 1)) * (toAxis(scaleMaxVal) - toAxis(scaleMinVal));
+                    const y = scaleValue(
+                        (toValue(position) - scaleMinVal) / (scaleMaxVal - scaleMinVal),
+                        frame.renderConfig.scaling,
+                        frame.renderConfig.alpha,
+                        frame.renderConfig.gamma,
+                        frame.renderConfig.bias,
+                        frame.renderConfig.contrast,
+                        false
+                    );
+                    return {x: position, y: Math.pow(10, Math.log10(yMin) + y * (Math.log10(yMax) - Math.log10(yMin)))};
+                });
+            }
+            linePlotProps.markers = linePlotProps.markers?.filter(marker => marker.draggable).map(marker => ({...marker, value: toAxis(marker.value), dragCustomBoundary: undefined, dragMove: value => marker.dragMove?.(toValue(value))}));
+            linePlotProps.graphClicked = position => this.onMinMoved(toValue(position));
+            linePlotProps.graphRightClicked = position => this.onMaxMoved(toValue(position));
+            linePlotProps.graphCursorMoved = position => this.onGraphCursorMoved(toValue(position));
+            linePlotProps.getTicksX = (min, max) => {
+                const [low, high] = [toValue(min), toValue(max)];
+                const first = Math.floor(Math.log10(width));
+                const last = Math.ceil(Math.log10(Math.max(Math.abs(low), Math.abs(high))));
+                const values = [0];
+                for (let power = first; power <= last; power++) {
+                    values.push(Math.pow(10, power), -Math.pow(10, power));
+                }
+                const kept: {value: number; label: string}[] = [];
+                for (const value of values.sort((a, b) => Math.abs(b) - Math.abs(a))) {
+                    const position = toAxis(value);
+                    if (value >= low && value <= high && kept.every(tick => Math.abs(tick.value - position) > (max - min) / 14)) {
+                        kept.push({value: position, label: value === 0 ? "0" : Math.abs(value) >= 1e-3 && Math.abs(value) < 1e4 ? `${value}` : value.toExponential(0)});
+                    }
+                }
+                return kept.sort((a, b) => a.value - b.value);
+            };
+        }
+
         const percentileButtonCutoff = 600;
         const histogramCutoff = 430;
         const shouldDisplayRankButtons = this.width > percentileButtonCutoff;

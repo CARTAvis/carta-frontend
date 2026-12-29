@@ -17,6 +17,7 @@ interface ShaderUniforms {
     Alpha: WebGLUniformLocation | null;
     ScaleType: WebGLUniformLocation | null;
     Inverted: WebGLUniformLocation | null;
+    NumColors: WebGLUniformLocation | null;
     NaNColor: WebGLUniformLocation | null;
     DataTexture: WebGLUniformLocation | null;
     CmapTexture: WebGLUniformLocation | null;
@@ -98,6 +99,7 @@ export class TileWebGLService {
                 Alpha: this.gl.getUniformLocation(this.shaderProgram, "uAlpha"),
                 ScaleType: this.gl.getUniformLocation(this.shaderProgram, "uScaleType"),
                 Inverted: this.gl.getUniformLocation(this.shaderProgram, "uInverted"),
+                NumColors: this.gl.getUniformLocation(this.shaderProgram, "uNumColors"),
                 DataTexture: this.gl.getUniformLocation(this.shaderProgram, "uDataTexture"),
                 CmapTexture: this.gl.getUniformLocation(this.shaderProgram, "uCmapTexture"),
                 CmapCustomGradientEnd: this.gl.getUniformLocation(this.shaderProgram, "uCmapCustomGradientEnd"),
@@ -136,6 +138,7 @@ export class TileWebGLService {
         this.gl.uniform1f(this.shaderUniforms.Gamma, 1);
         this.gl.uniform1f(this.shaderUniforms.Alpha, 1000);
         this.gl.uniform1i(this.shaderUniforms.Inverted, 0);
+        this.gl.uniform1i(this.shaderUniforms.NumColors, 0);
         this.gl.uniform1f(this.shaderUniforms.TileBorder, 0 / TILE_SIZE);
         this.gl.uniform2f(this.shaderUniforms.TileSize, 1, 1);
         this.gl.uniform2f(this.shaderUniforms.TileScaling, 1, 1);

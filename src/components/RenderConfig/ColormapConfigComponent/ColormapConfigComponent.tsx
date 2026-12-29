@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, Collapse, FormGroup, Switch} from "@blueprintjs/core";
+import {Button, Collapse, FormGroup, NumericInput, Switch} from "@blueprintjs/core";
 import type {ColorResult} from "@uiw/react-color";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
@@ -172,6 +172,17 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                 </FormGroup>
                 <FormGroup label={"Invert colormap"} inline={true}>
                     <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
+                </FormGroup>
+                <FormGroup label={"Colors"} inline={true}>
+                    <NumericInput
+                        value={renderConfig.numColors || ""}
+                        placeholder="Smooth"
+                        min={0}
+                        max={64}
+                        buttonPosition="none"
+                        onValueChange={value => renderConfig.setNumColors(value >= 2 ? value : 0)}
+                        data-testid="render-config-num-colors"
+                    />
                 </FormGroup>
                 {this.renderScalingParameter(renderConfig)}
                 <FormGroup inline={true}>

@@ -89,3 +89,50 @@
         }
     }
 }
+
+.stokes-widget .profile-plot-qvsu {
+    display: flex;
+
+    .profile-plot-scatter {
+        flex: 1 1 auto;
+        min-width: 0;
+        position: relative;
+    }
+
+    .scatter-colorbar {
+        display: flex;
+        flex: 0 0 82px;
+        padding: 14px 0 44px 4px;
+        font-size: 12px;
+
+        .scatter-colorbar-bar {
+            position: relative;
+            width: 12px;
+
+            span {
+                position: absolute;
+                left: 12px;
+                padding-left: 6px;
+                transform: translateY(50%);
+                white-space: nowrap;
+
+                &::before {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    top: 50%;
+                    width: 4px;
+                    border-top: 1px solid currentColor;
+                }
+            }
+        }
+
+        .scatter-colorbar-label {
+            margin-left: auto;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
+            white-space: nowrap;
+        }
+    }
+}

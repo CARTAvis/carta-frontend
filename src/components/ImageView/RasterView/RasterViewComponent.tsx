@@ -260,6 +260,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             this.gl.uniform1i(shaderUniforms.CmapIndex, renderConfig.colorMapIndex);
             this.gl.uniform1i(shaderUniforms.ScaleType, renderConfig.scaling);
             this.gl.uniform1i(shaderUniforms.Inverted, renderConfig.isInverted ? 1 : 0);
+            this.gl.uniform1i(shaderUniforms.NumColors, renderConfig.numColors);
             this.gl.uniform1f(shaderUniforms.Bias, renderConfig.bias);
             this.gl.uniform1f(shaderUniforms.Contrast, renderConfig.contrast);
             this.gl.uniform1i(shaderUniforms.UseSmoothedBiasContrast, appStore.imageViewConfigStore.shouldUseSmoothedBiasContrast ? 1 : 0);
