@@ -224,14 +224,18 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
             </React.Fragment>
         );
 
-        const maskRatios = widgetStore.inaccurateMaskRatios;
-        const maskWarning = maskRatios && (
+        const maskWarningInfo = widgetStore.maskConversionWarning;
+        const maskWarning = maskWarningInfo && (
             <div className="mask-warning" data-testid="moment-generator-mask-warning">
                 <Icon icon="warning-sign" intent="warning" />
-                <span>
-                    The unit conversion varies across the selected channels, so the limits act as {Math.round(maskRatios[0] * 100)}% to {Math.round(maskRatios[1] * 100)}% of the given values. Select fewer channels or use the unit of the
-                    image.
-                </span>
+                {maskWarningInfo === "unavailable" ? (
+                    <span>The middle channel has no valid unit conversion. CARTA will use the entered limits in the image unit without conversion. Change the channel range or use the image unit.</span>
+                ) : (
+                    <span>
+                        The unit conversion varies across the selected channels, so the limits act as {Math.round(maskWarningInfo[0] * 100)}% to {Math.round(maskWarningInfo[1] * 100)}% of the given values. Select fewer channels or use the
+                        unit of the image.
+                    </span>
+                )}
             </div>
         );
 

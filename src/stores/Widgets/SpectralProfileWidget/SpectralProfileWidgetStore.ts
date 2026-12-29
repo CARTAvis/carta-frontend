@@ -445,9 +445,9 @@ export class SpectralProfileWidgetStore
     /**
      * Returns the factors from the unit of the image to the unit that the profile shows, of the channel
      * in the middle of the range and of each channel of the range. Returns nothing when the units are
-     * the same, or when the middle channel has no valid factor.
+     * the same. An invalid middle factor means the request uses the limits without conversion.
      */
-    private getMaskFactors = (channelRange: {min: number; max: number}): {middle: number; channels: Float32Array | Float64Array} | undefined => {
+    private getMaskFactors = (channelRange: {min: number; max: number}): {middle: number | undefined; channels: Float32Array | Float64Array} | undefined => {
         const conversion = this.isIntensityConvertible ? GetIntensityConversion(this.intensityConfig, this.displayIntensityUnit) : undefined;
         if (!conversion) {
             return undefined;
@@ -456,7 +456,7 @@ export class SpectralProfileWidgetStore
         const last = Math.max(channelRange.max, 0);
         const factors = conversion(new Float64Array(last + 1).fill(1));
         const middle = factors[Math.round((first + last) / 2)];
-        return middle > 0 && isFinite(middle) ? {middle, channels: factors.subarray(first, last + 1)} : undefined;
+        return {middle: middle > 0 && isFinite(middle) ? middle : undefined, channels: factors.subarray(first, last + 1)};
     };
 
     /**
@@ -473,10 +473,11 @@ export class SpectralProfileWidgetStore
 
     /**
      * The smallest and the largest ratio, over the selected channels, of the mask limits that the
-     * backend applies to the limits that the user gave. See {@link getImageMaskRange}. It is
-     * undefined when no mask is used, or when the ratios stay within {@link MASK_RATIO_TOLERANCE} of 1.
+     * backend applies to the limits that the user gave. See {@link getImageMaskRange}.
+     * Returns "unavailable" when the middle factor is invalid, and undefined when no mask is used
+     * or the ratios stay within {@link MASK_RATIO_TOLERANCE} of 1.
      */
-    @computed get inaccurateMaskRatios(): NumberRange | undefined {
+    @computed get maskConversionWarning(): NumberRange | "unavailable" | undefined {
         if (this.momentMask === CARTA.MomentMask.None || this.maskRange.every(limit => limit === 0)) {
             return undefined;
         }
@@ -484,6 +485,9 @@ export class SpectralProfileWidgetStore
         const factors = channelRange && this.getMaskFactors(channelRange);
         if (!factors) {
             return undefined;
+        }
+        if (factors.middle === undefined) {
+            return "unavailable";
         }
         let min = 1;
         let max = 1;

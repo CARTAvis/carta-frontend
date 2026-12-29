@@ -73,7 +73,7 @@ describe("MomentGeneratorComponent mask range unit", () => {
         const {rerender} = render(<MomentGeneratorComponent widgetStore={widgetStore} />);
         expect(screen.queryByTestId("moment-generator-mask-warning")).toBeNull();
 
-        rerender(<MomentGeneratorComponent widgetStore={{...widgetStore, inaccurateMaskRatios: [0.35, 2.86]} as unknown as SpectralProfileWidgetStore} />);
+        rerender(<MomentGeneratorComponent widgetStore={{...widgetStore, maskConversionWarning: [0.35, 2.86]} as unknown as SpectralProfileWidgetStore} />);
         expect(screen.getByTestId("moment-generator-mask-warning").textContent).toContain("35% to 286%");
     });
 });
