@@ -76,6 +76,14 @@ export default defineConfig({
                 __filename: false,
                 __dirname: false,
             },
+            resolve: {
+                // jsPDF needs these only to draw HTML and SVG by itself, which the image export does not use
+                alias: {
+                    canvg: false,
+                    dompurify: false,
+                    html2canvas$: false,
+                },
+            },
             resolveLoader: {
                 alias: {
                     "worker-loader": "worker-rspack-loader",
