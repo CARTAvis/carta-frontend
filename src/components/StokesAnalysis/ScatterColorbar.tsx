@@ -11,10 +11,12 @@ export interface ScatterColorbarProps {
     getColor: (position: number) => string;
 }
 
-/** The width of the colorbar with its numbers, in pixels of the page */
-export const SCATTER_COLORBAR_WIDTH = 84;
 const BAR_WIDTH = 12;
 const TICK_LENGTH = 4;
+const TEXT_GAP = 2;
+/** The widest digit of the font is narrower. */
+const DIGIT_WIDTH = 7;
+const LABEL_WIDTH = 22;
 const FONT = "12px 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const LINE_HEIGHT = 16;
 
@@ -30,6 +32,12 @@ export function getColorbarTicks(min: number, max: number): {value: number; text
     const first = Math.ceil(min / step - 1e-9);
     const last = Math.floor(max / step + 1e-9);
     return Array.from({length: last - first + 1}, (_, i) => ({value: (first + i) * step, text: ((first + i) * step + 0).toFixed(digits)}));
+}
+
+/** Returns the width of the colorbar with its numbers and its label, in pixels of the page. */
+export function getScatterColorbarWidth({from, to}: Pick<ScatterColorbarProps, "from" | "to">): number {
+    const longest = Math.max(0, ...getColorbarTicks(Math.min(from, to), Math.max(from, to)).map(({text}) => text.length));
+    return BAR_WIDTH + TICK_LENGTH + TEXT_GAP + longest * DIGIT_WIDTH + LABEL_WIDTH;
 }
 
 /** Draws the colorbar between two heights. The export of the plot uses it too. */
@@ -58,11 +66,11 @@ export function drawScatterColorbar(ctx: CanvasRenderingContext2D, {from, to, la
             ctx.moveTo(left + BAR_WIDTH, y);
             ctx.lineTo(left + BAR_WIDTH + TICK_LENGTH, y);
             ctx.stroke();
-            ctx.fillText(text, left + BAR_WIDTH + TICK_LENGTH + 2, y);
+            ctx.fillText(text, left + BAR_WIDTH + TICK_LENGTH + TEXT_GAP, y);
         }
     });
     ctx.save();
-    ctx.translate(left + SCATTER_COLORBAR_WIDTH - 12, (top + bottom) / 2);
+    ctx.translate(left + getScatterColorbarWidth({from, to}) - LABEL_WIDTH / 2, (top + bottom) / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = "center";
     ctx.fillText(label, 0, 0);
@@ -73,6 +81,7 @@ export function drawScatterColorbar(ctx: CanvasRenderingContext2D, {from, to, la
 export const ScatterColorbar: React.FC<ScatterColorbarProps & {top: number; bottom: number}> = ({top, bottom, ...props}) => {
     // The lowest number is as high as the end of the bar, so it needs room below.
     const height = bottom + LINE_HEIGHT;
+    const width = getScatterColorbarWidth(props);
     const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
     React.useEffect(() => {
@@ -82,11 +91,11 @@ export const ScatterColorbar: React.FC<ScatterColorbarProps & {top: number; bott
             return;
         }
         const ratio = canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1;
-        canvas.width = SCATTER_COLORBAR_WIDTH * ratio;
+        canvas.width = width * ratio;
         canvas.height = height * ratio;
         ctx.scale(ratio, ratio);
         drawScatterColorbar(ctx, props, 0, top, bottom);
     });
 
-    return <canvas ref={canvasRef} className="scatter-colorbar" style={{width: SCATTER_COLORBAR_WIDTH, height}} data-testid="stokes-scatter-colorbar" />;
+    return <canvas ref={canvasRef} className="scatter-colorbar" style={{width, height}} data-testid="stokes-scatter-colorbar" />;
 };

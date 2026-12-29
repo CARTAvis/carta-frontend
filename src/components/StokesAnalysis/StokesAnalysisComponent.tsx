@@ -17,7 +17,7 @@ import {binarySearchByX, clamp, closestPointIndexToCursor, formattedNotation, ge
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
 import {StokesAnalysisToolbarComponent} from "./StokesAnalysisToolbarComponent/StokesAnalysisToolbarComponent";
-import {drawScatterColorbar, SCATTER_COLORBAR_WIDTH, ScatterColorbar, type ScatterColorbarProps} from "./ScatterColorbar";
+import {drawScatterColorbar, getScatterColorbarWidth, ScatterColorbar, type ScatterColorbarProps} from "./ScatterColorbar";
 
 import "./StokesAnalysisComponent.scss";
 
@@ -1206,7 +1206,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                         };
                         if (maxVal > minVal) {
                             scatterColorbarProps = colorbarProps;
-                            quScatterPlotProps.exportRightPadding = SCATTER_COLORBAR_WIDTH * devicePixelRatio;
+                            quScatterPlotProps.exportRightPadding = getScatterColorbarWidth(colorbarProps) * devicePixelRatio;
                             quScatterPlotProps.drawExport = (ctx, {top, bottom}) => drawScatterColorbar(ctx, colorbarProps, 0, top, bottom);
                         }
                     }

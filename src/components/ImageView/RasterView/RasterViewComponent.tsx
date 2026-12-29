@@ -542,6 +542,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                     gamma: frame.renderConfig.gamma,
                     alpha: frame.renderConfig.alpha,
                     inverted: frame.renderConfig.isInverted,
+                    numColors: frame.renderConfig.numColors,
                     visibility: frame.renderConfig.isVisible,
                     nanColorHex: appStore.imageViewConfigStore.nanColor,
                     pixelGridVisible: appStore.imageViewConfigStore.isPixelGridVisible,

@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {drawScatterColorbar, getColorbarTicks} from "./ScatterColorbar";
+import {drawScatterColorbar, getColorbarTicks, getScatterColorbarWidth} from "./ScatterColorbar";
 
 describe("the colorbar of the scatter plot", () => {
     test.each<[number, number, string[]]>([
@@ -34,6 +34,12 @@ describe("the colorbar of the scatter plot", () => {
         expect(up.texts.slice(0, -1)).toEqual(down.texts.slice(0, -1));
         expect(up.texts[0]).toEqual(["0", 110]);
         expect(up.texts.at(-1)?.[0]).toBe("Frequency (GHz)");
+    });
+
+    test("is wider for longer numbers, which must not cover the label", () => {
+        const [short, long] = [getScatterColorbarWidth({from: 0, to: 5}), getScatterColorbarWidth({from: 0.99999, to: 0.999985})];
+        expect(getColorbarTicks(0.999985, 0.99999)[0].text).toBe("0.999985");
+        expect(long - short).toBe(7 * 7);
     });
 
     test("leaves out numbers that would overlap, and draws nothing without a range", () => {
