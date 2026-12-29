@@ -1255,7 +1255,8 @@ export class AppStore {
         shouldDropDegenerateAxes?: boolean,
         restFreq?: number,
         shouldOverwrite: boolean = false,
-        isMaskIgnored: boolean = false
+        isMaskIgnored: boolean = false,
+        axisRanges: CARTA.AxisRange.$Properties[] = []
     ) {
         if (!this.activeFrame) {
             throw new Error("No active image");
@@ -1267,7 +1268,7 @@ export class AppStore {
         const fileId = this.activeFrame.frameInfo.fileId;
         try {
             const region = regionId === undefined ? undefined : shownRegionShapeMessageOf(this.activeFrame, regionId);
-            const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, region, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite, isMaskIgnored);
+            const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, region, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite, isMaskIgnored, axisRanges);
             AppToaster.show({icon: "saved", message: `${filename} saved.`, intent: "success", timeout: 3000});
             this.fileBrowserStore.hideFileBrowser();
             this.endFileSaving();

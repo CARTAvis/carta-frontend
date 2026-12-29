@@ -38,6 +38,12 @@ export interface CatalogSave {
     save: (directory: string, filename: string, shouldOverwrite: boolean) => Promise<void>;
 }
 
+/** Places on an axis, from 0. Both are included. */
+export interface AxisPlaceRange {
+    first: number;
+    last: number;
+}
+
 export class FileBrowserStore {
     private static staticInstance: FileBrowserStore;
 
@@ -84,6 +90,8 @@ export class FileBrowserStore {
     @observable saveSpectralEnd: number = 0;
     @observable saveSpectralStride: number = 1;
     @observable saveStokesOption: number = 0;
+    /** The places to save on the axes with a slider, by the number of the axis. All of an axis that is left out are saved. */
+    @observable.ref private saveAxisRanges: ReadonlyMap<number, AxisPlaceRange> = new Map();
     @observable saveRegionId: number = 0;
     @observable saveRestFreq: Freq = {value: 0, unit: FrequencyUnit.MHZ};
     @observable shouldDropDegenerateAxes: boolean = false;
@@ -117,7 +125,10 @@ export class FileBrowserStore {
         // or none, for another image.
         reaction(
             () => AppStore.Instance.activeFrame,
-            () => this.setSaveStokesOption(0)
+            () => {
+                this.setSaveStokesOption(0);
+                this.resetSaveAxisRanges();
+            }
         );
     }
 
@@ -267,6 +278,7 @@ export class FileBrowserStore {
         this.initialSaveSpectralRange();
         this.saveRegionId = 0;
         this.setSaveStokesOption(0);
+        this.resetSaveAxisRanges();
         this.shouldDropDegenerateAxes = false;
         this.isSaveMaskIgnored = false;
     };
@@ -770,6 +782,28 @@ export class FileBrowserStore {
     @action setSaveStokesOption = (option: number) => {
         this.saveStokesOption = option;
     };
+
+    @action private resetSaveAxisRanges() {
+        this.saveAxisRanges = new Map();
+    }
+
+    /** Returns the places to save on an axis with a slider. The default is all of them. */
+    getSaveAxisRange(axis: number): AxisPlaceRange {
+        return this.saveAxisRanges.get(axis) ?? {first: 0, last: (AppStore.Instance.activeFrame?.axisPlaces.axes.get(axis)?.length ?? 1) - 1};
+    }
+
+    @action setSaveAxisRange = (axis: number, range: AxisPlaceRange) => {
+        this.saveAxisRanges = new Map([...this.saveAxisRanges, [axis, range]]);
+    };
+
+    @computed get hasValidSaveAxisRanges(): boolean {
+        return Array.from(this.saveAxisRanges.values()).every(({first, last}) => first <= last);
+    }
+
+    /** The chosen ranges for the backend */
+    get saveAxisRangeMessages(): CARTA.AxisRange.$Properties[] {
+        return Array.from(this.saveAxisRanges, ([axis, {first, last}]) => ({axis, bounds: {min: first, max: last}, stride: 1}));
+    }
 
     @action setSaveSpectralStart = (start: number) => {
         this.saveSpectralStart = start;

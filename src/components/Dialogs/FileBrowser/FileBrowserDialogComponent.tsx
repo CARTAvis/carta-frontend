@@ -308,7 +308,8 @@ export class FileBrowserDialogComponent extends React.Component {
             fileBrowserStore.shouldDropDegenerateAxes,
             restFreq,
             shouldOverwrite,
-            fileBrowserStore.isSaveMaskIgnored
+            fileBrowserStore.isSaveMaskIgnored,
+            fileBrowserStore.saveAxisRangeMessages
         );
     };
 
@@ -698,7 +699,8 @@ export class FileBrowserDialogComponent extends React.Component {
                                 appStore.activeImage?.type !== ImageType.FRAME ||
                                 !!appStore.activeFrame?.isSpectralAxisNonlinear ||
                                 !fileBrowserStore.saveFilename ||
-                                fileBrowserStore.saveFilename.length === 0
+                                fileBrowserStore.saveFilename.length === 0 ||
+                                !fileBrowserStore.hasValidSaveAxisRanges
                             }
                             onClick={this.handleSaveFileClicked}
                             text="Save"

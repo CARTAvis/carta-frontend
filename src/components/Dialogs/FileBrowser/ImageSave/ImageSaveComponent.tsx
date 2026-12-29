@@ -9,6 +9,8 @@ import {FrequencyUnit, ImageType, type SpectralSystem} from "enums";
 import {NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
 import {AppStore, FileBrowserStore} from "stores";
 
+import {AxisRangeComponent} from "./AxisRange/AxisRangeComponent";
+
 import "./ImageSaveComponent.scss";
 
 @observer
@@ -226,6 +228,9 @@ export class ImageSaveComponent extends React.Component {
                                     </div>
                                 </React.Fragment>
                             )}
+                            {activeFrame.placeAxes.map(({axis, name}) => (
+                                <AxisRangeComponent key={`${activeFrame.id}-${axis}`} frame={activeFrame} axis={axis} name={name} />
+                            ))}
                             {activeFrame.hasStokes && (
                                 <div className="stokes-select">
                                     <FormGroup label={"Polarization"} inline={true}>

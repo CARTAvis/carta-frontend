@@ -102,8 +102,8 @@ import {
     toFixed,
     transformPoint
 } from "utilities";
-import {formatChannelAxisValue, type OtherChannelAxis, otherChannelAxisOf, positionInValues} from "utilities/axis/channelAxis";
-import {type TimeOfAxis, timesOfAxis} from "utilities/time/timeAxis";
+import {formatChannelAxisValue, getDateDigits, type OtherChannelAxis, otherChannelAxisOf, positionInValues} from "utilities/axis/channelAxis";
+import {hasDateUnit, type TimeOfAxis, timesOfAxis} from "utilities/time/timeAxis";
 
 import type {ImageMask} from "./ImageMask/imageMask";
 import {MapLines} from "./MapLines/MapLines";
@@ -943,6 +943,16 @@ export class FrameStore {
         return getIntensityFactor({config: other.intensityConfig, channel: other.channel}, {config: this.intensityConfig, channel: this.channel});
     }
 
+    /** The frequency of all channels, if they are not spectral and the frequency is another axis at one place. Undefined if there is none. */
+    @computed private get frequencyOfPlaceInGHz(): number | undefined {
+        const axes = this.imageDescription?.axes ?? [];
+        const index = this.otherChannelAxis ? axes.findIndex(({kind, type}) => kind === CARTA.AxisKind.AXIS_SPECTRAL && type?.trim().startsWith("FREQ")) : -1;
+        const place = this.axisPlaces.shown.get(index);
+        const value = place === undefined ? undefined : otherChannelAxisOf(axes[index]).values[place];
+        const frequency = value === undefined ? NaN : GetFreqInGHz(axes[index].unit ?? undefined, value);
+        return isFinite(frequency) ? frequency : undefined;
+    }
+
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
         const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
         const stokes = polarization === undefined ? -1 : this.stokesOptions.findIndex(option => option.value === polarization);
@@ -957,6 +967,8 @@ export class FrameStore {
                     const frequency = frequencyFromVelocity(x, this.restFreqStore?.customRestFreq?.value);
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });
+            } else if (this.frequencyOfPlaceInGHz !== undefined) {
+                config["freqGHz"] = beams.map(() => this.frequencyOfPlaceInGHz!);
             }
         }
 
@@ -1191,17 +1203,22 @@ export class FrameStore {
         return axis < 0 ? undefined : {axis, isChannelAxis: axis === channelAxis, unit: axes[axis].unit ?? "", times: timesOfAxis(axes[axis])};
     }
 
-    /** The axes that have a slider of their own in the Animator, with their names for the user. Time has another slider. */
-    @computed get sliderAxes(): {axis: number; name: string; length: number}[] {
+    /** The axes of `axisPlaces` with their names for the user. The time comes first. */
+    @computed get placeAxes(): {axis: number; name: string; length: number}[] {
         const axes = this.imageDescription?.axes ?? [];
         const names = new Map<string, number>();
         return Array.from(this.axisPlaces.axes, ([axis, {length}]) => ({axis, name: axisLabelOf(axes, axis), length: length ?? 0}))
-            .filter(({axis}) => axis !== this.timeAxis?.axis)
+            .sort((a, b) => Number(b.axis === this.timeAxis?.axis) - Number(a.axis === this.timeAxis?.axis))
             .map(({axis, name, length}) => {
                 const count = (names.get(name) ?? 0) + 1;
                 names.set(name, count);
                 return {axis, name: count > 1 ? `${name} ${count}` : name, length};
             });
+    }
+
+    /** The axes that have a slider of their own in the Animator. Time has another slider. */
+    @computed get sliderAxes(): {axis: number; name: string; length: number}[] {
+        return this.placeAxes.filter(({axis}) => axis !== this.timeAxis?.axis);
     }
 
     /** The place on the time axis that the user chose, or undefined without a time axis. */
@@ -1799,7 +1816,7 @@ export class FrameStore {
             }
         } else if (this.isMixedPlane) {
             const {width, height} = frameInfo.fileInfoExtended;
-            const plane = AST.readPlaneFrameSet(frameInfo.fileInfoExtended.astFrameSet, this.renderedAxesNumbers, [width ?? 0, height ?? 0], this.otherAxisPixels);
+            const plane = AST.readPlaneFrameSet(frameInfo.fileInfoExtended.astFrameSet, this.renderedAxesNumbers, [width ?? 0, height ?? 0], this.otherAxisPixels, this.timeOrigins);
             if (plane) {
                 this.spectralFrame = AST.getSpectralFrame(plane);
                 this.wcsInfo = plane;
@@ -2361,6 +2378,18 @@ export class FrameStore {
         return new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
     }
 
+    /** For each shown axis of a mixed plane, what its dates are counted from. Undefined if it is no time axis, or if the file does not say when its times begin. */
+    @computed get timeOrigins(): readonly (AST.TimeOrigin | undefined)[] {
+        if (!this.isMixedPlane) {
+            return [];
+        }
+        return this.renderedAxesNumbers.map(axisNumber => {
+            const axis = this.getImageAxis(axisNumber);
+            const {isDate, values} = otherChannelAxisOf(axis ?? {});
+            return isDate && axis?.zeroMjd != null && hasDateUnit(axis.unit ?? "") ? {zeroMjd: axis.zeroMjd, unit: axis.unit!, digits: getDateDigits(values)} : undefined;
+        });
+    }
+
     /** Shows the values of a mixed plane as people read them: a frequency in GHz, and an angle without the letters of its format as a unit. */
     private setMixedPlaneUnits() {
         this.renderedAxesNumbers.forEach((axisNumber, i) => {
@@ -2518,7 +2547,10 @@ export class FrameStore {
                 const system = this.isNormalImage ? (overlaySettings.global.explicitSystem ?? SystemType.Image) : SystemType.Image;
                 astString.add(`Format(${this.dirX})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringX(precisionX) : undefined);
                 astString.add(`Format(${this.dirY})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringY(precisionY) : undefined);
-                setAstStringSystem(astString, system, overlaySettings.global);
+                // The two axes of a mixed plane have no common system.
+                if (!this.isMixedPlane) {
+                    setAstStringSystem(astString, system, overlaySettings.global);
+                }
 
                 const formattedNeighbourhood = normalizedNeighbourhood.map(pos => AST.getFormattedCoordinates(this.wcsInfo, pos.x, pos.y, astString.toString(), true));
                 const [p, n1, n2] = formattedNeighbourhood;
@@ -2533,7 +2565,9 @@ export class FrameStore {
                         const settings = new ASTSettingsString();
                         settings.add(`Format(${this.dirX})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringX(precisionX + extra) : undefined);
                         settings.add(`Format(${this.dirY})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringY(precisionY + extra) : undefined);
-                        setAstStringSystem(settings, system, overlaySettings.global);
+                        if (!this.isMixedPlane) {
+                            setAstStringSystem(settings, system, overlaySettings.global);
+                        }
                         cursorPosFormatted = AST.getFormattedCoordinates(this.wcsInfo, normalizedNeighbourhood[0].x, normalizedNeighbourhood[0].y, settings.toString(), true);
                     } else {
                         cursorPosFormatted = {x: p.x, y: p.y};

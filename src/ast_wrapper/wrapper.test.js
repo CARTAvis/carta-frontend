@@ -176,6 +176,14 @@ describe("readFrameSet", () => {
         expect(["Label(1)", "Label(2)", "Unit(2)"].map(name => AST.getString(waterfall, name))).toEqual(["Frequency", "TIME", "s"]);
         AST.deleteObject(waterfall);
 
+        // With the date at its zero, the time axis has dates
+        const dated = AST.readPlaneFrameSet(text, [4, 3], [50, 50], new Map(), [{zeroMjd: 59000, unit: "s", digits: 0}, undefined]);
+        expect(AST.transformPoint(dated, 2, 5)).toEqual({x: 120, y: 1.005e9});
+        expect(AST.transformPoint(dated, 120, 1.005e9, false)).toEqual({x: 2, y: 5});
+        expect(AST.getFormattedCoordinates(dated, 120, 1.005e9, "", true).x).toBe("2020-05-31 00:02:00");
+        expect(["Label(1)", "Label(2)"].map(name => AST.getString(dated, name))).toEqual(["Time (UTC)", "Frequency"]);
+        AST.deleteObject(dated);
+
         // The right ascension at the pixel depends on the declination that is chosen.
         const [near, far] = [1, 40].map(pixel => {
             const plane = read([1, 3], new Map([[2, pixel]]));

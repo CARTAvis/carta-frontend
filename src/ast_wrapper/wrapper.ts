@@ -178,6 +178,16 @@ function tabulateAxis(frameSet: Ast.FrameSet, axis: number, sampleCount: number,
     return Ast.Mapping.lut(values, 1, 1);
 }
 
+/** What the dates of a time axis are counted from */
+export interface TimeOrigin {
+    /** The date at the value 0, as MJD in UTC */
+    zeroMjd: number;
+    /** The unit of the values, such as "s" */
+    unit: string;
+    /** The digits after the seconds */
+    digits: number;
+}
+
 /**
  * Reads the coordinates of two axes that are not both on the sky, such as the frequency and the time, or the right ascension and the
  * frequency. Each axis depends only on its own pixel, and the others are at a fixed one. The pixels of the result start at 0.
@@ -185,8 +195,15 @@ function tabulateAxis(frameSet: Ast.FrameSet, axis: number, sampleCount: number,
  * @param axes - the two axes, from 1
  * @param lengths - the numbers of pixels of the two axes
  * @param otherPixels - as for `readFrameSet`
+ * @param timeOrigins - for each of the two axes, what its dates are counted from. An axis without it shows its values as they are
  */
-export function readPlaneFrameSet(text: string | null | undefined, axes: [number, number], lengths: [number, number], otherPixels: ReadonlyMap<number, number> = new Map()): FrameSet | null {
+export function readPlaneFrameSet(
+    text: string | null | undefined,
+    axes: [number, number],
+    lengths: [number, number],
+    otherPixels: ReadonlyMap<number, number> = new Map(),
+    timeOrigins: readonly (TimeOrigin | undefined)[] = []
+): FrameSet | null {
     if (!text) {
         return null;
     }
@@ -202,11 +219,18 @@ export function readPlaneFrameSet(text: string | null | undefined, axes: [number
                     const mapping = split && keep(split.map);
                     return mapping && split.outAxes.length === 1 && split.outAxes[0] === axis ? mapping : keep(tabulateAxis(image, axis, Math.max(lengths[i], 2), other => otherPixels.get(other) ?? 1));
                 });
-                const world = keep(image.frame("current")).pickAxes(axes);
-                [world.frame, world.map].forEach(keep);
+                const current = keep(image.frame("current"));
+                const pick = (picked: number[]) => {
+                    const {frame, map} = current.pickAxes(picked);
+                    keep(map);
+                    return keep(frame);
+                };
+                const pickWithDates = (axis: number, origin: TimeOrigin | undefined) =>
+                    origin ? keep(Ast.Frame.time(`System=MJD,TimeScale=UTC,TimeOrigin=${origin.zeroMjd},Unit(1)=${origin.unit},Format(1)=iso.${origin.digits},Label(1)=Time (UTC)`)) : pick([axis]);
+                const world = timeOrigins.some(origin => origin) ? keep(Ast.Frame.compound(pickWithDates(axes[0], timeOrigins[0]), pickWithDates(axes[1], timeOrigins[1]))) : pick(axes);
                 const fromZero = keep(Ast.Mapping.series(keep(Ast.Mapping.shift([1, 1])), keep(Ast.Mapping.parallel(x, y))));
                 const frameSet = new Ast.FrameSet(keep(new Ast.Frame(2, "Domain=GRID,Label(1)=X coordinate,Label(2)=Y coordinate")));
-                frameSet.addFrame("base", keep(fromZero.simplify()), world.frame);
+                frameSet.addFrame("base", keep(fromZero.simplify()), world);
                 return frameSet;
             }),
         null

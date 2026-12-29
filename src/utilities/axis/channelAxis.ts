@@ -1,6 +1,6 @@
 import {CARTA} from "carta-protobuf";
 
-import {formatMjdUtcAsIso} from "utilities/time/time";
+import {formatMjdUtcAsIso, parseIsoUtcToMjdUtc} from "utilities/time/time";
 import {timesOfAxis} from "utilities/time/timeAxis";
 
 /** What the channels of an image are if they are not spectral, such as times or energies */
@@ -34,15 +34,29 @@ export function otherChannelAxisOf(axis: CARTA.ImageAxis.$Properties): OtherChan
     return {name, type, unit: hasValues ? (axis.unit ?? "") : "", values, isDate: false};
 }
 
+/** Returns the digits after the seconds that dates in MJD need to be told apart. */
+export function getDateDigits(dates: readonly number[]): number {
+    const steps = dates.slice(1).map((next, i) => Math.abs(next - dates[i]) * 86400);
+    // A second and a half has a digit after the seconds too.
+    return steps.every(step => Math.abs(step - Math.round(step)) < 1e-3) ? 0 : 3;
+}
+
 /** Returns a value of the axis for the user, with its unit. A date has as many digits as the steps need. */
 export function formatChannelAxisValue({values, unit, isDate}: OtherChannelAxis, value: number): string {
     if (!isDate) {
         return `${Number(value.toPrecision(8))}${unit ? ` ${unit}` : ""}`;
     }
-    const steps = values.slice(1).map((next, i) => Math.abs(next - values[i]) * 86400);
-    // A second and a half has a digit after the seconds too.
-    const isWhole = steps.every(step => Math.abs(step - Math.round(step)) < 1e-3);
-    return formatMjdUtcAsIso(value, isWhole ? 0 : 3);
+    return formatMjdUtcAsIso(value, getDateDigits(values));
+}
+
+/** Returns the place with the value that is nearest to a text of the user, such as "12.5 keV" or "2020-05-31 02:00". Undefined if it is no value. */
+export function findPlaceOfText({values, isDate}: OtherChannelAxis, text: string): number | undefined {
+    const [, day, time = "00:00", seconds = ":00"] = text.trim().match(/^(\d{4}-\d{2}-\d{2})(?:[T ]+(\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?)?(?: *(?:Z|UTC))?$/i) ?? [];
+    const value = isDate ? (day ? parseIsoUtcToMjdUtc(`${day}T${time}${seconds}`) : NaN) : parseFloat(text);
+    if (!isFinite(value) || !values.length) {
+        return undefined;
+    }
+    return values.reduce((nearest, other, i) => (Math.abs(other - value) < Math.abs(values[nearest] - value) ? i : nearest), 0);
 }
 
 /** Returns the place of a value between the channels, such as 2.5, or outside of them. The values go up or down. */
