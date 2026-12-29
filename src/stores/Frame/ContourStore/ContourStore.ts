@@ -41,9 +41,14 @@ export class ContourStore {
         this.parts.expectNew();
     }
 
-    /** Whether the contours of this plane that were asked for last are all here, or cannot come. */
-    isCompleteFor(plane: PlaneOfImage): boolean {
-        return this.progress >= 1 && this.parts.isAnswered(plane);
+    /** The progress of the contours of this plane that were asked for last. It is 1 when they are all here, or cannot come. */
+    progressFor(plane: PlaneOfImage): number {
+        return this.parts.isAnswered(plane) ? this.progress : 0;
+    }
+
+    /** Why the contours cannot come */
+    get failure(): CARTA.Outcome.$Properties | undefined {
+        return this.parts.failure;
     }
 
     /** Adds a part of the contours. The first part removes the contours that were there, and so does a failure. */

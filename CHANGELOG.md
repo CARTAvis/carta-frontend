@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added smoothing and fitting profiles for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added PV previews for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added opening, drawing, styling and closing catalogs, and querying SIMBAD and VizieR, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added drawing contours and vector overlays as jobs for scripts, which tell when everything is drawn ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.

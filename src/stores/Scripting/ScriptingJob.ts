@@ -19,7 +19,9 @@ export type ScriptingJobKind =
     | "catalogLoad"
     | "catalogOverlay"
     | "catalogQuery"
-    | "vizierTableSearch";
+    | "vizierTableSearch"
+    | "contours"
+    | "vectorOverlay";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -57,6 +59,8 @@ const ERROR_CODES = {
     catalog_busy: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     catalog_closed: CARTA.ErrorCode.ERROR_CANCELLED,
     not_found: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    channel_changed: CARTA.ErrorCode.ERROR_CANCELLED,
+    overlay_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
