@@ -25,9 +25,19 @@ function reasonOf(error: unknown): string {
     return IsCancelledRequest(error) ? CANCELLED_REASON : error instanceof Error ? error.message : `${error}`;
 }
 
-/** Whether a file is not the same as before. One that has the same size and date is. */
-function isOtherFile(before: {size?: unknown; date?: unknown} | null | undefined, now: {size?: unknown; date?: unknown} | null | undefined): boolean {
-    return Number(before?.size ?? 0) !== Number(now?.size ?? 0) || Number(before?.date ?? 0) !== Number(now?.date ?? 0);
+/** The type of a Zarr image in `FileInfo`. `CARTA.FileType` does not have it yet. */
+const ZARR_FILE_TYPE = 7;
+
+interface FileVersion {
+    type?: number | null;
+    size?: unknown;
+    date?: unknown;
+}
+
+/** Whether a file is not the same as before. One that has the same size and date is. The size of a Zarr image is an estimate, so only its date counts. */
+function isOtherFile(before: FileVersion | null | undefined, now: FileVersion | null | undefined): boolean {
+    const hasOtherSize = now?.type !== ZARR_FILE_TYPE && Number(before?.size ?? 0) !== Number(now?.size ?? 0);
+    return hasOtherSize || Number(before?.date ?? 0) !== Number(now?.date ?? 0);
 }
 
 /** The images that a generated image was made from: its source, and the image that its region is on. */

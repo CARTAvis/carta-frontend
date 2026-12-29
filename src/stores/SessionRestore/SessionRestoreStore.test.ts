@@ -310,6 +310,21 @@ describe("SessionRestoreStore", () => {
         expect(frames.every(frame => store.isAvailable(frame))).toBe(true);
     });
 
+    test.each([
+        ["a FITS image with another size", CARTA.FileType.FITS, 101, 5, true],
+        ["a Zarr image with another size, which is an estimate", 7, 101, 5, false],
+        ["a Zarr image with another date", 7, 100, 6, true]
+    ])("%s", async (_name, type, size, date, hasChanged) => {
+        const frame = makeFrame(0, "sky");
+        Object.assign(frame.frameInfo.fileInfo, {type, size: 100, date: 5});
+        frames = [frame];
+        const shape = {width: 10, height: 20, depth: 5, stokes: 1};
+        appStore.backendService.loadFile.mockResolvedValueOnce({fileInfo: {name: "sky", type, size, date}, fileInfoExtended: shape});
+        lose();
+        await reconnect();
+        expect(appStore.showRestoredImage.mock.calls).toEqual([[frame, hasChanged]]);
+    });
+
     test("an image of a file that was written again has new pixels, and so has what was made from it", async () => {
         const [same, written, moved] = [makeFrame(0, "same.fits"), makeFrame(1, "written.fits"), makeFrame(3, "moved.fits")];
         [same, written, moved].forEach(({frameInfo}) => Object.assign(frameInfo.fileInfo, {size: 100, date: 5}));
