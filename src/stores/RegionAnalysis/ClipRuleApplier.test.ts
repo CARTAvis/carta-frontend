@@ -5,7 +5,8 @@ rs.mock("components/Shared", () => ({AppToaster: {show: rs.fn()}}));
 import type {AppStore, PreferenceStore} from "stores";
 
 import {ClipRule, FrameScaling} from "enums";
-import {type FrameStore, RenderConfigStore} from "stores/Frame";
+import type {FrameStore} from "stores/Frame";
+import {RenderConfigStore} from "stores/Frame/RenderConfigStore/RenderConfigStore";
 
 import {ClipRuleApplier} from "./ClipRuleApplier";
 
