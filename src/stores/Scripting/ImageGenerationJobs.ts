@@ -9,6 +9,7 @@ import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT
 
 import {finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf} from "./AnalysisJobs";
 import {channelParameterOf, channelRangeOf, type ChannelSettings} from "./ChannelRange";
+import {axisIndicesOf} from "./ImageAxes";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, type ScriptingErrorReason, ScriptingJob} from "./ScriptingJob";
 
@@ -69,6 +70,8 @@ export interface MomentJobRequest {
     pixelRange: {min: number; max: number};
     /** The Stokes parameter, or null when the image does not name it. */
     stokes: string | null;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
     /** The shape of the region when the job started. It is null for the whole image. */
     shape: Required<ScriptingShape> | null;
     /** The rest frequency in Hz. It is null when the job left it to the image. */
@@ -91,6 +94,8 @@ export interface PvJobRequest {
     reverse: boolean;
     /** The Stokes parameter, or null when the image does not name it. */
     stokes: string | null;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
     /** The shape of the region when the job started. It is null for the whole image. */
     shape: Required<ScriptingShape> | null;
     /** Whether the job keeps the PV images made before. */
@@ -305,6 +310,7 @@ export class ImageGenerationJobs {
             mask,
             pixelRange,
             stokes: name,
+            axisIndices: axisIndicesOf(frame),
             shape: scriptingShapeOf(requestShapeOf(frame, regionId)),
             restFreq: finiteOrNull(message.restFreq),
             keep: shouldKeep
@@ -354,6 +360,7 @@ export class ImageGenerationJobs {
             channelRange: channelRange ?? null,
             reverse: isReverse === true,
             stokes: name,
+            axisIndices: axisIndicesOf(frame),
             shape: scriptingShapeOf(requestShapeOf(frame, regionId)),
             keep: shouldKeep
         });

@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+* Added choosing the axes of an image, going to other places on the axes that are not shown, and saving a part of them, for scripts.
 * Added masks by value: pixels outside or inside a range count as NaN in the image and in all calculations ([#1034](https://github.com/CARTAvis/carta-frontend/issues/1034)).
 * Added annulus regions and annotations. They have the outer and the inner axes of an ellipse ([#1486](https://github.com/CARTAvis/carta-frontend/issues/1486)).
 * Added selectable image views export backgrounds: auto, black, white, and transparent. Auto, the default, follows the theme, and is transparent when NaN pixels are transparent. The "Transparent image background" preference is renamed "Transparent plot background", as image views now follow the export background ([#2050](https://github.com/CARTAvis/carta-frontend/issues/2050)).

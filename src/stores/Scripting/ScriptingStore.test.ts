@@ -382,7 +382,8 @@ describe("ScriptingStore", () => {
                 xType: "VRAD",
                 xSystem: "LSRK",
                 y: [1, 2, 3],
-                yUnit: "Jy/beam"
+                yUnit: "Jy/beam",
+                axisIndices: {}
             });
         });
 
@@ -430,7 +431,7 @@ describe("ScriptingStore", () => {
         answer(1, {point: {value: NaN, profiles: [{start: 0, end: 3, rawValuesFp32: floats(1, NaN, 3), coordinate: "", lineAxis}]}});
         await settle();
         const result = store.getJob(id).result as SpatialProfileResult;
-        expect(result).toEqual({fileId: 1, regionId: LINE_REGION, channel: 3, stokes: "I", x: [-0.5, 0, 0.5], xUnit: "arcsec", xType: "Offset", y: [1, null, 3], yUnit: "Jy/beam", width: 5});
+        expect(result).toEqual({fileId: 1, regionId: LINE_REGION, channel: 3, stokes: "I", x: [-0.5, 0, 0.5], xUnit: "arcsec", xType: "Offset", y: [1, null, 3], yUnit: "Jy/beam", width: 5, axisIndices: {}});
         expect(errorOf(() => store.startSpatialProfile(1, CLOSED_REGION))).toMatchObject({reason: "unsupported_region"});
         expect(errorOf(() => store.startSpatialProfile(1, LINE_REGION, {width: 21}))).toMatchObject({reason: "invalid_settings"});
     });
@@ -442,7 +443,7 @@ describe("ScriptingStore", () => {
         answer(1, {histogram: {binWidth: 2, firstBinCenter: 1, bins: [3, 4], statistics: STATISTICS}});
         await settle();
         const result = store.getJob(id).result as HistogramResult;
-        expect(result).toEqual({fileId: 1, regionId: CLOSED_REGION, channel: 2, stokes: "I", binWidth: 2, firstBinCenter: 1, bins: [3, 4], mean: 4, stdDev: Math.SQRT2, unit: "Jy/beam"});
+        expect(result).toEqual({fileId: 1, regionId: CLOSED_REGION, channel: 2, stokes: "I", binWidth: 2, firstBinCenter: 1, bins: [3, 4], mean: 4, stdDev: Math.SQRT2, unit: "Jy/beam", axisIndices: {}});
         expect(errorOf(() => store.startHistogram(1, POINT_REGION))).toMatchObject({reason: "unsupported_region"});
         expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bounds: [4, 0]}))).toMatchObject({reason: "invalid_settings"});
         expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bins: 0}))).toMatchObject({reason: "invalid_settings"});
@@ -761,7 +762,7 @@ describe("ScriptingStore", () => {
         test("save the image with the settings filled in, and return the path", async () => {
             const {store, saveFile} = createSaveSession();
             const job = await store.startSaveFile(1, {directory: "out/", filename: " cube.fits ", channels: [1, 3, 2], overwrite: true}, {waitMs: 1000});
-            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true, false, expect.any(Function));
+            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true, false, [], expect.any(Function));
             expect(job).toMatchObject({kind: "saveFile", status: "done", result: {fileId: 1, directory: "out/", filename: "cube.fits", path: "out/cube.fits"}});
         });
 
@@ -801,7 +802,7 @@ describe("ScriptingStore", () => {
             const {store, state, saveFile, backendService} = createSaveSession();
             const message = {outputFileName: "b"};
             saveFile.mockImplementation((...args) => {
-                (args[11] as (sent: object) => void)(message);
+                (args[12] as (sent: object) => void)(message);
                 return new Promise(() => {});
             });
             const lost = await store.startSaveFile(1, {directory: "", filename: "a"});
