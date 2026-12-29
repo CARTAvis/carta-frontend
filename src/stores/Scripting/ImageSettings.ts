@@ -188,7 +188,7 @@ export interface OffsetCoordinateSettings {
  * Shows offset coordinates on an image and on the images that are spatially matched to it, or world coordinates again.
  *
  * @throws A `ScriptingError` when the image is not open, when it cannot have offset coordinates, or when the center is not on the sky.
- *         Then nothing has changed.
+ *         Then nothing has changed. Turning them off always works.
  */
 export function setOffsetCoordinates(appStore: AppStore, fileId: number, settings: OffsetCoordinateSettings): void {
     const frame = imageOf(appStore, fileId);
@@ -211,7 +211,13 @@ export function setOffsetCoordinates(appStore: AppStore, fileId: number, setting
             throw new ScriptingError("invalid_settings", "Give the center as {x, y} in pixels", "settings.center");
         }
         if (!frame.setOffsetCenter(center.x, center.y)) {
-            throw new ScriptingError("invalid_settings", `The offset center (${center.x}, ${center.y}) is not on the sky`);
+            throw new ScriptingError("invalid_settings", `The offset center (${center.x}, ${center.y}) is not on the sky`, "settings.center");
+        }
+    } else if (isShown && !frame.isOffsetCoord) {
+        // The button of the GUI shows a toast in this case. Offset coordinates that are on already keep their center.
+        const {x, y} = frame.offsetCenter ?? frame.center;
+        if (!frame.setOffsetCenter(x, y)) {
+            throw new ScriptingError("center_not_on_sky", "The center of the view is not on the sky. Move the view onto the sky, or give a center");
         }
     }
     if (frame.isOffsetCoord !== isShown) {

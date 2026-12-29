@@ -127,6 +127,8 @@ describe("setOffsetCoordinates", () => {
             isSwappedZ: false,
             isUVImage: false,
             isOffsetCoord: false,
+            center: {x: 50, y: 60},
+            offsetCenter: undefined as {x: number; y: number} | undefined,
             setOffsetCenter: rs.fn((x: number, _y: number) => x < 100),
             toggleOffsetCoord: rs.fn(() => (frame.isOffsetCoord = !frame.isOffsetCoord)),
             ...more
@@ -160,9 +162,22 @@ describe("setOffsetCoordinates", () => {
         check({}, {isShown: 1}, {parameter: "settings.isShown"});
         check({}, {isShown: false, center: {x: 1, y: 2}}, {parameter: undefined});
         check({}, {isShown: true, center: {x: null, y: 2}}, {parameter: "settings.center"});
-        check({}, {isShown: true, center: {x: 200, y: 2}}, {message: "The offset center (200, 2) is not on the sky"});
-        // An image that cannot have them can still hide them.
-        const {store} = createSession({isValidWcs: false});
-        expect(errorOf(() => store.setOffsetCoordinates(3, {isShown: false}))).toBeUndefined();
+        check({}, {isShown: true, center: {x: 200, y: 2}}, {parameter: "settings.center", message: "The offset center (200, 2) is not on the sky"});
+        // Without a center, no argument is wrong.
+        check({center: {x: 200, y: 2}}, {isShown: true}, {reason: "center_not_on_sky", parameter: undefined, message: expect.stringContaining("give a center")});
+        check({offsetCenter: {x: 200, y: 2}}, {isShown: true}, {reason: "center_not_on_sky"});
+    });
+
+    test("hides them always, and keeps the center of those that are on", () => {
+        const {frame, store} = createSession({isValidWcs: false, isOffsetCoord: true, center: {x: 200, y: 2}});
+        store.setOffsetCoordinates(3, {isShown: false});
+        expect(frame.isOffsetCoord).toBe(false);
+
+        const shown = createSession({isOffsetCoord: true, center: {x: 200, y: 2}});
+        shown.store.setOffsetCoordinates(3, {isShown: true});
+        expect(shown.frame.setOffsetCenter).not.toHaveBeenCalled();
+        shown.store.setOffsetCoordinates(3, {isShown: true, center: {x: 7, y: 8}});
+        expect(shown.frame.setOffsetCenter.mock.calls).toEqual([[7, 8]]);
+        expect(shown.frame.toggleOffsetCoord).not.toHaveBeenCalled();
     });
 });

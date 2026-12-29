@@ -68,6 +68,7 @@ const ERROR_CODES = {
     invalid_result: CARTA.ErrorCode.ERROR_UNSUPPORTED,
     unknown_widget: CARTA.ErrorCode.ERROR_NOT_FOUND,
     widget_not_closable: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    center_not_on_sky: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
