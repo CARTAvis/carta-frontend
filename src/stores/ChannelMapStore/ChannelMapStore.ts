@@ -119,6 +119,10 @@ export class ChannelMapStore {
      * @param isEnabled - Whether to enable the channel map mode.
      */
     @action setChannelMapEnabled = (isEnabled: boolean) => {
+        if (isEnabled) {
+            // The backend sends the tiles of a map only after an animation, and the button that stops one is off in the map.
+            AppStore.Instance.animatorStore.stopAnimation();
+        }
         this.isChannelMapEnabled = isEnabled;
         if (!isEnabled) {
             this.debouncedSetActiveChannel.cancel();
