@@ -358,7 +358,16 @@ class SessionRestoreRound {
             // The backend names a complex image by the expression of its amplitude, so take the name that opened it.
             // The user can choose others while the image is opened. Those are sent when it is there.
             const positions = axisPlaces.required;
-            ack = await backendService.loadFile(directory, location?.filename ?? frameInfo.openedFilename ?? frameInfo.fileInfo.name, hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport, axisPlaces.selection);
+            // The usual axes are not sent, so that another file is refused for its size and not for an axis that it does not have.
+            const axes = frame.hasChosenAxes || Array.from(positions.values()).some(index => index > 0) ? axisPlaces.selection : undefined;
+            try {
+                ack = await backendService.loadFile(directory, location?.filename ?? frameInfo.openedFilename ?? frameInfo.fileInfo.name, hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport, axes);
+            } catch (error) {
+                if (axes && location) {
+                    throw new Error(`${location.filename} cannot be shown with the axes of this image: ${reasonOf(error)}`);
+                }
+                throw error;
+            }
             if (!isEqual(positions, axisPlaces.shown)) {
                 this.changed.add(frame);
             }

@@ -519,6 +519,22 @@ describe("SessionRestoreStore", () => {
         expect(appStore.showRestoredImage).toHaveBeenCalledWith(source, true);
     });
 
+    test("sends the axes of an image only if they are not the usual ones, and says so if another file does not have them", async () => {
+        const description = {axes: [10, 20, 5].map(length => ({length})), selectedAxes: {x: 1, y: 2, channel: 0}};
+        const [usual, turned] = [makeFrame(0, "usual.fits", {description}), makeFrame(1, "turned.fits", {description, hasChosenAxes: true})];
+        frames = [usual, turned];
+        failingFiles.add("turned.fits");
+        lose();
+        const restored = reconnect();
+        await flush();
+        expect(appStore.backendService.loadFile.mock.calls.map(call => call[6])).toEqual([undefined, {...description.selectedAxes, positions: []}]);
+        appStore.backendService.loadFile.mockRejectedValueOnce(new RequestError("The image has no axis 3."));
+        await choose(repoint("small.fits"));
+        expect(store.recovery?.items[0].reason).toBe("small.fits cannot be shown with the axes of this image: The image has no axis 3.");
+        await choose(skip);
+        await restored;
+    });
+
     test("a cancel does not wait for a file that still opens, and shows it when it comes", async () => {
         const [slow, bad] = [makeFrame(0, "slow.fits"), makeFrame(1, "bad.fits")];
         frames = [slow, bad];

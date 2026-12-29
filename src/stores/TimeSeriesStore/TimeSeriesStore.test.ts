@@ -7,7 +7,6 @@ const MOCK_APP_STORE = rs.hoisted(() => ({
     updateChannels: rs.fn(),
     animatorStore: {stopAnimation: rs.fn()},
     logStore: {addError: rs.fn()},
-    imageViewConfigStore: {visibleFrames: [] as unknown[]},
     isChosenPlaneShown: rs.fn((frame: {axisPlaces: {isMoving: boolean}}) => !frame.axisPlaces.isMoving),
     tileService: {frameStream: {subscribe: rs.fn()}}
 }));
@@ -64,7 +63,6 @@ describe("TimeSeriesStore", () => {
         store.clearMembers();
         MOCK_APP_STORE.activeImage = null;
         MOCK_APP_STORE.setActiveImageById.mockClear();
-        MOCK_APP_STORE.imageViewConfigStore.visibleFrames = [];
         for (const mock of [MOCK_APP_STORE.goToAxisPosition, MOCK_APP_STORE.updateChannels, MOCK_APP_STORE.animatorStore.stopAnimation]) {
             mock.mockReset();
         }
@@ -194,7 +192,7 @@ describe("TimeSeriesStore", () => {
             expect(MOCK_APP_STORE.goToAxisPosition).not.toHaveBeenCalled();
         });
 
-        test("of an image that is not on the screen come first, and then the image", () => {
+        test("of another image come first, and then the image", () => {
             const [cube, image] = [MakeTimeCube(1, 59000), MakeMockFrame(2, 58000)];
             mockMembers([image, cube], image);
             const unsubscribe = rs.fn();
@@ -209,7 +207,11 @@ describe("TimeSeriesStore", () => {
                 return true;
             });
             store.setIndex(3);
-            expect([store.currentIndex, store.isCurrentShown]).toEqual([3, false]);
+            // The slider stays at the picture that is on the screen, but the next step goes on from the chosen time.
+            expect([store.currentIndex, store.isCurrentShown]).toEqual([0, false]);
+            store.prev();
+            expect(MOCK_APP_STORE.goToAxisPosition).toHaveBeenLastCalledWith(cube, 4, 1);
+            store.setIndex(3);
             complete();
             expect(MOCK_APP_STORE.setActiveImageById).not.toHaveBeenCalled();
             cube.axisPlaces.isMoving = false;
@@ -225,25 +227,18 @@ describe("TimeSeriesStore", () => {
             cube.axisPlaces.isMoving = false;
             complete();
             expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledTimes(1);
-
-            // An image on the screen becomes active at once. It keeps its old time on the screen until the new one is there.
-            mockMembers([image, cube], image);
-            cube.axisPlaces.isMoving = true;
-            MOCK_APP_STORE.imageViewConfigStore.visibleFrames = [cube];
-            store.setIndex(1);
-            expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledTimes(2);
         });
 
-        test("of an image that is not on the screen are given up when the backend refuses one", async () => {
+        test("of another image are given up when the backend refuses one", async () => {
             const [cube, image] = [MakeTimeCube(1, 59000), MakeMockFrame(2, 58000)];
             mockMembers([image, cube], image);
             cube.axisPlaces.isMoving = true;
             MOCK_APP_STORE.tileService.frameStream.subscribe.mockReturnValue({unsubscribe: rs.fn()});
             MOCK_APP_STORE.goToAxisPosition.mockResolvedValue(false);
             store.setIndex(2);
-            expect(store.currentIndex).toBe(2);
+            expect(store.isCurrentShown).toBe(false);
             await new Promise(resolve => setTimeout(resolve));
-            expect(store.currentIndex).toBe(0);
+            expect([store.currentIndex, store.isCurrentShown]).toEqual([0, true]);
         });
     });
 
