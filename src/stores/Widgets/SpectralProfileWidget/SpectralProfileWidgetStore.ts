@@ -55,6 +55,7 @@ import {
     isAutoColor,
     isRestFrameSpectralType,
     isValidRedshift,
+    MeanRms,
     pixelToFluxDensityUnit,
     redshiftFromRestFrameShift,
     restFrequencyFactorFromRedshift
@@ -1738,9 +1739,7 @@ export class SpectralProfileWidgetStore
 
         if (intensityValues && intensityValues.length > 0 && frameChannelValues?.length > 0 && intensityValues.length === frameChannelValues.length) {
             // Variables for mean and RMS calculations
-            let ySum = 0;
-            let ySum2 = 0;
-            let yCount = 0;
+            const meanRms = new MeanRms();
             let startIndex, endIndex;
             for (let i = 0; i < frameChannelValues.length; i++) {
                 const x = frameChannelValues[i];
@@ -1767,34 +1766,26 @@ export class SpectralProfileWidgetStore
                     yBound.yMax = Math.max(yBound.yMax, y);
 
                     if (shouldComputeMeanRms) {
-                        yCount++;
-                        ySum += y;
-                        ySum2 += y * y;
+                        meanRms.add(y);
                     }
                 }
             }
             smoothedPoints = smoothedPoints.concat(this.smoothingStore.getSmoothingPoint2DArray(frameChannelValues, intensityValues, startIndex, endIndex));
 
-            if (shouldComputeMeanRms && yCount > 0) {
-                yMean = ySum / yCount;
-                yRms = Math.sqrt(ySum2 / yCount - yMean * yMean);
-            }
+            yMean = meanRms.result?.mean;
+            yRms = meanRms.result?.rms;
 
             if (shouldComputeMeanRms && smoothedPoints && this.smoothingStore.type !== SmoothingType.NONE) {
-                let ySmoothedSum = 0;
-                let ySmoothedSum2 = 0;
-                let ySmoothedCount = 0;
+                const smoothed = new MeanRms();
                 for (let i = 0; i < smoothedPoints.length; i++) {
                     const ySmoothed = smoothedPoints[i].y;
                     if (isFinite(ySmoothed)) {
-                        ySmoothedCount++;
-                        ySmoothedSum += ySmoothed;
-                        ySmoothedSum2 += ySmoothed * ySmoothed;
+                        smoothed.add(ySmoothed);
                     }
                 }
-                if (ySmoothedCount > 0) {
-                    ySmoothedMean = ySmoothedSum / ySmoothedCount;
-                    ySmoothedRms = Math.sqrt(ySmoothedSum2 / ySmoothedCount - ySmoothedMean * ySmoothedMean);
+                if (smoothed.result) {
+                    ySmoothedMean = smoothed.result.mean;
+                    ySmoothedRms = smoothed.result.rms;
                 }
             }
 

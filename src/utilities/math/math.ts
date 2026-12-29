@@ -120,6 +120,36 @@ export function minMaxArray(data: ArrayLike<number>): {minVal: number; maxVal: n
     return {minVal: NaN, maxVal: NaN};
 }
 
+/**
+ * Collects values for their mean and their RMS around the mean. The sums are taken from the distances to the first value. Otherwise the squares
+ * of large values that differ little, such as dates, would leave no digits for the RMS.
+ */
+export class MeanRms {
+    private count = 0;
+    private offset = 0;
+    private sum = 0;
+    private squares = 0;
+
+    add(value: number) {
+        if (this.count === 0 && Number.isFinite(value)) {
+            this.offset = value;
+        }
+        const distance = value - this.offset;
+        this.count++;
+        this.sum += distance;
+        this.squares += distance * distance;
+    }
+
+    /** The mean and the RMS, or undefined without values */
+    get result(): {mean: number; rms: number} | undefined {
+        if (this.count === 0) {
+            return undefined;
+        }
+        const distance = this.sum / this.count;
+        return {mean: this.offset + distance, rms: Math.sqrt(Math.max(this.squares / this.count - distance * distance, 0))};
+    }
+}
+
 export function gaussian(x: number, amp: number, center: number, fwhm: number) {
     const z = (x - center) / fwhm;
     return amp * Math.exp(-4 * Math.log(2) * z * z);
