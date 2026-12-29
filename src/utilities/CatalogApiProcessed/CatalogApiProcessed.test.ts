@@ -15,3 +15,16 @@ describe("processVizierData", () => {
         expect(() => CatalogApiProcessing.processVizierData(answerWith(`${error}<RESOURCE></RESOURCE>`))).toThrow("VizieR answered with an error: The database is not currently reachable.");
     });
 });
+
+describe("processVizierTableData", () => {
+    test("keeps the exact IDs of a column of large whole numbers", () => {
+        const rows = ["12", "5853498713190525697", ""].map(id => `<TR><TD>${id}</TD></TR>`).join("");
+        const text = `<TABLE><FIELD name="Source" datatype="long"/><DATA><TABLEDATA>${rows}</TABLEDATA></DATA></TABLE>`;
+        const table = new DOMParser().parseFromString(text, "text/xml").documentElement;
+
+        const {dataMap} = CatalogApiProcessing.processVizierTableData(table);
+
+        expect(Array.from(dataMap.get(0)?.wholeNumbers ?? [], String)).toEqual(["12", "5853498713190525697", "0"]);
+        expect(dataMap.get(0)?.data?.[2]).toBeNaN();
+    });
+});

@@ -1,8 +1,25 @@
 import {rs} from "@rstest/core";
 
-import {getValueFromArcsecString, pixelToFluxDensityUnit, toFixed} from "./units";
+import {formattedExponential, getPixelValueDecimals, getValueFromArcsecString, pixelToFluxDensityUnit, toFixed} from "./units";
 
 rs.mock("models", () => ({}));
+
+describe("getPixelValueDecimals", () => {
+    it("gives more decimals when large values differ little", () => {
+        expect(getPixelValueDecimals(1.234e-3, 1e-3)).toBe(5);
+        expect(getPixelValueDecimals(59000.499775, 0.001)).toBe(10);
+        expect(formattedExponential(59000.499775, 10)).toBe("5.9000499775e+4");
+        expect(getPixelValueDecimals(230537999775, 1000)).toBe(11);
+    });
+
+    it("gives no more decimals than a 32-bit pixel has", () => {
+        expect(getPixelValueDecimals(Math.fround(230.51), 1e-9)).toBe(8);
+    });
+
+    it.each([0, NaN, null, undefined])("gives 5 without a spread (%s)", spread => {
+        expect(getPixelValueDecimals(59000.5, spread)).toBe(5);
+    });
+});
 
 describe("toFixed", () => {
     it("rounds to the requested number of decimals", () => {

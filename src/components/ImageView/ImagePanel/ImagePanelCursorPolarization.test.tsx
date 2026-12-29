@@ -19,6 +19,7 @@ rs.mock("../VectorOverlayView/VectorOverlayView", () => ({VectorOverlayViewCompo
 
 test("names the polarization of the image under the cursor, not of the active image", () => {
     const frame = {
+        pixelValueDecimals: () => 5,
         isRenderable: true,
         overlayStore: {viewWidth: 10, viewHeight: 10, padding: {}},
         cursorInfo: {isInsideImage: true},

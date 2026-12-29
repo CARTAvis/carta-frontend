@@ -193,7 +193,7 @@ describe("CatalogDisplayStore overlay maps after replotting", () => {
         displayStore.setColorMapColumn("ANG_DIST");
         expect(displayStore.colorColumnMin.default).toBe(10);
         expect(displayStore.colorColumnMax.default).toBe(40);
-        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([10, 20, 30, 40]), CatalogTextureType.Color);
+        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([0, 10, 20, 30]), CatalogTextureType.Color);
 
         // a filter replaces the loaded catalog data without any observable change (#2849)
         updateDataTexture.mockClear();
@@ -203,7 +203,7 @@ describe("CatalogDisplayStore overlay maps after replotting", () => {
         replot(columnData.length);
         expect(displayStore.colorColumnMin.default).toBe(20);
         expect(displayStore.colorColumnMax.default).toBe(30);
-        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([20, 30]), CatalogTextureType.Color);
+        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([0, 10]), CatalogTextureType.Color);
     });
 
     test("keeps a customized color range when the same sources are replotted", () => {
@@ -216,18 +216,29 @@ describe("CatalogDisplayStore overlay maps after replotting", () => {
         expect(displayStore.colorColumnMin.clipd).toBe(15);
         expect(displayStore.colorColumnMax.default).toBe(40);
         expect(displayStore.colorColumnMax.clipd).toBe(35);
-        expect(CARTACompute.CalculateCatalogColor).toHaveBeenLastCalledWith(expect.any(Float32Array), false, 15, 35, expect.anything(), expect.anything(), expect.anything());
+        expect(CARTACompute.CalculateCatalogColor).toHaveBeenLastCalledWith(Float32Array.from([-5, 5, 15, 25]), false, 0, 20, expect.anything(), expect.anything(), expect.anything());
+    });
+
+    test("keeps dates that differ by a minute apart", () => {
+        const minute = 1 / 1440;
+        columnData = Float64Array.from([2460000.5, 2460000.5 + minute, 2460000.5 + 2 * minute]);
+        replot(columnData.length);
+        displayStore.setColorMapColumn("ANG_DIST");
+        expect([displayStore.colorColumnMin.default, displayStore.colorColumnMax.default]).toEqual([columnData[0], columnData[2]]);
+
+        const [column, , min, max] = rs.mocked(CARTACompute.CalculateCatalogColor).mock.lastCall!;
+        expect((column[1] - min) / (max - min)).toBeCloseTo(0.5, 5);
     });
 
     test("recomputes the size texture from the current catalog data when the sources are replotted", () => {
         displayStore.setSizeMap("FLUX");
-        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([10, 20, 30, 40]), CatalogTextureType.Size);
+        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([0, 10, 20, 30]), CatalogTextureType.Size);
 
         columnData = Float32Array.from([20, 30]);
         replot(columnData.length);
         expect(displayStore.sizeColumnMin.default).toBe(20);
         expect(displayStore.sizeColumnMax.default).toBe(30);
-        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([20, 30]), CatalogTextureType.Size);
+        expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([0, 10]), CatalogTextureType.Size);
     });
 
     test("keeps the canvas size range when the sources are replotted", () => {
@@ -263,49 +274,49 @@ describe("CatalogDisplayStore overlay maps after replotting", () => {
         replot(columnData.length);
         expect([displayStore.orientationMin.clipd, displayStore.orientationMax.clipd]).toEqual([20, 30]);
         expect([displayStore.angleMin, displayStore.angleMax]).toEqual([20, 30]);
-        expect(CARTACompute.CalculateCatalogOrientation).toHaveBeenLastCalledWith(expect.any(Float32Array), 20, 30, 20, 30, expect.anything(), expect.anything(), expect.anything());
+        expect(CARTACompute.CalculateCatalogOrientation).toHaveBeenLastCalledWith(Float32Array.from([0, 10]), 0, 10, 20, 30, expect.anything(), expect.anything(), expect.anything());
     });
 });
 
 describe("CatalogDisplayStore data-derived range cache", () => {
     test("scans only rows appended after the cached prefix", () => {
         const displayStore = new CatalogDisplayStore(13579);
-        let data = Float32Array.from([1, 2, 3, 4]);
+        let numReads = 0;
+        const countReads = (values: number[]) => new Proxy(values, {get: (target, key) => (typeof key === "string" && /^\d+$/.test(key) && numReads++, Reflect.get(target, key))});
+        let data = countReads([1, 2, 3, 4]);
         const profileStore = {
             catalogControlHeader: new Map([["VALUE", {filter: "", display: true}]]),
             rows: {visibleRowCount: 2, activeQuery: {sortColumn: null, sortingType: null}},
             get1DPlotData: () => ({wcsData: data})
         } as unknown as CatalogProfileStore;
         const columnRange = (displayStore as any).columnRange.bind(displayStore);
-        const fround = rs.spyOn(Math, "fround").mockImplementation(value => value);
 
         try {
             expect(columnRange(profileStore, "VALUE")).toEqual({min: 1, max: 2});
 
-            data = Float32Array.from([1, 2, 3, 4]);
+            data = countReads([1, 2, 3, 4]);
             profileStore.rows.visibleRowCount = 4;
             expect(columnRange(profileStore, "VALUE")).toEqual({min: 1, max: 4});
-            expect(fround).toHaveBeenCalledTimes(4);
+            expect(numReads).toBe(4);
 
-            data = Float32Array.from([10, 20, 30, 40]);
+            data = countReads([10, 20, 30, 40]);
             profileStore.rows.visibleRowCount = 2;
             expect(columnRange(profileStore, "VALUE")).toEqual({min: 10, max: 20});
-            expect(fround).toHaveBeenCalledTimes(6);
+            expect(numReads).toBe(6);
 
             profileStore.rows.visibleRowCount = 4;
             profileStore.rows.activeQuery = {...profileStore.rows.activeQuery, sortColumn: "VALUE", sortingType: CARTA.SortingType.Ascending};
             expect(columnRange(profileStore, "VALUE")).toEqual({min: 10, max: 40});
-            expect(fround).toHaveBeenCalledTimes(10);
+            expect(numReads).toBe(10);
 
             profileStore.catalogControlHeader.get("VALUE")!.filter = "> 15";
             expect(columnRange(profileStore, "VALUE")).toEqual({min: 10, max: 40});
-            expect(fround).toHaveBeenCalledTimes(14);
+            expect(numReads).toBe(14);
 
             displayStore.setSizeMap("VALUE");
             expect(columnRange(profileStore, "VALUE")).toEqual({min: 10, max: 40});
-            expect(fround).toHaveBeenCalledTimes(18);
+            expect(numReads).toBe(18);
         } finally {
-            fround.mockRestore();
             displayStore.dispose();
         }
     });

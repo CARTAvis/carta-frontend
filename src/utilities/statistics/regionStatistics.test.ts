@@ -94,6 +94,21 @@ describe("statistics of a region", () => {
         expect(basicStatistic(CARTA.StatsType.NanCount, basicValuesOfChannel(spectrum, 1))).toBe(1);
     });
 
+    test("keeps the digits of images with 64-bit pixels", () => {
+        const [low, high] = [59000.499775, 59000.500225];
+        const point = spectralValuesOf({regionPixelCount: 1, valuesFp64: bytesOf([low, high], Float64Array)});
+        expect(Array.from(basicSpectrum(CARTA.StatsType.Sum, point))).toEqual([low, high]);
+        const spectrum = spectralValuesOf({
+            regionPixelCount: 2,
+            validPixelCountsFp64: bytesOf([2], Float64Array),
+            sumsFp64: bytesOf([low + high], Float64Array),
+            squaresFp64: bytesOf([1e-7], Float64Array),
+            minsFp64: bytesOf([low], Float64Array),
+            maxsFp64: bytesOf([high], Float64Array)
+        });
+        expect(basicValuesOfChannel(spectrum, 0)).toMatchObject({min: low, max: high});
+    });
+
     test("quantiles of a spectrum", () => {
         const spectrum = spectralQuantileValuesOf({mediansFp64: bytesOf([2, 5], Float64Array), q1Fp64: bytesOf([1, 4], Float64Array), q3Fp64: bytesOf([4, 9], Float64Array), madsFp64: bytesOf([0.5, 1], Float64Array)});
         expect(Array.from(quantileSpectrum(CARTA.StatsType.Quartile, spectrum))).toEqual([3, 5]);

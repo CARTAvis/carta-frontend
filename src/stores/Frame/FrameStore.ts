@@ -63,6 +63,7 @@ import {
     getDefaultWcsFormats,
     getFormattedWCSPoint,
     getPixelSizes,
+    getPixelValueDecimals,
     getPixelValueFromWCS,
     getRegionPixelProperties,
     getRegionWcsProperties,
@@ -1245,6 +1246,11 @@ export class FrameStore {
         } else {
             return this.secondaryRasterScalingImages?.slice();
         }
+    }
+
+    /** Returns how many decimals a pixel value of the shown plane needs in exponential form */
+    pixelValueDecimals(value: number): number {
+        return getPixelValueDecimals(value, this.renderConfig?.histogram?.stdDev);
     }
 
     /** Whether the value under the cursor is of the shown channel and of the pixel that the cursor is in */

@@ -14,6 +14,7 @@ const CreateFrame = (fileId: number, filename: string): any => {
     return {
         filename,
         frameInfo: {fileId, fileInfoExtended: {width: 10, height: 100}},
+        pixelValueDecimals: () => 5,
         requiredFrameView: {xMin: 0, xMax: 10, yMin: 0, yMax: 100},
         regionSet: {regions: [cursorRegion], focusedRegion: null},
         getRegion: () => cursorRegion,

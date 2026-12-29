@@ -248,7 +248,15 @@ function getColumnError(profileStore: CatalogProfileStore | CatalogOnlineQueryPr
     return undefined;
 }
 
-function getDefaultRange(column: Float32Array): {minVal: number; maxVal: number} {
+/**
+ * Takes a column as 32-bit floats for the graphics card, with `offset` as the new zero. The offset is taken out with 64 bits, so that dates
+ * and frequencies that differ little stay apart.
+ */
+function float32Column(column: Float64Array, offset: number): Float32Array {
+    return Float32Array.from(column, value => value - offset);
+}
+
+function getDefaultRange(column: Float64Array): {minVal: number; maxVal: number} {
     const result = minMaxArray(column);
     return {minVal: isFinite(result.minVal) ? result.minVal : 0, maxVal: isFinite(result.maxVal) ? result.maxVal : 0};
 }
@@ -1605,7 +1613,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
     /**
      * Column data of a size, color, or orientation map for the plotted catalog sources
      */
-    private getMapColumnData(column: string, isDisabled: boolean): Float32Array {
+    private getMapColumnData(column: string, isDisabled: boolean): Float64Array {
         const catalogStore = CatalogStore.Instance;
         // Read the count, so that this recomputes when the overlay positions are rebuilt.
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1613,15 +1621,15 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         const catalogProfileStore = catalogStore.catalogProfileStores.get(this.catalogFileId);
         if (!isDisabled && catalogProfileStore) {
             const data = catalogProfileStore.get1DPlotData(column).wcsData;
-            return data ? Float32Array.from(data) : new Float32Array(0);
+            return data ? Float64Array.from(data) : new Float64Array(0);
         }
-        return new Float32Array(0);
+        return new Float64Array(0);
     }
 
     /**
      * Orientation data for catalog sources
      */
-    @computed get orientationMapData(): Float32Array {
+    @computed get orientationMapData(): Float64Array {
         return this.getMapColumnData(this.orientationMapColumn, this.isOrientationMapDisabled);
     }
 
@@ -1629,9 +1637,9 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         const column = this.orientationMapData;
         if (!this.isOrientationMapDisabled && column?.length && this.orientationMin.clipd !== undefined && this.orientationMax.clipd !== undefined) {
             return CARTACompute.CalculateCatalogOrientation(
-                column,
-                this.orientationMin.clipd,
-                this.orientationMax.clipd,
+                float32Column(column, this.orientationMin.clipd),
+                0,
+                this.orientationMax.clipd - this.orientationMin.clipd,
                 this.angleMin,
                 this.angleMax,
                 this.orientationScalingType,
@@ -1645,14 +1653,22 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
     /**
      * Color data for catalog sources
      */
-    @computed get colorMapData(): Float32Array {
+    @computed get colorMapData(): Float64Array {
         return this.getMapColumnData(this.colorMapColumn, this.isColorMapDisabled);
     }
 
     colorArray(): Float32Array {
         const column = this.colorMapData;
         if (!this.isColorMapDisabled && column?.length && this.colorColumnMin.clipd !== undefined && this.colorColumnMax.clipd !== undefined) {
-            return CARTACompute.CalculateCatalogColor(column, this.isInvertedColorMap, this.colorColumnMin.clipd, this.colorColumnMax.clipd, this.colorScalingType, this.colorScalingParameter, this.colorScalingParameter);
+            return CARTACompute.CalculateCatalogColor(
+                float32Column(column, this.colorColumnMin.clipd),
+                this.isInvertedColorMap,
+                0,
+                this.colorColumnMax.clipd - this.colorColumnMin.clipd,
+                this.colorScalingType,
+                this.colorScalingParameter,
+                this.colorScalingParameter
+            );
         }
         return new Float32Array(0);
     }
@@ -1660,14 +1676,14 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
     /**
      * Size data for catalog sources
      */
-    @computed get sizeMapData(): Float32Array {
+    @computed get sizeMapData(): Float64Array {
         return this.getMapColumnData(this.sizeMapColumn, this.isSizeMapDisabled);
     }
 
     /**
      * Minor size data for catalog sources
      */
-    @computed get sizeMinorMapData(): Float32Array {
+    @computed get sizeMinorMapData(): Float64Array {
         return this.getMapColumnData(this.sizeMinorMapColumn, this.isSizeMinorMapDisabled);
     }
 
@@ -1706,10 +1722,11 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             const min = (this.isImagePixelSize ? 0 : this.isSizeAreaMode ? this.shapeSettings?.areaBase : this.shapeSettings?.diameterBase) ?? NaN;
             const sizeMapType = isAngular ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
 
+            const offset = isAngular ? 0 : (dataMin ?? 0);
             return CARTACompute.CalculateCatalogSize(
-                column,
-                dataMin ?? 0,
-                dataMax ?? 0,
+                float32Column(column, offset),
+                (dataMin ?? 0) - offset,
+                (dataMax ?? 0) - offset,
                 pointSize.min + min,
                 pointSize.max + min,
                 this.sizeScalingType,
@@ -1732,10 +1749,11 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             const min = (this.isImagePixelSize ? 0 : this.isSizeAreaMode ? this.shapeSettings?.areaBase : this.shapeSettings?.diameterBase) ?? NaN;
             const sizeMapType = isAngular ? CatalogMapType.SIZE_DIAMETER_ANGULAR : this.isSizeMinorAreaMode ? CatalogMapType.SIZE_AREA : CatalogMapType.SIZE_DIAMETER;
 
+            const offset = isAngular ? 0 : (dataMin ?? 0);
             return CARTACompute.CalculateCatalogSize(
-                column,
-                dataMin ?? 0,
-                dataMax ?? 0,
+                float32Column(column, offset),
+                (dataMin ?? 0) - offset,
+                (dataMax ?? 0) - offset,
                 pointSize.min + min,
                 pointSize.max + min,
                 this.sizeMinorScalingType,
@@ -2178,7 +2196,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
         let hasValue = canExtend ? cached.hasValue : false;
         const firstRow = canExtend ? cached.rowsScanned : 0;
         for (let i = firstRow; i < visibleRows; i++) {
-            const value = Math.fround(data?.[i] ?? NaN);
+            const value = data?.[i] ?? NaN;
             if (!isNaN(value)) {
                 min = Math.min(min, value);
                 max = Math.max(max, value);

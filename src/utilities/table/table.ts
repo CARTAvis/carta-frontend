@@ -61,6 +61,14 @@ export function filterProcessedColumnData(columnData: ProcessedColumnData, selec
             data[i] = srcData[selectedIndices[i]];
         }
     }
+    const {wholeNumbers} = columnData;
+    if (wholeNumbers) {
+        const selected = wholeNumbers instanceof BigUint64Array ? new BigUint64Array(N) : new BigInt64Array(N);
+        for (let i = 0; i < N; i++) {
+            selected[i] = wholeNumbers[selectedIndices[i]] ?? BigInt(0);
+        }
+        return {dataType: columnData.dataType, data, wholeNumbers: selected};
+    }
     return {dataType: columnData.dataType, data};
 }
 

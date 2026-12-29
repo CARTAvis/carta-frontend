@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {CatalogUpdateMode} from "enums";
-import {type ProcessedColumnData, ProtobufProcessing} from "utilities";
+import {joinWholeNumbers, type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
 import {type CatalogActiveQuery, type CatalogRowFilters, type CatalogRowRestore, type CatalogRowSource, NO_ACTIVE_QUERY} from "./CatalogRowSource";
 
@@ -191,7 +191,13 @@ export class StreamingRowSource implements CatalogRowSource {
                 if (!column) {
                     this.rows.set(key, newColumn);
                 } else if (column.dataType !== CARTA.ColumnType.UnsupportedType) {
-                    this.rows.set(key, {...column, data: StreamingRowSource.fillAllocatedArray(column.data as Array<unknown>, newColumn.data as Array<unknown>, startIndex, allocationSize) as ProcessedColumnData["data"]});
+                    // Before `data`, which can be filled in place
+                    const wholeNumbers = joinWholeNumbers(column, newColumn, startIndex, allocationSize);
+                    this.rows.set(key, {
+                        ...column,
+                        ...(wholeNumbers && {wholeNumbers}),
+                        data: StreamingRowSource.fillAllocatedArray(column.data as Array<unknown>, newColumn.data as Array<unknown>, startIndex, allocationSize) as ProcessedColumnData["data"]
+                    });
                 }
             });
             this.visibleRowCount = visibleRowCount;

@@ -56,10 +56,12 @@ export function getSortedIndexMap(
                     if (isNaN(aNumber) || isNaN(bNumber)) {
                         return Number(isNaN(aNumber)) - Number(isNaN(bNumber));
                     }
-                    if (aNumber === bNumber) {
+                    const aValue = queryColumn?.wholeNumbers?.[a] ?? aNumber;
+                    const bValue = queryColumn?.wholeNumbers?.[b] ?? bNumber;
+                    if (aValue === bValue) {
                         return 0;
                     }
-                    return direction * (aNumber < bNumber ? -1 : 1);
+                    return direction * (aValue < bValue ? -1 : 1);
                 });
                 break;
         }

@@ -31,12 +31,12 @@ export interface SpectralValues {
     validPixelCounts: Float64Array;
     sums: Float64Array;
     squares: Float64Array;
-    mins: Float32Array;
-    maxs: Float32Array;
+    mins: Float32Array | Float64Array;
+    maxs: Float32Array | Float64Array;
     fluxFactors?: Float64Array;
     polarizationsOfMeans?: Float64Array;
     /** The values of a single pixel. Then only the flux factors can be there too. */
-    values?: Float32Array;
+    values?: Float32Array | Float64Array;
 }
 
 export interface SpectralQuantileValues {
@@ -205,14 +205,14 @@ export function quantileValuesOf({median, q1, q3, mad}: CARTA.QuantileStatistics
 export function spectralValuesOf(message: CARTA.SpectralStatistics.$Properties): SpectralValues {
     const fluxFactors = readNumbers(message.fluxFactorsFp64, Float64Array);
     const polarizationsOfMeans = readNumbers(message.polarizationsOfMeansFp64, Float64Array);
-    const values = readNumbers(message.valuesFp32, Float32Array);
+    const values = readNumbers(message.valuesFp64, Float64Array) ?? readNumbers(message.valuesFp32, Float32Array);
     return {
         regionPixelCount: message.regionPixelCount ?? 0,
         validPixelCounts: readNumbers(message.validPixelCountsFp64, Float64Array) ?? new Float64Array(),
         sums: readNumbers(message.sumsFp64, Float64Array) ?? new Float64Array(),
         squares: readNumbers(message.squaresFp64, Float64Array) ?? new Float64Array(),
-        mins: readNumbers(message.minsFp32, Float32Array) ?? new Float32Array(),
-        maxs: readNumbers(message.maxsFp32, Float32Array) ?? new Float32Array(),
+        mins: readNumbers(message.minsFp64, Float64Array) ?? readNumbers(message.minsFp32, Float32Array) ?? new Float32Array(),
+        maxs: readNumbers(message.maxsFp64, Float64Array) ?? readNumbers(message.maxsFp32, Float32Array) ?? new Float32Array(),
         ...(fluxFactors ? {fluxFactors} : {}),
         ...(polarizationsOfMeans ? {polarizationsOfMeans} : {}),
         ...(values ? {values} : {})

@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added opening images of sky surveys (HiPS) for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
+* Fixed whole numbers above 2^53 in catalogs, such as the source IDs of Gaia. The table shows them with all digits, and a filter finds the exact number.
+* Fixed catalog sources getting the same color, size or orientation when the values of the column are large and differ little, such as dates.
+* Fixed values of images with 64-bit pixels losing digits in the cursor information, profiles and statistics. The cursor information shows more digits when the pixels differ little.
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.

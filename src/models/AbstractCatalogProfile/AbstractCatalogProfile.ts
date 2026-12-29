@@ -422,6 +422,12 @@ export abstract class AbstractCatalogProfileStore {
                         } else {
                             filter.value = result.values[0];
                         }
+                        const isFloat = dataType === CARTA.ColumnType.Float || dataType === CARTA.ColumnType.Double;
+                        if (result.wholeValues && !isFloat) {
+                            const [first, second] = [...result.wholeValues].sort((a, b) => (a < b ? -1 : 1));
+                            filter.wholeValue = first.toString();
+                            filter.wholeSecondaryValue = second?.toString();
+                        }
                         userFilters.push(filter);
                     }
                 }

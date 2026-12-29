@@ -1,3 +1,5 @@
+import {rs} from "@rstest/core";
+import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 
 import {CatalogUpdateMode} from "enums";
@@ -42,6 +44,30 @@ function shownRows(source: StreamingRowSource, column: number) {
 }
 
 describe("StreamingRowSource", () => {
+    test("keeps the exact IDs when large ones come after small ones", () => {
+        const source = new StreamingRowSource(FILE_ID, 4, new Map([[0, {dataType: CARTA.ColumnType.Int64, data: Float64Array.of(3, NaN)}]]), [0]);
+        const largeId = BigInt("5853498713190525697");
+        const chunk = (id: bigint, end: number) =>
+            source.accept(
+                new CARTA.CatalogFilterResponse({
+                    fileId: FILE_ID,
+                    filterDataSize: 4,
+                    requestEndIndex: 4,
+                    subsetDataSize: 1,
+                    subsetEndIndex: end,
+                    progress: 1,
+                    columns: {0: {dataType: CARTA.ColumnType.Int64, binaryData: new Uint8Array(BigInt64Array.of(id).buffer)}}
+                })
+            );
+        rs.spyOn(CARTACompute, "ConvertInt64Array").mockImplementation(bytes => Float64Array.from(new BigInt64Array(bytes.slice().buffer), Number));
+
+        source.loadMore([0]);
+        chunk(largeId, 3);
+        chunk(BigInt("5"), 4);
+
+        expect(Array.from(source.data.get(0)?.wholeNumbers ?? [])).toEqual([BigInt("3"), BigInt("0"), largeId, BigInt("5")]);
+    });
+
     test("shows the preview it opened with, and asks for the next chunk from where it ends", () => {
         const source = openSource();
         expect(source.visibleRowCount).toBe(50);

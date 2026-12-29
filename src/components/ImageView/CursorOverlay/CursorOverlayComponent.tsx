@@ -11,6 +11,8 @@ import "./CursorOverlayComponent.scss";
 class CursorOverlayProps {
     cursorInfo?: CursorInfo;
     cursorValue: number;
+    /** The number of decimals of the value in exponential form */
+    decimals: number;
     isValueCurrent: boolean;
     spectralInfo: SpectralInfo;
     isDocked: boolean;
@@ -42,7 +44,7 @@ export class CursorOverlayComponent extends React.Component<CursorOverlayProps> 
             }
         }
         if (this.props.cursorValue !== undefined) {
-            let valueString = `Value: ${this.props.hasCursorValueToPercentage ? toFixed(this.props.cursorValue, 1) + " %" : formattedExponential(this.props.cursorValue, 5, this.props.unit, true, true)}`;
+            let valueString = `Value: ${this.props.hasCursorValueToPercentage ? toFixed(this.props.cursorValue, 1) + " %" : formattedExponential(this.props.cursorValue, this.props.decimals, this.props.unit, true, true)}`;
             if (isNaN(this.props.cursorValue)) {
                 valueString = "NaN";
             }

@@ -520,6 +520,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         return this.cachedFormattedCoordinates[i];
     };
 
+    private formatValue(value: number): string {
+        return formattedExponential(value, this.frame?.pixelValueDecimals(value) ?? 5);
+    }
+
     private genProfilerInfo = (): string[] => {
         const profilerInfo: string[] = [];
         if (this.plotData) {
@@ -528,7 +532,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 if (this.pointInfo && this.nearestCursorPoint) {
                     const wcsLabel = this.pointInfo?.infoWCS && !this.lineAxis ? `WCS: ${this.widgetStore.isXProfile ? this.pointInfo.infoWCS.x : this.pointInfo.infoWCS.y}, ` : "";
                     const xLabel = this.lineAxis ? `${this.lineAxis.label}: ${formattedExponential(this.nearestCursorPoint.x, 5)} ${this.lineAxis.unit ?? ""}, ` : `Image: ${this.nearestCursorPoint.x} px, `;
-                    const valueLabel = `${this.nearestCursorPoint.y !== undefined ? formattedExponential(this.nearestCursorPoint.y, 5) : ""}`;
+                    const valueLabel = `${this.nearestCursorPoint.y !== undefined ? this.formatValue(this.nearestCursorPoint.y) : ""}`;
 
                     const smoothedProfilerInfo = this.genSmoothedProfilerInfo(this.plotData?.smoothingValues);
 
@@ -545,7 +549,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 if (this.pointInfo?.posImageSpace) {
                     const wcsLabel = this.pointInfo?.infoWCS ? `WCS: ${this.widgetStore.isXProfile ? this.pointInfo.infoWCS.x : this.pointInfo.infoWCS.y}, ` : "";
                     const imageLabel = `Image: ${toFixed(this.widgetStore.isXProfile ? this.pointInfo.posImageSpace.x : this.pointInfo.posImageSpace.y)} px, `;
-                    const valueLabel = `${this.profilePoint?.value != null ? formattedExponential(this.profilePoint?.value, 5) : ""}`;
+                    const valueLabel = `${this.profilePoint?.value != null ? this.formatValue(this.profilePoint.value) : ""}`;
 
                     const smoothedProfilerInfo =
                         this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, (this.widgetStore.isXProfile ? this.profilePoint?.x : this.profilePoint?.y) ?? undefined) : null;
@@ -577,11 +581,11 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             this.lineAxis && nearest?.point?.x != null ? `${this.lineAxis.label}: ${formattedExponential(nearest.point.x, 5)} ${this.lineAxis.unit ?? ""}, ` : nearest?.point?.x != null ? `Image: ${nearest.point.x} px, ` : "";
 
         if (pointXValue && nearest?.point?.y != null) {
-            profilerInfo += formattedExponential(nearest.point.y, 5);
+            profilerInfo += this.formatValue(nearest.point.y);
         } else {
             // handle the value when cursor is in profiler
             if (nearest?.point?.y != null) {
-                const valueLabel = formattedExponential(nearest.point.y, 5);
+                const valueLabel = this.formatValue(nearest.point.y);
                 profilerInfo += valueLabel;
             }
         }

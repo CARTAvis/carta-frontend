@@ -1,11 +1,13 @@
 import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 
+import {getWholeNumbers, type WholeNumbers} from "../catalog/wholeNumbers";
+
 export type TypedArray = Int8Array | Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array | Float64Array;
 export type ColumnArray = Array<string | null | undefined> | Array<boolean | undefined> | Array<number | undefined>;
 
 export interface ProcessedSpatialProfile extends CARTA.SpatialProfile.$Properties {
-    values: Float32Array | null;
+    values: Float32Array | Float64Array | null;
 }
 
 export interface ProcessedSpectralProfile extends CARTA.SpectralProfile.$Properties {
@@ -22,6 +24,8 @@ export interface ProcessedContourSet {
 export interface ProcessedColumnData {
     dataType: CARTA.ColumnType | null | undefined;
     data: ColumnArray | TypedArray | null | undefined;
+    /** Only for a column with whole numbers that `data` cannot hold exactly */
+    wholeNumbers?: WholeNumbers;
 }
 
 /** Whether the bits of a column mark a row as missing. The first row is the lowest bit of the first byte. */
@@ -45,6 +49,16 @@ function markMissingNumbers(data: TypedArray, missingBits: Uint8Array | null | u
 
 export class ProtobufProcessing {
     public static processSpatialProfile(profile: CARTA.SpatialProfile.$Properties): ProcessedSpatialProfile {
+        if (profile.rawValuesFp64?.length && profile.rawValuesFp64.length % 8 === 0) {
+            return {
+                coordinate: profile.coordinate,
+                start: profile.start,
+                end: profile.end,
+                mip: profile.mip,
+                values: new Float64Array(profile.rawValuesFp64.slice().buffer),
+                lineAxis: profile.lineAxis
+            };
+        }
         if (profile.rawValuesFp32 && profile.rawValuesFp32.length && profile.rawValuesFp32.length % 4 === 0) {
             return {
                 coordinate: profile.coordinate,
@@ -122,6 +136,7 @@ export class ProtobufProcessing {
     /** Reads the values of a column. A missing number is NaN, and a missing logical value is undefined. */
     public static getProcessedData(column: CARTA.ColumnData.$Properties): ProcessedColumnData {
         let data: TypedArray;
+        let wholeNumbers: WholeNumbers | undefined;
         switch (column.dataType) {
             case CARTA.ColumnType.Uint8:
                 data = column.binaryData ? new Uint8Array(column.binaryData.slice().buffer) : new Uint8Array();
@@ -149,9 +164,11 @@ export class ProtobufProcessing {
                 break;
             case CARTA.ColumnType.Int64:
                 data = column.binaryData ? CARTACompute.ConvertInt64Array(column.binaryData, true) : new Float64Array();
+                wholeNumbers = column.binaryData ? getWholeNumbers(column.binaryData, column.dataType, data) : undefined;
                 break;
             case CARTA.ColumnType.Uint64:
                 data = column.binaryData ? CARTACompute.ConvertInt64Array(column.binaryData, false) : new Float64Array();
+                wholeNumbers = column.binaryData ? getWholeNumbers(column.binaryData, column.dataType, data) : undefined;
                 break;
             case CARTA.ColumnType.Bool:
                 const array = column.binaryData ? new Uint8Array(column.binaryData.slice().buffer) : new Uint8Array();
@@ -165,7 +182,7 @@ export class ProtobufProcessing {
             default:
                 return {dataType: CARTA.ColumnType.UnsupportedType, data: []};
         }
-        return {dataType: column.dataType, data: markMissingNumbers(data, column.missingBits)};
+        return {dataType: column.dataType, data: markMissingNumbers(data, column.missingBits), ...(wholeNumbers && {wholeNumbers})};
     }
 
     public static processCatalogData(catalogData: {[k: string]: CARTA.ColumnData.$Properties}): Map<number, ProcessedColumnData> {

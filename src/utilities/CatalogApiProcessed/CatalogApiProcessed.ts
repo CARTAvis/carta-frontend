@@ -1,9 +1,9 @@
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import type {ProcessedColumnData} from "utilities";
 
 import {CatalogSystemType, DataType, NumberFormatType, SystemType} from "enums";
 import {AppStore} from "stores";
+import {parseWholeNumber, type ProcessedColumnData} from "utilities";
 
 export type VizierResource = {
     id: string | null;
@@ -209,11 +209,26 @@ export class CatalogApiProcessing {
                     } else if (headers[j]["dataType"] === CARTA.ColumnType.Float || headers[j]["dataType"] === CARTA.ColumnType.Double) {
                         columnData.data[index] = parseFloat(columns[j].textContent ?? "");
                     } else {
-                        columnData.data[index] = parseInt(columns[j].textContent ?? "");
+                        const text = columns[j].textContent ?? "";
+                        const value = parseInt(text);
+                        columnData.data[index] = value;
+                        if (Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+                            columnData.wholeNumbers ??= new BigInt64Array(size);
+                            columnData.wholeNumbers[index] = parseWholeNumber(text) ?? BigInt(value);
+                        }
                     }
                 }
             }
         }
+        // The rows with smaller numbers of a column that also has large ones
+        dataMap.forEach(({data: values, wholeNumbers}) => {
+            wholeNumbers?.forEach((wholeNumber, index) => {
+                const value = values?.[index];
+                if (wholeNumber === BigInt(0) && Number.isSafeInteger(value)) {
+                    wholeNumbers[index] = BigInt(value as number);
+                }
+            });
+        });
         return {headers, dataMap, size};
     }
 }

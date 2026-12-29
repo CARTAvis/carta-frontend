@@ -6,7 +6,7 @@ import type {RowIndices} from "@blueprintjs/table/lib/esm/common/grid";
 import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
 import {observer} from "mobx-react";
-import type {ProcessedColumnData} from "utilities";
+import type {ProcessedColumnData, WholeNumbers} from "utilities";
 
 import {CatalogType, RowSelectionType, SpectralLineHeaders} from "enums";
 import {CatalogApiService} from "services";
@@ -159,18 +159,18 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
         );
     };
 
-    private renderDataColumnWithFilter = (columnHeader: CARTA.CatalogHeader.$Properties, columnData: ArrayLike<any>, simbadObjectBaseUrl?: string) => {
+    private renderDataColumnWithFilter = (columnHeader: CARTA.CatalogHeader.$Properties, columnData: ArrayLike<any>, simbadObjectBaseUrl?: string, wholeNumbers?: WholeNumbers) => {
         return (
             <Column
                 key={columnHeader.name ?? "data"}
                 name={columnHeader.name ?? ""}
                 columnHeaderCellRenderer={(columnIndex: number) => this.renderColumnHeaderCell(columnIndex, columnHeader)}
-                cellRenderer={(rowIndex, columnIndex) => this.renderCell(rowIndex, columnIndex, columnData ?? [], columnHeader, simbadObjectBaseUrl)}
+                cellRenderer={(rowIndex, columnIndex) => this.renderCell(rowIndex, columnIndex, columnData ?? [], columnHeader, simbadObjectBaseUrl, wholeNumbers)}
             />
         );
     };
 
-    private renderCell = (index: number, columnIndex: number, columnData: ArrayLike<any>, columnHeader: CARTA.CatalogHeader.$Properties, simbadObjectBaseUrl?: string) => {
+    private renderCell = (index: number, columnIndex: number, columnData: ArrayLike<any>, columnHeader: CARTA.CatalogHeader.$Properties, simbadObjectBaseUrl?: string, wholeNumbers?: WholeNumbers) => {
         const dataIndex = this.props.selectedDataIndex;
         let rowIndex = index;
         if (this.props.sortedIndexMap) {
@@ -183,6 +183,8 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
             // Only a float can be NaN in the file. In a column of integers, NaN stands for a missing value.
             const isFloat = columnHeader.dataType === CARTA.ColumnType.Float || columnHeader.dataType === CARTA.ColumnType.Double;
             cellContext = isFloat ? "NaN" : "";
+        } else if (typeof cellContext === "number" && wholeNumbers) {
+            cellContext = wholeNumbers[rowIndex].toString();
         }
         let cell = cellContext;
         if (this.props.catalogType === CatalogType.SIMBAD) {
@@ -339,8 +341,11 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
         table.columnHeaders?.forEach(header => {
             const columnIndex = header.columnIndex;
             if (columnIndex != null) {
-                const dataArray = tableData.get(columnIndex)?.data;
-                const column = header.name === SpectralLineHeaders.LineSelection && this.props.flipRowSelection ? this.renderCheckboxColumn(header, dataArray) : this.renderDataColumnWithFilter(header, dataArray ?? [], simbadObjectBaseUrl);
+                const {data: dataArray, wholeNumbers} = tableData.get(columnIndex) ?? {};
+                const column =
+                    header.name === SpectralLineHeaders.LineSelection && this.props.flipRowSelection
+                        ? this.renderCheckboxColumn(header, dataArray)
+                        : this.renderDataColumnWithFilter(header, dataArray ?? [], simbadObjectBaseUrl, wholeNumbers);
                 tableColumns.push(column);
                 if (header.name === SpectralLineHeaders.LineSelection) {
                     lineSelectionIndex = columnIndex;

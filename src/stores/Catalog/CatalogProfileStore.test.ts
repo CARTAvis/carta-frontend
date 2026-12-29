@@ -532,3 +532,24 @@ describe("CatalogProfileStore selected rows in the image", () => {
         expect(setCenter).toHaveBeenCalledWith(10, 30);
     });
 });
+
+describe("the filter of a column of large whole numbers", () => {
+    const configOf = (dataType: CARTA.ColumnType, filter: string) => {
+        const header = [new CARTA.CatalogHeader({name: "ID", dataType, columnIndex: 0})];
+        const store = new CatalogProfileStore({dataSize: 1, directory: "", fileId: 1, fileInfo: new CARTA.CatalogFileInfo({name: "ids"})}, header, new Map(), CatalogType.FILE);
+        store.setHeaderDisplay(true, "ID");
+        store.setColumnFilter(filter, "ID");
+        const {value, wholeValue, wholeSecondaryValue} = store.getUserFilters()[0];
+        return {value, wholeValue, wholeSecondaryValue};
+    };
+
+    test("sends the exact number, and a range from the smaller one", () => {
+        expect(configOf(CARTA.ColumnType.Int64, "== 5853498713190525697")).toMatchObject({value: 5853498713190525697, wholeValue: "5853498713190525697"});
+        expect(configOf(CARTA.ColumnType.Uint64, "5853498713190525697..12")).toMatchObject({value: 12, wholeValue: "12", wholeSecondaryValue: "5853498713190525697"});
+    });
+
+    test("sends no text for other columns and numbers", () => {
+        expect(configOf(CARTA.ColumnType.Double, "== 5853498713190525697").wholeValue).toBeFalsy();
+        expect(configOf(CARTA.ColumnType.Int64, "== 7").wholeValue).toBeFalsy();
+    });
+});

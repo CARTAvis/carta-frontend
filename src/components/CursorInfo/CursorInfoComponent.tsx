@@ -55,7 +55,7 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
             return "-";
         }
 
-        let valueString = frame.requiredUnit === "%" ? toFixed(frame.cursorValue.value, 1) : formattedExponential(frame.cursorValue.value, 5, "", true, true);
+        let valueString = frame.requiredUnit === "%" ? toFixed(frame.cursorValue.value, 1) : formattedExponential(frame.cursorValue.value, frame.pixelValueDecimals(frame.cursorValue.value), "", true, true);
         if (isNaN(frame.cursorValue.value)) {
             valueString = "NaN";
         }

@@ -41,6 +41,20 @@ describe("InMemoryRowSource", () => {
         expect(source.isLoading || source.isStreaming).toBe(false);
     });
 
+    test("finds one ID among large ones that are the same as a number", () => {
+        const {table} = openSource();
+        const ids = [BigInt("5853498713190525696"), BigInt("5853498713190525697"), BigInt("7")];
+        const source = new InMemoryRowSource(3, new Map([[1, {dataType: CARTA.ColumnType.Int32, data: ids.map(Number), wholeNumbers: BigInt64Array.from(ids)}]]), table);
+        const rowsWith = (config: Partial<CARTA.FilterConfig.$Properties>) => {
+            source.applyFilters(filters("FLUX", {value: Number(ids[0]), ...config}), []);
+            return Array.from(source.data.get(1)?.wholeNumbers ?? []);
+        };
+
+        expect(rowsWith({comparisonOperator: CARTA.ComparisonOperator.Equal, wholeValue: `${ids[1]}`})).toEqual([ids[1]]);
+        expect(rowsWith({comparisonOperator: CARTA.ComparisonOperator.Lesser, wholeValue: `${ids[1]}`})).toEqual([ids[0], ids[2]]);
+        expect(rowsWith({comparisonOperator: CARTA.ComparisonOperator.Equal, value: 7})).toEqual([ids[2]]);
+    });
+
     test("keeps the rows that pass a filter", () => {
         const {source} = openSource();
         const aboveOne = filters("FLUX", {comparisonOperator: CARTA.ComparisonOperator.Greater, value: 1}, "> 1");

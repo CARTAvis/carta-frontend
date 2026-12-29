@@ -66,6 +66,12 @@ describe("ProtobufProcessing", () => {
             }
         });
 
+        test("reads 64-bit values", () => {
+            const values = Float64Array.of(59000.499775, NaN);
+            const profile = ProtobufProcessing.processSpatialProfile({coordinate: "x", start: 0, end: 2, mip: 1, rawValuesFp64: new Uint8Array(values.buffer)});
+            expect(profile.values).toEqual(values);
+        });
+
         test("should convert the rawValuesFp32 Uint8Array to float32 values", () => {
             const float32Values = new Float32Array([1.5, 2.5, 3.5, 4.5]);
             const rawValuesFp32 = new Uint8Array(float32Values.buffer);
@@ -256,8 +262,22 @@ describe("ProtobufProcessing", () => {
         });
 
         test("gives NaN for the missing rows of 64-bit integers", () => {
-            const {data} = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int64, binaryData: bytesOf(BigInt64Array.of(-5n, 0n, 7n)), missingBits: Uint8Array.of(0b010)});
+            const {data} = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int64, binaryData: bytesOf(BigInt64Array.of(BigInt("-5"), BigInt("0"), BigInt("7"))), missingBits: Uint8Array.of(0b010)});
             expect(Array.from(data as ArrayLike<number>)).toEqual([-5, NaN, 7]);
+        });
+
+        test("keeps the exact values of 64-bit integers above 2^53", () => {
+            const ids = [BigInt("5853498713190525696"), BigInt("5853498713190525697"), BigInt("7")];
+            const signed = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int64, binaryData: bytesOf(BigInt64Array.from(ids))});
+            expect(Array.from(signed.wholeNumbers ?? [])).toEqual(ids);
+            const largest = BigInt("18446744073709551615");
+            const unsigned = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Uint64, binaryData: bytesOf(BigUint64Array.of(largest))});
+            expect(Array.from(unsigned.wholeNumbers ?? [])).toEqual([largest]);
+        });
+
+        test("has no exact values when the numbers are exact", () => {
+            const column = ProtobufProcessing.getProcessedData({dataType: CARTA.ColumnType.Int64, binaryData: bytesOf(BigInt64Array.of(BigInt("9007199254740991")))});
+            expect(column).not.toHaveProperty("wholeNumbers");
         });
 
         test("gives undefined for the missing rows of logical values", () => {

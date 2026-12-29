@@ -687,10 +687,10 @@ describe("CatalogDisplayStore display config", () => {
             [store.orientationMin, store.orientationMax]
         ];
         for (const [min, max] of bounds) {
-            expect(min.default).toBe(Math.fround(50.47));
-            expect(max.default).toBe(Math.fround(99.88));
-            expect(min.clipd).toBe(hasAuthoredClips ? 60 : Math.fround(50.47));
-            expect(max.clipd).toBe(hasAuthoredClips ? 90 : Math.fround(99.88));
+            expect(min.default).toBe(50.47);
+            expect(max.default).toBe(99.88);
+            expect(min.clipd).toBe(hasAuthoredClips ? 60 : 50.47);
+            expect(max.clipd).toBe(hasAuthoredClips ? 90 : 99.88);
         }
     });
 
@@ -704,16 +704,16 @@ describe("CatalogDisplayStore display config", () => {
             reloadRows(profileStore);
             acceptRows(profileStore, [50.47, 99.88, 73.4], 0, 4);
         });
-        expect(store.sizeColumnMin.clipd).toBe(Math.fround(50.47));
-        expect(store.sizeColumnMax.clipd).toBe(Math.fround(99.88));
+        expect(store.sizeColumnMin.clipd).toBe(50.47);
+        expect(store.sizeColumnMax.clipd).toBe(99.88);
 
         runInAction(() => {
             profileStore.rows.isLoading = true;
             acceptRows(profileStore, [96.03], 3, 4);
         });
 
-        expect(store.sizeColumnMin.clipd).toBe(Math.fround(50.47));
-        expect(store.sizeColumnMax.clipd).toBe(Math.fround(99.88));
+        expect(store.sizeColumnMin.clipd).toBe(50.47);
+        expect(store.sizeColumnMax.clipd).toBe(99.88);
     });
 
     test("widens a data-derived clip when the rest of the catalog rows arrive", () => {

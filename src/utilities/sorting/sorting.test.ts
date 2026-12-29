@@ -22,6 +22,13 @@ describe("getSortedIndexMap", () => {
         expect(sort(data, CARTA.SortingType.Descending)).toEqual([0, 2, 3, 1]);
     });
 
+    test("sorts large whole numbers that are the same as numbers", () => {
+        const ids = [BigInt("5853498713190525698"), BigInt("5853498713190525696"), BigInt("5853498713190525697")];
+        const controlHeader = new Map<string, ControlHeader>([["ID", {columnIndex: 0, dataIndex: 0, display: true, filter: "", columnWidth: null}]]);
+        const columns = new Map([[0, {dataType: CARTA.ColumnType.Int64, data: ids.map(Number), wholeNumbers: BigInt64Array.from(ids)}]]);
+        expect(getSortedIndexMap(controlHeader, {columnName: "ID", sortingType: CARTA.SortingType.Ascending}, [0, 1, 2], false, 3, columns)).toEqual([1, 2, 0]);
+    });
+
     test("keeps the order of equal values", () => {
         expect(sort([2, 1, 2, 1], CARTA.SortingType.Ascending)).toEqual([1, 3, 0, 2]);
         expect(sort([2, 1, 2, 1], CARTA.SortingType.Descending)).toEqual([0, 2, 1, 3]);

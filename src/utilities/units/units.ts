@@ -85,6 +85,19 @@ export function formattedNotation(value: number): string | null {
     return value < 1e-2 ? toExponential(value, 2) : toFixed(value, 2);
 }
 
+/**
+ * Returns how many decimals a pixel value needs in exponential form, so that a hundredth of the spread of the pixels can be seen. It is 5 for
+ * most images, and more if the values are large and differ little, such as dates.
+ *
+ * @param spread - the standard deviation of the pixels
+ */
+export function getPixelValueDecimals(value: number, spread: number | null | undefined): number {
+    const decimals = spread && spread > 0 && value !== 0 ? Math.ceil(Math.log10(Math.abs(value) / spread)) + 2 : 0;
+    // More decimals than the pixel has would show digits that are not in the file.
+    const maxDecimals = Math.fround(value) === value ? 8 : 15;
+    return Number.isFinite(decimals) ? Math.min(Math.max(decimals, 5), maxDecimals) : 5;
+}
+
 export function formattedExponential(val: number, digits: number, unit: string = "", shouldTrim: boolean = true, shouldPad: boolean = false) {
     let valString = toExponential(val, digits);
     if (shouldTrim) {

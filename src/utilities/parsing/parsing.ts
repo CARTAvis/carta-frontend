@@ -3,6 +3,8 @@ import * as _ from "lodash";
 
 import {ComparisonOperator} from "enums";
 
+import {parseWholeNumber} from "../catalog/wholeNumbers";
+
 export function parseBoolean(value: string, isDefault: boolean): boolean {
     if (value === "true") {
         return true;
@@ -48,8 +50,11 @@ function getNumberFromFilterString(filterString: string): number | undefined {
     return Number.isFinite(value) && /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(filterString) ? value : undefined;
 }
 
-/** Parses the filter string of a numeric table column. Gives no values when the filter is not valid. */
-export function getComparisonOperatorAndValue(filterString: string): {operator: CARTA.ComparisonOperator; values: number[]} {
+/**
+ * Parses the filter string of a numeric table column. Gives no values when the filter is not valid. `wholeValues` are the exact values. They
+ * are there only when all values are whole numbers, and one of them is too large to be exact in `values`.
+ */
+export function getComparisonOperatorAndValue(filterString: string): {operator: CARTA.ComparisonOperator; values: number[]; wholeValues?: bigint[]} {
     const filter = filterString.trim();
     // The order matters. "..." includes "..", and "<=" and ">=" include "<" and ">".
     for (const [name, operator] of Object.entries(ComparisonOperator)) {
@@ -57,9 +62,11 @@ export function getComparisonOperatorAndValue(filterString: string): {operator: 
         if (!(isRange ? filter.includes(operator) : filter.startsWith(operator))) {
             continue;
         }
-        const values = (isRange ? filter.split(operator) : [filter.slice(operator.length)]).map(value => getNumberFromFilterString(value.trim()));
+        const texts = isRange ? filter.split(operator) : [filter.slice(operator.length)];
+        const values = texts.map(value => getNumberFromFilterString(value.trim()));
         if (values.length === (isRange ? 2 : 1) && values.every(value => value !== undefined)) {
-            return {operator: CARTA.ComparisonOperator[name], values};
+            const wholeValues = values.some(value => Math.abs(value) > Number.MAX_SAFE_INTEGER) ? texts.map(parseWholeNumber) : [undefined];
+            return {operator: CARTA.ComparisonOperator[name], values, ...(wholeValues.every(value => value !== undefined) && {wholeValues})};
         }
         break;
     }
