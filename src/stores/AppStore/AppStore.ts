@@ -103,10 +103,12 @@ import {
     mapToObject,
     markAsScriptingMap,
     offsetPointsToAvoidCollision,
+    parseSnippetParameters,
     ProtobufProcessing,
     type RegionClipboardData,
     type RegionClipboardItem,
-    scriptingMapToObject
+    scriptingMapToObject,
+    stripSnippetParameters
 } from "utilities";
 import * as Utils from "utilities";
 
@@ -509,6 +511,51 @@ export class AppStore {
             this.setSpectralMatchingType(this.preferenceStore.spectralMatchingType);
         }
     }
+
+    // Auto-run the snippet named by the "snippet" URL param (with "snippetArgs"/"snippet_<name>" args), after files load
+    private runSnippetFromUrl = async () => {
+        const url = new URL(window.location.href);
+        const snippetToRun = parseSnippetParameters(url.searchParams);
+        if (!snippetToRun) {
+            return;
+        }
+
+        // Strip the params so a reload or shared link doesn't silently re-run the snippet
+        this.clearSnippetUrlParameters(url);
+
+        if (!this.preferenceStore.areCodeSnippetsShown) {
+            await when(() => !this.alertStore.isAlertVisible);
+            this.alertStore.showAlert(`The page URL is requesting to run the code snippet "${snippetToRun.name}", but code snippets are turned off. To run it, turn on code snippets in the preferences and open the link again.`);
+            return;
+        }
+
+        // Always confirm: anyone can make a link that runs one of the user's snippets with parameters of their choice
+        const hasParameters = Object.keys(snippetToRun.parameters).length > 0;
+        const confirmationMessage = `The page URL is requesting to run the code snippet "${snippetToRun.name}"${hasParameters ? ` with parameters ${JSON.stringify(snippetToRun.parameters)}` : ""}. Do you want to run it?`;
+        // Leave an alert about a file that failed to open on screen until the user closes it
+        await when(() => !this.alertStore.isAlertVisible);
+        const isConfirmed = await this.alertStore.showInteractiveAlert(confirmationMessage);
+        if (!isConfirmed) {
+            return;
+        }
+
+        try {
+            await flowResult(this.snippetStore.executeSnippetByName(snippetToRun.name, snippetToRun.parameters));
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    // Remove the consumed snippet params from the URL without reloading
+    private clearSnippetUrlParameters = (url: URL) => {
+        try {
+            if (stripSnippetParameters(url.searchParams)) {
+                window.history.replaceState(window.history.state, "", url.toString());
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     @action handleThemeChange = (isDarkMode: boolean) => {
         this.systemTheme = isDarkMode ? "dark" : "light";
@@ -2341,6 +2388,8 @@ export class AppStore {
                 }
                 await this.loadDefaultFiles();
                 this.updateASTColors();
+                // Not awaited: a snippet can run for as long as it likes, and startup must not wait for it
+                this.runSnippetFromUrl().catch(console.error);
                 if (this.preferenceStore.shouldCheckNewRelease) {
                     await this.checkNewRelease();
                 }

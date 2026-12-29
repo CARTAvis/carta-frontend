@@ -169,7 +169,7 @@ export class CodeSnippetDialogComponent extends React.Component {
                     <div className="spacer" />
                     <div className={Classes.DIALOG_FOOTER_ACTIONS}>
                         <AnchorButton icon="add" intent={Intent.SUCCESS} onClick={this.handleNewClicked} disabled={snippetStore.isExecuting} text="New" />
-                        <AnchorButton icon="trash" intent={Intent.WARNING} onClick={this.handleDeleteClicked} disabled={snippetStore.isExecuting || !snippetStore.activeSnippetName} text="Delete" />
+                        <AnchorButton icon="trash" intent={Intent.WARNING} onClick={this.handleDeleteClicked} disabled={snippetStore.isExecuting || !snippetStore.activeSnippetName || snippetStore.activeSnippet.siteScoped} text="Delete" />
                         <AnchorButton icon="floppy-disk" intent={Intent.PRIMARY} onClick={this.showSaveDialog} disabled={snippetStore.isExecuting} text="Save" />
                     </div>
                 </div>
