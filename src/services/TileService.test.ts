@@ -27,6 +27,11 @@ import {type FrameStore} from "stores/Frame";
 import {type CompleteFrame} from "./PlaneFrames";
 import {NO_CHANNEL, type RasterTile, TileService} from "./TileService";
 
+/** The worker returns only these fields of a message (wasm_src/zfp_wrapper/post.ts). */
+function returnedArgsOf({width, subsetHeight, subsetLength, requestId, tileCoordinate, layer, fileId, channel, stokes, compression, connectionNumber}: any) {
+    return {width, subsetHeight, subsetLength, requestId, tileCoordinate, layer, fileId, channel, stokes, compression, connectionNumber};
+}
+
 describe("TileService", () => {
     const fileId = 20;
     const [coarse, right, fine] = [new TileCoordinate(0, 0, 1), new TileCoordinate(1, 0, 1), new TileCoordinate(0, 0, 2)];
@@ -92,7 +97,7 @@ describe("TileService", () => {
                 const [name, buffer, eventArgs] = message;
                 decompressions.push({
                     coordinate: eventArgs.tileCoordinate,
-                    finish: (isFailed = false) => worker.onmessage?.({data: [name, buffer, eventArgs, isFailed]} as MessageEvent)
+                    finish: (isFailed = false) => worker.onmessage?.({data: [name, buffer, returnedArgsOf(eventArgs), isFailed]} as MessageEvent)
                 });
             })
         );

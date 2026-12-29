@@ -83,7 +83,6 @@ interface TileMessageArgs {
     compression: number;
     nanEncodings?: Int32Array;
     connectionNumber: number;
-    pixelVersion: number;
 }
 
 function hasSameItems(a: number[], b: number[]): boolean {
@@ -112,8 +111,8 @@ export class TileService {
     private readonly owedTiles = new Map<string, Map<number, number>>();
     /** The tiles that a worker has. */
     private readonly decompressingTiles = new Map<string, Set<number>>();
-    /** Counts how often the pixels of an image were forgotten. */
-    private readonly pixelVersions = new Map<number, number>();
+    /** The first tile given to a worker after the pixels of an image were forgotten. The worker returns only some fields of its message. */
+    private readonly firstValidDecompressions = new Map<number, number>();
     /** How often a tile could not be decompressed. */
     private readonly failedTiles = new Map<bigint, number>();
     private readonly images = new Map<number, ImageView>();
@@ -218,7 +217,7 @@ export class TileService {
                 } else if (event.data?.[0] === "decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2] as TileMessageArgs;
-                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber || eventArgs.pixelVersion !== this.pixelVersionOf(eventArgs.fileId)) {
+                    if (eventArgs.connectionNumber !== this.backendService.connectionNumber || eventArgs.requestId < (this.firstValidDecompressions.get(eventArgs.fileId) ?? 0)) {
                         return;
                     }
                     const plane = {fileId: eventArgs.fileId, channel: eventArgs.channel, stokes: eventArgs.stokes};
@@ -528,17 +527,13 @@ export class TileService {
             }
         }
         // A worker can still have tiles with the old pixels.
-        this.pixelVersions.set(fileId, this.pixelVersionOf(fileId) + 1);
+        this.firstValidDecompressions.set(fileId, this.compressionRequestCounter);
         for (const key of Array.from(this.decompressingTiles.keys())) {
             if (this.fileOfPlane.get(this.planeNumbers.get(key) ?? NaN) === fileId) {
                 this.decompressingTiles.delete(key);
             }
         }
         this.frames.update();
-    }
-
-    private pixelVersionOf(fileId: number): number {
-        return this.pixelVersions.get(fileId) ?? 0;
     }
 
     /** Forgets what an earlier connection still owed. The next view of each image tells the backend its plane again. */
@@ -736,8 +731,7 @@ export class TileService {
             tileCoordinate,
             layer: tile.layer,
             requestId: this.compressionRequestCounter,
-            connectionNumber: this.backendService.connectionNumber,
-            pixelVersion: this.pixelVersionOf(plane.fileId)
+            connectionNumber: this.backendService.connectionNumber
         };
 
         this.workers[workerIndex].postMessage(["decompress", compressedView.buffer, eventArgs], [compressedView.buffer, nanEncodings32.buffer]);
