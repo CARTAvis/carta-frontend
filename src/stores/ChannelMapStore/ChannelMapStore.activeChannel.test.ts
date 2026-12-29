@@ -9,9 +9,11 @@ import {getTransformedChannelList} from "utilities";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
-rs.mock("stores", () => ({AppStore: {Instance: {animatorStore: {stopAnimation: rs.fn()}}}}));
+rs.mock("stores", () => ({AppStore: {Instance: {animatorStore: {stopAnimation: rs.fn()}, frames: [], contourFrames: new Map(), vectorOverlayFrames: new Map()}}}));
 rs.mock("utilities", () => ({getTransformedChannelList: rs.fn()}));
-rs.mock("services", () => ({NO_CHANNEL: -1, TileService: {Instance: {hideChannelMap: rs.fn(), requestChannelMapTiles: rs.fn()}}}));
+rs.mock("services", () => ({NO_CHANNEL: -1, TileService: {Instance: {hideChannelMap: rs.fn(), requestChannelMapTiles: rs.fn(), isChannelMapShown: rs.fn(() => true)}}}));
+
+const NO_LINES = {contours: [], vectors: []};
 
 test("a delayed channel change does not reach the image that the user switches to", () => {
     rs.useFakeTimers();
@@ -104,7 +106,7 @@ test("an earlier channel that is shown late does not move the map, and the chann
 });
 
 test("asks for the channel of each panel, and ends the map of any other image first", () => {
-    const frame = {frameInfo: {fileId: 7, fileInfoExtended: {depth: 12}}, channel: 0, requiredChannel: 0, requiredTiles: [[], {x: 0, y: 0}]};
+    const frame = {frameInfo: {fileId: 7, fileInfoExtended: {depth: 12}}, channel: 0, requiredChannel: 0, requiredTiles: [[], {x: 0, y: 0}], stokes: 0, mapLines: {show: () => NO_LINES}};
     Object.assign(AppStore.Instance, {imageViewConfigStore: {visibleImages: [{type: ImageType.FRAME, store: frame}]}, preferenceStore: {imageCompressionQuality: 11}});
     const store = new ChannelMapStore();
     const {hideChannelMap, requestChannelMapTiles} = TileService.Instance;
@@ -118,13 +120,22 @@ test("asks for the channel of each panel, and ends the map of any other image fi
     store.setChannelStep(4);
     store.requestChannels();
     expect(hideChannelMap).toHaveBeenCalledWith([7]);
-    expect(requestChannelMapTiles).toHaveBeenCalledWith(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality: 11}, [0, 4, 8]);
+    expect(requestChannelMapTiles).toHaveBeenCalledWith(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality: 11}, [0, 4, 8], NO_LINES);
     expect(rs.mocked(hideChannelMap).mock.invocationCallOrder[0]).toBeLessThan(rs.mocked(requestChannelMapTiles).mock.invocationCallOrder[0]);
 });
 
 test("shows the visible layers of a color blending, each with its own channels", () => {
     const createLayer = (fileId: number, depth: number, requiredChannel = 0) =>
-        ({frameInfo: {fileId, fileInfoExtended: {depth}}, channel: requiredChannel, requiredChannel, requiredTiles: [[], {x: 0, y: 0}], renderConfig: {isVisible: true}, wcsInfo3D: fileId}) as unknown as FrameStore & {
+        ({
+            frameInfo: {fileId, fileInfoExtended: {depth}},
+            channel: requiredChannel,
+            requiredChannel,
+            requiredTiles: [[], {x: 0, y: 0}],
+            renderConfig: {isVisible: true},
+            wcsInfo3D: fileId,
+            stokes: 0,
+            mapLines: {show: () => NO_LINES}
+        }) as unknown as FrameStore & {
             renderConfig: {isVisible: boolean};
         };
     const [base, matched, other] = [createLayer(1, 12), createLayer(2, 3), createLayer(3, 9, 5)];
@@ -178,4 +189,44 @@ test("matches layers by the number of the channel, with every nth channel", () =
     stepped.setNumRows(1);
     stepped.setChannelStep(4);
     expect(stepped.channelsOf(matched)).toEqual([0, 2, 4]);
+});
+
+test("asks for the lines of the image and of matched ones, which need no tiles, and forgets those of images that left the map", () => {
+    const createImage = (fileId: number, requiredChannel: number) => ({
+        frameInfo: {fileId, fileInfoExtended: {depth: 12}},
+        requiredChannel,
+        requiredTiles: [[fileId], {x: 0, y: 0}],
+        stokes: 2,
+        mapLines: {show: rs.fn((_stokes: number, contours: number[], vectors: number[]) => ({contours, vectors})), clear: rs.fn()}
+    });
+    const [shown, continuum, closed] = [createImage(1, 0), createImage(2, 5), createImage(3, 0)];
+    Object.assign(AppStore.Instance, {
+        frames: [shown, continuum, closed],
+        imageViewConfigStore: {visibleImages: [{type: ImageType.FRAME, store: shown}]},
+        contourFrames: new Map([[shown, [shown, continuum]]]),
+        vectorOverlayFrames: new Map([[shown, [continuum]]]),
+        preferenceStore: {imageCompressionQuality: 11}
+    });
+    const {hideChannelMap, requestChannelMapTiles, isChannelMapShown} = TileService.Instance;
+    [hideChannelMap, requestChannelMapTiles].forEach(mock => rs.mocked(mock).mockClear());
+    rs.mocked(isChannelMapShown).mockImplementation(fileId => fileId !== 3);
+    const store = new ChannelMapStore();
+    store.setNumColumns(2);
+    store.setNumRows(1);
+    store.setChannelMapEnabled(true);
+    store.requestChannels();
+
+    expect(hideChannelMap).toHaveBeenCalledWith([1, 2]);
+    expect(closed.mapLines.clear).toHaveBeenCalled();
+    expect(shown.mapLines.clear).not.toHaveBeenCalled();
+    expect(shown.mapLines.show).toHaveBeenCalledWith(2, [0, 1], []);
+    // An image that is not spectrally matched has its own channel in all panels.
+    expect(continuum.mapLines.show).toHaveBeenCalledWith(2, [5, 5], [5, 5]);
+    expect(rs.mocked(requestChannelMapTiles).mock.calls.map(([frame, {tiles}, channels, lines]) => [frame, tiles, channels, lines])).toEqual([
+        [shown, [1], [0, 1], {contours: [0, 1], vectors: []}],
+        [continuum, [], [5, 5], {contours: [5, 5], vectors: [5, 5]}]
+    ]);
+
+    store.setChannelMapEnabled(false);
+    expect(shown.mapLines.clear).toHaveBeenCalled();
 });

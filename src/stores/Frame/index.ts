@@ -4,6 +4,7 @@ export * from "./ContourStore/ContourConfigStore";
 export * from "./ContourStore/ContourStore";
 export * from "./FrameStore";
 export * from "./imageOverlayRules";
+export * from "./MapLines/MapLines";
 export * from "./OverlayBeamStore/OverlayBeamStore";
 export * from "./OverlayScaleBarStore/OverlayScaleBarStore";
 export * from "./OverlayScaleBarStore/scaleBarGeometry";

@@ -91,7 +91,7 @@ describe("contour dash length uniform", () => {
         const shaderUniforms = new Proxy({}, {get: (_target, key) => key});
         const component = new ContourViewComponent({docked: false, frame: frame as any, row: 0, column: 0});
         Object.assign(component, {gl, contourWebGLService: {shaderUniforms}});
-        (component as any).renderFrameContours(frame, frame);
+        (component as any).renderFrameContours(frame, frame, (frame as any).contourStores);
         return uniform1f.mock.calls.filter(([location]) => location === "DashLength").map(([, value]) => value);
     };
 

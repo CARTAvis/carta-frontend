@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a scale bar to the image view, with an automatic or fixed angular or physical length. It is also drawn in exported images, saved in workspaces, and available to scripts ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
 * Added dragging the beam and the scale bar in the image view, and a corner setting for the beam ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
 * Added color blending to the channel map. Each panel shows all layers, and spectrally matched layers show their nearest channel ([#2944](https://github.com/CARTAvis/carta-frontend/issues/2944)).
+* Added contours and vector overlays to the channel map, also those of spatially matched images. Spectrally matched images show their nearest channel, and other images the same channel in all panels ([#2936](https://github.com/CARTAvis/carta-frontend/issues/2936), [#2937](https://github.com/CARTAvis/carta-frontend/issues/2937)).
 
 ### Fixed
 * Fixed the channel map when it is turned on during playback. The playback stops now. Before, it could not be stopped, moved the map, and most panels were drawn only when it came to their channels.

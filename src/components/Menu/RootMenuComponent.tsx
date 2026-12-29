@@ -435,7 +435,7 @@ export class RootMenuComponent extends React.Component {
 
         const isLoadingTiles = appStore.tileService.remainingTiles > 0;
         const isLoadingContours = appStore.activeFrame && appStore.activeFrame.contourProgress >= 0 && appStore.activeFrame.contourProgress < 1;
-        const isLoadingVectorOverlay = appStore.activeFrame && appStore.activeFrame.vectorOverlayStore.progress >= 0 && appStore.activeFrame.vectorOverlayStore.progress < 1;
+        const isLoadingVectorOverlay = appStore.activeFrame?.isWaitingForVectorOverlay;
         let loadingTooltipFragment;
         const loadingIndicatorClass = "contour-loading-icon";
         let shouldShowLoadingIndicator = false;
@@ -452,7 +452,7 @@ export class RootMenuComponent extends React.Component {
 
             let vectorOverlayTooltipContent;
             if (isLoadingVectorOverlay && appStore.activeFrame) {
-                vectorOverlayTooltipContent = <span>Streaming vector overlay. {toFixed(100 * appStore.activeFrame.vectorOverlayStore.progress, 1)}% complete</span>;
+                vectorOverlayTooltipContent = <span>Streaming vector overlay. {toFixed(100 * appStore.activeFrame.vectorOverlayProgress, 1)}% complete</span>;
             }
 
             loadingTooltipFragment = (

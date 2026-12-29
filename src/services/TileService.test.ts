@@ -466,6 +466,31 @@ describe("TileService", () => {
             expect(service.remainingTiles).toBe(0);
         });
 
+        test("name the channels whose lines are missing, once, in a view with all tiles that are asked for", () => {
+            view(0, []);
+            service.requestChannelMapTiles(imageAt(0), {tiles: [coarse], focusPoint, quality}, [0, 1], {contours: [0, 1], vectors: [1]});
+            expect(mapViews().map(({newTiles, newContourChannels, newVectorChannels}) => [newTiles, newContourChannels, newVectorChannels])).toEqual([
+                [codesOf(coarse), undefined, undefined],
+                [undefined, [0, 1], [1]]
+            ]);
+            map([0, 1], [coarse]);
+            expect(mapViews()).toHaveLength(2);
+        });
+
+        test("confirm a frame of lines, which shows no plane and does not mark a plane as unreadable", () => {
+            view(0, []);
+            map([0, 1], [coarse]);
+            shown = [];
+            const planes = [{plane: planeMessage(1), content: CARTA.FrameContent.FRAME_CONTENT_VECTORS, outcome: {code: codes.ERROR_INVALID_REQUEST}}];
+            for (const isEnd of [false, true]) {
+                BACKEND.frameSyncStream.next({requestId: nextRequest - 1, message: {frameId: 900, isEnd, planes}});
+            }
+            expect(BACKEND.sendFrameReceived).toHaveBeenLastCalledWith(900);
+            expect(shown).toEqual([]);
+            // The tiles of the channel are still owed.
+            expect(service.remainingTiles).toBe(2);
+        });
+
         test("forget what is not in view, and tell the backend also without a new tile", () => {
             view(0, []);
             map([0, 1, 2, 3]);

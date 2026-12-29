@@ -12,6 +12,8 @@ import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, NUM_TEXTURE_COLOR_MAPS, smoothStep} from "utilities";
 
+import {getPanelOffset} from "../ChannelMapView/panelViewport";
+
 import "./RasterViewComponent.scss";
 
 export class RasterViewComponentProps {
@@ -109,25 +111,12 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             return;
         }
 
-        const pixelRatio = AppStore.Instance.pixelRatio;
-        const innerRenderWidth = frame.channelMapInnerOverlayStore.renderWidth;
-        const innerRenderHeight = frame.channelMapInnerOverlayStore.renderHeight;
-        const gapX = frame.channelMapInnerOverlayStore.gapX;
-        const gapY = frame.channelMapInnerOverlayStore.gapY;
-
         channels.forEach((channel, index) => {
             if (channel === NO_CHANNEL) {
                 return;
             }
-            const appStore = AppStore.Instance;
-            const channelMapStore = appStore.channelMapStore;
-            const column = index % channelMapStore.numColumns;
-            const row = Math.floor(index / channelMapStore.numColumns);
-
-            const xOffset = Math.round((innerRenderWidth + gapX) * column * pixelRatio);
-            const yOffset = Math.round(this.gl.canvas.height - ((innerRenderHeight + gapY) * (row + 1) - gapY) * pixelRatio);
-
-            this.renderCanvas(frame, xOffset, yOffset, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), channel);
+            const {x, y} = getPanelOffset(frame, index, this.gl.canvas.height);
+            this.renderCanvas(frame, x, y, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), channel);
         });
     };
 

@@ -257,10 +257,7 @@ export function startContours(id: number, appStore: AppStore, fileId: number, se
             progressOf: () => frame.contourLevelProgress.reduce((sum, progress) => sum + progress, 0) / levels.length,
             requestOf: () => [config.isEnabled, config.levels.slice(), config.smoothingMode, config.smoothingFactor],
             resultOf: job => {
-                const results = levels.map(level => {
-                    const store = frame.contourStores.get(level);
-                    return {level, vertices: store?.vertexCount ?? 0, failure: store?.failure};
-                });
+                const results = levels.map(level => ({level, ...frame.contourResultOf(level)}));
                 const [first] = results;
                 if (first.failure && results.every(({failure}) => failure)) {
                     throw errorOfFailure(first.failure);
@@ -343,7 +340,7 @@ export function startVectorOverlay(id: number, appStore: AppStore, fileId: numbe
         progressOf: () => frame.vectorOverlayProgress,
         requestOf,
         resultOf: () => {
-            const {failure} = frame.vectorOverlayStore;
+            const failure = frame.vectorOverlayFailure;
             if (failure) {
                 throw errorOfFailure(failure);
             }

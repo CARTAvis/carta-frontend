@@ -2830,6 +2830,11 @@ export class AppStore {
 
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
         const parts = contourImageData.contourSets?.map(({part}) => part) ?? [];
+        const plane = planeOf(parts[0]?.plane);
+        if (this.tileService.isMapped(plane)) {
+            this.getFrame(plane.fileId)?.mapLines.addContours(plane.channel, contourImageData);
+            return;
+        }
         this.showWithFrame(contourImageData.fileId, parts, "contours", frame => frame.updateFromContourData(contourImageData));
     };
 
@@ -2893,6 +2898,11 @@ export class AppStore {
     };
 
     handleVectorTileStream = (vectorTileData: CARTA.VectorOverlayTileData) => {
+        const plane = planeOf(vectorTileData.part?.plane);
+        if (this.tileService.isMapped(plane)) {
+            this.getFrame(plane.fileId)?.mapLines.addVectors(plane.channel, vectorTileData);
+            return;
+        }
         this.showWithFrame(vectorTileData.fileId, [vectorTileData.part], "vector overlay", frame => frame.updateFromVectorOverlayData(vectorTileData));
     };
 
@@ -4222,21 +4232,22 @@ export class AppStore {
      */
     @computed get pendingDrawing(): string[] {
         const frames = this.imageViewConfigStore.visibleFrames;
+        const {isChannelMapEnabled, contourFrames, vectorOverlayFrames} = this.channelMapStore;
         const isPending = (progress: number | undefined) => progress !== undefined && progress >= 0 && progress < 1;
         const pending: string[] = [];
         if (this.tileService.remainingTiles > 0) {
             pending.push("tiles");
         }
         // A channel map shows other channels, and an animation follows its own.
-        const isChannelKnown = !this.channelMapStore.isChannelMapEnabled && !this.animatorStore.isAnimationActive;
+        const isChannelKnown = !isChannelMapEnabled && !this.animatorStore.isAnimationActive;
         if (isChannelKnown && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
             pending.push("channel");
         }
-        // The contours and vectors of a channel map or an animation are not of the plane that the image is set to.
-        if (frames.some(frame => (isChannelKnown ? frame.isWaitingForContours : isPending(frame.contourProgress)))) {
+        // A channel map also draws the lines of matched images. Those of an animation are not of the plane that the image is set to.
+        if ((isChannelMapEnabled ? contourFrames : frames).some(frame => (this.animatorStore.isAnimationActive ? isPending(frame.contourProgress) : frame.isWaitingForContours))) {
             pending.push("contours");
         }
-        if (frames.some(frame => (isChannelKnown ? frame.isWaitingForVectorOverlay : isPending(frame.vectorOverlayStore.progress)))) {
+        if ((isChannelMapEnabled ? vectorOverlayFrames : frames).some(frame => (this.animatorStore.isAnimationActive ? isPending(frame.vectorOverlayStore.progress) : frame.isWaitingForVectorOverlay))) {
             pending.push("vectorOverlay");
         }
         if (this.catalogStore.isLoadingShownCatalog) {

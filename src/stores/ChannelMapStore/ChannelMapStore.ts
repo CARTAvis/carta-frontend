@@ -29,7 +29,8 @@ export class ChannelMapStore {
         autorun(() => {
             if (this.displayedFrame?.requiredFrameView && this.isChannelMapEnabled) {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
-                const views = this.streamedFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles]);
+                const views = this.mappedFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles, frame.stokes]);
+                const lines = [this.streamedFrames, this.contourFrames, this.vectorOverlayFrames];
                 const center = this.displayedFrame.center;
                 const requiredFrameView = this.displayedFrame.requiredFrameView;
                 const zoomLevel = this.displayedFrame.zoomLevel;
@@ -110,11 +111,22 @@ export class ChannelMapStore {
         if (!this.isChannelMapEnabled) {
             return;
         }
-        const frames = this.streamedFrames;
-        TileService.Instance.hideChannelMap(frames.map(frame => frame.frameInfo.fileId));
+        const frames = this.mappedFrames;
+        const tileService = TileService.Instance;
+        tileService.hideChannelMap(frames.map(frame => frame.frameInfo.fileId));
+        for (const frame of AppStore.Instance.frames) {
+            // A new connection knows no map either.
+            if (!tileService.isChannelMapShown(frame.frameInfo.fileId)) {
+                frame.mapLines.clear();
+            }
+        }
         for (const frame of frames) {
             const [tiles, focusPoint] = frame.requiredTiles;
-            TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality}, this.channelsOf(frame));
+            const channels = this.channelsOf(frame);
+            const channelsWith = (frameList: FrameStore[]) => (frameList.includes(frame) ? channels.filter(channel => channel !== NO_CHANNEL) : []);
+            const newLines = frame.mapLines.show(frame.stokes, channelsWith(this.contourFrames), channelsWith(this.vectorOverlayFrames));
+            const view = {tiles: this.streamedFrames.includes(frame) ? tiles : [], focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality};
+            tileService.requestChannelMapTiles(frame, view, channels, newLines);
         }
     };
 
@@ -131,6 +143,7 @@ export class ChannelMapStore {
         if (!isEnabled) {
             this.debouncedSetActiveChannel.cancel();
             TileService.Instance.hideChannelMap();
+            AppStore.Instance.frames.forEach(frame => frame.mapLines.clear());
         }
     };
 
@@ -316,6 +329,25 @@ export class ChannelMapStore {
             return image.store.isRasterVisible ? image.store.frames.filter(frame => frame.renderConfig.isVisible) : [];
         }
         return this.displayedFrame ? [this.displayedFrame] : [];
+    }
+
+    /** The images whose contours the map draws: the displayed one, and those that are spatially matched to it. */
+    @computed get contourFrames(): FrameStore[] {
+        const image = this.displayedImage;
+        const isHidden = image?.type === ImageType.COLOR_BLENDING && !image.store.isContourVisible;
+        return this.displayedFrame && !isHidden ? (AppStore.Instance.contourFrames.get(this.displayedFrame) ?? []) : [];
+    }
+
+    /** The images whose vectors the map draws. */
+    @computed get vectorOverlayFrames(): FrameStore[] {
+        const image = this.displayedImage;
+        const isHidden = image?.type === ImageType.COLOR_BLENDING && !image.store.isVectorOverlayVisible;
+        return this.displayedFrame && !isHidden ? (AppStore.Instance.vectorOverlayFrames.get(this.displayedFrame) ?? []) : [];
+    }
+
+    /** All images that the map draws something of. */
+    @computed private get mappedFrames(): FrameStore[] {
+        return Array.from(new Set([...this.streamedFrames, ...this.contourFrames, ...this.vectorOverlayFrames]));
     }
 
     @computed private get matchedChannels(): Map<FrameStore, number[]> {
