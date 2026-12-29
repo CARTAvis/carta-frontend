@@ -18,7 +18,9 @@ export enum PartAction {
 export class ResultInParts {
     private planeKey: string | undefined;
     /** The plane whose data is here or on its way, or that failed. */
-    @observable private answeredPlaneKey: string | undefined;
+    @observable private answeredPlaneKey: string | undefined = undefined;
+    /** Why the last calculation failed, until its successor begins. */
+    @observable.ref failure: CARTA.Outcome.$Properties | undefined = undefined;
 
     constructor() {
         makeObservable(this);
@@ -42,12 +44,15 @@ export class ResultInParts {
         if (outcome?.code) {
             this.planeKey = undefined;
             // Newer data follows a cancelled calculation.
-            this.answeredPlaneKey = outcome.code === CARTA.ErrorCode.ERROR_CANCELLED ? undefined : key;
+            const isCancelled = outcome.code === CARTA.ErrorCode.ERROR_CANCELLED;
+            this.answeredPlaneKey = isCancelled ? undefined : key;
+            this.failure = isCancelled ? undefined : outcome;
             return PartAction.Clear;
         }
         if (!part) {
             this.planeKey = key;
             this.answeredPlaneKey = key;
+            this.failure = undefined;
             return PartAction.Replace;
         }
         return key === this.planeKey ? PartAction.Append : PartAction.Skip;

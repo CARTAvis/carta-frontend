@@ -1288,15 +1288,25 @@ export class FrameStore {
         return {fileId: this.frameInfo.fileId, channel: this.channel, stokes: this.stokes};
     }
 
-    /** Whether contours of the shown plane are still on their way, such as after new settings or another channel. The contours from before stay until then. */
-    @computed get isWaitingForContours(): boolean {
+    /** The progress of each contour level of the shown plane, after new settings or another channel too. The contours from before stay until then. */
+    @computed get contourLevelProgress(): number[] {
         const {isEnabled, levels} = this.contourConfig;
-        return isEnabled && !!levels?.length && levels.some(level => !this.contourStores.get(level)?.isCompleteFor(this.shownPlane));
+        return isEnabled ? (levels ?? []).map(level => this.contourStores.get(level)?.progressFor(this.shownPlane) ?? 0) : [];
+    }
+
+    /** Whether contours of the shown plane are still on their way. */
+    @computed get isWaitingForContours(): boolean {
+        return this.contourLevelProgress.some(progress => progress < 1);
+    }
+
+    /** The progress of the vector overlay of the shown plane, after new settings or another channel too. */
+    @computed get vectorOverlayProgress(): number {
+        return this.vectorOverlayStore.progressFor(this.shownPlane);
     }
 
     /** Whether the vector overlay of the shown plane is still on its way. */
     @computed get isWaitingForVectorOverlay(): boolean {
-        return this.vectorOverlayConfig.isEnabled && !this.vectorOverlayStore.isCompleteFor(this.shownPlane);
+        return this.vectorOverlayConfig.isEnabled && this.vectorOverlayProgress < 1;
     }
 
     /** What the backend was asked for last, to know whether it answers. It sends nothing when it is asked for the same again. */

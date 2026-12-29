@@ -1919,7 +1919,7 @@ describe("FrameStore contours and vectors that are on their way", () => {
     test("vectors wait from the first request on, and again after a clear", () => {
         expect(frame.isWaitingForVectorOverlay).toBe(false);
         frame.applyVectorOverlay();
-        expect([frame.isWaitingForVectorOverlay, frame.vectorOverlayStore.progress]).toEqual([true, undefined]);
+        expect([frame.isWaitingForVectorOverlay, frame.vectorOverlayStore.progress]).toEqual([true, -1]);
         sendVectors(partOf(0, {isLast: false}));
         expect(frame.isWaitingForVectorOverlay).toBe(true);
         sendVectors(partOf(0, {part: 1}));

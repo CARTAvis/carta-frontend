@@ -21,6 +21,7 @@ import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
+import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -313,6 +314,25 @@ export class ScriptingStore {
     };
 
     /**
+     * Starts a job that sets and draws the contours of an image. It ends when all levels are there. Its result has the number of
+     * vertices of each level. Cancelling it removes the contours.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startContours = (fileId: number, settings?: ContourSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(startContours(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that sets and draws the vector overlay of an image. It ends when all vectors are there. Cancelling it removes them.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startVectorOverlay = (fileId: number, settings?: VectorOverlaySettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(startVectorOverlay(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
      * Returns the status, progress and result of a job.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
@@ -594,6 +614,8 @@ export class ScriptingStore {
         listCatalogs: {params: ["fileId"], job: false},
         setCatalogStyle: {params: ["catalogId", "style"], job: false},
         removeCatalog: {params: ["catalogId"], job: false},
+        startContours: {params: ["fileId", "settings", "options"], job: true},
+        startVectorOverlay: {params: ["fileId", "settings", "options"], job: true},
         screenshot: {params: ["options"], job: false}
     };
 }

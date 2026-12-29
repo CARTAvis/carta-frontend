@@ -1,4 +1,5 @@
 import {CARTA} from "carta-protobuf";
+import {autorun} from "mobx";
 
 import "stores";
 
@@ -40,5 +41,17 @@ describe("ResultInParts", () => {
         expect(result.isAnswered(plane)).toBe(false);
         result.accept(partOf(1, 0, CARTA.ErrorCode.ERROR_OUT_OF_MEMORY));
         expect(result.isAnswered(plane)).toBe(true);
+    });
+
+    test("tells its observers when the data has come", () => {
+        const plane = {fileId: 0, channel: 1, stokes: 0};
+        const result = new ResultInParts();
+        const seen: boolean[] = [];
+        const dispose = autorun(() => seen.push(result.isAnswered(plane)));
+        result.accept(partOf(1, 0));
+        result.expectNew();
+        result.accept(partOf(1, 0));
+        dispose();
+        expect(seen).toEqual([false, true, false, true]);
     });
 });

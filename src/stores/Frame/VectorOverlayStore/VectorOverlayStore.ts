@@ -13,7 +13,8 @@ export interface VectorOverlayTile {
 }
 
 export class VectorOverlayStore {
-    @observable progress: number;
+    /** From 0 to 1, or -1 before the first vectors. Without a first value, MobX would not see its changes. */
+    @observable progress: number = -1;
     @observable tiles: VectorOverlayTile[] = [];
     @observable intensityMin: number | undefined = undefined;
     @observable intensityMax: number | undefined = undefined;
@@ -33,9 +34,14 @@ export class VectorOverlayStore {
         this.parts.expectNew();
     }
 
-    /** Whether the vectors of this plane that were asked for last are all here, or cannot come. */
-    isCompleteFor(plane: PlaneOfImage): boolean {
-        return this.progress >= 1 && this.parts.isAnswered(plane);
+    /** The progress of the vectors of this plane that were asked for last. It is 1 when they are all here, or cannot come. */
+    progressFor(plane: PlaneOfImage): number {
+        return this.parts.isAnswered(plane) ? this.progress : 0;
+    }
+
+    /** Why the vectors cannot come */
+    get failure(): CARTA.Outcome.$Properties | undefined {
+        return this.parts.failure;
     }
 
     @computed get isComplete() {
