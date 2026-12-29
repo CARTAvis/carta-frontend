@@ -75,7 +75,24 @@ export function parseExactInteger(value: string): number | bigint {
 
 /** Reads a filter value as {@link getNumberFromFilterString} does, but keeps the exact value of an integer. */
 function getExactNumberFromFilterString(filterString: string): number | bigint | undefined {
-    return /^[+-]?\d+$/.test(filterString) ? parseExactInteger(filterString) : getNumberFromFilterString(filterString);
+    if (/^[+-]?\d+$/.test(filterString)) {
+        return parseExactInteger(filterString);
+    }
+    const value = getNumberFromFilterString(filterString);
+    if (value === undefined || Math.abs(value) <= Number.MAX_SAFE_INTEGER) {
+        return value;
+    }
+
+    // Move the decimal point using the original digits, before Number rounds the ID.
+    const [mantissa, exponent = "0"] = filterString.split(/e/i);
+    const [whole, fraction = ""] = mantissa.split(".");
+    const digits = whole + fraction;
+    const shift = Number(exponent) - fraction.length;
+    if (shift < 0 && /[1-9]/.test(digits.slice(shift))) {
+        return value;
+    }
+    const integer = BigInt(shift < 0 ? digits.slice(0, shift) : digits + "0".repeat(shift));
+    return integer === BigInt(value) ? value : integer;
 }
 
 /** Parses the filter string of a numeric table column. Gives no values when the filter is not valid. */

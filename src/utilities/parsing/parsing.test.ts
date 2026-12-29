@@ -25,6 +25,8 @@ describe("getComparisonOperatorAndExactValue", () => {
     test.each([
         ["== 3462352802052894085", CARTA.ComparisonOperator.Equal, [BigInt("3462352802052894085")]],
         ["-9007199254740993..5", CARTA.ComparisonOperator.RangeOpen, [BigInt("-9007199254740993"), 5]],
+        ["== 3462352802052894085.0", CARTA.ComparisonOperator.Equal, [BigInt("3462352802052894085")]],
+        ["<= -9.007199254740993e15", CARTA.ComparisonOperator.LessorOrEqual, [BigInt("-9007199254740993")]],
         ["> 1.5e18", CARTA.ComparisonOperator.Greater, [1.5e18]]
     ])("reads %s", (filter, operator, values) => {
         expect(getComparisonOperatorAndExactValue(filter)).toEqual({operator, values});
