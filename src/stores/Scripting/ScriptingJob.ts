@@ -72,6 +72,10 @@ const ERROR_CODES = {
     center_not_on_sky: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     nothing_to_animate: CARTA.ErrorCode.ERROR_UNSUPPORTED,
     channel_map_shown: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    unknown_preference: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    preference_protected: CARTA.ErrorCode.ERROR_NO_PERMISSION,
+    unknown_layout: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    layout_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 

@@ -24,9 +24,11 @@ import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type ChannelMapSettings, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
+import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
+import {getPreferences, resetPreferences, type ScriptingPreference, setPreference, type SetPreferenceOptions} from "./PreferenceTools";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -438,6 +440,65 @@ export class ScriptingStore {
         closeWidget(this.appStore, widgetId);
     };
 
+    /** Lists the layouts: those of CARTA, and those that the user has saved. */
+    listLayouts = (): ScriptingLayouts => {
+        return listLayouts(this.appStore);
+    };
+
+    /**
+     * Applies a layout. It replaces every widget.
+     *
+     * @throws A `ScriptingError` when there is no such layout, or when it cannot be applied.
+     */
+    applyLayout = (name: string): void => {
+        applyLayout(this.appStore, name);
+    };
+
+    /**
+     * Saves the present layout for the user, who keeps it after the session.
+     *
+     * @throws A `ScriptingError` when the name cannot be used or is taken, or when the layout cannot be saved.
+     */
+    saveLayout = (name: string, options?: SaveLayoutOptions): Promise<void> => {
+        return saveLayout(this.appStore, name, options);
+    };
+
+    /**
+     * Deletes a layout that the user has saved.
+     *
+     * @throws A `ScriptingError` when there is no such layout, or when it cannot be deleted.
+     */
+    deleteLayout = (name: string): Promise<void> => {
+        return deleteLayout(this.appStore, name);
+    };
+
+    /**
+     * Returns the preferences that a script can read, by name.
+     *
+     * @throws A `ScriptingError` when one of the names does not exist.
+     */
+    getPreferences = (names?: string[]): Record<string, ScriptingPreference> => {
+        return getPreferences(this.appStore, names);
+    };
+
+    /**
+     * Sets a preference: for the user, who keeps it after the session, or for this session only.
+     *
+     * @throws A `ScriptingError` when the preference does not exist, when only the user can change it, or when it cannot have the value.
+     */
+    setPreference = (name: string, value: unknown, options?: SetPreferenceOptions): Promise<void> => {
+        return setPreference(this.appStore, name, value, options);
+    };
+
+    /**
+     * Sets preferences back to their defaults, or, for this session only, to the values that the user has stored.
+     *
+     * @throws A `ScriptingError` for a preference that does not exist, or that only the user can change.
+     */
+    resetPreferences = (names: string[], options?: SetPreferenceOptions): Promise<void> => {
+        return resetPreferences(this.appStore, names, options);
+    };
+
     /**
      * Starts a job that plays an animation with the animator. It is done when the range was played once, or, with `loop`, when the user or a
      * script stops the animation. Cancelling it stops the animation.
@@ -756,6 +817,13 @@ export class ScriptingStore {
         listWidgets: {params: [], job: false},
         showWidget: {params: ["type", "options"], job: false},
         closeWidget: {params: ["widgetId"], job: false},
+        listLayouts: {params: [], job: false},
+        applyLayout: {params: ["name"], job: false},
+        saveLayout: {params: ["name", "options"], job: false},
+        deleteLayout: {params: ["name"], job: false},
+        getPreferences: {params: ["names"], job: false},
+        setPreference: {params: ["name", "value", "options"], job: false},
+        resetPreferences: {params: ["names", "options"], job: false},
         setChannelMap: {params: ["settings"], job: false},
         setRasterScaling: {params: ["fileId", "settings"], job: false},
         setSpectralSystem: {params: ["fileId", "system"], job: false},

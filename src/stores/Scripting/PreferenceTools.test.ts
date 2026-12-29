@@ -1,0 +1,96 @@
+import {rs} from "@rstest/core";
+import {runInAction} from "mobx";
+
+import {PreferenceKeys} from "enums";
+import {ApiService} from "services";
+import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
+
+describe("preferences for scripts", () => {
+    const preferenceStore = PreferenceStore.Instance;
+    let store: ScriptingStore;
+    let stored: ReturnType<typeof rs.spyOn>;
+
+    beforeEach(() => {
+        runInAction(() => {
+            preferenceStore.preferences.clear();
+            preferenceStore.sessionPreferences.clear();
+        });
+        stored = rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        store = new ScriptingStore({preferenceStore, layoutStore: {layoutExists: (name: string) => name === "Mine"}} as unknown as AppStore);
+    });
+
+    afterEach(() => rs.restoreAllMocks());
+
+    const valueOf = (name: string) => store.getPreferences([name])[name];
+
+    test("read the values in effect, and what a script can do with each", () => {
+        expect(store.getPreferences(["theme", "astColor", "codeSnippetsEnabled"])).toEqual({
+            theme: {value: "auto", isSessionOnly: false, scope: "user"},
+            astColor: {value: "auto-blue", isSessionOnly: false, scope: "session"},
+            codeSnippetsEnabled: {value: false, isSessionOnly: false, scope: "none"}
+        });
+        const all = store.getPreferences();
+        expect(Object.keys(all).length).toBeGreaterThan(90);
+        expect(Object.values(all).every(({value}) => value !== null)).toBe(true);
+        expect(() => store.getPreferences(["theme", "lastUsedFolder"])).toThrow(expect.objectContaining({reason: "unknown_preference", parameter: "names[1]"}));
+        expect(() => store.getPreferences(["toString"])).toThrow(expect.objectContaining({reason: "unknown_preference"}));
+    });
+
+    test("set a preference for the user, or for this session only", async () => {
+        await store.setPreference("regionLineWidth", 4);
+        expect(stored).toHaveBeenCalledWith("regionLineWidth", 4);
+        stored.mockClear();
+        await store.setPreference("regionLineWidth", 6, {isSessionOnly: true});
+        expect(stored).not.toHaveBeenCalled();
+        expect(valueOf("regionLineWidth")).toEqual({value: 6, isSessionOnly: true, scope: "session"});
+        await store.resetPreferences(["regionLineWidth"], {isSessionOnly: true});
+        expect(valueOf("regionLineWidth")).toMatchObject({value: 4, isSessionOnly: false});
+
+        const cleared = rs.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
+        await store.resetPreferences(["regionLineWidth"]);
+        expect(cleared).toHaveBeenCalledWith(["regionLineWidth"]);
+        expect(valueOf("regionLineWidth").value).toBe(2);
+    });
+
+    test("set the WCS matching to a value, whatever it was", async () => {
+        for (const value of [3, 3, 1, 0]) {
+            await store.setPreference("autoWCSMatching", value);
+            expect(valueOf("autoWCSMatching").value).toBe(value);
+        }
+        await store.setPreference("autoWCSMatching", 5, {isSessionOnly: true});
+        await store.setPreference("autoWCSMatching", 5);
+        expect(stored).toHaveBeenLastCalledWith("autoWCSMatching", 5);
+    });
+
+    test.each(["codeSnippetsEnabled", "telemetryMode", "telemetryLogging", "telemetryConsentShown"])("refuse to change %s, which is a permission of the user", async name => {
+        const {value} = valueOf(name);
+        const refusal = {reason: "preference_protected", parameter: undefined};
+        await expect(store.setPreference(name, value)).rejects.toMatchObject(refusal);
+        await expect(store.setPreference(name, value, {isSessionOnly: true})).rejects.toMatchObject(refusal);
+        await expect(store.resetPreferences(["theme", name])).rejects.toMatchObject(refusal);
+        expect(stored).not.toHaveBeenCalled();
+    });
+
+    test.each<[string, unknown, string]>([
+        ["theme", "blue", "must be one of: auto, light, dark"],
+        ["regionLineWidth", 11, "must be a number of at least 0.5, of at most 10"],
+        ["GPUTileCache", 300, "must be a whole number of at least 256, a multiple of 256"],
+        ["scalingGamma", 5000, "must be a number of at least 0.01, of at most 10"],
+        ["astGridVisible", "yes", "must be true or false"],
+        ["colormap", "rainbows", "a value that the Preferences dialog offers"],
+        ["layout", "Other", "There is no layout"],
+        ["percentile", null, "of at most 100"]
+    ])("refuse %s = %j", async (name, value, message) => {
+        await expect(store.setPreference(name, value)).rejects.toMatchObject({reason: "invalid_settings", parameter: "value", message: expect.stringContaining(message)});
+        expect(stored).not.toHaveBeenCalled();
+    });
+
+    test("refuse what does not exist or cannot be for one session, and tell when nothing was stored", async () => {
+        await expect(store.setPreference("nope", 1)).rejects.toMatchObject({reason: "unknown_preference", parameter: "name"});
+        await expect(store.setPreference("theme", "dark", {isSessionOnly: true})).rejects.toMatchObject({reason: "invalid_settings", parameter: "name"});
+        stored.mockResolvedValue(false);
+        await expect(store.setPreference("theme", "dark")).rejects.toMatchObject({reason: "storage_failed"});
+        await store.setPreference("theme", "auto").catch(() => {});
+        expect(preferenceStore.preferences.get(PreferenceKeys.GLOBAL_THEME)).toBe("auto");
+    });
+});
