@@ -170,7 +170,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                 left={outerPadding.left}
                 right={outerPadding.right}
                 isDocked={props.isDocked}
-                unit={frame.requiredUnit}
+                unit={frame.shownUnit}
                 top={outerPadding.top}
                 currentStokes={frame.requiredPolarizationInfo}
                 hasCursorValueToPercentage={frame.requiredUnit === "%"}

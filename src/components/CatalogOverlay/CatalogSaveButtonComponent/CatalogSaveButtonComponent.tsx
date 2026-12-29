@@ -11,6 +11,7 @@ interface CatalogSaveButtonProps {
 }
 
 const FormatCount = (count: number) => count.toLocaleString("en-US");
+const FormatRows = (count: number, kind = "") => `${FormatCount(count)} ${kind}${count === 1 ? "row" : "rows"}`;
 
 /** The button of the catalog widget that saves the catalog as a VOTable, on the computer of the user or on the server. */
 export const CatalogSaveButtonComponent = observer(({catalogFileId, disabled: isDisabled}: CatalogSaveButtonProps) => {
@@ -27,13 +28,12 @@ export const CatalogSaveButtonComponent = observer(({catalogFileId, disabled: is
     ];
 
     const saveOnServer = (catalog: CatalogToSave, rows: CatalogRowChoice) => {
-        const count = FormatCount(catalog.numRows);
         fileBrowserStore.showCatalogSave({
-            description: `${rows === "all" ? `all ${count}` : `${count} ${rows}`} rows of ${catalog.name}`,
+            description: `${rows === "all" ? `all ${FormatRows(catalog.numRows)}` : FormatRows(catalog.numRows, `${rows} `)} of ${catalog.name}`,
             filename: catalogFileNameOf(catalog.name),
             save: async (directory, filename, canOverwrite) => {
                 await saveCatalogOnServer(catalog, directory, filename, canOverwrite);
-                AppToaster.show(SuccessToast("saved", `Saved ${count} rows to ${filename}`));
+                AppToaster.show(SuccessToast("saved", `Saved ${FormatRows(catalog.numRows)} to ${filename}`));
             }
         });
     };
