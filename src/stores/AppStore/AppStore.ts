@@ -1088,6 +1088,9 @@ export class AppStore {
             }
             this.endFileLoading();
             this.fileBrowserStore.hideFileBrowser();
+            if (frame && !axes && !isRestoring) {
+                this.axesDialog.offerSky(frame);
+            }
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spatialProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spectralProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.stokesAnalysisWidgets);

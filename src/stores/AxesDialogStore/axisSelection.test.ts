@@ -1,6 +1,6 @@
 import {CARTA} from "carta-protobuf";
 
-import {axisLabelOf, canHaveRole, describeUses, presetsOf, selectionOfUses, usesOfSelection, valueAtPlace, withRole} from "./axisSelection";
+import {axesNameOf, axisLabelOf, canHaveRole, describeUses, hiddenSkyOf, isUsualSelection, presetsOf, selectionOfUses, usesOfSelection, valueAtPlace, withRole} from "./axisSelection";
 
 const KINDS = CARTA.AxisKind;
 const RA = {type: "RA---SIN", kind: KINDS.AXIS_LONGITUDE, length: 100};
@@ -43,11 +43,11 @@ describe("the uses of the axes", () => {
     });
 
     test("are told in words", () => {
-        expect(describeUses(axes, uses)).toBe(
-            "The image shows RA by DEC, with 100 × 80 pixels. Each of its 30 channels is one place on FREQ, and profiles and moments are made along it. It stays at TIME 3, which you can change later in the Animator."
-        );
+        expect(describeUses(axes, uses)).toBe("Shows RA by DEC (100 × 80), with 30 channels of FREQ, at TIME 3.");
         const plane = [FREQ, TIME];
-        expect(describeUses(plane, usesOfSelection(plane, {x: 0, y: 1}))).toBe("The image shows FREQ by TIME, with 30 × 10 pixels. It has one channel, so there is nothing to step through and no spectral profile.");
+        expect(describeUses(plane, usesOfSelection(plane, {x: 0, y: 1}))).toBe("Shows FREQ by TIME (30 × 10), without channels.");
+        const many = [...axes, ENERGY];
+        expect(describeUses(many, usesOfSelection(many, selection))).toBe("Shows RA by DEC (100 × 80), with 30 channels of FREQ, at TIME 3 and ENERGY 0.");
     });
 
     test.each([
@@ -79,6 +79,28 @@ describe("the uses of the axes", () => {
             return [label, x, y, channel];
         });
         expect(presets).toEqual(expected);
+    });
+
+    test("are in the name of an image that does not show the usual ones", () => {
+        const nameOf = (list: object[], selection: object) => (isUsualSelection(list, selection) ? undefined : axesNameOf(list, selection));
+        expect(nameOf(axes, selection)).toBeUndefined();
+        expect(nameOf(axes, {x: 0, y: 1, channel: 4})).toBe("RA by DEC over TIME");
+        expect(nameOf(axes, {x: 2, y: 4})).toBe("FREQ by TIME");
+        const turned = [FREQ, RA, DEC];
+        expect(nameOf(turned, {x: 0, y: 1, channel: 2})).toBeUndefined();
+        expect(nameOf(turned, {x: 1, y: 2, channel: 0})).toBe("RA by DEC over FREQ");
+        // The frequencies are the usual channels, also behind another axis. Axes with one place do not count.
+        expect(nameOf([{...TIME, length: 1}, RA, DEC, ENERGY, FREQ], {x: 1, y: 2, channel: 4})).toBeUndefined();
+        expect(nameOf([RA, DEC, STOKES], {x: 0, y: 1, stokes: 2})).toBeUndefined();
+        expect(nameOf([FREQ, TIME], {x: 1, y: 0})).toBeUndefined();
+    });
+
+    test("can hide a sky that the file has", () => {
+        const turned = [FREQ, RA, DEC];
+        const sky = hiddenSkyOf(turned, {x: 0, y: 1, channel: 2});
+        expect([sky?.label, sky && selectionOfUses(turned, sky.uses)]).toEqual(["Sky (RA and DEC)", {x: 1, y: 2, channel: 0, positions: []}]);
+        expect(hiddenSkyOf(turned, {x: 1, y: 2, channel: 0})).toBeUndefined();
+        expect(hiddenSkyOf([FREQ, TIME, ENERGY], {x: 0, y: 1, channel: 2})).toBeUndefined();
     });
 
     test("have names and values", () => {

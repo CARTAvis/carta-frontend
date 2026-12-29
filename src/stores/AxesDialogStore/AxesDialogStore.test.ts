@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
+import {AppToaster} from "components/Shared";
 import {DialogId} from "enums";
 import {type AppStore, DialogStore} from "stores";
 import {AxisPlaces, type FrameStore} from "stores/Frame";
@@ -61,6 +62,22 @@ describe("AxesDialogStore", () => {
         expect(canShow({frameInfo: {...frameInfo, generated: true}})).toBe(false);
         expect(canShow({frameInfo: {...frameInfo, fileInfoExtended: {description: {axes: axes.slice(0, 2), selectedAxes: {x: 0, y: 1}}}}})).toBe(false);
         expect(canShow({frameInfo: {...frameInfo, fileInfoExtended: {description: {axes}}}})).toBe(false);
+    });
+
+    test("offers the sky of an image that shows other axes, and opens it beside", async () => {
+        const show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        const appendFile = rs.fn(async (..._args: unknown[]) => {});
+        const store = new AxesDialogStore({appendFile} as unknown as AppStore);
+        const frameOf = (selectedAxes: object) =>
+            ({filename: "turned.fits", frameInfo: {directory: "data", openedFilename: "turned.fits", hdu: "", lelExpr: false, fileInfo: {}, fileInfoExtended: {description: {axes, selectedAxes}}}}) as unknown as FrameStore;
+        store.offerSky(frameOf({x: 1, y: 2, channel: 0}));
+        expect(show).not.toHaveBeenCalled();
+        store.offerSky(frameOf(description.selectedAxes));
+        const {message, action} = show.mock.calls[0][0];
+        expect([message, action?.text]).toEqual(["turned.fits shows FREQ by RA over DEC, as in the file.", "Open sky (RA and DEC)"]);
+        action?.onClick?.({} as never);
+        expect(appendFile).toHaveBeenCalledWith("data", "turned.fits", "", false, true, false, {x: 1, y: 2, channel: 0, positions: [{axis: 3, index: 0}]});
+        rs.restoreAllMocks();
     });
 
     test.each([

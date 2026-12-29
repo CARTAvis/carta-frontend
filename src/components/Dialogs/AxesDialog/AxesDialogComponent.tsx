@@ -39,7 +39,7 @@ export class AxesDialogComponent extends React.Component {
                 <td>
                     {hasPlace && (
                         <div className="axis-place">
-                            <SafeNumericInput value={index} min={0} max={length - 1} stepSize={1} intOnly={true} onValueChange={value => axesDialog.setIndex(axisIndex, value)} aria-label={`Place on ${name}`} />
+                            <SafeNumericInput value={index} min={0} max={length - 1} stepSize={1} intOnly={true} onValueChange={value => axesDialog.setIndex(axisIndex, value)} aria-label={`Index of ${name}`} />
                             <span>{valueAtPlace(axis, index)}</span>
                         </div>
                     )}
@@ -76,7 +76,7 @@ export class AxesDialogComponent extends React.Component {
                                     <th>Axis</th>
                                     <th className="axis-length">Length</th>
                                     <th>Use</th>
-                                    <th>Place, from 0</th>
+                                    <th>Index (from 0)</th>
                                 </tr>
                             </thead>
                             <tbody>{axes.map((_, i) => this.renderRow(i))}</tbody>

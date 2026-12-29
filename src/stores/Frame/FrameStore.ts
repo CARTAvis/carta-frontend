@@ -47,6 +47,7 @@ import {
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
+import {axesNameOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
 import {AxisPlaces, type AxisPositions, ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
@@ -366,10 +367,17 @@ export class FrameStore {
     /** Identity token used to invalidate delayed channel input after a later selection. */
     channelSelectionToken: object = {};
 
+    /** The axes that the image shows, such as "FREQ by TIME", if they are not the usual ones of its file */
+    @computed get chosenAxesName(): string | undefined {
+        const {axes, selectedAxes} = this.imageDescription ?? {};
+        return axes && selectedAxes && !isUsualSelection(axes, selectedAxes) ? axesNameOf(axes, selectedAxes) : undefined;
+    }
+
     @computed get filename(): string {
         const extensionName = this.imageDescription?.extensionName;
         const extName = extensionName ? `_${extensionName}` : "";
-        return this.frameInfo.hdu && this.frameInfo.hdu !== "" && this.frameInfo.hdu !== "0" ? `${this.frameInfo.fileInfo.name}.HDU_${this.frameInfo.hdu}${extName}` : this.frameInfo.fileInfo.name;
+        const name = this.frameInfo.hdu && this.frameInfo.hdu !== "" && this.frameInfo.hdu !== "0" ? `${this.frameInfo.fileInfo.name}.HDU_${this.frameInfo.hdu}${extName}` : this.frameInfo.fileInfo.name;
+        return this.chosenAxesName ? `${name} (${this.chosenAxesName})` : name;
     }
 
     private get imageDescription(): CARTA.ImageDescription.$Properties | null | undefined {

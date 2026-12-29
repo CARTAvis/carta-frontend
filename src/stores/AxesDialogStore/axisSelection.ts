@@ -17,6 +17,8 @@ export interface AxisUse {
 export interface AxisPreset {
     label: string;
     uses: AxisUse[];
+    /** Whether it shows the sky with its usual channels */
+    isSky: boolean;
 }
 
 type Axes = readonly CARTA.ImageAxis.$Properties[];
@@ -111,7 +113,7 @@ export function presetsOf(axes: Axes): AxisPreset[] {
         const isUsed = [x, y, channel].includes(stokes);
         const uses = usesOfSelection(axes, {x, y, channel: channel < 0 ? undefined : channel, stokes: stokes < 0 || isUsed ? undefined : stokes});
         if (!presets.some(preset => preset.uses.every(({role}, i) => role === uses[i].role))) {
-            presets.push({label, uses});
+            presets.push({label, uses, isSky: label.startsWith("Sky (")});
         }
     };
     /** The axis to step through: the first of these that has no other use, or else the first long one in the file */
@@ -125,9 +127,9 @@ export function presetsOf(axes: Axes): AxisPreset[] {
     if (spectral >= 0 && time >= 0) {
         add("Waterfall (frequency and time)", spectral, time, -1);
     }
-    const [first, second] = Array.from(axes.keys()).filter(index => lengthOf(axes[index]) > 1);
-    if (second !== undefined) {
-        add("As in the file", first, second, channelBeside(first, second, []));
+    const usual = usualSelectionOf(axes);
+    if (lengthOf(axes[usual.x]) > 1 && lengthOf(axes[usual.y]) > 1) {
+        add("As in the file", usual.x, usual.y, usual.channel);
     }
     return presets;
 }
@@ -141,20 +143,40 @@ export function valueAtPlace(axis: CARTA.ImageAxis.$Properties, index: number): 
     return channels.unit ? formatChannelAxisValue(channels, channels.values[index]) : "";
 }
 
-/** Tells in words what the image will show. */
+/** Tells in a short sentence what the image will show, such as "Shows RA by DEC (1024 × 1024), with 128 channels of FREQ, at TIME 3." */
 export function describeUses(axes: Axes, uses: readonly AxisUse[]): string {
     const axisOf = (role: AxisRole) => uses.findIndex(use => use.role === role);
     const [x, y, channel] = [axisOf("x"), axisOf("y"), axisOf("channel")];
     const name = (index: number) => axisLabelOf(axes, index);
-    const sentences = [`The image shows ${name(x)} by ${name(y)}, with ${lengthOf(axes[x])} × ${lengthOf(axes[y])} pixels.`];
-    sentences.push(
-        lengthOf(axes[channel]) > 1
-            ? `Each of its ${lengthOf(axes[channel])} channels is one place on ${name(channel)}, and profiles and moments are made along it.`
-            : "It has one channel, so there is nothing to step through and no spectral profile."
-    );
+    const channelCount = lengthOf(axes[channel]);
     const fixed = uses.flatMap(({role, index}, i) => (role === "fixed" && lengthOf(axes[i]) > 1 ? [`${name(i)} ${index}`] : []));
-    if (fixed.length) {
-        sentences.push(`It stays at ${fixed.join(", ")}, which you can change later in the Animator.`);
-    }
-    return sentences.join(" ");
+    const places = fixed.length > 1 ? `${fixed.slice(0, -1).join(", ")} and ${fixed[fixed.length - 1]}` : fixed[0];
+    return `Shows ${name(x)} by ${name(y)} (${lengthOf(axes[x])} × ${lengthOf(axes[y])}), ${channelCount > 1 ? `with ${channelCount} channels of ${name(channel)}` : "without channels"}${places ? `, at ${places}` : ""}.`;
+}
+
+/** Returns the axes that an image shows and steps through, such as "FREQ by TIME" or "RA by DEC over TIME". */
+export function axesNameOf(axes: Axes, {x, y, channel}: CARTA.ImageAxesSelection.$Properties): string {
+    const name = (index: number | null | undefined) => axisLabelOf(axes, index ?? 0);
+    return `${name(x)} by ${name(y)}${channel != null && lengthOf(axes[channel]) > 1 ? ` over ${name(channel)}` : ""}`;
+}
+
+/** The axes that an image shows if nobody chooses them: the first two long ones, with the frequencies as channels, or else the next long axis */
+function usualSelectionOf(axes: Axes): {x: number; y: number; channel: number} {
+    const long = Array.from(axes.keys()).filter(index => lengthOf(axes[index]) > 1 && axes[index].kind !== CARTA.AxisKind.AXIS_STOKES);
+    const [x = 0, y = 1] = long;
+    const free = long.slice(2);
+    return {x, y, channel: free.find(index => axes[index].kind === CARTA.AxisKind.AXIS_SPECTRAL) ?? free[0] ?? -1};
+}
+
+/** Whether an image shows its usual axes, so that its name does not have to tell them. */
+export function isUsualSelection(axes: Axes, selection: CARTA.ImageAxesSelection.$Properties): boolean {
+    const usual = usualSelectionOf(axes);
+    const channel = selection.channel != null && lengthOf(axes[selection.channel]) > 1 ? selection.channel : -1;
+    return axes.filter(axis => lengthOf(axis) > 1).length < 3 || ((selection.x ?? 0) === usual.x && (selection.y ?? 0) === usual.y && channel === usual.channel);
+}
+
+/** Returns the way to see the sky of an image that has one but shows other axes, such as a cube whose first axis is the frequency. */
+export function hiddenSkyOf(axes: Axes, selection: CARTA.ImageAxesSelection.$Properties): AxisPreset | undefined {
+    const isSky = (index: number | null | undefined) => [CARTA.AxisKind.AXIS_LONGITUDE, CARTA.AxisKind.AXIS_LATITUDE].includes(axes[index ?? 0]?.kind as CARTA.AxisKind);
+    return isSky(selection.x) && isSky(selection.y) ? undefined : presetsOf(axes).find(({isSky}) => isSky);
 }

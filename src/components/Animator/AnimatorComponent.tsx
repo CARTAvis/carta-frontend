@@ -477,7 +477,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 <div key={axisIndex} className="animator-slider fixed-axis-slider" data-testid={`animator-axis-slider-${axisIndex}`}>
                     <span className="fixed-axis-name">{name}</span>
                     {shouldHideSliders ? (
-                        <SafeNumericInput value={index} min={-1} max={length} stepSize={1} onValueChange={onChange} fill={true} disabled={appStore.animatorStore.isAnimationActive} aria-label={`Place on ${name}`} />
+                        <SafeNumericInput value={index} min={-1} max={length} stepSize={1} onValueChange={onChange} fill={true} disabled={appStore.animatorStore.isAnimationActive} aria-label={`Index of ${name}`} />
                     ) : (
                         <React.Fragment>
                             <Slider
@@ -489,7 +489,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                                 labelPrecision={0}
                                 onChange={onChange}
                                 disabled={appStore.animatorStore.isAnimationActive}
-                                handleHtmlProps={{"aria-label": `Place on ${name}`}}
+                                handleHtmlProps={{"aria-label": `Index of ${name}`}}
                             />
                             <div className="slider-info">{valueAtPlace(axis, index)}</div>
                         </React.Fragment>

@@ -2,13 +2,14 @@ import {type CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {DialogId} from "enums";
 import {type Point2D} from "models";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {DialogStore} from "stores/DialogStore/DialogStore";
 import {type FrameStore} from "stores/Frame";
 
-import {type AxisPreset, type AxisRole, type AxisUse, hasOtherUses, hasUnusualAxes, presetsOf, selectionOfUses, usesOfSelection, withRole} from "./axisSelection";
+import {axesNameOf, type AxisPreset, type AxisRole, type AxisUse, hasOtherUses, hasUnusualAxes, hiddenSkyOf, presetsOf, selectionOfUses, usesOfSelection, withRole} from "./axisSelection";
 
 /** The file whose axes the dialog shows, and what its button does */
 export interface AxesDialogTarget {
@@ -58,18 +59,37 @@ export class AxesDialogStore {
         return !!description?.selectedAxes && !frameInfo.generated && !frameInfo.preview && !stokesFiles?.length && hasOtherUses(description.axes ?? []);
     }
 
+    /** Opens the file of an image again beside it, with other axes. */
+    private async openAgain({frameInfo}: FrameStore, axes: CARTA.ImageAxesSelection.$Properties) {
+        const {directory, openedFilename, fileInfo, hdu} = frameInfo;
+        await this.appStore.appendFile(directory, openedFilename ?? fileInfo.name, hdu, frameInfo.lelExpr, true, false, axes);
+    }
+
+    /** Tells the user that an image has a sky but shows other axes, and offers to open the sky. */
+    offerSky(frame: FrameStore) {
+        const {axes, selectedAxes} = frame.frameInfo.fileInfoExtended.description ?? {};
+        const sky = axes && selectedAxes && this.canShowImage(frame) ? hiddenSkyOf(axes, selectedAxes) : undefined;
+        if (!axes || !selectedAxes || !sky) {
+            return;
+        }
+        AppToaster.show({
+            icon: "info-sign",
+            message: `${frame.filename} shows ${axesNameOf(axes, selectedAxes)}, as in the file.`,
+            timeout: 30000,
+            action: {text: `Open ${sky.label.replace("Sky", "sky")}`, onClick: () => void this.openAgain(frame, selectionOfUses(axes, sky.uses)).catch(console.error)}
+        });
+    }
+
     /** Shows the axes of an open image, at the places that it has now. The image stays open beside the new one. */
-    showImage({frameInfo, axisPlaces, filename, cursorInfo}: FrameStore) {
-        const {directory, openedFilename, fileInfo, hdu, fileInfoExtended} = frameInfo;
-        const description = fileInfoExtended.description!;
+    showImage(frame: FrameStore) {
+        const {frameInfo, axisPlaces, filename, cursorInfo} = frame;
+        const description = frameInfo.fileInfoExtended.description!;
         this.show({
             filename,
             description: {...description, selectedAxes: axisPlaces.selection ?? description.selectedAxes},
             actionText: "Append",
             cursor: cursorInfo?.posImageSpace,
-            open: async axes => {
-                await this.appStore.appendFile(directory, openedFilename ?? fileInfo.name, hdu, frameInfo.lelExpr, true, false, axes);
-            }
+            open: axes => this.openAgain(frame, axes)
         });
     }
 
