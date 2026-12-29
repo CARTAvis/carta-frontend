@@ -52,7 +52,8 @@ export enum ImageViewSettingsPanelTabs {
     LABELS = "Labels",
     BEAM = "Beam",
     COLORBAR = "Colorbar",
-    CONVERSION = "Conversion"
+    CONVERSION = "Conversion",
+    SOURCES = "Sources"
 }
 
 export enum PreferenceDialogTabs {

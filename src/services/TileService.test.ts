@@ -195,3 +195,42 @@ describe("TileService groups of tiles", () => {
         expect(shownTiles(fineTiles)).toEqual([]);
     });
 });
+
+describe("TileService pixel values", () => {
+    const tile = new TileCoordinate(1, 0, 2);
+    let service: TileService;
+    let internals: TileServiceInternals & {workers: {postMessage: ReturnType<typeof rs.fn>; onmessage: (event: {data: unknown[]}) => void}[]};
+
+    beforeEach(() => {
+        service = TileService.Instance;
+        internals = service as unknown as typeof internals;
+        internals.channelMap.set(1, {channel: 3, stokes: 0});
+        internals.lruCapacitySystem = 4;
+        const cache = (service as unknown as {getCompressedCache: (fileId: number) => LRUCache<bigint, unknown>}).getCompressedCache(1);
+        cache.clear();
+        cache.set(TileCoordinate.addFileIdAndChannel(tile.encode(), 1, 3), {tile: {width: 2, height: 1, layer: 2, imageData: Uint8Array.of(1, 2, 3), nanEncodings: new Uint8Array(4)}, channel: 3, compressionQuality: 11});
+    });
+
+    test("decompresses a cached tile without showing it, and keeps the cached data", async () => {
+        const updateStream = rs.spyOn(service as unknown as {updateStream: () => void}, "updateStream");
+        internals.workers.forEach(worker => {
+            worker.postMessage = rs.fn((message: unknown[]) => {
+                expect(new Uint8Array(message[1] as ArrayBuffer).slice(0, 3)).toEqual(Uint8Array.of(1, 2, 3));
+                worker.onmessage({data: [message[0], Float32Array.of(7, 8).buffer, message[2], message[3]]});
+            });
+        });
+        for (let i = 0; i < 2; i++) {
+            const tiles = await service.getTileData([tile], 1, 3, 0);
+            expect(tiles).toEqual([{data: Float32Array.of(7, 8), width: 2, height: 1}]);
+        }
+        expect(updateStream).not.toHaveBeenCalled();
+        updateStream.mockRestore();
+    });
+
+    test("returns null for a missing tile, another channel, another polarization or another file", async () => {
+        expect(await service.getTileData([tile, new TileCoordinate(0, 0, 2)], 1, 3, 0)).toBeNull();
+        expect(await service.getTileData([tile], 1, 4, 0)).toBeNull();
+        expect(await service.getTileData([tile], 1, 3, 1)).toBeNull();
+        expect(await service.getTileData([tile], 77, 3, 0)).toBeNull();
+    });
+});

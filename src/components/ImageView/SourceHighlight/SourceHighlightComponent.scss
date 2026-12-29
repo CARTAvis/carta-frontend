@@ -1,0 +1,26 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.source-highlight-div {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+
+    &.docked {
+        z-index: 3;
+    }
+
+    .source-highlight-canvas {
+        position: absolute;
+    }
+
+    .source-highlight-label {
+        position: absolute;
+        padding: 1px 6px;
+        border-radius: $pt-border-radius;
+        background-color: rgba($gray1, 0.6);
+        color: $light-gray5;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}

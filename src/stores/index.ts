@@ -29,6 +29,8 @@ export * from "./PreferenceStore/SessionPreferences";
 export * from "./ProfileFittingStore/ProfileFittingStore";
 export * from "./ProfileSmoothingStore/ProfileSmoothingStore";
 export * from "./Snippet/SnippetStore";
+export * from "./SourceHighlightStore/FrameSourceHighlight";
+export * from "./SourceHighlightStore/SourceHighlightStore";
 export * from "./SpatialProfileStore/SpatialProfileStore";
 export * from "./SpectralProfileStore/SpectralProfileStore";
 export * from "./TimeSeriesStore/TimeSeriesStore";

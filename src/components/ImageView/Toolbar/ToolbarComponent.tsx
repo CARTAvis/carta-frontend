@@ -10,7 +10,7 @@ import {ImageViewComponent, OffsetCoordinateControlsComponent} from "components"
 import {AnnotationMenuComponent, ExportImageMenuComponent} from "components/Shared";
 import {ImageViewLayer, RegionMode, SystemType} from "enums";
 import {CustomIcon, type CustomIconName} from "icons/CustomIcons";
-import {AppStore} from "stores";
+import {AppStore, SourceHighlightStore} from "stores";
 import {type FrameStore, RegionStore} from "stores/Frame";
 import {toFixed} from "utilities";
 
@@ -133,6 +133,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
         const overlay = AppStore.Instance.overlaySettings;
         const frame = this.props.frame;
         const grid = overlay.grid;
+        const sourceHighlight = SourceHighlightStore.Instance;
 
         const styleProps: CSSProperties = {
             bottom: frame.overlayStore.padding.bottom,
@@ -487,6 +488,20 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                             <>
                                 <Tooltip position={tooltipPosition} content="Toggle labels">
                                     <AnchorButton icon="numerical" active={!overlay.isLabelsHidden} onClick={overlay.toggleLabels} data-testid="toggle-labels-button" />
+                                </Tooltip>
+                                <Tooltip
+                                    position={tooltipPosition}
+                                    content={
+                                        <span>
+                                            Highlight hard-to-see sources
+                                            <br />
+                                            <i>
+                                                <small>Adjust the detection in the Sources tab of the image view settings.</small>
+                                            </i>
+                                        </span>
+                                    }
+                                >
+                                    <AnchorButton icon="widget" active={sourceHighlight.isEnabled} onClick={() => sourceHighlight.setEnabled(!sourceHighlight.isEnabled)} data-testid="source-highlight-button" />
                                 </Tooltip>
                                 <PopoverNext content={exportImageMenu} placement="top" animation="minimal" arrow={false} shouldReturnFocusOnClose={false}>
                                     <Tooltip

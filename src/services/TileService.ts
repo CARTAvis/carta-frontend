@@ -23,6 +23,13 @@ export interface CompressedTile {
     compressionQuality: number | null | undefined;
 }
 
+/** The pixel values of a tile. A blank pixel has the lowest 32-bit float as value. */
+export interface TilePixels {
+    data: Float32Array;
+    width: number;
+    height: number;
+}
+
 export interface TileStreamDetails {
     tileCount: number | undefined;
     fileId: number | null | undefined;
@@ -86,6 +93,9 @@ export class TileService {
     private receivedSynchronisedTiles: Map<string, Map<number, Map<number, RasterTile>>>;
     private isAnimationEnabled: boolean;
     private readonly gl: WebGL2RenderingContext | null;
+    /** The callbacks that wait for the pixel values of a tile, by the ID of the read. */
+    private readonly pendingTileReads = new Map<number, (tile: TilePixels) => void>();
+    private tileReadCounter = 0;
     private syncIdMap: Map<number, boolean>;
     private syncIdTileCountMap: Map<number, number>;
     private currentlyStreamingChannelRange: {min: number; max: number};
@@ -182,6 +192,13 @@ export class TileService {
                     const eventArgs = event.data[2] as TileMessageArgs;
                     const length = (eventArgs.width ?? NaN) * (eventArgs.subsetHeight ?? NaN);
                     const resultArray = new Float32Array(buffer, 0, length);
+                    // The worker returns the read ID as it was sent. A tile that is shown has none.
+                    const tileReadId = event.data[3] as number | undefined;
+                    if (tileReadId !== undefined) {
+                        this.pendingTileReads.get(tileReadId)?.({data: resultArray, width: eventArgs.width ?? 0, height: eventArgs.subsetHeight ?? 0});
+                        this.pendingTileReads.delete(tileReadId);
+                        return;
+                    }
                     this.updateStream(eventArgs.fileId, eventArgs.channel, eventArgs.stokes, resultArray, eventArgs.width, eventArgs.subsetHeight, eventArgs.layer, eventArgs.tileCoordinate, eventArgs.syncId);
                 } else if (event.data?.[0] === "preview decompress") {
                     const buffer = event.data[1];
@@ -224,6 +241,63 @@ export class TileService {
             return this.cachedTiles.peek(gpuCacheCoordinate);
         }
         return this.cachedTiles.get(gpuCacheCoordinate);
+    }
+
+    /**
+     * Reads the pixel values of tiles that have arrived from the backend. The raster view only keeps
+     * them on the GPU, so they are decompressed again.
+     *
+     * @returns The tiles in the given order, or null if one of them is not available for the channel and the polarization.
+     */
+    public getTileData = async (tiles: TileCoordinate[], fileId: number, channel: number, stokes: number): Promise<TilePixels[] | null> => {
+        // The cached tiles are of the channel and the polarization that were requested last
+        const current = this.channelMap.get(fileId);
+        const cache = this.cacheMapCompressedTiles.get(fileId);
+        if (!cache || current?.channel !== channel || current?.stokes !== stokes) {
+            return null;
+        }
+        const compressedTiles: CompressedTile[] = [];
+        for (const tile of tiles) {
+            const compressedTile = cache.peek(TileCoordinate.addFileIdAndChannel(tile.encode(), fileId, channel));
+            if (!compressedTile) {
+                return null;
+            }
+            compressedTiles.push(compressedTile);
+        }
+
+        return Promise.all(
+            compressedTiles.map(
+                ({tile, compressionQuality}, i) =>
+                    new Promise<TilePixels>(resolve => {
+                        const tileReadId = this.tileReadCounter++;
+                        this.pendingTileReads.set(tileReadId, resolve);
+                        const {buffer, nanEncodings, subsetLength} = this.getDecompressionBuffers(tile);
+                        const eventArgs: TileMessageArgs = {
+                            fileId,
+                            channel,
+                            stokes,
+                            width: tile.width,
+                            subsetHeight: tile.height,
+                            subsetLength,
+                            compression: compressionQuality,
+                            nanEncodings,
+                            tileCoordinate: tiles[i].encode(),
+                            layer: tile.layer,
+                            requestId: tileReadId
+                        };
+                        this.workers[tileReadId % this.workers.length].postMessage(["decompress", buffer, eventArgs, tileReadId], [buffer, nanEncodings.buffer]);
+                    })
+            )
+        );
+    };
+
+    /** Copies the compressed data of a tile to buffers that can be moved to a worker. The decompressed values replace the data in the same buffer. */
+    private getDecompressionBuffers(tile: CARTA.TileData.$Properties) {
+        const compressedArray = tile.imageData;
+        const nanEncodings = new Int32Array((tile.nanEncodings ?? new Uint8Array()).slice(0).buffer);
+        const compressedView = new Uint8Array(Math.max(compressedArray?.byteLength ?? NaN, (tile.width ?? NaN) * (tile.height ?? NaN) * 4));
+        compressedView.set(compressedArray ?? new Uint8Array());
+        return {buffer: compressedView.buffer, nanEncodings, subsetLength: compressedArray?.byteLength ?? NaN};
     }
 
     private getRequiredRequestTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number) {
@@ -658,11 +732,8 @@ export class TileService {
         tileCoordinate: number,
         syncId?: number | null | undefined
     ) {
-        const compressedArray = tile.imageData;
         const workerIndex = this.compressionRequestCounter % this.workers.length;
-        const nanEncodings32 = new Int32Array((tile.nanEncodings ?? new Uint8Array()).slice(0).buffer);
-        const compressedView = new Uint8Array(Math.max(compressedArray?.byteLength ?? NaN, (tile.width ?? NaN) * (tile.height ?? NaN) * 4));
-        compressedView.set(compressedArray ?? new Uint8Array());
+        const {buffer, nanEncodings, subsetLength} = this.getDecompressionBuffers(tile);
 
         const key = `${fileId}_${stokes}_${channel}`;
         const pendingCompressionMap = this.pendingDecompressions.get(key);
@@ -681,16 +752,16 @@ export class TileService {
             stokes,
             width: tile.width,
             subsetHeight: tile.height,
-            subsetLength: compressedArray?.byteLength ?? NaN,
+            subsetLength,
             compression: precision,
-            nanEncodings: nanEncodings32,
+            nanEncodings,
             tileCoordinate,
             layer: tile.layer,
             requestId: this.compressionRequestCounter,
             syncId
         };
 
-        this.workers[workerIndex].postMessage(["decompress", compressedView.buffer, eventArgs], [compressedView.buffer, nanEncodings32.buffer]);
+        this.workers[workerIndex].postMessage(["decompress", buffer, eventArgs], [buffer, nanEncodings.buffer]);
         this.compressionRequestCounter++;
     }
 

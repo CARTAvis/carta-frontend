@@ -85,6 +85,7 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
     const overlayCanvasArray = panelElement.querySelectorAll(".overlay-canvas") as NodeListOf<HTMLCanvasElement>;
     const catalogCanvas = panelElement.querySelector(".catalog-canvas") as HTMLCanvasElement;
     const vectorOverlayCanvas = panelElement.querySelector(".vector-overlay-canvas") as HTMLCanvasElement;
+    const sourceHighlightCanvas = panelElement.querySelector(".source-highlight-canvas") as HTMLCanvasElement;
 
     if (!rasterCanvas || !overlayCanvasArray?.length) {
         return null;
@@ -149,6 +150,10 @@ export function getPanelCanvas(column: number, row: number, viewWidth: number, v
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const overlayCanvas of overlayCanvasArray) {
         ctx.drawImage(overlayCanvas, overlayCanvas.offsetLeft * appStore.pixelRatio, overlayCanvas.offsetTop * appStore.pixelRatio);
+    }
+
+    if (sourceHighlightCanvas) {
+        ctx.drawImage(sourceHighlightCanvas, padding.left * appStore.pixelRatio, padding.top * appStore.pixelRatio);
     }
 
     if (catalogCanvas) {

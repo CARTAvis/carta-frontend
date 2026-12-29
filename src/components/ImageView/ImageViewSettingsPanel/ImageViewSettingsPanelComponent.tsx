@@ -6,7 +6,7 @@ import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {BeamOverlayMode, BeamType, CoordinateMode, HelpType, ImagePanelMode, ImageViewSettingsPanelTabs, InputType, LabelType, NumberFormatType, PreferenceKeys, RestFrameShiftMode, SystemType, VelocityConvention} from "enums";
-import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {AppStore, type DefaultWidgetConfig, SourceHighlightStore, type WidgetProps} from "stores";
 import {ColorbarStore, type FrameStore} from "stores/Frame";
 import {NUMBER_FORMAT_LABEL, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
 
@@ -279,6 +279,70 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         disabled={isSystemDisabled}
                         onChange={(event: React.ChangeEvent<HTMLSelectElement>) => global.setSystem(event.currentTarget.value as SystemType)}
                     />
+                </FormGroup>
+            </div>
+        );
+
+        const sourceHighlight = SourceHighlightStore.Instance;
+        const sourcesPanel = (
+            <div className="panel-container">
+                <FormGroup inline={true} label="Highlight hard-to-see sources">
+                    <Switch checked={sourceHighlight.isEnabled} onChange={ev => sourceHighlight.setEnabled(ev.currentTarget.checked)} data-testid="image-view-settings-source-highlight-toggle" />
+                </FormGroup>
+                <FormGroup inline={true} label="Minimum zoom" labelInfo="(x)">
+                    <SafeNumericInput
+                        placeholder="Minimum zoom"
+                        min={SourceHighlightStore.MIN_ZOOM_RANGE.min}
+                        max={SourceHighlightStore.MIN_ZOOM_RANGE.max}
+                        value={sourceHighlight.minZoom}
+                        stepSize={0.25}
+                        minorStepSize={null}
+                        onValueChange={sourceHighlight.setMinZoom}
+                        data-testid="image-view-settings-source-highlight-zoom-input"
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Detection threshold" labelInfo="(sigma)">
+                    <SafeNumericInput
+                        placeholder="Detection threshold"
+                        min={SourceHighlightStore.THRESHOLD_RANGE.min}
+                        max={SourceHighlightStore.THRESHOLD_RANGE.max}
+                        value={sourceHighlight.threshold}
+                        stepSize={1}
+                        minorStepSize={0.1}
+                        onValueChange={sourceHighlight.setThreshold}
+                        data-testid="image-view-settings-source-highlight-threshold-input"
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Maximum contrast" labelInfo="(% of colormap)" helperText="Sources that stand out more than this in the image get no box. Use 100 to include all detected sources.">
+                    <SafeNumericInput
+                        placeholder="Maximum contrast"
+                        min={SourceHighlightStore.MAX_CONTRAST_RANGE.min * 100}
+                        max={SourceHighlightStore.MAX_CONTRAST_RANGE.max * 100}
+                        value={Math.round(sourceHighlight.maxContrast * 1000) / 10}
+                        stepSize={1}
+                        minorStepSize={null}
+                        onValueChange={value => sourceHighlight.setMaxContrast(value / 100)}
+                        data-testid="image-view-settings-source-highlight-contrast-input"
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Limit boxes in crowded areas" helperText="Only the strongest sources get a box. Turn this off to show a box for every source.">
+                    <Switch checked={sourceHighlight.isBoxLimitEnabled} onChange={ev => sourceHighlight.setBoxLimitEnabled(ev.currentTarget.checked)} data-testid="image-view-settings-source-highlight-limit-toggle" />
+                </FormGroup>
+                <FormGroup inline={true} label="Boxes per area" labelInfo="(about 80 x 80 px)" disabled={!sourceHighlight.isBoxLimitEnabled}>
+                    <SafeNumericInput
+                        placeholder="Boxes per area"
+                        min={SourceHighlightStore.BOXES_PER_AREA_RANGE.min}
+                        max={SourceHighlightStore.BOXES_PER_AREA_RANGE.max}
+                        value={sourceHighlight.maxBoxesPerArea}
+                        disabled={!sourceHighlight.isBoxLimitEnabled}
+                        stepSize={1}
+                        minorStepSize={null}
+                        onValueChange={sourceHighlight.setMaxBoxesPerArea}
+                        data-testid="image-view-settings-source-highlight-boxes-input"
+                    />
+                </FormGroup>
+                <FormGroup inline={true} label="Box color">
+                    <AutoColorPickerComponent color={sourceHighlight.color} presetColors={SWATCH_COLORS} setColor={sourceHighlight.setColor} disableAlpha={true} />
                 </FormGroup>
             </div>
         );
@@ -903,6 +967,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     <Tab id={ImageViewSettingsPanelTabs.COLORBAR} title={ImageViewSettingsPanelTabs.COLORBAR} panel={<ScrollShadow>{colorbarPanel}</ScrollShadow>} />
                     <Tab id={ImageViewSettingsPanelTabs.BEAM} title={ImageViewSettingsPanelTabs.BEAM} panel={<ScrollShadow>{beamPanel}</ScrollShadow>} disabled={appStore.frameNum <= 0} />
                     <Tab id={ImageViewSettingsPanelTabs.CONVERSION} title={ImageViewSettingsPanelTabs.CONVERSION} panel={<ScrollShadow>{spectralPanel}</ScrollShadow>} disabled={!isPVImage} />
+                    <Tab id={ImageViewSettingsPanelTabs.SOURCES} title={ImageViewSettingsPanelTabs.SOURCES} panel={<ScrollShadow>{sourcesPanel}</ScrollShadow>} />
                 </Tabs>
             </div>
         );
