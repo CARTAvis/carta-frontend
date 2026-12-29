@@ -88,14 +88,24 @@ export function formatLabel(value: number, numDigits: number, size: number = Mat
     return trim(write(value, Math.min(Math.max(numDigits, 1), MAX_DIGITS), size));
 }
 
-/** Writes the values of evenly spaced ticks, so that each differs from the next one. */
+/** Writes the values of the ticks of an axis, so that each differs from the next one. */
 export function formatTicks(values: number[]): string[] {
-    const step = values.length > 1 ? Math.abs(values[1] - values[0]) : 0;
+    const steps = values.slice(1).map((value, i) => Math.abs(value - values[i]));
+    const step = steps[0] ?? 0;
+    const digits = values.map(value => (step > 0 && value !== 0 ? Math.max(Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + 2, 1) : 3));
+    if (steps.some(other => Math.abs(other - step) > 0.01 * step)) {
+        // A logarithmic axis can have small and large numbers.
+        return values.map((value, i) => formatLabel(value, digits[i]));
+    }
     const largest = Math.max(...values.map(Math.abs));
-    return values.map(value => {
-        const numDigits = step > 0 && value !== 0 ? Math.max(Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + 2, 1) : 3;
-        return formatLabel(value, numDigits, largest);
-    });
+    const texts = values.map((value, i) => formatLabel(value, digits[i], largest));
+    if (readFormat().notation !== NumberNotation.Automatic || largest < LARGEST_DECIMAL) {
+        return texts;
+    }
+    // Large whole numbers with many zeros are easier to read with an exponent, but not those that differ only in their last digits.
+    const shorter = values.map((value, i) => (value === 0 ? "0" : trim(value.toExponential(Math.min(digits[i], MAX_DIGITS) - 1))));
+    const lengthOf = (list: string[]) => Math.max(...list.map(text => text.length));
+    return lengthOf(shorter) < lengthOf(texts) ? shorter : texts;
 }
 
 /** Writes a value of a fit, with six decimals or, when it is small, six digits. */

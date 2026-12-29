@@ -51,6 +51,10 @@ test("ticks have as many digits as they need to differ", () => {
     expect(ticksOf(0, 0.05)).toEqual(["0", "0.05", "0.1", "0.15", "0.2"]);
     // All of them have the same notation.
     expect(ticksOf(0, 0.0005)).toEqual(["0", "0.0005", "0.001", "0.0015", "0.002"]);
+    expect(ticksOf(0, 5e7)).toEqual(["0", "5e+7", "1e+8", "1.5e+8", "2e+8"]);
+    expect(ticksOf(460700, 100)).toEqual(["460700", "460800", "460900", "461000", "461100"]);
+    // A logarithmic axis
+    expect(formatTicks([0.1, 1, 10, 1000000])).toEqual(["0.1", "1", "10", "1000000"]);
     expect(ticksOf(59000.1, 0.025)).toEqual(["59000.1", "59000.125", "59000.15", "59000.175", "59000.2"]);
     expect(ticksOf(-2e-7, 1e-7)).toEqual(["-2e-7", "-1e-7", "0", "1e-7", "2e-7"]);
 });
