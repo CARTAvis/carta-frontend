@@ -18,6 +18,8 @@ export class ChannelMapStore {
 
     /** The default color used for rendering the channel map label. */
     public static readonly DEFAULT_LABEL_COLOR = "auto-light_gray";
+    /** The largest number of columns, and of rows, that a user or a script can set. */
+    public static readonly MAX_GRID_SIZE = 10;
 
     constructor() {
         makeObservable(this);

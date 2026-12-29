@@ -20,6 +20,7 @@ import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type ChannelMapSettings, setChannelMap} from "./ImageSettings";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
@@ -344,6 +345,15 @@ export class ScriptingStore {
         return this.waitFor(this.add(CodeJob.start(this.nextId++, this.appStore, code)), options);
     };
 
+    /**
+     * Sets the channels and the grid of the channel map, also while the map is not shown.
+     *
+     * @throws A `ScriptingError` when a setting is not valid for the displayed image. Then nothing has changed.
+     */
+    setChannelMap = (settings: ChannelMapSettings): void => {
+        setChannelMap(this.appStore, settings);
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -655,6 +665,7 @@ export class ScriptingStore {
         listWidgets: {params: [], job: false},
         showWidget: {params: ["type", "options"], job: false},
         closeWidget: {params: ["widgetId"], job: false},
+        setChannelMap: {params: ["settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

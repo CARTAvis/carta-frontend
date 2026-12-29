@@ -6,7 +6,7 @@ import {observer} from "mobx-react";
 
 import {AutoColorPickerComponent, fontSelect, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {HelpType} from "enums";
-import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {AppStore, ChannelMapStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {clamp, getDiscreteSliderTicks, SWATCH_COLORS} from "utilities";
 
 import "./ChannelMapControlComponent.scss";
@@ -133,7 +133,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                     <SafeNumericInput
                         placeholder="Number of columns"
                         min={1}
-                        max={10}
+                        max={ChannelMapStore.MAX_GRID_SIZE}
                         value={channelMapSettings.numColumns}
                         stepSize={1}
                         onValueChange={(value: number) => channelMapSettings.setNumColumns(value)}
@@ -144,7 +144,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                     <SafeNumericInput
                         placeholder="Number of rows"
                         min={1}
-                        max={10}
+                        max={ChannelMapStore.MAX_GRID_SIZE}
                         value={channelMapSettings.numRows}
                         stepSize={1}
                         onValueChange={(value: number) => channelMapSettings.setNumRows(value)}
