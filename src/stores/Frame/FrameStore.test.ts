@@ -1610,29 +1610,54 @@ describe("FrameStore.genRegionWcsProperties output", () => {
 
 describe("FrameStore coordinates from the backend", () => {
     const readFrameSet = AST.readFrameSet as Mock;
-    const makeFrame = (axesNumbers: CARTA.AxesNumbers.$Properties, depth: number, ctypes: string[]) => {
-        const description = {axes: ctypes.map(type => ({type}))};
+    const makeFrame = (axesNumbers: CARTA.AxesNumbers.$Properties, depth: number, ctypes: string[], selectedAxes?: CARTA.ImageAxesSelection.$Properties) => {
+        const description = {axes: ctypes.map(type => ({type, length: 5})), selectedAxes};
         readFrameSet.mockClear();
         return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, description, axesNumbers, depth, astFrameSet: "text"}} as unknown as FrameInfo);
     };
 
     test.each([
-        ["a cube", {spatialX: 1, spatialY: 2, spectral: 4, stokes: 3, depth: 4}, 10, ["RA---SIN", "DEC--SIN", "STOKES", "FREQ"], [["text", 3, [3], true]]],
-        ["an image", {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"], [["text", 2, [4], true]]],
+        ["a cube", {spatialX: 1, spatialY: 2, spectral: 4, stokes: 3, depth: 4}, 10, ["RA---SIN", "DEC--SIN", "STOKES", "FREQ"], [["text", [1, 2, 4], new Map(), true]]],
+        ["an image", {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"], [["text", [1, 2], new Map(), true]]],
         [
             "a cube with the declination first",
             {spatialX: 2, spatialY: 1, spectral: 3, stokes: 0, depth: 3},
             10,
             ["DEC--SIN", "RA---SIN", "FREQ"],
             [
-                ["text", 3, [], true],
-                ["text", 2, [3], undefined]
+                ["text", [1, 2, 3], new Map(), true],
+                ["text", [1, 2], new Map(), undefined]
             ]
         ],
-        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", 3, [], undefined]]]
+        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", [1, 2, 3], new Map(), undefined]]]
     ])("reads the axes of %s without the Stokes axis", (_name, axesNumbers, depth, ctypes, calls) => {
         makeFrame(axesNumbers, depth, ctypes);
         expect(readFrameSet.mock.calls).toEqual(calls);
+    });
+
+    const cubeOfTimes = {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3};
+    const ctypesWithTime = ["RA---SIN", "DEC--SIN", "FREQ", "STOKES", "TIME"];
+
+    test.each([
+        ["the usual ones", {x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 3}]}, 5, [1, 2, 3], [[5, 4]], [1, 2, 3]],
+        [
+            "one channel, whose axis has no use",
+            {x: 0, y: 1, stokes: 3},
+            1,
+            [1, 2],
+            [
+                [3, 1],
+                [5, 1]
+            ],
+            [1, 2, 3]
+        ],
+        ["time as the channel axis", {x: 0, y: 1, channel: 4, stokes: 3, positions: [{axis: 2, index: 1}]}, 5, [1, 2, 5], [[3, 2]], [1, 2, 0]],
+        ["the declination as the horizontal axis", {x: 1, y: 0, channel: 2, stokes: 3}, 5, [2, 1, 3], [[5, 1]], [2, 1, 3]]
+    ])("reads the axes that the backend uses: %s", (_name, selectedAxes, depth, axes, otherPixels, places) => {
+        const frame = makeFrame(cubeOfTimes, depth, ctypesWithTime, selectedAxes);
+        expect(readFrameSet.mock.calls[0]).toEqual(["text", axes, new Map(otherPixels as [number, number][]), true]);
+        expect([frame.dirX, frame.dirY, frame.spectral]).toEqual(places);
+        expect(frame.renderedAxesNumbers).toEqual([selectedAxes.x + 1, selectedAxes.y + 1]);
     });
 });
 
@@ -1984,7 +2009,7 @@ describe("the axes of the frame set", () => {
         readFrameSet.mockClear();
         const axesNumbers = {spatialX: 1, spatialY: 2, spectral: 5, stokes: 3, depth: 5};
         new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, axesNumbers}} as any);
-        expect(readFrameSet.mock.calls.map(call => call[2])).toContainEqual([3, 4]);
+        expect(readFrameSet.mock.calls.map(call => call[1])).toContainEqual([1, 2, 5]);
     });
 });
 

@@ -3167,6 +3167,9 @@ export class AppStore {
             send: changed => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(changed)),
             show: action(({beamTable}) => {
                 frame.frameInfo.beamTable = beamTable ?? [];
+                if (frame.hasCoordinatesOfOnePlace) {
+                    this.logStore.addWarning(`The coordinates of ${frame.filename} change along an axis that is not shown. They are still those of the place that it was opened with.`, ["ast"]);
+                }
                 this.expectNewResults(frame);
                 // The old place stays on the screen until the tiles and the histogram of the new one are here.
                 this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);

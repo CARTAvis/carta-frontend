@@ -109,10 +109,10 @@ export function plot(
  * start at 1, and those of the result at 0. Returns null if there are no coordinates, or if `isOnlySky` and they
  * are not on the sky.
  *
- * @param axisCount - the number of axes to read, from the first one that is not skipped
- * @param skippedAxes - the axes to leave out, from 1. They stay at their first pixel
+ * @param chosenAxes - the axes to read, from 1, in the order of the result. An axis that the text does not have is left out
+ * @param otherPixels - the pixel of each other axis, by the number of the axis, both from 1. An axis that is left out is at its first pixel
  */
-export function readFrameSet(text: string | null | undefined, axisCount: number, skippedAxes: number[] = [], isOnlySky: boolean = false): FrameSet | null {
+export function readFrameSet(text: string | null | undefined, chosenAxes: number[], otherPixels: ReadonlyMap<number, number> = new Map(), isOnlySky: boolean = false): FrameSet | null {
     if (!text) {
         return null;
     }
@@ -123,20 +123,33 @@ export function readFrameSet(text: string | null | undefined, axisCount: number,
                 if (!(image instanceof Ast.FrameSet)) {
                     return null;
                 }
-                const axes = Array.from({length: image.nin}, (_, i) => i + 1)
-                    .filter(axis => !skippedAxes.includes(axis))
-                    .slice(0, axisCount);
+                const axes = chosenAxes.filter(axis => axis >= 1 && axis <= image.nin);
 
                 // Axes that do not depend on others can be converted back to pixels in all cases
                 const split = image.mapSplit(axes);
                 const splitMapping = split && keep(split.map);
-                const isIndependent = split?.outAxes.length === axes.length && split.outAxes.every((axis, i) => axis === axes[i]);
+                const isIndependent = split?.outAxes.length === axes.length && split.outAxes.every(axis => axes.includes(axis));
                 const world = keep(image.frame("current")).pickAxes(axes);
                 [world.frame, world.map].forEach(keep);
                 let mapping = splitMapping;
-                if (!isIndependent) {
-                    const outAxes = Array.from({length: image.nin}, (_, i) => axes.indexOf(i + 1) + 1 || -1);
-                    const allAxes = keep(Ast.Mapping.perm(axes, outAxes, [1]));
+                if (isIndependent && split.outAxes.some((axis, i) => axis !== axes[i])) {
+                    const outAxes = Array.from(split.outAxes);
+                    const order = keep(
+                        Ast.Mapping.perm(
+                            outAxes.map(axis => axes.indexOf(axis) + 1),
+                            axes.map(axis => outAxes.indexOf(axis) + 1)
+                        )
+                    );
+                    mapping = keep(Ast.Mapping.series(splitMapping!, order));
+                } else if (!isIndependent) {
+                    const allPixels = Array.from({length: image.nin}, (_, i) => otherPixels.get(i + 1) ?? 1);
+                    const allAxes = keep(
+                        Ast.Mapping.perm(
+                            axes,
+                            allPixels.map((_, i) => axes.indexOf(i + 1) + 1 || -(i + 1)),
+                            allPixels
+                        )
+                    );
                     mapping = keep(Ast.Mapping.series(keep(Ast.Mapping.series(allAxes, image)), world.map));
                 }
                 if (isOnlySky && !world.frame.get("Domain").includes("SKY")) {
@@ -150,6 +163,29 @@ export function readFrameSet(text: string | null | undefined, axisCount: number,
                 return frameSet;
             }),
         null
+    );
+}
+
+/** Whether the coordinates of other axes change with the pixel of one of these axes, which count from 1. */
+export function dependsOnAxes(text: string | null | undefined, axes: number[]): boolean {
+    if (!text || !axes.length) {
+        return false;
+    }
+    return attempt(
+        () =>
+            scoped(keep => {
+                const image = keep(Ast.fromNative(text));
+                if (!(image instanceof Ast.FrameSet)) {
+                    return false;
+                }
+                const others = Array.from({length: image.nin}, (_, i) => i + 1).filter(axis => !axes.includes(axis));
+                const split = image.mapSplit(others);
+                if (split) {
+                    keep(split.map);
+                }
+                return !others.every(axis => split?.outAxes.includes(axis));
+            }),
+        false
     );
 }
 

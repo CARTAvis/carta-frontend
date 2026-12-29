@@ -105,7 +105,7 @@ describe("readFrameSet", () => {
     const cube = () => ["NAXIS   = 4", ...sky, "CTYPE3  = 'STOKES'", "CRPIX3  = 1", "CRVAL3  = 1", "CDELT3  = 1", "CTYPE4  = 'FREQ'", "CRPIX4  = 1", "CRVAL4  = 1.0E9", "CDELT4  = 1.0E6", "CUNIT4  = 'Hz'"];
 
     test("counts the pixels from 0", () => {
-        const frameSet = AST.readFrameSet(makeText(["NAXIS   = 2", ...sky]), 2);
+        const frameSet = AST.readFrameSet(makeText(["NAXIS   = 2", ...sky]), [1, 2]);
         const point = AST.transformPoint(frameSet, 4, 6);
         expect(point.x).toBeCloseTo(radians(150), 12);
         expect(point.y).toBeCloseTo(radians(2), 12);
@@ -115,7 +115,7 @@ describe("readFrameSet", () => {
     });
 
     test("leaves out the Stokes axis, and gives the other axes in their order", () => {
-        const frameSet = AST.readFrameSet(makeText(cube()), 3, [3]);
+        const frameSet = AST.readFrameSet(makeText(cube()), [1, 2, 4]);
         const point = AST.transform3DPoint(frameSet, 4, 6, 10);
         expect(point.x).toBeCloseTo(radians(150), 12);
         expect(point.z).toBeCloseTo(1.01e9, 0);
@@ -125,7 +125,7 @@ describe("readFrameSet", () => {
     });
 
     test("leaves out the spectral axis too", () => {
-        const frameSet = AST.readFrameSet(makeText(cube()), 2, [3, 4]);
+        const frameSet = AST.readFrameSet(makeText(cube()), [1, 2]);
         expect(AST.transformPoint(frameSet, 4, 6).y).toBeCloseTo(radians(2), 12);
         expect(AST.getString(frameSet, "Domain")).toBe("SKY");
         AST.deleteObject(frameSet);
@@ -133,7 +133,7 @@ describe("readFrameSet", () => {
 
     test("tells the system of the sky axes of a cube with the spectral axis in the image", () => {
         const swapped = ["NAXIS   = 3", "CTYPE1  = 'RA---SIN'", "CRPIX1  = 5", "CRVAL1  = 150", "CDELT1  = -0.001", "CTYPE2  = 'FREQ'", "CRPIX2  = 1", "CRVAL2  = 1.0E9", "CDELT2  = 1.0E6", "CUNIT2  = 'Hz'"];
-        const frameSet = AST.readFrameSet(makeText([...swapped, "CTYPE3  = 'DEC--SIN'", "CRPIX3  = 7", "CRVAL3  = 2", "CDELT3  = 0.001", "RADESYS = 'FK5'", "EQUINOX = 2000.0"]), 3);
+        const frameSet = AST.readFrameSet(makeText([...swapped, "CTYPE3  = 'DEC--SIN'", "CRPIX3  = 7", "CRVAL3  = 2", "CDELT3  = 0.001", "RADESYS = 'FK5'", "EQUINOX = 2000.0"]), [1, 2, 3]);
         expect(AST.getString(frameSet, "System(1)")).toBe("FK5");
         expect(AST.getString(frameSet, "Equinox(1)")).toBe("2000.0");
         expect(AST.getString(frameSet, "Epoch(1)")).toBe("2000.0");
@@ -141,24 +141,76 @@ describe("readFrameSet", () => {
     });
 
     test("reads the sky axes that depend on each other when one of them is skipped", () => {
-        const frameSet = AST.readFrameSet(makeText(cube()), 2, [2, 3]);
+        const frameSet = AST.readFrameSet(makeText(cube()), [1, 4]);
         expect(AST.transformPoint(frameSet, 4, 10).y).toBeCloseTo(1.01e9, 0);
         AST.deleteObject(frameSet);
     });
 
+    test("reads the axes in any order, and converts them back", () => {
+        const text = makeText(cube());
+        // A sky axis alone cannot be converted back
+        for (const [axes, pixels, world, isInvertible] of [
+            [[4, 1], [10, 4], [1.01e9, radians(150)], false],
+            [[2, 1], [6, 4], [radians(2), radians(150)], true],
+            [[4, 3], [10, 2], [1.01e9, 3], true]
+        ]) {
+            const frameSet = AST.readFrameSet(text, axes);
+            const point = AST.transformPoint(frameSet, ...pixels);
+            expect(point.x / world[0]).toBeCloseTo(1, 9);
+            expect(point.y / world[1]).toBeCloseTo(1, 9);
+            const back = AST.transformPoint(frameSet, point.x, point.y, false);
+            if (isInvertible) {
+                expect(back.x).toBeCloseTo(pixels[0], 6);
+                expect(back.y).toBeCloseTo(pixels[1], 6);
+            }
+            AST.deleteObject(frameSet);
+        }
+    });
+
+    test("takes the pixels of the other axes, which matter only if the axes depend on them", () => {
+        const turned = [
+            "NAXIS   = 3",
+            "CTYPE1  = 'XOFFSET'",
+            "CTYPE2  = 'YOFFSET'",
+            "CTYPE3  = 'TIME'",
+            "CRPIX1  = 1",
+            "CRPIX2  = 1",
+            "CRPIX3  = 1",
+            "CRVAL1  = 0",
+            "CRVAL2  = 0",
+            "CRVAL3  = 0",
+            "CDELT1  = 1",
+            "CDELT2  = 1",
+            "CDELT3  = 1",
+            "PC1_3   = 5"
+        ];
+        const text = makeText(turned);
+        const xAt = pixel => {
+            const frameSet = AST.readFrameSet(text, [1, 2], new Map([[3, pixel]]));
+            const {x} = AST.transformPoint(frameSet, 2, 0);
+            AST.deleteObject(frameSet);
+            return x;
+        };
+        expect([xAt(1), xAt(4)]).toEqual([2, 17]);
+        expect(AST.dependsOnAxes(text, [3])).toBe(true);
+        expect(AST.dependsOnAxes(text, [2])).toBe(false);
+        expect(AST.dependsOnAxes(makeText(cube()), [3])).toBe(false);
+        expect(AST.dependsOnAxes(makeText(cube()), [])).toBe(false);
+    });
+
     test("gives null without coordinates, and without sky coordinates if only these are asked for", () => {
         const linear = makeText(["NAXIS   = 2", "CTYPE1  = 'UU'", "CTYPE2  = 'VV'", "CRPIX1  = 1", "CRPIX2  = 1", "CRVAL1  = 0", "CRVAL2  = 0", "CDELT1  = 2", "CDELT2  = 2"]);
-        expect(AST.readFrameSet("", 2)).toBeNull();
-        expect(AST.readFrameSet(undefined, 2)).toBeNull();
-        expect(AST.readFrameSet(linear, 2, [], true)).toBeNull();
-        const frameSet = AST.readFrameSet(linear, 2);
+        expect(AST.readFrameSet("", [1, 2])).toBeNull();
+        expect(AST.readFrameSet(undefined, [1, 2])).toBeNull();
+        expect(AST.readFrameSet(linear, [1, 2], undefined, true)).toBeNull();
+        const frameSet = AST.readFrameSet(linear, [1, 2]);
         expect(AST.transformPoint(frameSet, 3, 4)).toEqual({x: 6, y: 8});
         AST.deleteObject(frameSet);
     });
 
     test("gives null for a text that AST cannot read", () => {
         const consoleError = rs.spyOn(console, "error").mockImplementation(() => {});
-        expect(AST.readFrameSet("Begin Nothing", 2)).toBeNull();
+        expect(AST.readFrameSet("Begin Nothing", [1, 2])).toBeNull();
         expect(consoleError).toHaveBeenCalledTimes(1);
         consoleError.mockRestore();
     });

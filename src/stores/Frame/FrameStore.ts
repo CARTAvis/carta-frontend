@@ -1028,6 +1028,10 @@ export class FrameStore {
 
     // Get rendered axes numbers from the header
     get renderedAxesNumbers(): [number, number] {
+        const selected = this.imageDescription?.selectedAxes;
+        if (selected) {
+            return [(selected.x ?? 0) + 1, (selected.y ?? 0) + 1];
+        }
         let axes = [this.dirXNumber, this.dirYNumber, this.spectralNumber];
         axes = axes.filter(num => num > 0);
         axes.sort();
@@ -1043,17 +1047,32 @@ export class FrameStore {
         return this.toFrameSetAxis(this.dirXNumber);
     }
 
-    /** The axes that the AST frame set leaves out: Stokes, and any other axis that is not shown and comes before one that is, such as time */
-    private get skippedAxes(): number[] {
+    /** The axes of the file in the AST frame set, from 1, in their order there: the two shown ones, and the one of the channels */
+    @computed private get frameSetAxes(): number[] {
+        const selected = this.imageDescription?.selectedAxes;
+        if (selected) {
+            // An image with one channel can have no channel axis. Its spectral axis still tells the frequency.
+            return [(selected.x ?? 0) + 1, (selected.y ?? 0) + 1, selected.channel == null ? this.spectralNumber : selected.channel + 1].filter((axis, i, axes) => axis > 0 && axes.indexOf(axis) === i);
+        }
         const {dirXNumber, dirYNumber, stokesNumber} = this;
         const shownAxes = [dirXNumber, dirYNumber, this.spectralNumber, this.depthNumber];
-        const axes = Array.from({length: Math.max(...shownAxes)}, (_, i) => i + 1);
-        const otherAxes = dirXNumber > 0 && dirYNumber > 0 ? axes.filter(axis => !shownAxes.includes(axis)) : [];
-        return Array.from(new Set([stokesNumber, ...otherAxes])).filter(axis => axis > 0);
+        const last = Math.max(...shownAxes);
+        const axes = Array.from({length: Math.max(last, this.imageDescription?.axes?.length ?? 0, Number(this.dimension) + 1)}, (_, i) => i + 1);
+        // Stokes, and any other axis that is not shown and comes before one that is, such as time
+        const isOther = (axis: number) => dirXNumber > 0 && dirYNumber > 0 && axis < last && !shownAxes.includes(axis);
+        return axes.filter(axis => axis !== stokesNumber && !isOther(axis));
     }
 
     private toFrameSetAxis(axisNumber: number): number {
-        return axisNumber - this.skippedAxes.filter(axis => axis < axisNumber).length;
+        return this.frameSetAxes.indexOf(axisNumber) + 1;
+    }
+
+    /** Whether the coordinates of the image change with a place on an axis that is not shown, such as time. They are read for the places that the image was opened with. */
+    @computed get hasCoordinatesOfOnePlace(): boolean {
+        return AST.dependsOnAxes(
+            this.frameInfo.fileInfoExtended.astFrameSet,
+            Array.from(this.axisPlaces.axes.keys(), axis => axis + 1)
+        );
     }
 
     // Y direction axis number in the AST frame set
@@ -2230,14 +2249,15 @@ export class FrameStore {
     };
 
     /**
-     * Reads the coordinates of the first pixel axes of the file, without {@link skippedAxes}. The pixels start at 0.
+     * Reads the coordinates of the first of {@link frameSetAxes}. The pixels start at 0.
      *
      * @param axisCount - the number of axes to read
-     * @param options - `isWithoutSpectral` leaves out the spectral axis too, and `isOnlySky` gives null if the coordinates are not on the sky
+     * @param options - `isWithoutSpectral` leaves out the spectral axis, and `isOnlySky` gives null if the coordinates are not on the sky
      */
     private readFrameSet = (axisCount: number, options: {isWithoutSpectral?: boolean; isOnlySky?: boolean} = {}): AST.FrameSet | null => {
-        const skippedAxes = [...this.skippedAxes, ...(options.isWithoutSpectral ? [this.spectralNumber] : [])];
-        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axisCount, skippedAxes, options.isOnlySky);
+        const axes = this.frameSetAxes.filter(axis => !options.isWithoutSpectral || axis !== this.spectralNumber).slice(0, axisCount);
+        const otherPixels = new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
+        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axes, otherPixels, options.isOnlySky);
     };
 
     private updateSpectralVsDirectionWcs = () => {
