@@ -193,8 +193,9 @@ describe("TileService", () => {
             answer(view(0, [coarse, right]), [coarse, right]);
             expect(drawn(0)).toEqual([coarse, right]);
 
+            // Also without being told that the plane is new
             placeKey = "4:1";
-            const request = view(0, [coarse, right], true);
+            const request = view(0, [coarse, right]);
             expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: codesOf(coarse, right)});
             const end = start(request, [planeMessage(0)]);
             receive(0, coarse);

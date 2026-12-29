@@ -273,12 +273,15 @@ export class TileService {
         return place ? `${planeKeyOf(plane)}_${place}` : planeKeyOf(plane);
     }
 
-    /** Follows the image to another place, such as another time. The tiles that are here stay in the caches for when it comes back. */
-    private followPlace({frameInfo: {fileId}, axisPlaces: {placeKey}}: FrameStore) {
+    /**
+     * Follows the image to another place, such as another time. The tiles that are here stay in the caches for when it comes back.
+     * @returns whether the image has moved since the last request. Its plane is another one then.
+     */
+    private followPlace({frameInfo: {fileId}, axisPlaces: {placeKey}}: FrameStore): boolean {
         const previous = this.places.get(fileId);
         this.places.set(fileId, placeKey);
         if (previous === undefined || previous === placeKey) {
-            return;
+            return false;
         }
         this.forgetOwedTiles(owed => owed.fileId === fileId);
         this.dropDecompressions(fileId);
@@ -289,6 +292,7 @@ export class TileService {
             image.planeRequestId = undefined;
         }
         this.frames.update();
+        return true;
     }
 
     private getPlaneNumber(plane: PlaneOfImage): number {
@@ -381,10 +385,10 @@ export class TileService {
         const {channel, stokes} = frame;
         const {fileId} = frame.frameInfo;
         const plane = {fileId, channel, stokes};
-        this.followPlace(frame);
+        const hasMoved = this.followPlace(frame);
         const visibleTiles = tiles.map(tile => tile.encode());
         const known = this.images.get(fileId);
-        const shouldSendPlane = isNewPlane || !known?.isPlaneSent;
+        const shouldSendPlane = isNewPlane || hasMoved || !known?.isPlaneSent;
         const compression = {type: CARTA.CompressionType.ZFP, quality};
         if (shouldSendPlane) {
             this.forgetOwedTiles(owed => owed.fileId === fileId && !this.isMapped(owed));
