@@ -100,6 +100,12 @@
             min-height: 0;
             margin-left: 5px;
             position: relative;
+
+            .cube-histogram-button {
+                position: absolute;
+                top: 8px;
+                right: 12px;
+            }
         }
     }
 }

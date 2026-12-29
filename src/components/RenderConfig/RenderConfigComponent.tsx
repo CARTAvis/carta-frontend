@@ -7,9 +7,12 @@ import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
 import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, ResizeDetector, SafeNumericInput, ScrollShadow} from "components/Shared";
-import {HelpType, ImageType, PlotType} from "enums";
+import {HelpType, ImageType, PlotType, RegionId} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
-import {RenderConfigStore} from "stores/Frame";
+import {type FrameStore, RenderConfigStore} from "stores/Frame";
+import {type HistogramAxis} from "stores/RegionAnalysis/HistogramAxes";
+import {histogramKey} from "stores/RegionAnalysis/RegionAnalysisStore";
+import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {RenderConfigWidgetStore} from "stores/Widgets";
 import {CLIP_RULE_TEXTS, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, toExponential, toFixed} from "utilities";
 
@@ -52,10 +55,34 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
+    /** The polarization, the logarithmic axis of the active image, and the histogram for it. Undefined for a linear axis. */
+    private get logPlot(): {frame: FrameStore; stokes: number; axis: HistogramAxis; histogram: CARTA.Histogram.$Properties | undefined} | undefined {
+        const appStore = AppStore.Instance;
+        const frame = appStore.activeFrame;
+        if (!this.widgetStore.isLogScaleX || !frame) {
+            return undefined;
+        }
+        const {histogramAxes} = appStore.regionAnalyses;
+        const stokes = frame.requiredStokes;
+        const axis = histogramAxes.find(frame, stokes);
+        if (!axis) {
+            return undefined;
+        }
+        const histogram = frame.renderConfig.isUsingCubeHistogram
+            ? histogramAxes.findCube(frame, stokes)?.histogram
+            : appStore.regionHistograms
+                  .get(frame.frameInfo.fileId)
+                  ?.get(RegionId.IMAGE)
+                  ?.get(histogramKey(stokes, {...DEFAULT_HISTOGRAM, asinh: axis.settings}))?.histogram;
+        return {frame, stokes, axis, histogram};
+    }
+
     get plotData(): HistogramPlotData | null {
-        const histogram = AppStore.Instance.activeFrame?.renderConfig.histogram;
         const {isAutoScaledX, minX, maxX} = this.widgetStore;
-        return getHistogramPlotData(histogram, !isAutoScaledX && minX != null && maxX != null ? {min: minX, max: maxX} : undefined);
+        const bounds = !isAutoScaledX && minX != null && maxX != null ? {min: minX, max: maxX} : undefined;
+        const {axis, histogram} = this.logPlot ?? {};
+        // The linear axis is shown until the other histogram is there.
+        return histogram ? getHistogramPlotData(histogram, bounds, axis) : getHistogramPlotData(AppStore.Instance.activeFrame?.renderConfig.histogram, bounds);
     }
 
     constructor(props: WidgetProps) {
@@ -293,6 +320,10 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         const primaryLineColor = getColorForTheme(this.widgetStore.primaryLineColor);
         const histogram = frame.renderConfig.histogram;
 
+        const logPlot = this.logPlot;
+        const axisX = logPlot?.histogram && logPlot.axis;
+        linePlotProps.axisX = axisX;
+
         if (histogram && histogram.bins && histogram.bins.length) {
             const currentPlotData = this.plotData;
             if (currentPlotData) {
@@ -355,8 +386,13 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             }
 
             if (isFinite(scaleMinVal) && isFinite(scaleMaxVal) && scaleMinVal < scaleMaxVal) {
-                const colormapScalingX = Array.from(Array(COLORSCALE_LENGTH).keys()).map(x => scaleMinVal + (x / (COLORSCALE_LENGTH - 1)) * (scaleMaxVal - scaleMinVal));
-                let colormapScalingY = Array.from(Array(COLORSCALE_LENGTH).keys()).map(x => x / (COLORSCALE_LENGTH - 1));
+                // The points have the same distance on the axis.
+                const [first, last] = axisX ? [axisX.toPosition(scaleMinVal), axisX.toPosition(scaleMaxVal)] : [scaleMinVal, scaleMaxVal];
+                const colormapScalingX = Array.from({length: COLORSCALE_LENGTH}, (_, i) => {
+                    const position = first + (i / (COLORSCALE_LENGTH - 1)) * (last - first);
+                    return axisX ? axisX.toValue(position) : position;
+                });
+                let colormapScalingY = colormapScalingX.map(x => _.clamp((x - scaleMinVal) / (scaleMaxVal - scaleMinVal), 0, 1));
                 colormapScalingY = colormapScalingY.map(x =>
                     scaleValue(x, frame.renderConfig.scaling, frame.renderConfig.alpha, frame.renderConfig.gamma, frame.renderConfig.bias, frame.renderConfig.contrast, appStore.imageViewConfigStore.shouldUseSmoothedBiasContrast)
                 );
@@ -385,6 +421,8 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             }
         }
 
+        const {histogramAxes} = appStore.regionAnalyses;
+        const cubeOfLogPlot = logPlot && histogramAxes.findCube(logPlot.frame, logPlot.stokes);
         const percentileButtonCutoff = 630;
         const histogramCutoff = 430;
         const shouldDisplayRankButtons = this.width > percentileButtonCutoff;
@@ -432,6 +470,16 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                             {shouldDisplayRankButtons ? percentileButtonsDiv : percentileSelectDiv}
                             <div className="histogram-plot">
                                 <LinePlotComponent {...linePlotProps} />
+                                {logPlot && frame.renderConfig.isUsingCubeHistogram && frame.renderConfig.cubeHistogram && !cubeOfLogPlot && (
+                                    <Button
+                                        className="cube-histogram-button"
+                                        size="small"
+                                        icon="time"
+                                        text="Calculate for the logarithmic axis"
+                                        onClick={() => histogramAxes.startCube(logPlot.frame, logPlot.stokes)}
+                                        data-testid="log-cube-histogram-button"
+                                    />
+                                )}
                                 {this.width >= histogramCutoff && <ProfilerInfoComponent info={this.genProfilerInfo()} />}
                             </div>
                         </div>
@@ -478,6 +526,14 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                         timeRemaining={appStore.estimatedTaskRemainingTime || 0}
                         cancellable={true}
                         onCancel={this.handleCubeHistogramCancelled}
+                        text={"Calculating cube histogram"}
+                    />
+                    <TaskProgressDialogComponent
+                        isOpen={!!cubeOfLogPlot && cubeOfLogPlot.progress < 1}
+                        progress={cubeOfLogPlot?.progress ?? 0}
+                        timeRemaining={0}
+                        cancellable={true}
+                        onCancel={() => logPlot && histogramAxes.cancelCube(logPlot.frame, logPlot.stokes)}
                         text={"Calculating cube histogram"}
                     />
                 </div>

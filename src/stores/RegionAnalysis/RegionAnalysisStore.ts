@@ -33,7 +33,8 @@ import {
 } from "utilities";
 
 import {AnalysisCache} from "./AnalysisCache";
-import {type HistogramConfig, type SpatialConfig} from "./RegionRequirements";
+import {HistogramAxes} from "./HistogramAxes";
+import {DEFAULT_HISTOGRAM, type HistogramConfig, type SpatialConfig} from "./RegionRequirements";
 
 /** The statistics of a region that the widgets show, and the plane that they are of */
 export interface ShownStatistics {
@@ -137,14 +138,12 @@ export interface SingleResult {
     firstChannel: number;
 }
 
-const DEFAULT_HISTOGRAM: HistogramConfig = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
-
 /** While the user drags a region over a slow connection, a result of an earlier shape can still come. So many requests are kept for it. */
 const MAX_SENT_DRAFTS = 8;
 
 /** The same for all histograms with these settings, whatever their polarization is */
-function settingsKeyOf({isFixedNumBins, numBins, isFixedBounds, minPix, maxPix}: HistogramConfig): string {
-    return `${isFixedNumBins ? numBins : "auto"},${isFixedBounds ? `${minPix},${maxPix}` : "auto"}`;
+function settingsKeyOf({isFixedNumBins, numBins, isFixedBounds, minPix, maxPix, asinh, isCube}: HistogramConfig): string {
+    return `${isFixedNumBins ? numBins : "auto"},${isFixedBounds ? `${minPix},${maxPix}` : "auto"}${asinh ? `,asinh ${asinh.center} ${asinh.width}` : ""}${isCube ? ",cube" : ""}`;
 }
 
 /** Where `AppStore.regionHistograms` has the histogram with these settings */
@@ -164,6 +163,7 @@ export class RegionAnalysisStore {
     private static readonly LowBandwidthDraftInterval = 200;
 
     readonly cache = new AnalysisCache();
+    readonly histogramAxes = new HistogramAxes(this);
     private readonly live = new Map<string, LiveAnalysis>();
     private readonly sent = new Map<number, SentRequest>();
     /** The request for the cube histogram of each image */
@@ -251,6 +251,7 @@ export class RegionAnalysisStore {
         this.sent.clear();
         this.cubeRequests.clear();
         this.cache.clear();
+        this.histogramAxes.reset();
         this.shownParts.clear();
         this.connectionNumber = undefined;
         this.resume();
@@ -275,6 +276,7 @@ export class RegionAnalysisStore {
             return;
         }
         this.cache.clearImage(frame);
+        this.histogramAxes.forget(frame);
         this.live.forEach(live => {
             if (live.wish.shape.images.includes(frame)) {
                 this.stop(live);
@@ -458,6 +460,22 @@ export class RegionAnalysisStore {
             )
         );
 
+        const {activeFrame} = this.appStore;
+        if (activeFrame && this.appStore.frames.includes(activeFrame) && this.appStore.isImageAvailable(activeFrame) && Array.from(widgetsStore.renderConfigWidgets.values()).some(widget => widget.isLogScaleX)) {
+            const axis = this.histogramAxes.require(activeFrame, activeFrame.requiredStokes);
+            // The user has to start the histogram of a cube.
+            if (axis && !activeFrame.renderConfig.isUsingCubeHistogram) {
+                const histogram = {...DEFAULT_HISTOGRAM, asinh: axis.settings};
+                add("histogram", activeFrame.frameInfo.fileId, RegionId.IMAGE, histogram.coordinate, {histogram});
+            }
+        }
+        widgetsStore.histogramWidgets.forEach(widget => {
+            const {effectiveFrame: frame, coordinate, isLogScaleX} = widget;
+            const stokes = isLogScaleX && frame && this.appStore.frames.includes(frame) && this.appStore.isImageAvailable(frame) ? stokesOfCoordinate(frame, coordinate) : undefined;
+            if (frame && stokes !== undefined) {
+                this.histogramAxes.require(frame, stokes);
+            }
+        });
         HistogramWidgetStore.calculateRequirementsMap(widgetsStore.histogramWidgets).forEach((regions, fileId) =>
             regions.forEach((configs, regionId) =>
                 configs.forEach(histogram => {
@@ -656,6 +674,7 @@ export class RegionAnalysisStore {
 
     private forgetImage(frame: FrameStore) {
         this.cache.clearImage(frame);
+        this.histogramAxes.forget(frame);
         this.cursorImages.delete(frame);
         this.cubeRequests.delete(frame);
         for (const [identity, {wish}] of this.live) {
@@ -1011,7 +1030,9 @@ function settingsMessageOf({kind, statsTypes, channels, histogram, profiles}: An
             return {
                 histogram: {
                     ...(histogram?.isFixedNumBins ? {numBins: histogram.numBins} : {}),
-                    ...(histogram?.isFixedBounds ? {bounds: {min: histogram.minPix, max: histogram.maxPix}} : {})
+                    ...(histogram?.isFixedBounds ? {bounds: {min: histogram.minPix, max: histogram.maxPix}} : {}),
+                    ...(histogram?.asinh ? {asinh: histogram.asinh} : {}),
+                    ...(histogram?.isCube ? {isCube: true} : {})
                 }
             };
         case "point":

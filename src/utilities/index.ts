@@ -19,6 +19,7 @@ export * from "./cosmology/cosmology";
 export * from "./export/export";
 export * from "./fitting_heuristics/fitting_heuristics";
 export * from "./flow/flow";
+export * from "./histogram/asinhAxis";
 export * from "./histogram/histogram";
 export * from "./histogram/histogram";
 export * from "./math/histogramPlotData";

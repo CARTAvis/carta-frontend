@@ -25,6 +25,9 @@ export class LinePlotSettingsPanelComponentProps {
     userSelectedCoordinate?: string;
     profileCoordinateOptions?: any;
     isLogScaleY?: boolean;
+    /** Left out for a plot that cannot have a logarithmic x axis */
+    isLogScaleX?: boolean;
+    setLogScaleX?: (isLogScale: boolean) => void;
     isMarkerTextVisible?: boolean;
     xMinVal?: number;
     xMaxVal?: number;
@@ -129,8 +132,13 @@ export class LinePlotSettingsPanelComponent extends React.Component<LinePlotSett
                         />
                     </FormGroup>
                     {typeof props.isLogScaleY !== "undefined" && props.handleLogScaleChanged && (
-                        <FormGroup inline={true} label={"Log scale"}>
+                        <FormGroup inline={true} label={props.setLogScaleX ? "Log scale (Y)" : "Log scale"}>
                             <Switch checked={props.isLogScaleY} onChange={props.handleLogScaleChanged} />
+                        </FormGroup>
+                    )}
+                    {props.setLogScaleX && (
+                        <FormGroup inline={true} label={"Log scale (X)"}>
+                            <Switch checked={props.isLogScaleX ?? false} onChange={ev => props.setLogScaleX?.(ev.currentTarget.checked)} data-testid="log-scale-x-toggle" />
                         </FormGroup>
                     )}
                     {typeof props.isMarkerTextVisible !== "undefined" && props.handleMarkerTextChanged && (

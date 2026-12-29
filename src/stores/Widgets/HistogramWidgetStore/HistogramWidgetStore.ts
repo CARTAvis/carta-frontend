@@ -3,6 +3,9 @@ import tinycolor from "tinycolor2";
 
 import {HistogramSettingsTabs, LineSettings, PlotType, Polarizations, RegionId, RegionsType} from "enums";
 import {type ConfigurableStore, type Persisted, VALID_COORDINATES, type WorkspaceConfigurableWidget, type WorkspaceHistogramWidgetConfig, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspaceLayoutConfigurable} from "models";
+import {AppStore} from "stores";
+import {type HistogramAxis} from "stores/RegionAnalysis/HistogramAxes";
+import {stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {type HistogramConfig, type RequirementsMap, requirementsOfRegion} from "stores/RegionAnalysis/RegionRequirements";
 import {isAutoColor} from "utilities";
 
@@ -15,6 +18,7 @@ export interface HistogramWidgetConfig {
     primaryLineColor: string;
     lineWidth: number;
     linePlotPointSize: number;
+    logScaleX: boolean;
     logScaleY: boolean;
     meanRmsVisible: boolean;
     plotType: PlotType;
@@ -52,6 +56,7 @@ export class HistogramWidgetStore
     @observable isMouseMoveIntoLinePlots: boolean = false;
 
     // settings
+    @observable isLogScaleX: boolean = false;
     @observable isLogScaleY: boolean = true;
     @observable plotType: PlotType = PlotType.STEPS;
     @observable primaryLineColor: string = "auto-blue";
@@ -157,6 +162,11 @@ export class HistogramWidgetStore
         this.maxX = undefined;
         this.minY = undefined;
         this.maxY = undefined;
+    };
+
+    /** Sets whether the values have a logarithmic axis. The bins of the histogram are other ones then. */
+    @action setLogScaleX = (isLogScale: boolean) => {
+        this.isLogScaleX = isLogScale;
     };
 
     @action setLogScale = (isLogScale: boolean) => {
@@ -269,6 +279,13 @@ export class HistogramWidgetStore
         return !(!this.isCurrentAutoBins && this.currentNumBins !== null && this.currentNumBins !== undefined && this.currentNumBins <= 0);
     }
 
+    /** The logarithmic axis of the values. Undefined for a linear one, also until the noise of the image is known. */
+    @computed get axisX(): HistogramAxis | undefined {
+        const {effectiveFrame: frame, coordinate} = this;
+        const stokes = this.isLogScaleX && frame ? stokesOfCoordinate(frame, coordinate) : undefined;
+        return frame && stokes !== undefined ? AppStore.Instance.regionAnalyses.histogramAxes.find(frame, stokes) : undefined;
+    }
+
     /** Which histogram the widget shows */
     @computed get histogramConfig(): HistogramConfig {
         return {
@@ -277,7 +294,8 @@ export class HistogramWidgetStore
             numBins: this.isFixedNumBins ? (this.numBins ?? -1) : -1,
             isFixedBounds: this.isFixedBounds,
             minPix: this.isFixedBounds ? (this.minPix ?? 0) : 0,
-            maxPix: this.isFixedBounds ? (this.maxPix ?? 0) : 0
+            maxPix: this.isFixedBounds ? (this.maxPix ?? 0) : 0,
+            ...(this.axisX ? {asinh: this.axisX.settings} : {})
         };
     }
 
@@ -414,6 +432,9 @@ export class HistogramWidgetStore
         if (typeof widgetSettings.linePlotPointSize === "number" && widgetSettings.linePlotPointSize >= LineSettings.MIN_POINT_SIZE && widgetSettings.linePlotPointSize <= LineSettings.MAX_POINT_SIZE) {
             this.linePlotPointSize = widgetSettings.linePlotPointSize;
         }
+        if (typeof widgetSettings.logScaleX === "boolean") {
+            this.isLogScaleX = widgetSettings.logScaleX;
+        }
         if (typeof widgetSettings.logScaleY === "boolean") {
             this.isLogScaleY = widgetSettings.logScaleY;
         }
@@ -431,6 +452,7 @@ export class HistogramWidgetStore
             primaryLineColor: this.primaryLineColor,
             lineWidth: this.lineWidth,
             linePlotPointSize: this.linePlotPointSize,
+            logScaleX: this.isLogScaleX,
             logScaleY: this.isLogScaleY,
             meanRmsVisible: this.isMeanRmsVisible,
             plotType: this.plotType,
@@ -447,6 +469,7 @@ export class HistogramWidgetStore
             primaryLineColor: this.primaryLineColor,
             lineWidth: this.lineWidth,
             linePlotPointSize: this.linePlotPointSize,
+            logScaleX: this.isLogScaleX,
             logScaleY: this.isLogScaleY,
             meanRmsVisible: this.isMeanRmsVisible,
             plotType: this.plotType,

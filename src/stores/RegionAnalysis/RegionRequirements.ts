@@ -1,5 +1,7 @@
 import {type CARTA} from "carta-protobuf";
 
+import {type AsinhSettings} from "utilities/histogram/asinhAxis";
+
 /** What the widgets show of each region: the image, then the region, then what is shown of it. */
 export type RequirementsMap<T> = Map<number, Map<number, T>>;
 
@@ -16,7 +18,14 @@ export interface HistogramConfig {
     isFixedBounds: boolean;
     minPix: number;
     maxPix: number;
+    /** For bins of a logarithmic axis. Left out for bins of the same width in the unit of the image */
+    asinh?: AsinhSettings;
+    /** For all channels of the image */
+    isCube?: boolean;
 }
+
+/** The usual histogram, which comes with the tiles of the shown plane */
+export const DEFAULT_HISTOGRAM: HistogramConfig = {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0};
 
 /** A profile through a point along x or y, or a profile along a line, whose axis is empty. */
 export interface SpatialConfig {

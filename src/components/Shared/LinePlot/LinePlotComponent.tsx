@@ -10,10 +10,10 @@ import {ResizeDetector} from "components/Shared";
 import {InteractionMode, LinePlotSelectingMode, type PlotType, TickType, ZoomMode} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
-import {clamp, exportTsvFile, getExportFileName, toExponential} from "utilities";
+import {clamp, exportTsvFile, getExportFileName, type NonlinearAxis, toExponential} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
-import {type MultiPlotProps, PlotContainerComponent} from "./PlotContainer/PlotContainerComponent";
+import {type MultiPlotProps, PlotContainerComponent, type PlotContainerProps} from "./PlotContainer/PlotContainerComponent";
 import {ToolbarComponent} from "./Toolbar/ToolbarComponent";
 
 import "./LinePlotComponent.scss";
@@ -84,6 +84,8 @@ export class LinePlotComponentProps {
     plotName?: string;
     exportTitle?: string;
     tickTypeX?: TickType;
+    /** Left out for a linear axis. All other properties have the values, and not the positions on the axis. */
+    axisX?: NonlinearAxis;
     tickTypeY?: TickType;
     markers?: LineMarker[];
     shouldShowTopAxis?: boolean;
@@ -235,12 +237,39 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
         makeObservable(this);
     }
 
+    /** Returns where a value is on the axis. The positions are linear in the pixels. */
+    private toPositionX(value: number): number {
+        return this.props.axisX ? this.props.axisX.toPosition(value) : value;
+    }
+
+    private toValueX(position: number): number {
+        return this.props.axisX ? this.props.axisX.toValue(position) : position;
+    }
+
+    /** Returns the properties of the plot with the positions on the axis in place of the values. */
+    private getPlotContainerProps(): PlotContainerProps {
+        const {axisX, xMin, xMax, data, multiPlotPropsMap} = this.props;
+        if (!axisX) {
+            return this.props;
+        }
+        const convert = <T extends {x: number}>(points: T[]): T[] => points.map(point => ({...point, x: axisX.toPosition(point.x)}));
+        return {
+            ...this.props,
+            xMin: xMin === undefined ? undefined : axisX.toPosition(xMin),
+            xMax: xMax === undefined ? undefined : axisX.toPosition(xMax),
+            data: data && convert(data),
+            multiPlotPropsMap: multiPlotPropsMap && new Map(Array.from(multiPlotPropsMap, ([key, plot]) => [key, {...plot, data: convert(plot.data)}])),
+            getTicksX: axisX.getTicks
+        };
+    }
+
     private getValueForPixelX(pixel: number) {
         if (!this.chartArea || this.props.xMin === undefined || this.props.xMax === undefined) {
             return undefined;
         }
         const fraction = (pixel - this.chartArea.left) / (this.chartArea.right - this.chartArea.left);
-        return fraction * (this.props.xMax - this.props.xMin) + this.props.xMin;
+        const [min, max] = [this.toPositionX(this.props.xMin), this.toPositionX(this.props.xMax)];
+        return this.toValueX(fraction * (max - min) + min);
     }
 
     private getValueForPixelY(pixel: number, isLogScale: boolean = false) {
@@ -262,7 +291,8 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
         if (!this.chartArea || this.props.xMin == null || this.props.xMax == null) {
             return undefined;
         }
-        const fraction = (value - this.props.xMin) / (this.props.xMax - this.props.xMin);
+        const [min, max] = [this.toPositionX(this.props.xMin), this.toPositionX(this.props.xMax)];
+        const fraction = (this.toPositionX(value) - min) / (max - min);
         return fraction * (this.chartArea.right - this.chartArea.left) + this.chartArea.left;
     }
 
@@ -496,10 +526,10 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                 const prevPanGraphSpace = this.getValueForPixelX(this.panPrevious);
                 const currentPanGraphSpace = this.getValueForPixelX(currentPan);
                 if (prevPanGraphSpace !== undefined && currentPanGraphSpace !== undefined && this.props.xMin !== undefined && this.props.xMax !== undefined) {
-                    const delta = currentPanGraphSpace - prevPanGraphSpace;
+                    const delta = this.toPositionX(currentPanGraphSpace) - this.toPositionX(prevPanGraphSpace);
                     this.updatePan(currentPan);
                     // Shift zoom to counteract drag's delta
-                    this.props.graphZoomedX(this.props.xMin - delta, this.props.xMax - delta);
+                    this.props.graphZoomedX(this.toValueX(this.toPositionX(this.props.xMin) - delta), this.toValueX(this.toPositionX(this.props.xMax) - delta));
                 }
             }
             // Cursor move updates
@@ -584,11 +614,12 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                 return;
             }
             const delta = wheelEvent.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? wheelEvent.deltaY : wheelEvent.deltaY * lineHeight;
-            const currentRange = this.props.xMax - this.props.xMin;
+            const [currentMin, currentMax] = [this.toPositionX(this.props.xMin), this.toPositionX(this.props.xMax)];
+            const currentRange = currentMax - currentMin;
             const fraction = (wheelEvent.offsetX - chartArea.left) / (chartArea.right - chartArea.left);
             const rangeChange = zoomSpeed * delta * currentRange;
-            const minX = this.props.xMin - rangeChange * fraction;
-            const maxX = this.props.xMax + rangeChange * (1 - fraction);
+            const minX = this.toValueX(currentMin - rangeChange * fraction);
+            const maxX = this.toValueX(currentMax + rangeChange * (1 - fraction));
             if (minX < maxX) {
                 this.props.graphZoomedX(minX, maxX);
             }
@@ -1128,6 +1159,11 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             return undefined;
         }
         const chartArea = this.chartArea;
+        if (this.props.axisX && chartArea) {
+            // The two sides of the band are not as wide as each other.
+            const [left, right] = [marker.value - marker.width, marker.value + marker.width].map(value => clamp(this.getPixelForValueX(value) ?? NaN, chartArea.left, chartArea.right));
+            return isNaN(left) || isNaN(right) ? undefined : {left, width: right - left};
+        }
         const thickness1 = this.getPixelForValueX(marker.value + marker.width / 2.0);
         const thickness2 = this.getPixelForValueX(marker.value - marker.width / 2.0);
         const valueCanvasSpace = this.getCanvasSpaceX(marker.value);
@@ -1226,7 +1262,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                     tabIndex={0}
                     data-testid={this.props.testId ? this.props.testId + "-plot" : "profiler-plot"}
                 >
-                    {this.width > 0 && this.height > 0 && <PlotContainerComponent {...this.props} plotRefUpdated={this.onPlotRefUpdated} chartAreaUpdated={this.updateChart} width={this.width} height={this.height} />}
+                    {this.width > 0 && this.height > 0 && <PlotContainerComponent {...this.getPlotContainerProps()} plotRefUpdated={this.onPlotRefUpdated} chartAreaUpdated={this.updateChart} width={this.width} height={this.height} />}
                     {this.width > 0 && this.height > 0 && (
                         <Stage
                             className={"annotation-stage"}
