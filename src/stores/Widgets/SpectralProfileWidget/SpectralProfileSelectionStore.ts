@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 
 import {MultiProfileCategory, Polarizations, RegionId} from "enums";
-import {GetFluxDensityFromSum, GetIntensityOptions, type IntensityConfig, type LineKey, type LineOption, POLARIZATION_LABELS, ShouldUseSumForFluxDensity, VALID_COORDINATES} from "models";
+import {GetFluxDensityFromSum, type IntensityConfig, IsIntensityUnitShowable, type LineKey, type LineOption, POLARIZATION_LABELS, ShouldUseSumForFluxDensity, VALID_COORDINATES} from "models";
 import {EXTRA_STATISTICS_TYPES, STATISTICS_NAME_MAP, type StatsDisplayType, StatsTypeString, SUPPORTED_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -146,8 +146,7 @@ export class SpectralProfileSelectionStore {
                     this.selectedFileIds?.forEach(fileId => {
                         const frame = appStore.getFrame(fileId);
                         if (frame) {
-                            const hasCommonIntensityUnit = this.widgetStore.intensityUnit && GetIntensityOptions(frame.intensityConfig).includes(this.widgetStore.intensityUnit);
-                            if (profileConfigs.length < MAXIMUM_PROFILES && (hasCommonIntensityUnit || fileId === this.selectedFrameFileId)) {
+                            if (profileConfigs.length < MAXIMUM_PROFILES && this.getHiddenReason(frame) === undefined) {
                                 profileConfigs.push({
                                     fileId: fileId,
                                     regionId: this.effectiveRegionId,
@@ -314,6 +313,43 @@ export class SpectralProfileSelectionStore {
         return undefined;
     }
 
+    /** Returns why the profiles of an image cannot be shown together with those of the selected image, or undefined when they can. */
+    private getHiddenReason = (frame: FrameStore): string | undefined => {
+        const shownUnit = this.widgetStore.displayIntensityUnit;
+        if (frame.frameInfo.fileId === this.selectedFrameFileId || IsIntensityUnitShowable(frame.intensityConfig, shownUnit)) {
+            return undefined;
+        }
+        if (!shownUnit) {
+            return "the shown image has no unit";
+        }
+        return frame.headerUnit ? `${frame.headerUnit} cannot be shown in ${shownUnit}` : "the image has no unit";
+    };
+
+    /** The selected images whose profiles are hidden, with one sentence for each reason */
+    @computed get hiddenImageMessages(): string[] {
+        if (this.activeProfileCategory !== MultiProfileCategory.IMAGE) {
+            return [];
+        }
+        const namesByReason = new Map<string, string[]>();
+        this.selectedFileIds.forEach(fileId => {
+            const frame = AppStore.Instance.getFrame(fileId);
+            const reason = frame ? this.getHiddenReason(frame) : undefined;
+            if (frame && reason !== undefined) {
+                namesByReason.set(reason, [...(namesByReason.get(reason) ?? []), frame.filename]);
+            }
+        });
+        return Array.from(namesByReason, ([reason, names]) => {
+            const isPlural = names.length > 1;
+            let sentence = `${isPlural ? "Their" : "Its"} unit ${reason}.`;
+            if (reason === "the image has no unit") {
+                sentence = isPlural ? "The images have no unit." : "The image has no unit.";
+            } else if (reason === "the shown image has no unit") {
+                sentence = "The shown image has no unit.";
+            }
+            return `Hidden: ${names.join(", ")}. ${sentence}`;
+        });
+    }
+
     @computed get frameOptions(): LineOption[] {
         let options: LineOption[] = [{value: ACTIVE_FILE_ID, label: "Active", disabled: this.activeProfileCategory === MultiProfileCategory.IMAGE}];
 
@@ -345,8 +381,10 @@ export class SpectralProfileSelectionStore {
             options.forEach(option => {
                 const frame = appStore.getFrame(option.value as number);
                 if (frame) {
-                    const hasCommonIntensityUnit = this.widgetStore.intensityUnit && GetIntensityOptions(frame.intensityConfig).includes(this.widgetStore.intensityUnit);
-                    option.label += !((option.value as number) === ACTIVE_FILE_ID) && !hasCommonIntensityUnit && !((option.value as number) === this.selectedFrameFileId) ? " (hidden)" : "";
+                    const reason = this.getHiddenReason(frame);
+                    if (reason !== undefined) {
+                        option.label += ` (hidden: ${reason})`;
+                    }
                 }
             });
         } else {

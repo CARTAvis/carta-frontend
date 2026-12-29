@@ -282,6 +282,14 @@ export const GetIntensityOptions = (config: IntensityConfig): string[] => {
     return supportedOptions;
 };
 
+/**
+ * Whether the values of an image can be shown in a unit: CARTA can convert them, or the image has the same unit. CARTA does not need to know the
+ * unit then. Two images without a unit also have the same one.
+ */
+export const IsIntensityUnitShowable = (config: IntensityConfig, unit: string | undefined): boolean => {
+    return config.nativeIntensityUnit.trim() === (unit ?? "").trim() || (!!unit && GetIntensityOptions(config).includes(unit));
+};
+
 export const GetCommonIntensityOptions = (intensityConfigs: IntensityConfig[]): string[] => {
     if ((intensityConfigs as IntensityConfig[]).length !== undefined && intensityConfigs[0]) {
         const intensityOptionsArray = intensityConfigs.map(intensityConfig => GetIntensityOptions(intensityConfig));

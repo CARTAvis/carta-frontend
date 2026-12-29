@@ -608,6 +608,8 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
             }
         }
 
+        // The messages do not wait for the profiles to be complete. Otherwise they would go and come back each time the cursor moves.
+        const hiddenImageMessages = this.plotData ? this.widgetStore.profileSelectionStore.hiddenImageMessages : [];
         const className = classNames("spectral-profiler-widget", {"linked-to-widget-highlighted": this.widgetStore.isHighlighted});
         // A restored height replaces the default height. The new key makes the split pane take it.
         // When the widget is shown again, such as after it is docked, it keeps the last height.
@@ -628,6 +630,15 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
                             <SpectralProfilerInfoComponent profileInfo={this.genProfilerInfo()} />
                         </Pane>
                     </SplitPane>
+                    {hiddenImageMessages.length > 0 && (
+                        <div className="hidden-images" data-testid="spectral-profiler-hidden-images">
+                            {hiddenImageMessages.map(message => (
+                                <div key={message} title={message}>
+                                    {message}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         );

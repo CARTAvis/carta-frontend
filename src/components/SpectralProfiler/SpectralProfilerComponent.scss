@@ -24,6 +24,22 @@
         display: flex;
         flex-direction: column;
 
+        .hidden-images {
+            flex: none;
+            // Two lines. Scroll to see more, so that the plot keeps its place in a small widget.
+            max-height: 30px;
+            overflow-y: auto;
+            margin: 0 5px 3px;
+            font-size: x-small;
+            line-height: 15px;
+
+            div {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
         .body-split-pane {
             flex: 1 1 auto;
             min-height: 0;

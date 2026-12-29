@@ -100,6 +100,54 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         expect(selection.selectedStatsTypes).toEqual([CARTA.StatsType.Median, CARTA.StatsType.Mean]);
     });
 
+    test.each([
+        {shown: "K (Ta*)", other: "K (Ta*)", isTogether: true},
+        {shown: undefined, other: undefined, isTogether: true},
+        {shown: "Jy/beam", other: "mJy/beam", isTogether: true},
+        {shown: "Jy/beam", other: "K", isTogether: false, reason: "K cannot be shown in Jy/beam", sentence: "Its unit K cannot be shown in Jy/beam."},
+        {shown: "K (Ta*)", other: "K", isTogether: false, reason: "K cannot be shown in K (Ta*)", sentence: "Its unit K cannot be shown in K (Ta*)."},
+        {shown: undefined, other: "K", isTogether: false, reason: "the shown image has no unit", sentence: "The shown image has no unit."},
+        {shown: "K", other: undefined, isTogether: false, reason: "the image has no unit", sentence: "The image has no unit."}
+    ])("shows an image in $shown and one in $other together: $isTogether", ({shown, other, isTogether, reason, sentence}) => {
+        const {frame, appStore, widgetStore} = createWidgetStore(false);
+        const withUnit = (fileId: number, unit: string | undefined) => ({frameInfo: {fileId}, filename: `${fileId}.fits`, headerUnit: unit, intensityUnit: unit, intensityConfig: {nativeIntensityUnit: unit ?? ""}});
+        runInAction(() => Object.assign(frame, withUnit(7, shown)));
+        const otherFrame = {...frame, ...withUnit(8, other)};
+        appStore.getFrame.mockImplementation(((fileId: number) => (fileId === 8 ? otherFrame : frame)) as never);
+        Object.assign(appStore, {activeFrameFileId: 7, spatialAndSpectalMatchedFileIds: [7, 8], frameOptions: [7, 8].map(value => ({value, label: `${value}.fits`, hasZAxis: true}))});
+        const selection = widgetStore.profileSelectionStore;
+        selection.applyWorkspaceSelection({category: MultiProfileCategory.IMAGE, fileIds: [7, 8]});
+
+        expect(selection.profiles.map(({fileId}) => fileId)).toEqual(isTogether ? [7, 8] : [7]);
+        expect(selection.frameOptions.at(-1)?.label).toBe(`8.fits (matched)${isTogether ? "" : ` (hidden: ${reason})`}`);
+        expect(selection.hiddenImageMessages).toEqual(isTogether ? [] : [`Hidden: 8.fits. ${sentence}`]);
+        // The values of the image keep their unit.
+        expect(widgetStore.displayIntensityUnit).toBe(shown);
+    });
+
+    test("names the hidden images in one message for each reason", () => {
+        const {frame, appStore, widgetStore} = createWidgetStore(false);
+        const units = new Map<number, string | undefined>([
+            [7, "Jy/beam"],
+            [8, "K"],
+            [9, undefined],
+            [10, "K"],
+            [11, undefined],
+            [12, "mJy/beam"]
+        ]);
+        const frames = Array.from(units, ([fileId, unit]) => ({...frame, frameInfo: {fileId}, filename: `${fileId}.fits`, headerUnit: unit, intensityConfig: {nativeIntensityUnit: unit ?? ""}}));
+        runInAction(() => Object.assign(frame, {filename: "7.fits"}));
+        appStore.getFrame.mockImplementation(((fileId: number) => (fileId === 7 ? frame : frames.find(({frameInfo}) => frameInfo.fileId === fileId))) as never);
+        Object.assign(appStore, {activeFrameFileId: 7, spatialAndSpectalMatchedFileIds: [...units.keys()]});
+        const selection = widgetStore.profileSelectionStore;
+        selection.applyWorkspaceSelection({category: MultiProfileCategory.IMAGE, fileIds: [...units.keys()]});
+
+        expect(selection.hiddenImageMessages).toEqual(["Hidden: 8.fits, 10.fits. Their unit K cannot be shown in Jy/beam.", "Hidden: 9.fits, 11.fits. The images have no unit."]);
+
+        selection.applyWorkspaceSelection({category: MultiProfileCategory.STATISTIC, fileIds: [7]});
+        expect(selection.hiddenImageMessages).toEqual([]);
+    });
+
     test("lists extra statistics and accepts them in single and multi modes only when enabled", () => {
         const {widgetStore} = createWidgetStore(false);
         const selection = widgetStore.profileSelectionStore;

@@ -63,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed an export of an image view that is too large for the browser giving an empty image without a message ([#3109](https://github.com/CARTAvis/carta-frontend/issues/3109)).
 * Fixed the Region List showing world coordinates when the overlay shows image coordinates ([#3087](https://github.com/CARTAvis/carta-frontend/issues/3087)).
 * Fixed the channel range of moment and PV images, and the channel after a click in the Spectral Profiler, being wrong for velocity cubes after the rest frequency is changed ([#3147](https://github.com/CARTAvis/carta-frontend/issues/3147)).
+* Fixed spectra of matched images being hidden in the Spectral Profiler when the images have the same unit, but one that CARTA cannot convert, or no unit. When spectra cannot be shown together, the Spectral Profiler says why ([#2253](https://github.com/CARTAvis/carta-frontend/issues/2253)).
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.
