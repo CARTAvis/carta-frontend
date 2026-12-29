@@ -385,7 +385,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             }
         }
 
-        const percentileButtonCutoff = 600;
+        const percentileButtonCutoff = 630;
         const histogramCutoff = 430;
         const shouldDisplayRankButtons = this.width > percentileButtonCutoff;
         let percentileButtonsDiv, percentileSelectDiv;
@@ -400,16 +400,15 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                     Custom
                 </Button>
             );
-            percentileRankButtons.unshift(
-                ...[...CLIP_RULE_TEXTS].map(([rule, {name, description}]) => (
-                    <Tooltip key={rule} content={description}>
-                        <Button size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
-                    </Tooltip>
-                ))
-            );
+            const clipRuleButtons = [...CLIP_RULE_TEXTS].map(([rule, {name, description}]) => (
+                <Tooltip key={rule} content={description} placement="top">
+                    <Button size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
+                </Tooltip>
+            ));
             percentileButtonsDiv = (
                 <div className="percentile-buttons">
-                    <ButtonGroup fill={true}>{percentileRankButtons}</ButtonGroup>
+                    <ButtonGroup>{clipRuleButtons}</ButtonGroup>
+                    <ButtonGroup>{percentileRankButtons}</ButtonGroup>
                 </div>
             );
         } else {
