@@ -260,8 +260,8 @@ export class FittingDialogComponent extends React.Component {
                                             {this.renderLockButton(component?.fwhmFixed?.y, component?.toggleFwhmYFixed, "fwhm-y")}
                                             {this.renderInfoString(component?.fwhm, component?.fwhmWcs)}
                                         </FormGroup>
-                                        <FormGroup label="P.A." inline={true} labelInfo="(deg)">
-                                            {this.renderParamInput(component?.pa, "Position angle", component?.setPa)}
+                                        <FormGroup label="Angle (image)" inline={true} labelInfo="(deg)">
+                                            {this.renderParamInput(component?.pa, "Angle from the y axis of the image", component?.setPa)}
                                             {this.renderLockButton(component?.isPaFixed, component?.togglePaFixed, "pa")}
                                         </FormGroup>
                                         <Divider />

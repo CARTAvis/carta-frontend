@@ -1,34 +1,74 @@
+import type * as AST from "ast_wrapper";
 import type {Point2D} from "models";
 
-/** The size and the angle of a Gaussian. `fwhm.x` is along `pa` and `fwhm.y` across it. `pa` is in degrees, counterclockwise from the y axis. */
-export interface GaussianShape {
+import {isAstBadPoint, transformPoint} from "utilities/wcs/wcs";
+
+/** The size and the angle of a Gaussian in pixels. `fwhm.x` is along `angle` and `fwhm.y` across it. `angle` is in degrees, counterclockwise from the y axis. */
+export interface GaussianInPixels {
+    fwhm: Point2D;
+    angle: number;
+}
+
+/** The size and the angle of a Gaussian on the sky. `fwhm.x` is the major axis in arcsec, and `fwhm.y` the minor one. `pa` is the position angle of the major axis in degrees, from north to east. */
+export interface GaussianOnSky {
     fwhm: Point2D;
     pa: number;
 }
 
-function convert({fwhm, pa}: GaussianShape, pixelSize: Point2D): GaussianShape {
-    const angle = (pa * Math.PI) / 180;
-    // The two axes of the Gaussian in arcsec. They are not at right angles any more.
-    const along = {x: -Math.sin(angle) * fwhm.x * pixelSize.x, y: Math.cos(angle) * fwhm.x * pixelSize.y};
-    const across = {x: Math.cos(angle) * fwhm.y * pixelSize.x, y: Math.sin(angle) * fwhm.y * pixelSize.y};
-    // The axes of the ellipse are the eigenvectors of this matrix.
-    const xx = along.x ** 2 + across.x ** 2;
-    const yy = along.y ** 2 + across.y ** 2;
-    const xy = along.x * along.y + across.x * across.y;
-    const mean = (xx + yy) / 2;
-    const half = Math.hypot((xx - yy) / 2, xy);
-    const [major, minor] = [Math.sqrt(mean + half), Math.sqrt(Math.max(mean - half, 0))];
-    const majorAngle = (Math.atan2(xy, (xx - yy) / 2) / 2) * (180 / Math.PI) - 90;
-    // Each axis keeps its place: the first one stays the one that is nearer to the first axis in the image.
-    const alongAngle = Math.atan2(-along.x, along.y) * (180 / Math.PI);
-    const turnsTo = (candidate: number) => candidate + 180 * Math.round((alongAngle - candidate) / 180);
-    const [first, second] = [turnsTo(majorAngle), turnsTo(majorAngle + 90)];
-    const isMajorFirst = Math.abs(first - alongAngle) <= Math.abs(second - alongAngle);
-    const skyAngle = isMajorFirst ? first : second;
-    return {
-        fwhm: isMajorFirst ? {x: major, y: minor} : {x: minor, y: major},
-        pa: skyAngle + 360 * Math.round((pa - skyAngle) / 360)
+/** How far one pixel along x and along y goes on the sky, in arcsec */
+interface PixelSteps {
+    x: {east: number; north: number};
+    y: {east: number; north: number};
+}
+
+const ARCSEC_PER_RADIAN = (180 * 3600) / Math.PI;
+
+/** Returns null outside of the sky. */
+function getPixelSteps(wcs: AST.FrameSet, center: Point2D, isLatitudeFirst: boolean): PixelSteps | null {
+    const skyOf = (point: Point2D) => {
+        const sky = transformPoint(wcs, point);
+        if (!sky || isAstBadPoint(sky)) {
+            return null;
+        }
+        const [longitude, latitude] = isLatitudeFirst ? [sky.y, sky.x] : [sky.x, sky.y];
+        return {sinLon: Math.sin(longitude), cosLon: Math.cos(longitude), sinLat: Math.sin(latitude), cosLat: Math.cos(latitude)};
     };
+    const origin = skyOf(center);
+    const stepOf = (step: Point2D) => {
+        const [after, before] = [0.5, -0.5].map(part => skyOf({x: center.x + part * step.x, y: center.y + part * step.y}));
+        if (!origin || !after || !before) {
+            return null;
+        }
+        // The difference of two directions, seen along the east and the north of the center. The longitude alone is of no use near a pole.
+        const [x, y, z] = [after.cosLat * after.cosLon - before.cosLat * before.cosLon, after.cosLat * after.sinLon - before.cosLat * before.sinLon, after.sinLat - before.sinLat];
+        const {sinLon, cosLon, sinLat, cosLat} = origin;
+        return {east: (y * cosLon - x * sinLon) * ARCSEC_PER_RADIAN, north: (z * cosLat - (x * cosLon + y * sinLon) * sinLat) * ARCSEC_PER_RADIAN};
+    };
+    const [x, y] = [stepOf({x: 1, y: 0}), stepOf({x: 0, y: 1})];
+    return x && y ? {x, y} : null;
+}
+
+function convert({fwhm, angle}: GaussianInPixels, {x, y}: PixelSteps): GaussianOnSky {
+    const [sine, cosine] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
+    const toSky = (dx: number, dy: number) => ({east: dx * x.east + dy * y.east, north: dx * x.north + dy * y.north});
+    // The two axes of the Gaussian on the sky. They are at right angles only if the pixels are square.
+    const along = toSky(-sine * fwhm.x, cosine * fwhm.x);
+    const across = toSky(cosine * fwhm.y, sine * fwhm.y);
+    // The axes of the ellipse are the eigenvectors of this matrix.
+    const northNorth = along.north ** 2 + across.north ** 2;
+    const eastEast = along.east ** 2 + across.east ** 2;
+    const northEast = along.north * along.east + across.north * across.east;
+    const mean = (northNorth + eastEast) / 2;
+    const half = Math.hypot((northNorth - eastEast) / 2, northEast);
+    const pa = (Math.atan2(northEast, (northNorth - eastEast) / 2) / 2) * (180 / Math.PI);
+    return {fwhm: {x: Math.sqrt(mean + half), y: Math.sqrt(Math.max(mean - half, 0))}, pa: toHalfTurn(pa)};
+}
+
+/** Brings the angle of an axis to the range from 0 to below 180 degrees. */
+function toHalfTurn(angle: number): number {
+    const turned = ((angle % 180) + 180) % 180;
+    // A rounding error below 0 is 0, and not 180.
+    return 180 - turned < 1e-9 ? 0 : turned;
 }
 
 /** The number of corners of a polygon in place of an ellipse. Its area is 0.16 % smaller than that of the ellipse. */
@@ -57,25 +97,37 @@ export function ellipseWithoutRotation(center: Point2D, radii: Point2D, rotation
 }
 
 /**
- * Converts a Gaussian from pixels to arcsec. If the pixels are not square, a tilted Gaussian has another shape and another angle on the
- * sky, which is also what the image view shows.
+ * Converts a Gaussian from pixels to the sky, with the directions of north and east at its center.
  *
  * @param errors - the errors of the values. Those of the result follow from them, as if the values were independent.
+ * @param wcs - gives the longitude and the latitude of a pixel, in radians
+ * @param isLatitudeFirst - whether the first world coordinate is the latitude
+ * @returns null if the center is outside of the sky
  */
-export function gaussianOnSky(shape: GaussianShape, errors: GaussianShape, pixelSize: Point2D): {values: GaussianShape; errors: GaussianShape} {
-    const {fwhm, pa} = shape;
-    if (Math.abs(pixelSize.x) === Math.abs(pixelSize.y)) {
-        const scale = Math.abs(pixelSize.x);
-        const scaled = ({fwhm, pa}: GaussianShape) => ({fwhm: {x: fwhm.x * scale, y: fwhm.y * scale}, pa});
-        return {values: scaled(shape), errors: scaled(errors)};
+export function gaussianOnSky(shape: GaussianInPixels, errors: GaussianInPixels, wcs: AST.FrameSet, center: Point2D, isLatitudeFirst = false): {values: GaussianOnSky; errors: GaussianOnSky} | null {
+    const steps = getPixelSteps(wcs, center, isLatitudeFirst);
+    if (!steps) {
+        return null;
     }
-    const values = convert(shape, pixelSize);
-    const step = 1e-4;
+    const {fwhm, angle} = shape;
+    const values = convert(shape, steps);
+    // The change of each result for a small change of each value
+    const step = 1e-6;
     const changes = [
-        {change: convert({fwhm: {x: fwhm.x * (1 + step), y: fwhm.y}, pa}, pixelSize), factor: errors.fwhm.x / (fwhm.x * step)},
-        {change: convert({fwhm: {x: fwhm.x, y: fwhm.y * (1 + step)}, pa}, pixelSize), factor: errors.fwhm.y / (fwhm.y * step)},
-        {change: convert({fwhm, pa: pa + step}, pixelSize), factor: errors.pa / step}
+        {change: convert({fwhm: {x: fwhm.x * (1 + step), y: fwhm.y}, angle}, steps), factor: errors.fwhm.x / (fwhm.x * step)},
+        {change: convert({fwhm: {x: fwhm.x, y: fwhm.y * (1 + step)}, angle}, steps), factor: errors.fwhm.y / (fwhm.y * step)},
+        {change: convert({fwhm, angle: angle + step}, steps), factor: errors.angle / step}
     ];
-    const errorOf = (read: (shape: GaussianShape) => number) => Math.hypot(...changes.map(({change, factor}) => (read(change) - read(values)) * factor));
-    return {values, errors: {fwhm: {x: errorOf(({fwhm}) => fwhm.x), y: errorOf(({fwhm}) => fwhm.y)}, pa: errorOf(({pa}) => pa)}};
+    const errorOf = (differenceOf: (changed: GaussianOnSky) => number) => Math.hypot(...changes.map(({change, factor}) => differenceOf(change) * factor));
+    return {
+        values,
+        errors: {
+            fwhm: {x: errorOf(changed => changed.fwhm.x - values.fwhm.x), y: errorOf(changed => changed.fwhm.y - values.fwhm.y)},
+            // An axis cannot be off by more than a quarter turn. The angle of a circle has no meaning.
+            pa: Math.min(
+                errorOf(changed => ((changed.pa - values.pa + 270) % 180) - 90),
+                90
+            )
+        }
+    };
 }
