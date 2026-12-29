@@ -4,7 +4,22 @@ import {action, makeObservable, observable} from "mobx";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 /** The kinds of work that a script can start as a job. */
-export type ScriptingJobKind = "moment" | "pv" | "imageFitting" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram";
+export type ScriptingJobKind =
+    | "moment"
+    | "pv"
+    | "imageFitting"
+    | "regionStatistics"
+    | "spectralProfile"
+    | "spatialProfile"
+    | "histogram"
+    | "workspaceLoad"
+    | "saveFile"
+    | "lineSearch"
+    | "pvPreview"
+    | "catalogLoad"
+    | "catalogOverlay"
+    | "catalogQuery"
+    | "vizierTableSearch";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -26,6 +41,22 @@ const ERROR_CODES = {
     image_closed: CARTA.ErrorCode.ERROR_CANCELLED,
     workspace_loaded: CARTA.ErrorCode.ERROR_CANCELLED,
     connection_lost: CARTA.ErrorCode.ERROR_CANCELLED,
+    invalid_name: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    read_only: CARTA.ErrorCode.ERROR_NO_PERMISSION,
+    save_blocked: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    storage_failed: CARTA.ErrorCode.ERROR_INTERNAL,
+    workspace_not_found: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    invalid_workspace: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    newer_workspace: CARTA.ErrorCode.ERROR_UNSUPPORTED,
+    file_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
+    unsupported_image: CARTA.ErrorCode.ERROR_UNSUPPORTED,
+    offline: CARTA.ErrorCode.ERROR_INTERNAL,
+    fit_failed: CARTA.ErrorCode.ERROR_INTERNAL,
+    unknown_preview: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    unknown_catalog: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    catalog_busy: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    catalog_closed: CARTA.ErrorCode.ERROR_CANCELLED,
+    not_found: CARTA.ErrorCode.ERROR_NOT_FOUND,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 

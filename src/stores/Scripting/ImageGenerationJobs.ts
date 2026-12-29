@@ -7,8 +7,9 @@ import {type AppStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
-import {finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf, watchImage} from "./AnalysisJobs";
+import {finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf} from "./AnalysisJobs";
 import {channelRangeOf, type ChannelSettings} from "./ChannelRange";
+import {watchImage} from "./JobWatch";
 import {ScriptingError, type ScriptingErrorReason, ScriptingJob} from "./ScriptingJob";
 
 /** The kind of images that a job makes. */

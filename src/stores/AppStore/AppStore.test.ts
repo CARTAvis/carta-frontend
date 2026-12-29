@@ -7,7 +7,7 @@ import {CatalogOverlay, CatalogSystemType, CatalogType, ConnectionStatus, ImageT
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
-import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, NoticeLog, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
@@ -1610,6 +1610,67 @@ describe("AppStore cursor", () => {
     });
 });
 
+describe("AppStore.waitForImageData", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    /** Shows an image that has reached its channel, and returns it. */
+    function showImage() {
+        const frame = observable({frameInfo: {fileId: 99}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0, isWaitingForContours: false, isWaitingForVectorOverlay: false});
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as never);
+        return frame;
+    }
+
+    test("tells what the shown images still wait for", () => {
+        const frame = showImage();
+        expect(appStore.pendingDrawing).toEqual([]);
+        runInAction(() => {
+            frame.requiredChannel = 3;
+            frame.isWaitingForContours = true;
+            frame.isWaitingForVectorOverlay = true;
+        });
+        expect(appStore.pendingDrawing).toEqual(["channel", "contours", "vectorOverlay"]);
+        runInAction(() => {
+            frame.channel = 3;
+            frame.isWaitingForContours = false;
+            frame.isWaitingForVectorOverlay = false;
+        });
+        expect(appStore.pendingDrawing).toEqual([]);
+    });
+
+    test.each([
+        [[], []],
+        [["contours", "pvPreview"], ["The exported image may be incomplete, because loading took too long. Still missing: contours, the PV preview."]]
+    ])("Export image tells the user what is missing: %j", async (pending, messages) => {
+        const frame = showImage();
+        rs.spyOn(appStore, "activeFrame", "get")
+            .mockReturnValueOnce(frame as never)
+            .mockReturnValueOnce(frame as never)
+            .mockReturnValue(null);
+        rs.spyOn(appStore, "setImageRatio").mockImplementation(() => {});
+        rs.spyOn(appStore, "waitForImageData").mockResolvedValue(pending);
+        const show = rs.spyOn(AppToaster, "show").mockImplementation(async () => {});
+        appStore.exportImage(1);
+        await new Promise(resolve => setTimeout(resolve));
+        expect(show.mock.calls.map(([toast]) => toast.message)).toEqual(messages);
+        expect(appStore.isExportingImage).toBe(false);
+    });
+
+    test("returns when the canvas has redrawn", async () => {
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(() => appStore.setIsCanvasUpdated(true));
+        await expect(appStore.waitForImageData(5000)).resolves.toEqual([]);
+    });
+
+    test("stops waiting for a channel that never comes, and for a canvas that keeps redrawing", async () => {
+        runInAction(() => (showImage().requiredChannel = 3));
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(rs.fn());
+        await expect(appStore.waitForImageData(1100)).resolves.toEqual(["channel", "canvas"]);
+    });
+});
+
 describe("AppStore.startingWorkspace", () => {
     afterEach(() => {
         window.history.replaceState(null, "", "/");
@@ -1709,6 +1770,25 @@ describe("AppStore after a reconnect", () => {
         expect(requestTiles).toHaveBeenCalledTimes(1);
         // The restored image takes the last channel.
         expect(frame.channel).toBe(3);
+    });
+
+    test.each([
+        [true, 1],
+        [false, 0]
+    ])("with alerts shown: %s, a lost connection is tried again %i time(s)", async (areAlertsShown, count) => {
+        connect.mockRejectedValue("no server");
+        rs.spyOn(console, "error").mockImplementation(() => {});
+        setStatus(ConnectionStatus.ACTIVE);
+        NoticeLog.Instance.areAlertsShown = areAlertsShown;
+        try {
+            setStatus(ConnectionStatus.CLOSED);
+            // The user closes the alert, if there is one.
+            appStore.alertStore.handleInteractiveAlertClosed(false);
+            await new Promise(resolve => setTimeout(resolve));
+            expect(connect).toHaveBeenCalledTimes(count);
+        } finally {
+            NoticeLog.Instance.areAlertsShown = true;
+        }
     });
 
     test("restores nothing when the connection fails", async () => {

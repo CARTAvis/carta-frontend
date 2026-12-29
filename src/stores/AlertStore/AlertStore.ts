@@ -6,6 +6,8 @@ import {action, makeObservable, observable} from "mobx";
 import {AlertType} from "enums";
 import {Deferred} from "services";
 
+import {type NoticeLevel, NoticeLog} from "../Scripting/NoticeLog";
+
 export class AlertStore {
     private static staticInstance: AlertStore;
 
@@ -46,7 +48,18 @@ export class AlertStore {
         }
     };
 
+    /** Keeps an alert, so that a script can read it. Returns whether the alert opens as a dialog. */
+    private isShown(level: NoticeLevel, text: string | React.ReactNode): boolean {
+        const log = NoticeLog.Instance;
+        log.add("alert", level, text, log.areAlertsShown);
+        return log.areAlertsShown;
+    }
+
     @action showAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+        // An alert that only tells reports a failure or a refusal, such as a file that cannot be loaded.
+        if (!this.isShown("error", text)) {
+            return;
+        }
         // Requests that fail with the connection show their errors after the question whether to reconnect. Keep the question.
         if (this.isAlertVisible && this.alertType === AlertType.Retry) {
             console.warn(text);
@@ -67,7 +80,11 @@ export class AlertStore {
         document.removeEventListener("keydown", this.keyDownHandler, true);
     };
 
+    /** Asks a question. Resolves to whether the user answered OK. The answer is No when alerts are not shown, because nobody could close the dialog. */
     @action showInteractiveAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+        if (!this.isShown("warning", text)) {
+            return Promise.resolve(false);
+        }
         this.interactiveAlertText = text;
         this.alertIcon = icon;
         this.alertType = AlertType.Interactive;
@@ -80,7 +97,11 @@ export class AlertStore {
         return this.interactionPromise.promise;
     };
 
-    @action showRetryAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false) => {
+    /** Asks whether to try again. Resolves when the user closes the alert, or to null at once when alerts are not shown, because then nobody is asked. */
+    @action showRetryAlert = (text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false): Promise<boolean | null> => {
+        if (!this.isShown("warning", text)) {
+            return Promise.resolve(null);
+        }
         this.interactiveAlertText = text;
         this.alertIcon = icon;
         this.alertType = AlertType.Retry;

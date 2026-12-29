@@ -142,6 +142,18 @@ interface ChannelUpdate {
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const VELOCITY_UNITS = ["km/s", "km s-1", "km s^-1", "km.s-1"];
 const EXPORT_IMAGE_DELAY = 500;
+// The shortest wait for the canvas to be drawn. The canvas counts as drawn after 500 ms without a redraw.
+const CANVAS_MIN_WAIT_MS = 1000;
+/** What `waitForImageData` can still wait for, as the user reads it */
+const PENDING_DRAWING_NAMES: Record<string, string> = {
+    tiles: "image tiles",
+    channel: "the selected channel or polarization",
+    contours: "contours",
+    vectorOverlay: "vector overlays",
+    catalogs: "catalog sources",
+    pvPreview: "the PV preview",
+    canvas: "the last changes of the view"
+};
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -553,6 +565,11 @@ export class AppStore {
     @observable.ref workspaceRestoreProgress: WorkspaceRestoreProgress | undefined = undefined;
     /** The report of the last restore, while the report dialog is open. */
     @observable.ref workspaceRestoreReport: WorkspaceRestoreReport | undefined = undefined;
+    /**
+     * How the last workspace load ended: its report, or why it failed. It is undefined while a load runs, and after a load that a
+     * later load, Cancel or a lost connection stopped.
+     */
+    lastWorkspaceLoad: {report?: WorkspaceRestoreReport; error?: string} | undefined = undefined;
     /** The items of a restore stage that failed, while the restore waits for the user to choose what to do with them. */
     @observable.ref workspaceRecovery: WorkspaceRecoveryStore | undefined = undefined;
     /** The state of writing the new locations of the last report to the stored workspace. */
@@ -1999,13 +2016,15 @@ export class AppStore {
      *
      * @param id - the PV generator widget.
      * @param regionId - the line that the preview follows.
+     * @param onFailure - called with the error in place of the message for the user.
      * @returns whether the preview is shown.
      */
-    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number) {
+    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number, onFailure?: (err: unknown) => void) {
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        const requestNumber = WidgetsStore.Instance.pvGeneratorWidgets.get(id)?.takePreviewNumber();
+        const requester = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
+        const requestNumber = requester?.takePreviewNumber();
         let isShown = false;
         try {
             this.startFileLoading();
@@ -2026,11 +2045,14 @@ export class AppStore {
                 isShown = true;
             }
         } catch (err) {
-            if (!IsCancelledRequest(err)) {
+            if (onFailure) {
+                onFailure(err);
+            } else if (!IsCancelledRequest(err)) {
                 console.error(err);
                 AppToaster.show(ErrorToast(`Could not make the PV preview: ${err}`));
             }
         }
+        requester?.endPreviewRequest(requestNumber ?? 0);
         frame.resetPvRequestState();
         frame.setIsRequestPVCancelling(false);
         this.endFileLoading();
@@ -2055,6 +2077,8 @@ export class AppStore {
                     AppToaster.show(ErrorToast(`Could not update the PV preview: ${err}`));
                 }
             }
+        } finally {
+            generator.endPreviewRequest(requestNumber);
         }
     };
 
@@ -2532,7 +2556,8 @@ export class AppStore {
                                 "offline",
                                 true
                             )
-                            .then(this.onReconnectAlertClosed);
+                            // Every button of the alert reconnects. When alerts are not shown, nobody was asked, and a server that is gone would be tried again without end.
+                            .then(shouldRetry => (shouldRetry === null ? undefined : this.onReconnectAlertClosed()));
 
                         if (this.layoutStore?.layoutModel) {
                             for (const [, layoutConfig] of this.layoutStore.layoutModel.getLayouts()) {
@@ -3009,9 +3034,11 @@ export class AppStore {
      * new locations that the user chose, and the items to open it without. Without it, the workspace
      * is read by its name.
      * @param options - `checkWindowSize` asks the restore to report when the browser window does not
-     * have the size that the workspace was saved in.
+     * have the size that the workspace was saved in. `isUnattended` is for scripts: the restore skips the
+     * items that fail without asking, and the report dialog does not open.
      */
-    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean}) {
+    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean; isUnattended?: boolean}) {
+        this.lastWorkspaceLoad = undefined;
         this.isLoadingWorkspace = true;
         this.loadingWorkspaceName = isKey ? "" : name;
         this.closeWorkspaceRestoreReport();
@@ -3036,6 +3063,7 @@ export class AppStore {
                 this.finishLoadingWorkspace();
                 // A shared workspace is kept on the server, so it cannot be opened when the browser keeps the workspaces.
                 const message = isKey && !ApiService.isUserDataOnServer ? "This server does not keep workspaces, so it cannot open shared workspaces" : `Could not load workspace "${name}"`;
+                this.lastWorkspaceLoad = {error: message};
                 AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: 3000});
                 return false;
             }
@@ -3058,8 +3086,10 @@ export class AppStore {
             this.finishLoadingWorkspace();
             this.activeWorkspace = workspace;
             const {repointed} = restorer;
-            if (restoreIssues.length || repointed.images.size || repointed.catalogs.size || newerVersion !== undefined) {
-                this.showWorkspaceRestoreReport({name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && workspace.editable !== false ? name : undefined, newerVersion});
+            const report: WorkspaceRestoreReport = {name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && workspace.editable !== false ? name : undefined, newerVersion};
+            this.lastWorkspaceLoad = {report};
+            if (!options?.isUnattended && (restoreIssues.length || repointed.images.size || repointed.catalogs.size || newerVersion !== undefined)) {
+                this.showWorkspaceRestoreReport(report);
             }
             return true;
         } catch (err) {
@@ -3073,6 +3103,7 @@ export class AppStore {
             this.preferenceStore.setCodeSnippetsEnabledForSession(false);
             this.overlaySettings.forgetRestoredSettings();
             const message = err instanceof NewerWorkspaceError ? `Could not load workspace "${name}". ${err.message}` : `Could not load workspace "${name}"`;
+            this.lastWorkspaceLoad = {error: message};
             AppToaster.show({icon: "warning-sign", message, intent: "danger", timeout: err instanceof NewerWorkspaceError ? 6000 : 3000});
             this.finishLoadingWorkspace();
             return false;
@@ -3255,7 +3286,11 @@ export class AppStore {
         if (this.isWorkspaceStorageReadOnly) {
             return "Cannot save workspace in read-only mode.";
         }
+        return this.workspaceCaptureBlocker;
+    }
 
+    /** Returns why the session cannot be captured as a workspace now, or undefined when it can. It leaves out the read-only mode, because an export stores nothing. */
+    @computed get workspaceCaptureBlocker(): string | undefined {
         if (this.layoutStore?.hasPopoutWidget) {
             return "Cannot save workspace while an image view is popped out. Please dock it first.";
         }
@@ -3314,20 +3349,10 @@ export class AppStore {
             return false;
         }
 
-        const {workspace, issues} = new WorkspaceSnapshotter().capture();
-        issues.forEach(issue => this.logStore.addWarning(issue.message, ["workspace", issue.kind]));
+        const {workspace, issues}: {workspace: Workspace; issues: WorkspaceIssue[]} = yield this.captureWorkspace(name);
         // Show one toast for all the issues. A toast for each issue would cover the screen.
         if (issues.length) {
             AppToaster.show(WarningToast(`${issues.length} item(s) could not be saved in workspace "${name}". See the log for details.`));
-        }
-
-        // The thumbnail shows the whole app, so that the workspace can be told apart by its layout too.
-        // It is 1024 pixels wide, so that the text of the widgets can be read on high-density screens.
-        const thumbnail = yield exportScreenshot(false, 1024);
-        if (thumbnail) {
-            workspace.thumbnail = thumbnail;
-        } else {
-            this.logStore.addWarning(`Could not take the thumbnail of workspace "${name}". The workspace is saved without one.`, ["workspace"]);
         }
 
         const savedWorkspace = yield this.apiService.setWorkspace(name, workspace);
@@ -3337,6 +3362,31 @@ export class AppStore {
         }
         return false;
     }
+
+    /**
+     * Captures the session as a workspace, and logs the items that cannot be saved. The caller checks `workspaceCaptureBlocker` first.
+     *
+     * @param shouldTakeThumbnail - whether to add a thumbnail of the whole app.
+     */
+    captureWorkspace = async (name: string, shouldTakeThumbnail = true): Promise<{workspace: Workspace; issues: WorkspaceIssue[]}> => {
+        const {workspace, issues} = new WorkspaceSnapshotter().capture();
+        issues.forEach(issue => this.logStore.addWarning(issue.message, ["workspace", issue.kind]));
+        if (shouldTakeThumbnail) {
+            // The thumbnail shows the whole app, so that the workspace can be told apart by its layout too.
+            // It is 1024 pixels wide, so that the text of the widgets can be read on high-density screens.
+            const thumbnail = await exportScreenshot(false, 1024);
+            if (thumbnail) {
+                workspace.thumbnail = thumbnail;
+            } else {
+                this.logStore.addWarning(`Could not take the thumbnail of workspace "${name}". The workspace is saved without one.`, ["workspace"]);
+            }
+        }
+        return {workspace, issues};
+    };
+
+    @action setActiveWorkspace = (workspace: Workspace | undefined) => {
+        this.activeWorkspace = workspace;
+    };
 
     /**
      * Deletes the workspaces one at a time. Shows one toast for the workspaces that are deleted, and
@@ -4023,7 +4073,10 @@ export class AppStore {
 
             this.setIsExportingImage(true);
             this.setImageRatio(imageRatio);
-            this.waitForImageData().then(() => {
+            this.waitForImageData().then(pending => {
+                if (pending.length) {
+                    AppToaster.show(WarningToast(`The exported image may be incomplete, because loading took too long. Still missing: ${pending.map(item => PENDING_DRAWING_NAMES[item] ?? item).join(", ")}.`));
+                }
                 const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
                 if (this.activeFrame) {
                     const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
@@ -4080,35 +4133,64 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
-    // 1. Wait 500 ms to allow other commands that may request new data to execute
-    // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
-    waitForImageData = async () => {
-        await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
-        });
+    /**
+     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay", "catalogs" or "pvPreview".
+     * "channel" means that a shown image has not reached the channel or the Stokes that it is set to. Its tiles may not have been asked for yet.
+     */
+    @computed get pendingDrawing(): string[] {
+        const frames = this.imageViewConfigStore.visibleFrames;
+        const isPending = (progress: number | undefined) => progress !== undefined && progress >= 0 && progress < 1;
+        const pending: string[] = [];
+        if (this.tileService.remainingTiles > 0) {
+            pending.push("tiles");
+        }
+        // A channel map shows other channels, and an animation follows its own.
+        const isChannelKnown = !this.channelMapStore.isChannelMapEnabled && !this.animatorStore.isAnimationActive;
+        if (isChannelKnown && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+            pending.push("channel");
+        }
+        // The contours and vectors of a channel map or an animation are not of the plane that the image is set to.
+        if (frames.some(frame => (isChannelKnown ? frame.isWaitingForContours : isPending(frame.contourProgress)))) {
+            pending.push("contours");
+        }
+        if (frames.some(frame => (isChannelKnown ? frame.isWaitingForVectorOverlay : isPending(frame.vectorOverlayStore.progress)))) {
+            pending.push("vectorOverlay");
+        }
+        if (this.catalogStore.isLoadingShownCatalog) {
+            pending.push("catalogs");
+        }
+        if (Array.from(this.widgetsStore.pvGeneratorWidgets.values()).some(generator => generator.isPreviewUpdating)) {
+            pending.push("pvPreview");
+        }
+        return pending;
+    }
+
+    /**
+     * Waits until the image view has drawn everything, and then until the canvas no longer redraws.
+     *
+     * @param timeoutMs - the longest wait in all. The wait for the canvas takes at least 1 s of it, because the canvas counts as drawn
+     * only after 500 ms without a redraw.
+     * @returns what the view still waited for when the time ran out, or an empty list. The list has "canvas" when the canvas kept
+     * redrawing, such as during an animation.
+     */
+    waitForImageData = async (timeoutMs: number = 60000): Promise<string[]> => {
+        const start = performance.now();
+        // The view asks for tiles at most every 100 ms, so a change can take that long to ask for its tiles.
+        await this.delay(200);
+        let pending: string[] = [];
+        try {
+            await when(() => !this.pendingDrawing.length, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0)});
+        } catch {
+            pending = [...this.pendingDrawing];
+        }
+        this.setIsCanvasUpdated(false);
+        this.setCanvasUpdated();
+        try {
+            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS)});
+        } catch {
+            pending.push("canvas");
+        }
+        return pending;
     };
 
     setCanvasUpdated = () => {

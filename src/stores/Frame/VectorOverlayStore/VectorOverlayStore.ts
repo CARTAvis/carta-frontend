@@ -2,6 +2,7 @@ import {type CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {VectorOverlayWebGLService} from "services";
+import {type PlaneOfImage} from "services/PlaneFrames";
 import {type FrameStore} from "stores/Frame";
 import {PartAction, progressOfPart, ResultInParts} from "stores/Frame/ResultInParts";
 import {createTextureFromArray, equalIfBothFinite} from "utilities";
@@ -25,6 +26,16 @@ export class VectorOverlayStore {
         makeObservable(this);
         this.gl = VectorOverlayWebGLService.Instance.gl;
         this.frame = frame;
+    }
+
+    /** Marks that the backend was asked for new vectors. */
+    expectNew() {
+        this.parts.expectNew();
+    }
+
+    /** Whether the vectors of this plane that were asked for last are all here, or cannot come. */
+    isCompleteFor(plane: PlaneOfImage): boolean {
+        return this.progress >= 1 && this.parts.isAnswered(plane);
     }
 
     @computed get isComplete() {

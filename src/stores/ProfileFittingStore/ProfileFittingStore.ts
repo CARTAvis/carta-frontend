@@ -7,6 +7,101 @@ import {MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WorkspaceSpectralFi
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
 import {autoDetecting, gaussian, getColorForTheme, lorentzian, toFixed} from "utilities";
 
+/** The initial values of one component of a profile fit, and which of them are fixed. */
+export interface ProfileFitComponentInput {
+    center: number;
+    amp: number;
+    fwhm: number;
+    isLockedCenter: boolean;
+    isLockedAmp: boolean;
+    isLockedFwhm: boolean;
+}
+
+/** The function, initial values and fixed values of a profile fit. */
+export interface ProfileFitInput {
+    function: FittingFunction;
+    components: ProfileFitComponentInput[];
+    continuum: FittingContinuum;
+    yIntercept: number;
+    slope: number;
+    isLockedYIntercept: boolean;
+    isLockedSlope: boolean;
+}
+
+/** Returns the samples of a profile that have a value. One NaN sample makes the whole fit fail. */
+export function profileFittingDataOf(x: number[], y: Float32Array | Float64Array): {x: number[]; y: Float32Array | Float64Array} {
+    const isValidSample = (_value: number, index: number) => isFinite(x[index]) && isFinite(y[index]);
+    return {x: x.filter(isValidSample), y: y.filter(isValidSample)};
+}
+
+/** Returns the number of parameters that a fit solves for. */
+export function freeParameterCountOf({components, continuum, isLockedYIntercept, isLockedSlope}: ProfileFitInput): number {
+    const flags = components.flatMap(component => [component.isLockedCenter, component.isLockedAmp, component.isLockedFwhm]);
+    if (continuum !== FittingContinuum.NONE) {
+        flags.push(isLockedYIntercept);
+    }
+    if (continuum === FittingContinuum.FIRST_ORDER) {
+        flags.push(isLockedSlope);
+    }
+    return flags.filter(isLocked => !isLocked).length;
+}
+
+/** Returns whether every component has finite initial values with a nonzero amplitude and FWHM, and not every value is fixed. */
+export function isProfileFitReady(components: ProfileFitComponentInput[]): boolean {
+    let lockedInputCount = 0;
+    for (const component of components) {
+        const isReady = isFinite(component.center) && isFinite(component.amp) && isFinite(component.fwhm) && component.amp !== 0 && component.fwhm !== 0;
+        if (!isReady) {
+            return false;
+        }
+        lockedInputCount += (component.isLockedCenter ? 1 : 0) + (component.isLockedAmp ? 1 : 0) + (component.isLockedFwhm ? 1 : 0);
+    }
+    return components.length > 0 && lockedInputCount !== components.length * 3;
+}
+
+/** Fits the profile with GSL. Each value of the result is followed by its error. */
+export function fitProfileData(x: number[], y: Float32Array | Float64Array, input: ProfileFitInput) {
+    const inputData: number[] = [];
+    const lockedInputData: number[] = [];
+    input.components.forEach(component => {
+        inputData.push(component.amp);
+        inputData.push(component.center);
+        inputData.push(component.fwhm);
+        lockedInputData.push(component.isLockedAmp ? 1 : 0);
+        lockedInputData.push(component.isLockedCenter ? 1 : 0);
+        lockedInputData.push(component.isLockedFwhm ? 1 : 0);
+    });
+
+    const orderInputData: number[] = [];
+    const lockedOrderInputData: number[] = [];
+    if (input.continuum === FittingContinuum.NONE) {
+        orderInputData.push(0);
+        orderInputData.push(0);
+        lockedOrderInputData.push(1);
+        lockedOrderInputData.push(1);
+    } else if (input.continuum === FittingContinuum.ZEROTH_ORDER) {
+        orderInputData.push(input.yIntercept);
+        orderInputData.push(0);
+        lockedOrderInputData.push(input.isLockedYIntercept ? 1 : 0);
+        lockedOrderInputData.push(1);
+    } else if (input.continuum === FittingContinuum.FIRST_ORDER) {
+        orderInputData.push(input.yIntercept);
+        orderInputData.push(input.slope);
+        lockedOrderInputData.push(input.isLockedYIntercept ? 1 : 0);
+        lockedOrderInputData.push(input.isLockedSlope ? 1 : 0);
+    }
+
+    return GSL.fitting(input.function, x, y, inputData, lockedInputData, orderInputData, lockedOrderInputData);
+}
+
+/** Puts the units into the log of a fit. */
+export function profileFittingLogOf(log: string, xUnit: string | undefined, yUnit: string | undefined): string {
+    log = log.replaceAll("@yUnit", yUnit ? `(${yUnit})` : "");
+    log = log.replaceAll("@xUnit", xUnit ? `(${xUnit})` : "");
+    log = log.replace("@slopeUnit", yUnit && xUnit ? `(${yUnit} / ${xUnit})` : "");
+    return log.replaceAll("@integralUnit", yUnit && xUnit ? `(${yUnit} * ${xUnit})` : "");
+}
+
 export class ProfileFittingStore {
     @observable function: FittingFunction = FittingFunction.GAUSSIAN;
     @observable components: ProfileFittingIndividualStore[] = [new ProfileFittingIndividualStore()];
@@ -77,27 +172,8 @@ export class ProfileFittingStore {
 
     /** The samples of the profile that have a value. One NaN sample makes the whole fit fail. */
     @computed get fittingData(): {x: number[]; y: Float32Array | Float64Array} | null {
-        const {x, y} = this.widgetStore.plotData?.fittingData ?? {};
-        if (!x || !y) {
-            return null;
-        }
-        const isValidSample = (_value: number, index: number) => isFinite(x[index]) && isFinite(y[index]);
-        return {x: x.filter(isValidSample), y: y.filter(isValidSample)};
-    }
-
-    /** The number of parameters that the fit solves for. */
-    @computed private get freeParameterCount(): number {
-        let count = 0;
-        for (const component of this.components) {
-            count += [component.isLockedCenter, component.isLockedAmp, component.isLockedFwhm].filter(isLocked => !isLocked).length;
-        }
-        if (this.continuum !== FittingContinuum.NONE && !this.isLockedYIntercept) {
-            count++;
-        }
-        if (this.continuum === FittingContinuum.FIRST_ORDER && !this.isLockedSlope) {
-            count++;
-        }
-        return count;
+        const data = this.widgetStore.plotData?.fittingData;
+        return data?.y ? profileFittingDataOf(data.x, data.y) : null;
     }
 
     get componentPlottingBoxes(): LinePlotInsideBoxMarker[] {
@@ -183,31 +259,8 @@ export class ProfileFittingStore {
     }
 
     @computed get isReadyToFit(): boolean {
-        if (!this.components) {
-            return false;
-        }
-
-        let lockedInputCount = 0;
-        for (const component of this.components) {
-            if (!component.isReadyToFit) {
-                return false;
-            }
-            if (component.isLockedCenter) {
-                lockedInputCount++;
-            }
-            if (component.isLockedAmp) {
-                lockedInputCount++;
-            }
-            if (component.isLockedFwhm) {
-                lockedInputCount++;
-            }
-        }
-
-        if (lockedInputCount === this.components.length * 3) {
-            return false;
-        }
         // GSL stops with an error when there are fewer samples than parameters.
-        return !this.fittingData || this.fittingData.x.length >= this.freeParameterCount;
+        return !!this.components && isProfileFitReady(this.components) && (!this.fittingData || this.fittingData.x.length >= freeParameterCountOf(this));
     }
 
     @computed get autoDetectResultText(): string {
@@ -314,37 +367,7 @@ export class ProfileFittingStore {
         const x = this.fittingData.x;
         const y = this.fittingData.y;
         this.setOriginData(x, y);
-        const inputData: number[] = [];
-        const lockedInputData: number[] = [];
-        this.components.forEach(component => {
-            inputData.push(component.amp);
-            inputData.push(component.center);
-            inputData.push(component.fwhm);
-            lockedInputData.push(component.isLockedAmp ? 1 : 0);
-            lockedInputData.push(component.isLockedCenter ? 1 : 0);
-            lockedInputData.push(component.isLockedFwhm ? 1 : 0);
-        });
-
-        const orderInputData: number[] = [];
-        const lockedOrderInputData: number[] = [];
-        if (this.continuum === FittingContinuum.NONE) {
-            orderInputData.push(0);
-            orderInputData.push(0);
-            lockedOrderInputData.push(1);
-            lockedOrderInputData.push(1);
-        } else if (this.continuum === FittingContinuum.ZEROTH_ORDER) {
-            orderInputData.push(this.yIntercept);
-            orderInputData.push(0);
-            lockedOrderInputData.push(this.isLockedYIntercept ? 1 : 0);
-            lockedOrderInputData.push(1);
-        } else if (this.continuum === FittingContinuum.FIRST_ORDER) {
-            orderInputData.push(this.yIntercept);
-            orderInputData.push(this.slope);
-            lockedOrderInputData.push(this.isLockedYIntercept ? 1 : 0);
-            lockedOrderInputData.push(this.isLockedSlope ? 1 : 0);
-        }
-
-        const fittingResult = GSL.fitting(this.function, x, y, inputData, lockedInputData, orderInputData, lockedOrderInputData);
+        const fittingResult = fitProfileData(x, y, this);
         this.setResultYIntercept(fittingResult.yIntercept);
         this.setResultYInterceptError(fittingResult.yInterceptError);
         this.setResultSlope(fittingResult.slope);
@@ -362,12 +385,7 @@ export class ProfileFittingStore {
         }
         const xUnit = this.widgetStore.spectralUnitLabel;
         const yUnit = this.widgetStore.yUnitLabel;
-        let log: string = fittingResult.log;
-        log = log.replaceAll("@yUnit", yUnit ? `(${yUnit})` : "");
-        log = log.replaceAll("@xUnit", xUnit ? `(${xUnit})` : "");
-        log = log.replace("@slopeUnit", yUnit && xUnit ? `(${yUnit} / ${xUnit})` : "");
-        log = log.replaceAll("@integralUnit", yUnit && xUnit ? `(${yUnit} * ${xUnit})` : "");
-        this.setResultLog(log);
+        this.setResultLog(profileFittingLogOf(fittingResult.log, xUnit, yUnit));
         this.setResultResidual(fittingResult.residual);
         this.setHasResult(true);
     };

@@ -391,12 +391,15 @@ export class BackendService {
         stokes?: number[],
         shouldKeepDegenerate?: boolean,
         restFreq?: number,
-        shouldOverwrite: boolean = false
+        shouldOverwrite: boolean = false,
+        /** Called with the message before it is sent. `cancelMessages` can find the request by it. */
+        onSend?: (message: object) => void
     ): Promise<CARTA.SaveFileAck.$Properties> {
         if (AppStore.Instance.getFrame(fileId)?.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
         const message = CARTA.SaveFile.create({fileId, outputFileDirectory, outputFileName, outputFileType, region, channels, stokes, keepDegenerate: shouldKeepDegenerate, restFreq, overwrite: shouldOverwrite});
+        onSend?.(message);
         return this.request<CARTA.SaveFileAck.$Properties>(CARTA.EventType.SAVE_FILE, CARTA.SaveFile, message);
     }
 

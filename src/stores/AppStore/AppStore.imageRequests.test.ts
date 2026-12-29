@@ -403,6 +403,38 @@ describe("AppStore PV previews", () => {
         expect((generator.previewFrame?.updatePreviewData as ReturnType<typeof rs.fn>).mock.calls).toEqual([[answer, newer]]);
     });
 
+    test("give the error to a script in place of a message for the user", async () => {
+        createGenerator();
+        const error = new RequestError("Too large", CARTA.ErrorCode.ERROR_OUT_OF_MEMORY);
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockRejectedValue(error);
+        const onFailure = rs.fn();
+
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 3, onFailure)).toBe(false);
+        expect(onFailure).toHaveBeenCalledWith(error);
+        expect(AppToaster.show).not.toHaveBeenCalled();
+    });
+
+    test("are updating until the newest request has ended, and count the images that they show", async () => {
+        const generator = createGenerator();
+        generator.setPreviewFrame(makePreviewFrame());
+        const answers: ((image: typeof answer) => void)[] = [];
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockImplementation(() => new Promise(resolve => answers.push(resolve)));
+
+        const first = appStore.updatePreviewPV({previewId: 4}, generator);
+        const second = appStore.updatePreviewPV({previewId: 4}, generator);
+        answers[0](answer);
+        await first;
+        expect([generator.isPreviewUpdating, generator.previewUpdateCount]).toEqual([true, 1]);
+        expect(appStore.pendingDrawing).toEqual(["pvPreview"]);
+        answers[1](answer);
+        await second;
+        expect([generator.isPreviewUpdating, generator.previewUpdateCount]).toEqual([false, 2]);
+
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockRejectedValue(new RequestError("The line is outside"));
+        await appStore.updatePreviewPV({previewId: 4}, generator);
+        expect([generator.isPreviewUpdating, generator.previewUpdateCount]).toEqual([false, 2]);
+    });
+
     test("tell about a failure when the line stays, not while the user moves it", async () => {
         const generator = createGenerator();
         generator.setPreviewFrame(makePreviewFrame());

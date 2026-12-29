@@ -4,8 +4,8 @@ import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
 import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
-import {RequestError} from "services";
-import {type AppStore, type HistogramResult, type ImageFittingResult, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult} from "stores";
+import {ApiService, RequestError, SplatalogueService} from "services";
+import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -475,6 +475,372 @@ describe("ScriptingStore", () => {
             expect(errorOf(() => store.startImageFitting(1, TEXT_REGION, {count: 1}))).toMatchObject({reason: "unsupported_region"});
             Object.assign(appStore.imageFittingStore, {isFitting: true, effectiveFrame: frame});
             expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1}))).toMatchObject({reason: "image_busy"});
+        });
+    });
+
+    describe("alerts and drawing", () => {
+        test("return the alerts and toasts since the last call, and since a given ID", () => {
+            const {store} = createSession();
+            const log = NoticeLog.Instance;
+            store.alerts();
+            log.add("toast", "error", "Tile request failed");
+            log.add("alert", "warning", "Region outside the image");
+            const first = store.alerts();
+            expect(first.notices.map(notice => notice.text)).toEqual(["Tile request failed", "Region outside the image"]);
+            expect(store.alerts().notices).toEqual([]);
+            expect(store.alerts({afterId: first.lastId - 1}).notices.map(notice => notice.text)).toEqual(["Region outside the image"]);
+        });
+
+        test("turn alert dialogs off and on", () => {
+            const {store} = createSession();
+            store.setAlertsShown(false);
+            expect(NoticeLog.Instance.areAlertsShown).toBe(false);
+            store.setAlertsShown(true);
+            expect(NoticeLog.Instance.areAlertsShown).toBe(true);
+        });
+
+        test("report what the view still waits for when the wait times out", async () => {
+            const {store, appStore} = createSession();
+            const waitForImageData = rs.fn(async (_timeoutMs: number) => ["tiles"]);
+            Object.assign(appStore, {waitForImageData});
+            expect(await store.waitForDrawn({timeoutMs: 20})).toEqual({isComplete: false, pending: ["tiles"]});
+            expect(waitForImageData).toHaveBeenCalledWith(20);
+            waitForImageData.mockResolvedValue([]);
+            expect(await store.waitForDrawn()).toEqual({isComplete: true, pending: []});
+            expect(waitForImageData).toHaveBeenLastCalledWith(60000);
+        });
+
+        test("describe lists every method of the interface", () => {
+            const {store} = createSession();
+            const methods = Object.entries(store).filter(([, value]) => typeof value === "function");
+            expect(Object.keys(store.describe().methods).sort()).toEqual(methods.map(([name]) => name).sort());
+        });
+    });
+
+    describe("workspaces", () => {
+        function createWorkspaceSession() {
+            const session = createSession();
+            const stored = new Map<string, unknown>([["figure", {name: "figure", files: []}]]);
+            const loads: {resolve: (isLoaded: boolean) => void}[] = [];
+            const workspaceState = {isReadOnly: false, blocker: undefined as string | undefined, isLoading: false, lastLoad: undefined as unknown};
+            const apiService = {
+                getWorkspaceList: rs.fn(async () => [{name: "figure", date: 5, extra: 1}]),
+                getWorkspace: rs.fn(async (name: string) => stored.get(name)),
+                setWorkspace: rs.fn(async (name: string, workspace: object) => ({...workspace, name})),
+                clearWorkspace: rs.fn(async (name: string) => stored.delete(name))
+            };
+            // Define the properties, because the session already has getters for some of them.
+            const workspaceProperties = {
+                apiService,
+                get isWorkspaceStorageReadOnly() {
+                    return workspaceState.isReadOnly;
+                },
+                get workspaceCaptureBlocker() {
+                    return workspaceState.blocker;
+                },
+                get isLoadingWorkspace() {
+                    return workspaceState.isLoading;
+                },
+                get lastWorkspaceLoad() {
+                    return workspaceState.lastLoad;
+                },
+                captureWorkspace: rs.fn(async () => ({workspace: {files: []}, issues: [{kind: "catalog", subject: "a.vot", message: "Catalog a.vot is left out.", hint: "Wait for it."}]})),
+                setActiveWorkspace: rs.fn(),
+                cancelLoadingWorkspace: rs.fn(),
+                loadWorkspace: rs.fn(() => {
+                    WorkspaceRestorer.claimGeneration();
+                    workspaceState.isLoading = true;
+                    return new Promise<boolean>(resolve => loads.push({resolve}));
+                })
+            };
+            Object.defineProperties(session.appStore, Object.getOwnPropertyDescriptors(workspaceProperties));
+            return {...session, apiService, workspaceState, loads};
+        }
+
+        test("are saved, listed and deleted, with the issues of the save", async () => {
+            const {store, apiService, appStore} = createWorkspaceSession();
+            expect(await store.listWorkspaces()).toEqual([{name: "figure", date: 5}]);
+            expect(await store.saveWorkspace("  figure 2 ")).toEqual({
+                name: "figure 2",
+                issues: [{kind: "catalog", subject: "a.vot", message: "Catalog a.vot is left out.", hint: "Wait for it.", outcome: null, reason: null}]
+            });
+            expect(apiService.setWorkspace).toHaveBeenCalledWith("figure 2", {files: []});
+            expect((appStore as unknown as {setActiveWorkspace: ReturnType<typeof rs.fn>}).setActiveWorkspace).toHaveBeenCalled();
+            await store.deleteWorkspace("figure");
+            apiService.getWorkspaceList.mockResolvedValue([]);
+            await expect(store.deleteWorkspace("figure")).rejects.toMatchObject({reason: "workspace_not_found"});
+            apiService.getWorkspaceList.mockResolvedValue([{name: "figure", date: 5, extra: 1}]);
+            await expect(store.deleteWorkspace("figure")).rejects.toMatchObject({reason: "storage_failed"});
+        });
+
+        test("refuse bad names, read-only storage and a session that the GUI would not save", async () => {
+            const {store, workspaceState, apiService} = createWorkspaceSession();
+            await expect(store.saveWorkspace(" ")).rejects.toMatchObject({reason: "invalid_name"});
+            await expect(store.saveWorkspace("a/b")).rejects.toMatchObject({reason: "invalid_name"});
+            workspaceState.blocker = "Cannot save workspace while an animation is playing. Please stop it first.";
+            await expect(store.saveWorkspace("x")).rejects.toMatchObject({reason: "save_blocked"});
+            await expect(store.exportWorkspace()).rejects.toMatchObject({reason: "save_blocked"});
+            workspaceState.blocker = undefined;
+            workspaceState.isReadOnly = true;
+            await expect(store.saveWorkspace("x")).rejects.toMatchObject({reason: "read_only"});
+            await expect(store.deleteWorkspace("x")).rejects.toMatchObject({reason: "read_only"});
+            // An export stores nothing, so it works in read-only mode.
+            expect((await store.exportWorkspace()).workspace).toEqual({files: []});
+            expect(apiService.setWorkspace).not.toHaveBeenCalled();
+        });
+
+        test("are loaded as a job that reports the items left out, one load at a time", async () => {
+            const {store, workspaceState, loads, appStore} = createWorkspaceSession();
+            await expect(store.startLoadWorkspace("missing")).rejects.toMatchObject({reason: "workspace_not_found"});
+            const state = await store.startLoadWorkspace("figure", {checkWindowSize: true});
+            expect(state).toEqual(expect.objectContaining({kind: "workspaceLoad", status: "running", settings: {name: "figure", isImport: false, checkWindowSize: true}}));
+            expect((appStore as unknown as {loadWorkspace: ReturnType<typeof rs.fn>}).loadWorkspace).toHaveBeenCalledWith("figure", false, {workspace: expect.anything()}, {checkWindowSize: true, isUnattended: true});
+            await expect(store.startLoadWorkspace("figure")).rejects.toMatchObject({reason: "workspace_loading"});
+
+            workspaceState.lastLoad = {report: {name: "figure", issues: [{kind: "image", subject: "cube.fits", message: "Skipped the image cube.fits.", outcome: "skipped", reason: "not found"}]}};
+            workspaceState.isLoading = false;
+            loads[0].resolve(true);
+            await settle();
+            expect(store.getJob(state.id)).toEqual(
+                expect.objectContaining({
+                    status: "done",
+                    result: {name: "figure", issues: [{kind: "image", subject: "cube.fits", message: "Skipped the image cube.fits.", hint: null, outcome: "skipped", reason: "not found"}], newerVersion: null}
+                })
+            );
+        });
+
+        test("report a load that fails or that another load replaces, and cancel a load", async () => {
+            const {store, workspaceState, loads, appStore} = createWorkspaceSession();
+            const failed = await store.startLoadWorkspace("figure");
+            workspaceState.lastLoad = {error: 'Could not load workspace "figure"'};
+            workspaceState.isLoading = false;
+            loads[0].resolve(false);
+            await settle();
+            expect(store.getJob(failed.id)).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: 'Could not load workspace "figure"'}));
+
+            const replaced = await store.startLoadWorkspace("figure");
+            workspaceState.lastLoad = undefined;
+            workspaceState.isLoading = false;
+            loads[1].resolve(false);
+            await settle();
+            expect(store.getJob(replaced.id)).toEqual(expect.objectContaining({status: "failed", code: "workspace_loaded"}));
+
+            const cancelled = await store.startLoadWorkspace("figure");
+            store.cancelJob(cancelled.id);
+            expect(store.getJob(cancelled.id).status).toBe("cancelled");
+            expect((appStore as unknown as {cancelLoadingWorkspace: ReturnType<typeof rs.fn>}).cancelLoadingWorkspace).toHaveBeenCalledTimes(1);
+        });
+
+        test("do not cancel a newer load, such as one that the user started", async () => {
+            const {store, appStore} = createWorkspaceSession();
+            const job = await store.startLoadWorkspace("figure");
+            WorkspaceRestorer.claimGeneration();
+
+            store.cancelJob(job.id);
+
+            expect(store.getJob(job.id).status).toBe("cancelled");
+            expect((appStore as unknown as {cancelLoadingWorkspace: ReturnType<typeof rs.fn>}).cancelLoadingWorkspace).not.toHaveBeenCalled();
+        });
+
+        test("do not report the error of a newer load", async () => {
+            const {store, workspaceState, loads} = createWorkspaceSession();
+            const job = await store.startLoadWorkspace("figure");
+            // A newer load starts and fails before this load returns.
+            WorkspaceRestorer.claimGeneration();
+            workspaceState.lastLoad = {error: 'Could not load workspace "other"'};
+            workspaceState.isLoading = false;
+
+            loads[0].resolve(false);
+            await settle();
+
+            expect(store.getJob(job.id)).toEqual(expect.objectContaining({status: "failed", code: "workspace_loaded"}));
+        });
+
+        test("are imported with the same checks as a stored workspace, without a stored name", async () => {
+            const {store, appStore} = createWorkspaceSession();
+            const readWorkspace = rs.spyOn(ApiService, "readWorkspace");
+            readWorkspace.mockReturnValueOnce(undefined);
+            await expect(store.startImportWorkspace({version: "bad"})).rejects.toMatchObject({reason: "invalid_workspace"});
+            // Load the models after the stores, as the app does.
+            const models = await import("models");
+            readWorkspace.mockImplementationOnce(() => {
+                throw new models.NewerWorkspaceError(9);
+            });
+            await expect(store.startImportWorkspace({})).rejects.toMatchObject({reason: "newer_workspace"});
+            readWorkspace.mockReturnValueOnce({name: "shared figure", files: []} as never);
+            const state = await store.startImportWorkspace({name: "shared figure"});
+            expect(state.settings).toEqual({name: "shared figure", isImport: true, checkWindowSize: false});
+            expect((appStore as unknown as {loadWorkspace: ReturnType<typeof rs.fn>}).loadWorkspace).toHaveBeenCalledWith("shared figure", true, expect.anything(), expect.objectContaining({isUnattended: true}));
+        });
+
+        test("fail when the connection is lost", async () => {
+            const {store, state: session} = createWorkspaceSession();
+            const {id} = await store.startLoadWorkspace("figure");
+            runInAction(() => (session.connectionStatus = ConnectionStatus.CLOSED));
+            expect(store.getJob(id)).toMatchObject({status: "failed", code: "connection_lost", errorCode: "ERROR_CANCELLED"});
+        });
+    });
+
+    describe("save jobs", () => {
+        function createSaveSession() {
+            const session = createSession();
+            const saveFile = rs.fn(async (..._args: unknown[]): Promise<CARTA.SaveFileAck.$Properties> => ({success: true}));
+            Object.assign(session.backendService, {saveFile});
+            return {...session, saveFile};
+        }
+
+        test("save the image with the settings filled in, and return the path", async () => {
+            const {store, saveFile} = createSaveSession();
+            const job = await store.startSaveFile(1, {directory: "out/", filename: " cube.fits ", channels: [1, 3, 2], overwrite: true}, {waitMs: 1000});
+            expect(saveFile).toHaveBeenCalledWith(1, "out/", "cube.fits", CARTA.FileType.FITS, undefined, [1, 3, 2], [], true, NaN, true, expect.any(Function));
+            expect(job).toMatchObject({kind: "saveFile", status: "done", result: {fileId: 1, directory: "out/", filename: "cube.fits", path: "out/cube.fits"}});
+        });
+
+        test("cut out a region or a shape", async () => {
+            const {store, saveFile} = createSaveSession();
+            await store.startSaveFile(1, {directory: "", filename: "a", regionId: CLOSED_REGION});
+            const rectangle = {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS};
+            const {settings} = await store.startSaveFile(1, {directory: "", filename: "b", shape: rectangle});
+            const message = {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotationDegrees: 0, referenceFileId: 1};
+            expect(saveFile.mock.calls.map(call => call[4])).toEqual([message, message]);
+            expect(settings).toMatchObject({regionId: null, shape: {...rectangle, rotation: 0, fileId: 1}});
+        });
+
+        test("report an existing file, and the message of another refusal", async () => {
+            const {store, saveFile} = createSaveSession();
+            saveFile.mockRejectedValueOnce(new RequestError("Overwrite the image?", ErrorCode.ERROR_FILE_EXISTS));
+            saveFile.mockRejectedValueOnce(new RequestError("Cannot save image: forbidden path.", ErrorCode.ERROR_NO_PERMISSION));
+            const exists = await store.startSaveFile(1, {directory: "", filename: "cube.image"}, {waitMs: 1000});
+            const forbidden = await store.startSaveFile(1, {directory: "..", filename: "cube.image"}, {waitMs: 1000});
+            expect(exists).toMatchObject({status: "failed", code: "file_exists", errorCode: "ERROR_FILE_EXISTS"});
+            expect(forbidden).toMatchObject({status: "failed", code: "request_failed", errorCode: "ERROR_NO_PERMISSION", error: "Cannot save image: forbidden path"});
+        });
+
+        test("refuse settings that are not valid, a nonlinear spectral axis and read-only mode", () => {
+            const {store, frame, appStore} = createSaveSession();
+            const reasonOf = (settings: object) => (errorOf(() => store.startSaveFile(1, {directory: "", filename: "a", ...settings})) as {reason: string}).reason;
+            expect(errorOf(() => store.startSaveFile(1, undefined as never))).toMatchObject({reason: "invalid_settings"});
+            expect([{filename: "a/b"}, {fileType: "HDF5"}, {fileType: "toString"}, {channels: [2, 9]}, {restFreq: -1}].map(reasonOf)).toEqual(Array(5).fill("invalid_settings"));
+            expect(reasonOf({regionId: POINT_REGION})).toBe("unsupported_region");
+            Object.assign(frame, {isSpectralAxisNonlinear: true});
+            expect(reasonOf({})).toBe("unsupported_image");
+            Object.assign(appStore, {isReadOnly: true});
+            expect(reasonOf({})).toBe("read_only");
+        });
+
+        test("fail when the connection is lost, and stop only their own request when cancelled", async () => {
+            const {store, state, saveFile, backendService} = createSaveSession();
+            const message = {outputFileName: "b"};
+            saveFile.mockImplementation((...args) => {
+                (args[10] as (sent: object) => void)(message);
+                return new Promise(() => {});
+            });
+            const lost = await store.startSaveFile(1, {directory: "", filename: "a"});
+            runInAction(() => (state.connectionStatus = ConnectionStatus.CLOSED));
+            expect(store.getJob(lost.id)).toMatchObject({status: "failed", code: "connection_lost"});
+
+            runInAction(() => (state.connectionStatus = ConnectionStatus.ACTIVE));
+            const cancelled = await store.startSaveFile(1, {directory: "out", filename: "b"});
+            store.cancelJob(cancelled.id);
+            expect(store.getJob(cancelled.id).status).toBe("cancelled");
+            const isMeant = backendService.cancelMessages.mock.lastCall![0];
+            // Another save of the same file goes on.
+            expect([isMeant(message), isMeant({...message})]).toEqual([true, false]);
+        });
+    });
+
+    describe("line search jobs", () => {
+        const speciesColumn = 0;
+        const restFrequencyColumn = 1;
+        const intensityColumn = 2;
+        const lineListColumn = 3;
+
+        function responseOf(numRows: number) {
+            const column = (values: (i: number) => string) => ({dataType: CARTA.ColumnType.String, stringData: Array.from({length: numRows}, (_, i) => values(i))});
+            return {
+                headers: [
+                    {name: "Species", dataType: CARTA.ColumnType.String, columnIndex: speciesColumn},
+                    {name: "Rest Frequency", dataType: CARTA.ColumnType.Double, columnIndex: restFrequencyColumn},
+                    {name: "CDMS/JPL Intensity", dataType: CARTA.ColumnType.Double, columnIndex: intensityColumn},
+                    {name: "Linelist", dataType: CARTA.ColumnType.String, columnIndex: lineListColumn},
+                    {name: "Shifted Frequency", dataType: CARTA.ColumnType.Double, columnIndex: 9}
+                ],
+                spectralLineData: {
+                    [speciesColumn]: column(i => `CO v=${i}`),
+                    [restFrequencyColumn]: column(i => `${230538 + i}`),
+                    [intensityColumn]: column(i => (i === 0 ? "" : "-4.5")),
+                    [lineListColumn]: column(() => "CDMS")
+                },
+                dataSize: numRows
+            };
+        }
+
+        test("return the lines as rows with stable keys, units and numbers", async () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query").mockResolvedValue(responseOf(2));
+
+            const job = await store.startLineSearch({frequencyMin: 230000, frequencyMax: 231000, intensityLimit: -5}, {waitMs: 1000});
+
+            expect(query).toHaveBeenCalledWith(230000, 231000, -5, expect.any(AbortSignal));
+            expect(job).toEqual(expect.objectContaining({kind: "lineSearch", status: "done", settings: {frequencyMin: 230000, frequencyMax: 231000, intensityLimit: -5, maxRows: 10000}}));
+            expect(job.result).toEqual({
+                columns: [
+                    {key: "species", name: "Species", unit: "", type: "string"},
+                    {key: "restFrequency", name: "Rest Frequency", unit: "MHz", type: "number"},
+                    {key: "intensityCdmsJpl", name: "CDMS/JPL Intensity", unit: "log10(nm^2 MHz)", type: "number"},
+                    {key: "lineList", name: "Linelist", unit: "", type: "string"}
+                ],
+                rows: [
+                    {species: "CO v=0", restFrequency: 230538, intensityCdmsJpl: null, lineList: "CDMS"},
+                    {species: "CO v=1", restFrequency: 230539, intensityCdmsJpl: -4.5, lineList: "CDMS"}
+                ],
+                numRows: 2,
+                truncated: false
+            });
+            expect(JSON.parse(JSON.stringify(job))).toEqual(job);
+        });
+
+        test("search every intensity by default, and cut the rows at maxRows", async () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query").mockResolvedValue(responseOf(5));
+
+            const job = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2, maxRows: 3}, {waitMs: 1000});
+
+            expect(query).toHaveBeenCalledWith(1, 2, undefined, expect.any(AbortSignal));
+            expect(job.result).toEqual(expect.objectContaining({numRows: 3, truncated: true}));
+            expect((job.result as {rows: unknown[]}).rows).toHaveLength(3);
+        });
+
+        test("report the message of a failed request, and abort the request when cancelled", async () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query").mockRejectedValueOnce(new Error("Request failed with status code 502"));
+            const failed = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2}, {waitMs: 1000});
+            expect(failed).toEqual(expect.objectContaining({status: "failed", code: "request_failed", error: "Splatalogue: Request failed with status code 502"}));
+
+            let signal: AbortSignal | undefined;
+            query.mockImplementationOnce((_min, _max, _limit, abortSignal) => {
+                signal = abortSignal;
+                return new Promise((_resolve, reject) => abortSignal?.addEventListener("abort", () => reject(new Error("canceled"))));
+            });
+            const running = await store.startLineSearch({frequencyMin: 1, frequencyMax: 2});
+            store.cancelJob(running.id);
+            await settle();
+            expect(signal?.aborted).toBe(true);
+            expect(store.getJob(running.id)).toEqual(expect.objectContaining({status: "cancelled", code: null, result: null}));
+        });
+
+        test("refuse settings that are not valid, and an offline browser", () => {
+            const {store} = createSession();
+            const query = rs.spyOn(SplatalogueService.Instance, "query");
+            expect(errorOf(() => store.startLineSearch(undefined as never))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startLineSearch({frequencyMin: 2, frequencyMax: 1}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startLineSearch({frequencyMin: -1, frequencyMax: 1}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startLineSearch({frequencyMin: 0, frequencyMax: 20001}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startLineSearch({frequencyMin: 1, frequencyMax: 2, intensityLimit: NaN}))).toMatchObject({reason: "invalid_settings"});
+            expect(errorOf(() => store.startLineSearch({frequencyMin: 1, frequencyMax: 2, maxRows: 0}))).toMatchObject({reason: "invalid_settings"});
+            rs.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+            expect(errorOf(() => store.startLineSearch({frequencyMin: 1, frequencyMax: 2}))).toMatchObject({reason: "offline"});
+            expect(query).not.toHaveBeenCalled();
         });
     });
 });

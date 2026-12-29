@@ -1,5 +1,5 @@
 import {CARTA} from "carta-protobuf";
-import {comparer, makeObservable, observable, reaction, runInAction} from "mobx";
+import {makeObservable, observable, runInAction} from "mobx";
 
 import {ConnectionStatus, Polarizations, RegionId} from "enums";
 import {FULL_POLARIZATIONS} from "models/PolarizationDefinition/PolarizationDefinition";
@@ -23,7 +23,8 @@ import {
 import {pixelToFluxDensityUnit} from "utilities/units/units";
 
 import {channelRangeOf, type ChannelSettings} from "./ChannelRange";
-import {ScriptingError, type ScriptingErrorReason, ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
+import {watchImage} from "./JobWatch";
+import {ScriptingError, ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
 
 /** The basic statistics that a statistics job returns. The positions (Blc, Trc, MinPos, MaxPos) are left out. */
 export const SCRIPTING_STATS_TYPES: CARTA.StatsType[] = [
@@ -44,7 +45,7 @@ export const SCRIPTING_STATS_TYPES: CARTA.StatsType[] = [
 const PROFILE_STATS_TYPES: CARTA.StatsType[] = [...SCRIPTING_STATS_TYPES.filter(type => type !== CARTA.StatsType.NanCount), ...QUANTILE_TYPES];
 
 const LINE_TYPES = [CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE];
-const AREA_TYPES = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.POLYGON];
+export const AREA_TYPES = [CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.POLYGON];
 
 /** The shape of a region that the session does not have, or that a job used. */
 export interface ScriptingShape {
@@ -198,7 +199,7 @@ function hasEnoughPoints({regionType, controlPoints}: ScriptingShape): boolean {
  * @param description - the regions that the analysis can use, for the message.
  * @throws A `ScriptingError` when the image has no such region, or when the shape is not valid.
  */
-function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId: number | null, shape: ScriptingShape | null | undefined, regionTypes: CARTA.RegionType[], description: string): OwnedRegionShape | undefined {
+export function analysisRegionOf(appStore: AppStore, frame: FrameStore, regionId: number | null, shape: ScriptingShape | null | undefined, regionTypes: CARTA.RegionType[], description: string): OwnedRegionShape | undefined {
     const {fileId} = frame.frameInfo;
     if (shape !== undefined && shape !== null) {
         if (regionId !== null) {
@@ -231,31 +232,6 @@ export function channelOf(frame: FrameStore, channel: number | null | undefined)
         throw new ScriptingError("invalid_settings", `The channel must be from 0 to ${last}`);
     }
     return channel;
-}
-
-/**
- * Follows what makes the work on an image useless: a lost connection, a workspace that loads, or the end of the image.
- *
- * @returns a function that stops following.
- */
-export function watchImage(appStore: AppStore, frame: FrameStore, onLost: (reason: ScriptingErrorReason, message: string) => void): () => void {
-    return reaction(
-        () => ({
-            isOpen: appStore.frames.includes(frame),
-            isLoadingWorkspace: appStore.isLoadingWorkspace,
-            isConnected: appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE
-        }),
-        ({isOpen, isLoadingWorkspace, isConnected}) => {
-            if (!isConnected) {
-                onLost("connection_lost", "the connection to the backend was lost");
-            } else if (isLoadingWorkspace) {
-                onLost("workspace_loaded", "a workspace was loaded");
-            } else if (!isOpen) {
-                onLost("image_closed", "the image was closed");
-            }
-        },
-        {equals: comparer.structural}
-    );
 }
 
 /**
