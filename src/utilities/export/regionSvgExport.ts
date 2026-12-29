@@ -581,6 +581,28 @@ function renderSingleRegion(region: RegionStore, frameView: FrameView, layerWidt
             const size = imageSizeToCanvas(cp[1].y, cp[1].x, frameView, layerWidth, layerHeight);
             return renderEllipseRegion(center, size, region.rotation, region, options.pixelRatio, axisScaleX);
         }
+        case CARTA.RegionType.ANNULUS:
+        case CARTA.RegionType.ANNANNULUS: {
+            const group = document.createElementNS(SVG_NS, "g");
+            if (frame?.spatialReference && frame.spatialTransformAST && frame.spatialTransform) {
+                const {outer, inner} = region.getAnnulusApproximation(frame.spatialTransformAST);
+                [outer, inner].forEach(outline =>
+                    group.appendChild(
+                        renderPolygonRegion(
+                            outline.map(point => secondaryImageToCanvas(point, frame, frameView, layerWidth, layerHeight)),
+                            region,
+                            true,
+                            options.pixelRatio
+                        )
+                    )
+                );
+                return group;
+            }
+            const center = imageToCanvas(cp[0].x, cp[0].y, frameView, layerWidth, layerHeight);
+            // The axes are as those of an ellipse.
+            [region.size, region.innerSize].forEach(({x, y}) => group.appendChild(renderEllipseRegion(center, imageSizeToCanvas(y, x, frameView, layerWidth, layerHeight), region.rotation, region, options.pixelRatio, axisScaleX)));
+            return group;
+        }
         case CARTA.RegionType.POLYGON:
         case CARTA.RegionType.ANNPOLYGON: {
             const points = spatialPoints ?? cp.map(point => transformedImageToCanvas(point, frame, frameView, layerWidth, layerHeight));

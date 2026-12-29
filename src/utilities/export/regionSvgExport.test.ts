@@ -266,6 +266,24 @@ describe("renderRegionsToSvg", () => {
         expect(ellipse?.getAttribute("ry")).toBe("20");
     });
 
+    it.each([CARTA.RegionType.ANNULUS, CARTA.RegionType.ANNANNULUS])("draws both outlines of an annulus of type %s", type => {
+        const region = {
+            ...baseRegion(type, [
+                {x: 50, y: 50},
+                {x: 2, y: 8},
+                {x: 1, y: 4}
+            ]),
+            size: {x: 2, y: 8},
+            innerSize: {x: 1, y: 4}
+        };
+        const ellipses = [...renderRegion(region).querySelectorAll("ellipse")];
+
+        expect(ellipses.map(ellipse => [ellipse.getAttribute("rx"), ellipse.getAttribute("ry")])).toEqual([
+            ["80", "20"],
+            ["40", "10"]
+        ]);
+    });
+
     it("uses the annotation font size instead of the text box size", () => {
         const region = {
             ...baseRegion(CARTA.RegionType.ANNTEXT, [
