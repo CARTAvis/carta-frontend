@@ -1637,6 +1637,62 @@ describe("FrameStore coordinates from the backend", () => {
         expect(readFrameSet.mock.calls).toEqual(calls);
     });
 
+    describe("the direction of a position angle", () => {
+        const radians = (degrees: number) => (degrees * Math.PI) / 180;
+        const latitude = radians(60);
+        /** Coordinates around the center of an image, whose axes go to these directions: [east, north] for each pixel along x and y, in steps of 1 arcsec */
+        const open = ([xEast, xNorth]: number[], [yEast, yNorth]: number[]) => {
+            const frame = makeFrame({spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"]) as any;
+            const {width, height} = frame.frameInfo.fileInfoExtended;
+            const [cx, cy] = [(width - 1) / 2, (height - 1) / 2];
+            const size = radians(1 / 3600);
+            const determinant = xEast * yNorth - yEast * xNorth;
+            Object.assign(frame, {isValidWcs: true, defaultWcsSystem: SystemType.ICRS, wcsInfoForTransformation: {}});
+            rs.spyOn(AST, "copy").mockReturnValue({} as AST.FrameSet);
+            (AST.transformPoint as Mock).mockImplementation((_wcs: unknown, x: number, y: number, isForward: boolean = true) => {
+                if (isForward) {
+                    const [dx, dy] = [x - cx, y - cy];
+                    return {x: 1 + ((dx * xEast + dy * yEast) * size) / Math.cos(latitude), y: latitude + (dx * xNorth + dy * yNorth) * size};
+                }
+                const [east, north] = [((x - 1) * Math.cos(latitude)) / size, (y - latitude) / size];
+                return {x: cx + (east * yNorth - north * yEast) / determinant, y: cy + (north * xEast - east * xNorth) / determinant};
+            });
+            return frame as FrameStore;
+        };
+        const turned = [
+            [-Math.cos(radians(25)), Math.sin(radians(25))],
+            [Math.sin(radians(25)), Math.cos(radians(25))]
+        ];
+
+        test.each([
+            ["with the north up", [-1, 0], [0, 1], 120],
+            ["turned by 25 degrees", turned[0], turned[1], 95],
+            ["with the east to the right", [1, 0], [0, 1], 60],
+            ["upside down", [-1, 0], [0, -1], -120]
+        ])("is that of the sky in an image %s", (_name, x, y, expected) => {
+            expect((open(x, y).getDirectionOfPositionAngle(30) * 180) / Math.PI).toBeCloseTo(expected, 3);
+        });
+
+        test("has the north up without coordinates of the sky, and turns with a matched image", () => {
+            const frame = makeFrame({spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"]) as any;
+            Object.assign(frame, {isValidWcs: false});
+            expect(frame.getDirectionOfPositionAngle(0)).toBeCloseTo(Math.PI / 2, 10);
+            const matchWith = (xAxis: number[], yAxis: number[]) => {
+                (AST.transformPoint as Mock).mockImplementation((_mapping: unknown, x: number, y: number) => ({x: x * xAxis[0] + y * yAxis[0], y: x * xAxis[1] + y * yAxis[1]}));
+                runInAction(() => Object.assign(frame, {spatialTransformAST: {}, spatialReference: {center: {x: 0, y: 0}}}));
+            };
+            matchWith([Math.cos(0.5), Math.sin(0.5)], [-Math.sin(0.5), Math.cos(0.5)]);
+            expect(frame.getDirectionOfPositionAngle(0)).toBeCloseTo(Math.PI / 2 + 0.5, 10);
+            expect(frame.getDirectionOfPositionAngle(0, true)).toBeCloseTo(Math.PI / 2 + 0.5, 10);
+
+            // Contours are flipped with the sky, but the image itself is not.
+            matchWith([-1, 0], [0, 1]);
+            runInAction(() => (frame.spatialReference = {center: {x: 1, y: 0}}));
+            expect((frame.getDirectionOfPositionAngle(30) * 180) / Math.PI).toBeCloseTo(120, 6);
+            expect((frame.getDirectionOfPositionAngle(30, true) * 180) / Math.PI).toBeCloseTo(60, 6);
+        });
+    });
+
     const cubeOfTimes = {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3};
     const ctypesWithTime = ["RA---SIN", "DEC--SIN", "FREQ", "STOKES", "TIME"];
 

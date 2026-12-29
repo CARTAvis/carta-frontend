@@ -48,8 +48,9 @@ export interface BeamPlotProps {
  * @param channel - The channel of the beam. It is the current channel if undefined.
  * @param basePosition - The center to use instead of the corner of the panel.
  * @param coveredTop - The height that the cursor information covers at the top of the panel.
+ * @param isOverlaid - Whether the frame is drawn as contours over another image.
  */
-export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: number, basePosition?: Point2D, coveredTop: number = 0): BeamPlotProps | null {
+export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: number, basePosition?: Point2D, coveredTop: number = 0, isOverlaid: boolean = false): BeamPlotProps | null {
     const id = frame.frameInfo.fileId;
     const zoomFrame = frame.spatialReference ?? frame;
     const transformScale = frame.spatialTransform?.scale ?? 1;
@@ -69,10 +70,8 @@ export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: n
     const a = beamProperties.x / 2.0;
     const b = beamProperties.y / 2.0;
     const scale = {x: zoom.x / devicePixelRatio, y: zoom.y / devicePixelRatio};
-    let theta = ((90.0 - beamProperties.angle) * Math.PI) / 180.0;
-    if (frame.spatialTransform) {
-        theta -= frame.spatialTransform.rotation;
-    }
+    // The Y axis of the screen goes down. The other end of the axis is as good.
+    const theta = Math.PI - frame.getDirectionOfPositionAngle(beamProperties.angle, isOverlaid);
 
     // Bounding box of a rotated ellipse: https://math.stackexchange.com/questions/91132/how-to-get-the-limits-of-rotated-ellipse
     const sinTheta = Math.sin(theta);
@@ -100,7 +99,7 @@ export class BeamProfileOverlayComponent extends React.Component<BeamProfileOver
     }
 
     private getPlotProps = (frame: FrameStore, basePosition?: Point2D): BeamPlotProps | null => {
-        return getBeamPlotProps(frame, this.props.padding ?? 0, frame === this.props.frame ? this.props.channel : undefined, basePosition, this.props.coveredTop);
+        return getBeamPlotProps(frame, this.props.padding ?? 0, frame === this.props.frame ? this.props.channel : undefined, basePosition, this.props.coveredTop, frame !== this.props.frame);
     };
 
     private plotBeam(plotProps: BeamPlotProps | null): React.JSX.Element | null {

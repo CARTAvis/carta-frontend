@@ -56,6 +56,7 @@ describe("getPanelSvg", () => {
             effectiveZoomLevel: {x: 2, y: 2},
             spatialReference: null,
             spatialTransform: null,
+            getDirectionOfPositionAngle: (angle: number) => ((90 + angle) * Math.PI) / 180,
             overlayStore: {viewWidth: 120, viewHeight: 100, padding},
             channelMapOuterOverlayStore: {viewWidth: 120, viewHeight: 100, renderHeight: 90, padding},
             channelMapInnerOverlayStore: {

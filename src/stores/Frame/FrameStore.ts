@@ -52,6 +52,7 @@ import {AxisPlaces, type AxisPositions, ColorbarStore, ContourConfigStore, Conto
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
+    add2D,
     ASTSettingsString,
     buildSwappedZWcsSettings,
     clamp,
@@ -734,6 +735,62 @@ export class FrameStore {
             }
         }
         return null;
+    };
+
+    /**
+     * The directions to the north and to the east at the center of the image, in its pixels. They are those of the coordinates of the file,
+     * because the position angles in the file are from its north. Undefined without coordinates of the sky.
+     */
+    @computed private get skyDirections(): {north: Point2D; east: Point2D} | undefined {
+        const wcsCopy = this.isValidWcs && this.defaultWcsSystem && this.wcsInfoForTransformation ? AST.copy(this.wcsInfoForTransformation) : null;
+        if (!wcsCopy) {
+            return undefined;
+        }
+        try {
+            const astString = new ASTSettingsString();
+            astString.add("System", this.defaultWcsSystem);
+            astString.add("Equinox", this.defaultWcsEquinox || undefined);
+            astString.add("Epoch", this.defaultWcsEpoch || undefined);
+            AST.setI(wcsCopy, "Current", 2);
+            AST.set(wcsCopy, astString.toString());
+
+            const {width, height} = this.frameInfo.fileInfoExtended;
+            const center = {x: (width - 1) / 2, y: (height - 1) / 2};
+            const world = transformPoint(wcsCopy, center);
+            const [longitude, latitude] = this.isYX ? [world.y, world.x] : [world.x, world.y];
+            const step = ((this.pixelUnitSizeArcsec?.y ?? 1) * Math.PI) / 648000;
+            const directionTo = (east: number, north: number): Point2D => {
+                const [x, y] = [longitude + (east * step) / Math.cos(latitude), latitude + north * step];
+                return subtract2D(transformPoint(wcsCopy, this.isYX ? {x: y, y: x} : {x, y}, false), center);
+            };
+            const directions = {north: directionTo(0, 1), east: directionTo(1, 0)};
+            return Object.values(directions).every(({x, y}) => isFinite(x) && isFinite(y) && Math.hypot(x, y) > 0) ? directions : undefined;
+        } finally {
+            AST.deleteObject(wcsCopy);
+        }
+    }
+
+    /**
+     * Returns the direction of a position angle, in radians from the X axis toward the Y axis. The image is seen in the pixels of its spatial
+     * reference if it is matched. Without coordinates of the sky, the north is up and the east is to the left.
+     *
+     * @param positionAngle - in degrees, from the north to the east
+     * @param isDrawnOnReference - whether what is drawn follows the sky of the reference, as contours do. The image itself is only turned and scaled.
+     */
+    getDirectionOfPositionAngle = (positionAngle: number, isDrawnOnReference: boolean = false): number => {
+        const angle = (positionAngle * Math.PI) / 180;
+        const {north, east} = this.skyDirections ?? {north: {x: 0, y: 1}, east: {x: -1, y: 0}};
+        const direction = {x: Math.cos(angle) * north.x + Math.sin(angle) * east.x, y: Math.cos(angle) * north.y + Math.sin(angle) * east.y};
+        if (isDrawnOnReference && this.spatialTransformAST) {
+            const {width, height} = this.frameInfo.fileInfoExtended;
+            const center = {x: (width - 1) / 2, y: (height - 1) / 2};
+            const [start, end] = [center, add2D(center, direction)].map(point => transformPoint(this.spatialTransformAST!, point));
+            const {x, y} = subtract2D(end, start);
+            if (isFinite(x) && isFinite(y)) {
+                return Math.atan2(y, x);
+            }
+        }
+        return Math.atan2(direction.y, direction.x) + (this.spatialTransform?.rotation ?? 0);
     };
 
     @computed get beamAllChannels(): CARTA.Beam.$Properties[] {

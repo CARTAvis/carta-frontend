@@ -586,8 +586,8 @@ function buildColorbarSvg(frame: FrameStore, colorbarSettings: OverlayColorbarSe
 /** The space between a beam or a scale bar and the edges of its panel, as in the panels on the screen */
 const CORNER_PADDING = 10;
 
-function getBeamSvgProps(frame: FrameStore, basePosition?: Point2D, channel?: number): BeamSvgProps | null {
-    const plot = getBeamPlotProps(frame, CORNER_PADDING, channel, basePosition);
+function getBeamSvgProps(frame: FrameStore, basePosition?: Point2D, channel?: number, isOverlaid: boolean = false): BeamSvgProps | null {
+    const plot = getBeamPlotProps(frame, CORNER_PADDING, channel, basePosition, 0, isOverlaid);
     return (
         plot && {
             position: plot.position,
@@ -610,7 +610,7 @@ function appendBeams(target: SVGGElement, frame: FrameStore, contourFrames: Fram
         target.appendChild(renderBeamToSvg(basePlot, pixelRatio));
     }
     contourFrames?.forEach(contourFrame => {
-        const plotProps = getBeamSvgProps(contourFrame, basePlot?.position);
+        const plotProps = getBeamSvgProps(contourFrame, basePlot?.position, undefined, true);
         if (plotProps) {
             target.appendChild(renderBeamToSvg(plotProps, pixelRatio));
         }
