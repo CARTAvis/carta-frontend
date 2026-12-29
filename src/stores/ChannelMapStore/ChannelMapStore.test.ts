@@ -1,10 +1,14 @@
 import {rs} from "@rstest/core";
+import {runInAction} from "mobx";
+
+import {AppStore} from "stores";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
 rs.mock("stores", () => ({
     AppStore: {
         Instance: {
+            animatorStore: {stopAnimation: rs.fn()},
             imageViewConfigStore: {
                 visibleImages: [{type: 0, store: {frameInfo: {fileInfoExtended: {depth: 12}}}}]
             }
@@ -25,6 +29,17 @@ describe("ChannelMapStore", () => {
 
             store.setChannelMapEnabled(true);
             expect(store.isChannelMapEnabled).toBe(true);
+        });
+
+        it("stops an animation, because the map waits for its end and has no button to stop it", () => {
+            const {stopAnimation} = AppStore.Instance.animatorStore;
+            runInAction(() => (store.isChannelMapEnabled = false));
+            // The backend must know the end of the animation before the map.
+            const wasEnabled: boolean[] = [];
+            rs.mocked(stopAnimation).mockImplementation(() => wasEnabled.push(store.isChannelMapEnabled));
+
+            store.setChannelMapEnabled(true);
+            expect(wasEnabled).toEqual([false]);
         });
     });
 
