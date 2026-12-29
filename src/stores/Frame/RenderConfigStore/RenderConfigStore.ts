@@ -261,7 +261,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     };
 
-    /** Chooses the scaling and the clip range by a rule, also for the next planes, until the user changes one of them. `AutomaticClip` asks for the quantiles. */
+    /** Chooses the scaling and the clip range by a rule, also for the next planes, until the user changes one of them. `ClipRuleApplier` asks for the quantiles. */
     @action setClipRule = (rule: ClipRule) => {
         this.clipRule = rule;
         this.isClipRulePending = true;
