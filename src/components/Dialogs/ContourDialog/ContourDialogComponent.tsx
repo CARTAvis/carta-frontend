@@ -14,7 +14,7 @@ import {CustomIcon} from "icons/CustomIcons";
 import {type WorkspaceContourDialogSettings, type WorkspaceContourGeneratorSettings} from "models";
 import {AppStore, type DialogSettings} from "stores";
 import {RenderConfigWidgetStore} from "stores/Widgets";
-import {getColorForTheme, getHistogramPlotData, type HistogramPlotData, toExponential, toFixed} from "utilities";
+import {formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData} from "utilities";
 
 import {ContourGeneratorPanelComponent} from "./ContourGeneratorPanel/ContourGeneratorPanelComponent";
 import {ContourStylePanelComponent} from "./ContourStylePanel/ContourStylePanelComponent";
@@ -473,7 +473,7 @@ export class ContourDialogComponent extends React.Component {
 
         const sortedLevels = this.getSortedLevelIndices()
             .map(index => this.levels[index])
-            .map(level => (Math.abs(level) < 0.1 ? toExponential(level, 2) : toFixed(level, 2)));
+            .map(level => formatNumber(level, 6));
 
         const levelPanel = (
             <div className="contour-level-panel">

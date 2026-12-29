@@ -25,6 +25,15 @@ import {
     SUPPORTED_SCALING_TYPES
 } from "utilities";
 
+/** The lowest and the highest value of the pixels of a histogram */
+function getHistogramRange(histogram: CARTA.Histogram.$Properties | null | undefined): {min: number; max: number} | undefined {
+    if (histogram?.firstBinCenter == null || histogram.binWidth == null || !histogram.bins) {
+        return undefined;
+    }
+    const min = histogram.firstBinCenter - 0.5 * histogram.binWidth;
+    return {min, max: min + histogram.bins.length * histogram.binWidth};
+}
+
 export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfig> {
     public static readonly SCALING_TYPES = SUPPORTED_SCALING_TYPES;
 
@@ -67,6 +76,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable numColors: number = 0;
     @observable channelHistogram: CARTA.Histogram.$Properties | undefined = undefined;
     @observable cubeHistogram: CARTA.Histogram.$Properties | null = null;
+    /** The region whose pixels the clip range is chosen from, or null for the image */
+    @observable clipRegionId: number | null = null;
+    @observable.ref clipRegionHistogram: CARTA.Histogram.$Properties | null = null;
     @observable isUsingCubeHistogram: boolean = false;
     @observable isUsingCubeHistogramContours: boolean = false;
     @observable cubeHistogramProgress: number = 0;
@@ -241,6 +253,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     }
 
+    /** What the clip range is chosen from. The histogram of the image is used until that of the region is there. */
+    @computed get clipHistogram() {
+        return this.clipRegionHistogram ?? this.histogram;
+    }
+
     @computed get contourHistogram() {
         if (this.isUsingCubeHistogramContours && this.cubeHistogram) {
             return this.cubeHistogram;
@@ -290,8 +307,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             return;
         }
         this.isClipRulePending = false;
-        const {histogramMin: min, histogramMax: max} = this;
-        const clip = quantiles && min !== undefined && max !== undefined ? getClipByRule(this.clipRule, {...quantiles, min, max}) : undefined;
+        const range = getHistogramRange(this.clipHistogram);
+        const clip = quantiles && range ? getClipByRule(this.clipRule, {...quantiles, ...range}) : undefined;
         if (!clip) {
             this.clippedByRule.delete(this.stokesIndex);
             this.applyPercentile();
@@ -350,6 +367,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @action setUseCubeHistogram = (isUsingCubeHistogram: boolean) => {
         if (isUsingCubeHistogram !== this.isUsingCubeHistogram) {
             this.isUsingCubeHistogram = isUsingCubeHistogram;
+            if (isUsingCubeHistogram) {
+                this.clipRegionId = null;
+                this.clipRegionHistogram = null;
+            }
             this.applyPercentile();
         }
     };
@@ -364,18 +385,49 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     @computed get histogramMin() {
-        if (!this.histogram || this.histogram.firstBinCenter == null || this.histogram.binWidth == null) {
-            return undefined;
-        }
-        return this.histogram.firstBinCenter - 0.5 * this.histogram.binWidth;
+        return getHistogramRange(this.histogram)?.min;
     }
 
     @computed get histogramMax() {
-        if (!this.histogram || this.histogram.firstBinCenter == null || this.histogram.binWidth == null || !this.histogram.bins) {
-            return undefined;
-        }
-        return this.histogram.firstBinCenter + (this.histogram.bins.length - 0.5) * this.histogram.binWidth;
+        return getHistogramRange(this.histogram)?.max;
     }
+
+    /**
+     * Chooses the clip range from the pixels of a region of the shown channel, or of the whole image. It follows the region, unless the range
+     * is a custom one. `ClipRegionFollower` gives the histograms.
+     *
+     * @param regionId - A closed region, or null for the image
+     * @param shouldKeepCustomRange - A workspace restores the region and the custom range together.
+     */
+    @action setClipRegion = (regionId: number | null, shouldKeepCustomRange: boolean = false) => {
+        if (regionId === this.clipRegionId) {
+            return;
+        }
+        this.clipRegionId = regionId;
+        this.clipRegionHistogram = null;
+        if (regionId === null) {
+            this.applyPercentile();
+            return;
+        }
+        this.isUsingCubeHistogram = false;
+        // The user wants another range than the custom one.
+        if (!shouldKeepCustomRange && !this.clipRule && this.selectedPercentile[this.stokesIndex] < 0) {
+            this.resetClip();
+        }
+    };
+
+    @action setClipRegionHistogram = (histogram: CARTA.Histogram.$Properties) => {
+        this.clipRegionHistogram = histogram;
+        this.applyPercentile();
+    };
+
+    /** The region does not exist any more. The range stays as it is. */
+    @action endClipRegion = () => {
+        this.clipRegionId = null;
+        this.clipRegionHistogram = null;
+        this.endClipRule();
+        this.selectedPercentile[this.stokesIndex] = -1;
+    };
 
     /**
      * Set the included histogram fraction for the colormap.
@@ -393,11 +445,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     private clipToPercentile(rank: number): boolean {
         // Find max and min if the rank is 100%
         if (rank === 100) {
-            if (this.histogramMin !== undefined) {
-                this.scaleMin[this.stokesIndex] = this.histogramMin;
-            }
-            if (this.histogramMax !== undefined) {
-                this.scaleMax[this.stokesIndex] = this.histogramMax;
+            const range = getHistogramRange(this.clipHistogram);
+            if (range) {
+                this.scaleMin[this.stokesIndex] = range.min;
+                this.scaleMax[this.stokesIndex] = range.max;
             }
             this.updateSiblings();
             return true;
@@ -408,10 +459,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
 
         const rankComplement = 100 - rank;
-        if (!this.histogram) {
+        if (!this.clipHistogram) {
             return false;
         }
-        const percentiles = getPercentiles(this.histogram, [rankComplement, rank]);
+        const percentiles = getPercentiles(this.clipHistogram, [rankComplement, rank]);
         if (percentiles.length === 2) {
             this.scaleMin[this.stokesIndex] = percentiles[0];
             this.scaleMax[this.stokesIndex] = percentiles[1];
@@ -425,7 +476,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     /** @param histogram - Leave it out for a channel that could not be read. */
     @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties | undefined) => {
         this.channelHistogram = histogram;
-        if (histogram && !this.isUsingCubeHistogram) {
+        if (histogram && !this.isUsingCubeHistogram && this.clipRegionId === null) {
             this.applyPercentile();
         }
     };
@@ -742,6 +793,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
         // Set these values as saved, without asking the backend for anything. The restore asks for the cube histogram itself.
         this.isUsingCubeHistogram = config.useCubeHistogram ?? false;
+        // The restore sets the region when it has made the regions.
+        this.clipRegionId = null;
+        this.clipRegionHistogram = null;
         this.isUsingCubeHistogramContours = config.useCubeHistogramContours ?? false;
         this.updateSiblings();
     };
@@ -816,6 +870,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             useCubeHistogramContours: this.isUsingCubeHistogramContours,
             selectedPercentile: this.selectedPercentile,
             clipRule: this.clipRule ?? undefined,
+            clipRegionId: this.clipRegionId ?? undefined,
             scaleMin: this.scaleMin,
             scaleMax: this.scaleMax,
             visible: this.isVisible

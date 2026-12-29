@@ -211,7 +211,7 @@ describe("ImageFittingStore results", () => {
     test("show the flux in the unit that the backend gives", () => {
         const {frame, setFittingResult} = makeFrame();
         new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [value], integratedFluxValues: [2], integratedFluxErrors: [0.5], integratedFluxUnit: "mJy"});
-        expect(setFittingResult.mock.calls[0][0]).toContain("Integrated flux = 2.000000 \u00b1 0.500000 (mJy)");
+        expect(setFittingResult.mock.calls[0][0]).toContain("Integrated flux = 2 \u00b1 0.5 (mJy)");
     });
 });
 

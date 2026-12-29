@@ -4,7 +4,7 @@ import {drawScatterColorbar, getColorbarTicks, getScatterColorbarWidth} from "./
 
 describe("the colorbar of the scatter plot", () => {
     test.each<[number, number, string[]]>([
-        [1, 1.95, ["1.0", "1.2", "1.4", "1.6", "1.8"]],
+        [1, 1.95, ["1", "1.2", "1.4", "1.6", "1.8"]],
         [-12, 31, ["-10", "0", "10", "20", "30"]],
         [230.5381, 230.5389, ["230.5382", "230.5384", "230.5386", "230.5388"]],
         [3, 3, []],

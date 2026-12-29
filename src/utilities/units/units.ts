@@ -78,13 +78,6 @@ export function toFormattedNotationByDiff(value: number, delta: number): string 
     return trimTrailingDecimals(value.toFixed(precision));
 }
 
-export function formattedNotation(value: number): string | null {
-    if (value === null || isNaN(value)) {
-        return null;
-    }
-    return value < 1e-2 ? toExponential(value, 2) : toFixed(value, 2);
-}
-
 /**
  * Returns how many decimals a pixel value needs in exponential form, so that a hundredth of the spread of the pixels can be seen. It is
  * more than `minDecimals` only if the values are large and differ little, such as dates.
@@ -97,25 +90,6 @@ export function getPixelValueDecimals(value: number, spread: number | null | und
     // More decimals than the pixel has would show digits that are not in the file.
     const maxDecimals = Math.fround(value) === value ? 8 : 15;
     return Number.isFinite(decimals) ? Math.min(Math.max(decimals, minDecimals), maxDecimals) : minDecimals;
-}
-
-export function formattedExponential(val: number, digits: number, unit: string = "", shouldTrim: boolean = true, shouldPad: boolean = false) {
-    let valString = toExponential(val, digits);
-    if (shouldTrim) {
-        // remove unnecessary trailing decimals
-        valString = valString.replace(/0+e/, "e");
-        valString = valString.replace(".e", ".0e");
-        // strip unnecessary exponential notation
-        valString = valString.replace("e+0", "");
-    }
-    if (shouldPad && val >= 0) {
-        valString = " " + valString;
-    }
-    // append unit
-    if (unit && unit.length) {
-        valString = `${valString} ${unit}`;
-    }
-    return valString;
 }
 
 export function formattedFrequency(freqGHz: number): string | null {
