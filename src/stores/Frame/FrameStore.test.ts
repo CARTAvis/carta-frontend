@@ -1,4 +1,4 @@
-import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, type Mock, rs, test} from "@rstest/core";
+import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, type Mock, type MockInstance, rs, test} from "@rstest/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
@@ -8,7 +8,7 @@ import {AppToaster} from "components/Shared";
 import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
-import {TileService} from "../../services";
+import {BackendService, TileService} from "../../services";
 import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
 
 const STOKES_CUBEFRAME_INFO: FrameInfo = {
@@ -217,6 +217,58 @@ describe("FrameStore", () => {
 
             expect(frame.skyRefIs).toBe(SkyRefIs.Pole);
             expect(AST.createOffsetFrameset).toHaveBeenLastCalledWith(frame.wcsInfo, 0, 0, 1, 2, SkyRefIs.Pole);
+        });
+    });
+
+    describe("arrived contour levels", () => {
+        let frame: FrameStore;
+        let send: MockInstance;
+        const receive = (level: number, progress: number, channel: number = 0) =>
+            frame.updateFromContourData({fileId: 0, channel, stokes: 0, progress, contourSets: [{level, rawCoordinates: new Uint8Array(), rawStartIndices: new Uint8Array(), decimationFactor: 0}]} as unknown as CARTA.ContourImageData);
+
+        beforeEach(() => {
+            frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            send = rs.spyOn(BackendService.Instance, "setContourParameters").mockReturnValue(true);
+            frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.NoSmoothing, 1);
+            frame.applyContours();
+        });
+
+        afterEach(() => {
+            send.mockRestore();
+        });
+
+        test("are the levels that the backend has fully sent", () => {
+            receive(1, 0.5);
+            expect(frame.arrivedContourLevels).toEqual([]);
+            receive(1, 1);
+            expect(frame.arrivedContourLevels).toEqual([1]);
+        });
+
+        test("are none when the settings changed since they were sent", () => {
+            receive(1, 1);
+            frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.BlockAverage, 4);
+            expect(frame.arrivedContourLevels).toEqual([]);
+            frame.contourConfig.setContourConfiguration([1, 2], CARTA.SmoothingMode.NoSmoothing, 1);
+            expect(frame.arrivedContourLevels).toEqual([1]);
+        });
+
+        test("leave out the contours of another channel", () => {
+            receive(1, 1, 1);
+            expect(frame.arrivedContourLevels).toEqual([]);
+        });
+
+        test("are none after the contours are cleared", () => {
+            receive(1, 1);
+            frame.clearContours();
+            expect(frame.arrivedContourLevels).toEqual([]);
+        });
+
+        test("are none when the settings could not be sent", () => {
+            frame.clearContours();
+            send.mockReturnValue(false);
+            frame.applyContours();
+            receive(1, 1);
+            expect(frame.arrivedContourLevels).toEqual([]);
         });
     });
 
