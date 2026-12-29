@@ -2,7 +2,7 @@ import {action, computed, makeObservable, observable} from "mobx";
 import type {ConfigurableStore, Point2D} from "models";
 
 import {CatalogOverlay, type CatalogPlotType, DragMode} from "enums";
-import {toExponential} from "utilities";
+import {formatNumber} from "utilities";
 
 export interface CatalogPlotWidgetStoreProps {
     xColumnName: string;
@@ -38,7 +38,7 @@ type Fitting = {intercept: number; slope: number; cov00: number; cov01: number; 
 type Statistic = {mean: number; count: number; validCount: number; std: number; min: number; max: number; rms: number};
 
 export class CatalogPlotWidgetStore implements ConfigurableStore<CatalogPlotWidgetConfig, Partial<CatalogPlotWidgetConfig>> {
-    private static readonly Decimals = 4;
+    private static readonly Digits = 5;
     @observable indicatorInfo: Point2D | undefined = undefined;
     @observable scatterBorder: Border | undefined = undefined;
     @observable dragMode: DragMode | false = DragMode.Select;
@@ -223,15 +223,15 @@ export class CatalogPlotWidgetStore implements ConfigurableStore<CatalogPlotWidg
 
     @computed get fittingResultString(): string {
         if (this.isFittingResultVisible && this.fitting) {
-            const sqrtCov00 = toExponential(Math.sqrt(this.fitting.cov00), CatalogPlotWidgetStore.Decimals);
-            const sqrtCov11 = toExponential(Math.sqrt(this.fitting.cov11), CatalogPlotWidgetStore.Decimals);
-            return `${this.yColumnName} = ${toExponential(this.fitting.intercept, CatalogPlotWidgetStore.Decimals)} + ${toExponential(this.fitting.slope, CatalogPlotWidgetStore.Decimals)} ${this.xColumnName}\ncov00 = ${toExponential(
+            const sqrtCov00 = formatNumber(Math.sqrt(this.fitting.cov00), CatalogPlotWidgetStore.Digits);
+            const sqrtCov11 = formatNumber(Math.sqrt(this.fitting.cov11), CatalogPlotWidgetStore.Digits);
+            return `${this.yColumnName} = ${formatNumber(this.fitting.intercept, CatalogPlotWidgetStore.Digits)} + ${formatNumber(this.fitting.slope, CatalogPlotWidgetStore.Digits)} ${this.xColumnName}\ncov00 = ${formatNumber(
                 this.fitting.cov00,
-                CatalogPlotWidgetStore.Decimals
-            )}, cov01 = ${toExponential(this.fitting.cov01, CatalogPlotWidgetStore.Decimals)}, cov11 = ${toExponential(
+                CatalogPlotWidgetStore.Digits
+            )}, cov01 = ${formatNumber(this.fitting.cov01, CatalogPlotWidgetStore.Digits)}, cov11 = ${formatNumber(
                 this.fitting.cov11,
-                CatalogPlotWidgetStore.Decimals
-            )}\nsqrt(cov00) = ${sqrtCov00}, sqrt(cov11) = ${sqrtCov11}\nrss = ${toExponential(this.fitting.rss, CatalogPlotWidgetStore.Decimals)}`;
+                CatalogPlotWidgetStore.Digits
+            )}\nsqrt(cov00) = ${sqrtCov00}, sqrt(cov11) = ${sqrtCov11}\nrss = ${formatNumber(this.fitting.rss, CatalogPlotWidgetStore.Digits)}`;
         }
         return "";
     }
@@ -256,13 +256,10 @@ export class CatalogPlotWidgetStore implements ConfigurableStore<CatalogPlotWidg
 
     @computed get statisticString(): string {
         if (this.isStatisticEnabled && this.isStatisticResultVisible && this.statistic) {
-            return `${this.statisticColumnName} - count: ${this.statistic.count}, valid count: ${this.statistic.validCount}, mean: ${toExponential(this.statistic.mean, CatalogPlotWidgetStore.Decimals)}, rms: ${toExponential(
+            return `${this.statisticColumnName} - count: ${this.statistic.count}, valid count: ${this.statistic.validCount}, mean: ${formatNumber(this.statistic.mean, CatalogPlotWidgetStore.Digits)}, rms: ${formatNumber(
                 this.statistic.rms,
-                CatalogPlotWidgetStore.Decimals
-            )}, stddev: ${toExponential(this.statistic.std, CatalogPlotWidgetStore.Decimals)}, min: ${toExponential(this.statistic.min, CatalogPlotWidgetStore.Decimals)}, max: ${toExponential(
-                this.statistic.max,
-                CatalogPlotWidgetStore.Decimals
-            )}`;
+                CatalogPlotWidgetStore.Digits
+            )}, stddev: ${formatNumber(this.statistic.std, CatalogPlotWidgetStore.Digits)}, min: ${formatNumber(this.statistic.min, CatalogPlotWidgetStore.Digits)}, max: ${formatNumber(this.statistic.max, CatalogPlotWidgetStore.Digits)}`;
         }
         return "";
     }

@@ -107,6 +107,6 @@ describe("SpatialProfilerComponent", () => {
             ]
         });
         smoothingStore.setType(SmoothingType.DECIMATION);
-        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 7.0)");
+        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 7)");
     });
 });

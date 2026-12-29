@@ -8,7 +8,7 @@ import type {Point2D} from "models";
 
 import {ImageViewComponent, OffsetCoordinateControlsComponent} from "components";
 import {AnnotationMenuComponent, ExportImageMenuComponent} from "components/Shared";
-import {ImageViewLayer, RegionMode, SystemType} from "enums";
+import {ImageViewLayer, NumberFormatType, RegionMode, SystemType} from "enums";
 import {CustomIcon, type CustomIconName} from "icons/CustomIcons";
 import {AppStore} from "stores";
 import {type FrameStore, RegionStore} from "stores/Frame";
@@ -198,6 +198,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
 
         const coordinateSystem = overlay.global.system;
 
+        const isDegrees = overlay.numbers.formatTypeX === NumberFormatType.Degrees;
         const coordinateSystemMenu = (
             <Menu>
                 <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Auto)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Auto)} />
@@ -207,6 +208,25 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                 <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Ecliptic)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Ecliptic)} />
                 <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.ICRS)} onClick={() => this.handleCoordinateSystemClicked(SystemType.ICRS)} />
                 <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Image)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Image)} />
+                <MenuDivider title="Format" />
+                {[
+                    {text: "Degrees", isActive: isDegrees, x: NumberFormatType.Degrees, y: NumberFormatType.Degrees},
+                    {text: "Sexagesimal", isActive: !isDegrees, x: NumberFormatType.HMS, y: NumberFormatType.DMS}
+                ].map(({text, isActive, x, y}) => (
+                    <MenuItem
+                        key={text}
+                        text={text}
+                        icon={isActive ? "tick" : "blank"}
+                        disabled={!overlay.isWcsCoordinates}
+                        onClick={() => {
+                            overlay.numbers.setFormatX(x);
+                            overlay.numbers.setFormatY(y);
+                            overlay.numbers.setCustomFormat(true);
+                        }}
+                        data-testid={`coordinate-format-${text.toLowerCase()}`}
+                    />
+                ))}
+                <MenuDivider />
                 <FormGroup inline={false} className="offset-group">
                     <Switch className="offset-switch" disabled={frame.isPVImage || frame.isSwappedZ || frame.isUVImage} checked={frame.isOffsetCoord} onChange={frame.toggleOffsetCoord} label="Offset" />
                     <Collapse isOpen={frame.isOffsetCoord}>

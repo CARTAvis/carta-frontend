@@ -12,7 +12,7 @@ import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FormatIntensityUnit, FULL_
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type ShownStatistics} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {StatsWidgetStore} from "stores/Widgets";
-import {exportTsvFile, pixelToFluxDensityUnit, toExponential} from "utilities";
+import {exportTsvFile, formatNumber, pixelToFluxDensityUnit, withUnit} from "utilities";
 
 import "./StatsComponent.scss";
 
@@ -157,7 +157,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
 
     private formatTableValue = (value: number | null | undefined, unit: string): StatsTableValue => {
         return {
-            num: value == null ? "" : toExponential(value, 12),
+            num: value == null ? "" : formatNumber(value, 13),
             unit: value == null || isFinite(value) ? unit : ""
         };
     };
@@ -299,9 +299,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
             const rows = this.getTableRows().map(({name, type, value}) => (
                 <tr key={type}>
                     <td style={{width: StatsComponent.NameColumnWidth}}>{name}</td>
-                    <td>
-                        {value.num} {FormatIntensityUnit(value.unit)}
-                    </td>
+                    <td>{withUnit(value.num, FormatIntensityUnit(value.unit))}</td>
                 </tr>
             ));
 

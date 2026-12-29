@@ -13,7 +13,7 @@ import {FormatIntensityUnit, type Point2D, type WCSPoint2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type SpatialProfileStore, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {SpatialProfileWidgetStore} from "stores/Widgets";
-import {ASTSettingsString, binarySearchByX, clamp, formattedExponential, getColorForTheme, getPixelValueDecimals, isAstBadPoint, isAstBadWCSPoint, MeanRms, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
+import {ASTSettingsString, binarySearchByX, clamp, formatNumber, getColorForTheme, getPixelValueDecimals, isAstBadPoint, isAstBadWCSPoint, MeanRms, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -505,7 +505,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
     };
 
     private formatValue(value: number): string {
-        return formattedExponential(value, this.frame?.pixelValueDecimals(value) ?? 5);
+        return formatNumber(value, (this.frame?.pixelValueDecimals(value) ?? 5) + 1);
     }
 
     private genProfilerInfo = (): string[] => {
@@ -515,7 +515,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 // handle the value when cursor is in profiler
                 if (this.pointInfo && this.nearestCursorPoint) {
                     const wcsLabel = this.pointInfo?.infoWCS && !this.lineAxis ? `WCS: ${this.widgetStore.isXProfile ? this.pointInfo.infoWCS.x : this.pointInfo.infoWCS.y}, ` : "";
-                    const xLabel = this.lineAxis ? `${this.lineAxis.label}: ${formattedExponential(this.nearestCursorPoint.x, 5)} ${this.lineAxis.unit ?? ""}, ` : `Image: ${this.nearestCursorPoint.x} px, `;
+                    const xLabel = this.lineAxis ? `${this.lineAxis.label}: ${formatNumber(this.nearestCursorPoint.x, 6)} ${this.lineAxis.unit ?? ""}, ` : `Image: ${this.nearestCursorPoint.x} px, `;
                     const valueLabel = `${this.nearestCursorPoint.y !== undefined ? this.formatValue(this.nearestCursorPoint.y) : ""}`;
 
                     const smoothedProfilerInfo = this.genSmoothedProfilerInfo(this.plotData?.smoothingValues);
@@ -549,11 +549,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             }
             if (this.widgetStore.isMeanRmsVisible) {
                 if (this.widgetStore.smoothingStore.type === SmoothingType.NONE) {
-                    profilerInfo.push(` Mean/RMS: ${formattedExponential(this.plotData.yMean, getPixelValueDecimals(this.plotData.yMean, this.plotData.yRms, 2)) + " / " + formattedExponential(this.plotData.yRms, 2)}`);
+                    profilerInfo.push(` Mean/RMS: ${formatNumber(this.plotData.yMean, getPixelValueDecimals(this.plotData.yMean, this.plotData.yRms, 2) + 1) + " / " + formatNumber(this.plotData.yRms, 3)}`);
                 } else if (!this.widgetStore.smoothingStore.isOverlayOn) {
-                    profilerInfo.push(
-                        ` Mean/RMS: ${formattedExponential(this.plotData.ySmoothedMean, getPixelValueDecimals(this.plotData.ySmoothedMean, this.plotData.ySmoothedRms, 2)) + " / " + formattedExponential(this.plotData.ySmoothedRms, 2)}`
-                    );
+                    profilerInfo.push(` Mean/RMS: ${formatNumber(this.plotData.ySmoothedMean, getPixelValueDecimals(this.plotData.ySmoothedMean, this.plotData.ySmoothedRms, 2) + 1) + " / " + formatNumber(this.plotData.ySmoothedRms, 3)}`);
                 }
             }
         }
@@ -563,8 +561,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
     private genSmoothedProfilerInfo = (smoothedData: Point2D[], pointXValue?: number): string | null => {
         let profilerInfo = "";
         const nearest = binarySearchByX(smoothedData, pointXValue ?? this.widgetStore.cursorX);
-        const smoothedXLabel =
-            this.lineAxis && nearest?.point?.x != null ? `${this.lineAxis.label}: ${formattedExponential(nearest.point.x, 5)} ${this.lineAxis.unit ?? ""}, ` : nearest?.point?.x != null ? `Image: ${nearest.point.x} px, ` : "";
+        const smoothedXLabel = this.lineAxis && nearest?.point?.x != null ? `${this.lineAxis.label}: ${formatNumber(nearest.point.x, 6)} ${this.lineAxis.unit ?? ""}, ` : nearest?.point?.x != null ? `Image: ${nearest.point.x} px, ` : "";
 
         if (pointXValue && nearest?.point?.y != null) {
             profilerInfo += this.formatValue(nearest.point.y);

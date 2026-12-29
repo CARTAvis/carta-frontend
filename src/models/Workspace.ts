@@ -124,6 +124,8 @@ export interface WorkspaceRenderConfig {
     selectedPercentile?: number[];
     /** Left out for a percentile or a custom range */
     clipRule?: ClipRule;
+    /** The region whose pixels the clip range is chosen from. Left out for the whole image */
+    clipRegionId?: number;
     scaleMin?: number[];
     scaleMax?: number[];
     visible?: boolean;

@@ -68,6 +68,7 @@ import {
     getAnnulusWcsAxisScale,
     getDefaultWcsFormats,
     getFormattedWCSPoint,
+    getNumberFormat,
     getPixelSizes,
     getPixelValueDecimals,
     getPixelValueFromWCS,
@@ -1739,6 +1740,7 @@ export class FrameStore {
                 const formatStyingY = overlaySettings?.numbers?.formatStringY;
                 const explicitSystem = overlaySettings?.global?.explicitSystem;
                 this.updateWcsSystem(formatStringX, formatStyingY, explicitSystem);
+                getNumberFormat();
                 // Show the cursor in the new system and format without waiting for the cursor to move.
                 untracked(() => this.refreshCursorInfo());
             })
@@ -2289,7 +2291,16 @@ export class FrameStore {
                 }
 
                 if (p.x !== n1.x && p.x !== n2.x && p.y !== n1.y && p.y !== n2.y) {
-                    cursorPosFormatted = {x: p.x, y: p.y};
+                    const extra = getNumberFormat().extraCoordinateDigits;
+                    if (extra) {
+                        const settings = new ASTSettingsString();
+                        settings.add(`Format(${this.dirX})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringX(precisionX + extra) : undefined);
+                        settings.add(`Format(${this.dirY})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringY(precisionY + extra) : undefined);
+                        setAstStringSystem(settings, system, overlaySettings.global);
+                        cursorPosFormatted = AST.getFormattedCoordinates(this.wcsInfo, normalizedNeighbourhood[0].x, normalizedNeighbourhood[0].y, settings.toString(), true);
+                    } else {
+                        cursorPosFormatted = {x: p.x, y: p.y};
+                    }
                     break;
                 }
 

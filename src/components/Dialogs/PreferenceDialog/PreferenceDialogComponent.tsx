@@ -21,7 +21,23 @@ import {
     ScalingSelectComponent,
     ScrollShadow
 } from "components/Shared";
-import {BeamType, ContourGeneratorType, ConvertToGB, CursorInfoVisibility, DialogId, FileFilterMode, FrameScaling, HelpType, LastSessionMode, OverlayCorner, PasteOffsetUnit, PreferenceDialogTabs, PreferenceKeys, TelemetryMode} from "enums";
+import {
+    BeamType,
+    ContourGeneratorType,
+    ConvertToGB,
+    CursorInfoVisibility,
+    DialogId,
+    FileFilterMode,
+    FrameScaling,
+    HelpType,
+    LastSessionMode,
+    NumberNotation,
+    OverlayCorner,
+    PasteOffsetUnit,
+    PreferenceDialogTabs,
+    PreferenceKeys,
+    TelemetryMode
+} from "enums";
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
@@ -284,6 +300,29 @@ export class PreferenceDialogComponent extends React.Component {
                         <option value={LastSessionMode.Ask}>Ask before restoring</option>
                         <option value={LastSessionMode.Always}>Always restore</option>
                         <option value={LastSessionMode.Never}>Never restore</option>
+                    </HTMLSelect>
+                </FormGroup>
+                <FormGroup inline={true} label="Digits of values">
+                    <HTMLSelect value={preference.numberDigits} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_NUMBER_DIGITS, Number(ev.currentTarget.value))} data-testid="number-digits-select">
+                        <option value={0}>Automatic</option>
+                        {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(digits => (
+                            <option key={digits} value={digits}>{`${digits} significant digits`}</option>
+                        ))}
+                    </HTMLSelect>
+                </FormGroup>
+                <FormGroup inline={true} label="Notation of values">
+                    <HTMLSelect value={preference.numberNotation} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_NUMBER_NOTATION, ev.currentTarget.value)} data-testid="number-notation-select">
+                        <option value={NumberNotation.Automatic}>Automatic</option>
+                        <option value={NumberNotation.Decimal}>Decimal (0.0286)</option>
+                        <option value={NumberNotation.Scientific}>Scientific (2.86e-2)</option>
+                    </HTMLSelect>
+                </FormGroup>
+                <FormGroup inline={true} label="Digits of coordinates">
+                    <HTMLSelect value={preference.extraCoordinateDigits} onChange={ev => preference.setPreference(PreferenceKeys.GLOBAL_EXTRA_COORDINATE_DIGITS, Number(ev.currentTarget.value))} data-testid="coordinate-digits-select">
+                        <option value={0}>Automatic</option>
+                        {[1, 2, 3, 4].map(digits => (
+                            <option key={digits} value={digits}>{`${digits} more`}</option>
+                        ))}
                     </HTMLSelect>
                 </FormGroup>
                 <FormGroup inline={true} label="File list">

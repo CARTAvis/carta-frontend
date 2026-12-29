@@ -13,6 +13,7 @@ import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {
     add2D,
     angle2D,
+    formatFittedValue,
     formattedArcsec,
     getFormattedWCSPoint,
     getPixelValueFromWCS,
@@ -437,9 +438,9 @@ export class ImageFittingStore {
         log += this.getRegionInfoLog(frame, regionId, fovInfo) + "\n";
         log += (answer.log ?? "") + "\n";
 
-        const toFixFormat = (param: string, value: number | string | null | undefined, error: number | null | undefined, unit: string | undefined, isFixed: boolean): string => {
-            const valueString = typeof value === "string" ? value : value?.toFixed(6);
-            const errorString = isFixed ? "" : " \u00b1 " + error?.toFixed(6);
+        const toShownFormat = (param: string, value: number | string | null | undefined, error: number | null | undefined, unit: string | undefined, isFixed: boolean): string => {
+            const valueString = typeof value === "string" ? value : formatFittedValue(value ?? NaN);
+            const errorString = isFixed ? "" : " \u00b1 " + formatFittedValue(error ?? NaN);
             return `${param} = ${valueString}${errorString}${unit ? ` (${unit})` : ""}${isFixed ? " (fixed)" : ""}\n`;
         };
         const toExpFormat = (param: string, value: number | string | null | undefined, error: number | null | undefined, unit: string | undefined, isFixed: boolean): string => {
@@ -461,14 +462,14 @@ export class ImageFittingStore {
             log += `Component #${i + 1}:\n`;
             const [isCenterFixedX, isCenterFixedY, isAmplitudeFixed, isFwhmFixedX, isFwhmFixedY, isPaFixed] = fixedParams.slice(i * 6, i * 6 + 6);
             if (!frame.wcsInfoForTransformation || !frame.pixelUnitSizeArcsec) {
-                results += toFixFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
-                results += toFixFormat("Center Y       ", value.center?.y, error.center?.y, "px", isCenterFixedY);
-                results += toFixFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
-                results += toFixFormat("FWHM Major Axis", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
-                results += toFixFormat("FWHM Minor Axis", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
-                results += toFixFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
+                results += toShownFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
+                results += toShownFormat("Center Y       ", value.center?.y, error.center?.y, "px", isCenterFixedY);
+                results += toShownFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
+                results += toShownFormat("FWHM Major Axis", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
+                results += toShownFormat("FWHM Minor Axis", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
+                results += toShownFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
-                    results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
+                    results += toShownFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
 
                 log += toExpFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
@@ -515,14 +516,14 @@ export class ImageFittingStore {
                     fwhmErrorWCS.y = AngularSize.convertValueFromArcsec(fwhmErrorWCS.y, fwhmUnit);
                 }
 
-                results += toFixFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
-                results += toFixFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
-                results += toFixFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
-                results += toFixFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
-                results += toFixFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
-                results += toFixFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
+                results += toShownFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
+                results += toShownFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
+                results += toShownFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
+                results += toShownFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
+                results += toShownFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
+                results += toShownFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
-                    results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
+                    results += toShownFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
 
                 log += toExpFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
@@ -543,7 +544,7 @@ export class ImageFittingStore {
             log += "\n";
         }
 
-        results += toFixFormat("Background     ", offsetValue, offsetError, frame.requiredUnit, fixedParams[fixedParams.length - 1]);
+        results += toShownFormat("Background     ", offsetValue, offsetError, frame.requiredUnit, fixedParams[fixedParams.length - 1]);
         log += toExpFormat("Background     ", offsetValue, offsetError, frame.requiredUnit, fixedParams[fixedParams.length - 1]);
 
         frame.setFittingResult(results);

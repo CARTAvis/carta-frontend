@@ -10,6 +10,9 @@ export enum PreferenceKeys {
     GLOBAL_THEME = "theme",
     GLOBAL_AUTOLAUNCH = "autoLaunch",
     GLOBAL_LAST_SESSION = "lastSession",
+    GLOBAL_NUMBER_DIGITS = "numberDigits",
+    GLOBAL_NUMBER_NOTATION = "numberNotation",
+    GLOBAL_EXTRA_COORDINATE_DIGITS = "extraCoordinateDigits",
     GLOBAL_FILE_FILTER_MODE = "fileFilterMode",
     GLOBAL_CURSOR_POSITION = "cursorPosition",
     GLOBAL_ZOOM_MODE = "zoomMode",
@@ -153,6 +156,14 @@ export enum CursorInfoVisibility {
 }
 
 /** What CARTA does when it opens with the sessions that were open when it was closed */
+/** How values are written */
+export enum NumberNotation {
+    /** With an exponent only for very small and very large values */
+    Automatic = "automatic",
+    Decimal = "decimal",
+    Scientific = "scientific"
+}
+
 export enum LastSessionMode {
     Ask = "ask",
     Always = "always",

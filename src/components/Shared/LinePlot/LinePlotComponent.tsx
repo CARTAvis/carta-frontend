@@ -10,7 +10,7 @@ import {ResizeDetector} from "components/Shared";
 import {InteractionMode, LinePlotSelectingMode, type PlotType, TickType, ZoomMode} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
-import {clamp, exportTsvFile, getExportFileName, type NonlinearAxis, toExponential} from "utilities";
+import {clamp, exportTsvFile, getExportFileName, getNumberFormat, type NonlinearAxis, toExponential} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
 import {type MultiPlotProps, PlotContainerComponent, type PlotContainerProps} from "./PlotContainer/PlotContainerComponent";
@@ -1262,7 +1262,9 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                     tabIndex={0}
                     data-testid={this.props.testId ? this.props.testId + "-plot" : "profiler-plot"}
                 >
-                    {this.width > 0 && this.height > 0 && <PlotContainerComponent {...this.getPlotContainerProps()} plotRefUpdated={this.onPlotRefUpdated} chartAreaUpdated={this.updateChart} width={this.width} height={this.height} />}
+                    {this.width > 0 && this.height > 0 && (
+                        <PlotContainerComponent {...this.getPlotContainerProps()} numberFormat={getNumberFormat()} plotRefUpdated={this.onPlotRefUpdated} chartAreaUpdated={this.updateChart} width={this.width} height={this.height} />
+                    )}
                     {this.width > 0 && this.height > 0 && (
                         <Stage
                             className={"annotation-stage"}

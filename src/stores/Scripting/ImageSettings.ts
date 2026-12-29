@@ -1,11 +1,16 @@
+import {type CARTA} from "carta-protobuf";
 import {runInAction, when} from "mobx";
 
 import {type ClipRule, ConnectionStatus, FrameScaling, type SpectralSystem, SpectralType, type SpectralUnit} from "enums";
 import {type Point2D, SPECTRAL_DEFAULT_UNIT} from "models";
 import {type AppStore, ChannelMapStore} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, RenderConfigStore} from "stores/Frame";
+import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {hasPixels} from "stores/RegionAnalysis/ClipRegionFollower";
+import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SUPPORTED_SCALING_TYPES} from "utilities";
 
+import {isAnalysisRegion} from "./AnalysisJobs";
 import {ScriptingError} from "./ScriptingJob";
 
 // The setters of the stores, which the GUI uses, ignore or clamp a value that is not valid. The functions here take all values of one
@@ -135,27 +140,84 @@ export function setRasterScaling(appStore: AppStore, fileId: number, settings: R
     });
 }
 
+/** How the clip range is chosen: by a rule or a percentile, from the pixels of a region or of the image. */
+export interface ClipSettings {
+    /** Chooses the scaling as well */
+    rule?: ClipRule;
+    /** From 0 to 100. The range follows the shown plane only for the percentiles that the GUI has. */
+    percentile?: number;
+    /** A closed region of the image. The default, or null, is the whole image. */
+    regionId?: number | null;
+}
+
 /**
- * Chooses the scaling and the clip range of the raster image by a rule, also for the planes that it shows later.
+ * Chooses the clip range of the raster image, also for the planes that it shows later, and for the region when it moves.
  *
- * @returns after the rule is applied. An image that is not shown yet, or that is in an animation, gets its range later.
- * @throws A `ScriptingError` when the image is not open, or when there is no such rule. Then nothing has changed.
+ * @returns after the range is applied. An image that is not shown yet, or that is in an animation, gets its range later.
+ * @throws A `ScriptingError` when the image is not open, or when a setting is not valid. Then nothing has changed. Also when the pixels of
+ *         the region cannot be read.
  */
-export async function setClipRule(appStore: AppStore, fileId: number, rule: ClipRule): Promise<void> {
+export async function setClip(appStore: AppStore, fileId: number, settings: ClipSettings): Promise<void> {
     const frame = imageOf(appStore, fileId);
-    if (!isClipRule(rule)) {
-        throw new ScriptingError("invalid_settings", `CARTA has no clip rule ${rule}. It has: ${[...CLIP_RULE_TEXTS.keys()].join(", ")}`, "rule");
+    checkSettingsGiven(settings);
+    const {rule, percentile, regionId = null} = settings;
+    if ((rule === undefined) === (percentile === undefined)) {
+        throw new ScriptingError("invalid_settings", "Give either a clip rule or a percentile");
     }
+    if (rule !== undefined && !isClipRule(rule)) {
+        throw new ScriptingError("invalid_settings", `CARTA has no clip rule ${rule}. It has: ${[...CLIP_RULE_TEXTS.keys()].join(", ")}`, "settings.rule");
+    }
+    if (percentile !== undefined && !(typeof percentile === "number" && percentile >= 0 && percentile <= 100)) {
+        throw new ScriptingError("invalid_settings", "The percentile must be a number from 0 to 100", "settings.percentile");
+    }
+    if (regionId !== null && !isAnalysisRegion(frame.getRegion(regionId))) {
+        throw new ScriptingError("unsupported_region", `Image ${fileId} has no closed region with the ID ${regionId}`, "settings.regionId");
+    }
+
     const {renderConfig} = frame;
-    renderConfig.setClipRule(rule);
-    const isApplied = () => !renderConfig.isClipRulePending && frame.channel === frame.requiredChannel && frame.stokes === frame.requiredStokes;
+    renderConfig.setClipRegion(regionId);
+    if (rule !== undefined) {
+        renderConfig.setClipRule(rule);
+    } else {
+        renderConfig.setPercentileRank(percentile as number);
+    }
+    const isPlaneShown = () => frame.channel === frame.requiredChannel && frame.stokes === frame.requiredStokes;
     const canWait = () =>
-        renderConfig.clipRule === rule &&
+        renderConfig.clipRule === (rule ?? null) &&
+        renderConfig.clipRegionId === regionId &&
         !!renderConfig.histogram &&
         appStore.imageViewConfigStore.visibleFrames.includes(frame) &&
         !appStore.animatorStore.isAnimationActive &&
         appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE;
-    await when(() => isApplied() || !canWait());
+    if (regionId !== null) {
+        await when(() => isPlaneShown() || !canWait());
+        if (canWait()) {
+            await applyClipRegion(appStore, frame, regionId);
+        }
+    }
+    await when(() => (!renderConfig.isClipRulePending && isPlaneShown()) || !canWait());
+    if (percentile !== undefined && !RenderConfigStore.isPercentileValid(percentile) && renderConfig.clipRule === null) {
+        // The GUI shows it as a custom range.
+        renderConfig.setPercentileRank(-1);
+    }
+}
+
+/** Uses the histogram of a region as it is now. The one that is shown can be from before the last change of the region. */
+async function applyClipRegion(appStore: AppStore, frame: FrameStore, regionId: number) {
+    const {channel, stokes, renderConfig} = frame;
+    let histogram: CARTA.Histogram.$Properties;
+    try {
+        const {result} = await appStore.regionAnalyses.calculate({kind: "histogram", frame, channel, stokes, region: requestShapeOf(frame, regionId), histogram: DEFAULT_HISTOGRAM}).result;
+        histogram = result as CARTA.Histogram.$Properties;
+    } catch (err) {
+        throw new ScriptingError("request_failed", `The pixels of region ${regionId} could not be read: ${(err as Error).message}`);
+    }
+    if (!hasPixels(histogram)) {
+        throw new ScriptingError("unsupported_region", `Region ${regionId} has no pixels with a value`, "settings.regionId");
+    }
+    if (renderConfig.clipRegionId === regionId && frame.channel === channel && frame.stokes === stokes) {
+        renderConfig.setClipRegionHistogram(histogram);
+    }
 }
 
 /**

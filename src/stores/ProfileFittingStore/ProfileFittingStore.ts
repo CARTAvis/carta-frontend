@@ -5,7 +5,7 @@ import type {LinePlotInsideBoxMarker, LinePlotInsideTextMarker} from "components
 import {FittingContinuum, FittingFunction} from "enums";
 import {MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WorkspaceSpectralFitResult, type WorkspaceSpectralFitting} from "models";
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
-import {autoDetecting, gaussian, getColorForTheme, lorentzian, toFixed} from "utilities";
+import {autoDetecting, formatFittedValue, gaussian, getColorForTheme, lorentzian, toFixed} from "utilities";
 
 /** The initial values of one component of a profile fit, and which of them are fixed. */
 export interface ProfileFitComponentInput {
@@ -231,12 +231,12 @@ export class ProfileFittingStore {
         const yUnit = this.widgetStore.yUnitLabel;
         if (this.components && this.hasResult) {
             if (this.continuum !== FittingContinuum.NONE) {
-                resultString += `Y Intercept = ${toFixed(this.resultYIntercept, 6)} (${yUnit})\n`;
-                resultString += this.resultYInterceptError ? `Y Intercept Error = ${toFixed(this.resultYInterceptError, 6)} (${toFixed(Math.abs((this.resultYInterceptError * 100) / this.resultYIntercept), 3)}%)\n` : "";
+                resultString += `Y Intercept = ${formatFittedValue(this.resultYIntercept)} (${yUnit})\n`;
+                resultString += this.resultYInterceptError ? `Y Intercept Error = ${formatFittedValue(this.resultYInterceptError)} (${toFixed(Math.abs((this.resultYInterceptError * 100) / this.resultYIntercept), 3)}%)\n` : "";
             }
             if (this.continuum === FittingContinuum.FIRST_ORDER) {
-                resultString += `Slope = ${toFixed(this.resultSlope, 6)} (${yUnit} / ${xUnit})\n`;
-                resultString += this.resultSlopeError ? `Slope Error = ${toFixed(this.resultSlopeError, 6)} (${toFixed(Math.abs((this.resultSlopeError * 100) / this.resultSlope), 3)}%)\n` : "";
+                resultString += `Slope = ${formatFittedValue(this.resultSlope)} (${yUnit} / ${xUnit})\n`;
+                resultString += this.resultSlopeError ? `Slope Error = ${formatFittedValue(this.resultSlopeError)} (${toFixed(Math.abs((this.resultSlopeError * 100) / this.resultSlope), 3)}%)\n` : "";
             }
             if (this.continuum !== FittingContinuum.NONE) {
                 resultString += "\n";
@@ -244,14 +244,14 @@ export class ProfileFittingStore {
             for (let i = 0; i < this.components.length; i++) {
                 const component = this.components[i];
                 resultString += `Component #${i + 1}\n`;
-                resultString += `Center = ${toFixed(component.resultCenter, 6)} (${xUnit})\n`;
-                resultString += component.resultCenterError ? `Center Error = ${toFixed(component.resultCenterError, 6)} (${toFixed(Math.abs((component.resultCenterError * 100) / component.resultCenter), 3)}%)\n` : "";
-                resultString += `Amplitude = ${toFixed(component.resultAmp, 6)} (${yUnit})\n`;
-                resultString += component.resultAmpError ? `Amplitude Error = ${toFixed(component.resultAmpError, 6)} (${toFixed(Math.abs((component.resultAmpError * 100) / component.resultAmp), 3)}%)\n` : "";
-                resultString += `FWHM = ${toFixed(component.resultFwhm, 6)} (${xUnit})\n`;
-                resultString += component.resultFwhmError ? `FWHM Error = ${toFixed(component.resultFwhmError, 6)} (${toFixed(Math.abs((component.resultFwhmError * 100) / component.resultFwhm), 3)}%)\n` : "";
-                resultString += `Integral = ${toFixed(component.resultIntegral, 6)} (${yUnit} * ${xUnit})\n`;
-                resultString += component.resultIntegralError ? `Integral Error ~= ${toFixed(component.resultIntegralError, 6)} (${toFixed(Math.abs((component.resultIntegralError * 100) / component.resultIntegral), 3)}%)\n\n` : "";
+                resultString += `Center = ${formatFittedValue(component.resultCenter)} (${xUnit})\n`;
+                resultString += component.resultCenterError ? `Center Error = ${formatFittedValue(component.resultCenterError)} (${toFixed(Math.abs((component.resultCenterError * 100) / component.resultCenter), 3)}%)\n` : "";
+                resultString += `Amplitude = ${formatFittedValue(component.resultAmp)} (${yUnit})\n`;
+                resultString += component.resultAmpError ? `Amplitude Error = ${formatFittedValue(component.resultAmpError)} (${toFixed(Math.abs((component.resultAmpError * 100) / component.resultAmp), 3)}%)\n` : "";
+                resultString += `FWHM = ${formatFittedValue(component.resultFwhm)} (${xUnit})\n`;
+                resultString += component.resultFwhmError ? `FWHM Error = ${formatFittedValue(component.resultFwhmError)} (${toFixed(Math.abs((component.resultFwhmError * 100) / component.resultFwhm), 3)}%)\n` : "";
+                resultString += `Integral = ${formatFittedValue(component.resultIntegral)} (${yUnit} * ${xUnit})\n`;
+                resultString += component.resultIntegralError ? `Integral Error ~= ${formatFittedValue(component.resultIntegralError)} (${toFixed(Math.abs((component.resultIntegralError * 100) / component.resultIntegral), 3)}%)\n\n` : "";
             }
         }
 

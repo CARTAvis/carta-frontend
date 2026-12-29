@@ -14,7 +14,7 @@ import {type HistogramAxis} from "stores/RegionAnalysis/HistogramAxes";
 import {histogramKey} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {RenderConfigWidgetStore} from "stores/Widgets";
-import {CLIP_RULE_TEXTS, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, toExponential, toFixed} from "utilities";
+import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, withUnit} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -72,7 +72,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             ? histogramAxes.findCube(frame, stokes)?.histogram
             : appStore.regionHistograms
                   .get(frame.frameInfo.fileId)
-                  ?.get(RegionId.IMAGE)
+                  ?.get(frame.renderConfig.clipRegionId ?? RegionId.IMAGE)
                   ?.get(histogramKey(stokes, {...DEFAULT_HISTOGRAM, asinh: axis.settings}))?.histogram;
         return {frame, stokes, axis, histogram};
     }
@@ -82,7 +82,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         const bounds = !isAutoScaledX && minX != null && maxX != null ? {min: minX, max: maxX} : undefined;
         const {axis, histogram} = this.logPlot ?? {};
         // The linear axis is shown until the other histogram is there.
-        return histogram ? getHistogramPlotData(histogram, bounds, axis) : getHistogramPlotData(AppStore.Instance.activeFrame?.renderConfig.histogram, bounds);
+        return histogram ? getHistogramPlotData(histogram, bounds, axis) : getHistogramPlotData(AppStore.Instance.activeFrame?.renderConfig.clipHistogram, bounds);
     }
 
     constructor(props: WidgetProps) {
@@ -109,7 +109,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         this.disposers.push(
             autorun(() => {
                 if (appStore.activeFrame) {
-                    const newHist = appStore.activeFrame.renderConfig.histogram;
+                    const newHist = appStore.activeFrame.renderConfig.clipHistogram;
                     // A zoom range that the widget already has, such as one that a workspace
                     // restored, belongs to the first histogram that the widget sees. Only a later
                     // histogram resets the zoom range.
@@ -147,6 +147,11 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         this.disposers.forEach(disposer => disposer());
         this.disposers.length = 0;
     }
+
+    handleClipRegionChange = (ev: React.ChangeEvent<HTMLSelectElement>) => {
+        const regionId = Number(ev.currentTarget.value);
+        AppStore.Instance.activeFrame?.renderConfig.setClipRegion(regionId === RegionId.IMAGE ? null : regionId);
+    };
 
     handleScaleMinChange = ev => {
         if (ev.type === "keydown" && ev.key !== "Enter") {
@@ -242,17 +247,11 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
     private genProfilerInfo = (): string[] => {
         const profilerInfo: string[] = [];
         if (this.widgetStore.cursorX !== undefined) {
-            let numberString;
-            // Switch between standard and scientific notation
-            if (this.widgetStore.cursorX < 1e-2) {
-                numberString = toExponential(this.widgetStore.cursorX, 2);
-            } else {
-                numberString = toFixed(this.widgetStore.cursorX, 2);
-            }
-
+            const {cursorX} = this.widgetStore;
             const frame = AppStore.Instance.activeFrame;
+            let numberString = formatNumber(cursorX, (frame?.pixelValueDecimals(cursorX) ?? 5) + 1);
             if (frame?.requiredUnit) {
-                numberString += ` ${frame.shownUnit}`;
+                numberString = withUnit(numberString, frame.shownUnit);
             }
 
             profilerInfo.push(`Cursor: ${numberString}`);
@@ -318,7 +317,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         const scaleMinVal = frame.renderConfig.scaleMinVal;
         const scaleMaxVal = frame.renderConfig.scaleMaxVal;
         const primaryLineColor = getColorForTheme(this.widgetStore.primaryLineColor);
-        const histogram = frame.renderConfig.histogram;
+        const histogram = frame.renderConfig.clipHistogram;
 
         const logPlot = this.logPlot;
         const axisX = logPlot?.histogram && logPlot.axis;
@@ -492,9 +491,29 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                                     renderConfig={frame.renderConfig}
                                     onCubeHistogramSelected={this.handleCubeHistogramSelected}
                                     showHistogramSelect={frame.frameInfo.fileInfoExtended.depth > 1}
-                                    disableHistogramSelect={appStore.animatorStore.isAnimationActive}
+                                    disableHistogramSelect={appStore.animatorStore.isAnimationActive || frame.renderConfig.clipRegionId !== null}
                                     warnOnCubeHistogram={(frame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.CUBE_HISTOGRAMS) === 0}
                                 />
+                                {!frame.isPreview && (
+                                    <FormGroup label="Range from" inline={true}>
+                                        <HTMLSelect
+                                            className="clip-region-select"
+                                            value={frame.renderConfig.clipRegionId ?? RegionId.IMAGE}
+                                            onChange={this.handleClipRegionChange}
+                                            title={frame.getRegion(frame.renderConfig.clipRegionId ?? RegionId.IMAGE)?.nameString}
+                                            data-testid="clip-region-select"
+                                        >
+                                            <option value={RegionId.IMAGE}>Image</option>
+                                            {frame.regionSet.regions
+                                                .filter(region => region.isClosedRegion && !region.isAnnotation && !region.isTemporary)
+                                                .map(region => (
+                                                    <option key={region.regionId} value={region.regionId}>
+                                                        {region.nameString}
+                                                    </option>
+                                                ))}
+                                        </HTMLSelect>
+                                    </FormGroup>
+                                )}
                                 <FormGroup label={"Clip min"} inline={true}>
                                     <SafeNumericInput
                                         value={frame.renderConfig.scaleMinVal}
