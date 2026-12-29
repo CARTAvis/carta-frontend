@@ -626,6 +626,14 @@ describe("FrameStore", () => {
     });
 
     describe("swapped spectral WCS updates", () => {
+        test("stretches a plane of an angle and a velocity to the view, also if the file does not name the unit", () => {
+            const {description} = ROTATED_STOKES_CUBEFRAME_INFO.fileInfoExtended;
+            const axes = description!.axes!.map(({unit: _, ...axis}) => axis);
+            const frame = new FrameStore({...ROTATED_STOKES_CUBEFRAME_INFO, fileInfoExtended: {...ROTATED_STOKES_CUBEFRAME_INFO.fileInfoExtended, description: {...description, axes}} as any});
+            expect(frame.isSwappedZ).toBe(true);
+            expect(frame.isStretchedToView).toBe(true);
+        });
+
         beforeEach(() => {
             rs.clearAllMocks();
             (AST.makeSwappedFrameSet as Mock).mockReturnValue(1);

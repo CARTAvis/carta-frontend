@@ -1,5 +1,5 @@
 import {jwtDecode} from "jwt-decode";
-import {action, computed, makeObservable, observable, reaction, runInAction} from "mobx";
+import {action, computed, makeObservable, observable, reaction, runInAction, when} from "mobx";
 import {v1 as uuidv1} from "uuid";
 
 import {AppToaster} from "components/Shared";
@@ -84,6 +84,11 @@ export class LastSessionStore {
         return !!this.previousSession && !this.appStore.isOpenFileDisabled;
     }
 
+    /** Whether a script works in the page already. Another session must not replace its images. */
+    @computed private get isInUse(): boolean {
+        return this.appStore.frames.length > 0 || this.appStore.isFileLoading || this.appStore.isLoadingWorkspace || this.appStore.scripting.connection.isShown;
+    }
+
     /**
      * Brings a session back or offers it, and then starts to keep copies. The caller waits for the user to answer.
      *
@@ -148,7 +153,7 @@ export class LastSessionStore {
             return undefined;
         }
         const mode = this.appStore.preferenceStore.lastSessionMode;
-        if (hasTarget || !left.length || mode === LastSessionMode.Never) {
+        if (hasTarget || this.isInUse || !left.length || mode === LastSessionMode.Never) {
             return undefined;
         }
         if (mode === LastSessionMode.Always) {
@@ -159,10 +164,13 @@ export class LastSessionStore {
                 }
             }
         }
-        return new Promise(resolve => {
-            this.answer = resolve;
-            runInAction(() => (this.offeredSessions = left));
-        });
+        const answer = new Promise<SavedSession | undefined>(resolve => (this.answer = resolve));
+        runInAction(() => (this.offeredSessions = left));
+        const dispose = when(
+            () => this.isInUse,
+            () => this.answerOffer(undefined, false)
+        );
+        return answer.finally(dispose);
     }
 
     private claim({id}: SavedSession): Promise<boolean> {
@@ -198,7 +206,7 @@ export class LastSessionStore {
         reaction(
             () => this.takeCopy(),
             copy => this.save(copy),
-            {delay: SAVE_INTERVAL}
+            {delay: SAVE_INTERVAL, fireImmediately: true}
         );
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "hidden") {
