@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 
 import {BeamOverlayMode, CatalogDatabase, CatalogSystemType, CatalogType, ImageType, OverlayCorner, PreferenceKeys, RegionId, ScaleBarUnit, WorkspaceItemKind} from "enums";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
-import {OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {AxisPlaces, OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {readCatalogTable} from "utilities";
 import {closedSchema} from "utilities/schema/closedSchema";
@@ -1407,6 +1407,25 @@ describe("WorkspaceSnapshotter", () => {
             labels: {channel: false, frequency: false, velocity: false, frequencyUnit: true, velocityUnit: true, font: 0, fontSize: 120, customColor: false, color: "auto-light_gray"}
         });
         expect(WORKSPACE_SCHEMA.properties).toHaveProperty("channelMap");
+        expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+    });
+
+    test("saves the chosen axes, the places on the slider axes, and the axis that the animator plays", () => {
+        const {appStore} = createSession();
+        const frame = appStore.frames[0] as Record<string, any>;
+        const saved = () => new WorkspaceSnapshotter().capture().workspace;
+        const description = {axes: [8, 8, 4, 5].map(length => ({length})), selectedAxes: {y: 1, channel: 2}};
+        Object.assign(frame.frameInfo, {fileInfoExtended: {...frame.frameInfo.fileInfoExtended, description}});
+        frame.axisPlaces = new AxisPlaces(() => description);
+        expect(saved().files?.[0]).not.toHaveProperty("axes");
+        expect(saved().files?.[0]).not.toHaveProperty("axisPositions");
+
+        frame.hasChosenAxes = true;
+        frame.axisPlaces.required = new Map([[3, 2]]);
+        Object.assign(appStore.animatorStore, {animationMode: 4, animatedAxis: 3});
+        const workspace = saved();
+        expect(workspace.files?.[0]).toMatchObject({axes: {x: 0, y: 1, channel: 2}, axisPositions: [{axis: 3, index: 2}]});
+        expect(workspace.animator).toMatchObject({mode: 4, axis: 3});
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 

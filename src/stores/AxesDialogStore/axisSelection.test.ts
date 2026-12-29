@@ -1,6 +1,6 @@
 import {CARTA} from "carta-protobuf";
 
-import {axesNameOf, axisLabelOf, canHaveRole, describeUses, hiddenSkyOf, isUsualSelection, presetsOf, selectionOfUses, usesOfSelection, valueAtPlace, withRole} from "./axisSelection";
+import {axesNameOf, axisLabelOf, canHaveRole, canUseAxes, describeUses, hiddenSkyOf, isUsualSelection, presetsOf, selectionOfUses, usesOfSelection, valueAtPlace, withRole} from "./axisSelection";
 
 const KINDS = CARTA.AxisKind;
 const RA = {type: "RA---SIN", kind: KINDS.AXIS_LONGITUDE, length: 100};
@@ -92,7 +92,20 @@ describe("the uses of the axes", () => {
         // The frequencies are the usual channels, also behind another axis. Axes with one place do not count.
         expect(nameOf([{...TIME, length: 1}, RA, DEC, ENERGY, FREQ], {x: 1, y: 2, channel: 4})).toBeUndefined();
         expect(nameOf([RA, DEC, STOKES], {x: 0, y: 1, stokes: 2})).toBeUndefined();
-        expect(nameOf([FREQ, TIME], {x: 1, y: 0})).toBeUndefined();
+        expect(nameOf([FREQ, TIME], {x: 1, y: 0})).toBe("TIME by FREQ");
+        // A slit has one pixel on a sky axis, which the backend shows all the same.
+        expect(nameOf([RA, {...DEC, length: 1}, FREQ, STOKES], {x: 0, y: 1, channel: 2, stokes: 3})).toBeUndefined();
+        expect(nameOf([TIME, RA, DEC, FREQ], {x: 1, y: 2, channel: 3})).toBeUndefined();
+    });
+
+    test("can be used for a file that still has them", () => {
+        const canUse = (list: object[], selection: object) => canUseAxes(list, selection);
+        expect(canUse(axes, {x: 2, y: 4, stokes: 3})).toBe(true);
+        expect(canUse(axes.slice(0, 3), {x: 2, y: 4})).toBe(false);
+        expect(canUse([RA, DEC, FREQ, {...TIME, length: 1}], {x: 2, y: 3})).toBe(false);
+        expect(canUse([RA, DEC, FREQ, {...TIME, length: 1}], {x: 0, y: 1, channel: 3})).toBe(true);
+        expect(canUse(axes, {x: 0, y: 1, stokes: 2})).toBe(false);
+        expect(canUse(axes, {x: 0, y: 0})).toBe(false);
     });
 
     test("can hide a sky that the file has", () => {

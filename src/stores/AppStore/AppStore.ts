@@ -1082,6 +1082,7 @@ export class AppStore {
             const frame = this.getFrame(ack.fileId);
             if (frame) {
                 frame.hasAipsBeamSupport = hasAipsBeamSupport;
+                frame.hasChosenAxes = !!axes;
                 if (!isImageArithmetic) {
                     frame.frameInfo.openedFilename = filename;
                 }
@@ -1877,7 +1878,7 @@ export class AppStore {
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
         const masks = options.masks ?? frame.masks;
-        const axisPositions = frame.axisPlaces.sent;
+        const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1897,7 +1898,7 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(frame, {masks}, () => this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId)));
+            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId)));
             options.onAnswer?.(ack);
             const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
             if (!isStillWanted()) {
@@ -2009,7 +2010,7 @@ export class AppStore {
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
         const masks = options.masks ?? frame.masks;
-        const axisPositions = frame.axisPlaces.sent;
+        const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -2026,7 +2027,7 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(frame, {masks}, () => this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId)));
+            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId)));
             options.onAnswer?.(ack);
             const {image} = ack;
             if (!image) {
@@ -2270,10 +2271,10 @@ export class AppStore {
             const region = requestShapeOf(frame, message.regionId, options);
             const plane = requestPlaneOf(frame, options.plane);
             const masks = options.masks ?? frame.masks;
-            const axisPositions = frame.axisPlaces.sent;
+            const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
             const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
-            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(frame, {masks}, () => this.backendService.requestFitting(request));
+            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestFitting(request));
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {

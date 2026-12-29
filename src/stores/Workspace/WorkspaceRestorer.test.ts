@@ -50,7 +50,7 @@ import {
     type WorkspaceRestoreProgress,
     WorkspaceRestorer
 } from "stores";
-import {OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {AxisPlaces, OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {type FittingImageRequest, type ImageRequestOptions, type MomentImageRequest, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {hashCatalogRows} from "utilities";
@@ -566,7 +566,7 @@ describe("WorkspaceRestorer", () => {
         expect(appStore.animatorStore.setStep).not.toHaveBeenCalled();
         expect(appStore.animatorStore.setPlayMode).toHaveBeenCalledWith(2);
         expect(appStore.animatorStore.setNumericInputType).toHaveBeenCalledWith("Step");
-        expect(appStore.animatorStore.setAnimationMode).toHaveBeenCalledWith(1);
+        expect(appStore.animatorStore.setAnimationMode).toHaveBeenCalledWith(1, undefined);
     });
 
     test("reports an image that is not in the time series, and the animator when it cannot play the time series", async () => {
@@ -2380,6 +2380,53 @@ describe("WorkspaceRestorer", () => {
             const {visible: isVisible, labelVisible: isLabelVisible, ...others} = scaleBar;
             expect(overlayScaleBarSettings).toMatchObject({...others, isVisible, isLabelVisible});
             expect(overlayBeamSettings).toMatchObject(placement);
+        });
+
+        describe("with chosen axes", () => {
+            const timesDescription = {axes: [8, 8, 4, 5].map((length, i) => ({length, type: ["RA", "DEC", "FREQ", "TIME"][i]})), selectedAxes: {x: 0, y: 1, channel: 2}};
+            const makeSession = (description: object = timesDescription) => {
+                frameOverrides = {
+                    frameInfo: {fileId: 0, fileInfo: {name: "image.fits"}, fileInfoExtended: {width: 100, height: 100, description}},
+                    axisPlaces: new AxisPlaces(() => description),
+                    sliderAxes: [{axis: 3, name: "TIME", length: 5}]
+                };
+                const {appStore} = createSession();
+                const setAxisPositions = rs.fn(async (_frame: unknown, _positions: unknown) => {});
+                Object.assign(appStore, {setAxisPositions});
+                return {appStore, setAxisPositions, axesOf: () => appStore.appendFile.mock.calls.map((call: unknown[]) => call[6])};
+            };
+            const saved = {...IMAGE, center: {x: 7, y: 8}, zoomLevel: 3, channel: 2, regionsSet: {regions: []}};
+
+            test("opens an image with them, at the nearest places that it has", async () => {
+                const {appStore, setAxisPositions, axesOf} = makeSession();
+                const positions = [
+                    {axis: 3, index: 9},
+                    {axis: 6, index: 1}
+                ];
+                const problems = await restore(createWorkspace({files: [{...saved, axes: {x: 0, y: 1, channel: 2}, axisPositions: positions}], animator: {mode: AnimationMode.AXIS, axis: 3} as never}));
+                expect(axesOf()).toEqual([{x: 0, y: 1, channel: 2}]);
+                expect(setAxisPositions.mock.calls.map(call => call[1])).toEqual([new Map([[3, 4]])]);
+                expect(problems).toEqual(["TIME of image.fits has no index 9, so it is at 4", "image.fits has no axis 7 with a slider any more"]);
+                expect(appStore.frames[0].center).toEqual({x: 7, y: 8});
+                expect(appStore.animatorStore.setAnimationMode).toHaveBeenCalledWith(AnimationMode.AXIS, "TIME");
+            });
+
+            test("shows the usual ones if the file does not have them any more, without what was in their pixels", async () => {
+                const {appStore, setAxisPositions, axesOf} = makeSession();
+                const open = appStore.appendFile.getMockImplementation()!;
+                appStore.appendFile.mockImplementation((...args: unknown[]) => {
+                    if (args[6]) {
+                        throw new Error("The image has no axis 6.");
+                    }
+                    return open(...args);
+                });
+                const problems = await restore(createWorkspace({files: [{...saved, axes: {x: 2, y: 5}, axisPositions: [{axis: 3, index: 1}]}]}));
+                expect(axesOf()).toEqual([{x: 2, y: 5}, undefined]);
+                expect(setAxisPositions).not.toHaveBeenCalled();
+                expect(problems).toEqual(["image.fits does not have the axes any more that the workspace saved for it, so it shows its usual ones. Its regions, zoom and channel were left out"]);
+                expect([appStore.frames[0].center, appStore.frames[0].zoomLevel]).toEqual([{x: 0, y: 0}, 1]);
+                expect(appStore.frames[0].setChannels).toHaveBeenCalledWith(0, 0, false);
+            });
         });
 
         test("masks an image before it is drawn, and reports masks that it cannot have", async () => {

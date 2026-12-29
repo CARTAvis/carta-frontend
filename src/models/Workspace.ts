@@ -420,6 +420,18 @@ export interface WorkspaceMask {
     hides: "outside" | "inside";
 }
 
+export interface WorkspaceImageAxes {
+    x: number;
+    y: number;
+    channel?: number;
+    stokes?: number;
+}
+
+export interface WorkspaceAxisPosition {
+    axis: number;
+    index: number;
+}
+
 export interface WorkspaceFile {
     id: number;
     source?: WorkspaceImageSource;
@@ -461,6 +473,10 @@ export interface WorkspaceFile {
     scaleBar?: WorkspaceScaleBar;
     /** The masks by value, at most one for each Stokes. */
     masks?: WorkspaceMask[];
+    /** What the axes of the file are used for, by their place in the file from 0. Left out if nobody chose them. */
+    axes?: WorkspaceImageAxes;
+    /** The places on the axes that have a slider, such as time. Left out if all are 0. */
+    axisPositions?: WorkspaceAxisPosition[];
     /**
      * The offset coordinates, once the image has an offset center. Saves the center in image pixels, whether the center is the origin
      * or the pole, and whether they are shown. A workspace that leaves out `shown` shows them.
@@ -635,6 +651,8 @@ export interface WorkspaceGeneratedImages {
     request: WorkspaceGenerationRequest;
     /** The masks that the image of the request had when the request was made. Left out when they are those that it has now. */
     masks?: WorkspaceMask[];
+    /** The places on the slider axes that the image of the request had then. Left out when they are those that it has now. */
+    axisPositions?: WorkspaceAxisPosition[];
     images: WorkspaceGeneratedFile[];
 }
 
@@ -1143,6 +1161,8 @@ export interface WorkspaceAnimator {
     playMode: PlayMode;
     /** What the animator steps through: the channels, the Stokes, the images or a time series. */
     mode: AnimationMode;
+    /** The slider axis that the axis mode plays, by its place in the file from 0. */
+    axis?: number;
     /** The setting that the animator shows beside the playback buttons: "Frame rate" or "Step". */
     numericInputType?: NumericInputType;
 }

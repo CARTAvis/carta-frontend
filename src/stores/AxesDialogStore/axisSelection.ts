@@ -160,23 +160,39 @@ export function axesNameOf(axes: Axes, {x, y, channel}: CARTA.ImageAxesSelection
     return `${name(x)} by ${name(y)}${channel != null && lengthOf(axes[channel]) > 1 ? ` over ${name(channel)}` : ""}`;
 }
 
-/** The axes that an image shows if nobody chooses them: the first two long ones, with the frequencies as channels, or else the next long axis */
+/**
+ * The axes that an image shows if nobody chooses them, as the backend takes them: the first two that are not Stokes or time, without
+ * those with one pixel that are not on the sky. The channels are the frequencies, or else the next axis.
+ */
 function usualSelectionOf(axes: Axes): {x: number; y: number; channel: number} {
-    const long = Array.from(axes.keys()).filter(index => lengthOf(axes[index]) > 1 && axes[index].kind !== CARTA.AxisKind.AXIS_STOKES);
-    const [x = 0, y = 1] = long;
-    const free = long.slice(2);
-    return {x, y, channel: free.find(index => axes[index].kind === CARTA.AxisKind.AXIS_SPECTRAL) ?? free[0] ?? -1};
+    const {AXIS_STOKES: stokes, AXIS_TIME: time, AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral} = CARTA.AxisKind;
+    const kindOf = (index: number) => axes[index].kind;
+    const named = Array.from(axes.keys()).filter(index => kindOf(index) !== stokes);
+    const withoutTime = named.filter(index => kindOf(index) !== time);
+    const candidates = withoutTime.length > 1 ? withoutTime : named;
+    const good = candidates.filter(index => lengthOf(axes[index]) > 1 || kindOf(index) === longitude || kindOf(index) === latitude);
+    const [x = 0, y = 1] = good.length > 1 ? good : candidates;
+    const long = named.filter(index => index !== x && index !== y && lengthOf(axes[index]) > 1);
+    const others = [...long.filter(index => index > y), ...long.filter(index => index < y)];
+    return {x, y, channel: others.find(index => kindOf(index) === spectral) ?? others.find(index => kindOf(index) !== time) ?? others[0] ?? -1};
 }
 
 /** Whether an image shows its usual axes, so that its name does not have to tell them. */
 export function isUsualSelection(axes: Axes, selection: CARTA.ImageAxesSelection.$Properties): boolean {
     const usual = usualSelectionOf(axes);
     const channel = selection.channel != null && lengthOf(axes[selection.channel]) > 1 ? selection.channel : -1;
-    return axes.filter(axis => lengthOf(axis) > 1).length < 3 || ((selection.x ?? 0) === usual.x && (selection.y ?? 0) === usual.y && channel === usual.channel);
+    return (selection.x ?? 0) === usual.x && (selection.y ?? 0) === usual.y && channel === usual.channel;
 }
 
 /** Returns the way to see the sky of an image that has one but shows other axes, such as a cube whose first axis is the frequency. */
 export function hiddenSkyOf(axes: Axes, selection: CARTA.ImageAxesSelection.$Properties): AxisPreset | undefined {
     const isSky = (index: number | null | undefined) => [CARTA.AxisKind.AXIS_LONGITUDE, CARTA.AxisKind.AXIS_LATITUDE].includes(axes[index ?? 0]?.kind as CARTA.AxisKind);
     return isSky(selection.x) && isSky(selection.y) ? undefined : presetsOf(axes).find(({isSky}) => isSky);
+}
+
+/** Whether a file still has the axes that were chosen for it, with more than one place on those that are shown. */
+export function canUseAxes(axes: Axes, {x, y, channel, stokes}: CARTA.ImageAxesSelection.$Properties): boolean {
+    const used = [x, y, channel, stokes].filter((axis): axis is number => axis != null);
+    const isOther = (axis: number) => axis === channel || axis === stokes;
+    return new Set(used).size === used.length && used.every(axis => axis < axes.length && (isOther(axis) || lengthOf(axes[axis]) > 1)) && (stokes == null || axes[stokes].kind === CARTA.AxisKind.AXIS_STOKES);
 }

@@ -367,10 +367,13 @@ export class FrameStore {
     /** Identity token used to invalidate delayed channel input after a later selection. */
     channelSelectionToken: object = {};
 
+    /** Whether the axes were chosen when the file was opened. Otherwise the backend took the usual ones. */
+    @observable hasChosenAxes: boolean = false;
+
     /** The axes that the image shows, such as "FREQ by TIME", if they are not the usual ones of its file */
     @computed get chosenAxesName(): string | undefined {
         const {axes, selectedAxes} = this.imageDescription ?? {};
-        return axes && selectedAxes && !isUsualSelection(axes, selectedAxes) ? axesNameOf(axes, selectedAxes) : undefined;
+        return this.hasChosenAxes && axes && selectedAxes && !isUsualSelection(axes, selectedAxes) ? axesNameOf(axes, selectedAxes) : undefined;
     }
 
     @computed get filename(): string {
