@@ -8,6 +8,7 @@ import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
+import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -161,6 +162,28 @@ export class ScriptingStore {
      */
     startLineSearch = (settings: LineSearchSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(LineSearchJob.start(this.nextId++, settings)), options);
+    };
+
+    /**
+     * Smooths a profile, such as the result of a spectral profile job, as the Spectral Profiler does.
+     * It returns the smoothed x and y, and the settings that it used. It does not change any widget.
+     *
+     * @throws A `ScriptingError` when the profile or the settings are not valid.
+     */
+    smoothProfile = (profile: ScriptingProfile, settings: ProfileSmoothingSettings) => {
+        return smoothProfile(profile, settings);
+    };
+
+    /**
+     * Fits Gaussian or Lorentzian components, and a continuum, to a profile with the code of the
+     * Spectral Profiler. It returns the fitted values with their errors, the model, the residual and
+     * the log. It does not change any widget.
+     *
+     * @throws A `ScriptingError` when the profile or the settings are not valid, or when auto detection
+     *         finds no component.
+     */
+    fitProfile = (profile: ScriptingProfile, settings?: ProfileFitSettings) => {
+        return fitProfile(profile, settings);
     };
 
     /**
@@ -431,6 +454,8 @@ export class ScriptingStore {
         startImportWorkspace: {params: ["workspace", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true},
         startLineSearch: {params: ["settings", "options"], job: true},
+        smoothProfile: {params: ["profile", "settings"], job: false},
+        fitProfile: {params: ["profile", "settings"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

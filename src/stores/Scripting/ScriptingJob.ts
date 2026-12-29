@@ -36,6 +36,7 @@ const ERROR_CODES = {
     file_exists: CARTA.ErrorCode.ERROR_FILE_EXISTS,
     unsupported_image: CARTA.ErrorCode.ERROR_UNSUPPORTED,
     offline: CARTA.ErrorCode.ERROR_INTERNAL,
+    fit_failed: CARTA.ErrorCode.ERROR_INTERNAL,
     request_failed: CARTA.ErrorCode.ERROR_INTERNAL
 };
 
