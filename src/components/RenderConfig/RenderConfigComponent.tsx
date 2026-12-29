@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
@@ -385,14 +385,22 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         let percentileButtonsDiv, percentileSelectDiv;
         if (shouldDisplayRankButtons) {
             const percentileRankButtons = RenderConfigStore.PERCENTILE_RANKS.map(rank => (
-                <Button size="small" key={rank} onClick={() => this.handlePercentileRankClick(rank)} active={frame.renderConfig.selectedPercentileVal === rank} data-testid={"clip-button-" + rank}>
+                <Button size="small" key={rank} onClick={() => this.handlePercentileRankClick(rank)} active={!frame.renderConfig.clipRule && frame.renderConfig.selectedPercentileVal === rank} data-testid={"clip-button-" + rank}>
                     {`${rank}%`}
                 </Button>
             ));
             percentileRankButtons.push(
-                <Button size="small" key={-1} onClick={this.setCustomPercentileRank} active={frame.renderConfig.selectedPercentileVal === -1}>
+                <Button size="small" key={-1} onClick={this.setCustomPercentileRank} active={!frame.renderConfig.clipRule && frame.renderConfig.selectedPercentileVal === -1}>
                     Custom
                 </Button>
+            );
+            percentileRankButtons.unshift(
+                <Tooltip key="auto" content="Choose the scaling and the clip range from the noise and the peak">
+                    <Button size="small" active={frame.renderConfig.clipRule === "auto"} text="Auto" data-testid="clip-button-auto" />
+                </Tooltip>,
+                <Tooltip key="zscale" content="Linear, around the median, similar to zscale of DS9">
+                    <Button size="small" active={frame.renderConfig.clipRule === "zscale"} text="ZScale" data-testid="clip-button-zscale" />
+                </Tooltip>
             );
             percentileButtonsDiv = (
                 <div className="percentile-buttons">
@@ -402,6 +410,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         } else {
             const percentileRankOptions: OptionProps[] = RenderConfigStore.PERCENTILE_RANKS.map(rank => ({label: `${rank}%`, value: rank}));
             percentileRankOptions.push({label: "Custom", value: -1});
+            percentileRankOptions.unshift({label: "Auto", value: -2}, {label: "ZScale", value: -3});
             percentileSelectDiv = (
                 <div className="percentile-select">
                     <FormGroup label="Clip Percentile" inline={true}>

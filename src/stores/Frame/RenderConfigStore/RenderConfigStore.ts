@@ -33,6 +33,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     @observable scaling: FrameScaling;
     @observable colorMapIndex: number = 0;
+    /** How the clip range is chosen, when it is not a percentile */
+    @observable clipRule: "auto" | "zscale" | null = null;
     @observable bias: number = 0;
     @observable contrast: number = 1;
     @observable gamma: number;
