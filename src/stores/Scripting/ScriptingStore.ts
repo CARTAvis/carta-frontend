@@ -4,6 +4,7 @@ import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
+import {CodeJob} from "./CodeJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 
@@ -103,6 +104,17 @@ export class ScriptingStore implements AnalysisNeedHost {
     };
 
     /**
+     * Starts a job that runs JavaScript in the page. The code is the body of an async function, as in
+     * the snippet editor, and what it returns is the result of the job. The snippet editor does not
+     * change. `cancelJob` drops the result, but it cannot stop the code.
+     *
+     * @throws A `ScriptingError` when the code has a syntax error.
+     */
+    startCode = (code: string, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CodeJob.start(this.nextId++, code)), options);
+    };
+
+    /**
      * Returns the status, progress and result of a job.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
@@ -121,8 +133,8 @@ export class ScriptingStore implements AnalysisNeedHost {
 
     /**
      * Cancels a running job and undoes what it asked the backend for. Images that the backend still
-     * makes for a moment or PV job are closed without being shown. Does nothing when the job has
-     * ended.
+     * makes for a moment or PV job are closed without being shown. The code of a code job cannot be
+     * stopped, so only its result is dropped. Does nothing when the job has ended.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
      */
@@ -212,7 +224,7 @@ export class ScriptingStore implements AnalysisNeedHost {
 
     /**
      * Returns the configs with the statistics of `need` added. Makes new arrays, because the widgets
-     * can share their arrays, such as `AppStore.DEFAULT_STATS_TYPES`.
+     * can share their arrays.
      */
     private static mergedConfigs<T extends {coordinate?: string | null; statsTypes?: CARTA.StatsType[] | null}>(configs: T[], need: AnalysisNeed): T[] {
         const merged = configs.map(config => ({...config}));
@@ -271,6 +283,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startCode: {params: ["code", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
         cancelJob: {params: ["jobId"], job: false},
