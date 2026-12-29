@@ -256,6 +256,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         return WorkspaceRestorer.GenerationCounter.get();
     }
 
+    /** Returns the generation of the newest load. */
+    public static currentGeneration(): number {
+        return WorkspaceRestorer.GenerationCounter.get();
+    }
+
     /** Whether a load is still the one the session is following. */
     public static isCurrentGeneration(generation: number): boolean {
         return generation === WorkspaceRestorer.GenerationCounter.get();
@@ -396,7 +401,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         private readonly workspace: Workspace,
         private readonly generation: number,
         leftOut?: WorkspaceLeftOutItems,
-        private readonly options?: {checkWindowSize?: boolean}
+        private readonly options?: {checkWindowSize?: boolean; isUnattended?: boolean}
     ) {
         this.leftOutImageIds = new Set(leftOut?.imageIds);
         this.leftOutCatalogIds = new Set(leftOut?.catalogIds);
@@ -1421,6 +1426,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * sees that the restore no longer owns the session.
      */
     private *askUser(stage: string, items: WorkspaceRecoveryItem[]): Generator<Promise<unknown>, WorkspaceRecoveryChoice[], any> {
+        // Nobody answers for a script. Skip the items, so that the restore goes on.
+        if (this.options?.isUnattended) {
+            return items.map(() => ({action: WorkspaceRecoveryAction.Skip}));
+        }
         const recovery = new WorkspaceRecoveryStore(stage, items);
         this.appStore.setWorkspaceRecovery(recovery);
         const disposeReaction = reaction(

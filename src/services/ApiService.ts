@@ -678,10 +678,21 @@ export class ApiService {
             } else if (!isKey) {
                 stored = JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}")?.[name] || undefined;
             }
-            if (!stored) {
-                return undefined;
-            }
-            const workspace = WorkspaceConfig.upgradeForRuntime(stored);
+        } catch (err) {
+            console.error(err);
+        }
+        return stored ? ApiService.readWorkspace(stored) : undefined;
+    };
+
+    /**
+     * Upgrades a stored workspace to the form that a restore reads, and checks it. Loading a stored workspace and importing one from
+     * a script both use it. Returns undefined when the workspace is not valid.
+     *
+     * @throws A `NewerWorkspaceError` when the workspace is not valid and a newer version of CARTA saved it.
+     */
+    public static readWorkspace(stored: unknown): Workspace | undefined {
+        try {
+            const workspace = WorkspaceConfig.upgradeForRuntime(stored as Workspace);
             if (ApiService.canRead(workspace)) {
                 return workspace;
             }
@@ -689,12 +700,12 @@ export class ApiService {
         } catch (err) {
             console.error(err);
         }
-        const newerVersion = newerWorkspaceVersion(stored);
+        const newerVersion = newerWorkspaceVersion(stored as Workspace);
         if (newerVersion !== undefined) {
             throw new NewerWorkspaceError(newerVersion);
         }
         return undefined;
-    };
+    }
 
     /**
      * Returns a workspace as it is stored, not upgraded to the form that a restore reads. When a

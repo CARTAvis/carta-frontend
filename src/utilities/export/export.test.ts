@@ -115,4 +115,16 @@ describe("exportScreenshot", () => {
         expect(thumbnail).toBe("data:image/jpeg;base64,");
         expect((HTMLCanvasElement.prototype.toDataURL as Mock).mock.instances[0]).toMatchObject({width: 512, height: 256});
     });
+
+    test("draws the dialogs and the toasts over a screenshot of the whole app that keeps the overlays", async () => {
+        document.body.innerHTML = `<div class="App"><div class="image-view-div"></div></div>
+            <div class="${Classes.PORTAL}"><div id="alert"></div></div>
+            <div id="toasts" class="${Classes.TOAST_CONTAINER}"></div>`;
+        rs.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({left: 0, top: 0, width: 100, height: 50} as DOMRect);
+
+        await exportScreenshot(false, 512, "image/png", 1, true);
+
+        const captures = (html2canvas as unknown as Mock).mock.calls.map(([element]) => element);
+        expect(captures).toEqual([document.querySelector(".App"), document.querySelector("#alert"), document.querySelector("#toasts")]);
+    });
 });
