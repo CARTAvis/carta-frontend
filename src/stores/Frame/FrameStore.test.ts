@@ -1691,6 +1691,40 @@ describe("FrameStore coordinates from the backend", () => {
         expect([frame.isPVImage, frame.isSwappedZ, frame.isMixedPlane]).toEqual([true, true, false]);
     });
 
+    test("counts the dates of a shown time axis from its zero, if the file has it", () => {
+        const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
+        const kinds = [longitude, latitude, spectral, stokes, time];
+        const open = (selectedAxes: CARTA.ImageAxesSelection.$Properties, axis: CARTA.ImageAxis.$Properties) => {
+            const axes = ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length: 2, unit: "s", values: [0, 1.5], ...(i === 4 ? axis : {})}));
+            return new FrameStore({
+                ...STOKES_CUBEFRAME_INFO,
+                fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 2, height: 2, depth: 1, description: {axes, selectedAxes}, axesNumbers: cubeOfTimes, astFrameSet: ""}
+            } as unknown as FrameInfo).timeOrigins;
+        };
+        const waterfall = {x: 2, y: 4, stokes: 3};
+        expect(open(waterfall, {zeroMjd: 59000})).toEqual([undefined, {zeroMjd: 59000, unit: "s", digits: 3}]);
+        expect(open(waterfall, {})).toEqual([undefined, undefined]);
+        // AST does not know centuries.
+        expect(open(waterfall, {zeroMjd: 59000, unit: "cy"})).toEqual([undefined, undefined]);
+        expect(open({x: 0, y: 1, channel: 2, stokes: 3}, {zeroMjd: 59000})).toEqual([]);
+    });
+
+    test("takes the frequency of its place to convert the intensities of times", () => {
+        const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
+        const kinds = [longitude, latitude, spectral, stokes, time];
+        const open = (type: string, selectedAxes: CARTA.ImageAxesSelection.$Properties) => {
+            const axes = ctypesWithTime.map((name, i) => ({type: i === 2 ? type : name, kind: kinds[i], length: 3, unit: i === 2 ? "Hz" : "s", referencePixel: 0, referenceValue: 1e9, increment: 1e8}));
+            const fileInfoExtended = {...STOKES_CUBEFRAME_INFO.fileInfoExtended, depth: 3, stokes: 1, description: {axes, selectedAxes}, axesNumbers: cubeOfTimes, astFrameSet: ""};
+            return new FrameStore({...STOKES_CUBEFRAME_INFO, beamTable: [{...STOKES_CUBEFRAME_INFO.beamTable[0]}], fileInfoExtended} as unknown as FrameInfo);
+        };
+        const times = {x: 0, y: 1, channel: 4, stokes: 3, positions: [{axis: 2, index: 2}]};
+        const frame = open("FREQ", times);
+        expect(frame.intensityConfig.freqGHz).toEqual([1.2, 1.2, 1.2]);
+        frame.axisPlaces.confirm(new Map([[2, 1]]));
+        expect(frame.intensityConfig.freqGHz).toEqual([1.1, 1.1, 1.1]);
+        expect(open("VOPT", times).intensityConfig.freqGHz).toBeUndefined();
+    });
+
     test("shows the times of its channels instead of frequencies, and finds the channel of a time", () => {
         const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
         const kinds = [longitude, latitude, spectral, stokes, time];

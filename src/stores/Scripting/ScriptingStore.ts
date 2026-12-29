@@ -73,6 +73,7 @@ import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {setRegionRotation, setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
+import {getTimeSeries, setTimeSeries, type TimeSeriesState} from "./TimeSeriesTools";
 import {closeWidget, dockWidget, listWidgets, moveWidget, type ScriptingWidget, showWidget, type ShowWidgetOptions, type WidgetBounds} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -617,6 +618,21 @@ export class ScriptingStore {
     /** Returns the value of each pixel of an axis, as the file has them. The axes of the sky and of the polarizations have none. */
     getAxisValues = (fileId: number, axis: string): AxisValues => {
         return getAxisValues(this.appStore, fileId, axis);
+    };
+
+    /** Returns the images of the time series, and all of their times in the order in which they are played. */
+    getTimeSeries = (): TimeSeriesState => {
+        return getTimeSeries(this.appStore);
+    };
+
+    /**
+     * Makes images the time series, in place of the present one. An empty list ends it.
+     *
+     * @returns The same as {@link getTimeSeries}.
+     * @throws A `ScriptingError` for an image without a time. Then nothing has changed.
+     */
+    setTimeSeries = (fileIds: number[]): TimeSeriesState => {
+        return setTimeSeries(this.appStore, fileIds);
     };
 
     /** Returns the masks by value of an image, at most one for each polarization. */
@@ -1266,6 +1282,8 @@ export class ScriptingStore {
         openImageWithAxes: {params: ["directory", "file", "hdu", "settings"], job: false},
         setAxisIndex: {params: ["fileId", "axis", "index"], job: false},
         getAxisValues: {params: ["fileId", "axis"], job: false},
+        getTimeSeries: {params: [], job: false},
+        setTimeSeries: {params: ["fileIds"], job: false},
         getMasks: {params: ["fileId"], job: false},
         setMask: {params: ["fileId", "polarization", "settings"], job: false},
         setRegionStyle: {params: ["fileId", "regionId", "settings"], job: false},

@@ -19,6 +19,11 @@ const DAYS: Readonly<Record<string, number>> = {
     cy: 36525
 };
 
+/** Whether AST can show dates for an axis with this unit. It knows all the units above but the century. */
+export function hasDateUnit(unit: string): boolean {
+    return unit in DAYS && unit !== "cy";
+}
+
 /** Returns the time of each pixel of a time axis. */
 export function timesOfAxis({length, values, referencePixel, referenceValue, increment, unit, zeroMjd}: CARTA.ImageAxis.$Properties): TimeOfAxis[] {
     const days = DAYS[unit ?? ""];

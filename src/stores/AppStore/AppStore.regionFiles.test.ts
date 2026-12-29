@@ -90,6 +90,6 @@ describe("AppStore regions in files", () => {
     ])("give the shape of region %s to a saved image", async (regionId, region) => {
         const saveFile = rs.spyOn(appStore.backendService, "saveFile").mockResolvedValue({outcome: {}, fileId: 5});
         await appStore.saveFile("data", "part.fits", CARTA.FileType.FITS, regionId, [0, 1, 1], []);
-        expect(saveFile).toHaveBeenCalledWith(5, "data", "part.fits", CARTA.FileType.FITS, region, [0, 1, 1], [], true, undefined, false, false);
+        expect(saveFile).toHaveBeenCalledWith(5, "data", "part.fits", CARTA.FileType.FITS, region, [0, 1, 1], [], true, undefined, false, false, []);
     });
 });
