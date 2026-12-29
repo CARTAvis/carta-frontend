@@ -47,7 +47,8 @@ describe("TileService", () => {
     let subscription: {unsubscribe: () => void};
     let decompressions: {coordinate: number; finish: (isFailed?: boolean) => void}[];
 
-    const imageAt = (channel: number, stokes = 0, id = fileId) => ({channel, stokes, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
+    let placeKey = "";
+    const imageAt = (channel: number, stokes = 0, id = fileId) => ({channel, stokes, axisPlaces: {placeKey}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
     const view = (channel: number, tiles: TileCoordinate[], isNewPlane = false, stokes = 0) => {
         service.requestTiles(imageAt(channel, stokes), {tiles, focusPoint, quality}, isNewPlane);
         return nextRequest - 1;
@@ -86,6 +87,7 @@ describe("TileService", () => {
             send.mockReset();
             send.mockImplementation(() => nextRequest++);
         }
+        placeKey = "";
         shown = [];
         subscription = service.frameStream.subscribe(({frame, showHeld}) => {
             shown.push(frame);
@@ -179,6 +181,55 @@ describe("TileService", () => {
             const count = shown.length;
             start(999, [planeMessage(0)])();
             expect(shownChannels().slice(count)).toEqual([[0]]);
+        });
+
+        test("keeps the tiles of each place on another axis, and shows a new place only when all of it is there", () => {
+            const answer = (request: number, tiles: TileCoordinate[]) => {
+                const end = start(request, [planeMessage(0)]);
+                tiles.forEach(tile => receive(0, tile));
+                return end();
+            };
+            placeKey = "4:0";
+            answer(view(0, [coarse, right]), [coarse, right]);
+            expect(drawn(0)).toEqual([coarse, right]);
+
+            placeKey = "4:1";
+            const request = view(0, [coarse, right], true);
+            expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: codesOf(coarse, right)});
+            const end = start(request, [planeMessage(0)]);
+            receive(0, coarse);
+            expect(drawn(0)).toEqual([]);
+            receive(0, right);
+            expect(drawn(0)).toEqual([]);
+            end();
+            expect(drawn(0)).toEqual([coarse, right]);
+
+            placeKey = "4:0";
+            const back = view(0, [coarse, right], true);
+            expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: []});
+            expect(service.remainingTiles).toBe(0);
+            expect(drawn(0)).toEqual([]);
+            answer(back, []);
+            expect(drawn(0)).toEqual([coarse, right]);
+        });
+
+        test("ignores what is left of the old place: its frame, its contours and the tiles in a worker", () => {
+            placeKey = "4:0";
+            const end = start(view(0, [coarse]), [planeMessage(0)]);
+            receive(0, coarse, {isCompressed: true});
+            const [old] = decompressions;
+            const show = rs.fn();
+            expect(service.holdUntilShown({fileId, channel: 0, stokes: 0}, show)).toBe(true);
+
+            placeKey = "4:1";
+            const request = view(0, [coarse], true);
+            old.finish();
+            end();
+            expect(drawn(0)).toEqual([]);
+            start(request, [planeMessage(0)])();
+            expect(service.remainingTiles).toBe(1);
+            expect([drawn(0), show.mock.calls.length]).toEqual([[], 0]);
+            expect(service.isPlaneShown(fileId)).toBe(true);
         });
 
         test("forgets the tiles that left the view, and tells the backend also without a new tile", () => {

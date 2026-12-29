@@ -1,4 +1,5 @@
 import type {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, makeObservable, observable, runInAction} from "mobx";
 
 import {ConnectionStatus, WorkspaceItemKind} from "enums";
@@ -345,7 +346,7 @@ class SessionRestoreRound {
     }
 
     private async open(frame: FrameStore): Promise<void> {
-        const {frameInfo, stokesFiles, hasAipsBeamSupport} = frame;
+        const {frameInfo, stokesFiles, hasAipsBeamSupport, axisPlaces} = frame;
         const {backendService} = this.appStore;
         const location = this.locations.get(frame);
         const directory = location?.directory ?? frameInfo.directory;
@@ -355,7 +356,13 @@ class SessionRestoreRound {
             ack = (await backendService.loadStokeFiles(stokesFiles, frameInfo.fileId, frameInfo.renderMode)).openFileAck;
         } else {
             // The backend names a complex image by the expression of its amplitude, so take the name that opened it.
-            ack = await backendService.loadFile(directory, location?.filename ?? frameInfo.openedFilename ?? frameInfo.fileInfo.name, hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport);
+            // The user can choose others while the image is opened. Those are sent when it is there.
+            const positions = axisPlaces.required;
+            ack = await backendService.loadFile(directory, location?.filename ?? frameInfo.openedFilename ?? frameInfo.fileInfo.name, hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport, axisPlaces.selection);
+            if (!isEqual(positions, axisPlaces.shown)) {
+                this.changed.add(frame);
+            }
+            axisPlaces.confirm(positions);
         }
         const before = frameInfo.fileInfoExtended;
         const now = ack?.fileInfoExtended;
@@ -436,7 +443,7 @@ class SessionRestoreRound {
             return missing;
         }
 
-        const {source, regionId, plane, masks} = request;
+        const {source, regionId, plane, masks, axisPositions} = request;
         const region = requestShapeOf(source, regionId, request);
         const nextFileId = () => fileIds.shift()!;
         if (request.type === "moment") {
@@ -451,7 +458,7 @@ class SessionRestoreRound {
             const message = momentCalculationOf(settings, source, region, plane, nextFileId);
             const {images} = await send(
                 message,
-                this.appStore.sendWithMasks(source, masks, () => backendService.requestMoment(message))
+                this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestMoment(message))
             );
             for (const {output, outcome} of images ?? []) {
                 const frame = outcome?.code ? frames.find(({frameInfo}) => frameInfo.fileId === output?.fileId) : undefined;
@@ -464,7 +471,7 @@ class SessionRestoreRound {
             const message = pvCalculationOf({fileId: source.frameInfo.fileId, regionId, width, spectralRange: channelRange ?? null, reverse: request.reverse, keep: true}, source, region, plane, nextFileId);
             await send(
                 message,
-                this.appStore.sendWithMasks(source, masks, () => backendService.requestPV(message))
+                this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestPV(message))
             );
         } else {
             const {fovInfo, initialValues, fixedParams, offset, solver} = request;
@@ -476,7 +483,7 @@ class SessionRestoreRound {
             const message = fittingCalculationOf(settings, source, region, plane, nextFileId);
             await send(
                 message,
-                this.appStore.sendWithMasks(source, masks, () => backendService.requestFitting(message))
+                this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestFitting(message))
             );
         }
         return missing;

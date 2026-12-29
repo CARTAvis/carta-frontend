@@ -179,6 +179,7 @@ export class BackendService {
             [CARTA.EventType.IMPORT_REGION_ACK, {messageClass: CARTA.ImportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.SAVE_CATALOG_FILE_ACK, {messageClass: CARTA.SaveCatalogFileAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.SET_IMAGE_MASK_ACK, {messageClass: CARTA.SetImageMaskAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.SET_AXIS_POSITIONS_ACK, {messageClass: CARTA.SetAxisPositionsAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.EXPORT_REGION_ACK, {messageClass: CARTA.ExportRegionAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.START_ANIMATION_ACK, {messageClass: CARTA.StartAnimationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.RASTER_TILE_DATA, {messageClass: CARTA.RasterTileData, handler: this.onStreamedRasterTileData}],
@@ -354,7 +355,21 @@ export class BackendService {
         return this.request<CARTA.SetImageMaskAck.$Properties>(CARTA.EventType.SET_IMAGE_MASK, CARTA.SetImageMask, message);
     }
 
-    async loadFile(directory: string, file: string, hdu: string, fileId: number, isImageArithmetic: boolean, hasAipsBeamSupport: boolean = AppStore.Instance.preferenceStore.hasAipsBeamSupport): Promise<CARTA.OpenFileAck.$Properties> {
+    /** Goes to other places on the axes that an image neither shows nor steps through, such as another time. */
+    async setAxisPositions(fileId: number, positions: CARTA.AxisPosition.$Properties[]): Promise<CARTA.SetAxisPositionsAck.$Properties> {
+        const message = CARTA.SetAxisPositions.create({fileId, positions});
+        return this.request<CARTA.SetAxisPositionsAck.$Properties>(CARTA.EventType.SET_AXIS_POSITIONS, CARTA.SetAxisPositions, message);
+    }
+
+    async loadFile(
+        directory: string,
+        file: string,
+        hdu: string,
+        fileId: number,
+        isImageArithmetic: boolean,
+        hasAipsBeamSupport: boolean = AppStore.Instance.preferenceStore.hasAipsBeamSupport,
+        axes?: CARTA.ImageAxesSelection.$Properties
+    ): Promise<CARTA.OpenFileAck.$Properties> {
         const message = CARTA.OpenFile.create({
             directory,
             file,
@@ -362,7 +377,8 @@ export class BackendService {
             fileId,
             lelExpr: isImageArithmetic,
             renderMode: CARTA.RenderMode.RASTER,
-            supportAipsBeam: hasAipsBeamSupport
+            supportAipsBeam: hasAipsBeamSupport,
+            axes
         });
         return this.request<CARTA.OpenFileAck.$Properties>(CARTA.EventType.OPEN_FILE, CARTA.OpenFile, message);
     }

@@ -907,7 +907,7 @@ export class ScriptingStore {
      * previews. Call it before an export.
      *
      * @param options - `timeoutMs` is the longest wait, in milliseconds. The default is 60 seconds.
-     * @returns whether everything was drawn, and what the view still waited for when the time ran out: "tiles", "channel",
+     * @returns whether everything was drawn, and what the view still waited for when the time ran out: "tiles", "channel", "axisPositions",
      *          "contours", "vectorOverlay", "catalogs", "pvPreview" or "canvas".
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {

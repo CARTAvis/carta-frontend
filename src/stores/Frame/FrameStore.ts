@@ -47,7 +47,7 @@ import {
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
-import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
+import {AxisPlaces, type AxisPositions, ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
@@ -154,6 +154,8 @@ export type ImageGenerationRequest =
           plane?: WorkspaceImagePlane;
           /** The masks that the source had then. */
           masks?: readonly ImageMask[];
+          /** The places of the source on its other axes then. */
+          axisPositions?: AxisPositions;
       }
     | {
           type: "pv";
@@ -166,6 +168,7 @@ export type ImageGenerationRequest =
           regionShapeOwner?: FrameStore;
           plane?: WorkspaceImagePlane;
           masks?: readonly ImageMask[];
+          axisPositions?: AxisPositions;
       }
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
@@ -185,6 +188,7 @@ export type ImageGenerationRequest =
           regionShapeOwner?: FrameStore;
           plane?: WorkspaceImagePlane;
           masks?: readonly ImageMask[];
+          axisPositions?: AxisPositions;
       };
 
 /**
@@ -307,6 +311,8 @@ export class FrameStore {
     /** The masks that the backend has for the image, at most one for each Stokes */
     @observable.ref masks: readonly ImageMask[] = [];
     @observable requiredChannel: number = 0;
+    /** The places on the axes that the image neither shows nor steps through, such as time. `AppStore.setAxisPositions` changes them. */
+    readonly axisPlaces: AxisPlaces;
     @observable animationChannelRange: NumberRange;
     @observable currentFrameView: FrameView | null = null;
     @observable currentCompressionQuality: number = 100;
@@ -1608,6 +1614,7 @@ export class FrameStore {
         const preferenceStore = PreferenceStore.Instance;
 
         this.frameInfo = frameInfo;
+        this.axisPlaces = new AxisPlaces(() => this.imageDescription);
         if (this.isAxisZoomable) {
             this.zoomAxis = this.defaultZoomAxis;
         }

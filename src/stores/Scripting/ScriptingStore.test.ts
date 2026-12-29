@@ -6,6 +6,7 @@ import {Subject} from "rxjs";
 import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
 import {ApiService, RequestError, SplatalogueService} from "services";
 import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
+import {AxisPlaces} from "stores/Frame";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -59,6 +60,7 @@ function createSession() {
     const frame = observable(
         {
             frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100}},
+            axisPlaces: new AxisPlaces(() => undefined),
             hasStokes: true,
             polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
             requiredPolarization: Polarizations.I,

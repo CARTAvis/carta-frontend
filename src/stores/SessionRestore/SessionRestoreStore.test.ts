@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {ConnectionStatus} from "enums";
 import {Deferred, RequestError} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
-import {type FrameStore, type ImageGeneration} from "stores/Frame";
+import {AxisPlaces, type AxisPositions, type FrameStore, type ImageGeneration} from "stores/Frame";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice} from "stores/Workspace/WorkspaceRecoveryStore";
 
 import {SessionRestoreStore, withClosedSources} from "./SessionRestoreStore";
@@ -27,6 +27,7 @@ function makeFrame(fileId: number, name: string, settings: object = {}): FrameSt
         requiredChannel: 0,
         setFile: rs.fn(),
         masks: [],
+        axisPlaces: new AxisPlaces(() => (settings as {description?: CARTA.ImageDescription.$Properties}).description),
         ...settings
     } as unknown as FrameStore;
 }
@@ -110,9 +111,12 @@ describe("SessionRestoreStore", () => {
             fileBrowserStore: {cancelFilePick: rs.fn()},
             widgetsStore: {pvGeneratorWidgets: new Map<string, object>()},
             sendMasks: rs.fn((frame: FrameStore, masks = frame.masks) => answer(`mask ${frame.frameInfo.fileId} from ${masks.map(({min}: {min?: number}) => min)}`)),
-            sendWithMasks: rs.fn((frame: FrameStore, masks: FrameStore["masks"] | undefined, send: () => Promise<unknown>) => {
+            sendWith: rs.fn((_frame: FrameStore, {masks, axisPositions}: {masks?: FrameStore["masks"]; axisPositions?: AxisPositions}, send: () => Promise<unknown>) => {
                 if (masks) {
                     log.push(`with mask from ${masks.map(({min}) => min)}`);
+                }
+                if (axisPositions) {
+                    log.push(`at ${Array.from(axisPositions)}`);
                 }
                 return send();
             }),
@@ -168,8 +172,8 @@ describe("SessionRestoreStore", () => {
         await reconnect();
 
         expect(appStore.backendService.loadFile.mock.calls).toEqual([
-            ["data", "vis.image", "", 4, false, false],
-            ["data", "2 * 'a.fits'", "", 7, true, false]
+            ["data", "vis.image", "", 4, false, false, undefined],
+            ["data", "2 * 'a.fits'", "", 7, true, false, undefined]
         ]);
         expect(appStore.backendService.loadStokeFiles).toHaveBeenCalledWith(stokes.stokesFiles, 9, 0);
         expect(appStore.backendService.requestRemoteFile).toHaveBeenCalledWith({hips: "CDS/P/DSS2", fileId: 2});
@@ -312,7 +316,7 @@ describe("SessionRestoreStore", () => {
         expect(size).toMatchObject({label: "The image gone.fits from size.fits", reason: "size.fits has another size"});
         expect([sky.reason, unit.reason]).toEqual(["sky.fits has other coordinates or another unit", "unit.fits has other coordinates or another unit"]);
         expect(log.filter(entry => entry === "close 0")).toHaveLength(3);
-        expect(appStore.backendService.loadFile.mock.calls.at(-1)).toEqual(["moved", "moved.fits", "", 0, false, false]);
+        expect(appStore.backendService.loadFile.mock.calls.at(-1)).toEqual(["moved", "moved.fits", "", 0, false, false, undefined]);
         expect((gone.setFile as ReturnType<typeof rs.fn>).mock.calls).toEqual([[{directory: "moved", filename: "moved.fits", hdu: ""}, {name: "moved.fits"}, same, []]]);
         expect(log.at(-2)).toBe("moment 2 of 0");
         expect(frames.every(frame => store.isAvailable(frame))).toBe(true);
@@ -495,6 +499,24 @@ describe("SessionRestoreStore", () => {
         lose();
         await reconnect();
         expect(log).toEqual(["open 0", "mask 0 from 3", "show 0", "with mask from 1", "moment 6 of 0", "mask 6 from 5", "show 6"]);
+    });
+
+    test("opens an image at the places that the user chose last, and makes others from it at the places that they had then", async () => {
+        const selectedAxes = {x: 0, y: 1, channel: 2, positions: [{axis: 3, index: 1}]};
+        const source = makeFrame(0, "times.fits", {description: {axes: [10, 20, 5, 4].map(length => ({length})), selectedAxes}});
+        const moment = makeGenerated(6, "max", {request: MomentRequest(source, {axisPositions: new Map([[3, 0]])}), moment: CARTA.Moment.MAX_OF_THE_SPECTRUM});
+        frames = [source, moment];
+        lose();
+        // While the connection is lost, only the image keeps the place.
+        const send = rs.fn();
+        await source.axisPlaces.move(new Map([[3, 2]]), {send, show: rs.fn(), isAvailable: () => store.isAvailable(source)});
+        await reconnect();
+
+        expect(send).not.toHaveBeenCalled();
+        expect(appStore.backendService.loadFile.mock.calls[0][6]).toEqual({...selectedAxes, positions: [{axis: 3, index: 2}]});
+        expect([source.axisPlaces.isMoving, source.axisPlaces.shown.get(3)]).toEqual([false, 2]);
+        expect(log).toEqual(["open 0", "show 0", "at 3,0", "moment 6 of 0", "show 6"]);
+        expect(appStore.showRestoredImage).toHaveBeenCalledWith(source, true);
     });
 
     test("a cancel does not wait for a file that still opens, and shows it when it comes", async () => {

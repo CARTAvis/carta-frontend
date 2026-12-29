@@ -5,7 +5,7 @@ import {configure} from "mobx";
 import {AppToaster} from "components/Shared";
 import {RequestError} from "services";
 import {AppStore, WidgetsStore} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {AxisPlaces, type FrameStore} from "stores/Frame";
 import {ImageRequestCancelledError} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PvGeneratorWidgetStore} from "stores/Widgets";
 
@@ -29,6 +29,7 @@ describe("AppStore requests that make moment and PV images", () => {
                 : undefined,
         momentImages: [],
         pvImages: [],
+        axisPlaces: new AxisPlaces(() => undefined),
         removeMomentImage: rs.fn(),
         removePvImage: rs.fn(),
         resetMomentRequestState: rs.fn(),

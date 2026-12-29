@@ -346,7 +346,7 @@ export class ChannelMapStore {
     }
 
     /** All images that the map draws something of. */
-    @computed private get mappedFrames(): FrameStore[] {
+    @computed get mappedFrames(): FrameStore[] {
         return Array.from(new Set([...this.streamedFrames, ...this.contourFrames, ...this.vectorOverlayFrames]));
     }
 
