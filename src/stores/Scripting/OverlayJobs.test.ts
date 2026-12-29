@@ -88,8 +88,12 @@ describe("overlay jobs", () => {
             {level: 2, vertices: 0, error: null}
         ]);
 
-        // The backend does not answer the same settings again.
-        expect(await store.startContours(7)).toMatchObject({status: "done"});
+        // The backend answers the same settings again.
+        const again = await store.startContours(7);
+        expect(again.status).toBe("running");
+        sendContours(1);
+        sendContours(2);
+        expect(store.getJob(again.id).status).toBe("done");
         expect(await store.startContours(7, {smoothingFactor: 3, smoothingMode: CARTA.SmoothingMode.BlockAverage})).toMatchObject({status: "running", progress: 0});
     });
 

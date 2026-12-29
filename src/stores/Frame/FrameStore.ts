@@ -1309,15 +1309,6 @@ export class FrameStore {
         return this.vectorOverlayConfig.isEnabled && this.vectorOverlayProgress < 1;
     }
 
-    /** What the backend was asked for last, to know whether it answers. It sends nothing when it is asked for the same again. */
-    private contourRequestKey: string | undefined;
-    private vectorOverlayRequestKey: string | undefined;
-
-    /** A new connection knows nothing of the requests of the earlier one. */
-    private requestKeyOf(message: object): string {
-        return `${this.backendService.connectionNumber} ${JSON.stringify(message)}`;
-    }
-
     @computed get contourProgress(): number {
         // Use -1 when there are no contours required
         if (!this.contourConfig.levels || !this.contourConfig.levels.length || !this.contourConfig.isEnabled) {
@@ -3300,9 +3291,7 @@ export class FrameStore {
             compressionLevel: preferenceStore.contourCompressionLevel,
             contourChunkSize: preferenceStore.contourChunkSize
         };
-        const requestKey = this.requestKeyOf(contourParameters);
-        if (this.backendService.setContourParameters(contourParameters) && requestKey !== this.contourRequestKey) {
-            this.contourRequestKey = requestKey;
+        if (this.backendService.setContourParameters(contourParameters)) {
             this.contourStores.forEach(contourStore => contourStore.expectNew());
         }
     };
@@ -3318,7 +3307,6 @@ export class FrameStore {
                 referenceFileId: this.frameInfo.fileId
             };
             this.backendService.setContourParameters(contourParameters);
-            this.contourRequestKey = undefined;
         }
         this.contourConfig.setEnabled(false);
     };
@@ -3352,9 +3340,7 @@ export class FrameStore {
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
-        const requestKey = this.requestKeyOf(parameters);
-        if (this.backendService.setVectorOverlayParameters(parameters) && requestKey !== this.vectorOverlayRequestKey) {
-            this.vectorOverlayRequestKey = requestKey;
+        if (this.backendService.setVectorOverlayParameters(parameters)) {
             this.vectorOverlayStore.expectNew();
         }
     };
@@ -3371,7 +3357,6 @@ export class FrameStore {
                 stokesIntensity: -1
             };
             this.backendService.setVectorOverlayParameters(parameters);
-            this.vectorOverlayRequestKey = undefined;
         }
         this.vectorOverlayConfig.setEnabled(false);
     };

@@ -1892,7 +1892,7 @@ describe("FrameStore contours and vectors that are on their way", () => {
     const sendContours = (part: CARTA.PartOfResult.$Properties) => frame.updateFromContourData({fileId, contourSets: [{level: 1, part}], progress: 1});
     const sendVectors = (part: CARTA.PartOfResult.$Properties) => frame.updateFromVectorOverlayData({fileId, part, progress: 1});
 
-    test("contours wait for new settings and for another channel, but not for the same settings", () => {
+    test("contours wait for each request, and for another channel", () => {
         frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.GaussianBlur, 4);
         expect(frame.isWaitingForContours).toBe(false);
         frame.applyContours();
@@ -1900,8 +1900,10 @@ describe("FrameStore contours and vectors that are on their way", () => {
         sendContours(partOf(0));
         expect(frame.isWaitingForContours).toBe(false);
 
+        // The backend answers the same settings too.
         frame.applyContours();
-        expect(frame.isWaitingForContours).toBe(false);
+        expect(frame.isWaitingForContours).toBe(true);
+        sendContours(partOf(0));
 
         frame.contourConfig.setContourConfiguration([1], CARTA.SmoothingMode.GaussianBlur, 6);
         frame.applyContours();
@@ -1927,14 +1929,6 @@ describe("FrameStore contours and vectors that are on their way", () => {
 
         frame.clearVectorOverlay();
         expect(frame.isWaitingForVectorOverlay).toBe(false);
-        frame.applyVectorOverlay();
-        expect(frame.isWaitingForVectorOverlay).toBe(true);
-    });
-
-    test("the same settings are sent anew to another connection", () => {
-        frame.applyVectorOverlay();
-        sendVectors(partOf(0));
-        backendService.connectionNumber++;
         frame.applyVectorOverlay();
         expect(frame.isWaitingForVectorOverlay).toBe(true);
     });
