@@ -1,8 +1,8 @@
 import {OverlayCorner, ScaleBarLengthMode, ScaleBarUnit} from "enums";
 import {AppStore} from "stores";
-import {type FrameStore, OverlayScaleBarStore} from "stores/Frame";
+import {type FrameStore, getScaleBarGeometry, OverlayScaleBarStore} from "stores/Frame";
 
-import {getScaleBarGeometry, getScaleBarLayout} from "./ScaleBarOverlayComponent";
+import {getScaleBarLayout} from "./ScaleBarOverlayComponent";
 
 function mockFrame(options: {pixelArcsec?: number; zoom: number; renderWidth: number; reference?: {zoom: number}; transformScale?: number}): FrameStore {
     const settings = new OverlayScaleBarStore();
@@ -79,5 +79,20 @@ describe("getScaleBarLayout", () => {
 
     test("returns undefined for a hidden scale bar", () => {
         expect(getScaleBarLayout(mockFrame({pixelArcsec: 0.05, zoom: 4.4, renderWidth: 520}), 10)).toBeUndefined();
+    });
+
+    test("makes room for each line of a label", () => {
+        const frame = mockFrame({pixelArcsec: 0.05, zoom: 4.4, renderWidth: 520});
+        const settings = frame.overlayScaleBarSettings;
+        settings.setVisible(true);
+        settings.setFontSize(12);
+        settings.setCustomLabel("a");
+        const oneLine = getScaleBarLayout(frame, 10)!;
+        settings.setCustomLabel("a\nb");
+        const twoLines = getScaleBarLayout(frame, 10)!;
+
+        expect(twoLines.labelHeight - oneLine.labelHeight).toBe(12);
+        // The bar stays at its place, and the label grows away from the edge of the panel.
+        expect(twoLines.box.top + twoLines.box.height).toBeCloseTo(oneLine.box.top + oneLine.box.height);
     });
 });

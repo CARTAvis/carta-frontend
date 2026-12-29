@@ -24,7 +24,8 @@ test("names the polarization of the image under the cursor, not of the active im
         overlayStore: {viewWidth: 10, viewHeight: 10, padding: {}},
         cursorInfo: {isInsideImage: true},
         requiredPolarizationInfo: "Stokes Q",
-        regionSet: {}
+        regionSet: {},
+        overlayScaleBarSettings: {isVisible: false}
     };
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         activeFrame: {requiredPolarizationInfo: "Stokes I"},

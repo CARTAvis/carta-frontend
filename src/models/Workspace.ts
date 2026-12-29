@@ -4,6 +4,7 @@ import {type CARTA} from "carta-protobuf";
 import {
     type AngularSizeUnit,
     type AnimationMode,
+    type BeamOverlayMode,
     type BeamType,
     type CatalogDatabase,
     type CatalogDisplayMode,
@@ -15,6 +16,7 @@ import {
     type ClipRule,
     type ContourDashMode,
     type CoordinateMode,
+    type DistanceUnit,
     type FittingContinuum,
     type FittingFunction,
     FrameScaling,
@@ -24,6 +26,7 @@ import {
     type MultiProfileCategory,
     type NumberFormatType,
     type NumericInputType,
+    type OverlayCorner,
     type PlayMode,
     type PreferenceKeys,
     type RadiusUnits,
@@ -31,6 +34,8 @@ import {
     type RegionMode,
     type RegionOpacity,
     type RestFrameShiftMode,
+    type ScaleBarLengthMode,
+    type ScaleBarUnit,
     type SkyRefIs,
     type SpectralLineQueryRangeType,
     type SpectralLineQueryUnit,
@@ -353,6 +358,34 @@ export interface WorkspaceHypercubeImageSource {
 /** How an image is brought back. Images differ in how they are opened, not in how they are displayed. */
 export type WorkspaceImageSource = WorkspaceFileImageSource | WorkspaceLelImageSource | WorkspaceHypercubeImageSource;
 
+/**
+ * Where the beam or the scale bar is drawn: a corner of the panel, the shift from it toward the center in screen pixels, and the panels of
+ * the channel map. A workspace that leaves out the corner has the beam at the bottom left.
+ */
+export interface WorkspaceOverlayPlacement {
+    corner?: OverlayCorner;
+    shiftX: number;
+    shiftY: number;
+    channelMapMode?: BeamOverlayMode;
+}
+
+export interface WorkspaceScaleBar extends WorkspaceOverlayPlacement {
+    visible: boolean;
+    lengthMode: ScaleBarLengthMode;
+    /** The fixed length, in `unit`. */
+    length: number;
+    unit: ScaleBarUnit;
+    /** The distance to the source, in `distanceUnit`. Left out when the user has given none. */
+    distance?: number;
+    distanceUnit: DistanceUnit;
+    labelVisible: boolean;
+    /** The label. If it is empty, the label is the length with its unit. */
+    customLabel: string;
+    color: string;
+    width: number;
+    fontSize: number;
+}
+
 export interface WorkspaceFile {
     id: number;
     source?: WorkspaceImageSource;
@@ -389,7 +422,9 @@ export interface WorkspaceFile {
     /** The rest frequency that converts the spectral axis. Left out when it is the rest frequency in the header. */
     restFrequency?: {value: number; unit: string};
     /** The beam overlay settings of an image that has a beam. */
-    beam?: {visible: boolean; color: string; type: BeamType; width: number; shiftX: number; shiftY: number};
+    beam?: {visible: boolean; color: string; type: BeamType; width: number} & WorkspaceOverlayPlacement;
+    /** The scale bar settings of an image that has a pixel size on the sky. */
+    scaleBar?: WorkspaceScaleBar;
     /**
      * The offset coordinates, once the image has an offset center. Saves the center in image pixels, whether the center is the origin
      * or the pole, and whether they are shown. A workspace that leaves out `shown` shows them.
@@ -1363,6 +1398,8 @@ export interface Workspace {
      * out when it is the image in front, which the tab follows.
      */
     beamSettingsImageId?: number;
+    /** The same for the Scale bar tab. */
+    scaleBarSettingsImageId?: number;
     /** The fields of the online catalog query dialog. */
     onlineCatalogQuery?: WorkspaceOnlineCatalogQuery;
     /** The fields of the HiPS query form of the Online Data Query dialog. */

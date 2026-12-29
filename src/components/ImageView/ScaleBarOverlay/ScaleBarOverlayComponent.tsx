@@ -4,7 +4,7 @@ import classNames from "classnames";
 import {observer} from "mobx-react";
 
 import {AppStore} from "stores";
-import {AUTO_SCALE_BAR_WIDTH_FRACTION, type FrameStore, type ScaleBarLength} from "stores/Frame";
+import {type FrameStore, getScaleBarGeometry, type ScaleBarGeometry} from "stores/Frame";
 import {getColorForTheme} from "utilities";
 
 import {getCornerPosition, type ScreenBox} from "../overlayPlacement";
@@ -19,43 +19,8 @@ interface ScaleBarOverlayComponentProps {
     padding?: number;
 }
 
-export interface ScaleBarGeometry {
-    length: ScaleBarLength;
-    /** The length of the bar on the screen, in pixels. */
-    barWidth: number;
-    /** Whether the bar fits in the panel. */
-    isFitting: boolean;
-}
-
 /** The space between the label and the bar, in screen pixels. */
 const LABEL_GAP = 2;
-
-/**
- * Returns the length of the scale bar of a frame and its size on the screen.
- * Returns undefined if the frame has no scale bar support or no length can be drawn.
- */
-export function getScaleBarGeometry(frame: FrameStore, padding: number = 0): ScaleBarGeometry | undefined {
-    const pixelSize = frame.pixelUnitSizeArcsec;
-    if (!frame.hasScaleBarSupport || !pixelSize) {
-        return undefined;
-    }
-    // Use the zoom of the spatial reference and the scale of the spatial transform, as the beam does
-    const zoomFrame = frame.spatialReference ?? frame;
-    const transformScale = frame.spatialTransform?.scale ?? 1;
-    const zoom = (zoomFrame.effectiveZoomLevel.x * transformScale) / AppStore.Instance.imageRatio / devicePixelRatio;
-    const pixelsPerArcsec = zoom / pixelSize.x;
-    if (!isFinite(pixelsPerArcsec) || pixelsPerArcsec <= 0) {
-        return undefined;
-    }
-
-    const availableWidth = frame.renderWidth - 2 * padding;
-    const length = frame.overlayScaleBarSettings.getLength((availableWidth * AUTO_SCALE_BAR_WIDTH_FRACTION) / pixelsPerArcsec);
-    if (!length) {
-        return undefined;
-    }
-    const barWidth = length.arcsec * pixelsPerArcsec;
-    return {length, barWidth, isFitting: barWidth > 0 && barWidth <= availableWidth};
-}
 
 export interface ScaleBarLayout {
     geometry: ScaleBarGeometry;
@@ -77,7 +42,7 @@ export function getScaleBarLayout(frame: FrameStore, padding: number = 0): Scale
         return undefined;
     }
     const label = settings.isLabelVisible ? settings.getLabel(geometry.length) : "";
-    const labelHeight = label ? settings.fontSize + LABEL_GAP : 0;
+    const labelHeight = label ? settings.fontSize * label.split("\n").length + LABEL_GAP : 0;
     const capHeight = Math.max(settings.fontSize / 2, settings.width * 2);
     const size = {width: geometry.barWidth, height: labelHeight + capHeight};
     const position = getCornerPosition(settings, size, {width: frame.renderWidth, height: frame.renderHeight}, padding);

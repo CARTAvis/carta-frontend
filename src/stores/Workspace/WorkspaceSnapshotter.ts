@@ -1,6 +1,7 @@
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 
-import {CatalogDatabase, CatalogType, DialogId, type HipsCoord, type HipsProjection, ImageType, RegionId, RegionOpacity, WORKSPACE_DIALOG_TABS, WORKSPACE_DIALOGS, WorkspaceItemKind} from "enums";
+import {BeamOverlayMode, CatalogDatabase, CatalogType, DialogId, type HipsCoord, type HipsProjection, ImageType, OverlayCorner, RegionId, RegionOpacity, WORKSPACE_DIALOG_TABS, WORKSPACE_DIALOGS, WorkspaceItemKind} from "enums";
 import {
     type AbstractCatalogProfileStore,
     CARTA_INFO,
@@ -19,16 +20,40 @@ import {
     type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
+    type WorkspaceOverlayPlacement,
     type WorkspaceRegionShape,
+    type WorkspaceScaleBar,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
-import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest} from "stores/Frame";
+import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
 import {describeValue, settingNameOf} from "utilities/schema/leaveOutInvalid";
+
+/** Returns the place of the beam or the scale bar. Leaves out what a new beam has. */
+function placementOf({corner, shiftX, shiftY, channelMapMode}: OverlayBeamStore | OverlayScaleBarStore, defaultCorner?: OverlayCorner): WorkspaceOverlayPlacement {
+    return {...(corner === defaultCorner ? {} : {corner}), shiftX, shiftY, ...(channelMapMode === BeamOverlayMode.BottomLeft ? {} : {channelMapMode})};
+}
+
+function captureScaleBar(scaleBar: OverlayScaleBarStore): WorkspaceScaleBar {
+    return {
+        visible: scaleBar.isVisible,
+        lengthMode: scaleBar.lengthMode,
+        length: scaleBar.length,
+        unit: scaleBar.unit,
+        ...(scaleBar.distance === undefined ? {} : {distance: scaleBar.distance}),
+        distanceUnit: scaleBar.distanceUnit,
+        labelVisible: scaleBar.isLabelVisible,
+        customLabel: scaleBar.customLabel,
+        color: scaleBar.color,
+        width: scaleBar.width,
+        fontSize: scaleBar.fontSize,
+        ...placementOf(scaleBar)
+    };
+}
 
 /** What a capture produced, and what it could not take with it. */
 export interface WorkspaceSnapshot {
@@ -373,6 +398,11 @@ export class WorkspaceSnapshotter {
      * that the workspace does not save. The blend would then come back without one of its layers,
      * and no message would say so.
      */
+    /** Returns the ID of the image that a tab of the image view settings shows, or undefined when it is the image in front. */
+    private imageIdOfTab(fileId: number | undefined): number | undefined {
+        return typeof fileId === "number" && fileId !== this.appStore.activeFrame?.frameInfo.fileId ? this.imageIdOf(this.appStore.getFrame(fileId)) : undefined;
+    }
+
     private imageIdOf(frame: FrameStore | undefined | null): number | undefined {
         if (frame?.frameInfo?.generated && !this.savedGeneratedImages.has(frame)) {
             return undefined;
@@ -514,7 +544,14 @@ export class WorkspaceSnapshotter {
 
         if (frame.beamProperties) {
             const beam = frame.overlayBeamSettings;
-            workspaceFile.beam = {visible: beam.isVisible, color: beam.color, type: beam.type, width: beam.width, shiftX: beam.shiftX, shiftY: beam.shiftY};
+            workspaceFile.beam = {visible: beam.isVisible, color: beam.color, type: beam.type, width: beam.width, ...placementOf(beam, OverlayCorner.BottomLeft)};
+        }
+        if (frame.hasScaleBarSupport) {
+            // A new image has the settings of the preferences. Leave them out, because a backend with older schemas can refuse them.
+            const scaleBar = captureScaleBar(frame.overlayScaleBarSettings);
+            if (!isEqual(scaleBar, captureScaleBar(new OverlayScaleBarStore()))) {
+                workspaceFile.scaleBar = scaleBar;
+            }
         }
         if (frame.titleCustomText !== frame.defaultTitleText) {
             workspaceFile.titleCustomText = frame.titleCustomText;
@@ -1173,10 +1210,13 @@ export class WorkspaceSnapshotter {
         // The workspace schema checks the position, so such a value would stop the workspace from saving.
         const isValidPosition = cursorPosition !== undefined && !isAstBadPoint(cursorPosition);
         this.workspace.cursor = {frozen: isCursorFrozen, ...(cursorPosition && isValidPosition ? {position: {x: cursorPosition.x, y: cursorPosition.y}} : {}), ...(this.appStore.isCursorMirrored === true ? {mirrored: true} : {})};
-        const beamFileId = this.appStore.overlaySettings?.beam?.selectedFileId;
-        const beamImageId = typeof beamFileId === "number" && beamFileId !== this.appStore.activeFrame?.frameInfo.fileId ? this.imageIdOf(this.appStore.getFrame(beamFileId)) : undefined;
+        const beamImageId = this.imageIdOfTab(this.appStore.overlaySettings?.beam?.selectedFileId);
         if (beamImageId !== undefined) {
             this.workspace.beamSettingsImageId = beamImageId;
+        }
+        const scaleBarImageId = this.imageIdOfTab(this.appStore.overlaySettings?.scaleBar?.selectedFileId);
+        if (scaleBarImageId !== undefined) {
+            this.workspace.scaleBarSettingsImageId = scaleBarImageId;
         }
         const regionSet = this.appStore.activeFrame?.regionSet;
         this.workspace.toolbar = {

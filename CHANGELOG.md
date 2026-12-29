@@ -63,7 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a logarithmic axis for the pixel values in the histograms of the Render Configuration and Histogram widgets. It also shows negative values ([#2809](https://github.com/CARTAvis/carta-frontend/issues/2809)).
 * Added a colorbar to the QU scatter plot of the Stokes Analysis widget ([#1048](https://github.com/CARTAvis/carta-frontend/issues/1048)).
 * Added restoring the last session. CARTA keeps a copy of the session in the browser, and offers it when CARTA opens again. A page that is loaded again starts empty and shows a notice that brings the session back ([#3215](https://github.com/CARTAvis/carta-frontend/issues/3215), [carta#130](https://github.com/CARTAvis/carta/issues/130)).
-* Added a scale bar to the image view, with an automatic or fixed angular or physical length, which is also drawn in exported images ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
+* Added a scale bar to the image view, with an automatic or fixed angular or physical length. It is also drawn in exported images, saved in workspaces, and available to scripts ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
 * Added dragging the beam and the scale bar in the image view, and a corner setting for the beam ([#3127](https://github.com/CARTAvis/carta-frontend/issues/3127)).
 
 ### Fixed

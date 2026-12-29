@@ -639,23 +639,23 @@ export class PreferenceStore {
     }
 
     @computed get isScaleBarVisible(): boolean {
-        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE) ?? DEFAULTS.WCS_OVERLAY.scaleBarVisible;
+        return this.valueInEffect(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_VISIBLE) ?? DEFAULTS.WCS_OVERLAY.scaleBarVisible;
     }
 
     @computed get scaleBarColor(): string {
-        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_COLOR) ?? DEFAULTS.WCS_OVERLAY.scaleBarColor;
+        return this.valueInEffect(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_COLOR) ?? DEFAULTS.WCS_OVERLAY.scaleBarColor;
     }
 
     @computed get scaleBarWidth(): number {
-        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH) ?? DEFAULTS.WCS_OVERLAY.scaleBarWidth;
+        return this.valueInEffect(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_WIDTH) ?? DEFAULTS.WCS_OVERLAY.scaleBarWidth;
     }
 
     @computed get scaleBarFontSize(): number {
-        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE) ?? DEFAULTS.WCS_OVERLAY.scaleBarFontSize;
+        return this.valueInEffect(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_FONT_SIZE) ?? DEFAULTS.WCS_OVERLAY.scaleBarFontSize;
     }
 
     @computed get scaleBarCorner(): OverlayCorner {
-        return this.preferences.get(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER) ?? DEFAULTS.WCS_OVERLAY.scaleBarCorner;
+        return this.valueInEffect(PreferenceKeys.WCS_OVERLAY_SCALE_BAR_CORNER) ?? DEFAULTS.WCS_OVERLAY.scaleBarCorner;
     }
 
     @computed get cursorInfoVisible(): string {

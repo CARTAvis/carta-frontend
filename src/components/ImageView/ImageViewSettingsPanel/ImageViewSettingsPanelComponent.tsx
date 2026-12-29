@@ -25,11 +25,9 @@ import {
     VelocityConvention
 } from "enums";
 import {AppStore, type DefaultWidgetConfig, OVERLAY_SETTING_RULES as rules, type WidgetProps} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, getScaleBarGeometry, SCALE_BAR_SETTING_RULES} from "stores/Frame";
 import {ANGULAR_SCALE_BAR_UNITS, formatScaleBarLabel, NUMBER_FORMAT_LABEL, PHYSICAL_SCALE_BAR_UNITS, restFrameShiftValidationMessage, SWATCH_COLORS, toFixed} from "utilities";
 import {limitsOf} from "utilities/settings/settingRules";
-
-import {getScaleBarGeometry} from "../ScaleBarOverlay/ScaleBarOverlayComponent";
 
 import "./ImageViewSettingsPanelComponent.scss";
 
@@ -177,10 +175,19 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     <AutoColorPickerComponent color={settings.color} presetColors={SWATCH_COLORS} setColor={settings.setColor} disableAlpha={true} disabled={isDisabled} />
                 </FormGroup>
                 <FormGroup inline={true} label="Width" labelInfo="(px)" disabled={isDisabled}>
-                    <SafeNumericInput placeholder="Width" min={0.5} max={10} value={settings.width} stepSize={0.5} minorStepSize={0.1} majorStepSize={1} disabled={isDisabled} onValueChange={(value: number) => settings.setWidth(value)} />
+                    <SafeNumericInput
+                        placeholder="Width"
+                        {...limitsOf(SCALE_BAR_SETTING_RULES.width)}
+                        value={settings.width}
+                        stepSize={0.5}
+                        minorStepSize={0.1}
+                        majorStepSize={1}
+                        disabled={isDisabled}
+                        onValueChange={(value: number) => settings.setWidth(value)}
+                    />
                 </FormGroup>
                 <FormGroup inline={true} label="Font size" labelInfo="(px)" disabled={isDisabled}>
-                    <SafeNumericInput placeholder="Font size" min={6} max={40} value={settings.fontSize} stepSize={1} disabled={isDisabled} onValueChange={(value: number) => settings.setFontSize(value)} />
+                    <SafeNumericInput placeholder="Font size" {...limitsOf(SCALE_BAR_SETTING_RULES.fontSize)} value={settings.fontSize} stepSize={1} disabled={isDisabled} onValueChange={(value: number) => settings.setFontSize(value)} />
                 </FormGroup>
                 <p className={Classes.TEXT_MUTED}>The length uses the pixel scale at the reference pixel of the image.</p>
             </React.Fragment>
