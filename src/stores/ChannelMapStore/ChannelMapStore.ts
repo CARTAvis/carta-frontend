@@ -111,7 +111,8 @@ export class ChannelMapStore {
             return;
         }
         const [tiles, focusPoint] = frame.requiredTiles;
-        TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality}, {min: this.startChannel, max: this.endChannel, step: this.channelStep});
+        TileService.Instance.hideChannelMap([frame.frameInfo.fileId]);
+        TileService.Instance.requestChannelMapTiles(frame, {tiles, focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality}, this.channelArray);
     };
 
     /**

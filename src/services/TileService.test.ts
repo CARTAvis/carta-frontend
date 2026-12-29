@@ -25,7 +25,7 @@ import {TileCoordinate} from "models";
 import {type FrameStore} from "stores/Frame";
 
 import {type CompleteFrame} from "./PlaneFrames";
-import {type RasterTile, TileService} from "./TileService";
+import {NO_CHANNEL, type RasterTile, TileService} from "./TileService";
 
 describe("TileService", () => {
     const fileId = 20;
@@ -389,13 +389,13 @@ describe("TileService", () => {
     });
 
     describe("channel maps", () => {
-        const map = (channels: {min: number; max: number; step?: number}, tiles = [coarse, right], stokes = 0) => service.requestChannelMapTiles(imageAt(0, stokes), {tiles, focusPoint, quality}, {step: 1, ...channels});
+        const map = (channels: number[], tiles = [coarse, right], stokes = 0) => service.requestChannelMapTiles(imageAt(0, stokes), {tiles, focusPoint, quality}, channels);
         const mapViews = () => BACKEND.setChannelMapView.mock.calls.map(([message]) => message as CARTA.SetChannelMapView.$Properties);
 
         test("of an image without a plane come after the plane, so that the backend knows its Stokes", () => {
             service.forgetConnection();
             BACKEND.setImageView.mockClear();
-            service.requestChannelMapTiles(imageAt(0, 1), {tiles: [coarse], focusPoint, quality}, {min: 0, max: 1, step: 1});
+            service.requestChannelMapTiles(imageAt(0, 1), {tiles: [coarse], focusPoint, quality}, [0, 1]);
             expect(lastView()).toMatchObject({newPlane: planeMessage(0, 1), newTiles: []});
             expect(BACKEND.setImageView.mock.results[0].value).toBeLessThan(BACKEND.setChannelMapView.mock.results.at(-1)!.value);
             expect(service.remainingTiles).toBe(2);
@@ -403,58 +403,87 @@ describe("TileService", () => {
 
         test("ask for the tiles that each channel misses", () => {
             view(0, []);
-            map({min: 0, max: 2}, [coarse]);
-            expect(mapViews()).toEqual([
-                {fileId, isShown: true, visibleChannels: {min: 0, max: 2}, channelStep: 1, newChannels: {min: 0, max: 2}, newTiles: codesOf(coarse), visibleTiles: codesOf(coarse), compression: {type: CARTA.CompressionType.ZFP, quality}}
-            ]);
+            map([0, 1, 2], [coarse]);
+            expect(mapViews()).toEqual([{fileId, isShown: true, visibleChannels: [0, 1, 2], newChannels: [0, 1, 2], newTiles: codesOf(coarse), visibleTiles: codesOf(coarse), compression: {type: CARTA.CompressionType.ZFP, quality}}]);
             receive(1, coarse);
             expect(drawn(1)).toEqual([coarse]);
 
             BACKEND.setChannelMapView.mockClear();
             receive(0, right);
-            map({min: 0, max: 3});
+            map([0, 1, 2, 3]);
             expect(mapViews().map(({newChannels, newTiles}) => [newChannels, newTiles])).toEqual([
-                [{min: 1, max: 2}, codesOf(right)],
-                [{min: 3, max: 3}, codesOf(coarse, right)]
+                [[1, 2], codesOf(right)],
+                [[3], codesOf(coarse, right)]
             ]);
             expect(service.remainingTiles).toBe(6);
         });
 
         test("ask only for every nth channel, and keep the tiles of the channels that another step shows too", () => {
             view(0, []);
-            map({min: 0, max: 3, step: 3}, [coarse]);
-            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: {min: 0, max: 3}, channelStep: 3, newChannels: {min: 0, max: 3}, newTiles: codesOf(coarse)})]);
+            map([0, 3], [coarse]);
+            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: [0, 3], newChannels: [0, 3], newTiles: codesOf(coarse)})]);
             expect(service.remainingTiles).toBe(2);
             receive(0, coarse);
             receive(3, coarse);
 
             BACKEND.setChannelMapView.mockClear();
-            map({min: 0, max: 4, step: 2}, [coarse]);
-            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: {min: 0, max: 4}, channelStep: 2, newChannels: {min: 2, max: 4}})]);
+            map([0, 2, 4], [coarse]);
+            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: [0, 2, 4], newChannels: [2, 4]})]);
             expect(service.remainingTiles).toBe(2);
             // Channel 3 is between the steps.
-            map({min: 0, max: 4, step: 4}, [coarse]);
+            map([0, 4], [coarse]);
             expect(service.remainingTiles).toBe(1);
+        });
+
+        test("can have any channels, two panels with the same one, and panels without a channel", () => {
+            view(0, []);
+            map([5, 5, NO_CHANNEL, 8], [coarse]);
+            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: [5, 5, -1, 8], newChannels: [5, 8]})]);
+            expect(service.remainingTiles).toBe(2);
+            receive(5, coarse);
+            expect([drawn(5), drawn(8)]).toEqual([[coarse], []]);
+
+            // The same channels in other panels are another view.
+            map([5, NO_CHANNEL, 5, 8], [coarse]);
+            expect(mapViews()).toHaveLength(2);
+            expect(mapViews()[1]).not.toHaveProperty("newChannels");
+        });
+
+        test("of several images are apart, until one of them is hidden", () => {
+            const other = imageAt(0, 0, fileId + 1);
+            view(0, []);
+            map([0, 1], [coarse]);
+            service.requestChannelMapTiles(other, {tiles: [coarse], focusPoint, quality}, [3, NO_CHANNEL]);
+            expect([fileId, fileId + 1].map(id => service.isChannelMapShown(id))).toEqual([true, true]);
+            expect(service.remainingTiles).toBe(3);
+
+            BACKEND.setChannelMapView.mockClear();
+            service.hideChannelMap([fileId + 1]);
+            expect(mapViews()).toEqual([{fileId, isShown: false}]);
+            expect(service.remainingTiles).toBe(1);
+            service.handleFileClosed(fileId + 1);
+            expect(service.isChannelMapShown(fileId + 1)).toBe(false);
+            expect(service.remainingTiles).toBe(0);
         });
 
         test("forget what is not in view, and tell the backend also without a new tile", () => {
             view(0, []);
-            map({min: 0, max: 3});
+            map([0, 1, 2, 3]);
             BACKEND.setChannelMapView.mockClear();
-            map({min: 1, max: 2}, [coarse]);
-            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: {min: 1, max: 2}, visibleTiles: codesOf(coarse)})]);
+            map([1, 2], [coarse]);
+            expect(mapViews()).toEqual([expect.objectContaining({visibleChannels: [1, 2], visibleTiles: codesOf(coarse)})]);
             expect(service.remainingTiles).toBe(2);
-            map({min: 1, max: 2}, [coarse]);
+            map([1, 2], [coarse]);
             expect(mapViews()).toHaveLength(1);
         });
 
         test("keep their tiles when the image goes to another channel, and lose them with another Stokes", () => {
             view(0, []);
-            map({min: 0, max: 1}, [coarse]);
+            map([0, 1], [coarse]);
             view(1, [], true);
             expect(service.remainingTiles).toBe(2);
             view(1, [], true, 1);
-            map({min: 0, max: 1}, [coarse], 1);
+            map([0, 1], [coarse], 1);
             expect(service.remainingTiles).toBe(2);
             receive(0, coarse);
             expect(service.remainingTiles).toBe(2);
@@ -464,7 +493,7 @@ describe("TileService", () => {
 
         test("confirm their frames also after they are closed, and wait for nothing then", () => {
             view(0, []);
-            map({min: 0, max: 1}, [coarse]);
+            map([0, 1], [coarse]);
             const end = start(nextRequest - 1, [planeMessage(1)]);
             service.hideChannelMap();
             expect(mapViews().at(-1)).toEqual({fileId, isShown: false});
@@ -475,17 +504,6 @@ describe("TileService", () => {
             // The tile that was on its way is used when the image goes there.
             view(1, [coarse], true);
             expect(lastView().newTiles).toEqual([]);
-        });
-
-        test("end when the map shows another image", () => {
-            view(0, []);
-            map({min: 0, max: 1}, [coarse]);
-            service.requestChannelMapTiles(imageAt(0, 0, fileId + 1), {tiles: [coarse], focusPoint, quality}, {min: 0, max: 0, step: 1});
-            expect(mapViews().map(message => [message.fileId, message.isShown])).toEqual([
-                [fileId, true],
-                [fileId, false],
-                [fileId + 1, true]
-            ]);
         });
     });
 
