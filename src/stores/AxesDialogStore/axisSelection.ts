@@ -5,7 +5,7 @@ import {formatChannelAxisValue, otherChannelAxisOf} from "utilities/axis/channel
 /** What an axis is used for. An axis without another use stays at one place. */
 export type AxisRole = "x" | "y" | "channel" | "polarization" | "fixed";
 
-export const ROLE_LABELS: Readonly<Record<AxisRole, string>> = {x: "Horizontal (X)", y: "Vertical (Y)", channel: "Channel", polarization: "Polarization", fixed: "Fixed"};
+export const ROLE_LABELS: Readonly<Record<AxisRole, string>> = {x: "Horizontal (X)", y: "Vertical (Y)", channel: "Channel", polarization: "Polarization", fixed: "Slider"};
 
 /** The uses of the axes of a file, in its order, and the places on the axes that are fixed. */
 export interface AxisUse {

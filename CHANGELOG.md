@@ -78,7 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a notice when contours or vectors are not drawn, such as a contour level with too many points. Before, the reason was only in the Log widget.
 * Added support for saving the channel map in workspaces: whether it is shown, its grid, channels and labels ([#3036](https://github.com/CARTAvis/carta-frontend/issues/3036)).
 * Added the times of images with a time axis to the Animator: a slider for the times of one image, and the times as elements of a time series.
-* Added a dialog that chooses which axes of a file are shown and which one is stepped through, and sliders for the other axes.
+* Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator.
 
 ### Fixed
 * Fixed icons of the main toolbar and the image toolbar that stood between two pixels and looked blurred at times.
