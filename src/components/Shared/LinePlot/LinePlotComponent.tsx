@@ -84,6 +84,8 @@ export class LinePlotComponentProps {
     plotName?: string;
     exportTitle?: string;
     tickTypeX?: TickType;
+    /** The marks of a linear axis whose labels are not numbers, such as dates. */
+    getTicksX?: (min: number, max: number) => {value: number; label: string}[];
     /** Left out for a linear axis. All other properties have the values, and not the positions on the axis. */
     axisX?: NonlinearAxis;
     tickTypeY?: TickType;

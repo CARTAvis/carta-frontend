@@ -288,8 +288,8 @@ export class RegionAnalysisStore {
         this.refresh();
     }
 
-    /** An image has another mask now. The backend calculates the live analyses again by itself. */
-    forgetMaskedResults(frame: FrameStore) {
+    /** An image has other pixels now, because of another mask or another time. The backend calculates the live analyses again by itself. */
+    forgetPixelResults(frame: FrameStore) {
         this.cache.clearImage(frame);
         this.histogramAxes.forget(frame);
         this.cancelCubeHistogram(frame);

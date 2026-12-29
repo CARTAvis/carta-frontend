@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 
 import {SafeNumericInput, ScrollShadow} from "components/Shared";
 import {HelpType, IsoTimePrecision, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat, TimeScale, TimeZoneMode} from "enums";
-import {type AnimatorWidgetStore, AppStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
+import {type AnimatorWidgetStore, AppStore, type DatedElement, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
 import {convertMjdToUtc, convertMjdUtcToScale, formatMjdUtcAsIsoInScale, getTimeSeriesTickLabelResult, isValidIanaTimeZone, parseIsoInScaleToMjdUtc} from "utilities";
 
 import "./AnimatorSettingsPanelComponent.scss";
@@ -183,7 +183,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
             return;
         }
 
-        const elements = AppStore.Instance.timeSeriesStore.elements;
+        const elements = AppStore.Instance.timeSeriesStore.elements.filter((element): element is DatedElement => element.mjdUtc !== undefined);
         const firstElement = elements[0];
         const reference = event.currentTarget.value as RelativeTimeReference;
         widgetStore.setRelativeTimeReference(reference);
@@ -196,7 +196,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
 
     private handleReferenceImageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
         const element = AppStore.Instance.timeSeriesStore.elements[Number(event.currentTarget.value)];
-        if (element) {
+        if (element?.mjdUtc !== undefined) {
             this.widgetStore?.setRelativeReferenceMjdUtc(element.mjdUtc);
         }
     };
@@ -229,7 +229,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
             return null;
         }
 
-        const elements = AppStore.Instance.timeSeriesStore.elements;
+        const elements = AppStore.Instance.timeSeriesStore.elements.filter((element): element is DatedElement => element.mjdUtc !== undefined);
         const labelResult = getTimeSeriesTickLabelResult(elements, widgetStore);
         const selectedReferenceImageIndex = elements.findIndex(element => element.mjdUtc === widgetStore.relativeReferenceMjdUtc);
         const effectiveReferenceMjdUtc = widgetStore.relativeReferenceMjdUtc ?? elements[0]?.mjdUtc;

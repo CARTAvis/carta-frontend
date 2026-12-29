@@ -31,6 +31,8 @@ export class AnimatorStore {
     @observable maxStep: number = 50;
     @observable minStep: number = 1;
     @observable animationMode: AnimationMode = AnimationMode.CHANNEL;
+    /** The name of the axis that the axis mode plays, such as "ENERGY". */
+    @observable animatedAxisName: string = "";
     @observable isAnimationActive: boolean = false;
     @observable playMode: PlayMode = PlayMode.FORWARD;
     /** The setting that the animator shows beside the playback buttons: the frame rate or the step. */
@@ -38,7 +40,21 @@ export class AnimatorStore {
 
     /** Whether the current mode is driven by the frontend, stepping through images rather than asking the backend for frames. */
     get isFrontendAnimationMode(): boolean {
-        return this.animationMode === AnimationMode.FRAME || this.animationMode === AnimationMode.TIME_SERIES;
+        return [AnimationMode.FRAME, AnimationMode.TIME_SERIES, AnimationMode.AXIS].includes(this.animationMode);
+    }
+
+    /** The slider axis of the active image that is played, or undefined in the other modes. */
+    @computed private get animatedSlider() {
+        return this.animationMode === AnimationMode.AXIS ? this.findSlider(this.animatedAxisName) : undefined;
+    }
+
+    /** The number of the axis that is played, from 0, or undefined in the other modes. */
+    get animatedAxis(): number | undefined {
+        return this.animatedSlider?.axis;
+    }
+
+    private findSlider(name: string) {
+        return AppStore.Instance.activeFrame?.sliderAxes?.find(slider => slider.name === name);
     }
 
     /**
@@ -52,20 +68,55 @@ export class AnimatorStore {
         this.setNumericInputType(NumericInputType.FrameRate);
     };
 
-    @action setAnimationMode = (val: AnimationMode) => {
+    /** Chooses what to play. `axisName` is only for the axis mode. A mode that the active image does not have is not chosen. */
+    @action setAnimationMode = (val: AnimationMode, axisName: string = "") => {
         // Prevent animation mode changes during playback
-        if (this.isAnimationActive) {
+        if (this.isAnimationActive || !this.hasMode(val, axisName)) {
             return;
         }
-
-        if (val === AnimationMode.TIME_SERIES) {
-            const timeSeriesStore = TimeSeriesStore.Instance;
-            if (timeSeriesStore.elements.length < 2) {
-                return;
-            }
-            timeSeriesStore.ensureActiveElement();
-        }
+        this.modeToReturnTo = undefined;
         this.animationMode = val;
+        this.animatedAxisName = axisName;
+    };
+
+    private hasMode(mode: AnimationMode, axisName: string): boolean {
+        switch (mode) {
+            case AnimationMode.TIME_SERIES:
+                return TimeSeriesStore.Instance.elements.length > 1;
+            case AnimationMode.AXIS:
+                return !!this.findSlider(axisName);
+            default:
+                return true;
+        }
+    }
+
+    /** What the playback of the times or of another axis belongs to: the time series, or an image */
+    private playedSource: unknown = undefined;
+
+    private get sliderSource(): unknown {
+        return this.animationMode === AnimationMode.TIME_SERIES ? TimeSeriesStore.Instance.source : AppStore.Instance.activeFrame;
+    }
+
+    /** The mode that the user chose, if it ended only because the active image does not have it. */
+    private modeToReturnTo: {mode: AnimationMode; axisName: string} | undefined;
+
+    /**
+     * Follows the sliders of the times and the other axes when another image becomes active, or when the time series changes. Their
+     * playback stops, because it belongs to another image now. If the image does not have the mode, the animator goes to one that it
+     * has, and comes back with the slider, unless the user chooses a mode in between.
+     */
+    @action followSliders = () => {
+        const [mode, axisName] = [this.animationMode, this.animatedAxisName];
+        const isSliderMode = mode === AnimationMode.TIME_SERIES || mode === AnimationMode.AXIS;
+        if (isSliderMode && (this.sliderSource !== this.playedSource || !this.hasMode(mode, axisName))) {
+            this.stopAnimation();
+        }
+        if (isSliderMode && !this.hasMode(mode, axisName)) {
+            this.selectFirstAvailableAnimationMode();
+            this.modeToReturnTo = {mode, axisName};
+        } else if (this.modeToReturnTo && this.hasMode(this.modeToReturnTo.mode, this.modeToReturnTo.axisName)) {
+            this.setAnimationMode(this.modeToReturnTo.mode, this.modeToReturnTo.axisName);
+        }
     };
 
     /** Selects the first available Animator control, following the order shown in the widget. */
@@ -81,7 +132,8 @@ export class AnimatorStore {
             {mode: AnimationMode.FRAME, isAvailable: appStore.imageViewConfigStore.imageNum > 1 && appStore.activeImageIndex !== -1},
             {mode: AnimationMode.CHANNEL, isAvailable: (fileInfo?.depth ?? 0) > 1},
             {mode: AnimationMode.STOKES, isAvailable: (fileInfo?.stokes ?? 0) > 1},
-            {mode: AnimationMode.TIME_SERIES, isAvailable: TimeSeriesStore.Instance.elements.length > 1}
+            {mode: AnimationMode.TIME_SERIES, isAvailable: TimeSeriesStore.Instance.elements.length > 1},
+            {mode: AnimationMode.AXIS, isAvailable: !!frame?.sliderAxes?.length, axisName: frame?.sliderAxes?.[0]?.name}
         ].find(({isAvailable}) => isAvailable);
 
         if (!candidate) {
@@ -89,7 +141,7 @@ export class AnimatorStore {
             return false;
         }
 
-        this.setAnimationMode(candidate.mode);
+        this.setAnimationMode(candidate.mode, candidate.axisName);
         return this.animationMode === candidate.mode;
     };
 
@@ -135,6 +187,7 @@ export class AnimatorStore {
                 this.animateHandle = undefined;
             }
             this.animationDirection = 1;
+            this.playedSource = this.sliderSource;
             this.isAnimationActive = true;
             this.animate();
             this.animateHandle = setInterval(this.animate, this.frameInterval);
@@ -271,9 +324,23 @@ export class AnimatorStore {
             appStore.setActiveImageByIndex(nextState.index);
         } else if (this.animationMode === AnimationMode.TIME_SERIES) {
             const timeSeriesStore = TimeSeriesStore.Instance;
+            // A slow backend makes the playback slower. It does not get more requests than it can answer.
+            if (!timeSeriesStore.isCurrentShown) {
+                return;
+            }
             const nextState = getNextPlaybackState(timeSeriesStore.currentIndex, timeSeriesStore.elements.length, this.step, this.playMode, this.animationDirection);
             this.animationDirection = nextState.direction;
             timeSeriesStore.setIndex(nextState.index);
+        } else if (this.animatedSlider) {
+            const appStore = AppStore.Instance;
+            const frame = appStore.activeFrame;
+            const {axis, length} = this.animatedSlider;
+            if (!frame || !appStore.isChosenPlaneShown(frame)) {
+                return;
+            }
+            const nextState = getNextPlaybackState(frame.axisPlaces.required.get(axis) ?? 0, length, this.step, this.playMode, this.animationDirection);
+            this.animationDirection = nextState.direction;
+            void appStore.goToAxisPosition(frame, axis, nextState.index);
         }
     };
 
@@ -332,7 +399,7 @@ export class AnimatorStore {
             return true;
         }
 
-        return false;
+        return this.animationMode === AnimationMode.AXIS && !this.animatedSlider;
     }
 
     private genAnimationFrames = (frame: FrameStore): AnimationFrames | undefined => {

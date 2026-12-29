@@ -1610,29 +1610,116 @@ describe("FrameStore.genRegionWcsProperties output", () => {
 
 describe("FrameStore coordinates from the backend", () => {
     const readFrameSet = AST.readFrameSet as Mock;
-    const makeFrame = (axesNumbers: CARTA.AxesNumbers.$Properties, depth: number, ctypes: string[]) => {
-        const description = {axes: ctypes.map(type => ({type}))};
+    const makeFrame = (axesNumbers: CARTA.AxesNumbers.$Properties, depth: number, ctypes: string[], selectedAxes?: CARTA.ImageAxesSelection.$Properties) => {
+        const description = {axes: ctypes.map(type => ({type, length: 5})), selectedAxes};
         readFrameSet.mockClear();
         return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, description, axesNumbers, depth, astFrameSet: "text"}} as unknown as FrameInfo);
     };
 
     test.each([
-        ["a cube", {spatialX: 1, spatialY: 2, spectral: 4, stokes: 3, depth: 4}, 10, ["RA---SIN", "DEC--SIN", "STOKES", "FREQ"], [["text", 3, [3], true]]],
-        ["an image", {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"], [["text", 2, [4], true]]],
+        ["a cube", {spatialX: 1, spatialY: 2, spectral: 4, stokes: 3, depth: 4}, 10, ["RA---SIN", "DEC--SIN", "STOKES", "FREQ"], [["text", [1, 2, 4], new Map(), true]]],
+        ["an image", {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3}, 1, ["RA---SIN", "DEC--SIN", "FREQ", "STOKES"], [["text", [1, 2], new Map(), true]]],
         [
             "a cube with the declination first",
             {spatialX: 2, spatialY: 1, spectral: 3, stokes: 0, depth: 3},
             10,
             ["DEC--SIN", "RA---SIN", "FREQ"],
             [
-                ["text", 3, [], true],
-                ["text", 2, [3], undefined]
+                ["text", [1, 2, 3], new Map(), true],
+                ["text", [1, 2], new Map(), undefined]
             ]
         ],
-        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", 3, [], undefined]]]
+        ["a cube with the spectral axis in the image", {spatialX: 1, spatialY: 3, spectral: 2, stokes: 0, depth: 3}, 10, ["RA---SIN", "FREQ", "DEC--SIN"], [["text", [1, 2, 3], new Map(), undefined]]]
     ])("reads the axes of %s without the Stokes axis", (_name, axesNumbers, depth, ctypes, calls) => {
         makeFrame(axesNumbers, depth, ctypes);
         expect(readFrameSet.mock.calls).toEqual(calls);
+    });
+
+    const cubeOfTimes = {spatialX: 1, spatialY: 2, spectral: 3, stokes: 4, depth: 3};
+    const ctypesWithTime = ["RA---SIN", "DEC--SIN", "FREQ", "STOKES", "TIME"];
+
+    test("has a time axis that is stepped through or has a place, but none with one time", () => {
+        const kind = CARTA.AxisKind;
+        const open = (selectedAxes: CARTA.ImageAxesSelection.$Properties, length = 2) => {
+            const kinds = [kind.AXIS_LONGITUDE, kind.AXIS_LATITUDE, kind.AXIS_SPECTRAL, kind.AXIS_STOKES, kind.AXIS_TIME];
+            const axes = ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length, unit: "s", values: [0, 86400], zeroMjd: 59000}));
+            return new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, description: {axes, selectedAxes}, axesNumbers: cubeOfTimes, astFrameSet: ""}} as unknown as FrameInfo);
+        };
+        const fixed = open({x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 1}]});
+        expect(fixed.timeAxis).toMatchObject({axis: 4, isChannelAxis: false, times: [{mjdUtc: 59000}, {mjdUtc: 59001}]});
+        expect(fixed.requiredTimeIndex).toBe(1);
+        const stepped = open({x: 0, y: 1, channel: 4, stokes: 3});
+        expect([stepped.timeAxis?.isChannelAxis, stepped.requiredTimeIndex]).toEqual([true, stepped.requiredChannel]);
+        const single = open({x: 0, y: 1, channel: 2, stokes: 3}, 1);
+        expect([single.timeAxis, single.requiredTimeIndex]).toEqual([undefined, undefined]);
+        expect(open({x: 4, y: 1, channel: 2, stokes: 3}).timeAxis).toBeUndefined();
+    });
+
+    test.each([
+        ["frequency and time", {x: 2, y: 4, stokes: 3}, 1, true, undefined],
+        ["right ascension and frequency, at one declination", {x: 0, y: 2, channel: 4, stokes: 3}, 5, true, "Time"],
+        ["right ascension and frequency, with the declination as channels", {x: 0, y: 2, channel: 1, stokes: 3}, 5, false, undefined],
+        ["the sky", {x: 0, y: 1, channel: 2, stokes: 3}, 5, false, undefined]
+    ])("knows a plane of mixed axes: %s", (_name, selectedAxes, depth, isMixedPlane, channels) => {
+        const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
+        const kinds = [longitude, latitude, spectral, stokes, time];
+        const description = {axes: ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length: 5})), selectedAxes};
+        const readPlane = AST.readPlaneFrameSet as Mock;
+        readPlane.mockClear();
+        const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 5, height: 5, description, axesNumbers: cubeOfTimes, depth, astFrameSet: "text"}} as unknown as FrameInfo);
+        expect([frame.isMixedPlane, frame.isNormalImage && isMixedPlane, frame.otherChannelAxis?.name]).toEqual([isMixedPlane, false, channels]);
+        expect(readPlane).toHaveBeenCalledTimes(isMixedPlane ? 1 : 0);
+        if (isMixedPlane) {
+            expect(readPlane.mock.calls[0].slice(1, 3)).toEqual([
+                [selectedAxes.x + 1, selectedAxes.y + 1],
+                [5, 5]
+            ]);
+            expect([frame.isStretchedToView, frame.isValidWcs]).toEqual([true, false]);
+            const spectralPlace = selectedAxes.x === 2 ? 1 : 2;
+            expect((AST.set as Mock).mock.calls.map(call => call[1])).toContain(`Unit(${spectralPlace})=GHz`);
+        }
+    });
+
+    test("shows the times of its channels instead of frequencies, and finds the channel of a time", () => {
+        const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
+        const kinds = [longitude, latitude, spectral, stokes, time];
+        const axes = ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length: 3, unit: "s", values: i === 4 ? [0, 10, 30] : []}));
+        const open = (selectedAxes: CARTA.ImageAxesSelection.$Properties) =>
+            new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, depth: 3, description: {axes, selectedAxes}, axesNumbers: cubeOfTimes, astFrameSet: ""}} as unknown as FrameInfo);
+        const frame = open({x: 0, y: 1, channel: 4, stokes: 3});
+        expect([frame.channelType, frame.isSpectralChannel, frame.spectralLabel, frame.spectralUnitStr]).toEqual(["Time", true, "Time (s)", "s"]);
+        expect(frame.getFreqWithChannel(1)).toEqual({spectralString: "Time: 10 s", velocityString: "", freqString: ""});
+        expect(frame.channelValues).toEqual([0, 10, 30]);
+        expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).toEqual(["Time (s)", "Channel"]);
+        expect([4, 21, 99].map(value => frame.findChannelIndexInCoordinate(value, null, null, null))).toEqual([0, 2, 2]);
+        expect(frame.findChannelPositionInCoordinate(20, null, null, null)).toBe(1.5);
+        expect(frame.setSpectralReference(open({x: 0, y: 1, channel: 4, stokes: 3}))).toBe(false);
+
+        expect(open({x: 0, y: 1, channel: 2, stokes: 3}).otherChannelAxis).toBeUndefined();
+        // The frequency is on the screen, so the channel axis is the declination, as in a cube that was turned.
+        expect(open({x: 0, y: 2, channel: 1, stokes: 3}).otherChannelAxis).toBeUndefined();
+    });
+
+    test.each([
+        ["the usual ones", {x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 3}]}, 5, [1, 2, 3], [[5, 4]], [1, 2, 3]],
+        [
+            "one channel, whose axis has no use",
+            {x: 0, y: 1, stokes: 3},
+            1,
+            [1, 2],
+            [
+                [3, 1],
+                [5, 1]
+            ],
+            [1, 2, 3]
+        ],
+        ["time as the channel axis", {x: 0, y: 1, channel: 4, stokes: 3, positions: [{axis: 2, index: 1}]}, 5, [1, 2, 5], [[3, 2]], [1, 2, 0]],
+        ["the declination as the horizontal axis", {x: 1, y: 0, channel: 2, stokes: 3}, 5, [2, 1, 3], [[5, 1]], [2, 1, 3]]
+    ])("reads the axes that the backend uses: %s", (_name, selectedAxes, depth, axes, otherPixels, places) => {
+        const frame = makeFrame(cubeOfTimes, depth, ctypesWithTime, selectedAxes);
+        expect(readFrameSet.mock.calls[0]).toEqual(["text", axes, new Map(otherPixels as [number, number][]), true]);
+        expect([frame.dirX, frame.dirY, frame.spectral]).toEqual(places);
+        expect(frame.renderedAxesNumbers).toEqual([selectedAxes.x + 1, selectedAxes.y + 1]);
     });
 });
 
@@ -1984,7 +2071,7 @@ describe("the axes of the frame set", () => {
         readFrameSet.mockClear();
         const axesNumbers = {spatialX: 1, spatialY: 2, spectral: 5, stokes: 3, depth: 5};
         new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, axesNumbers}} as any);
-        expect(readFrameSet.mock.calls.map(call => call[2])).toContainEqual([3, 4]);
+        expect(readFrameSet.mock.calls.map(call => call[1])).toContainEqual([1, 2, 5]);
     });
 });
 

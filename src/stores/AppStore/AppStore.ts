@@ -4,7 +4,7 @@ import axios from "axios";
 import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
-import {action, autorun, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
+import {action, autorun, comparer, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
 import * as Path from "path-browserify";
 import tinycolor from "tinycolor2";
 
@@ -85,7 +85,10 @@ import {
     TimeSeriesStore,
     WidgetsStore
 } from "stores";
+import {AxesDialogStore} from "stores/AxesDialogStore/AxesDialogStore";
 import {
+    axisPositionMessagesOf,
+    type AxisPositions,
     type CompassAnnotationStore,
     CURSOR_REGION_ID,
     type ExistingRegionSettings,
@@ -156,6 +159,12 @@ interface FrameOption extends OptionProps {
 
 type ExportFormat = "png" | VectorGraphicFormat;
 
+/** What the pixels of an image depend on, besides its channel and Stokes */
+interface PixelState {
+    masks: readonly ImageMask[];
+    axisPositions: AxisPositions;
+}
+
 type LinesName = "contours" | "vector overlay";
 
 interface ViewUpdate {
@@ -180,6 +189,7 @@ const IMAGE_VIEW_TOO_LARGE = "The image view is too large for this browser. Make
 const PENDING_DRAWING_NAMES: Record<string, string> = {
     tiles: "image tiles",
     channel: "the selected channel or polarization",
+    axisPositions: "the selected time or place on another axis",
     contours: "contours",
     vectorOverlay: "vector overlays",
     catalogs: "catalog sources",
@@ -380,6 +390,7 @@ export class AppStore {
     readonly regionAnalyses = new RegionAnalysisStore(this);
     readonly sessionRestore = new SessionRestoreStore(this);
     readonly maskEditor = new ImageMaskEditorStore(this);
+    readonly axesDialog = new AxesDialogStore(this);
     /** Why lines of an image are missing, as the user was told */
     private readonly missingLines = new WeakMap<FrameStore, Set<string>>();
 
@@ -1028,12 +1039,13 @@ export class AppStore {
      * @param isImageArithmetic - Whether to treat the file as an image arithmetic (CASA lattice expression) string.
      * @param shouldSetAsActive - Whether the loaded frame should be set as the active frame.
      * @param shouldUpdateStartingDirectory - Whether to update the starting directory in the file browser. Required for carta-python.
+     * @param axes - What the axes of the file are used for, and the places on the others. Left out for the usual use.
      * @returns The added frame.
      *
      * @throws If there is an error loading the file.
      */
     @flow.bound
-    *loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true) {
+    *loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties) {
         const isRestoring = this.isLoadingWorkspace;
         this.startFileLoading();
         this.openingImageCount++;
@@ -1063,19 +1075,23 @@ export class AppStore {
             const fileId = this.fileCounter++;
             // Take the AIPS beam support of a restore only while a workspace loads. Then a value that a stopped restore left does not apply to the images that the user opens.
             const hasAipsBeamSupport = (isRestoring ? this.preferenceStore.hasAipsBeamSupportForRestore : undefined) ?? this.preferenceStore.hasAipsBeamSupport;
-            const ack = yield this.backendService.loadFile(path, filename, hdu, fileId, isImageArithmetic, hasAipsBeamSupport);
+            const ack = yield this.backendService.loadFile(path, filename, hdu, fileId, isImageArithmetic, hasAipsBeamSupport, axes);
             if (!this.addFrame(ack, path, isImageArithmetic, hdu, false, shouldSetAsActive, shouldUpdateStartingDirectory)) {
                 AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
             }
             const frame = this.getFrame(ack.fileId);
             if (frame) {
                 frame.hasAipsBeamSupport = hasAipsBeamSupport;
+                frame.hasChosenAxes = !!axes;
                 if (!isImageArithmetic) {
                     frame.frameInfo.openedFilename = filename;
                 }
             }
             this.endFileLoading();
             this.fileBrowserStore.hideFileBrowser();
+            if (frame && !axes && !isRestoring) {
+                this.axesDialog.offerSky(frame);
+            }
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spatialProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spectralProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.stokesAnalysisWidgets);
@@ -1201,10 +1217,10 @@ export class AppStore {
      * const file = await appendFile("/path/to/directory", "example.fits");
      */
     @flow.bound
-    *appendFile(path: string, filename?: string, hdu?: string, isImageArithmetic: boolean = false, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true) {
+    *appendFile(path: string, filename?: string, hdu?: string, isImageArithmetic: boolean = false, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties) {
         // Stop animations playing before loading a new frame
         this.animatorStore.stopAnimation();
-        return yield this.loadFile(path, filename ?? "", hdu ?? "", isImageArithmetic, shouldSetAsActive, shouldUpdateStartingDirectory);
+        return yield this.loadFile(path, filename ?? "", hdu ?? "", isImageArithmetic, shouldSetAsActive, shouldUpdateStartingDirectory, axes);
     }
 
     /**
@@ -1222,10 +1238,10 @@ export class AppStore {
      * const openedFile = await openFile("/path/to/directory", "example.fits");
      */
     @flow.bound
-    *openFile(path: string, filename?: string, hdu?: string, isImageArithmetic?: boolean, shouldUpdateStartingDirectory: boolean = true) {
+    *openFile(path: string, filename?: string, hdu?: string, isImageArithmetic?: boolean, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties) {
         this.removeAllFrames();
         this.overlaySettings.global.setSystem(SystemType.Auto);
-        return yield this.loadFile(path, filename ?? "", hdu ?? "", isImageArithmetic ?? false, true, shouldUpdateStartingDirectory);
+        return yield this.loadFile(path, filename ?? "", hdu ?? "", isImageArithmetic ?? false, true, shouldUpdateStartingDirectory, axes);
     }
 
     @flow.bound
@@ -1630,15 +1646,11 @@ export class AppStore {
     };
 
     @action setTimeSeriesMember = (frame: FrameStore, isMember: boolean): boolean => {
-        const didUpdate = this.timeSeriesStore.setMember(frame, isMember);
-        this.reconcileTimeSeriesAnimationMode(didUpdate);
-        return didUpdate;
+        return this.timeSeriesStore.setMember(frame, isMember);
     };
 
     @action setTimeSeriesMembers = (frames: readonly FrameStore[], isMember: boolean): number => {
-        const numUpdated = this.timeSeriesStore.setMembers(frames, isMember);
-        this.reconcileTimeSeriesAnimationMode(numUpdated > 0);
-        return numUpdated;
+        return this.timeSeriesStore.setMembers(frames, isMember);
     };
 
     @action toggleTimeSeriesMember = (frame: FrameStore) => {
@@ -1654,13 +1666,6 @@ export class AppStore {
         const eligibleFrames = this.frames.filter(this.timeSeriesStore.canBeMember);
         const areAllMembers = eligibleFrames.every(this.timeSeriesStore.isMember);
         this.setTimeSeriesMembers(eligibleFrames, !areAllMembers);
-    };
-
-    private reconcileTimeSeriesAnimationMode = (didUpdate: boolean) => {
-        if (didUpdate && this.animatorStore.animationMode === AnimationMode.TIME_SERIES && this.timeSeriesStore.elements.length < 2) {
-            this.animatorStore.stopAnimation();
-            this.animatorStore.selectFirstAvailableAnimationMode();
-        }
     };
 
     // Region file actions
@@ -1873,6 +1878,7 @@ export class AppStore {
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
         const masks = options.masks ?? frame.masks;
+        const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1892,7 +1898,7 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWithMasks(frame, masks, () => this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId)));
+            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId)));
             options.onAnswer?.(ack);
             const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
             if (!isStillWanted()) {
@@ -1911,7 +1917,8 @@ export class AppStore {
                     regionShape: region?.shape,
                     regionShapeOwner: region?.owner,
                     plane,
-                    masks
+                    masks,
+                    axisPositions
                 };
                 for (const {image, output} of made) {
                     if (this.addFrame(CARTA.OpenFileAck.create(image!), "", false, "", true)) {
@@ -2003,6 +2010,7 @@ export class AppStore {
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
         const masks = options.masks ?? frame.masks;
+        const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -2019,7 +2027,7 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWithMasks(frame, masks, () => this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId)));
+            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId)));
             options.onAnswer?.(ack);
             const {image} = ack;
             if (!image) {
@@ -2041,7 +2049,8 @@ export class AppStore {
                             regionShape: region?.shape,
                             regionShapeOwner: region?.owner,
                             plane,
-                            masks
+                            masks,
+                            axisPositions
                         }
                     };
                     pvImage = newPVImage;
@@ -2166,7 +2175,7 @@ export class AppStore {
     /**
      * Adds the model and residual images of a fit to the session.
      *
-     * @param masks - the masks that the image had when the fit was sent.
+     * @param pixels - the masks and the places on other axes that the image had when the fit was sent.
      * @param isReplacedByNextFit - whether the next fit of the Image Fitting dialog closes the images.
      */
     @action addFittingImages(
@@ -2175,7 +2184,7 @@ export class AppStore {
         {modelImage, residualImage}: CARTA.FittingCalculationAck.$Properties,
         region: OwnedRegionShape | undefined,
         plane: WorkspaceImagePlane | undefined,
-        masks: readonly ImageMask[],
+        pixels: PixelState,
         isReplacedByNextFit: boolean = true
     ): FrameStore[] {
         const request: ImageGenerationRequest = {
@@ -2190,7 +2199,7 @@ export class AppStore {
             regionShape: region?.shape,
             regionShapeOwner: region?.owner,
             plane,
-            masks
+            ...pixels
         };
         const images: FrameStore[] = [];
         for (const [image, fittingImage] of [
@@ -2262,14 +2271,15 @@ export class AppStore {
             const region = requestShapeOf(frame, message.regionId, options);
             const plane = requestPlaneOf(frame, options.plane);
             const masks = options.masks ?? frame.masks;
+            const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
             const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
-            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWithMasks(frame, masks, () => this.backendService.requestFitting(request));
+            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestFitting(request));
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
                 this.imageFittingStore.setResultString(frame, message, ack);
-                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane, masks));
+                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane, {masks, axisPositions}));
             }
             const madeCount = ack.resultValues?.length ?? 0;
             if (madeCount < message.initialValues.length && !isRestoring) {
@@ -2580,6 +2590,12 @@ export class AppStore {
         autorun(() => {
             document.body.style.backgroundColor = this.isDarkTheme ? Colors.DARK_GRAY4 : Colors.WHITE;
         });
+
+        reaction(
+            () => ({source: this.timeSeriesStore.source, hasTimes: this.timeSeriesStore.elements.length > 1, frame: this.activeFrame, axes: this.activeFrame?.sliderAxes?.map(({name}) => name)}),
+            () => this.animatorStore.followSliders(),
+            {equals: comparer.structural}
+        );
 
         // Watch for system theme preference changes
         const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -3067,6 +3083,10 @@ export class AppStore {
             this.tileService.forgetPixels(fileId);
             renderConfig.updateCubeHistogram(null, 0);
         }
+        if (frame.axisPlaces.isMoving) {
+            // Chosen while the image was opened
+            this.setAxisPositions(frame, new Map()).catch(error => this.alertStore.showAlert(`Could not go to the selected place of ${frame.filename}: ${error.message}`));
+        }
         this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
         if (frame.contourConfig?.isEnabled) {
             frame.applyContours();
@@ -3089,7 +3109,8 @@ export class AppStore {
         this.animatorStore.stopAnimation();
         await this.sendMasks(frame, masks);
         if (this.getFrame(frame.frameInfo.fileId) === frame) {
-            this.showMasked(frame, masks);
+            frame.setMasks(masks);
+            this.showNewPixels(frame);
         }
     };
 
@@ -3102,40 +3123,99 @@ export class AppStore {
     }
 
     /**
-     * Sends a request that makes images from `frame`, with the masks that they were made with before. The image gets its own masks back.
-     * The backend handles the messages in their order, and a calculation keeps the masks that it began with.
+     * Sends a request that makes images from `frame`, with the masks and the places on other axes that they were made with before. The image
+     * gets its own ones back. The backend handles the messages in their order, and a calculation keeps the pixels that it began with.
      */
-    async sendWithMasks<T>(frame: FrameStore, masks: readonly ImageMask[] | undefined, send: () => Promise<T>): Promise<T> {
-        if (!masks || _.isEqual(masks, frame.masks)) {
+    async sendWith<T>(frame: FrameStore, {masks, axisPositions}: Partial<PixelState>, send: () => Promise<T>): Promise<T> {
+        const own = {masks: frame.masks, axisPositions: frame.axisPlaces.sent};
+        const setters: ((state: PixelState) => Promise<unknown>)[] = [];
+        if (masks && !_.isEqual(masks, own.masks)) {
+            setters.push(state => this.sendMasks(frame, state.masks));
+        }
+        if (axisPositions && !_.isEqual(axisPositions, own.axisPositions)) {
+            setters.push(state => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(state.axisPositions)));
+        }
+        if (!setters.length) {
             return send();
         }
-        const own = frame.masks;
-        const [, answer] = await Promise.all([
-            this.sendMasks(frame, masks),
-            send(),
-            this.sendMasks(frame, own).then(() => {
-                // Some tiles can have come with the other masks.
-                if (this.getFrame(frame.frameInfo.fileId) === frame && this.isImageAvailable(frame)) {
-                    this.showMasked(frame, own);
-                }
-            })
-        ]);
-        return answer;
+        const other = {...own, ...(masks ? {masks} : {}), ...(axisPositions ? {axisPositions} : {})};
+        const isSet = Promise.all(setters.map(set => set(other)));
+        const answer = send();
+        const isBack = Promise.all(setters.map(set => set(own))).then(() => {
+            // Some tiles can have come with the other pixels.
+            if (this.isOpenOnBackend(frame)) {
+                this.showNewPixels(frame);
+            }
+        });
+        return (await Promise.all([answer, isSet, isBack]))[0];
     }
 
-    /** The backend sends the histogram, the live analyses, the contours and the vectors again. The tiles have to be asked for. */
-    @action private showMasked(frame: FrameStore, masks: readonly ImageMask[]) {
-        const {renderConfig} = frame;
-        const {fileId} = frame.frameInfo;
-        frame.setMasks(masks);
-        this.tileService.forgetTiles(fileId);
-        this.regionAnalyses.forgetMaskedResults(frame);
-        renderConfig.updateCubeHistogram(null, 0);
-        frame.contourStores.forEach(contourStore => contourStore.expectNew());
-        if (frame.vectorOverlayConfig.isEnabled) {
-            frame.vectorOverlayStore.expectNew();
+    /** Whether the backend has sent the plane that was chosen last for an image: its channel, Stokes and places on other axes. */
+    isChosenPlaneShown(frame: FrameStore): boolean {
+        return !frame.axisPlaces.isMoving && frame.channel === frame.requiredChannel && this.tileService.isPlaneShown(frame.frameInfo.fileId);
+    }
+
+    /** Goes to another place on one axis for the user, who sees an error. Returns whether the image has the place. */
+    async goToAxisPosition(frame: FrameStore, axis: number, index: number): Promise<boolean> {
+        try {
+            await this.setAxisPositions(frame, new Map([[axis, index]]));
+            return true;
+        } catch (error) {
+            this.animatorStore.stopAnimation();
+            const message = `Could not go to another place of ${frame.filename}: ${error.message}`;
+            this.logStore.addError(message, ["server-sent"]);
+            AppToaster.show(ErrorToast(message));
+            return false;
         }
-        frame.mapLines.expectNew();
+    }
+
+    private readonly framesWithCoordinateWarning = new WeakSet<FrameStore>();
+
+    /** Tells the user, once for each image, that its coordinates do not follow a new place, if they depend on it. */
+    private warnAboutCoordinates(frame: FrameStore) {
+        if (!frame.hasCoordinatesOfOnePlace || this.framesWithCoordinateWarning.has(frame)) {
+            return;
+        }
+        this.framesWithCoordinateWarning.add(frame);
+        const message = `The coordinates of ${frame.filename} change along an axis that is not shown. They stay those of the first place on that axis that was shown.`;
+        this.logStore.addWarning(message, ["ast"]);
+        AppToaster.show(WarningToast(message));
+    }
+
+    private isOpenOnBackend(frame: FrameStore): boolean {
+        return this.getFrame(frame.frameInfo.fileId) === frame && this.isImageAvailable(frame);
+    }
+
+    /**
+     * Goes to other places on the axes that an image neither shows nor steps through, such as another time. An axis that is left out
+     * stays where it is. While the connection is lost, the image only keeps the places, and is opened again with them.
+     *
+     * @throws the error of the backend. Then the image goes back to the places that it has.
+     */
+    async setAxisPositions(frame: FrameStore, positions: AxisPositions): Promise<void> {
+        if (this.animatorStore.isAnimatedByServer(frame)) {
+            this.animatorStore.stopAnimation();
+        }
+        await frame.axisPlaces.move(positions, {
+            isAvailable: () => this.isOpenOnBackend(frame),
+            send: changed => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(changed)),
+            show: action(({beamTable}) => {
+                frame.frameInfo.beamTable = beamTable ?? [];
+                this.warnAboutCoordinates(frame);
+                this.expectNewResults(frame);
+                // The old place stays on the screen until the tiles and the histogram of the new one are here.
+                this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+                this.channelMapStore.requestChannels();
+                this.updateCubeHistogram(frame);
+            })
+        });
+    }
+
+    /** Asks for the tiles of an image again, because it has another mask. */
+    @action private showNewPixels(frame: FrameStore) {
+        const {fileId} = frame.frameInfo;
+        this.tileService.forgetTiles(fileId);
+        this.expectNewResults(frame);
         if (!this.tileService.isPlaneShown(fileId)) {
             // The backend has cancelled the frame of the new plane.
             this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
@@ -3144,8 +3224,23 @@ export class AppStore {
             this.updateViews([{frame, tiles, focusPoint}]);
         }
         this.channelMapStore.requestChannels();
+        this.updateCubeHistogram(frame);
+    }
+
+    /** Forgets the results of the old pixels of an image. The backend sends the live analyses, the contours and the vectors again. */
+    private expectNewResults(frame: FrameStore) {
+        this.regionAnalyses.forgetPixelResults(frame);
+        frame.renderConfig.updateCubeHistogram(null, 0);
+        frame.contourStores.forEach(contourStore => contourStore.expectNew());
+        if (frame.vectorOverlayConfig.isEnabled) {
+            frame.vectorOverlayStore.expectNew();
+        }
+        frame.mapLines.expectNew();
+    }
+
+    private updateCubeHistogram({renderConfig, frameInfo}: FrameStore) {
         if (renderConfig.isUsingCubeHistogram || renderConfig.isUsingCubeHistogramContours) {
-            this.requestCubeHistogram(fileId);
+            this.requestCubeHistogram(frameInfo.fileId);
         }
     }
 
@@ -4414,7 +4509,7 @@ export class AppStore {
     }
 
     /**
-     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay", "catalogs" or "pvPreview".
+     * Returns what the image view still waits for: "tiles", "channel", "axisPositions", "contours", "vectorOverlay", "catalogs" or "pvPreview".
      * "channel" means that a shown image has not reached the channel or the Stokes that it is set to. Its tiles may not have been asked for yet.
      */
     @computed get pendingDrawing(): string[] {
@@ -4429,6 +4524,9 @@ export class AppStore {
         const isChannelKnown = !isChannelMapEnabled && !this.animatorStore.isAnimationActive;
         if (isChannelKnown && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
             pending.push("channel");
+        }
+        if ((isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).some(frame => frame.axisPlaces.isMoving)) {
+            pending.push("axisPositions");
         }
         // A channel map also draws the lines of matched images. Those of an animation are not of the plane that the image is set to.
         if ((isChannelMapEnabled ? contourFrames : frames).some(frame => (this.animatorStore.isAnimationActive ? isPending(frame.contourProgress) : frame.isWaitingForContours))) {

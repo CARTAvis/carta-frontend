@@ -7,7 +7,8 @@ import {observer} from "mobx-react";
 
 import {RangeSlider, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {AnimationMode, HelpType, NumericInputType, PlayMode, TimeLabelFormat} from "enums";
-import {AnimatorStore, AppStore, DEFAULT_ANIMATOR_WIDGET_CONFIG, type DefaultWidgetConfig, type FrameStore, type WidgetProps} from "stores";
+import {AnimatorStore, AppStore, DEFAULT_ANIMATOR_WIDGET_CONFIG, type DefaultWidgetConfig, type FrameStore, haveDates, type WidgetProps} from "stores";
+import {valueAtPlace} from "stores/AxesDialogStore/axisSelection";
 import {getDiscreteSliderTicks} from "utilities/slider/slider";
 import {formatTimeSeriesTickLabels, getTimeLabelFormatName} from "utilities/time/time";
 import {toFixed} from "utilities/units/units";
@@ -116,6 +117,19 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         AnimatorStore.Instance.setAnimationMode(newMode);
     };
 
+    /** Moves along the axis that the axis mode plays. `next` and `prev` go on at the other end, with the step of the playback. */
+    private moveAlongAxis(frame: FrameStore, target: "first" | "last" | "next" | "prev") {
+        const {animatorStore} = AppStore.Instance;
+        const slider = frame.sliderAxes.find(({axis}) => axis === animatorStore.animatedAxis);
+        if (!slider) {
+            return;
+        }
+        const {axis, length} = slider;
+        const index = frame.axisPlaces.required.get(axis) ?? 0;
+        const places = {first: 0, last: length - 1, next: (index + 1) % length, prev: (index - 1 + length) % length};
+        void AppStore.Instance.goToAxisPosition(frame, axis, places[target]);
+    }
+
     onFirstClicked = () => {
         this.cancelPendingChannelChange();
         const appStore = AppStore.Instance;
@@ -137,6 +151,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 break;
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.first();
+                break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "first");
                 break;
             default:
                 break;
@@ -167,6 +184,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.last();
                 break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "last");
+                break;
             default:
                 break;
         }
@@ -194,6 +214,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.next();
                 break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "next");
+                break;
             default:
                 break;
         }
@@ -220,6 +243,9 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 break;
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.prev();
+                break;
+            case AnimationMode.AXIS:
+                this.moveAlongAxis(frame, "prev");
                 break;
             default:
                 break;
@@ -377,7 +403,8 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
         if (numTimeSeriesElements > 1) {
             const currentTimeSeriesIndex = timeSeriesStore.currentIndex;
             const {values: timeSeriesTick} = getDiscreteSliderTicks(numTimeSeriesElements, currentTimeSeriesIndex);
-            const timeTickLabels = formatTimeSeriesTickLabels(timeSeriesElements, sliderSettings);
+            const isSeries = timeSeriesStore.source === "series";
+            const timeTickLabels = haveDates(timeSeriesElements) ? formatTimeSeriesTickLabels(timeSeriesElements, sliderSettings) : timeSeriesElements.map(({label, isoUtc}) => label ?? isoUtc);
             const timeLabelFormatName = getTimeLabelFormatName(sliderSettings);
             const renderTimeSeriesTickLabel = (index: number) => {
                 const element = timeSeriesElements[index];
@@ -388,12 +415,21 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                     <div className="time-series-tooltip">
                         <div className="time-series-tooltip-filename">{element.frame.filename}</div>
                         <dl>
-                            <dt>ISO (UTC)</dt>
-                            <dd>{element.isoUtc}</dd>
-                            <dt>MJD (UTC)</dt>
-                            <dd>{toFixed(element.mjdUtc, 6)}</dd>
-                            <dt>{timeLabelFormatName}</dt>
-                            <dd>{timeTickLabels[index]}</dd>
+                            {element.mjdUtc === undefined ? (
+                                <>
+                                    <dt>Time</dt>
+                                    <dd>{element.label}</dd>
+                                </>
+                            ) : (
+                                <>
+                                    <dt>ISO (UTC)</dt>
+                                    <dd>{element.isoUtc}</dd>
+                                    <dt>MJD (UTC)</dt>
+                                    <dd>{toFixed(element.mjdUtc, 6)}</dd>
+                                    <dt>{timeLabelFormatName}</dt>
+                                    <dd>{timeTickLabels[index]}</dd>
+                                </>
+                            )}
                         </dl>
                     </div>
                 );
@@ -411,8 +447,15 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                         checked={appStore.animatorStore.animationMode === AnimationMode.TIME_SERIES}
                         onChange={this.onAnimationModeChanged}
                         labelElement={
-                            <Tooltip content={`${numTimeSeriesElements} time-series member images sorted by observation time (UTC). Tick labels: ${timeLabelFormatName}.`} position={Position.TOP}>
-                                <span>Time series</span>
+                            <Tooltip
+                                content={
+                                    isSeries
+                                        ? `The ${numTimeSeriesElements} times of the images in the time series, sorted by time (UTC). Tick labels: ${timeLabelFormatName}.`
+                                        : `The ${numTimeSeriesElements} times of ${activeFrame?.filename}.`
+                                }
+                                position={Position.TOP}
+                            >
+                                <span>{isSeries ? "Time series" : "Time"}</span>
                             </Tooltip>
                         }
                         data-testid="animator-time-series-mode"
@@ -432,7 +475,6 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                     {!shouldHideSliders && (
                         <React.Fragment>
                             <Slider
-                                className={classNames({"is-outside-series": currentTimeSeriesIndex < 0})}
                                 value={Math.max(0, currentTimeSeriesIndex)}
                                 min={0}
                                 max={numTimeSeriesElements - 1}
@@ -442,14 +484,44 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                                 onChange={this.onTimeSeriesChanged}
                                 disabled={appStore.animatorStore.isAnimationActive}
                             />
-                            <div className="slider-info time-series-slider-spacer" aria-hidden={true} />
+                            {isSeries ? <div className="slider-info time-series-slider-spacer" aria-hidden={true} /> : <div className="slider-info">{activeFrame?.filename}</div>}
                         </React.Fragment>
                     )}
                 </div>
             );
         }
 
-        const hasAnimationControls = Boolean(imageSlider || channelSlider || stokesSlider || timeSeriesSlider);
+        // The other axes that are neither shown nor stepped through, such as energy
+        const fixedAxisSliders = (activeFrame?.sliderAxes ?? []).map(({axis, name, length}) => {
+            const index = activeFrame?.axisPlaces.required.get(axis) ?? 0;
+            const description = activeFrame?.axisPlaces.axes.get(axis);
+            const onChange = (value: number) => activeFrame && appStore.goToAxisPosition(activeFrame, axis, this.wrapIndex(value, length));
+            return (
+                <div key={axis} className="animator-slider" data-testid={`animator-axis-slider-${axis}`}>
+                    <Radio disabled={appStore.animatorStore.isAnimationActive} checked={appStore.animatorStore.animatedAxis === axis} onChange={() => appStore.animatorStore.setAnimationMode(AnimationMode.AXIS, name)} label={name} />
+                    {shouldHideSliders ? (
+                        <SafeNumericInput value={index} min={-1} max={length} stepSize={1} onValueChange={onChange} fill={true} disabled={appStore.animatorStore.isAnimationActive} aria-label={`Index of ${name}`} />
+                    ) : (
+                        <React.Fragment>
+                            <Slider
+                                value={index}
+                                min={0}
+                                max={length - 1}
+                                showTrackFill={false}
+                                labelValues={getDiscreteSliderTicks(length).values}
+                                labelPrecision={0}
+                                onChange={onChange}
+                                disabled={appStore.animatorStore.isAnimationActive}
+                                handleHtmlProps={{"aria-label": `Index of ${name}`}}
+                            />
+                            <div className="slider-info">{description && valueAtPlace(description, index)}</div>
+                        </React.Fragment>
+                    )}
+                </div>
+            );
+        });
+
+        const hasAnimationControls = Boolean(imageSlider || channelSlider || stokesSlider || timeSeriesSlider || fixedAxisSliders.length);
 
         const playbackClass = classNames("animator-playback", {wrap: shouldHideSliders});
         const playbackModeClass = classNames("playback-mode", {[Classes.DARK]: appStore.isDarkTheme});
@@ -568,6 +640,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                                     {channelRangeSlider}
                                     {stokesSlider}
                                     {timeSeriesSlider}
+                                    {fixedAxisSliders}
                                 </div>
                             )}
                     </ScrollShadow>

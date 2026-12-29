@@ -285,7 +285,7 @@ export function setOffsetCoordinates(appStore: AppStore, fileId: number, setting
     if (isShown && !frame.isValidWcs) {
         throw new ScriptingError("invalid_settings", "Offset coordinates need an image with valid WCS information", "settings.isShown");
     }
-    if (isShown && (frame.isPVImage || frame.isSwappedZ || frame.isUVImage)) {
+    if (isShown && (frame.isPVImage || frame.isSwappedZ || frame.isUVImage || frame.isMixedPlane)) {
         throw new ScriptingError("invalid_settings", "Offset coordinates are not available for PV, UV or swapped-axis images", "settings.isShown");
     }
     if (center !== undefined) {

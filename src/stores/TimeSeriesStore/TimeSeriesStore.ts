@@ -1,23 +1,38 @@
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
 import {ImageType} from "enums";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {formatMjdUtcAsIso} from "utilities";
 
-/** An element of the virtual time-series axis. */
+/** An element of the virtual time-series axis: an image, or one time of an image with a time axis. */
 export interface TimeSeriesElement {
     /** The image the element belongs to. */
     frame: FrameStore;
-    /** The observation time as MJD in UTC. */
-    mjdUtc: number;
-    /** The observation time as an ISO-8601 string in UTC. */
+    /** The place on the time axis of the image, from 0. Left out for an image without one. */
+    timeIndex?: number;
+    /** The time as MJD in UTC. Left out if the file does not say when its times begin. */
+    mjdUtc?: number;
+    /** The time as an ISO-8601 string in UTC. Empty without `mjdUtc`. */
     isoUtc: string;
+    /** The time as the file has it, such as "30 s". It is only for elements without `mjdUtc`. */
+    label?: string;
+}
+
+/** An element whose date is known */
+export type DatedElement = TimeSeriesElement & {mjdUtc: number};
+
+function elementOf(frame: FrameStore, mjdUtc: number | undefined, timeIndex?: number): TimeSeriesElement {
+    return {frame, mjdUtc, isoUtc: mjdUtc === undefined ? "" : formatMjdUtcAsIso(mjdUtc, 6), ...(timeIndex === undefined ? {} : {timeIndex})};
+}
+
+export function haveDates(elements: TimeSeriesElement[]): elements is DatedElement[] {
+    return elements.every(({mjdUtc}) => mjdUtc !== undefined);
 }
 
 /**
  * Manages the virtual time-series axis: an ordered mapping over explicitly selected
- * member images, sorted by observation time.
+ * member images, sorted by observation time. An image with a time axis has an element for each of its times.
  */
 export class TimeSeriesStore {
     private static staticInstance: TimeSeriesStore;
@@ -40,7 +55,15 @@ export class TimeSeriesStore {
     };
 
     canBeMember = (frame: FrameStore): boolean => {
-        return !!frame && !frame.isPreview && frame.obsTimeMjdUtc !== undefined;
+        return !!frame && !frame.isPreview && !this.memberProblemOf(frame);
+    };
+
+    /** Returns why an image cannot be a member, for the user, or undefined if its times are known. */
+    memberProblemOf = (frame: FrameStore): string | undefined => {
+        if (frame.timeAxis) {
+            return frame.timeAxis.times.every(({mjdUtc}) => mjdUtc !== undefined) ? undefined : "The file does not say on which date its times begin";
+        }
+        return frame.obsTimeMjdUtc === undefined ? "A valid DATE-OBS or MJD-OBS is required" : undefined;
     };
 
     /** Adds or removes an image from the time series. Invalid-time and preview images cannot be added. */
@@ -73,25 +96,57 @@ export class TimeSeriesStore {
         this.memberFrames.clear();
     };
 
-    /**
-     * The virtual time-series axis, sorted by ascending observation time.
-     */
-    @computed get elements(): TimeSeriesElement[] {
+    /** The times of all members, sorted by date. Equal dates have the order in which the images were opened. */
+    @computed get seriesElements(): DatedElement[] {
         return this.members
-            .flatMap(frame => {
-                const mjdUtc = frame.obsTimeMjdUtc;
-                return mjdUtc === undefined ? [] : [{frame, mjdUtc, isoUtc: formatMjdUtcAsIso(mjdUtc, 6)}];
-            })
-            .sort((a, b) => a.mjdUtc - b.mjdUtc || a.frame.id - b.frame.id);
+            .flatMap(frame => (frame.timeAxis ? frame.timeAxis.times.map(({mjdUtc}, i) => elementOf(frame, mjdUtc, i)) : [elementOf(frame, frame.obsTimeMjdUtc)]))
+            .filter((element): element is DatedElement => element.mjdUtc !== undefined)
+            .sort((a, b) => a.mjdUtc - b.mjdUtc || a.frame.id - b.frame.id || (a.timeIndex ?? 0) - (b.timeIndex ?? 0));
     }
 
-    /** The index of the active loaded image, or -1 when the active item is not in the series. */
-    @computed get currentIndex(): number {
+    private get activeFrame(): FrameStore | undefined {
         const activeImage = AppStore.Instance.activeImage;
-        if (activeImage?.type !== ImageType.FRAME) {
-            return -1;
+        return activeImage?.type === ImageType.FRAME ? activeImage.store : undefined;
+    }
+
+    /**
+     * What the time slider shows: the series if the active image is a member, or else the active image itself if it has a time axis that is
+     * not its channel axis. Undefined if there is no slider.
+     */
+    @computed get source(): "series" | FrameStore | undefined {
+        const frame = this.activeFrame;
+        if (frame && this.isMember(frame)) {
+            return "series";
         }
-        return this.elements.findIndex(element => element.frame === activeImage.store);
+        return frame?.timeAxis && !frame.timeAxis.isChannelAxis && !frame.isPreview ? frame : undefined;
+    }
+
+    /** The times that the user can go to from the active image, in the order of the time slider. */
+    @computed get elements(): TimeSeriesElement[] {
+        const {source} = this;
+        if (source === undefined || source === "series") {
+            return source ? this.seriesElements : [];
+        }
+        const {times, unit} = source.timeAxis!;
+        return times.map(({value, mjdUtc}, i) => {
+            const element = elementOf(source, mjdUtc, i);
+            return mjdUtc === undefined ? {...element, label: value === undefined ? `${i}` : `${Number(value.toPrecision(12))}${unit ? ` ${unit}` : ""}`} : element;
+        });
+    }
+
+    /** An element of another image, which goes to its time first. `from` is the image that is active until then. */
+    @observable.ref private coming: {element: TimeSeriesElement; from: FrameStore | undefined} | undefined = undefined;
+
+    /** The index that was chosen last. It is ahead of `currentIndex` while the image of the chosen time is not active yet. */
+    private get chosenIndex(): number {
+        const {coming, elements} = this;
+        return coming && coming.from === this.activeFrame ? elements.findIndex(({frame, timeIndex}) => frame === coming.element.frame && timeIndex === coming.element.timeIndex) : this.currentIndex;
+    }
+
+    /** The index of the active image at the time that was chosen for it, or -1 when the active item is not in the series. */
+    @computed get currentIndex(): number {
+        const frame = this.activeFrame;
+        return this.elements.findIndex(element => element.frame === frame && (element.timeIndex === undefined || element.timeIndex === frame.requiredTimeIndex));
     }
 
     /** The element matching the active image. */
@@ -99,22 +154,79 @@ export class TimeSeriesStore {
         return this.elements[this.currentIndex];
     }
 
-    /** Switches the active image to the given element of the series. */
+    /** Whether the image view shows the time that was chosen last. An ordinary image counts as shown. */
+    get isCurrentShown(): boolean {
+        if (this.coming && this.coming.from === this.activeFrame) {
+            return false;
+        }
+        const {currentElement} = this;
+        return currentElement?.timeIndex === undefined || AppStore.Instance.isChosenPlaneShown(currentElement.frame);
+    }
+
+    /** Switches the active image, and its time, to the given element of the series. */
     @action setIndex = (index: number) => {
         const element = this.elements[index];
         if (!element) {
             return;
         }
-        const appStore = AppStore.Instance;
-        const activeImage = appStore.activeImage;
-        if (activeImage?.type !== ImageType.FRAME || activeImage.store !== element.frame) {
-            appStore.setActiveImageById(ImageType.FRAME, element.frame.id);
+        const {frame, timeIndex} = element;
+        this.coming = undefined;
+        if (timeIndex !== undefined && timeIndex !== frame.requiredTimeIndex) {
+            this.goToTime(frame, timeIndex);
+        }
+        if (this.activeFrame === frame) {
+            return;
+        }
+        if (timeIndex === undefined) {
+            AppStore.Instance.setActiveImageById(ImageType.FRAME, frame.id);
+        } else {
+            this.activateWhenShown(element);
         }
     };
 
-    /** Selects the first time-series element when the active image is outside the series. */
+    /** Makes an image active when it has the plane of its new time. Otherwise the slider would tell this time while the picture is of the last one. */
+    private activateWhenShown(element: TimeSeriesElement) {
+        const coming = {element, from: this.activeFrame};
+        this.coming = coming;
+        const {tileService} = AppStore.Instance;
+        const activate = action(() => {
+            if (this.coming === coming && coming.from === this.activeFrame && !AppStore.Instance.isChosenPlaneShown(element.frame)) {
+                return false;
+            }
+            if (this.coming === coming) {
+                this.coming = undefined;
+                if (coming.from === this.activeFrame) {
+                    AppStore.Instance.setActiveImageById(ImageType.FRAME, element.frame.id);
+                }
+            }
+            return true;
+        });
+        if (!activate()) {
+            const subscription = tileService.frameStream.subscribe(() => activate() && subscription.unsubscribe());
+        }
+    }
+
+    private goToTime(frame: FrameStore, timeIndex: number) {
+        const appStore = AppStore.Instance;
+        const {axis, isChannelAxis} = frame.timeAxis!;
+        if (isChannelAxis) {
+            frame.setChannel(timeIndex);
+            // Without the delay of the channel slider, so that a playback has its frame rate
+            appStore.updateChannels([frame, ...frame.spectralSiblings].map(image => ({frame: image, channel: image.requiredChannel, stokes: image.requiredStokes})));
+            return;
+        }
+        void appStore.goToAxisPosition(frame, axis, timeIndex).then(isThere => {
+            if (!isThere) {
+                runInAction(() => (this.coming = undefined));
+            }
+        });
+    }
+
+    /** Goes to the first element of the series when the active image is not a member. */
     @action ensureActiveElement = () => {
-        if (this.currentIndex < 0) {
+        const [first] = this.seriesElements;
+        if (first && this.source !== "series") {
+            AppStore.Instance.setActiveImageById(ImageType.FRAME, first.frame.id);
             this.first();
         }
     };
@@ -122,14 +234,14 @@ export class TimeSeriesStore {
     @action next = () => {
         const count = this.elements.length;
         if (count > 0) {
-            this.setIndex((this.currentIndex + 1) % count);
+            this.setIndex((this.chosenIndex + 1) % count);
         }
     };
 
     @action prev = () => {
         const count = this.elements.length;
         if (count > 0) {
-            const index = this.currentIndex <= 0 ? count - 1 : this.currentIndex - 1;
+            const index = this.chosenIndex <= 0 ? count - 1 : this.chosenIndex - 1;
             this.setIndex(index);
         }
     };

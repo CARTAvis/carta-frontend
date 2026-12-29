@@ -24,6 +24,7 @@ import {
 import {pixelToFluxDensityUnit} from "utilities/units/units";
 
 import {channelRangeOf, type ChannelSettings} from "./ChannelRange";
+import {axisIndicesOf} from "./ImageAxes";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
 
@@ -329,6 +330,8 @@ export interface RegionStatisticsResult {
     values: Record<string, number | null>;
     /** The unit of each statistic. */
     units: Record<string, string>;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
 }
 
 /**
@@ -345,6 +348,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
     const hasQuantiles = settings.quantiles === true;
     const base = {frame, channel, stokes, region};
     const analyses: SingleAnalysis[] = [{kind: "statistics", ...base}, ...(hasQuantiles ? [{kind: "quantiles" as const, ...base}] : [])];
+    const axisIndices = axisIndicesOf(frame);
     const used = {fileId, regionId, channel, stokes: name, quantiles: hasQuantiles, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "regionStatistics", appStore, used, analyses, ([basic, quantiles]) => {
         const basicValues = basic.result as BasicValues;
@@ -360,7 +364,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
         if (quantiles) {
             QUANTILE_TYPES.forEach(type => add(type, quantileStatistic(type, quantiles.result as QuantileValues)));
         }
-        return {fileId, regionId, channel, stokes: name, values, units};
+        return {fileId, regionId, channel, stokes: name, values, units, axisIndices};
     });
 }
 
@@ -392,6 +396,8 @@ export interface SpectralProfileResult {
     /** The values. NaN is null. */
     y: (number | null)[];
     yUnit: string;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
 }
 
 /**
@@ -418,6 +424,7 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
     const channelRange = channelRangeOf(frame, settings) ?? {min: 0, max: frame.numChannels - 1};
     const isQuantile = IsQuantileType(statsType);
     const analysis: SingleAnalysis = {kind: isQuantile ? "quantileSpectrum" : "spectrum", frame, channel: 0, stokes, region, channels: channelRange};
+    const axisIndices = axisIndicesOf(frame);
     const used = {fileId, regionId, statistic, stokes: name, channelRange, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "spectralProfile", appStore, used, [analysis], ([{result, firstChannel}]) => {
         const all = isQuantile ? quantileSpectrum(statsType, result as SpectralQuantileValues) : basicSpectrum(statsType, result as SpectralValues, polarization === Polarizations.Pangle);
@@ -428,6 +435,7 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
             regionId,
             statistic,
             stokes: name,
+            axisIndices,
             channels,
             x: channels.map(channel => (frame.isCoordChannel ? channel : spectralValueOrNull(frame.channelValues?.[channel]))),
             xUnit: frame.spectralUnitStr ?? "",
@@ -462,6 +470,8 @@ export interface SpatialProfileResult {
     yUnit: string;
     /** The width of the line, in pixels, that the values are averaged over. */
     width: number;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
 }
 
 const DEFAULT_LINE_WIDTH = 3;
@@ -482,6 +492,7 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
         throw new ScriptingError("invalid_settings", `The width must be a whole number from ${LINE_REGION_SAMPLE_WIDTH_MIN} to ${LINE_REGION_SAMPLE_WIDTH_MAX}`, "settings.width");
     }
     const analysis: SingleAnalysis = {kind: "point", frame, channel, stokes, region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
+    const axisIndices = axisIndicesOf(frame);
     const used = {fileId, regionId, channel, stokes: name, width, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "spatialProfile", appStore, used, [analysis], ([{result}]) => {
         const profile = (result as CARTA.PointProfiles).profiles?.[0];
@@ -496,6 +507,7 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
             regionId,
             channel,
             stokes: name,
+            axisIndices,
             // As the Spatial Profiler shows it
             x: Array.from(values, (_, index) => (index - (isOffset ? (crpix ?? 0) : 0)) * (cdelt ?? 1)),
             xUnit: unit ?? "",
@@ -529,6 +541,8 @@ export interface HistogramResult {
     mean: number | null;
     stdDev: number | null;
     unit: string;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
 }
 
 /**
@@ -551,6 +565,7 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
         throw new ScriptingError("invalid_settings", "Give the bounds as [min, max], with min below max", "settings.bounds");
     }
     const histogram = {coordinate: "z", isFixedNumBins: bins !== null, numBins: bins ?? -1, isFixedBounds: bounds !== null, minPix: bounds?.[0] ?? 0, maxPix: bounds?.[1] ?? 0};
+    const axisIndices = axisIndicesOf(frame);
     const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "histogram", appStore, used, [{kind: "histogram", frame, channel, stokes, region, histogram}], ([{result}]) => {
         const {binWidth, firstBinCenter, bins: counts, mean, stdDev} = result as CARTA.Histogram.$Properties;
@@ -559,6 +574,7 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
             regionId,
             channel,
             stokes: name,
+            axisIndices,
             binWidth: binWidth ?? 0,
             firstBinCenter: firstBinCenter ?? 0,
             bins: [...(counts ?? [])],

@@ -7,6 +7,8 @@ const MOCK_AST_WRAPPER = {
 
     // Mock AST wrapper functions
     readFrameSet: RS.fn(() => 1),
+    readPlaneFrameSet: RS.fn(() => 1),
+    dependsOnAxes: RS.fn(() => false),
     getSpectralFrame: RS.fn(() => 1),
     getSkyFrameSet: RS.fn(() => 1),
     getSpatialMapping: RS.fn(() => 1),

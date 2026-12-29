@@ -4,6 +4,7 @@ import {observer} from "mobx-react";
 import {HelpDrawerComponent, RootMenuComponent, SplashScreenComponent} from "components";
 import {
     AboutDialogComponent,
+    AxesDialogComponent,
     CodeSnippetDialogComponent,
     ContourDialogComponent,
     ExternalPageDialogComponent,
@@ -42,6 +43,7 @@ export class UIControllerComponent extends React.Component {
                 <ExternalPageDialogComponent />
                 <HelpDrawerComponent />
                 <StokesDialogComponent />
+                <AxesDialogComponent />
                 <TelemetryDialogComponent />
                 <SplashScreenComponent />
                 <FittingDialogComponent />

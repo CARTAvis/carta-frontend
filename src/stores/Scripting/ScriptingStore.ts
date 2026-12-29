@@ -41,6 +41,7 @@ import {
 import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
+import {type AxisValues, getAxisValues, getFileAxes, getImageAxes, type ImageAxisState, openImageWithAxes, type OpenWithAxesSettings, setAxisIndex} from "./ImageAxes";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {getMasks, type MaskSettings, type MaskState, setMask} from "./ImageMasks";
@@ -579,6 +580,45 @@ export class ScriptingStore {
         return setScaleBar(this.appStore, fileId, settings);
     };
 
+    /**
+     * Returns the axes of an image, in the order of the file: their names, such as "time", what the image uses them for, and the places that
+     * it shows on the others.
+     *
+     * @throws A `ScriptingError` when the image is not open.
+     */
+    getImageAxes = (fileId: number): ImageAxisState[] => {
+        return getImageAxes(this.appStore, fileId);
+    };
+
+    /** Returns the same as {@link getImageAxes} for a file that does not have to be open. */
+    getFileAxes = (directory: string, file: string, hdu: string = ""): Promise<ImageAxisState[]> => {
+        return getFileAxes(this.appStore, directory, file, hdu);
+    };
+
+    /**
+     * Opens an image with other uses of its axes than usual, such as `{axes: {x: "frequency", y: "time"}, axisIndices: {ra: 10, dec: 12}}`.
+     *
+     * @throws A `ScriptingError` for a choice that cannot be made. Then the open images stay open.
+     */
+    openImageWithAxes = (directory: string, file: string, hdu: string, settings: OpenWithAxesSettings): Promise<{fileId: number}> => {
+        return openImageWithAxes(this.appStore, directory, file, hdu, settings);
+    };
+
+    /**
+     * Shows another place on an axis that the image does not use, such as another time. The answer comes when the image has the place.
+     *
+     * @returns the index that the image has now.
+     * @throws A `ScriptingError` for a place that cannot be chosen. Then nothing has changed.
+     */
+    setAxisIndex = (fileId: number, axis: string, index: number): Promise<number> => {
+        return setAxisIndex(this.appStore, fileId, axis, index);
+    };
+
+    /** Returns the value of each pixel of an axis, as the file has them. The axes of the sky and of the polarizations have none. */
+    getAxisValues = (fileId: number, axis: string): AxisValues => {
+        return getAxisValues(this.appStore, fileId, axis);
+    };
+
     /** Returns the masks by value of an image, at most one for each polarization. */
     getMasks = (fileId: number): MaskState[] => {
         return getMasks(this.appStore, fileId);
@@ -907,7 +947,7 @@ export class ScriptingStore {
      * previews. Call it before an export.
      *
      * @param options - `timeoutMs` is the longest wait, in milliseconds. The default is 60 seconds.
-     * @returns whether everything was drawn, and what the view still waited for when the time ran out: "tiles", "channel",
+     * @returns whether everything was drawn, and what the view still waited for when the time ran out: "tiles", "channel", "axisPositions",
      *          "contours", "vectorOverlay", "catalogs", "pvPreview" or "canvas".
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
@@ -1221,6 +1261,11 @@ export class ScriptingStore {
         getScaleBar: {params: ["fileId"], job: false},
         setScaleBar: {params: ["fileId", "settings"], job: false},
         setBeam: {params: ["fileId", "settings"], job: false},
+        getImageAxes: {params: ["fileId"], job: false},
+        getFileAxes: {params: ["directory", "file", "hdu"], job: false},
+        openImageWithAxes: {params: ["directory", "file", "hdu", "settings"], job: false},
+        setAxisIndex: {params: ["fileId", "axis", "index"], job: false},
+        getAxisValues: {params: ["fileId", "axis"], job: false},
         getMasks: {params: ["fileId"], job: false},
         setMask: {params: ["fileId", "polarization", "settings"], job: false},
         setRegionStyle: {params: ["fileId", "regionId", "settings"], job: false},

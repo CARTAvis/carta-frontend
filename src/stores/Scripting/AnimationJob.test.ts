@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
 import {action, observable, runInAction} from "mobx";
 
 import {AnimationMode, ConnectionStatus, PlayMode, Polarizations} from "enums";
@@ -64,7 +65,7 @@ describe("animation jobs", () => {
                 animatorStore: animator,
                 channelMapStore: {isChannelMapEnabled: false},
                 imageViewConfigStore: {imageNum},
-                timeSeriesStore: {elements: [], currentIndex: -1},
+                timeSeriesStore: {elements: [], seriesElements: [], source: undefined, currentIndex: -1},
                 isLoadingWorkspace: false,
                 isImageAvailable: () => true,
                 backendService: observable({connectionStatus: ConnectionStatus.ACTIVE}),
@@ -81,7 +82,7 @@ describe("animation jobs", () => {
     test("play a range once from its start, and stop at its last step", async () => {
         const {store, animator, frame, show} = createSession();
         const {id, settings} = await store.startAnimation({channels: [2, 8], step: 4, frameRate: 10});
-        expect(settings).toEqual({mode: "channel", playMode: "forward", channels: [2, 8], step: 4, frameRate: 10, loop: false});
+        expect(settings).toEqual({mode: "channel", axis: null, playMode: "forward", channels: [2, 8], step: 4, frameRate: 10, loop: false});
         expect([frame.channel, frame.animationChannelRange, animator.isAnimationActive]).toEqual([2, [2, 8], true]);
         expect(store.getAnimation()).toMatchObject({isPlaying: true, channel: 2});
         show(6);
@@ -159,6 +160,104 @@ describe("animation jobs", () => {
         appStore.setActiveImageByIndex(1);
         appStore.setActiveImageByIndex(2);
         expect(store.getJob(id)).toMatchObject({status: "done", result: {imageIndex: 2}});
+    });
+
+    describe("of an axis with a slider", () => {
+        function createCube({isInSeries = false} = {}) {
+            const session = createSession();
+            const {frame, appStore, animator} = session as any;
+            const axes = [
+                {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---SIN", length: 9},
+                {kind: CARTA.AxisKind.AXIS_LATITUDE, type: "DEC--SIN", length: 9},
+                {kind: CARTA.AxisKind.AXIS_SPECTRAL, type: "FREQ", length: 10},
+                {kind: CARTA.AxisKind.AXIS_LINEAR, type: "ENERGY", length: 4},
+                {kind: CARTA.AxisKind.AXIS_TIME, type: "TIME", length: 3}
+            ];
+            frame.frameInfo.fileInfoExtended.description = {axes, selectedAxes: {x: 0, y: 1, channel: 2}};
+            const shown = observable.box(
+                new Map([
+                    [3, 3],
+                    [4, 0]
+                ]),
+                {deep: false}
+            );
+            Object.assign(frame, {sliderAxes: [{axis: 3, name: "ENERGY", length: 4}], timeAxis: {axis: 4}});
+            Object.defineProperty(frame, "axisPlaces", {
+                value: {
+                    get shown() {
+                        return shown.get();
+                    }
+                }
+            });
+            const goTo = (index: number, axis = 3) => runInAction(() => shown.set(new Map([...shown.get(), [axis, index]])));
+            appStore.setAxisPositions = rs.fn(async (_frame: unknown, places: Map<number, number>) => goTo(places.get(3) ?? -1));
+            animator.setAnimationMode = action((mode: AnimationMode, name?: string) => Object.assign(animator, {animationMode: mode, animatedAxis: name === "ENERGY" ? 3 : undefined}));
+            const elements = [0, 1, 2].map(timeIndex => ({frame, timeIndex}));
+            appStore.timeSeriesStore = observable({elements, seriesElements: elements, source: isInSeries ? "series" : frame, currentIndex: 0, setIndex: rs.fn()}, {}, {deep: false});
+            return {...session, animator, appStore, goTo};
+        }
+
+        test("starts at its first place, also from the last one, and ends at the last one", async () => {
+            const {store, animator, appStore, goTo} = createCube();
+            const job = await store.startAnimation({mode: "axis", axis: "energy"});
+            expect(job.settings).toMatchObject({mode: "axis", axis: "energy", channels: null});
+            await rs.waitFor(() => expect(animator.isAnimationActive).toBe(true));
+            expect(appStore.setAxisPositions.mock.calls[0][1]).toEqual(new Map([[3, 0]]));
+            expect(store.getAnimation()).toMatchObject({mode: "axis", axis: "energy", axisIndices: {energy: 0, time: 0}});
+            [1, 2].forEach(index => goTo(index));
+            expect(store.getJob(job.id).status).toBe("running");
+            goTo(3);
+            expect(store.getJob(job.id)).toMatchObject({status: "done", result: {isPlaying: false, axisIndices: {energy: 3}}});
+        });
+
+        test("fails with the error of the backend", async () => {
+            const {store, appStore, animator} = createCube();
+            appStore.setAxisPositions = rs.fn(async () => Promise.reject(new Error("no")));
+            const job = await store.startAnimation({mode: "axis", axis: "ENERGY"});
+            await rs.waitFor(() => expect(store.getJob(job.id).status).toBe("failed"));
+            expect(animator.startAnimation).not.toHaveBeenCalled();
+        });
+
+        test("ends at the last time when the image has it", async () => {
+            const {store, animator, appStore, frame, goTo} = createCube();
+            const job = await store.startAnimation({mode: "axis", axis: "time"});
+            await rs.waitFor(() => expect(animator.isAnimationActive).toBe(true));
+            const series = appStore.timeSeriesStore;
+            runInAction(() => (series.currentIndex = 2));
+            expect(store.getJob(job.id).status).toBe("running");
+            // Another image can be active until the time is there.
+            runInAction(() => (appStore.activeFrame = {frameInfo: frame.frameInfo}));
+            goTo(2, 4);
+            expect(store.getJob(job.id).status).toBe("running");
+            runInAction(() => (appStore.activeFrame = frame));
+            expect(store.getJob(job.id).status).toBe("done");
+        });
+
+        test("is the time of the image, unless a time series has it", async () => {
+            const {store, animator} = createCube();
+            expect((await store.startAnimation({mode: "axis", axis: "time", loop: true})).settings).toMatchObject({mode: "timeSeries", axis: null});
+            expect(animator.animationMode).toBe(AnimationMode.TIME_SERIES);
+            const other = createCube({isInSeries: true});
+            expect(errorOf(() => other.store.startAnimation({mode: "axis", axis: "time"}))).toMatchObject({parameter: "settings.axis", message: expect.stringContaining("time series")});
+        });
+
+        test.each([
+            [{mode: "axis"}, "There is no axis"],
+            [{mode: "axis", axis: "stokes"}, "The axes are: ra, dec, frequency, energy, time"],
+            [{mode: "axis", axis: "frequency"}, "Use the mode of the channels"],
+            [{mode: "axis", axis: "ra"}, "it is shown"],
+            [{mode: "channel", axis: "energy"}, "for the mode axis only"]
+        ])("refuses %j", (settings, message) => {
+            const {store, animator} = createCube();
+            expect(errorOf(() => store.startAnimation(settings as AnimationSettings))).toMatchObject({reason: "invalid_settings", parameter: "settings.axis", message: expect.stringContaining(message)});
+            expect(animator.animationMode).toBe(AnimationMode.CHANNEL);
+        });
+
+        test("goes on with the axis that the animator has", async () => {
+            const {store, animator} = createCube();
+            animator.setAnimationMode(AnimationMode.AXIS, "ENERGY");
+            expect((await store.startAnimation({loop: true})).settings).toMatchObject({mode: "axis", axis: "energy"});
+        });
     });
 
     test("refuse what cannot play, and leave the animator as it was", () => {

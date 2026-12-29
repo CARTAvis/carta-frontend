@@ -8,6 +8,7 @@ import {
     LayoutConfig,
     type Workspace,
     WORKSPACE_VERSION,
+    type WorkspaceAxisPosition,
     type WorkspaceCatalog,
     type WorkspaceCatalogSelection,
     type WorkspaceCatalogSource,
@@ -29,7 +30,7 @@ import {
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
-import {CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -54,6 +55,20 @@ function captureScaleBar(scaleBar: OverlayScaleBarStore): WorkspaceScaleBar {
         width: scaleBar.width,
         fontSize: scaleBar.fontSize,
         ...placementOf(scaleBar)
+    };
+}
+
+function savedPositionsOf(positions: AxisPositions): WorkspaceAxisPosition[] {
+    return Array.from(positions, ([axis, index]) => ({axis, index}));
+}
+
+/** Returns the axes that were chosen for an image, and its places on the slider axes. A field with nothing to tell is left out. */
+function savedAxesOf(frame: FrameStore): Pick<WorkspaceFile, "axes" | "axisPositions"> {
+    const {x, y, channel, stokes} = frame.frameInfo.fileInfoExtended?.description?.selectedAxes ?? {};
+    const positions = frame.axisPlaces ? savedPositionsOf(frame.axisPlaces.required) : [];
+    return {
+        ...(frame.hasChosenAxes ? {axes: {x: x ?? 0, y: y ?? 0, ...(channel == null ? {} : {channel}), ...(stokes == null ? {} : {stokes})}} : {}),
+        ...(positions.some(({index}) => index > 0) ? {axisPositions: positions} : {})
     };
 }
 
@@ -254,7 +269,14 @@ export class WorkspaceSnapshotter {
 
         for (const [frame, id] of this.closedImageIds) {
             if (!frame.frameInfo.generated) {
-                this.workspace.files.push({id, source: WorkspaceSnapshotter.imageSourceOf(frame), closed: true, aipsBeamSupport: frame.hasAipsBeamSupport, ...(frame.masks?.length ? {masks: savedMasksOf(frame.masks)} : {})});
+                this.workspace.files.push({
+                    id,
+                    source: WorkspaceSnapshotter.imageSourceOf(frame),
+                    closed: true,
+                    aipsBeamSupport: frame.hasAipsBeamSupport,
+                    ...(frame.masks?.length ? {masks: savedMasksOf(frame.masks)} : {}),
+                    ...savedAxesOf(frame)
+                });
             }
         }
 
@@ -562,6 +584,7 @@ export class WorkspaceSnapshotter {
         if (frame.masks?.length) {
             workspaceFile.masks = savedMasksOf(frame.masks);
         }
+        Object.assign(workspaceFile, savedAxesOf(frame));
         if (frame.titleCustomText !== frame.defaultTitleText) {
             workspaceFile.titleCustomText = frame.titleCustomText;
         }
@@ -700,11 +723,19 @@ export class WorkspaceSnapshotter {
                 const image = this.captureImage(frame, workspaceImageId, undefined);
                 return [{...image, ...origin}];
             });
-            return images.length ? [{request: workspaceRequest, ...this.maskFieldOf(request), images}] : [];
+            return images.length ? [{request: workspaceRequest, ...this.maskFieldOf(request), ...this.axisFieldOf(request), images}] : [];
         });
         if (generatedImages.length) {
             this.workspace.generatedImages = generatedImages;
         }
+    }
+
+    /** Returns the places on the slider axes that the source of a request had then, or no field when they are those that it has now. */
+    private axisFieldOf(request: ImageGenerationRequest): {axisPositions?: WorkspaceAxisPosition[]} {
+        if (request.type === "hips" || !request.axisPositions || isEqual(request.axisPositions, request.source.axisPlaces.required)) {
+            return {};
+        }
+        return {axisPositions: savedPositionsOf(request.axisPositions)};
     }
 
     /** Returns the masks that the source of a request had then, or no field when they are those that the workspace saves for it. */
@@ -1254,7 +1285,14 @@ export class WorkspaceSnapshotter {
             this.workspace.momentAutoMatching = false;
         }
         const animator = this.appStore.animatorStore;
-        this.workspace.animator = {frameRate: animator.frameRate, step: animator.step, playMode: animator.playMode, mode: animator.animationMode, numericInputType: animator.numericInputType};
+        this.workspace.animator = {
+            frameRate: animator.frameRate,
+            step: animator.step,
+            playMode: animator.playMode,
+            mode: animator.animationMode,
+            ...(animator.animatedAxis === undefined ? {} : {axis: animator.animatedAxis}),
+            numericInputType: animator.numericInputType
+        };
         this.workspace.log = {level: this.appStore.logStore.logLevel, hiddenTags: [...this.appStore.logStore.hiddenTags]};
         // The Contour dialog follows the active image by default. Save only the image it shows when it does not.
         const contourImageId = this.appStore.isFrameLockedToContour ? undefined : this.imageIdOf(this.appStore.contourDataSource);

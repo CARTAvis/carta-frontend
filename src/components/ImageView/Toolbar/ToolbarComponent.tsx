@@ -230,7 +230,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                 ))}
                 <MenuDivider />
                 <FormGroup inline={false} className="offset-group">
-                    <Switch className="offset-switch" disabled={frame.isPVImage || frame.isSwappedZ || frame.isUVImage} checked={frame.isOffsetCoord} onChange={frame.toggleOffsetCoord} label="Offset" />
+                    <Switch className="offset-switch" disabled={frame.isPVImage || frame.isSwappedZ || frame.isUVImage || frame.isMixedPlane} checked={frame.isOffsetCoord} onChange={frame.toggleOffsetCoord} label="Offset" />
                     <Collapse isOpen={frame.isOffsetCoord}>
                         <OffsetCoordinateControlsComponent
                             className="offset-collapse-content"

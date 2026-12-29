@@ -17,6 +17,7 @@ describe("LayerListComponent rest frequency shortcut", () => {
         const setSelectedFrameIndex = rs.fn();
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             frames,
+            axesDialog: {canShowImage: () => false},
             imageViewConfigStore: {imageNum: images.length, getImage: (index: number) => images[index]},
             widgetsStore: {
                 layerListWidgets: new Map([["layer-list-0", {setSettingsTabId: rs.fn(), setSelectedFrameIndex}]]),

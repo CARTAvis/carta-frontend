@@ -61,7 +61,7 @@ import {
     type WorkspaceRegion,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
-import type {WorkspaceMask} from "models/Workspace";
+import type {WorkspaceAxisPosition, WorkspaceImageAxes, WorkspaceMask} from "models/Workspace";
 import {CatalogApiService, MirrorTimeoutError} from "services";
 import {
     AppStore,
@@ -76,8 +76,10 @@ import {
     StreamingRowSource,
     type WorkspaceLoadingStep
 } from "stores";
+import {axisLabelOf, canUseAxes} from "stores/AxesDialogStore/axisSelection";
 import {restoreChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {
+    type AxisPositions,
     BEAM_SETTING_RULES,
     type FrameStore,
     getWorkspaceAnnotationStyles,
@@ -1102,7 +1104,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             animator.setPlayMode(saved.playMode);
         }
         if (Object.values(AnimationMode).includes(saved.mode) && saved.mode !== AnimationMode.NONE) {
-            animator.setAnimationMode(saved.mode);
+            const slider = saved.mode === AnimationMode.AXIS ? this.appStore.activeFrame?.sliderAxes?.find(({axis}) => axis === saved.axis) : undefined;
+            animator.setAnimationMode(saved.mode, slider?.name);
             // The animator refuses the time series mode when the time series has fewer than 2 images.
             if (saved.mode === AnimationMode.TIME_SERIES && animator.animationMode !== saved.mode) {
                 this.report(WorkspaceItemKind.Layout, "Animator", "The animator does not play the time series, because fewer than 2 images of the time series were restored");
@@ -1344,7 +1347,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         let frame: FrameStore | undefined;
         let reason: string | undefined;
         try {
-            frame = (yield* this.openImageSource(source, fileInfo.aipsBeamSupport)) ?? undefined;
+            frame = yield* this.openWithAxes(fileInfo, source);
         } catch (err) {
             console.error(err);
             reason = reasonOf(err);
@@ -1371,8 +1374,83 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             this.repointed.images.set(fileInfo.id, {from: fileInfo.source, to: source});
         }
         this.adoptImage(fileInfo, frame);
+        yield* this.restoreAxisPositions(fileInfo, frame);
         yield* this.restoreMasks([fileInfo]);
         return "done";
+    }
+
+    /** The images whose file does not have the saved axes any more, so that they show the usual ones */
+    private readonly imagesWithOtherAxes = new Set<number>();
+
+    /** Opens an image with its saved axes, or with the usual ones if the file does not have them any more. */
+    private *openWithAxes(fileInfo: WorkspaceFile, source: WorkspaceImageSource): Generator<Promise<unknown>, FrameStore | undefined, any> {
+        const {axes} = fileInfo;
+        if (!axes || typeof axes !== "object") {
+            return yield* this.openImageSource(source, fileInfo.aipsBeamSupport);
+        }
+        let failure: unknown;
+        try {
+            const frame = yield* this.openImageSource(source, fileInfo.aipsBeamSupport, axes);
+            if (!frame || canUseAxes(frame.frameInfo.fileInfoExtended.description?.axes ?? [], axes)) {
+                return frame;
+            }
+            this.appStore.closeFile(frame, false);
+        } catch (error) {
+            failure = error;
+        }
+        if (!this.isCurrent) {
+            return undefined;
+        }
+        let frame: FrameStore | undefined;
+        try {
+            frame = yield* this.openImageSource(source, fileInfo.aipsBeamSupport);
+        } catch (error) {
+            // The file itself cannot be opened.
+            throw failure ?? error;
+        }
+        if (frame) {
+            this.imagesWithOtherAxes.add(fileInfo.id);
+            // These are in the pixels and the channels of the saved axes.
+            for (const field of ["center", "zoomLevel", "axisZoomLevel", "zoomAxis", "channel", "animationChannelRange", "offsetCoordinates", "regionsSet", "axisPositions"] as const) {
+                delete fileInfo[field];
+            }
+            const name = describeImageSource(source);
+            this.report(WorkspaceItemKind.Image, name, `${name} does not have the axes any more that the workspace saved for it, so it shows its usual ones. Its regions, zoom and channel were left out`);
+        }
+        return frame;
+    }
+
+    /** Goes to the saved places on the slider axes, or to the nearest ones that the file has. */
+    private *restoreAxisPositions(fileInfo: WorkspaceFile, frame: FrameStore): Generator<Promise<unknown>, void, any> {
+        const positions = this.axisPositionsOf(fileInfo.axisPositions, frame);
+        if (!positions) {
+            return;
+        }
+        const name = this.nameOf(fileInfo);
+        const axes = frame.frameInfo.fileInfoExtended.description?.axes ?? [];
+        for (const {axis, index} of fileInfo.axisPositions ?? []) {
+            const place = positions.get(axis);
+            if (place === undefined && index > 0) {
+                this.report(WorkspaceItemKind.Image, name, `${name} has no axis ${axis + 1} with a slider any more`);
+            } else if (place !== undefined && place !== index) {
+                this.report(WorkspaceItemKind.Image, name, `${axisLabelOf(axes, axis)} of ${name} has no index ${index}, so it is at ${place}`);
+            }
+        }
+        try {
+            yield* awaited(this.appStore.setAxisPositions(frame, positions));
+        } catch (err) {
+            console.error(err);
+            this.report(WorkspaceItemKind.Image, name, withReason(`Could not go to the saved places on the axes of ${name}`, reasonOf(err)));
+        }
+    }
+
+    /** Returns saved places as an image can have them. Undefined if none were saved. */
+    private axisPositionsOf(saved: WorkspaceAxisPosition[] | undefined, frame: FrameStore): AxisPositions | undefined {
+        if (!Array.isArray(saved)) {
+            return undefined;
+        }
+        const valid = saved.filter(position => Number.isInteger(position?.axis) && Number.isInteger(position.index) && position.index >= 0 && frame.axisPlaces.axes.has(position.axis));
+        return new Map(valid.map(({axis, index}) => [axis, Math.min(index, (frame.axisPlaces.axes.get(axis)?.length ?? 1) - 1)]));
     }
 
     /** Hides the pixels that the images hid, before anything is made from them. */
@@ -1709,17 +1787,17 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * Open one image the way the workspace says it was opened. Open a file or an expression with the
      * saved AIPS beam support, for this image only. The preference stays as it is.
      */
-    private *openImageSource(source: WorkspaceImageSource | undefined, hasAipsBeamSupport: boolean | undefined): Generator<Promise<unknown>, FrameStore | undefined, any> {
+    private *openImageSource(source: WorkspaceImageSource | undefined, hasAipsBeamSupport: boolean | undefined, axes?: WorkspaceImageAxes): Generator<Promise<unknown>, FrameStore | undefined, any> {
         const preferenceStore = this.appStore.preferenceStore;
         if (!preferenceStore || (source?.type !== "file" && source?.type !== "lel")) {
-            return yield* this.openImageSourceAsSaved(source);
+            return yield* this.openImageSourceAsSaved(source, axes);
         }
         // Set the value also when the workspace saved none. Then a value that a stopped restore left
         // does not apply to this image.
         const hasSavedValue = typeof hasAipsBeamSupport === "boolean";
         preferenceStore.hasAipsBeamSupportForRestore = hasSavedValue ? hasAipsBeamSupport : undefined;
         try {
-            const frame = yield* this.openImageSourceAsSaved(source);
+            const frame = yield* this.openImageSourceAsSaved(source, axes);
             if (frame && hasSavedValue && hasAipsBeamSupport !== preferenceStore.hasAipsBeamSupport) {
                 this.aipsBeamSupportOverrides.set(hasAipsBeamSupport, (this.aipsBeamSupportOverrides.get(hasAipsBeamSupport) ?? 0) + 1);
             }
@@ -1729,10 +1807,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
     }
 
-    private *openImageSourceAsSaved(source: WorkspaceImageSource | undefined): Generator<Promise<unknown>, FrameStore | undefined, any> {
+    private *openImageSourceAsSaved(source: WorkspaceImageSource | undefined, axes?: WorkspaceImageAxes): Generator<Promise<unknown>, FrameStore | undefined, any> {
         switch (source?.type) {
             case "lel":
-                return yield* awaitedFlow<FrameStore | undefined>(this.appStore.appendFile(source.directory ?? "", source.expression, "", true, false));
+                return yield* awaitedFlow<FrameStore | undefined>(this.appStore.appendFile(source.directory ?? "", source.expression, "", true, false, true, axes));
             case "hypercube": {
                 const stokesFiles = source.stokesFiles.map(stokesFile => ({
                     directory: stokesFile.directory ?? source.directory ?? "",
@@ -1744,7 +1822,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 return fileId === undefined || fileId === null ? undefined : (this.appStore.getFrame(fileId) ?? undefined);
             }
             case "file":
-                return yield* awaitedFlow<FrameStore | undefined>(this.appStore.appendFile(source.directory ?? "", source.filename, source.hdu, false, false));
+                return yield* awaitedFlow<FrameStore | undefined>(this.appStore.appendFile(source.directory ?? "", source.filename, source.hdu, false, false, true, axes));
             default:
                 return undefined;
         }
@@ -1969,6 +2047,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             }
             return [];
         }
+        if (this.imagesWithOtherAxes.has(request.sourceImageId)) {
+            const reason = "the image it is made from shows other axes now";
+            this.report(WorkspaceItemKind.GeneratedImage, subject, `Could not make ${subject}: ${reason}`, WorkspaceIssueOutcome.Failed, {...details, reason});
+            return [];
+        }
         const savedRegionId = typeof request.regionId === "number" ? request.regionId : undefined;
         const restoredRegionId = savedRegionId !== undefined ? this.regionIdOf(request.sourceImageId, savedRegionId) : undefined;
         // A region of an image that is matched to another image belongs to that other image. The saved
@@ -1996,7 +2079,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             regionShape: region?.shape,
             regionShapeOwner: region?.owner,
             plane: WorkspaceRestorer.savedPlaneOf(request),
-            masks: Array.isArray(generated.masks) ? masksOf(generated.masks, source) : undefined
+            masks: Array.isArray(generated.masks) ? masksOf(generated.masks, source) : undefined,
+            axisPositions: this.axisPositionsOf(generated.axisPositions, source)
         });
         const {images} = generated;
 
@@ -2327,7 +2411,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             }
             const center = offset.center;
             const isShown = offset.shown !== false;
-            const isSupported = !frame.isPVImage && !frame.isSwappedZ && !frame.isUVImage;
+            const isSupported = !frame.isPVImage && !frame.isSwappedZ && !frame.isUVImage && !frame.isMixedPlane;
             if (isSupported && center && frame.setOffsetCenter(center.x, center.y)) {
                 if (offset.skyRefIs === SkyRefIs.Origin || offset.skyRefIs === SkyRefIs.Pole) {
                     frame.setSkyRefIs(offset.skyRefIs);

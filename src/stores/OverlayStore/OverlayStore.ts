@@ -256,12 +256,12 @@ export class OverlayGlobalSettings {
             const hasUnitY = AST.getString(labelFrameSet, "Unit(2)") !== "";
 
             // The system belongs to all images. An image without world coordinates shows pixels in any system.
-            const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && (this.explicitSystem === undefined || !frame?.isValidWcs);
+            const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && !frame?.isMixedPlane && (this.explicitSystem === undefined || !frame?.isValidWcs);
             const isSysPixel = hasPixelAxes || this.explicitSystem === SystemType.Image;
             const getSystemName = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean, explicitSystem: SystemType) => {
                 if (isSysPixel) {
                     return hasUnit ? "" : " (pixel)";
-                } else if ((symbolXY === "RA" || symbolXY === "Dec") && AppStore.Instance.overlaySettings.labels?.hasRaDecReference) {
+                } else if (!frame?.isMixedPlane && (symbolXY === "RA" || symbolXY === "Dec") && AppStore.Instance.overlaySettings.labels?.hasRaDecReference) {
                     return ` (${explicitSystem})`;
                 } else {
                     return "";

@@ -47,7 +47,8 @@ import {
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
-import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
+import {axesNameOf, axisLabelOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
+import {AxisPlaces, type AxisPositions, ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
@@ -101,6 +102,8 @@ import {
     toFixed,
     transformPoint
 } from "utilities";
+import {formatChannelAxisValue, type OtherChannelAxis, otherChannelAxisOf, positionInValues} from "utilities/axis/channelAxis";
+import {type TimeOfAxis, timesOfAxis} from "utilities/time/timeAxis";
 
 import type {ImageMask} from "./ImageMask/imageMask";
 import {MapLines} from "./MapLines/MapLines";
@@ -154,6 +157,8 @@ export type ImageGenerationRequest =
           plane?: WorkspaceImagePlane;
           /** The masks that the source had then. */
           masks?: readonly ImageMask[];
+          /** The places of the source on its other axes then. */
+          axisPositions?: AxisPositions;
       }
     | {
           type: "pv";
@@ -166,6 +171,7 @@ export type ImageGenerationRequest =
           regionShapeOwner?: FrameStore;
           plane?: WorkspaceImagePlane;
           masks?: readonly ImageMask[];
+          axisPositions?: AxisPositions;
       }
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
@@ -185,6 +191,7 @@ export type ImageGenerationRequest =
           regionShapeOwner?: FrameStore;
           plane?: WorkspaceImagePlane;
           masks?: readonly ImageMask[];
+          axisPositions?: AxisPositions;
       };
 
 /**
@@ -307,6 +314,8 @@ export class FrameStore {
     /** The masks that the backend has for the image, at most one for each Stokes */
     @observable.ref masks: readonly ImageMask[] = [];
     @observable requiredChannel: number = 0;
+    /** The places on the axes that the image neither shows nor steps through, such as time. `AppStore.setAxisPositions` changes them. */
+    readonly axisPlaces: AxisPlaces;
     @observable animationChannelRange: NumberRange;
     @observable currentFrameView: FrameView | null = null;
     @observable currentCompressionQuality: number = 100;
@@ -358,10 +367,20 @@ export class FrameStore {
     /** Identity token used to invalidate delayed channel input after a later selection. */
     channelSelectionToken: object = {};
 
+    /** Whether the axes were chosen when the file was opened. Otherwise the backend took the usual ones. */
+    @observable hasChosenAxes: boolean = false;
+
+    /** The axes that the image shows, such as "FREQ by TIME", if they are not the usual ones of its file */
+    @computed get chosenAxesName(): string | undefined {
+        const {axes, selectedAxes} = this.imageDescription ?? {};
+        return this.hasChosenAxes && axes && selectedAxes && !isUsualSelection(axes, selectedAxes) ? axesNameOf(axes, selectedAxes) : undefined;
+    }
+
     @computed get filename(): string {
         const extensionName = this.imageDescription?.extensionName;
         const extName = extensionName ? `_${extensionName}` : "";
-        return this.frameInfo.hdu && this.frameInfo.hdu !== "" && this.frameInfo.hdu !== "0" ? `${this.frameInfo.fileInfo.name}.HDU_${this.frameInfo.hdu}${extName}` : this.frameInfo.fileInfo.name;
+        const name = this.frameInfo.hdu && this.frameInfo.hdu !== "" && this.frameInfo.hdu !== "0" ? `${this.frameInfo.fileInfo.name}.HDU_${this.frameInfo.hdu}${extName}` : this.frameInfo.fileInfo.name;
+        return this.chosenAxesName ? `${name} (${this.chosenAxesName})` : name;
     }
 
     private get imageDescription(): CARTA.ImageDescription.$Properties | null | undefined {
@@ -383,7 +402,7 @@ export class FrameStore {
     }
 
     @computed get isAxisZoomable(): boolean {
-        return this.isPVImage || this.isSwappedZ || this.isPreview;
+        return this.isPVImage || this.isSwappedZ || this.isMixedPlane || this.isPreview;
     }
 
     @computed get effectiveZoomLevel(): Point2D {
@@ -432,7 +451,7 @@ export class FrameStore {
     }
 
     @computed get isNormalImage(): boolean {
-        return !this.isPVImage && !this.isUVImage && !this.isSwappedZ;
+        return !this.isPVImage && !this.isUVImage && !this.isSwappedZ && !this.isMixedPlane;
     }
 
     /** Whether the pixels are square. Those of an image without coordinates are, because it is shown so. Regions can be rotated only on such an image. */
@@ -794,6 +813,17 @@ export class FrameStore {
             return ceil - value < value - floor ? ceil : floor;
         };
 
+        if (this.otherChannelAxis) {
+            const {values} = this.otherChannelAxis;
+            return {
+                fromWCS: true,
+                indexes,
+                values,
+                getChannelIndexWCS: value => (isFinite(value) ? getChannelIndexSimple(positionInValues(values, value)) : 0),
+                getChannelIndexSimple
+            };
+        }
+
         if (this.spectralAxis && this.wcsInfo3D) {
             const values = this.getSpectralValuesInNativeWcs(indexes);
 
@@ -940,7 +970,24 @@ export class FrameStore {
         return config;
     };
 
+    /** What the channels are if they are not spectral, such as times. Undefined for spectral channels, and if a shown axis is spectral. */
+    @computed get otherChannelAxis(): OtherChannelAxis | undefined {
+        const channel = this.imageDescription?.selectedAxes?.channel;
+        const axis = channel == null ? undefined : this.imageDescription?.axes?.[channel];
+        const isOther = axis && channel != null && !this.isSpectralAxis(channel + 1) && !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1;
+        return isOther ? otherChannelAxisOf(axis) : undefined;
+    }
+
+    /** Returns the value of a channel for the user, such as a date, if the channels are not spectral. */
+    formatOtherChannelValue(value: number): string {
+        return this.otherChannelAxis ? formatChannelAxisValue(this.otherChannelAxis, value) : "";
+    }
+
     getFreqWithChannel(channel: number) {
+        if (this.otherChannelAxis) {
+            const {name, values, isDate} = this.otherChannelAxis;
+            return {spectralString: values[channel] === undefined ? "" : `${name}${isDate ? " (UTC)" : ""}: ${this.formatOtherChannelValue(values[channel])}`, velocityString: "", freqString: ""};
+        }
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
         if (!spectralType?.name || !this.channelInfo) {
@@ -1022,6 +1069,10 @@ export class FrameStore {
 
     // Get rendered axes numbers from the header
     get renderedAxesNumbers(): [number, number] {
+        const selected = this.imageDescription?.selectedAxes;
+        if (selected) {
+            return [(selected.x ?? 0) + 1, (selected.y ?? 0) + 1];
+        }
         let axes = [this.dirXNumber, this.dirYNumber, this.spectralNumber];
         axes = axes.filter(num => num > 0);
         axes.sort();
@@ -1037,17 +1088,32 @@ export class FrameStore {
         return this.toFrameSetAxis(this.dirXNumber);
     }
 
-    /** The axes that the AST frame set leaves out: Stokes, and any other axis that is not shown and comes before one that is, such as time */
-    private get skippedAxes(): number[] {
+    /** The axes of the file in the AST frame set, from 1, in their order there: the two shown ones, and the one of the channels */
+    @computed private get frameSetAxes(): number[] {
+        const selected = this.imageDescription?.selectedAxes;
+        if (selected) {
+            // An image with one channel can have no channel axis. Its spectral axis still tells the frequency.
+            return [(selected.x ?? 0) + 1, (selected.y ?? 0) + 1, selected.channel == null ? this.spectralNumber : selected.channel + 1].filter((axis, i, axes) => axis > 0 && axes.indexOf(axis) === i);
+        }
         const {dirXNumber, dirYNumber, stokesNumber} = this;
         const shownAxes = [dirXNumber, dirYNumber, this.spectralNumber, this.depthNumber];
-        const axes = Array.from({length: Math.max(...shownAxes)}, (_, i) => i + 1);
-        const otherAxes = dirXNumber > 0 && dirYNumber > 0 ? axes.filter(axis => !shownAxes.includes(axis)) : [];
-        return Array.from(new Set([stokesNumber, ...otherAxes])).filter(axis => axis > 0);
+        const last = Math.max(...shownAxes);
+        const axes = Array.from({length: Math.max(last, this.imageDescription?.axes?.length ?? 0, Number(this.dimension) + 1)}, (_, i) => i + 1);
+        // Stokes, and any other axis that is not shown and comes before one that is, such as time
+        const isOther = (axis: number) => dirXNumber > 0 && dirYNumber > 0 && axis < last && !shownAxes.includes(axis);
+        return axes.filter(axis => axis !== stokesNumber && !isOther(axis));
     }
 
     private toFrameSetAxis(axisNumber: number): number {
-        return axisNumber - this.skippedAxes.filter(axis => axis < axisNumber).length;
+        return this.frameSetAxes.indexOf(axisNumber) + 1;
+    }
+
+    /** Whether the coordinates of the image change with a place on an axis that is not shown, such as time. They are read for the places that the image was opened with. */
+    @computed get hasCoordinatesOfOnePlace(): boolean {
+        return AST.dependsOnAxes(
+            this.frameInfo.fileInfoExtended.astFrameSet,
+            Array.from(this.axisPlaces.axes.keys(), axis => axis + 1)
+        );
     }
 
     // Y direction axis number in the AST frame set
@@ -1068,12 +1134,30 @@ export class FrameStore {
         return this.dirX === 2 && this.dirY === 1;
     }
 
+    /**
+     * Whether the user chose two axes that are not both on the sky, such as the frequency and the time, or the right ascension and the
+     * frequency with the declination at one place. PV images, and cubes with the declination as the channels, have their own ways.
+     */
+    @computed get isMixedPlane(): boolean {
+        const selected = this.imageDescription?.selectedAxes;
+        if (!selected || this.isPVImage || this.isUVImage || this.isSwappedZ) {
+            return false;
+        }
+        const kinds = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.kind);
+        const isSky = kinds.map(kind => kind === CARTA.AxisKind.AXIS_LONGITUDE || kind === CARTA.AxisKind.AXIS_LATITUDE);
+        return isSky[0] !== isSky[1] || kinds.some(kind => kind === CARTA.AxisKind.AXIS_TIME || kind === CARTA.AxisKind.AXIS_SPECTRAL);
+    }
+
     get isSwappedZ(): boolean {
+        if (this.imageDescription?.selectedAxes && !(this.dirX > 0 && this.dirY > 0)) {
+            return false;
+        }
         return (this.spectral === 1 && (this.dirX === 2 || this.dirY === 2)) || (this.spectral === 2 && (this.dirX === 1 || this.dirY === 1));
     }
 
+    /** Whether the channels have values: spectral ones, or others such as times. */
     get isSpectralChannel(): boolean {
-        return this.spectral === 3;
+        return this.spectral === 3 || !!this.otherChannelAxis;
     }
 
     get channelType(): string {
@@ -1091,12 +1175,38 @@ export class FrameStore {
             }
             return dirName;
         }
-        return "Channel";
+        return this.otherChannelAxis?.name ?? "Channel";
     }
 
     /** The observation time as MJD in UTC, or undefined if the file has none. */
     @computed get obsTimeMjdUtc(): number | undefined {
         return this.imageDescription?.observationMjd ?? undefined;
+    }
+
+    /** The time axis of the image, if it is its channel axis or has a place of its own. Undefined for an axis with one time. */
+    @computed get timeAxis(): {axis: number; isChannelAxis: boolean; unit: string; times: TimeOfAxis[]} | undefined {
+        const channelAxis = this.imageDescription?.selectedAxes?.channel;
+        const axes = this.imageDescription?.axes ?? [];
+        const axis = axes.findIndex(({kind, length}, i) => kind === CARTA.AxisKind.AXIS_TIME && (length ?? 0) > 1 && (i === channelAxis || this.axisPlaces.axes.has(i)));
+        return axis < 0 ? undefined : {axis, isChannelAxis: axis === channelAxis, unit: axes[axis].unit ?? "", times: timesOfAxis(axes[axis])};
+    }
+
+    /** The axes that have a slider of their own in the Animator, with their names for the user. Time has another slider. */
+    @computed get sliderAxes(): {axis: number; name: string; length: number}[] {
+        const axes = this.imageDescription?.axes ?? [];
+        const names = new Map<string, number>();
+        return Array.from(this.axisPlaces.axes, ([axis, {length}]) => ({axis, name: axisLabelOf(axes, axis), length: length ?? 0}))
+            .filter(({axis}) => axis !== this.timeAxis?.axis)
+            .map(({axis, name, length}) => {
+                const count = (names.get(name) ?? 0) + 1;
+                names.set(name, count);
+                return {axis, name: count > 1 ? `${name} ${count}` : name, length};
+            });
+    }
+
+    /** The place on the time axis that the user chose, or undefined without a time axis. */
+    get requiredTimeIndex(): number | undefined {
+        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.requiredChannel : this.axisPlaces.required.get(this.timeAxis.axis));
     }
 
     get dirXLabel(): string {
@@ -1182,6 +1292,10 @@ export class FrameStore {
     }
 
     @computed get spectralAxis(): {valid: boolean; type: SpectralTypeSet; ctype: string; specsys: string; value: number} | undefined {
+        if (this.otherChannelAxis) {
+            const {name, type, unit, values} = this.otherChannelAxis;
+            return {valid: false, type: {name, code: type, unit}, ctype: type, specsys: "", value: values[0]};
+        }
         if (!this.imageDescription || this.spectralNumber <= 0) {
             return undefined;
         }
@@ -1621,6 +1735,7 @@ export class FrameStore {
         const preferenceStore = PreferenceStore.Instance;
 
         this.frameInfo = frameInfo;
+        this.axisPlaces = new AxisPlaces(() => this.imageDescription);
         if (this.isAxisZoomable) {
             this.zoomAxis = this.defaultZoomAxis;
         }
@@ -1682,6 +1797,14 @@ export class FrameStore {
                 this.updateSpectralVsDirectionWcs();
                 AST.deleteObject(astFrameSet);
             }
+        } else if (this.isMixedPlane) {
+            const {width, height} = frameInfo.fileInfoExtended;
+            const plane = AST.readPlaneFrameSet(frameInfo.fileInfoExtended.astFrameSet, this.renderedAxesNumbers, [width ?? 0, height ?? 0], this.otherAxisPixels);
+            if (plane) {
+                this.spectralFrame = AST.getSpectralFrame(plane);
+                this.wcsInfo = plane;
+                this.setMixedPlaneUnits();
+            }
         } else if (this.isUVImage) {
             // TODO: Refactor the code to avoid redundancy between astFrameSet and astFrameSet2D
             const astFrameSet = this.readFrameSet(Number(this.dimension));
@@ -1742,7 +1865,7 @@ export class FrameStore {
         const [unit1, unit2] = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.unit);
 
         // An angle and a velocity have no fixed aspect ratio, also if the file does not name their units
-        if (this.isSwappedZ || (unit1 && unit2 && unit1 !== unit2)) {
+        if (this.isSwappedZ || this.isMixedPlane || (unit1 && unit2 && unit1 !== unit2)) {
             this.framePixelRatio = NaN;
         } else {
             const pixelSize = getPixelSizes(this);
@@ -2223,15 +2346,35 @@ export class FrameStore {
     };
 
     /**
-     * Reads the coordinates of the first pixel axes of the file, without {@link skippedAxes}. The pixels start at 0.
+     * Reads the coordinates of the first of {@link frameSetAxes}. The pixels start at 0.
      *
      * @param axisCount - the number of axes to read
-     * @param options - `isWithoutSpectral` leaves out the spectral axis too, and `isOnlySky` gives null if the coordinates are not on the sky
+     * @param options - `isWithoutSpectral` leaves out the spectral axis, and `isOnlySky` gives null if the coordinates are not on the sky
      */
     private readFrameSet = (axisCount: number, options: {isWithoutSpectral?: boolean; isOnlySky?: boolean} = {}): AST.FrameSet | null => {
-        const skippedAxes = [...this.skippedAxes, ...(options.isWithoutSpectral ? [this.spectralNumber] : [])];
-        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axisCount, skippedAxes, options.isOnlySky);
+        const axes = this.frameSetAxes.filter(axis => !options.isWithoutSpectral || axis !== this.spectralNumber).slice(0, axisCount);
+        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axes, this.otherAxisPixels, options.isOnlySky);
     };
+
+    /** The pixels of the axes that are not shown, both from 1, as AST counts them */
+    private get otherAxisPixels(): Map<number, number> {
+        return new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
+    }
+
+    /** Shows the values of a mixed plane as people read them: a frequency in GHz, and an angle without the letters of its format as a unit. */
+    private setMixedPlaneUnits() {
+        this.renderedAxesNumbers.forEach((axisNumber, i) => {
+            const {kind, type, unit, referenceValue} = this.getImageAxis(axisNumber) ?? {};
+            if (kind === CARTA.AxisKind.AXIS_LONGITUDE || kind === CARTA.AxisKind.AXIS_LATITUDE) {
+                AST.set(this.wcsInfo, `Unit(${i + 1})=""`);
+            } else if (kind === CARTA.AxisKind.AXIS_SPECTRAL) {
+                const shownUnit = GetInitialSpectralUnit(GetSpectralTypeCode(type?.trim().toUpperCase() ?? "") as SpectralType, unit ?? undefined, referenceValue ?? undefined);
+                if (shownUnit) {
+                    AST.set(this.wcsInfo, `Unit(${i + 1})=${shownUnit}`);
+                }
+            }
+        });
+    }
 
     private updateSpectralVsDirectionWcs = () => {
         if (this.wcsInfo3D) {
@@ -2571,7 +2714,7 @@ export class FrameStore {
             return undefined;
         }
         const native = this.isNativeSpectralValue(type, unit, system) ? x : AST.transformSpectralPoint(this.spectralFrame, type, unit, system, x, false);
-        const position = isAstBad(native) ? NaN : this.getSpectralIndexFromNativeWcs(native);
+        const position = isAstBad(native) ? NaN : this.otherChannelAxis ? positionInValues(this.otherChannelAxis.values, native) : this.getSpectralIndexFromNativeWcs(native);
         return isAstBad(position) ? undefined : position;
     };
 
@@ -3774,7 +3917,7 @@ export class FrameStore {
         }
         console.log(`Setting spectral reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
-        if (!this.wcsInfo3D || !frame.wcsInfo3D || this.dirX !== frame.dirX || this.dirY !== frame.dirY || this.spectral !== frame.spectral) {
+        if (this.otherChannelAxis || frame.otherChannelAxis || !this.wcsInfo3D || !frame.wcsInfo3D || this.dirX !== frame.dirX || this.dirY !== frame.dirY || this.spectral !== frame.spectral) {
             console.log(`Error creating spectral transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}. One of the files is missing spectral information, or at least one of axis numbers is not matched.`);
             this.spectralReference = null;
             return false;

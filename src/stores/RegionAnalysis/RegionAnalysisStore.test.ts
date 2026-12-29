@@ -258,7 +258,7 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {statistics: STATISTICS});
             const {result} = store.calculate({kind: "quantiles", frame: frame as never, channel: 0, stokes: 0});
-            store.forgetMaskedResults(frame as never);
+            store.forgetPixelResults(frame as never);
             expect([store.cache.size, cancelled(), sent().length]).toEqual([0, [], 2]);
 
             answer(1, {statistics: {...STATISTICS, sum: 3}});

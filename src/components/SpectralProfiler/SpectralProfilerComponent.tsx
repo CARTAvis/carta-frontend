@@ -12,6 +12,7 @@ import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type MultiPlotData, SpectralProfileWidgetStore} from "stores/Widgets";
 import {binarySearchByX, clamp, formatNumber, getColorForTheme, getPixelValueDecimals, toFixed, toFormattedNotationByDiff} from "utilities";
+import {getDateTicks} from "utilities/axis/channelAxis";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -180,6 +181,12 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
         this.widgetStore.setCursor(x);
     }, 33);
 
+    /** Whether the horizontal axis has dates, as MJD */
+    private get hasDates(): boolean {
+        const frame = this.widgetStore.effectiveFrame;
+        return !!frame?.otherChannelAxis?.isDate && !frame.isCoordChannel;
+    }
+
     private precisionFormatting = (data: number, diff: number, spectralType: SpectralType): string => {
         return spectralType === SpectralType.CHANNEL ? toFixed(data) : (toFormattedNotationByDiff(data, diff) ?? data.toString());
     };
@@ -206,6 +213,10 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
             primaryXStr = this.precisionFormatting(data[currentIndex].x, diffLeft, spectralType);
             const smoothedFloatXStr = nearestSmooth?.point.x !== undefined ? this.precisionFormatting(nearestSmooth.point.x, diffLeft, spectralType) : "";
 
+            if (this.hasDates) {
+                primaryXStr = frame.formatOtherChannelValue(data[currentIndex].x);
+                cursorXUnit = "UTC";
+            }
             let xLabel = cursorXUnit === "Channel" ? `Channel ${primaryXStr}` : `${primaryXStr}${cursorXUnit ? ` ${cursorXUnit}` : ""}`;
 
             if (this.widgetStore.isSecondaryAxisCursorInfoVisible) {
@@ -404,7 +415,8 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
         const frame = this.widgetStore.effectiveFrame;
         if (frame) {
             if (frame.spectralAxis && !frame.isCoordChannel) {
-                linePlotProps.xLabel = this.widgetStore.xAxisLabel;
+                linePlotProps.xLabel = this.hasDates ? "Time (UTC)" : this.widgetStore.xAxisLabel;
+                linePlotProps.getTicksX = this.hasDates ? getDateTicks : undefined;
             }
             if (this.widgetStore.yAxisLabel) {
                 linePlotProps.yLabel = this.widgetStore.yAxisLabel;

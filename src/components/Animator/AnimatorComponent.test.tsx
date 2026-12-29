@@ -14,6 +14,7 @@ rs.mock("components/Shared", () => ({
 }));
 rs.mock("stores", () => ({
     AnimatorStore: {Instance: {}},
+    haveDates: (elements: {mjdUtc?: number}[]) => elements.every(({mjdUtc}) => mjdUtc !== undefined),
     AppStore: Object.defineProperty({}, "Instance", {configurable: true, get: () => undefined})
 }));
 
@@ -166,6 +167,7 @@ describe("AnimatorComponent", () => {
     ])("changes the polarization input %i to the polarization at index %i", (input, expected) => {
         // I, Q, U, V, Ptotal and Plinear. The input shows Plinear, which has the raw value 14.
         const frame = {
+            axisPlaces: {axes: new Map()},
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 4}},
             polarizations: [1, 2, 3, 4, 13, 14],
             requiredStokes: 14,
@@ -200,9 +202,99 @@ describe("AnimatorComponent", () => {
         component.componentWillUnmount();
     });
 
+    test("names the image whose times the slider has, and labels times without a date as the file has them", () => {
+        const frame = {filename: "times.fits", axisPlaces: {axes: new Map()}, frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        const elements = [0, 30].map((value, timeIndex) => ({frame, timeIndex, isoUtc: "", label: `${value} s`}));
+        const timeSeriesStore = {source: frame as unknown, elements, currentIndex: 1};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: frame,
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 1},
+            widgetsStore: {animatorWidgets: new Map([["animator-0", {}]])},
+            timeSeriesStore,
+            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate, animationMode: AnimationMode.TIME_SERIES},
+            channelMapStore: {isChannelMapEnabled: false}
+        } as any);
+        const component = new AnimatorComponent({id: "animator-0"} as any);
+        component.width = 800;
+        type Node = React.ReactElement<{children?: React.ReactNode; labelElement?: Node; labelRenderer?: (index: number) => Node; value?: number; className?: string}>;
+        const nodes = (node: React.ReactNode): Node[] => (React.isValidElement(node) ? [node as Node, ...React.Children.toArray((node as Node).props.children).flatMap(nodes)] : []);
+        const textOf = (node: React.ReactNode): string =>
+            React.isValidElement(node)
+                ? React.Children.toArray((node as Node).props.children)
+                      .map(textOf)
+                      .join("")
+                : String(node);
+        const shown = () => {
+            const all = nodes(component.render());
+            const slider = all.find(({props}) => props.labelRenderer)!;
+            return {
+                label: textOf(all.find(({props}) => props.labelElement)?.props.labelElement),
+                ticks: [0, 1].map(index => textOf(slider.props.labelRenderer!(index))),
+                value: slider.props.value,
+                info: all.filter(({props}) => props.className === "slider-info").map(textOf)
+            };
+        };
+        expect(shown()).toEqual({label: "Time", ticks: ["0 s", "30 s"], value: 1, info: ["times.fits"]});
+        timeSeriesStore.source = "series";
+        expect(shown()).toMatchObject({label: "Time series", info: []});
+        component.componentWillUnmount();
+    });
+
+    test.each([800, 300])("has a slider or an input for each slider axis, and plays it, at a width of %i", width => {
+        const energy = {type: "ENERGY", length: 5, unit: "keV", referencePixel: 0, referenceValue: 0.5, increment: 0.5};
+        const time = {type: "TIME", length: 10};
+        const [goToAxisPosition, setAnimationMode] = [rs.fn(), rs.fn()];
+        const frame = {
+            filename: "cube.fits",
+            frameInfo: {fileInfoExtended: {depth: 1, stokes: 1, description: {axes: [{}, {}, time, energy]}}},
+            sliderAxes: [{axis: 3, name: "ENERGY", length: 5}],
+            axisPlaces: {
+                axes: new Map([
+                    [2, time],
+                    [3, energy]
+                ]),
+                required: new Map([
+                    [2, 0],
+                    [3, 1]
+                ])
+            }
+        };
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: frame,
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 1},
+            widgetsStore: {animatorWidgets: new Map()},
+            timeSeriesStore: {elements: []},
+            animatorStore: {step: 1, isAnimationActive: false, numericInputType: NumericInputType.FrameRate, animationMode: AnimationMode.AXIS, animatedAxis: 3, setAnimationMode},
+            channelMapStore: {isChannelMapEnabled: false},
+            goToAxisPosition
+        } as any);
+        const component = new AnimatorComponent({} as any);
+        component.width = width;
+        type Node = React.ReactElement<{children?: React.ReactNode; className?: string; label?: string; checked?: boolean; value?: number; onChange?: (value?: number) => void; onValueChange?: (value: number) => void}>;
+        const nodes = (node: React.ReactNode): Node[] => (React.isValidElement(node) ? [node as Node, ...React.Children.toArray((node as Node).props.children).flatMap(nodes)] : []);
+        const slider = nodes(component.render()).find(({props}) => (props as {"data-testid"?: string})["data-testid"] === "animator-axis-slider-3")!;
+        const parts = nodes(slider);
+        const radio = parts.find(({props}) => props.label)!;
+        expect([radio.props.label, radio.props.checked]).toEqual(["ENERGY", true]);
+        radio.props.onChange!();
+        expect(setAnimationMode).toHaveBeenCalledWith(AnimationMode.AXIS, "ENERGY");
+        const control = parts.find(({props}) => props.value !== undefined)!;
+        expect(control.props.value).toBe(1);
+        (control.props.onChange ?? control.props.onValueChange)!(5);
+        expect(goToAxisPosition).toHaveBeenCalledWith(frame, 3, 0);
+        expect(parts.filter(({props}) => props.className === "slider-info").map(({props}) => props.children)).toEqual(width > 450 ? ["1 keV"] : []);
+        const buttons = [component.onFirstClicked, component.onLastClicked, component.onNextClicked, component.onPrevClicked];
+        goToAxisPosition.mockClear();
+        buttons.forEach(click => click());
+        expect(goToAxisPosition.mock.calls.map(([, , index]) => index)).toEqual([0, 4, 2, 0]);
+        component.componentWillUnmount();
+    });
+
     test.each([false, true])("selects the appropriate control with step two and channel-map mode %s", isChannelMapEnabled => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            activeFrame: {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
+            activeFrame: {axisPlaces: {axes: new Map()}, frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
             activeImageIndex: 0,
             imageViewConfigStore: {imageNum: 2},
             widgetsStore: {animatorWidgets: new Map()},

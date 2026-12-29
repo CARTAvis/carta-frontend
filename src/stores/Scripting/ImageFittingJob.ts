@@ -12,6 +12,7 @@ import {type GaussianInPixels, type GaussianOnSky, gaussianOnSky} from "utilitie
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
 import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
+import {axisIndicesOf} from "./ImageAxes";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
@@ -93,6 +94,8 @@ export interface ImageFittingResult {
     log: string;
     /** The notes of the job as one text, such as fewer components than asked for, or null. */
     message: string | null;
+    /** The place on each axis that the image did not use, by the name of the axis. */
+    axisIndices: Record<string, number>;
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -175,6 +178,7 @@ export class ImageFittingJob extends ScriptingJob {
     private disposeWatch: (() => void) | undefined;
     /** The message that was sent. Its identity tells the request from a fit of the dialog. */
     private sent: CARTA.FittingCalculation.$Properties | undefined;
+    private axisIndices: Record<string, number> = {};
 
     private constructor(
         id: number,
@@ -248,7 +252,8 @@ export class ImageFittingJob extends ScriptingJob {
                 runInAction(() => (this.fitProgress = Math.min(Math.max(progress.progress ?? 0, 0), 1)));
             }
         });
-        const {masks} = frame;
+        const pixels = {masks: frame.masks, axisPositions: frame.axisPlaces.sent};
+        this.axisIndices = axisIndicesOf(frame);
         let ack: CARTA.FittingCalculationAck.$Properties;
         try {
             this.sent = fittingCalculationOf(message, frame, region, plane, appStore.reserveFileId);
@@ -274,7 +279,7 @@ export class ImageFittingJob extends ScriptingJob {
         try {
             // Adding an image makes it active. Keep the image that was active.
             const activeImage = appStore.activeImage;
-            const added = appStore.addFittingImages(frame, message, ack, region, plane, masks, false);
+            const added = appStore.addFittingImages(frame, message, ack, region, plane, pixels, false);
             if (added.length && activeImage && activeImage.type !== ImageType.PV_PREVIEW) {
                 appStore.setActiveImageById(activeImage.type, activeImage.store.id);
             }
@@ -310,6 +315,7 @@ export class ImageFittingJob extends ScriptingJob {
             regionId: this.message.regionId,
             channel: this.plane.channel,
             stokes: this.stokes,
+            axisIndices: this.axisIndices,
             initialValues: (ack.initialValues ?? []).map(valuesOf),
             components,
             integratedFlux: fluxValues.length === values.length ? fluxValues.map((value, index) => ({value: finiteOrNull(value), error: finiteOrNull(fluxErrors[index]), unit: ack.integratedFluxUnit ?? ""})) : [],

@@ -99,7 +99,7 @@ export class FileBrowserDialogComponent extends React.Component {
             }
             loadedFrames.filter(frame => frame === appStore.spatialReference || frame.spatialReference === appStore.spatialReference).forEach(frame => appStore.setTimeSeriesMember(frame, true));
 
-            if (appStore.timeSeriesStore.elements.length < 2) {
+            if (appStore.timeSeriesStore.seriesElements.length < 2) {
                 AppToaster.show({
                     icon: "warning-sign",
                     message: "A time series requires at least two spatially matched images with valid observation times.",
@@ -109,8 +109,9 @@ export class FileBrowserDialogComponent extends React.Component {
                 return;
             }
 
-            appStore.animatorStore.setAnimationMode(AnimationMode.TIME_SERIES);
+            appStore.timeSeriesStore.ensureActiveElement();
             appStore.timeSeriesStore.first();
+            appStore.animatorStore.setAnimationMode(AnimationMode.TIME_SERIES);
             appStore.widgetsStore.selectDockedWidgetTab("animator");
         } catch (err) {
             console.error(err);
@@ -1129,7 +1130,19 @@ export class FileBrowserDialogComponent extends React.Component {
                 </div>
                 <div className={Classes.DIALOG_FOOTER}>
                     {fileBrowserStore.browserMode === BrowserMode.CatalogSave && <span data-testid="catalog-save-description">Save {fileBrowserStore.catalogSave?.description}</span>}
-                    <div className={Classes.DIALOG_FOOTER_ACTIONS}>{actionButton}</div>
+                    <div className={Classes.DIALOG_FOOTER_ACTIONS}>
+                        {fileBrowserStore.browserMode === BrowserMode.File && !fileBrowserStore.filePick && !this.isImageArithmeticEnabled && appStore.axesDialog.selectedFile && (
+                            <Tooltip content="Choose which axes of the file are shown">
+                                <AnchorButton
+                                    disabled={appStore.isFileLoading}
+                                    text="Axes..."
+                                    onClick={() => appStore.axesDialog.selectedFile && appStore.axesDialog.show(appStore.axesDialog.selectedFile)}
+                                    data-testid="file-browser-axes-button"
+                                />
+                            </Tooltip>
+                        )}
+                        {actionButton}
+                    </div>
                 </div>
                 <Alert
                     className={classNames({[Classes.DARK]: appStore.isDarkTheme})}

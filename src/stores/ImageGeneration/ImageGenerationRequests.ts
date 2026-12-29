@@ -11,7 +11,7 @@ import {
     type WorkspacePvRequest,
     type WorkspaceRegionShape
 } from "models";
-import {type FrameStore, type ImageMask, type RegionStore} from "stores/Frame";
+import {type AxisPositions, type FrameStore, type ImageMask, type RegionStore} from "stores/Frame";
 import {regionShapeMessageOf, type ShapeInPixels, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {transformPoint} from "utilities/wcs/wcs";
 
@@ -425,6 +425,8 @@ export interface ImageRequestOptions {
     plane?: WorkspaceImagePlane | null;
     /** The masks of the image to make the images with, in place of those that it has now. */
     masks?: readonly ImageMask[];
+    /** The places on the other axes to make the images at, in place of those that it has now. */
+    axisPositions?: AxisPositions;
     /** Called with the answer of the backend, also when the images are not wanted any more. */
     onAnswer?: (answer: CARTA.MomentCalculationAck.$Properties | CARTA.PvCalculationAck.$Properties) => void;
 }

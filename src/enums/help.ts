@@ -1,5 +1,6 @@
 export enum HelpType {
     // Dialogs
+    AXES = "Axes of an Image",
     CONTOUR = "Contour Configuration",
     PREFERENCES = "Preferences",
     FILE_BROWSER = "File Browser",

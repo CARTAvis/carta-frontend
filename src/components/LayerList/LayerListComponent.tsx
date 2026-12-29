@@ -323,7 +323,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         const areAllEligibleFramesMembers = isTimeSeriesBulkAnchor && eligibleTimeSeriesFrames.length > 0 && eligibleTimeSeriesFrames.every(timeSeriesStore.isMember);
         const isTimeSeriesMemberToggleDisabled = !canBeTimeSeriesMember || appStore.animatorStore.isAnimationActive;
         const timeSeriesTooltipSubtitle = !canBeTimeSeriesMember
-            ? "A valid DATE-OBS or MJD-OBS is required"
+            ? (timeSeriesStore.memberProblemOf(frame) ?? "")
             : appStore.animatorStore.isAnimationActive
               ? "Stop playback before changing time-series membership"
               : isTimeSeriesBulkAnchor
@@ -498,6 +498,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
                             <MenuItem disabled={appStore.spectralReference === frame || !canSetSpectralReference} text="Set as spectral reference" onClick={() => appStore.setSpectralReference(frame)} />
                             <MenuItem disabled={appStore.rasterScalingReference === frame} text="Set as raster scaling reference" onClick={() => appStore.setRasterScalingReference(frame)} />
                             <MenuDivider />
+                            {appStore.axesDialog.canShowImage(frame) && <MenuItem text="Open with other axes..." onClick={() => appStore.axesDialog.showImage(frame)} data-testid="layer-list-open-with-other-axes" />}
                             <MenuItem disabled={!frame.isRestFreqEditable} text="Set rest frequency" onClick={() => this.restFreqShortCutOnClick(appStore.frames.indexOf(frame))} />
                             <MenuDivider />
                             <MenuItem text="Close image" onClick={() => appStore.closeImage(image)} />

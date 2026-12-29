@@ -9,6 +9,7 @@ import {regionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {analysisRegionOf, AREA_TYPES, openFrameOf, type ScriptingShape, scriptingShapeOf} from "./AnalysisJobs";
+import {axisRangeSettingsOf, axisRangesOf} from "./ImageAxes";
 import {watchConnection} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
@@ -35,6 +36,11 @@ export interface SaveFileSettings {
     ignoreMask?: boolean;
     /** A new rest frequency in Hz. The default keeps the rest frequency of the image. */
     restFreq?: number;
+    /**
+     * The places to save on the axes that the image does not use, by the name of the axis: [first, last], [first, last, step] with both
+     * ends, or "current" for the shown place. The default saves all of them.
+     */
+    axisRanges?: Record<string, number[] | "current">;
     /** Whether to replace an existing file. The default is false. */
     overwrite?: boolean;
 }
@@ -78,7 +84,8 @@ export class SaveFileJob extends ScriptingJob {
         id: number,
         private readonly frame: FrameStore,
         private readonly region: OwnedRegionShape | undefined,
-        private readonly saveSettings: Required<Omit<SaveFileSettings, "restFreq" | "shape" | "regionId">> & {regionId: number | null; restFreq: number | null}
+        private readonly saveSettings: Required<Omit<SaveFileSettings, "restFreq" | "shape" | "regionId" | "axisRanges">> & {regionId: number | null; restFreq: number | null},
+        private readonly axisRanges: CARTA.AxisRange.$Properties[]
     ) {
         super(id, "saveFile");
         makeObservable(this);
@@ -121,7 +128,8 @@ export class SaveFileJob extends ScriptingJob {
         if (restFreq !== null && !(restFreq > 0)) {
             throw new ScriptingError("invalid_settings", "The rest frequency must be a positive number of Hz", "settings.restFreq");
         }
-        const job = new SaveFileJob(id, frame, region, {
+        const axisRanges = axisRangesOf(frame, settings.axisRanges);
+        const saveSettings = {
             directory,
             filename,
             fileType,
@@ -132,7 +140,8 @@ export class SaveFileJob extends ScriptingJob {
             restFreq,
             overwrite: settings.overwrite === true,
             ignoreMask: settings.ignoreMask === true
-        });
+        };
+        const job = new SaveFileJob(id, frame, region, saveSettings, axisRanges);
         void job.run(appStore);
         return job;
     }
@@ -144,7 +153,7 @@ export class SaveFileJob extends ScriptingJob {
         const fileId = this.frame.frameInfo.fileId;
         const region = this.region && regionShapeMessageOf(this.region.shape, this.region.owner);
         try {
-            const ack = await backendService.saveFile(fileId, directory, filename, SAVE_FILE_TYPES[fileType], region, channels, stokes, !shouldDropAxes, restFreq ?? NaN, shouldOverwrite, isMaskIgnored, sent => {
+            const ack = await backendService.saveFile(fileId, directory, filename, SAVE_FILE_TYPES[fileType], region, channels, stokes, !shouldDropAxes, restFreq ?? NaN, shouldOverwrite, isMaskIgnored, this.axisRanges, sent => {
                 // Only this request. Another save can write the same file, and an answered request is not found any more.
                 this.cancelRequest = () => backendService.cancelMessages(message => message === sent);
             });
@@ -179,7 +188,7 @@ export class SaveFileJob extends ScriptingJob {
     }
 
     get settings() {
-        return {fileId: this.frame.frameInfo.fileId, ...this.saveSettings, shape: scriptingShapeOf(this.region)};
+        return {fileId: this.frame.frameInfo.fileId, ...this.saveSettings, axisRanges: axisRangeSettingsOf(this.frame, this.axisRanges), shape: scriptingShapeOf(this.region)};
     }
 
     cancel() {

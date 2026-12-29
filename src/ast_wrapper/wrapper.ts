@@ -109,10 +109,10 @@ export function plot(
  * start at 1, and those of the result at 0. Returns null if there are no coordinates, or if `isOnlySky` and they
  * are not on the sky.
  *
- * @param axisCount - the number of axes to read, from the first one that is not skipped
- * @param skippedAxes - the axes to leave out, from 1. They stay at their first pixel
+ * @param chosenAxes - the axes to read, from 1, in the order of the result. An axis that the text does not have is left out
+ * @param otherPixels - the pixel of each other axis, by the number of the axis, both from 1. An axis that is left out is at its first pixel
  */
-export function readFrameSet(text: string | null | undefined, axisCount: number, skippedAxes: number[] = [], isOnlySky: boolean = false): FrameSet | null {
+export function readFrameSet(text: string | null | undefined, chosenAxes: number[], otherPixels: ReadonlyMap<number, number> = new Map(), isOnlySky: boolean = false): FrameSet | null {
     if (!text) {
         return null;
     }
@@ -123,20 +123,33 @@ export function readFrameSet(text: string | null | undefined, axisCount: number,
                 if (!(image instanceof Ast.FrameSet)) {
                     return null;
                 }
-                const axes = Array.from({length: image.nin}, (_, i) => i + 1)
-                    .filter(axis => !skippedAxes.includes(axis))
-                    .slice(0, axisCount);
+                const axes = chosenAxes.filter(axis => axis >= 1 && axis <= image.nin);
 
                 // Axes that do not depend on others can be converted back to pixels in all cases
                 const split = image.mapSplit(axes);
                 const splitMapping = split && keep(split.map);
-                const isIndependent = split?.outAxes.length === axes.length && split.outAxes.every((axis, i) => axis === axes[i]);
+                const isIndependent = split?.outAxes.length === axes.length && split.outAxes.every(axis => axes.includes(axis));
                 const world = keep(image.frame("current")).pickAxes(axes);
                 [world.frame, world.map].forEach(keep);
                 let mapping = splitMapping;
-                if (!isIndependent) {
-                    const outAxes = Array.from({length: image.nin}, (_, i) => axes.indexOf(i + 1) + 1 || -1);
-                    const allAxes = keep(Ast.Mapping.perm(axes, outAxes, [1]));
+                if (isIndependent && split.outAxes.some((axis, i) => axis !== axes[i])) {
+                    const outAxes = Array.from(split.outAxes);
+                    const order = keep(
+                        Ast.Mapping.perm(
+                            outAxes.map(axis => axes.indexOf(axis) + 1),
+                            axes.map(axis => outAxes.indexOf(axis) + 1)
+                        )
+                    );
+                    mapping = keep(Ast.Mapping.series(splitMapping!, order));
+                } else if (!isIndependent) {
+                    const allPixels = Array.from({length: image.nin}, (_, i) => otherPixels.get(i + 1) ?? 1);
+                    const allAxes = keep(
+                        Ast.Mapping.perm(
+                            axes,
+                            allPixels.map((_, i) => axes.indexOf(i + 1) + 1 || -(i + 1)),
+                            allPixels
+                        )
+                    );
                     mapping = keep(Ast.Mapping.series(keep(Ast.Mapping.series(allAxes, image)), world.map));
                 }
                 if (isOnlySky && !world.frame.get("Domain").includes("SKY")) {
@@ -150,6 +163,76 @@ export function readFrameSet(text: string | null | undefined, axisCount: number,
                 return frameSet;
             }),
         null
+    );
+}
+
+/** Returns the coordinate along one axis as a table, because a direction axis alone cannot be converted back to pixels. `pixelOf` gives the pixels of the other axes. */
+function tabulateAxis(frameSet: Ast.FrameSet, axis: number, sampleCount: number, pixelOf: (axis: number) => number): Ast.Mapping {
+    const pixels = Array.from({length: frameSet.nin}, (_, i) => (i + 1 === axis ? new Float64Array(sampleCount).map((_, k) => k + 1) : new Float64Array(sampleCount).fill(pixelOf(i + 1))));
+    const values = frameSet.tran(pixels)[axis - 1];
+    // A right ascension that passes 0 goes on after 24 hours.
+    const isCrossingZero = values.some((value, i) => i > 0 && value < 0 !== values[i - 1] < 0 && Math.abs(value - values[i - 1]) >= Math.PI);
+    if (isCrossingZero && /RA|LON/i.test(frameSet.get(`Symbol(${axis})`))) {
+        values.forEach((value, i) => (values[i] = value < 0 ? value + 2 * Math.PI : value));
+    }
+    return Ast.Mapping.lut(values, 1, 1);
+}
+
+/**
+ * Reads the coordinates of two axes that are not both on the sky, such as the frequency and the time, or the right ascension and the
+ * frequency. Each axis depends only on its own pixel, and the others are at a fixed one. The pixels of the result start at 0.
+ *
+ * @param axes - the two axes, from 1
+ * @param lengths - the numbers of pixels of the two axes
+ * @param otherPixels - as for `readFrameSet`
+ */
+export function readPlaneFrameSet(text: string | null | undefined, axes: [number, number], lengths: [number, number], otherPixels: ReadonlyMap<number, number> = new Map()): FrameSet | null {
+    if (!text) {
+        return null;
+    }
+    return attempt(
+        () =>
+            scoped(keep => {
+                const image = keep(Ast.fromNative(text));
+                if (!(image instanceof Ast.FrameSet) || axes.some(axis => axis < 1 || axis > image.nin)) {
+                    return null;
+                }
+                const [x, y] = axes.map((axis, i) => {
+                    const split = image.mapSplit([axis]);
+                    const mapping = split && keep(split.map);
+                    return mapping && split.outAxes.length === 1 && split.outAxes[0] === axis ? mapping : keep(tabulateAxis(image, axis, Math.max(lengths[i], 2), other => otherPixels.get(other) ?? 1));
+                });
+                const world = keep(image.frame("current")).pickAxes(axes);
+                [world.frame, world.map].forEach(keep);
+                const fromZero = keep(Ast.Mapping.series(keep(Ast.Mapping.shift([1, 1])), keep(Ast.Mapping.parallel(x, y))));
+                const frameSet = new Ast.FrameSet(keep(new Ast.Frame(2, "Domain=GRID,Label(1)=X coordinate,Label(2)=Y coordinate")));
+                frameSet.addFrame("base", keep(fromZero.simplify()), world.frame);
+                return frameSet;
+            }),
+        null
+    );
+}
+
+/** Whether the coordinates of other axes change with the pixel of one of these axes, which count from 1. */
+export function dependsOnAxes(text: string | null | undefined, axes: number[]): boolean {
+    if (!text || !axes.length) {
+        return false;
+    }
+    return attempt(
+        () =>
+            scoped(keep => {
+                const image = keep(Ast.fromNative(text));
+                if (!(image instanceof Ast.FrameSet)) {
+                    return false;
+                }
+                const others = Array.from({length: image.nin}, (_, i) => i + 1).filter(axis => !axes.includes(axis));
+                const split = image.mapSplit(others);
+                if (split) {
+                    keep(split.map);
+                }
+                return !others.every(axis => split?.outAxes.includes(axis));
+            }),
+        false
     );
 }
 
@@ -369,17 +452,7 @@ export function makeSwappedFrameSet(frameSet: FrameSet, directionAxis: number, s
                     return null;
                 }
 
-                // One direction axis alone cannot be converted back to pixels, so AST gets a table of its values.
-                const pixels = [1, 2, 3].map(axis => {
-                    const values = new Float64Array(sampleCount).fill(axis === spectralAxis ? 1 : Math.max(pixelZ, 0));
-                    return axis === directionAxis ? values.map((_, i) => i + 1) : values;
-                });
-                const directions = frameSet.tran(pixels)[directionAxis - 1];
-                const isCrossingZero = directions.some((value, i) => i > 0 && value < 0 !== directions[i - 1] < 0 && Math.abs(value - directions[i - 1]) >= Math.PI);
-                if (isCrossingZero) {
-                    directions.forEach((value, i) => (directions[i] = value < 0 ? value + 2 * Math.PI : value));
-                }
-                const directionMapping = keep(Ast.Mapping.lut(directions, 1, 1));
+                const directionMapping = keep(tabulateAxis(frameSet, directionAxis, sampleCount, axis => (axis === spectralAxis ? 1 : Math.max(pixelZ, 0))));
 
                 const isSpectralSecond = spectralAxis === 2;
                 const axes = isSpectralSecond ? [directionAxis, spectralAxis] : [spectralAxis, directionAxis];
