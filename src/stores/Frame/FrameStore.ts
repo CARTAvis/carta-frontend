@@ -391,7 +391,7 @@ export class FrameStore {
     }
 
     @computed get isAxisZoomable(): boolean {
-        return this.isPVImage || this.isSwappedZ || this.isPreview;
+        return this.isPVImage || this.isSwappedZ || this.isMixedPlane || this.isPreview;
     }
 
     @computed get effectiveZoomLevel(): Point2D {
@@ -440,7 +440,7 @@ export class FrameStore {
     }
 
     @computed get isNormalImage(): boolean {
-        return !this.isPVImage && !this.isUVImage && !this.isSwappedZ;
+        return !this.isPVImage && !this.isUVImage && !this.isSwappedZ && !this.isMixedPlane;
     }
 
     /** Whether the pixels are square. Those of an image without coordinates are, because it is shown so. Regions can be rotated only on such an image. */
@@ -963,7 +963,7 @@ export class FrameStore {
     @computed get otherChannelAxis(): OtherChannelAxis | undefined {
         const channel = this.imageDescription?.selectedAxes?.channel;
         const axis = channel == null ? undefined : this.imageDescription?.axes?.[channel];
-        const isOther = axis && channel != null && !this.isSpectralAxis(channel + 1) && !this.renderedAxesNumbers.some(number => this.isSpectralAxis(number)) && this.frameInfo.fileInfoExtended.depth > 1;
+        const isOther = axis && channel != null && !this.isSpectralAxis(channel + 1) && !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1;
         return isOther ? otherChannelAxisOf(axis) : undefined;
     }
 
@@ -1123,7 +1123,24 @@ export class FrameStore {
         return this.dirX === 2 && this.dirY === 1;
     }
 
+    /**
+     * Whether the user chose two axes that are not both on the sky, such as the frequency and the time, or the right ascension and the
+     * frequency with the declination at one place. PV images, and cubes with the declination as the channels, have their own ways.
+     */
+    @computed get isMixedPlane(): boolean {
+        const selected = this.imageDescription?.selectedAxes;
+        if (!selected || this.isPVImage || this.isUVImage || this.isSwappedZ) {
+            return false;
+        }
+        const kinds = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.kind);
+        const isSky = kinds.map(kind => kind === CARTA.AxisKind.AXIS_LONGITUDE || kind === CARTA.AxisKind.AXIS_LATITUDE);
+        return isSky[0] !== isSky[1] || kinds.some(kind => kind === CARTA.AxisKind.AXIS_TIME || kind === CARTA.AxisKind.AXIS_SPECTRAL);
+    }
+
     get isSwappedZ(): boolean {
+        if (this.imageDescription?.selectedAxes && !(this.dirX > 0 && this.dirY > 0)) {
+            return false;
+        }
         return (this.spectral === 1 && (this.dirX === 2 || this.dirY === 2)) || (this.spectral === 2 && (this.dirX === 1 || this.dirY === 1));
     }
 
@@ -1756,6 +1773,13 @@ export class FrameStore {
                 this.updateSpectralVsDirectionWcs();
                 AST.deleteObject(astFrameSet);
             }
+        } else if (this.isMixedPlane) {
+            const {width, height} = frameInfo.fileInfoExtended;
+            const plane = AST.readPlaneFrameSet(frameInfo.fileInfoExtended.astFrameSet, this.renderedAxesNumbers, [width ?? 0, height ?? 0], this.otherAxisPixels);
+            if (plane) {
+                this.spectralFrame = AST.getSpectralFrame(plane);
+                this.wcsInfo = plane;
+            }
         } else if (this.isUVImage) {
             // TODO: Refactor the code to avoid redundancy between astFrameSet and astFrameSet2D
             const astFrameSet = this.readFrameSet(Number(this.dimension));
@@ -1816,7 +1840,7 @@ export class FrameStore {
         const [unit1, unit2] = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.unit);
 
         // An angle and a velocity have no fixed aspect ratio, also if the file does not name their units
-        if (this.isSwappedZ || (unit1 && unit2 && unit1 !== unit2)) {
+        if (this.isSwappedZ || this.isMixedPlane || (unit1 && unit2 && unit1 !== unit2)) {
             this.framePixelRatio = NaN;
         } else {
             const pixelSize = getPixelSizes(this);
@@ -2304,9 +2328,13 @@ export class FrameStore {
      */
     private readFrameSet = (axisCount: number, options: {isWithoutSpectral?: boolean; isOnlySky?: boolean} = {}): AST.FrameSet | null => {
         const axes = this.frameSetAxes.filter(axis => !options.isWithoutSpectral || axis !== this.spectralNumber).slice(0, axisCount);
-        const otherPixels = new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
-        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axes, otherPixels, options.isOnlySky);
+        return AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, axes, this.otherAxisPixels, options.isOnlySky);
     };
+
+    /** The pixels of the axes that are not shown, both from 1, as AST counts them */
+    private get otherAxisPixels(): Map<number, number> {
+        return new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
+    }
 
     private updateSpectralVsDirectionWcs = () => {
         if (this.wcsInfo3D) {

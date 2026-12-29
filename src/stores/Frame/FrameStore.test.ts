@@ -1655,6 +1655,29 @@ describe("FrameStore coordinates from the backend", () => {
         expect(open({x: 4, y: 1, channel: 2, stokes: 3}).timeAxis).toBeUndefined();
     });
 
+    test.each([
+        ["frequency and time", {x: 2, y: 4, stokes: 3}, 1, true, undefined],
+        ["right ascension and frequency, at one declination", {x: 0, y: 2, channel: 4, stokes: 3}, 5, true, "Time"],
+        ["right ascension and frequency, with the declination as channels", {x: 0, y: 2, channel: 1, stokes: 3}, 5, false, undefined],
+        ["the sky", {x: 0, y: 1, channel: 2, stokes: 3}, 5, false, undefined]
+    ])("knows a plane of mixed axes: %s", (_name, selectedAxes, depth, isMixedPlane, channels) => {
+        const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
+        const kinds = [longitude, latitude, spectral, stokes, time];
+        const description = {axes: ctypesWithTime.map((type, i) => ({type, kind: kinds[i], length: 5})), selectedAxes};
+        const readPlane = AST.readPlaneFrameSet as Mock;
+        readPlane.mockClear();
+        const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 5, height: 5, description, axesNumbers: cubeOfTimes, depth, astFrameSet: "text"}} as unknown as FrameInfo);
+        expect([frame.isMixedPlane, frame.isNormalImage && isMixedPlane, frame.otherChannelAxis?.name]).toEqual([isMixedPlane, false, channels]);
+        expect(readPlane).toHaveBeenCalledTimes(isMixedPlane ? 1 : 0);
+        if (isMixedPlane) {
+            expect(readPlane.mock.calls[0].slice(1, 3)).toEqual([
+                [selectedAxes.x + 1, selectedAxes.y + 1],
+                [5, 5]
+            ]);
+            expect([frame.isStretchedToView, frame.isValidWcs]).toEqual([true, false]);
+        }
+    });
+
     test("shows the times of its channels instead of frequencies, and finds the channel of a time", () => {
         const {AXIS_LONGITUDE: longitude, AXIS_LATITUDE: latitude, AXIS_SPECTRAL: spectral, AXIS_STOKES: stokes, AXIS_TIME: time} = CARTA.AxisKind;
         const kinds = [longitude, latitude, spectral, stokes, time];

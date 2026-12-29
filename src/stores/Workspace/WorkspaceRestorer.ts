@@ -2327,7 +2327,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             }
             const center = offset.center;
             const isShown = offset.shown !== false;
-            const isSupported = !frame.isPVImage && !frame.isSwappedZ && !frame.isUVImage;
+            const isSupported = !frame.isPVImage && !frame.isSwappedZ && !frame.isUVImage && !frame.isMixedPlane;
             if (isSupported && center && frame.setOffsetCenter(center.x, center.y)) {
                 if (offset.skyRefIs === SkyRefIs.Origin || offset.skyRefIs === SkyRefIs.Pole) {
                     frame.setSkyRefIs(offset.skyRefIs);

@@ -167,6 +167,30 @@ describe("readFrameSet", () => {
         }
     });
 
+    test("reads two axes that are not both on the sky, each from its own pixel, and converts them back", () => {
+        const text = makeText(["NAXIS   = 4", ...sky, "CTYPE3  = 'FREQ'", "CRPIX3  = 1", "CRVAL3  = 1.0E9", "CDELT3  = 1.0E6", "CUNIT3  = 'Hz'", "CTYPE4  = 'TIME'", "CRPIX4  = 1", "CRVAL4  = 100", "CDELT4  = 10", "CUNIT4  = 's'"]);
+        const read = (axes, otherPixels) => AST.readPlaneFrameSet(text, axes, [50, 50], otherPixels);
+        const waterfall = read([3, 4]);
+        expect(AST.transformPoint(waterfall, 5, 2)).toEqual({x: 1.005e9, y: 120});
+        expect(AST.transformPoint(waterfall, 1.005e9, 120, false)).toEqual({x: 5, y: 2});
+        expect(["Label(1)", "Label(2)", "Unit(2)"].map(name => AST.getString(waterfall, name))).toEqual(["Frequency", "TIME", "s"]);
+        AST.deleteObject(waterfall);
+
+        // The right ascension at the pixel depends on the declination that is chosen.
+        const [near, far] = [1, 40].map(pixel => {
+            const plane = read([1, 3], new Map([[2, pixel]]));
+            const point = AST.transformPoint(plane, 20, 5);
+            const pixels = AST.transformPoint(plane, point.x, point.y, false);
+            expect([pixels.x, pixels.y].map(Math.round)).toEqual([20, 5]);
+            expect(point.y).toBe(1.005e9);
+            AST.deleteObject(plane);
+            return point.x;
+        });
+        expect(near).toBeCloseTo(radians(150 - 0.016), 5);
+        expect(near).not.toBe(far);
+        expect(read([3, 9])).toBeNull();
+    });
+
     test("takes the pixels of the other axes, which matter only if the axes depend on them", () => {
         const turned = [
             "NAXIS   = 3",
