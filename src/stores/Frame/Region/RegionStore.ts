@@ -20,7 +20,6 @@ import {
     getRegionCenterFromPoints,
     getRegionPixelProperties,
     getSimpleShapePointSelectionOrder,
-    hasValidAnnulusShape,
     isAstBadPoint,
     length2D,
     MIN_EDITED_REGION_DIMENSION,
@@ -35,7 +34,7 @@ import {
     transformPoint,
     translateRegionPoints
 } from "utilities";
-import {getLineAngle, isAnnulusRegionType} from "utilities/region/region";
+import {getLineAngle, isAnnulusRegionType, isAnnulusShape} from "utilities/region/region";
 
 export const CURSOR_REGION_ID = 0;
 /** The widths in pixels that a spatial profile along a line region can sample. */
@@ -378,16 +377,7 @@ export class RegionStore {
                 return this.controlPoints.length === 2 && this.size.x > 0 && this.size.y > 0;
             case CARTA.RegionType.ANNULUS:
             case CARTA.RegionType.ANNANNULUS:
-                return (
-                    this.controlPoints.length === 3 &&
-                    this.size.x > 0 &&
-                    this.size.y > 0 &&
-                    this.innerSize.x > 0 &&
-                    this.innerSize.y > 0 &&
-                    this.innerSize.x < this.size.x &&
-                    this.innerSize.y < this.size.y &&
-                    hasValidAnnulusShape(this.size, this.innerSize)
-                );
+                return isAnnulusShape(this.controlPoints);
             case CARTA.RegionType.ANNTEXT:
                 return this.controlPoints.length === 2;
             case CARTA.RegionType.POLYGON:
@@ -690,7 +680,7 @@ export class RegionStore {
         if (outerSize.x <= 0 || outerSize.y <= 0 || innerSize.x <= 0 || innerSize.y <= 0) {
             return innerSize;
         }
-        if (innerSize.x < outerSize.x && innerSize.y < outerSize.y && hasValidAnnulusShape(outerSize, innerSize)) {
+        if (isAnnulusShape([{x: 0, y: 0}, outerSize, innerSize])) {
             return innerSize;
         }
         return getAnnulusInnerSize(outerSize, innerSize, "y");

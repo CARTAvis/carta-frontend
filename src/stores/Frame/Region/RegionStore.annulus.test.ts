@@ -361,4 +361,18 @@ describe("RegionStore editing of an annulus", () => {
         expect(annulus.innerSize).toEqual({x: 0.2, y: 0.4});
         expect(REGION_ANALYSES.refresh).not.toHaveBeenCalled();
     });
+
+    test("asks for drafts while the user drags an inner axis, and tells that the shape is another one", () => {
+        const annulus = MakeRegion(CARTA.RegionType.ANNULUS, [
+            {x: 0, y: 0},
+            {x: 10, y: 20},
+            {x: 5, y: 10}
+        ]);
+        const {shapeVersion} = annulus;
+        annulus.setInnerSize({x: 6, y: 10}, false, "x");
+        expect(REGION_ANALYSES.refreshDrafts).toHaveBeenCalledTimes(1);
+        expect(annulus.shapeVersion).toBeGreaterThan(shapeVersion);
+        annulus.endEditing();
+        expect(REGION_ANALYSES.refresh).toHaveBeenCalled();
+    });
 });

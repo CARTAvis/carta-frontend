@@ -42,6 +42,12 @@ export function hasValidAnnulusShape(outerSize: Point2D, innerSize: Point2D): bo
     return Math.abs(outerRatio - innerRatio) <= ANNULUS_SHAPE_TOLERANCE * Math.max(outerRatio, innerRatio);
 }
 
+/** Whether these are the points of an annulus: its center, its outer axes, and its inner axes, which are smaller and have the same ratio. */
+export function isAnnulusShape(points: Point2D[]): boolean {
+    const [, outerSize, innerSize] = points;
+    return points.length === 3 && innerSize.x < outerSize.x && innerSize.y < outerSize.y && hasValidAnnulusShape(outerSize, innerSize);
+}
+
 export function getAnnulusWcsAxisScale(pixelScale: Point2D | null, rotation: number): Point2D {
     if (!pixelScale) {
         return {x: NaN, y: NaN};
