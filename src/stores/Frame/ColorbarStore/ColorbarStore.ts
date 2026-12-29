@@ -2,12 +2,13 @@ import {computed, makeObservable} from "mobx";
 
 import {OverlaySettings} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {OVERLAY_SETTING_RULES} from "stores/OverlayStore/overlaySettingRules";
 import {clamp} from "utilities";
 
 const COLORBAR_TICK_NUM_MIN = 3;
 
 export class ColorbarStore {
-    public static readonly PRECISION_MAX = 15;
+    public static readonly PRECISION_MAX = OVERLAY_SETTING_RULES.colorbar.numberPrecision.max;
     private readonly frame: FrameStore;
     private readonly overlaySettings: OverlaySettings;
 

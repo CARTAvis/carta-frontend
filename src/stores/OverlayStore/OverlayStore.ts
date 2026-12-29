@@ -4,8 +4,11 @@ import {action, autorun, computed, makeObservable, observable, reaction} from "m
 import {AstColorsIndex, LabelType, NumberFormatType, PreferenceKeys, SystemType} from "enums";
 import {type Persisted, type WorkspaceWcsOverlayText} from "models";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
-import {ColorbarStore, type FrameStore, type OverlayBeamStore, WCS_PRECISION} from "stores/Frame";
+import {type FrameStore, type OverlayBeamStore, WCS_PRECISION} from "stores/Frame";
 import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, setAstStringSystem, setAstSystem, toFixed} from "utilities";
+import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
+
+import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
 
 const AST_DEFAULT_COLOR = "auto-blue";
 /** The sections that the toolbar button hides and shows together. */
@@ -15,22 +18,8 @@ function isBoolean(value: unknown): value is boolean {
     return typeof value === "boolean";
 }
 
-/** Returns a check that a value is a number from `min` to `max`. */
-function numberIn(min: number, max: number = Infinity) {
-    return (value: unknown): value is number => typeof value === "number" && isFinite(value) && value >= min && value <= max;
-}
-
-function isColor(value: unknown): value is string {
-    return typeof value === "string" && value.length > 0;
-}
-
 function isText(value: unknown): value is string {
     return typeof value === "string";
-}
-
-/** Returns whether the value is the index of an AST font. */
-function isFont(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 0 && (value as number) < AST.fonts.length;
 }
 
 function isOneOf<T>(values: readonly T[]) {
@@ -40,6 +29,11 @@ function isOneOf<T>(values: readonly T[]) {
 /** Returns the saved value when it passes the check, or else the fallback. */
 function savedOr<T>(value: unknown, isValid: (value: unknown) => value is T, fallback: T): T {
     return isValid(value) ? value : fallback;
+}
+
+/** Returns the saved value when the setting can have it, or else the fallback. */
+function validOr<T>(value: unknown, rule: SettingRule<T>, fallback: T): T {
+    return isValidSetting(rule, value) ? (value as T) : fallback;
 }
 
 /** The sky systems that AUTO can show, as a workspace saves them. */
@@ -67,39 +61,8 @@ function hasImageWithWcs(): boolean {
     return AppStore.Instance.frames.some(frame => frame?.isValidWcs);
 }
 
-function isFontSize(value: unknown): value is number {
-    return numberIn(7, 96)(value);
-}
-
-function isLineWidth(value: unknown): value is number {
-    return numberIn(0.001, 30)(value);
-}
-
-/** Returns whether the value is a whole number that is 0 or more. */
-function isCount(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 0;
-}
-
-function isLabelType(value: unknown): value is LabelType {
-    return isOneOf(Object.values(LabelType))(value);
-}
-
 function isNumberFormat(value: unknown): value is NumberFormatType {
     return isOneOf(Object.values(NumberFormatType))(value);
-}
-
-function isColorbarPosition(value: unknown): value is "right" | "top" | "bottom" {
-    return isOneOf(["right", "top", "bottom"] as const)(value);
-}
-
-/** The controls offer these rotations of the colorbar label, in degrees. */
-function isColorbarLabelRotation(value: unknown): value is number {
-    return isOneOf([-90, 90])(value);
-}
-
-/** The controls offer these rotations of the colorbar numbers, in degrees. */
-function isColorbarNumberRotation(value: unknown): value is number {
-    return isOneOf([-90, 0, 90])(value);
 }
 
 export interface OverlayGlobalConfig {
@@ -355,9 +318,10 @@ export class OverlayGlobalSettings {
      * When the config leaves out the color, the color follows the user's preference.
      */
     @action applyConfig(config: Persisted<OverlayGlobalConfig> | undefined) {
-        this.labelType = savedOr(config?.labelType, isLabelType, LabelType.Exterior);
-        this.setColor(savedOr(config?.color, isColor, PreferenceStore.Instance.astColor));
-        this.tolerance = savedOr(config?.tolerance, numberIn(0.1), 2);
+        const rules = OVERLAY_SETTING_RULES.global;
+        this.labelType = validOr(config?.labelType, rules.labelType, LabelType.Exterior);
+        this.setColor(validOr(config?.color, rules.color, PreferenceStore.Instance.astColor));
+        this.tolerance = validOr(config?.tolerance, rules.tolerance, 2);
     }
 
     @action setTolerance(tolerance: number) {
@@ -453,11 +417,12 @@ export class OverlayTitleSettings {
     }
 
     @action applyConfig(config: Persisted<OverlayTitleConfig> | undefined) {
-        this.isVisible = savedOr(config?.isVisible, isBoolean, false);
-        this.font = savedOr(config?.font, isFont, 2);
-        this.fontSize = savedOr(config?.fontSize, isFontSize, 18);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
+        const rules = OVERLAY_SETTING_RULES.title;
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, false);
+        this.font = validOr(config?.font, rules.font, 2);
+        this.fontSize = validOr(config?.fontSize, rules.fontSize, 18);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
     }
 }
 
@@ -503,13 +468,14 @@ export class OverlayGridSettings {
 
     /** Applies the saved grid settings. When the config leaves out the visibility, it follows the user's preference. */
     @action applyConfig(config: Persisted<OverlayGridConfig> | undefined) {
-        this.isVisible = savedOr(config?.isVisible, isBoolean, PreferenceStore.Instance.isAstGridVisible);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
-        this.width = savedOr(config?.width, numberIn(0.001), 1);
-        this.hasCustomGap = savedOr(config?.hasCustomGap, isBoolean, false);
-        this.gapX = savedOr(config?.gapX, numberIn(0.001), 0.2);
-        this.gapY = savedOr(config?.gapY, numberIn(0.001), 0.2);
+        const rules = OVERLAY_SETTING_RULES.grid;
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, PreferenceStore.Instance.isAstGridVisible);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
+        this.width = validOr(config?.width, rules.width, 1);
+        this.hasCustomGap = validOr(config?.hasCustomGap, rules.hasCustomGap, false);
+        this.gapX = validOr(config?.gapX, rules.gapX, 0.2);
+        this.gapY = validOr(config?.gapY, rules.gapY, 0.2);
     }
 
     @action setWidth(width: number) {
@@ -569,10 +535,11 @@ export class OverlayBorderSettings {
     }
 
     @action applyConfig(config: Persisted<OverlayBorderConfig> | undefined) {
-        this.isVisible = savedOr(config?.isVisible, isBoolean, true);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
-        this.width = savedOr(config?.width, numberIn(0.5, 30), 1);
+        const rules = OVERLAY_SETTING_RULES.border;
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, true);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
+        this.width = validOr(config?.width, rules.width, 1);
     }
 }
 
@@ -660,15 +627,16 @@ export class OverlayTickSettings {
     }
 
     @action applyConfig(config: Persisted<OverlayTickConfig> | undefined) {
-        this.shouldDrawAll = savedOr(config?.shouldDrawAll, isBoolean, true);
-        this.hasCustomDensity = savedOr(config?.hasCustomDensity, isBoolean, false);
-        this.densityX = savedOr(config?.densityX, numberIn(0), 4);
-        this.densityY = savedOr(config?.densityY, numberIn(0), 4);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
-        this.width = savedOr(config?.width, isLineWidth, 1);
-        this.length = savedOr(config?.length, numberIn(0, 100), 1);
-        this.majorLength = savedOr(config?.majorLength, numberIn(0, 100), 2);
+        const rules = OVERLAY_SETTING_RULES.ticks;
+        this.shouldDrawAll = validOr(config?.shouldDrawAll, rules.shouldDrawAll, true);
+        this.hasCustomDensity = validOr(config?.hasCustomDensity, rules.hasCustomDensity, false);
+        this.densityX = validOr(config?.densityX, rules.densityX, 4);
+        this.densityY = validOr(config?.densityY, rules.densityY, 4);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
+        this.width = validOr(config?.width, rules.width, 1);
+        this.length = validOr(config?.length, rules.length, 1);
+        this.majorLength = validOr(config?.majorLength, rules.majorLength, 2);
     }
 }
 
@@ -714,10 +682,11 @@ export class OverlayAxisSettings {
     }
 
     @action applyConfig(config: Persisted<OverlayAxisConfig> | undefined) {
-        this.isVisible = savedOr(config?.isVisible, isBoolean, false);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
-        this.width = savedOr(config?.width, numberIn(0.001), 1);
+        const rules = OVERLAY_SETTING_RULES.axes;
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, false);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
+        this.width = validOr(config?.width, rules.width, 1);
     }
 }
 
@@ -883,16 +852,17 @@ export class OverlayNumberSettings {
      * format from the coordinate system. See {@link OverlaySettings.applyConfig}.
      */
     @action applyConfig(config: Persisted<OverlayNumberConfig> | undefined) {
-        this.isVisible = savedOr(config?.isVisible, isBoolean, true);
-        this.font = savedOr(config?.font, isFont, 0);
-        this.fontSize = savedOr(config?.fontSize, isFontSize, 12);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
-        this.hasCustomFormat = savedOr(config?.hasCustomFormat, isBoolean, false);
-        this.formatX = savedOr(config?.formatX, isNumberFormat, this.defaultFormatX ?? NumberFormatType.Degrees);
-        this.formatY = savedOr(config?.formatY, isNumberFormat, this.defaultFormatY ?? NumberFormatType.Degrees);
-        this.hasCustomPrecision = savedOr(config?.hasCustomPrecision, isBoolean, false);
-        this.precision = savedOr(config?.precision, isCount, 3);
+        const rules = OVERLAY_SETTING_RULES.numbers;
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, true);
+        this.font = validOr(config?.font, rules.font, 0);
+        this.fontSize = validOr(config?.fontSize, rules.fontSize, 12);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
+        this.hasCustomFormat = validOr(config?.hasCustomFormat, rules.hasCustomFormat, false);
+        this.formatX = validOr(config?.formatX, rules.formatX, this.defaultFormatX ?? NumberFormatType.Degrees);
+        this.formatY = validOr(config?.formatY, rules.formatY, this.defaultFormatY ?? NumberFormatType.Degrees);
+        this.hasCustomPrecision = validOr(config?.hasCustomPrecision, rules.hasCustomPrecision, false);
+        this.precision = validOr(config?.precision, rules.precision, 3);
     }
 }
 
@@ -985,12 +955,13 @@ export class OverlayLabelSettings {
      * When the config leaves out the visibility, it follows the user's preference.
      */
     @action applyConfig(config: Persisted<OverlayLabelConfig> | undefined) {
-        this.isVisible = savedOr(config?.isVisible, isBoolean, PreferenceStore.Instance.isAstLabelsVisible);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.setColor(savedOr(config?.color, isColor, AST_DEFAULT_COLOR));
-        this.font = savedOr(config?.font, isFont, 0);
-        this.fontSize = savedOr(config?.fontSize, isFontSize, 15);
-        this.hasRaDecReference = savedOr(config?.hasRaDecReference, isBoolean, true);
+        const rules = OVERLAY_SETTING_RULES.labels;
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, PreferenceStore.Instance.isAstLabelsVisible);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.setColor(validOr(config?.color, rules.color, AST_DEFAULT_COLOR));
+        this.font = validOr(config?.font, rules.font, 0);
+        this.fontSize = validOr(config?.fontSize, rules.fontSize, 15);
+        this.hasRaDecReference = validOr(config?.hasRaDecReference, rules.hasRaDecReference, true);
     }
 }
 
@@ -1209,43 +1180,40 @@ export class OverlayColorbarSettings {
      * does not change, because a workspace saves it.
      */
     @action applyConfig(config: Persisted<OverlayColorbarConfig> | undefined) {
-        const isWidth = numberIn(1, 100);
-        const isTickDensity = numberIn(0.2, 20);
+        const rules = OVERLAY_SETTING_RULES.colorbar;
         const preferences = PreferenceStore.Instance;
-        this.isVisible = savedOr(config?.isVisible, isBoolean, preferences.isColorbarVisible);
-        this.isInteractive = savedOr(config?.isInteractive, isBoolean, preferences.isColorbarInteractive);
-        this.width = savedOr(config?.width, isWidth, preferences.colorbarWidth);
-        this.position = savedOr(config?.position, isColorbarPosition, preferences.colorbarPosition);
-        this.tickDensity = savedOr(config?.tickDensity, isTickDensity, preferences.colorbarTicksDensity);
-        this.isLabelVisible = savedOr(config?.isLabelVisible, isBoolean, preferences.isColorbarLabelVisible);
-        this.offset = savedOr(config?.offset, numberIn(0, 100), 5);
-        this.hasCustomColor = savedOr(config?.hasCustomColor, isBoolean, false);
-        this.color = savedOr(config?.color, isColor, AST_DEFAULT_COLOR);
-        this.isBorderVisible = savedOr(config?.isBorderVisible, isBoolean, true);
-        this.borderWidth = savedOr(config?.borderWidth, numberIn(0.5, 30), 1);
-        this.hasBorderCustomColor = savedOr(config?.hasBorderCustomColor, isBoolean, false);
-        this.borderColor = savedOr(config?.borderColor, isColor, AST_DEFAULT_COLOR);
-        this.isTickVisible = savedOr(config?.isTickVisible, isBoolean, true);
-        // The settings panel limits the tick length to the width, but a later change of the width
-        // keeps the tick length. So accept a tick length longer than the width, as it is shown.
-        this.tickLen = savedOr(config?.tickLen, numberIn(0.5), 6);
-        this.tickWidth = savedOr(config?.tickWidth, numberIn(0.5, 30), 1);
-        this.hasTickCustomColor = savedOr(config?.hasTickCustomColor, isBoolean, false);
-        this.tickColor = savedOr(config?.tickColor, isColor, AST_DEFAULT_COLOR);
-        this.isNumberVisible = savedOr(config?.isNumberVisible, isBoolean, true);
-        this.numberRotation = savedOr(config?.numberRotation, isColorbarNumberRotation, -90);
-        this.numberFont = savedOr(config?.numberFont, isFont, 0);
-        this.numberFontSize = savedOr(config?.numberFontSize, isFontSize, 12);
-        this.hasNumberCustomPrecision = savedOr(config?.hasNumberCustomPrecision, isBoolean, false);
-        this.numberPrecision = savedOr(config?.numberPrecision, (value): value is number => isCount(value) && value <= ColorbarStore.PRECISION_MAX, 3);
-        this.hasNumberCustomColor = savedOr(config?.hasNumberCustomColor, isBoolean, false);
-        this.numberColor = savedOr(config?.numberColor, isColor, AST_DEFAULT_COLOR);
-        this.labelRotation = savedOr(config?.labelRotation, isColorbarLabelRotation, -90);
-        this.labelFont = savedOr(config?.labelFont, isFont, 0);
-        this.labelFontSize = savedOr(config?.labelFontSize, isFontSize, 15);
-        this.hasLabelCustomColor = savedOr(config?.hasLabelCustomColor, isBoolean, false);
-        this.labelColor = savedOr(config?.labelColor, isColor, AST_DEFAULT_COLOR);
-        this.isGradientVisible = savedOr(config?.isGradientVisible, isBoolean, true);
+        this.isVisible = validOr(config?.isVisible, rules.isVisible, preferences.isColorbarVisible);
+        this.isInteractive = validOr(config?.isInteractive, rules.isInteractive, preferences.isColorbarInteractive);
+        this.width = validOr(config?.width, rules.width, preferences.colorbarWidth);
+        this.position = validOr(config?.position, rules.position, preferences.colorbarPosition);
+        this.tickDensity = validOr(config?.tickDensity, rules.tickDensity, preferences.colorbarTicksDensity);
+        this.isLabelVisible = validOr(config?.isLabelVisible, rules.isLabelVisible, preferences.isColorbarLabelVisible);
+        this.offset = validOr(config?.offset, rules.offset, 5);
+        this.hasCustomColor = validOr(config?.hasCustomColor, rules.hasCustomColor, false);
+        this.color = validOr(config?.color, rules.color, AST_DEFAULT_COLOR);
+        this.isBorderVisible = validOr(config?.isBorderVisible, rules.isBorderVisible, true);
+        this.borderWidth = validOr(config?.borderWidth, rules.borderWidth, 1);
+        this.hasBorderCustomColor = validOr(config?.hasBorderCustomColor, rules.hasBorderCustomColor, false);
+        this.borderColor = validOr(config?.borderColor, rules.borderColor, AST_DEFAULT_COLOR);
+        this.isTickVisible = validOr(config?.isTickVisible, rules.isTickVisible, true);
+        this.tickLen = validOr(config?.tickLen, rules.tickLen, 6);
+        this.tickWidth = validOr(config?.tickWidth, rules.tickWidth, 1);
+        this.hasTickCustomColor = validOr(config?.hasTickCustomColor, rules.hasTickCustomColor, false);
+        this.tickColor = validOr(config?.tickColor, rules.tickColor, AST_DEFAULT_COLOR);
+        this.isNumberVisible = validOr(config?.isNumberVisible, rules.isNumberVisible, true);
+        this.numberRotation = validOr(config?.numberRotation, rules.numberRotation, -90);
+        this.numberFont = validOr(config?.numberFont, rules.numberFont, 0);
+        this.numberFontSize = validOr(config?.numberFontSize, rules.numberFontSize, 12);
+        this.hasNumberCustomPrecision = validOr(config?.hasNumberCustomPrecision, rules.hasNumberCustomPrecision, false);
+        this.numberPrecision = validOr(config?.numberPrecision, rules.numberPrecision, 3);
+        this.hasNumberCustomColor = validOr(config?.hasNumberCustomColor, rules.hasNumberCustomColor, false);
+        this.numberColor = validOr(config?.numberColor, rules.numberColor, AST_DEFAULT_COLOR);
+        this.labelRotation = validOr(config?.labelRotation, rules.labelRotation, -90);
+        this.labelFont = validOr(config?.labelFont, rules.labelFont, 0);
+        this.labelFontSize = validOr(config?.labelFontSize, rules.labelFontSize, 15);
+        this.hasLabelCustomColor = validOr(config?.hasLabelCustomColor, rules.hasLabelCustomColor, false);
+        this.labelColor = validOr(config?.labelColor, rules.labelColor, AST_DEFAULT_COLOR);
+        this.isGradientVisible = validOr(config?.isGradientVisible, rules.isGradientVisible, true);
     }
 
     @computed get rightBorderPos(): number {
@@ -1526,7 +1494,7 @@ export class OverlaySettings {
         // Images are matched in the coordinates that the session shows when they are matched. Keep
         // the matching, because a workspace saves it with the images. A workspace restore shows
         // image coordinates before it matches the images, so image coordinates are kept then.
-        let system = savedOr(global?.system, isOneOf(Object.values(SystemType)), SystemType.Auto);
+        let system = validOr<SystemType>(global?.system, OVERLAY_SETTING_RULES.global.system, SystemType.Auto);
         const isMatchedInWorldCoordinates = this.global.system !== SystemType.Image && AppStore.Instance.frames.some(frame => frame.spatialReference);
         if (system === SystemType.Image && isMatchedInWorldCoordinates) {
             system = SystemType.Auto;
@@ -1535,7 +1503,7 @@ export class OverlaySettings {
         this.global.system = system;
         const hasSavedDefaults = this.applySavedDefaults(global);
         // Formats saved in image coordinates do not belong to the world coordinates shown instead.
-        const isSavedSystemShown = system === savedOr(global?.system, isOneOf(Object.values(SystemType)), SystemType.Auto);
+        const isSavedSystemShown = system === validOr<SystemType>(global?.system, OVERLAY_SETTING_RULES.global.system, SystemType.Auto);
         // Set the default number formats of the new system before the number settings are applied.
         // A custom format that the config leaves out then takes the default of the new system.
         this.setFormatsFromSystem();

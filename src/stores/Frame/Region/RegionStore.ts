@@ -4,12 +4,13 @@ import {CARTA} from "carta-protobuf";
 import {throttle} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {CoordinateMode, PreferenceKeys, RegionOpacity} from "enums";
+import {CoordinateMode, RegionOpacity} from "enums";
 import type {CustomIconName} from "icons/CustomIcons";
 import {IsValidWcsPoint, type Point2D} from "models";
 import {AppStore, PreferenceStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {newRegionId} from "stores/Frame/Region/RegionIds";
+import {REGION_STYLE_RULES} from "stores/Frame/Region/regionStyleRules";
 import {
     add2D,
     getApproximateEllipsePoints,
@@ -72,19 +73,13 @@ export class RegionStore {
 
     /* eslint-disable @typescript-eslint/naming-convention */
     public static get MIN_LINE_WIDTH(): number {
-        return PreferenceStore.Instance.getMinConstraint(PreferenceKeys.REGION_LINE_WIDTH) ?? 0.5;
+        return REGION_STYLE_RULES.region.lineWidth.min;
     }
     public static get MAX_LINE_WIDTH(): number {
-        return PreferenceStore.Instance.getMaxConstraint(PreferenceKeys.REGION_LINE_WIDTH) ?? 10;
+        return REGION_STYLE_RULES.region.lineWidth.max;
     }
     public static get MAX_DASH_LENGTH(): number {
-        return PreferenceStore.Instance.getMaxConstraint(PreferenceKeys.REGION_DASH_LENGTH) ?? 50;
-    }
-    public static get MIN_LABEL_OFFSET(): number {
-        return PreferenceStore.Instance.getMinConstraint(PreferenceKeys.REGION_LABEL_OFFSET) ?? -50;
-    }
-    public static get MAX_LABEL_OFFSET(): number {
-        return PreferenceStore.Instance.getMaxConstraint(PreferenceKeys.REGION_LABEL_OFFSET) ?? 50;
+        return REGION_STYLE_RULES.region.dashLength.max;
     }
     /* eslint-enable @typescript-eslint/naming-convention */
 

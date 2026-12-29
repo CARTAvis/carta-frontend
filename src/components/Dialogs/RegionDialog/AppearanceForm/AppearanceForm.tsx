@@ -8,8 +8,9 @@ import {observer} from "mobx-react";
 import {ColorPickerComponent, PointShapeSelectComponent, SafeNumericInput} from "components/Shared";
 import {AppearanceControl, Font, FontStyle} from "enums";
 import {AppStore} from "stores";
-import {type CompassAnnotationStore, type PointAnnotationStore, RegionStore, type RulerAnnotationStore, type TextAnnotationStore, type VectorAnnotationStore} from "stores/Frame";
+import {type CompassAnnotationStore, type PointAnnotationStore, REGION_STYLE_RULES as rules, RegionStore, type RulerAnnotationStore, type TextAnnotationStore, type VectorAnnotationStore} from "stores/Frame";
 import {clamp, SWATCH_COLORS} from "utilities";
+import {limitsOf} from "utilities/settings/settingRules";
 
 import "./AppearanceForm.scss";
 
@@ -126,20 +127,12 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                 )}
                 {visibleControls.has(AppearanceControl.LineWidth) && (
                     <FormGroup inline={true} label="Line width" labelInfo="(px)">
-                        <SafeNumericInput
-                            placeholder="Line width"
-                            min={RegionStore.MIN_LINE_WIDTH}
-                            max={RegionStore.MAX_LINE_WIDTH}
-                            value={region.lineWidth}
-                            stepSize={0.5}
-                            onValueChange={this.handleLineWidthChange}
-                            data-testid="region-dialog-line-width-input"
-                        />
+                        <SafeNumericInput placeholder="Line width" {...limitsOf(rules.region.lineWidth)} value={region.lineWidth} stepSize={0.5} onValueChange={this.handleLineWidthChange} data-testid="region-dialog-line-width-input" />
                     </FormGroup>
                 )}
                 {visibleControls.has(AppearanceControl.DashLength) && (
                     <FormGroup inline={true} label="Dash length" labelInfo="(px)">
-                        <SafeNumericInput placeholder="Dash length" min={0} max={RegionStore.MAX_DASH_LENGTH} value={region.dashLength} stepSize={1} onValueChange={this.handleDashLengthChange} />
+                        <SafeNumericInput placeholder="Dash length" {...limitsOf(rules.region.dashLength)} value={region.dashLength} stepSize={1} onValueChange={this.handleDashLengthChange} />
                     </FormGroup>
                 )}
                 {visibleControls.has(AppearanceControl.Font) && (
@@ -147,8 +140,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Font size" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Font size"
-                                min={0.5}
-                                max={100}
+                                {...limitsOf(rules.text.fontSize)}
                                 value={(region as TextAnnotationStore)?.fontSize}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as TextAnnotationStore).setFontSize(value))}
@@ -174,8 +166,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Size" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Point size"
-                                min={0.5}
-                                max={50}
+                                {...limitsOf(rules.point.pointWidth)}
                                 value={(region as PointAnnotationStore).pointWidth}
                                 stepSize={0.5}
                                 onValueChange={width => this.apply(r => (r as PointAnnotationStore).setPointWidth(width))}
@@ -188,8 +179,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Arrowhead length" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Length"
-                                min={0}
-                                max={RegionStore.MAX_DASH_LENGTH}
+                                {...limitsOf(rules.vector.pointerLength)}
                                 value={(region as VectorAnnotationStore).pointerLength}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as VectorAnnotationStore).setPointerLength(value))}
@@ -198,8 +188,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Arrowhead width" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Width"
-                                min={0}
-                                max={RegionStore.MAX_DASH_LENGTH}
+                                {...limitsOf(rules.vector.pointerWidth)}
                                 value={(region as VectorAnnotationStore).pointerWidth}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as VectorAnnotationStore).setPointerWidth(value))}
@@ -213,8 +202,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="X" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="North label X offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.compass.northTextOffset)}
                                 value={(this.props.region as CompassAnnotationStore).northTextOffset.x}
                                 stepSize={0.5}
                                 onValueChange={value => this.apply(r => (r as CompassAnnotationStore).setNorthTextOffset(value, true))}
@@ -223,8 +211,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Y" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="North label Y offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.compass.northTextOffset)}
                                 value={(this.props.region as CompassAnnotationStore).northTextOffset.y}
                                 stepSize={0.5}
                                 onValueChange={value => this.apply(r => (r as CompassAnnotationStore).setNorthTextOffset(value, false))}
@@ -234,8 +221,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="X" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="East label X offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.compass.eastTextOffset)}
                                 value={(this.props.region as CompassAnnotationStore).eastTextOffset.x}
                                 stepSize={0.5}
                                 onValueChange={value => this.apply(r => (r as CompassAnnotationStore).setEastTextOffset(value, true))}
@@ -244,8 +230,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Y" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="East label Y offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.compass.eastTextOffset)}
                                 value={(this.props.region as CompassAnnotationStore).eastTextOffset.y}
                                 stepSize={0.5}
                                 onValueChange={value => this.apply(r => (r as CompassAnnotationStore).setEastTextOffset(value, false))}
@@ -261,8 +246,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Arrowhead length" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Length"
-                                min={0}
-                                max={RegionStore.MAX_DASH_LENGTH}
+                                {...limitsOf(rules.vector.pointerLength)}
                                 value={(region as CompassAnnotationStore).pointerLength}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as CompassAnnotationStore).setPointerLength(value))}
@@ -271,8 +255,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Arrowhead width" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Width"
-                                min={0}
-                                max={RegionStore.MAX_DASH_LENGTH}
+                                {...limitsOf(rules.vector.pointerWidth)}
                                 value={(region as CompassAnnotationStore).pointerWidth}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as CompassAnnotationStore).setPointerWidth(value))}
@@ -285,8 +268,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Number of decimals">
                             <SafeNumericInput
                                 placeholder="Number of decimals"
-                                min={0}
-                                max={6}
+                                {...limitsOf(rules.ruler.decimals)}
                                 value={(region as RulerAnnotationStore).decimals}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setDecimals(value))}
@@ -302,8 +284,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                             <SafeNumericInput
                                 disabled={!(region as RulerAnnotationStore).isAuxiliaryLineVisible}
                                 placeholder="Dash length"
-                                min={0}
-                                max={RegionStore.MAX_DASH_LENGTH}
+                                {...limitsOf(rules.ruler.auxiliaryLineDashLength)}
                                 value={(region as RulerAnnotationStore).auxiliaryLineDashLength}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setAuxiliaryLineDashLength(value))}
@@ -312,8 +293,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Text X offset" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Text X offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.ruler.textOffset)}
                                 value={(region as RulerAnnotationStore).textOffset.x}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setTextOffset(value, true))}
@@ -322,8 +302,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         <FormGroup inline={true} label="Text Y offset" labelInfo="(px)">
                             <SafeNumericInput
                                 placeholder="Text Y offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.ruler.textOffset)}
                                 value={(region as RulerAnnotationStore).textOffset.y}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setTextOffset(value, false))}
@@ -340,8 +319,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                             <SafeNumericInput
                                 disabled={!(region as RulerAnnotationStore).isAuxiliaryTextVisible}
                                 placeholder="X label X offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.ruler.xTextOffset)}
                                 value={(region as RulerAnnotationStore).xTextOffset.x}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setXTextOffset(value, true))}
@@ -351,8 +329,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                             <SafeNumericInput
                                 disabled={!(region as RulerAnnotationStore).isAuxiliaryTextVisible}
                                 placeholder="X label Y offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.ruler.xTextOffset)}
                                 value={(region as RulerAnnotationStore).xTextOffset.y}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setXTextOffset(value, false))}
@@ -362,8 +339,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                             <SafeNumericInput
                                 disabled={!(region as RulerAnnotationStore).isAuxiliaryTextVisible}
                                 placeholder="Y label X offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.ruler.yTextOffset)}
                                 value={(region as RulerAnnotationStore).yTextOffset.x}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setYTextOffset(value, true))}
@@ -373,8 +349,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                             <SafeNumericInput
                                 disabled={!(region as RulerAnnotationStore).isAuxiliaryTextVisible}
                                 placeholder="Y label Y offset"
-                                min={RegionStore.MIN_LABEL_OFFSET}
-                                max={RegionStore.MAX_LABEL_OFFSET}
+                                {...limitsOf(rules.ruler.yTextOffset)}
                                 value={(region as RulerAnnotationStore).yTextOffset.y}
                                 stepSize={1}
                                 onValueChange={value => this.apply(r => (r as RulerAnnotationStore).setYTextOffset(value, false))}
