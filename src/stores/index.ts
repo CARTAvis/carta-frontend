@@ -31,6 +31,7 @@ export * from "./Scripting/AnalysisJobs";
 export * from "./Scripting/ChannelRange";
 export * from "./Scripting/ImageFittingJob";
 export * from "./Scripting/ImageGenerationJobs";
+export * from "./Scripting/NoticeLog";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingStore";
 export * from "./Snippet/SnippetStore";

@@ -3,6 +3,7 @@ import {type AppStore} from "stores";
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type Notice, NoticeLog} from "./NoticeLog";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 
 /** The options of every `start...` method. */
@@ -27,6 +28,9 @@ const MAX_WAIT_MS = 10000;
 /** How many ended jobs are kept before the oldest are removed. */
 const MAX_ENDED_JOBS = 100;
 
+/** How long `waitForDrawn` waits when the script does not say */
+const DEFAULT_DRAWING_WAIT_MS = 60000;
+
 /** The jobs that add images to the session. */
 const IMAGE_JOB_KINDS: ScriptingJobKind[] = ["moment", "pv", "imageFitting"];
 
@@ -49,6 +53,8 @@ export class ScriptingStore {
     readonly apiVersion = 2;
 
     private nextId = 1;
+    /** The ID of the latest notice that `alerts` returned */
+    private lastNoticeId = 0;
     private readonly jobs = new Map<number, ScriptingJob>();
     private readonly generation: ImageGenerationJobs;
 
@@ -174,6 +180,40 @@ export class ScriptingStore {
         this.jobs.delete(jobId);
     };
 
+    /**
+     * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector overlays and catalogs. Call it
+     * before an export.
+     *
+     * @param options - `timeoutMs` is the longest wait, in milliseconds. The default is 60 seconds.
+     * @returns whether everything was drawn, and what the view still waited for when the time ran out: "tiles", "channel",
+     *          "contours", "vectorOverlay", "catalogs" or "canvas".
+     */
+    waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
+        const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : DEFAULT_DRAWING_WAIT_MS;
+        const pending = await this.appStore.waitForImageData(timeoutMs);
+        return {isComplete: pending.length === 0, pending};
+    };
+
+    /**
+     * Returns the alerts and toasts shown since the last call, the oldest first. The session keeps the latest 200.
+     *
+     * @param options - `afterId` returns the notices after this ID instead.
+     */
+    alerts = (options?: {afterId?: number}): {lastId: number; notices: Notice[]} => {
+        const log = NoticeLog.Instance;
+        const notices = log.since(options?.afterId ?? this.lastNoticeId);
+        this.lastNoticeId = log.lastId;
+        return {lastId: log.lastId, notices};
+    };
+
+    /**
+     * Sets whether alerts open as dialogs. A script that drives a headless browser turns them off. Then nobody needs to close them:
+     * an alert is only kept for `alerts`, and an alert that asks a question is answered with No.
+     */
+    setAlertsShown = (isShown: boolean): void => {
+        NoticeLog.Instance.areAlertsShown = isShown !== false;
+    };
+
     /** Returns whether a job that adds images to the session is running. */
     hasRunningImageJobs(): boolean {
         return Array.from(this.jobs.values()).some(job => job.isRunning && IMAGE_JOB_KINDS.includes(job.kind));
@@ -225,6 +265,9 @@ export class ScriptingStore {
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
         cancelJob: {params: ["jobId"], job: false},
-        deleteJob: {params: ["jobId"], job: false}
+        deleteJob: {params: ["jobId"], job: false},
+        waitForDrawn: {params: ["options"], job: false},
+        alerts: {params: ["options"], job: false},
+        setAlertsShown: {params: ["isShown"], job: false}
     };
 }

@@ -3,6 +3,8 @@ import {fireEvent, render, screen} from "@testing-library/react";
 
 import {AlertType} from "enums";
 
+import {NoticeLog} from "../Scripting/NoticeLog";
+
 import {AlertStore} from "./AlertStore";
 
 describe("AlertStore keyboard", () => {
@@ -57,5 +59,32 @@ describe("AlertStore during a question whether to reconnect", () => {
         alertStore.showAlert("Error loading file");
         expect([alertStore.alertType, alertStore.alertText]).toEqual([AlertType.Info, "Error loading file"]);
         alertStore.dismissAlert();
+    });
+});
+
+describe("AlertStore for scripts", () => {
+    test("keeps every alert, and opens no dialog and answers No when alerts are not shown", async () => {
+        const alertStore = AlertStore.Instance;
+        const log = NoticeLog.Instance;
+        const before = log.lastId;
+        alertStore.showAlert("Visible alert", "error");
+        expect(alertStore.isAlertVisible).toBe(true);
+        alertStore.dismissAlert();
+
+        log.areAlertsShown = false;
+        try {
+            alertStore.showAlert("Hidden alert");
+            await expect(alertStore.showInteractiveAlert("Continue?")).resolves.toBe(false);
+            await expect(alertStore.showRetryAlert("Reconnect?")).resolves.toBe(false);
+            expect(alertStore.isAlertVisible).toBe(false);
+        } finally {
+            log.areAlertsShown = true;
+        }
+        expect(log.since(before).map(notice => [notice.kind, notice.level, notice.text, notice.isShown])).toEqual([
+            ["alert", "error", "Visible alert", true],
+            ["alert", "error", "Hidden alert", false],
+            ["alert", "warning", "Continue?", false],
+            ["alert", "warning", "Reconnect?", false]
+        ]);
     });
 });

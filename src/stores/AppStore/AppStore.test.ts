@@ -1587,6 +1587,49 @@ describe("AppStore cursor", () => {
     });
 });
 
+describe("AppStore.waitForImageData", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    /** Shows an image that has reached its channel, and returns it. */
+    function showImage() {
+        const frame = observable({frameInfo: {fileId: 99}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0, contourProgress: -1, vectorOverlayStore: {progress: -1}});
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as never);
+        return frame;
+    }
+
+    test("tells what the shown images still wait for", () => {
+        const frame = showImage();
+        expect(appStore.pendingDrawing).toEqual([]);
+        runInAction(() => {
+            frame.requiredChannel = 3;
+            frame.contourProgress = 0.5;
+            frame.vectorOverlayStore.progress = 0;
+        });
+        expect(appStore.pendingDrawing).toEqual(["channel", "contours", "vectorOverlay"]);
+        runInAction(() => {
+            frame.channel = 3;
+            frame.contourProgress = 1;
+            frame.vectorOverlayStore.progress = 1;
+        });
+        expect(appStore.pendingDrawing).toEqual([]);
+    });
+
+    test("returns when the canvas has redrawn", async () => {
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(() => appStore.setIsCanvasUpdated(true));
+        await expect(appStore.waitForImageData(5000)).resolves.toEqual([]);
+    });
+
+    test("stops waiting for a channel that never comes, and for a canvas that keeps redrawing", async () => {
+        runInAction(() => (showImage().requiredChannel = 3));
+        rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(rs.fn());
+        await expect(appStore.waitForImageData(1100)).resolves.toEqual(["channel", "canvas"]);
+    });
+});
+
 describe("AppStore.startingWorkspace", () => {
     afterEach(() => {
         window.history.replaceState(null, "", "/");

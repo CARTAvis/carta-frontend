@@ -5,7 +5,7 @@ import {Subject} from "rxjs";
 
 import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
 import {RequestError} from "services";
-import {type AppStore, type HistogramResult, type ImageFittingResult, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult} from "stores";
+import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult} from "stores";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -475,6 +475,45 @@ describe("ScriptingStore", () => {
             expect(errorOf(() => store.startImageFitting(1, TEXT_REGION, {count: 1}))).toMatchObject({reason: "unsupported_region"});
             Object.assign(appStore.imageFittingStore, {isFitting: true, effectiveFrame: frame});
             expect(errorOf(() => store.startImageFitting(1, CLOSED_REGION, {count: 1}))).toMatchObject({reason: "image_busy"});
+        });
+    });
+
+    describe("alerts and drawing", () => {
+        test("return the alerts and toasts since the last call, and since a given ID", () => {
+            const {store} = createSession();
+            const log = NoticeLog.Instance;
+            store.alerts();
+            log.add("toast", "error", "Tile request failed");
+            log.add("alert", "warning", "Region outside the image");
+            const first = store.alerts();
+            expect(first.notices.map(notice => notice.text)).toEqual(["Tile request failed", "Region outside the image"]);
+            expect(store.alerts().notices).toEqual([]);
+            expect(store.alerts({afterId: first.lastId - 1}).notices.map(notice => notice.text)).toEqual(["Region outside the image"]);
+        });
+
+        test("turn alert dialogs off and on", () => {
+            const {store} = createSession();
+            store.setAlertsShown(false);
+            expect(NoticeLog.Instance.areAlertsShown).toBe(false);
+            store.setAlertsShown(true);
+            expect(NoticeLog.Instance.areAlertsShown).toBe(true);
+        });
+
+        test("report what the view still waits for when the wait times out", async () => {
+            const {store, appStore} = createSession();
+            const waitForImageData = rs.fn(async (_timeoutMs: number) => ["tiles"]);
+            Object.assign(appStore, {waitForImageData});
+            expect(await store.waitForDrawn({timeoutMs: 20})).toEqual({isComplete: false, pending: ["tiles"]});
+            expect(waitForImageData).toHaveBeenCalledWith(20);
+            waitForImageData.mockResolvedValue([]);
+            expect(await store.waitForDrawn()).toEqual({isComplete: true, pending: []});
+            expect(waitForImageData).toHaveBeenLastCalledWith(60000);
+        });
+
+        test("describe lists every method of the interface", () => {
+            const {store} = createSession();
+            const methods = Object.entries(store).filter(([, value]) => typeof value === "function");
+            expect(Object.keys(store.describe().methods).sort()).toEqual(methods.map(([name]) => name).sort());
         });
     });
 });
