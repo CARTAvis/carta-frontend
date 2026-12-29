@@ -412,11 +412,14 @@ export class FrameStore {
         return !this.isPVImage && !this.isUVImage && !this.isSwappedZ;
     }
 
+    /** Whether the pixels are square. Those of an image without coordinates are, because it is shown so. Regions can be rotated only on such an image. */
     get hasSquarePixels(): boolean {
-        if (isFinite(this.framePixelRatio)) {
-            return this.framePixelRatio === 1.0;
-        }
-        return false;
+        return isFinite(this.framePixelRatio) ? this.framePixelRatio === 1.0 : !this.isStretchedToView;
+    }
+
+    /** Whether world coordinates can be used to enter positions and sizes on the image */
+    get hasSquareWorldPixels(): boolean {
+        return isFinite(this.framePixelRatio) && this.hasSquarePixels;
     }
 
     // Frame view of center = initial center && zoom = 1
@@ -3399,8 +3402,8 @@ export class FrameStore {
             return false;
         }
 
-        if (!frame.hasSquarePixels || !this.hasSquarePixels) {
-            console.log("Cannot perform spatial transform between images with non-square pixels");
+        if (!frame.hasSquareWorldPixels || !this.hasSquareWorldPixels) {
+            console.log("Cannot perform spatial transform between images without square pixels and coordinates");
             this.spatialReference = null;
             return false;
         }

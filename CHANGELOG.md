@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the notification of a new release leaving out a new stable release when a newer beta release is out ([#2718](https://github.com/CARTAvis/carta-frontend/issues/2718)).
 * Fixed the image of an address not opening after the login when its file name has some special characters, such as ~ ([#1862](https://github.com/CARTAvis/carta-frontend/issues/1862)).
 * Fixed exported images showing the control points of a selected region ([carta#194](https://github.com/CARTAvis/carta/issues/194)).
+* Fixed regions on images without coordinates not being rotatable, and losing their rotation when they are imported.
 * Fixed the message when images cannot be matched spatially, which did not say that the pixels of an image are not square ([carta#160](https://github.com/CARTAvis/carta/issues/160), [carta#170](https://github.com/CARTAvis/carta/issues/170) and [carta#212](https://github.com/CARTAvis/carta/issues/212)).
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.

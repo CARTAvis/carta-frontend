@@ -94,7 +94,7 @@ describe("ImageFittingStore in a workspace", () => {
     });
 
     test("applies saved world coordinates only to an image with square pixels", () => {
-        const frame = {hasSquarePixels: false, frameInfo: {fileId: 0}};
+        const frame = {hasSquareWorldPixels: false, frameInfo: {fileId: 0}};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, frameNames: [], getFrame: () => frame} as unknown as AppStore);
         const store = new ImageFittingStore();
 

@@ -344,7 +344,7 @@ export class ImageFittingStore {
             this.setSelectedComponentIndex(typeof selected === "number" && Number.isInteger(selected) && selected >= 0 && selected < components.length ? selected : 0);
         }
         // The dialog offers world coordinates only for an image with square pixels.
-        const canShowWorld = this.effectiveFrame?.hasSquarePixels !== false;
+        const canShowWorld = this.effectiveFrame?.hasSquareWorldPixels !== false;
         this.setCoordinate(config.coordinate === CoordinateMode.World && canShowWorld ? CoordinateMode.World : CoordinateMode.Image);
         this.setIsAutoInitVal(config.autoInitialValues !== false);
         this.setBackgroundOffset(typeof config.backgroundOffset === "number" ? config.backgroundOffset : 0);
