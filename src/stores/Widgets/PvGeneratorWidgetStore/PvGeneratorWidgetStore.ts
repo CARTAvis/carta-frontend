@@ -144,7 +144,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     }
 
     /** Returns the size of the cube that a preview of these settings reads, in GB, or nothing when it cannot be estimated. */
-    private static estimateCubeSize(frame: FrameStore, channelIndexMin: number, channelIndexMax: number, previewRegionId: number, xyRebin: number, zRebin: number): number | undefined {
+    static estimateCubeSize(frame: FrameStore, channelIndexMin: number, channelIndexMax: number, previewRegionId: number, xyRebin: number, zRebin: number): number | undefined {
         if (!frame.frameInfo.fileInfoExtended) {
             return undefined;
         }
@@ -185,7 +185,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     }
 
     /** @returns the request of a preview, which ends when the preview is shown or the request fails. */
-    @action requestPV = (isPreview: boolean = false, pvGeneratorId?: string): Promise<void> | undefined => {
+    @action requestPV = (isPreview: boolean = false, pvGeneratorId?: string): Promise<boolean> | undefined => {
         const frame = this.effectiveFrame;
         // An image with one channel has no spectral range to cut, as an image without a spectral axis.
         if (!frame || frame.isSpectralAxisNonlinear || frame.numChannels <= 1) {
@@ -274,9 +274,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      * @param depth - the number of channels, for the telemetry of a PV image.
      * @returns the request of a preview, which ends when the preview is shown or the request fails.
      */
-    @action private sendRequest(frame: FrameStore, settings: PvRequestSettings, isPreview: boolean, pvGeneratorId: string | undefined, depth: number): Promise<void> | undefined {
+    @action private sendRequest(frame: FrameStore, settings: PvRequestSettings, isPreview: boolean, pvGeneratorId: string | undefined, depth: number): Promise<boolean> | undefined {
         {
-            let previewRequest: Promise<void> | undefined;
+            let previewRequest: Promise<boolean> | undefined;
             if (isPreview && pvGeneratorId) {
                 try {
                     const message = pvPreviewRequestOf(settings, frame, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
@@ -306,21 +306,44 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
 
     /** The message that the shown preview was made with. The backend has its small cube. */
     private previewMessage: CARTA.PvPreviewRequest.$Properties | undefined = undefined;
-    /** Counts the requests for images of the preview, and the one that is shown. */
-    private previewNumber = 0;
+    /** Counts the requests for images of the preview, the newest one that has ended, and the one that is shown. */
+    @observable private previewNumber = 0;
+    @observable private endedPreviewNumber = 0;
     private shownPreviewNumber = 0;
+    /** How many images the preview has shown. */
+    @observable previewUpdateCount = 0;
 
-    private requestPreview = async (frame: FrameStore, settings: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties): Promise<void> => {
+    /** Whether the newest image of the preview is still on its way, such as after its line has moved. */
+    @computed get isPreviewUpdating(): boolean {
+        return this.endedPreviewNumber < this.previewNumber;
+    }
+
+    /**
+     * Makes and shows a preview with settings that are not those of the widget, for a script.
+     *
+     * @param onFailure - called with the error in place of the message for the user.
+     * @returns whether the preview is shown.
+     */
+    public startPreview = (frame: FrameStore, settings: PvRequestSettings, pvGeneratorId: string, onFailure: (err: unknown) => void): Promise<boolean> => {
+        const message = pvPreviewRequestOf(settings, frame, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
+        const shown = this.requestPreview(frame, settings, pvGeneratorId, message, onFailure);
+        frame.resetPvRequestState();
+        frame.setIsRequestingPV(true);
+        return shown;
+    };
+
+    private requestPreview = async (frame: FrameStore, settings: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties, onFailure?: (err: unknown) => void): Promise<boolean> => {
         const shownRequest = this.previewRequest;
         runInAction(() => (this.previewRequest = settings));
         // A flow is typed as the generator that it was written as, but it returns a promise.
-        const isMade = (await AppStore.Instance.requestPreviewPV(message, frame, pvGeneratorId, settings.regionId)) as unknown as boolean;
+        const isMade = (await AppStore.Instance.requestPreviewPV(message, frame, pvGeneratorId, settings.regionId, onFailure)) as unknown as boolean;
         if (isMade) {
             this.previewMessage = message;
         } else {
             // The earlier preview is still there.
             runInAction(() => (this.previewRequest = shownRequest));
         }
+        return isMade;
     };
 
     /**
@@ -359,14 +382,20 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     };
 
     /** Returns the number of the next request for an image of the preview. */
-    public takePreviewNumber = (): number => ++this.previewNumber;
+    @action takePreviewNumber = (): number => ++this.previewNumber;
+
+    /** Marks that the request with this number has ended, also after a failure. */
+    @action endPreviewRequest = (requestNumber: number) => {
+        this.endedPreviewNumber = Math.max(this.endedPreviewNumber, requestNumber);
+    };
 
     /** Returns whether an image of the preview is newer than the shown one, and then counts it as shown. */
-    public acceptPreview = (requestNumber: number): boolean => {
+    @action acceptPreview = (requestNumber: number): boolean => {
         if (requestNumber <= this.shownPreviewNumber) {
             return false;
         }
         this.shownPreviewNumber = requestNumber;
+        this.previewUpdateCount++;
         return true;
     };
 

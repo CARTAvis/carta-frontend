@@ -35,6 +35,7 @@ export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/LineJobs";
 export * from "./Scripting/NoticeLog";
 export * from "./Scripting/ProfileTools";
+export * from "./Scripting/PvPreviewJobs";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingStore";
 export * from "./Scripting/WorkspaceJobs";

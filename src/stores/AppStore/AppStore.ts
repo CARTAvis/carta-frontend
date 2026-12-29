@@ -1992,13 +1992,15 @@ export class AppStore {
      *
      * @param id - the PV generator widget.
      * @param regionId - the line that the preview follows.
+     * @param onFailure - called with the error in place of the message for the user.
      * @returns whether the preview is shown.
      */
-    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number) {
+    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number, onFailure?: (err: unknown) => void) {
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
-        const requestNumber = WidgetsStore.Instance.pvGeneratorWidgets.get(id)?.takePreviewNumber();
+        const requester = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
+        const requestNumber = requester?.takePreviewNumber();
         let isShown = false;
         try {
             this.startFileLoading();
@@ -2019,11 +2021,14 @@ export class AppStore {
                 isShown = true;
             }
         } catch (err) {
-            if (!IsCancelledRequest(err)) {
+            if (onFailure) {
+                onFailure(err);
+            } else if (!IsCancelledRequest(err)) {
                 console.error(err);
                 AppToaster.show(ErrorToast(`Could not make the PV preview: ${err}`));
             }
         }
+        requester?.endPreviewRequest(requestNumber ?? 0);
         frame.resetPvRequestState();
         frame.setIsRequestPVCancelling(false);
         this.endFileLoading();
@@ -2048,6 +2053,8 @@ export class AppStore {
                     AppToaster.show(ErrorToast(`Could not update the PV preview: ${err}`));
                 }
             }
+        } finally {
+            generator.endPreviewRequest(requestNumber);
         }
     };
 
@@ -4099,8 +4106,8 @@ export class AppStore {
     }
 
     /**
-     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay" or "catalogs". "channel" means
-     * that a shown image has not reached the channel or the Stokes that it is set to. Its tiles may not have been asked for yet.
+     * Returns what the image view still waits for: "tiles", "channel", "contours", "vectorOverlay", "catalogs" or "pvPreview".
+     * "channel" means that a shown image has not reached the channel or the Stokes that it is set to. Its tiles may not have been asked for yet.
      */
     @computed get pendingDrawing(): string[] {
         const frames = this.imageViewConfigStore.visibleFrames;
@@ -4122,6 +4129,9 @@ export class AppStore {
         }
         if (this.catalogStore.isLoadingShownCatalog) {
             pending.push("catalogs");
+        }
+        if (Array.from(this.widgetsStore.pvGeneratorWidgets.values()).some(generator => generator.isPreviewUpdating)) {
+            pending.push("pvPreview");
         }
         return pending;
     }

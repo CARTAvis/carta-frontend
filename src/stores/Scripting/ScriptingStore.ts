@@ -9,6 +9,7 @@ import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from ".
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
+import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -63,8 +64,10 @@ export class ScriptingStore {
     private lastNoticeId = 0;
     private readonly jobs = new Map<number, ScriptingJob>();
     private readonly generation: ImageGenerationJobs;
+    private readonly pvPreviews: PvPreviews;
 
     constructor(private readonly appStore: AppStore) {
+        this.pvPreviews = new PvPreviews(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -187,6 +190,40 @@ export class ScriptingStore {
     };
 
     /**
+     * Starts a job that shows a PV preview of a line or polyline region, without the PV generator
+     * widget. The preview shows in a PV Preview Viewer, and follows the line when the line moves. The
+     * job ends when the preview is first shown. Its result gives the preview ID.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startPvPreview = (fileId: number, settings: PvPreviewJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(PvPreviewJob.start(this.nextId++, this.appStore, this.pvPreviews, fileId, settings)), options);
+    };
+
+    /**
+     * Returns whether a PV preview that a script started is shown, its size and its settings.
+     *
+     * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
+     */
+    getPvPreview = (previewId: number) => {
+        return this.pvPreviews.describe(previewId);
+    };
+
+    /** Returns the PV previews that scripts started and have not stopped. */
+    listPvPreviews = () => {
+        return this.pvPreviews.list();
+    };
+
+    /**
+     * Stops a PV preview that a script started, and closes its viewer.
+     *
+     * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
+     */
+    stopPvPreview = (previewId: number): void => {
+        this.pvPreviews.stop(previewId);
+    };
+
+    /**
      * Returns the status, progress and result of a job.
      *
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
@@ -227,12 +264,12 @@ export class ScriptingStore {
     };
 
     /**
-     * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector overlays and catalogs. Call it
-     * before an export.
+     * Waits until the image view has drawn everything: tiles, the shown channel, contours, vector overlays, catalogs and PV
+     * previews. Call it before an export.
      *
      * @param options - `timeoutMs` is the longest wait, in milliseconds. The default is 60 seconds.
      * @returns whether everything was drawn, and what the view still waited for when the time ran out: "tiles", "channel",
-     *          "contours", "vectorOverlay", "catalogs" or "canvas".
+     *          "contours", "vectorOverlay", "catalogs", "pvPreview" or "canvas".
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
         const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : DEFAULT_DRAWING_WAIT_MS;
@@ -456,6 +493,10 @@ export class ScriptingStore {
         startLineSearch: {params: ["settings", "options"], job: true},
         smoothProfile: {params: ["profile", "settings"], job: false},
         fitProfile: {params: ["profile", "settings"], job: false},
+        startPvPreview: {params: ["fileId", "settings", "options"], job: true},
+        getPvPreview: {params: ["previewId"], job: false},
+        listPvPreviews: {params: [], job: false},
+        stopPvPreview: {params: ["previewId"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added saving images, or parts of them, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added searching Splatalogue for spectral lines, for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added smoothing and fitting profiles for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+* Added PV previews for scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 * Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
