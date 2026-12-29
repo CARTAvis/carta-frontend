@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for drawing an open catalog on its image from scripts, without an open widget ([#3232](https://github.com/CARTAvis/carta-frontend/issues/3232)).
 * Added a button that closes the window of a popped-out image viewer and puts the viewer back. The other widgets keep their sizes while the image viewer is popped out.
 * Added scripting commands that move an open widget, `app.widgetsStore.popOutWidget`, the settings of an open widget, `app.widgetsStore.popOutSettings`, or an open dialog, `app.dialogStore.popOutDialog`, to its own window.
+* Added support for listing, showing and closing widgets from scripts, also in their own windows ([#3231](https://github.com/CARTAvis/carta-frontend/issues/3231)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).

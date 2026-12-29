@@ -3,8 +3,6 @@ import {rs} from "@rstest/core";
 import {CatalogOverlayComponent} from "components/CatalogOverlay/CatalogOverlayComponent";
 import {CatalogStore, WidgetsStore} from "stores";
 
-import {FloatingWidgetManagerComponent} from "./FloatingWidgetManagerComponent";
-
 describe("FloatingWidgetManagerComponent catalog widgets", () => {
     afterEach(() => {
         WidgetsStore.Instance.catalogWidgets.clear();
@@ -18,7 +16,7 @@ describe("FloatingWidgetManagerComponent catalog widgets", () => {
         widgetsStore.getCatalogWidgetStore(componentId, 7);
         widgetsStore.floatingWidgets.push({componentId, id: componentId, type: CatalogOverlayComponent.WidgetConfig.type} as any);
 
-        new FloatingWidgetManagerComponent({}).onFloatingWidgetClosed({componentId, id: componentId, type: CatalogOverlayComponent.WidgetConfig.type} as any);
+        WidgetsStore.Instance.closeFloatingWidget({componentId, id: componentId, type: CatalogOverlayComponent.WidgetConfig.type} as any);
 
         expect(widgetsStore.catalogWidgets.has(componentId)).toBe(false);
         expect(widgetsStore.floatingWidgets).toHaveLength(0);

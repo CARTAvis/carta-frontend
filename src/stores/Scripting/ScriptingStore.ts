@@ -9,6 +9,7 @@ import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
+import {type ScriptingWidget, ScriptingWidgets, type ShowWidgetOptions} from "./ScriptingWidgets";
 
 /** The options of every `start...` method. */
 export interface JobStartOptions {
@@ -53,8 +54,10 @@ export class ScriptingStore implements AnalysisNeedHost {
     private readonly jobs = new Map<number, ScriptingJob>();
     private readonly needs = {stats: new Set<AnalysisNeed>(), spectral: new Set<AnalysisNeed>()};
     private readonly generation: ImageGenerationJobs;
+    private readonly widgets: ScriptingWidgets;
 
     constructor(private readonly appStore: AppStore) {
+        this.widgets = new ScriptingWidgets(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -136,6 +139,32 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startCode = (code: string, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(CodeJob.start(this.nextId++, code)), options);
+    };
+
+    /** Returns the open widgets, without their settings panels. */
+    listWidgets = (): ScriptingWidget[] => {
+        return this.widgets.list();
+    };
+
+    /**
+     * Shows a widget and brings it to the front. When a widget of the type is already open, that one
+     * is shown, unless `isNew` is true.
+     *
+     * @param type - the type, such as "stats" or "spectral-profiler".
+     * @returns the widget, once it is where `place` says.
+     * @throws A `ScriptingError` when there is no such widget, or when the browser blocks the window.
+     */
+    showWidget = (type: string, options?: ShowWidgetOptions): Promise<ScriptingWidget> => {
+        return this.widgets.show(type, options);
+    };
+
+    /**
+     * Closes a widget and its settings panel.
+     *
+     * @throws A `ScriptingError` when no widget has the ID, or for the image viewer.
+     */
+    closeWidget = (widgetId: string) => {
+        this.widgets.close(widgetId);
     };
 
     /**
@@ -311,6 +340,9 @@ export class ScriptingStore implements AnalysisNeedHost {
         startContours: {params: ["fileId", "settings", "options"], job: true},
         startCatalogOverlay: {params: ["catalogId", "settings", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
+        listWidgets: {params: [], job: false},
+        showWidget: {params: ["type", "options"], job: false},
+        closeWidget: {params: ["widgetId"], job: false},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
         cancelJob: {params: ["jobId"], job: false},
