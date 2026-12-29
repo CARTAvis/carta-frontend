@@ -671,20 +671,16 @@ export class FrameStore {
     }
 
     private getBeamsForStokes = (stokes: number): CARTA.Beam.$Properties[] => {
-        const channelNum = this.channelInfo?.indexes?.length;
-        if (!channelNum) {
-            return [];
-        }
-
+        const channels = this.channelInfo?.indexes ?? (this.frameInfo.fileInfoExtended.depth === 1 ? [0] : []);
         const globalBeam = this.frameInfo.beamTable[0];
         if (this.frameInfo.beamTable.length === 1) {
-            return this.channelInfo.indexes.map(() => globalBeam);
+            return channels.map(() => globalBeam);
         }
 
         const hasChannels = this.shouldShowBeamForAllChannels;
         const hasStokes = this.frameInfo.fileInfoExtended.stokes > 1;
         const beamLookup = this.beamLookup;
-        const beams = this.channelInfo.indexes.map(channelIndex => beamLookup.get(this.getBeamKey(channelIndex, stokes, hasChannels, hasStokes)));
+        const beams = channels.map(channelIndex => beamLookup.get(this.getBeamKey(channelIndex, stokes, hasChannels, hasStokes)));
         return beams.filter(beam => beam !== undefined);
     };
 
@@ -847,6 +843,15 @@ export class FrameStore {
         return this.getIntensityConfig();
     }
 
+    /** The value of each channel along the spectral axis, in the unit of the file. An image with one channel, such as a continuum image, has that of its header. */
+    private get nativeSpectralValues(): number[] | undefined {
+        if (this.channelInfo) {
+            return this.channelInfo.values;
+        }
+        const axis = this.frameInfo.fileInfoExtended.depth === 1 && this.spectralNumber > 0 ? this.getImageAxis(this.spectralNumber) : undefined;
+        return axis?.length === 1 && axis.referencePixel === 0 && typeof axis.referenceValue === "number" && isFinite(axis.referenceValue) ? [axis.referenceValue] : undefined;
+    }
+
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
         const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
         const stokes = polarization === undefined ? -1 : this.stokesOptions.findIndex(option => option.value === polarization);
@@ -855,9 +860,9 @@ export class FrameStore {
             config["bmaj"] = beams.map(b => b.majorAxis ?? 0);
             config["bmin"] = beams.map(b => b.minorAxis ?? 0);
             if (this.spectralAxis?.type?.code === "FREQ") {
-                config["freqGHz"] = this.channelInfo?.values.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
+                config["freqGHz"] = this.nativeSpectralValues?.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
             } else if (this.spectralAxis?.type?.code === "VRAD") {
-                config["freqGHz"] = this.channelInfo?.values.map(x => {
+                config["freqGHz"] = this.nativeSpectralValues?.map(x => {
                     const frequency = frequencyFromVelocity(x, this.restFreqStore?.customRestFreq?.value);
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });

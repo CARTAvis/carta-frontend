@@ -508,6 +508,22 @@ describe("FrameStore", () => {
         });
     });
 
+    describe("frequency of an image with one channel", () => {
+        const configOf = (axis: CARTA.ImageAxis.$Properties) => {
+            const info = MakeSpectralAxisFrameInfo({type: "FREQ", unit: "Hz", length: 1, ...axis}, {unit: "Jy/beam"});
+            const beam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: 0, stokes: 0};
+            return new FrameStore({...info, beamTable: [beam], fileInfoExtended: {...info.fileInfoExtended, depth: 1} as any}).intensityConfig;
+        };
+
+        test("comes from the header, so that Jy/beam converts to K", () => {
+            expect(configOf({referencePixel: 0, referenceValue: 1.4e9}).freqGHz).toEqual([1.4]);
+        });
+
+        test("is not known if the reference is another pixel", () => {
+            expect(configOf({referencePixel: 5, referenceValue: 1.4e9}).freqGHz).toBeUndefined();
+        });
+    });
+
     describe("spectral axis with a non-linear algorithm code", () => {
         test("recognizes a WAVE-LOG axis as a vacuum wavelength axis", () => {
             const frame = new FrameStore(LOG_WAVELENGTH_CUBEFRAME_INFO);
