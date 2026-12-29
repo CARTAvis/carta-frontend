@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {ConnectionStatus} from "enums";
 import {type Point2D} from "models";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, OverlayScaleBarStore} from "stores/Frame";
 import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
 
 import RegionType = CARTA.RegionType;
@@ -21,7 +21,13 @@ function errorOf(call: () => unknown): unknown {
 describe("regions for scripts", () => {
     function createSession({isMatched = false} = {}) {
         const createFrame = (fileId: number) => {
-            const frame = {frameInfo: {fileId}, center: {x: 0, y: 0}, isValidWcs: false, getRegion: (id: number) => frame.regionSet.regions.find(region => region.regionId === id)} as unknown as FrameStore & {
+            const frame = {
+                frameInfo: {fileId},
+                center: {x: 0, y: 0},
+                isValidWcs: false,
+                overlayScaleBarSettings: new OverlayScaleBarStore(),
+                getRegion: (id: number) => frame.regionSet.regions.find(region => region.regionId === id)
+            } as unknown as FrameStore & {
                 regionSet: RegionSetStore;
                 spatialReference?: FrameStore;
             };
@@ -106,8 +112,8 @@ describe("regions for scripts", () => {
         store.selectRegions(4, [75]);
         const {images, widgets, animation} = store.getState();
         expect(images).toEqual([
-            {fileId: 3, ownerId: 3, sharedWith: [4], count: 2, selectedRegionIds: [75]},
-            {fileId: 4, ownerId: 3, sharedWith: [3], count: 2, selectedRegionIds: [75]}
+            {fileId: 3, ownerId: 3, sharedWith: [4], count: 2, scaleBar: null, selectedRegionIds: [75]},
+            {fileId: 4, ownerId: 3, sharedWith: [3], count: 2, scaleBar: null, selectedRegionIds: [75]}
         ]);
         expect([widgets, animation.isPlaying]).toEqual([[], false]);
         const [image] = store.getState(true).images;

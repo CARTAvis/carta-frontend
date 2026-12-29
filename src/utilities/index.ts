@@ -31,6 +31,7 @@ export * from "./region/region";
 export * from "./region/simpleShapePointEdit";
 export * from "./releases/releases";
 export * from "./requests/PendingRequestTracker";
+export * from "./scaleBar/scaleBar";
 export * from "./scaling/clipRules";
 export * from "./scaling/scaling";
 export * from "./scripting/returnPath";

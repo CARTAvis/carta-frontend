@@ -9,18 +9,23 @@ import {observable, runInAction} from "mobx";
 import {AppToaster} from "components/Shared";
 import {
     AnimationMode,
+    BeamOverlayMode,
     BeamType,
     CatalogDatabase,
     CatalogSystemType,
+    DistanceUnit,
     HipsCoord,
     HipsProjection,
     ImageType,
     ImageViewLayer,
+    OverlayCorner,
     Polarizations,
     RadiusUnits,
     RegionId,
     RegionOpacity,
     RestFrameShiftMode,
+    ScaleBarLengthMode,
+    ScaleBarUnit,
     SkyRefIs,
     SpectralSystem,
     SystemType,
@@ -45,6 +50,7 @@ import {
     type WorkspaceRestoreProgress,
     WorkspaceRestorer
 } from "stores";
+import {OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {type FittingImageRequest, type ImageRequestOptions, type MomentImageRequest, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {hashCatalogRows} from "utilities";
@@ -1452,14 +1458,15 @@ describe("WorkspaceRestorer", () => {
         expect(toggleMomentToMatch).toHaveBeenCalledTimes(2);
     });
 
-    test("shows the saved image on the Beam tab after the image in front is chosen", async () => {
+    test("shows the saved images on the Beam and Scale bar tabs after the image in front is chosen", async () => {
         const {appStore} = createSession();
-        const setSelectedFrame = rs.fn();
-        Object.assign(appStore, {overlaySettings: {...(appStore as any).overlaySettings, beam: {setSelectedFrame}}});
+        const [setSelectedFrame, setScaleBarFrame] = [rs.fn(), rs.fn()];
+        Object.assign(appStore, {overlaySettings: {...(appStore as any).overlaySettings, beam: {setSelectedFrame}, scaleBar: {setSelectedFrame: setScaleBarFrame}}});
 
-        await restore(createWorkspace({files: [IMAGE, {id: 2, source: {type: "file", filename: "other.fits"}}], beamSettingsImageId: 2}));
+        await restore(createWorkspace({files: [IMAGE, {id: 2, source: {type: "file", filename: "other.fits"}}], beamSettingsImageId: 2, scaleBarSettingsImageId: 1}));
 
         expect(setSelectedFrame).toHaveBeenCalledWith(appStore.frames[1].frameInfo.fileId);
+        expect(setScaleBarFrame).toHaveBeenCalledWith(appStore.frames[0].frameInfo.fileId);
     });
 
     test("leaves the cursor where it is when the image that it was on is not in front, and says so", async () => {
@@ -2318,6 +2325,64 @@ describe("WorkspaceRestorer", () => {
 
             expect(problems).toEqual(["Could not convert image.fits with the rest frequency 230.5 parsec"]);
             expect(appStore.frames[0].restFreqStore.setCustomVal).not.toHaveBeenCalled();
+        });
+
+        test("restores the scale bar, and the corner of the beam", async () => {
+            const [overlayScaleBarSettings, overlayBeamSettings] = [new OverlayScaleBarStore(), new OverlayBeamStore()];
+            frameOverrides = {hasScaleBarSupport: true, overlayScaleBarSettings, overlayBeamSettings};
+            createSession();
+            const placement = {corner: OverlayCorner.TopLeft, shiftX: 5, shiftY: 6, channelMapMode: BeamOverlayMode.AllPanels};
+            const scaleBar = {
+                visible: true,
+                lengthMode: ScaleBarLengthMode.Fixed,
+                length: 100,
+                unit: ScaleBarUnit.AU,
+                distance: 140,
+                distanceUnit: DistanceUnit.Kiloparsec,
+                labelVisible: false,
+                customLabel: "disk",
+                color: "#00ff00",
+                width: 12,
+                fontSize: 50,
+                ...placement
+            };
+
+            const problems = await restore(createWorkspace({files: [{...IMAGE, scaleBar, beam: {...savedSettings.beam, ...placement}}]}));
+
+            expect(problems).toEqual([]);
+            const {visible: isVisible, labelVisible: isLabelVisible, ...others} = scaleBar;
+            expect(overlayScaleBarSettings).toMatchObject({...others, isVisible, isLabelVisible});
+            expect(overlayBeamSettings).toMatchObject(placement);
+        });
+
+        test("ignores the settings of a scale bar no control would set, and reports one that the image cannot have", async () => {
+            const overlayScaleBarSettings = new OverlayScaleBarStore();
+            const before = {...overlayScaleBarSettings};
+            frameOverrides = {hasScaleBarSupport: true, overlayScaleBarSettings};
+            createSession();
+            const invalid = {
+                visible: "yes",
+                lengthMode: "long",
+                length: 0,
+                unit: "km",
+                distance: -1,
+                distanceUnit: "au",
+                labelVisible: 1,
+                customLabel: 5,
+                color: "",
+                width: 0,
+                fontSize: "big",
+                corner: "center",
+                shiftX: "1",
+                shiftY: null,
+                channelMapMode: "none"
+            };
+            expect(await restore(createWorkspace({files: [{...IMAGE, scaleBar: invalid as any}]}))).toEqual([]);
+            expect({...overlayScaleBarSettings}).toEqual(before);
+
+            frameOverrides = {hasScaleBarSupport: false};
+            createSession();
+            expect(await restore(createWorkspace({files: [{...IMAGE, scaleBar: {visible: true} as any}]}))).toEqual(["Could not show image.fits with its scale bar"]);
         });
 
         test("ignores the settings of a beam no control would set", async () => {

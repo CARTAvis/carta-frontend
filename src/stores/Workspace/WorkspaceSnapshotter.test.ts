@@ -2,8 +2,9 @@ import {type Mock, rs} from "@rstest/core";
 import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 
-import {CatalogDatabase, CatalogSystemType, CatalogType, ImageType, PreferenceKeys, RegionId, WorkspaceItemKind} from "enums";
+import {BeamOverlayMode, CatalogDatabase, CatalogSystemType, CatalogType, ImageType, OverlayCorner, PreferenceKeys, RegionId, ScaleBarUnit, WorkspaceItemKind} from "enums";
 import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
+import {OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {readCatalogTable} from "utilities";
 import {closedSchema} from "utilities/schema/closedSchema";
@@ -216,6 +217,44 @@ describe("WorkspaceSnapshotter", () => {
             beam: {visible: false, color: "#00ff00", type: "solid", width: 2, shiftX: 3, shiftY: -4},
             offsetCoordinates: {center: {x: 5, y: 6}, skyRefIs: 1, shown: true}
         });
+        expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+    });
+
+    test("saves a scale bar that is not as in the preferences, and the corner of the beam", () => {
+        const scaleBar = new OverlayScaleBarStore();
+        const beam = new OverlayBeamStore();
+        const frame = createFrame(0, {hasScaleBarSupport: true, overlayScaleBarSettings: scaleBar, beamProperties: {}, overlayBeamSettings: beam});
+        createSession({frames: [frame], activeFrame: frame});
+        const saved = () => new WorkspaceSnapshotter().capture().workspace;
+
+        expect(saved().files?.[0]).not.toHaveProperty("scaleBar");
+        expect(saved().files?.[0].beam).toEqual({visible: true, color: beam.color, type: beam.type, width: beam.width, shiftX: 0, shiftY: 0});
+
+        scaleBar.setVisible(true);
+        beam.setCorner(OverlayCorner.TopLeft);
+        beam.setChannelMapMode(BeamOverlayMode.AllPanels);
+        expect(saved().files?.[0].scaleBar).toEqual({
+            visible: true,
+            lengthMode: "auto",
+            length: 1,
+            unit: "arcsec",
+            distanceUnit: "pc",
+            labelVisible: true,
+            customLabel: "",
+            color: scaleBar.color,
+            width: scaleBar.width,
+            fontSize: scaleBar.fontSize,
+            corner: "bottom-right",
+            shiftX: 0,
+            shiftY: 0
+        });
+        expect(saved().files?.[0].beam).toMatchObject({corner: "top-left", channelMapMode: "all-panels"});
+
+        scaleBar.setUnit(ScaleBarUnit.AU);
+        scaleBar.setDistance(140);
+        scaleBar.setChannelMapMode(BeamOverlayMode.AllPanels);
+        const workspace = saved();
+        expect(workspace.files?.[0].scaleBar).toMatchObject({unit: "au", distance: 140, channelMapMode: "all-panels"});
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 
@@ -1308,6 +1347,9 @@ describe("WorkspaceSnapshotter", () => {
 
         beam.selectedFileId = 0;
         expect(new WorkspaceSnapshotter().capture().workspace).not.toHaveProperty("beamSettingsImageId");
+
+        Object.assign(appStore, {overlaySettings: {...(appStore as any).overlaySettings, scaleBar: {selectedFileId: 1}}});
+        expect(new WorkspaceSnapshotter().capture().workspace.scaleBarSettingsImageId).toBe(imageId);
     });
 
     test("saves the image toolbar: whether it is expanded, the active layer, and the type of a new region of the image in front", () => {

@@ -4,6 +4,8 @@ import * as AST from "ast_wrapper";
 export interface NumberRule {
     readonly kind: "number";
     readonly min: number;
+    /** Whether the value must be larger than `min`. */
+    readonly isMinExcluded?: boolean;
     /** There is no upper limit without it. */
     readonly max?: number;
     readonly isWhole?: boolean;
@@ -47,7 +49,7 @@ export function isValidSetting(rule: SettingRule, value: unknown): boolean {
             return coordinates.length > 0 && coordinates.every(([key, coordinate]) => (key === "x" || key === "y") && isValidSetting({...rule, kind: "number"}, coordinate));
         }
         case "number":
-            return typeof value === "number" && (rule.isWhole ? Number.isInteger(value) : Number.isFinite(value)) && value >= rule.min && value <= (rule.max ?? Infinity);
+            return typeof value === "number" && (rule.isWhole ? Number.isInteger(value) : Number.isFinite(value)) && (rule.isMinExcluded ? value > rule.min : value >= rule.min) && value <= (rule.max ?? Infinity);
     }
 }
 
@@ -67,7 +69,7 @@ export function describeRule(rule: SettingRule): string {
         case "offset":
             return `{x, y}, with numbers from ${rule.min} to ${rule.max}`;
         case "number":
-            return `a ${rule.isWhole ? "whole " : ""}number ${rule.max === undefined ? `of at least ${rule.min}` : `from ${rule.min} to ${rule.max}`}`;
+            return `a ${rule.isWhole ? "whole " : ""}number ${rule.isMinExcluded ? `above ${rule.min}${rule.max === undefined ? "" : `, up to ${rule.max}`}` : rule.max === undefined ? `of at least ${rule.min}` : `from ${rule.min} to ${rule.max}`}`;
     }
 }
 

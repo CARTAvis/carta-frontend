@@ -43,6 +43,7 @@ import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type BeamSettings, getScaleBar, type ScaleBarSettings, type ScaleBarState, setBeam, setScaleBar} from "./ImageOverlays";
 import {type ChannelMapSettings, imageOf, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setClipRule, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
@@ -546,6 +547,31 @@ export class ScriptingStore {
      */
     setWcsOverlay = (settings: WcsOverlaySettings): void => {
         setWcsOverlay(this.appStore, settings);
+    };
+
+    /** Returns the settings of the scale bar of an image, and what is drawn now, or why nothing is drawn. */
+    getScaleBar = (fileId: number): ScaleBarState => {
+        return getScaleBar(this.appStore, fileId);
+    };
+
+    /**
+     * Changes settings of the scale bar of an image, such as `{isVisible: true, lengthMode: "fixed", length: 100, unit: "au", distance: 140}`.
+     * They have the limits of the settings panel.
+     *
+     * @returns The same as {@link getScaleBar}.
+     * @throws A `ScriptingError` for a setting that cannot have its value, or for a scale bar that cannot be drawn. Then nothing has changed.
+     */
+    setScaleBar = (fileId: number, settings: ScaleBarSettings): ScaleBarState => {
+        return setScaleBar(this.appStore, fileId, settings);
+    };
+
+    /**
+     * Changes settings of the beam of an image, such as `{corner: "top-left", shiftX: 20}`. They have the limits of the settings panel.
+     *
+     * @throws A `ScriptingError` for a setting that does not exist, or that cannot have its value. Then nothing has changed.
+     */
+    setBeam = (fileId: number, settings: BeamSettings): void => {
+        setBeam(this.appStore, fileId, settings);
     };
 
     /**
@@ -1160,6 +1186,9 @@ export class ScriptingStore {
         setSpectralCoordinate: {params: ["fileId", "type", "unit"], job: false},
         setOffsetCoordinates: {params: ["fileId", "settings"], job: false},
         setWcsOverlay: {params: ["settings"], job: false},
+        getScaleBar: {params: ["fileId"], job: false},
+        setScaleBar: {params: ["fileId", "settings"], job: false},
+        setBeam: {params: ["fileId", "settings"], job: false},
         setRegionStyle: {params: ["fileId", "regionId", "settings"], job: false},
         startAnimation: {params: ["settings", "options"], job: true},
         stopAnimation: {params: [], job: false},

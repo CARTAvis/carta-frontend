@@ -19,14 +19,14 @@ function setterOf(key: string): string {
 }
 
 /** @throws A `ScriptingError` when the value holds no settings. */
-function checkObject(value: unknown, parameter: string): asserts value is Record<string, unknown> {
+export function checkObject(value: unknown, parameter: string): asserts value is Record<string, unknown> {
     if (!value || typeof value !== "object" || Array.isArray(value)) {
         throw new ScriptingError("invalid_settings", "Give the settings as an object", parameter);
     }
 }
 
 /** @throws A `ScriptingError` for the first setting that does not exist, or that cannot have its value. */
-function checkSettings(settings: unknown, rules: Rules, parameter: string): asserts settings is Record<string, unknown> {
+export function checkSettings(settings: unknown, rules: Rules, parameter: string): asserts settings is Record<string, unknown> {
     checkObject(settings, parameter);
     for (const [key, value] of Object.entries(settings)) {
         if (!Object.hasOwn(rules, key)) {
@@ -41,7 +41,8 @@ function checkSettings(settings: unknown, rules: Rules, parameter: string): asse
     }
 }
 
-function applySettings(store: object, settings: Record<string, unknown>) {
+/** Gives each setting to the setter of its store. */
+export function applySettings(store: object, settings: Record<string, unknown>) {
     Object.entries(settings).forEach(([key, value]) => (store as StoreWithSetters)[setterOf(key)](value));
 }
 
