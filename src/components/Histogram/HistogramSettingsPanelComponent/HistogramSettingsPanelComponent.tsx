@@ -194,6 +194,8 @@ export class HistogramSettingsPanelComponent extends React.Component<WidgetProps
             isAutoScaledX: widgetStore.isAutoScaledX,
             isAutoScaledY: widgetStore.isAutoScaledY,
             clearXYBounds: widgetStore.clearXYBounds,
+            isLogScaleX: widgetStore.isLogScaleX,
+            setLogScaleX: widgetStore.setLogScaleX,
             isLogScaleY: widgetStore.isLogScaleY,
             handleLogScaleChanged: this.handleLogScaleChanged,
             isMeanRmsVisible: widgetStore.isMeanRmsVisible,

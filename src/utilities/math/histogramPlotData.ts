@@ -1,6 +1,7 @@
 import {type CARTA} from "carta-protobuf";
 
 import {type Point2D} from "models";
+import {type NonlinearAxis} from "utilities/histogram/asinhAxis";
 
 import {clamp} from "./math";
 
@@ -12,7 +13,13 @@ export interface HistogramPlotData {
     yMax: number;
 }
 
-export function getHistogramPlotData(histogram: CARTA.Histogram.$Properties | null | undefined, xBounds?: {min: number; max: number}): HistogramPlotData | null {
+/**
+ * Returns the points of a histogram, in the unit of the image.
+ *
+ * @param xBounds - The range that is shown, in the unit of the image
+ * @param axis - The axis that the bins of the histogram have the same width on. Left out for the usual bins
+ */
+export function getHistogramPlotData(histogram: CARTA.Histogram.$Properties | null | undefined, xBounds?: {min: number; max: number}, axis?: Pick<NonlinearAxis, "toPosition" | "toValue">): HistogramPlotData | null {
     const bins = histogram?.bins;
     const firstBinCenter = histogram?.firstBinCenter;
     const binWidth = histogram?.binWidth;
@@ -26,8 +33,8 @@ export function getHistogramPlotData(histogram: CARTA.Histogram.$Properties | nu
 
     // Truncate array if zoomed in (sidestepping ChartJS bug with off-canvas rendering and speeding up layout)
     if (xBounds && binWidth !== 0 && isFinite(xBounds.min) && isFinite(xBounds.max)) {
-        minIndex = clamp(Math.floor((xBounds.min - firstBinCenter) / binWidth), 0, lastIndex);
-        maxIndex = clamp(Math.ceil((xBounds.max - firstBinCenter) / binWidth), 0, lastIndex);
+        minIndex = clamp(Math.floor(((axis ? axis.toPosition(xBounds.min) : xBounds.min) - firstBinCenter) / binWidth), 0, lastIndex);
+        maxIndex = clamp(Math.ceil(((axis ? axis.toPosition(xBounds.max) : xBounds.max) - firstBinCenter) / binWidth), 0, lastIndex);
     }
 
     const values: Point2D[] = [];
@@ -35,7 +42,8 @@ export function getHistogramPlotData(histogram: CARTA.Histogram.$Properties | nu
     let yMax = Number.NEGATIVE_INFINITY;
     for (let i = minIndex; i <= maxIndex; i++) {
         const y = bins[i] ?? 0;
-        values.push({x: firstBinCenter + binWidth * i, y});
+        const position = firstBinCenter + binWidth * i;
+        values.push({x: axis ? axis.toValue(position) : position, y});
         yMin = Math.min(yMin, y);
         yMax = Math.max(yMax, y);
     }

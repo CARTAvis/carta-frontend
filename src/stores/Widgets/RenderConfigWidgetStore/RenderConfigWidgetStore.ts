@@ -15,6 +15,7 @@ export interface RenderConfigWidgetConfig {
     primaryLineColor: string;
     lineWidth: number;
     linePlotPointSize: number;
+    logScaleX: boolean;
     logScaleY: boolean;
     markerTextVisible: boolean;
     meanRmsVisible: boolean;
@@ -48,6 +49,7 @@ export class RenderConfigWidgetStore
     @observable primaryLineColor: string = "auto-blue";
     @observable lineWidth: number = 1;
     @observable linePlotPointSize: number = 1.5;
+    @observable isLogScaleX: boolean = false;
     @observable isLogScaleY: boolean = true;
     @observable isMarkerTextVisible: boolean = true;
     @observable isMeanRmsVisible: boolean = true;
@@ -93,6 +95,11 @@ export class RenderConfigWidgetStore
 
     @action setMeanRmsVisible = (isMeanRmsVisible: boolean) => {
         this.isMeanRmsVisible = isMeanRmsVisible;
+    };
+
+    /** Sets whether the values have a logarithmic axis. The bins of the histogram are other ones then. */
+    @action setLogScaleX = (isLogScale: boolean) => {
+        this.isLogScaleX = isLogScale;
     };
 
     @action setLogScale = (isLogScale: boolean) => {
@@ -212,6 +219,9 @@ export class RenderConfigWidgetStore
         if (typeof widgetSettings.linePlotPointSize === "number" && widgetSettings.linePlotPointSize >= LineSettings.MIN_POINT_SIZE && widgetSettings.linePlotPointSize <= LineSettings.MAX_POINT_SIZE) {
             this.linePlotPointSize = widgetSettings.linePlotPointSize;
         }
+        if (typeof widgetSettings.logScaleX === "boolean") {
+            this.isLogScaleX = widgetSettings.logScaleX;
+        }
         if (typeof widgetSettings.logScaleY === "boolean") {
             this.isLogScaleY = widgetSettings.logScaleY;
         }
@@ -232,6 +242,7 @@ export class RenderConfigWidgetStore
             primaryLineColor: this.primaryLineColor,
             lineWidth: this.lineWidth,
             linePlotPointSize: this.linePlotPointSize,
+            logScaleX: this.isLogScaleX,
             logScaleY: this.isLogScaleY,
             markerTextVisible: this.isMarkerTextVisible,
             meanRmsVisible: this.isMeanRmsVisible,
@@ -248,6 +259,7 @@ export class RenderConfigWidgetStore
         primaryLineColor: this.primaryLineColor,
         lineWidth: this.lineWidth,
         linePlotPointSize: this.linePlotPointSize,
+        logScaleX: this.isLogScaleX,
         logScaleY: this.isLogScaleY,
         markerTextVisible: this.isMarkerTextVisible,
         meanRmsVisible: this.isMeanRmsVisible,

@@ -68,4 +68,10 @@ describe("getHistogramPlotData", () => {
     test("ignores non-finite zoom bounds", () => {
         expect(getHistogramPlotData(histogram, {min: NaN, max: 3})).toEqual(getHistogramPlotData(histogram));
     });
+
+    test("gives values for bins on another axis, and cuts them by the shown values", () => {
+        const axis = {toPosition: (value: number) => value / 10, toValue: (position: number) => position * 10};
+        expect(getHistogramPlotData(histogram, undefined, axis)?.values.map(({x}) => x)).toEqual([5, 15, 25, 35, 45]);
+        expect(getHistogramPlotData(histogram, {min: 15, max: 25}, axis)).toMatchObject({xMin: 15, xMax: 25});
+    });
 });

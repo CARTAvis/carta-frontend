@@ -107,7 +107,7 @@ describe("RegionAnalysisStore", () => {
                 }),
                 cancelRequest: rs.fn()
             },
-            widgetsStore: {},
+            widgetsStore: {renderConfigWidgets: new Map<string, {isLogScaleX: boolean}>(), histogramWidgets: new Map<string, unknown>()},
             preferenceStore: {isLowBandwidthMode: false},
             animatorStore: {isServerAnimationActive: false, isAnimationActive: false, animationMode: AnimationMode.CHANNEL},
             logStore: {addError: rs.fn()},
@@ -723,6 +723,87 @@ describe("RegionAnalysisStore", () => {
             answer(2, {outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "Not enough memory"}});
             expect(frame.renderConfig.failCubeHistogram).toHaveBeenCalledTimes(1);
             expect(appStore.logStore.addError).toHaveBeenCalledWith("The histogram of the cube of image1.fits: Not enough memory", ["analysis"]);
+        });
+    });
+
+    describe("a logarithmic axis", () => {
+        const settle = () => new Promise(resolve => setTimeout(resolve));
+        const answerQuantiles = async () => {
+            answer(1, {quantiles: {median: 2, q1: 2 - 0.5 * 0.6745, q3: 2, mad: 1}}, 1);
+            await settle();
+            answer(2, {statistics: STATISTICS}, 1);
+            await settle();
+        };
+
+        beforeEach(() => {
+            appStore.widgetsStore.renderConfigWidgets.set("a", {isLogScaleX: true});
+        });
+
+        test("is found once for all channels, and then the histogram of each channel comes with it", async () => {
+            frame.renderConfig.isUsingCubeHistogram = false;
+            store.refresh();
+            store.refresh();
+            // The noise is that of the middle channel.
+            expect(sent()).toHaveLength(1);
+            expect(sent()[0]).toMatchObject({plane: {channel: 1}, quantiles: {}});
+            await answerQuantiles();
+            const axis = store.histogramAxes.find(frame as never, 0);
+            expect(axis?.settings.center).toBe(2);
+            expect(axis?.settings.width).toBeCloseTo(0.5);
+            expect(sent()).toHaveLength(3);
+            expect(sent()[2]).toMatchObject({plane: {channel: 0}, isLive: true, histogram: {asinh: axis?.settings}});
+
+            frame.requiredChannel = 2;
+            store.refresh();
+            expect(store.histogramAxes.find(frame as never, 0)).toBe(axis);
+            appStore.widgetsStore.renderConfigWidgets.clear();
+            store.refresh();
+            expect(cancelled()).toEqual([3]);
+        });
+
+        test("leaves the histogram of a cube to the user, who can stop it", async () => {
+            store.refresh();
+            await answerQuantiles();
+            expect(sent()).toHaveLength(2);
+            const axes = store.histogramAxes;
+            axes.startCube(frame as never, 0);
+            axes.startCube(frame as never, 0);
+            expect(sent()).toHaveLength(3);
+            expect(sent()[2].histogram).toMatchObject({isCube: true, asinh: {center: 2}});
+            answer(3, {progress: 0.5});
+            expect(axes.findCube(frame as never, 0)).toEqual({progress: 0.5});
+            axes.cancelCube(frame as never, 0);
+            expect(axes.findCube(frame as never, 0)).toBeUndefined();
+            expect(cancelled()).toEqual([3]);
+
+            axes.startCube(frame as never, 0);
+            answer(4, {histogram: {binWidth: 1, firstBinCenter: -1, bins: [1, 2], statistics: STATISTICS}});
+            await settle();
+            expect(axes.findCube(frame as never, 0)).toMatchObject({progress: 1, histogram: {bins: [1, 2]}});
+        });
+
+        test("is found again after the file has changed, and after a reconnect", async () => {
+            store.refresh();
+            await answerQuantiles();
+            store.forgetResults(1);
+            expect(store.histogramAxes.find(frame as never, 0)).toBeUndefined();
+            expect(sent()).toHaveLength(3);
+            store.reset();
+            expect(sent()).toHaveLength(4);
+        });
+
+        test("does not exist for an image that cannot be read, or that is not in the backend", async () => {
+            const error = rs.spyOn(console, "error").mockImplementation(() => {});
+            store.refresh();
+            answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}});
+            await settle();
+            store.refresh();
+            expect(sent()).toHaveLength(1);
+            expect(error).toHaveBeenCalledTimes(1);
+            expect(store.histogramAxes.find(frame as never, 0)).toBeUndefined();
+            appStore.activeFrame = makeFrame(8, []);
+            store.refresh();
+            expect(sent()).toHaveLength(1);
         });
     });
 

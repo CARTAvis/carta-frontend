@@ -27,6 +27,8 @@ export class PlotContainerProps {
     opacity?: number;
     isDarkMode?: boolean;
     tickTypeX?: TickType;
+    /** Returns the ticks of an axis that is not linear, by their positions. */
+    getTicksX?: (min: number, max: number) => {value: number; label: string}[];
     tickTypeY?: TickType;
     shouldShowTopAxis?: boolean;
     topAxisTickFormatter?: (value: number, index: number, values: Tick[]) => string | number;
@@ -428,6 +430,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             return true;
         } else if (props.tickTypeX !== nextProps.tickTypeX) {
             return true;
+        } else if (props.getTicksX !== nextProps.getTicksX) {
+            return true;
         } else if (props.tickTypeY !== nextProps.tickTypeY) {
             return true;
         } else if (props.isDarkMode !== nextProps.isDarkMode) {
@@ -542,7 +546,13 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     position: "bottom",
                     min: this.props.xMin,
                     max: this.props.xMax,
-                    afterBuildTicks: (axis: Scale) => this.filterLinearTicks(axis, false),
+                    afterBuildTicks: (axis: Scale) => {
+                        if (this.props.getTicksX) {
+                            axis.ticks = this.props.getTicksX(axis.min, axis.max);
+                        } else {
+                            this.filterLinearTicks(axis, false);
+                        }
+                    },
                     title: {
                         color: labelColor,
                         display: this.props.shouldShowXAxisLabel === undefined ? true : this.props.shouldShowXAxisLabel,
@@ -553,7 +563,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                         display: this.props.shouldShowXAxisTicks === undefined ? true : this.props.shouldShowXAxisTicks,
                         maxRotation: 0,
                         color: labelColor,
-                        callback: PlotContainerComponent.getCallbackForTickType(this.props.tickTypeX ?? TickType.Automatic)
+                        // The ticks of an axis that is not linear have their own labels.
+                        callback: this.props.getTicksX ? (_value, index, ticks) => ticks[index].label : PlotContainerComponent.getCallbackForTickType(this.props.tickTypeX ?? TickType.Automatic)
                     },
                     grid: {
                         z: -1,

@@ -266,6 +266,7 @@ function createSession() {
         setSpatialMatchingEnabled: rs.fn(),
         setSpectralMatchingEnabled: rs.fn(),
         setRasterScalingMatchingEnabled: rs.fn(),
+        canMatchRasterScaling: rs.fn((_frame: unknown) => true),
         setTimeSeriesMember: rs.fn(),
         timeSeriesStore: {isMember: rs.fn((_frame: unknown) => true)},
         activeFrame: undefined as ReturnType<typeof createFrame> | undefined,
@@ -1124,6 +1125,25 @@ describe("WorkspaceRestorer", () => {
         await restore(createWorkspace({files: [{...IMAGE, references: {}}], references: {}}));
 
         expect(appStore.setSpatialMatchingEnabled).not.toHaveBeenCalled();
+    });
+
+    test("keeps the saved range of an image whose raster scaling cannot be matched any more, and says so", async () => {
+        const files = [
+            {...IMAGE, references: {}},
+            {...IMAGE, id: 2, source: {type: "file" as const, filename: "counts.fits"}, references: {raster: 1}, renderConfig: {scaleMin: [1], scaleMax: [2]}}
+        ];
+        const matched = createSession();
+        expect(await restore(createWorkspace({files, references: {raster: 1}}))).toEqual([]);
+        expect(matched.appStore.setRasterScalingMatchingEnabled).toHaveBeenCalledWith(matched.appStore.frames[1], true);
+
+        const {appStore} = createSession();
+        appStore.canMatchRasterScaling.mockReturnValue(false);
+        const problems = await restore(createWorkspace({files, references: {raster: 1}}));
+
+        expect(appStore.setRasterScalingMatchingEnabled).not.toHaveBeenCalled();
+        expect(problems).toHaveLength(1);
+        expect(problems[0]).toContain("there is no conversion from Jy/beam to Jy/beam. The saved clip range is used");
+        expect(appStore.frames[1].renderConfig.applyConfig).toHaveBeenCalledWith(files[1].renderConfig);
     });
 
     test("reports a catalog whose image was not restored, and does not open it", async () => {

@@ -56,7 +56,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
     get plotData(): HistogramPlotData | null {
         const histogram = this.histogramData;
         const {isAutoScaledX, minX, maxX} = this.widgetStore;
-        const plotData = getHistogramPlotData(histogram, !isAutoScaledX && minX != null && maxX != null ? {min: minX, max: maxX} : undefined);
+        const plotData = getHistogramPlotData(histogram, !isAutoScaledX && minX != null && maxX != null ? {min: minX, max: maxX} : undefined, this.widgetStore.axisX);
         if (!plotData || !histogram?.bins) {
             return null;
         }
@@ -239,6 +239,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
                 this.currentHistogram = currentPlotData ? this.histogramData : null;
                 if (currentPlotData) {
                     linePlotProps.data = currentPlotData.values;
+                    linePlotProps.axisX = this.widgetStore.axisX;
 
                     // set line color
                     linePlotProps.lineColor = getColorForTheme(this.widgetStore.primaryLineColor);
