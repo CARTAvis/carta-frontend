@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 * Fixed color blending adding the NaN color of a layer to the other layers. The NaN color is shown only where no visible layer has a value.
 * Fixed the size and the angle on the sky of an image fit, and the size on the sky of ellipses, for pixels that are not square.
+* Fixed the regions of an image fit losing their angle when the pixels are not square. They are polygons then.
 * Fixed the frequencies of images with a time axis before the frequency axis.
 * Fixed the message when an image without sky coordinates cannot be matched. It names the image now.
 * Fixed vectors of matched images with different pixel sizes, which were thicker in one panel than in the other.

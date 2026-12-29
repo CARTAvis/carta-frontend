@@ -28,7 +28,7 @@ import {
     toExponential,
     transformPoint
 } from "utilities";
-import {gaussianOnSky, type GaussianShape} from "utilities/fitting/gaussianOnSky";
+import {ellipseWithoutRotation, gaussianOnSky, type GaussianShape} from "utilities/fitting/gaussianOnSky";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
@@ -594,7 +594,7 @@ export class ImageFittingStore {
         return scale2D(errorInRad, (180 * 3600) / Math.PI);
     };
 
-    /** Creates ellipse regions on the selected image based on the fitting results. */
+    /** Creates ellipse regions on the selected image based on the fitting results. A tilted one is a polygon if the pixels are not square. */
     createRegions = async () => {
         const frame = this.effectiveFrame;
         const params = frame?.fittingResultRegionParams;
@@ -603,15 +603,22 @@ export class ImageFittingStore {
         }
 
         try {
+            let polygonCount = 0;
             const newRegions = await Promise.all(
                 params.map((param, index) => {
                     const name = `Fitting result: Component #${index + 1}`;
                     const {points, rotation} = this.getRegionParamsInReference(frame, param);
-                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, frame.hasSquarePixels ? rotation : 0, name);
+                    if (frame.hasSquarePixels) {
+                        return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
+                    }
+                    const ellipse = ellipseWithoutRotation(points[0], points[1], rotation);
+                    polygonCount += ellipse.isPolygon ? 1 : 0;
+                    return frame.regionSet.addRegionAsync(ellipse.isPolygon ? CARTA.RegionType.POLYGON : CARTA.RegionType.ELLIPSE, ellipse.points, 0, name);
                 })
             );
             newRegions?.forEach(r => r?.setDashLength(2));
-            AppToaster.show(SuccessToast("tick", `Created ${params?.length} ellipse regions.`));
+            const note = polygonCount ? ` ${polygonCount} of them ${polygonCount > 1 ? "are polygons" : "is a polygon"}, because CARTA cannot rotate regions if the pixels of the image are not square.` : "";
+            AppToaster.show(SuccessToast("tick", `Created ${params?.length} ellipse regions.${note}`));
         } catch (err) {
             console.error(err);
         }

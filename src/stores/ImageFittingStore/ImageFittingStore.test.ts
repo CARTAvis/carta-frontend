@@ -3,6 +3,7 @@ import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {configure} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {CoordinateMode, NumberFormatType} from "enums";
 import {AppStore, ImageFittingStore, OverlaySettings} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -168,8 +169,23 @@ describe("ImageFittingStore ellipse regions", () => {
         expect(await createRegionOf({})).toEqual({center: {x: 4, y: 6}, size: {x: 2, y: 1}, rotation: 10});
     });
 
-    test("stay upright where CARTA cannot rotate a region", async () => {
-        expect((await createRegionOf({hasSquarePixels: false})).rotation).toBe(0);
+    test("become polygons where CARTA cannot rotate a region", async () => {
+        const show = rs.spyOn(AppToaster, "show").mockReturnValue(undefined as any);
+        const addRegionAsync = rs.fn(async (_type: CARTA.RegionType, _points: {x: number; y: number}[], _rotation: number, _name: string) => undefined);
+        const center = {x: 4, y: 6};
+        const fittingResultRegionParams = [10, 90, 0].map(rotation => ({points: [center, {x: 2, y: 1}], rotation}));
+        const frame = {fittingResultRegionParams, hasSquarePixels: false, regionSet: {addRegionAsync}} as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame: frame, frames: [frame]} as unknown as AppStore);
+        await new ImageFittingStore().createRegions();
+
+        const [tilted, turned, upright] = addRegionAsync.mock.calls;
+        expect(tilted[0]).toBe(CARTA.RegionType.POLYGON);
+        expect(tilted[1]).toHaveLength(64);
+        // The first corner is at the end of the axis along the angle, which goes from y to the left.
+        expect(tilted[1][0]).toEqual({x: expect.closeTo(4 - 2 * Math.sin(Math.PI / 18)), y: expect.closeTo(6 + 2 * Math.cos(Math.PI / 18))});
+        expect(turned.slice(0, 3)).toEqual([CARTA.RegionType.ELLIPSE, [center, {x: 1, y: 2}], 0]);
+        expect(upright.slice(0, 3)).toEqual([CARTA.RegionType.ELLIPSE, [center, {x: 2, y: 1}], 0]);
+        expect(JSON.stringify(show.mock.calls)).toContain("Created 3 ellipse regions. 1 of them is a polygon");
     });
 
     test("use the pixels of the spatial reference of a matched image", async () => {
