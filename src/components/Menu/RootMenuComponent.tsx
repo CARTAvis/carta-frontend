@@ -12,8 +12,10 @@ import {CARTA_INFO, type ImageViewItem, type Snippet} from "models";
 import {ApiService} from "services";
 import {AppStore, SnippetStore, WidgetsStore} from "stores";
 import {toFixed} from "utilities";
+import {pythonConnectionOf, sessionAddressOf} from "utilities/scripting/connectionText";
 
 import {ToolbarMenuComponent} from "./ToolbarMenu/ToolbarMenuComponent";
+import {ScriptConnectionComponent} from "./ScriptConnectionComponent";
 
 import "./RootMenuComponent.scss";
 
@@ -198,6 +200,7 @@ export class RootMenuComponent extends React.Component {
         const connectionStatus = appStore.backendService.connectionStatus;
 
         const serverMenu: React.ReactNode[] = [];
+        const isDesktopApp = document.URL.startsWith("file");
 
         const apiService = appStore.apiService;
         if (apiService.authenticated && ApiService.runtimeConfig.dashboardAddress) {
@@ -228,22 +231,35 @@ export class RootMenuComponent extends React.Component {
                 text="Copy session URL to clipboard"
                 onClick={async () => {
                     try {
-                        const url = new URL(document.URL);
-                        if (url.protocol.startsWith("file")) {
-                            const socketUrl = url.searchParams.get("socketUrl");
-                            const token = url.searchParams.get("token");
-                            const httpUrl = socketUrl?.replace("ws", "http");
-                            const finalUrl = `${httpUrl}?token=${token}`;
-                            await copyToClipboardWithToast(finalUrl, "Session URL copied!");
-                        } else {
-                            await copyToClipboardWithToast(document.URL, "Session URL copied!");
-                        }
+                        await copyToClipboardWithToast(isDesktopApp ? sessionAddressOf(document.URL).url : document.URL, "Session URL copied!");
                     } catch (err) {
                         console.error(err);
                     }
                 }}
             />
         );
+        if (appStore.scripting.connection.isPossible) {
+            const address = sessionAddressOf(document.URL);
+            // Without a token, the script needs the login of the user.
+            const isLoginNeeded = !address.hasToken && !!ApiService.runtimeConfig.tokenRefreshAddress;
+            serverMenu.push(
+                <MenuDivider key="python-divider" />,
+                <MenuItem
+                    key="copy-python"
+                    className="python-connection-item"
+                    multiline={true}
+                    text={
+                        <React.Fragment>
+                            Copy Python connection
+                            <br />
+                            <small className={Classes.TEXT_MUTED}>{isLoginNeeded ? "Works only for someone who is logged in as you" : "Anyone who has this text can control this session"}</small>
+                        </React.Fragment>
+                    }
+                    onClick={() => copyToClipboardWithToast(pythonConnectionOf(address, appStore.backendService.sessionId), "Python connection copied!")}
+                    data-testid="copy-python-connection"
+                />
+            );
+        }
         let serverSubMenu: React.ReactNode;
         if (serverMenu.length) {
             serverSubMenu = (
@@ -525,6 +541,8 @@ export class RootMenuComponent extends React.Component {
                 >
                     Documentation will open in a new tab. Please ensure any popup blockers are disabled.
                 </Alert>
+                {/* The first of the group at the right, so that it moves nothing when it comes. */}
+                <ScriptConnectionComponent />
                 {appStore.shouldShowNewRelease && (
                     <PopoverNext content={newReleaseMessage} placement="bottom-end" shouldReturnFocusOnClose={false}>
                         <Tooltip content="New release available!" position={Position.BOTTOM_RIGHT}>

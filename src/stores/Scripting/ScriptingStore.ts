@@ -1,9 +1,12 @@
+import type {CARTA} from "carta-protobuf";
 import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
+import {observable} from "mobx";
 
 import {InvalidWorkspaceError, type Workspace, WorkspaceWriteError} from "models";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
 
+import {type AddedKind, type AddedObject, listAdded, removeAdded} from "./AddedObjects";
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
 import {AnimationJob, type AnimationSettings, type AnimationState, animationStateOf} from "./AnimationJob";
 import {
@@ -23,8 +26,8 @@ import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
-import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
-import {type ChannelMapSettings, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
+import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type ChannelMapSettings, imageOf, type OffsetCoordinateSettings, type RasterScalingSettings, setChannelMap, setOffsetCoordinates, setRasterScaling, setSpectralCoordinate, setSpectralSystem} from "./ImageSettings";
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
@@ -33,6 +36,8 @@ import {getPreferences, resetPreferences, type ScriptingPreference, setPreferenc
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
 import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, stateOf, type TextBoxOptions} from "./RegionTools";
+import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
+import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
@@ -88,11 +93,17 @@ export class ScriptingStore {
     private nextId = 1;
     /** The ID of the latest notice that `alerts` returned */
     private lastNoticeId = 0;
-    private readonly jobs = new Map<number, ScriptingJob>();
+    private readonly jobs = observable.map<number, ScriptingJob>({}, {deep: false});
     private readonly generation: ImageGenerationJobs;
     private readonly pvPreviews: PvPreviews;
+    /** What changes in the session, and what scripts have added to it. */
+    readonly activity: ScriptActivity;
+    /** What the user sees of the scripts, and the stop. */
+    readonly connection: ScriptConnection;
 
     constructor(private readonly appStore: AppStore) {
+        this.activity = new ScriptActivity(appStore);
+        this.connection = new ScriptConnection(appStore, () => Array.from(this.jobs.values()));
         this.pvPreviews = new PvPreviews(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
@@ -101,6 +112,31 @@ export class ScriptingStore {
             () => this.jobs.values()
         );
     }
+
+    /**
+     * Notes a request before it runs, for the sign and the log.
+     *
+     * @throws A `ScriptingError` when the user has stopped the scripts.
+     */
+    receive({action, target, parameters}: CARTA.ScriptingRequest.$Properties) {
+        if (this.connection.isStopped) {
+            this.connection.noteRefusal();
+            throw new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA");
+        }
+        this.connection.noteRequest(action ?? "", target ?? "", parameters ?? "", isReadingAction(action ?? ""));
+    }
+
+    /**
+     * Tells the user the name of the script, such as that of an agent. The sign for scripts shows it.
+     *
+     * @throws A `ScriptingError` when the name is not text.
+     */
+    introduce = (name: string): void => {
+        if (typeof name !== "string") {
+            throw new ScriptingError("invalid_settings", "Give the name as text", "name");
+        }
+        this.connection.introduce(name);
+    };
 
     /** Returns the version of this interface and its methods. */
     describe = (): {apiVersion: number; methods: Record<string, MethodDescription>} => {
@@ -341,7 +377,12 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startContours = (fileId: number, settings?: ContourSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startContours(this.nextId++, this.appStore, fileId, settings)), options);
+        const isNew = !imageOf(this.appStore, fileId).contourConfig.isEnabled;
+        const job = this.add(startContours(this.nextId++, this.appStore, fileId, settings));
+        if (isNew) {
+            this.activity.addedContours.add(imageOf(this.appStore, fileId));
+        }
+        return this.waitFor(job, options);
     };
 
     /**
@@ -350,7 +391,12 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startVectorOverlay = (fileId: number, settings?: VectorOverlaySettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startVectorOverlay(this.nextId++, this.appStore, fileId, settings)), options);
+        const isNew = !imageOf(this.appStore, fileId).vectorOverlayConfig.isEnabled;
+        const job = this.add(startVectorOverlay(this.nextId++, this.appStore, fileId, settings));
+        if (isNew) {
+            this.activity.addedVectorOverlays.add(imageOf(this.appStore, fileId));
+        }
+        return this.waitFor(job, options);
     };
 
     /**
@@ -439,6 +485,38 @@ export class ScriptingStore {
     };
 
     /**
+     * Returns what changed in the session after the change number `since`, with the source of each change. Only the last change of each kind
+     * is kept, such as the last place of a region.
+     *
+     * @throws A `ScriptingError` when an option is not valid.
+     */
+    getChanges = async (since: number = 0, options?: ChangesOptions): Promise<SessionChanges> => {
+        if (!Number.isInteger(since) || since < 0) {
+            throw new ScriptingError("invalid_settings", "Give the number of the last change that you know", "since");
+        }
+        if (options?.source !== undefined && !["user", "script", "unknown"].includes(options.source)) {
+            throw new ScriptingError("invalid_settings", "The source must be one of: user, script, unknown", "options.source");
+        }
+        return this.activity.changesSince(since, options);
+    };
+
+    /** Lists what scripts have added to the session and is still there. */
+    listAdded = (): AddedObject[] => {
+        return listAdded(this.appStore, this.activity);
+    };
+
+    /**
+     * Removes what scripts have added: regions, contours, vector overlays, catalogs, images, color blendings and widgets. It leaves what
+     * the user has changed since, and images that something of the user needs.
+     *
+     * @param kinds - removes only these kinds. The default is all.
+     * @throws A `ScriptingError` for a kind that does not exist.
+     */
+    removeAdded = (kinds?: AddedKind[] | null): {removed: AddedObject[]; kept: AddedObject[]} => {
+        return removeAdded(this.appStore, this.activity, kinds);
+    };
+
+    /**
      * Selects regions of an image. An empty list selects none.
      *
      * @throws A `ScriptingError` when the image is not open, or has no such region.
@@ -472,7 +550,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the image has no text annotation with the ID.
      */
     measureText = (fileId: number, regionId: number, options?: TextBoxOptions): Promise<TextBox> => {
-        return measureText(this.appStore, fileId, regionId, options);
+        return measureText(this.appStore, fileId, regionId, options, this.activity.runCall.bind(this.activity));
     };
 
     /** Lists the open widgets, docked and floating. */
@@ -486,7 +564,12 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when CARTA cannot open a widget of this type.
      */
     showWidget = (type: string, options?: ShowWidgetOptions): ScriptingWidget => {
-        return showWidget(this.appStore, type, options);
+        const openIds = listWidgets(this.appStore).map(({id}) => id);
+        const widget = showWidget(this.appStore, type, options);
+        if (!openIds.includes(widget.id)) {
+            this.activity.addedWidgets.add(widget.id);
+        }
+        return widget;
     };
 
     /**
@@ -803,8 +886,24 @@ export class ScriptingStore {
 
     private add<T extends ScriptingJob>(job: T): T {
         this.jobs.set(job.id, job);
+        this.activity.followJob(job, () => this.noteAdded(job));
         this.removeOldJobs();
         return job;
+    }
+
+    /** Notes the images and the catalogs that a job has added. */
+    private noteAdded(job: ScriptingJob) {
+        if (job instanceof ImageGenerationJob) {
+            this.activity.addImages(job.images.map(image => image.fileId));
+        } else if (job instanceof HipsJob) {
+            this.activity.addImages([job.result?.fileId]);
+        } else if (job instanceof ImageFittingJob) {
+            this.activity.addImages([job.result?.modelImage, job.result?.residualImage]);
+        } else if (job instanceof CatalogLoadJob && job.result) {
+            this.activity.addCatalog(job.result.catalogId);
+        } else if (job instanceof CatalogQueryJob) {
+            job.result?.catalogs.forEach(catalog => this.activity.addCatalog(catalog.catalogId));
+        }
     }
 
     /** Removes the oldest ended jobs when more than `MAX_ENDED_JOBS` have ended. */
@@ -902,6 +1001,10 @@ export class ScriptingStore {
         clearRegions: {params: ["fileId", "options"], job: false},
         exportRegions: {params: ["fileId", "settings"], job: false},
         measureText: {params: ["fileId", "regionId", "options"], job: false},
+        getChanges: {params: ["since", "options"], job: false},
+        listAdded: {params: [], job: false},
+        removeAdded: {params: ["kinds"], job: false},
+        introduce: {params: ["name"], job: false},
         screenshot: {params: ["options"], job: false}
     };
 }

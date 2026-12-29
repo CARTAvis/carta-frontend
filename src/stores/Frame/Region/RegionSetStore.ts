@@ -9,6 +9,7 @@ import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotati
 import {newRegionId} from "stores/Frame/Region/RegionIds";
 import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
 
+import {copyRegionOrigin} from "./regionOrigin";
 import {RegionStore} from "./RegionStore";
 
 type AdjacentRegionOptions = {
@@ -862,6 +863,7 @@ export class RegionSetStore {
                     newRegion.setOpacity(region.opacity);
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
+                    copyRegionOrigin(region, newRegion);
                 }
             }
         }

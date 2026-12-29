@@ -1,0 +1,58 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.script-connection-button {
+    flex-shrink: 0;
+    margin-right: 6px;
+    white-space: nowrap;
+}
+
+// Only the icon, before the sign pushes the toolbar.
+@media (max-width: 1300px) {
+    .script-connection-text {
+        display: none;
+    }
+}
+
+// The toolbar fills the window here. Float above its end, so that the user can always stop a script, and nothing moves.
+@media (max-width: 1170px) {
+    .script-connection {
+        position: fixed;
+        top: 6px;
+        right: 4px;
+        // Above the buttons of the toolbar.
+        z-index: 10;
+        background: $light-gray5;
+        border-radius: 3px;
+
+        .#{$ns}-dark & {
+            background: $dark-gray2;
+        }
+    }
+
+    .script-connection-button {
+        margin-right: 0;
+    }
+}
+
+.script-connection-content {
+    width: 300px;
+    padding: 12px;
+
+    p {
+        margin: 4px 0 8px;
+    }
+
+    .script-connection-actions {
+        margin-bottom: 12px;
+        font-size: 12px;
+
+        > div {
+            display: flex;
+            gap: 8px;
+
+            > :first-child {
+                flex: 0 0 75px;
+            }
+        }
+    }
+}

@@ -15,13 +15,14 @@ export interface TextBox {
  * Measures the box of a text annotation, as `SimpleShapeRegionComponent` draws it.
  *
  * @param shouldFit - makes the box as large as the text first.
+ * @param run - runs the change of the box.
  */
-export async function textBoxOf(region: TextAnnotationStore, aspectRatio: number, shouldFit: boolean): Promise<TextBox> {
+export async function textBoxOf(region: TextAnnotationStore, aspectRatio: number, shouldFit: boolean, run: <T>(change: () => T) => T = change => change()): Promise<TextBox> {
     const {default: konva} = await import("konva");
     const style = {text: region.text, fontSize: region.fontSize, fontFamily: region.font, fontStyle: region.fontStyle};
     if (shouldFit) {
         const text = new konva.Text(style);
-        region.setControlPoint(1, {x: (Math.ceil(text.width() + PADDING) * devicePixelRatio) / aspectRatio, y: Math.ceil(text.height() + PADDING) * devicePixelRatio}, true);
+        run(() => region.setControlPoint(1, {x: (Math.ceil(text.width() + PADDING) * devicePixelRatio) / aspectRatio, y: Math.ceil(text.height() + PADDING) * devicePixelRatio}, true));
         text.destroy();
     }
     const {x: width, y: height} = region.size;
