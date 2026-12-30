@@ -20,6 +20,23 @@ interface SafeNumericInputState {
     isFocused: boolean;
 }
 
+/**
+ * Runs a handler that can write another text into the input, such as the old value after one that is refused. React and Blueprint do not
+ * notice such a change, and can show the refused text again. So tell them with the event of a user who types.
+ */
+function runAndSyncText(input: HTMLInputElement, handler: () => void): void {
+    const typedText = input.value;
+    handler();
+    const text = input.value;
+    if (text === typedText) {
+        return;
+    }
+    // React ignores the event if it has seen the text before. It sees each text that is set on the element, but not with the setter of the class.
+    input.value = typedText;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, text);
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+}
+
 @observer
 export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
     private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
@@ -148,7 +165,7 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
     };
 
     render() {
-        const {onBlur, ...otherProps} = this.props;
+        const {onBlur, onKeyDown, ...otherProps} = this.props;
         delete otherProps.intOnly;
 
         return (
@@ -159,7 +176,8 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
                 onKeyDownCapture={this.handleKeyDownCapture}
                 onValueChange={this.safeHandleValueChanged}
                 value={this.displayedValue}
-                onBlur={onBlur ?? this.handleOnBlur}
+                onBlur={onBlur ? ev => runAndSyncText(ev.currentTarget, () => onBlur(ev)) : this.handleOnBlur}
+                onKeyDown={onKeyDown && (ev => runAndSyncText(ev.currentTarget, () => onKeyDown(ev)))}
                 onFocus={this.handleOnFocus}
                 inputRef={this.setInputRef}
             />

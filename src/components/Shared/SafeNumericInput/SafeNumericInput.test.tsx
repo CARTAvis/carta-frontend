@@ -68,4 +68,15 @@ describe("SafeNumericInput", () => {
         rerender(<SafeNumericInput {...GB_LIMIT} value={0.7} onValueChange={onValueChange} />);
         expect(input).toHaveValue("0.7");
     });
+
+    it.each(["blur", "keyDown"] as const)("keeps the old text after a refused one, also when it is drawn again (%s)", event => {
+        const refuse = (ev: React.SyntheticEvent<HTMLInputElement>) => void (ev.currentTarget.value = "12:30:00");
+        const props = {allowNumericCharactersOnly: false, value: "12:30:00", onBlur: refuse, onKeyDown: refuse};
+        const {rerender} = render(<SafeNumericInput {...props} />);
+        const input = screen.getByRole("textbox");
+        fireEvent.change(input, {target: {value: "1:91:00"}});
+        fireEvent[event](input, {key: "Enter"});
+        rerender(<SafeNumericInput {...props} placeholder="X" />);
+        expect(input).toHaveValue("12:30:00");
+    });
 });
