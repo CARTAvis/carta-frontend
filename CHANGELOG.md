@@ -151,6 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed removing a contour level after dragging removing another level ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the Animator skipping polarizations in a narrow widget ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the arrow keys moving a region while a control has the focus ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed the First, Prev, Next and Last buttons of the Animator being clickable during playback, and dates that do not exist being accepted as a custom epoch ([#3271](https://github.com/CARTAvis/carta-frontend/issues/3271)).
 * Fixed closed contour views still reacting to changes ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed line profiles in the Spatial Profiler losing their polarization ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the rest frequency panel of a color-blended image pointing at a missing image after an image is closed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
