@@ -94,7 +94,7 @@ describe("setClip", () => {
         const animatorStore = observable({isAnimationActive: false});
         const region = {regionId: 5, isClosedRegion: true, regionType: 3, controlPoints: [], rotation: 0};
         const getRegion = (id: number) => [region, {...region, regionId: 6, isClosedRegion: false}].find(({regionId}) => regionId === id);
-        const frame = observable({frameInfo: {fileId: 3}, renderConfig, getRegion, regionSet: {regions: [region]}, channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0}, {}, {deep: false});
+        const frame = observable({frameInfo: {fileId: 3}, renderConfig, getRegion, regionSet: {regions: [region]}, shownChannel: 0, shownStokes: 0, isChosenPlaneShown: true}, {}, {deep: false});
         const calculate = rs.fn(() => ({result: Promise.resolve({result: histogram})}));
         const store = new ScriptingStore({
             frames: [frame],
@@ -108,7 +108,7 @@ describe("setClip", () => {
 
     test("ends after the rule is applied", async () => {
         const {frame, renderConfig, store} = createSession();
-        runInAction(() => (frame.requiredChannel = 5));
+        runInAction(() => (frame.isChosenPlaneShown = false));
         let isDone = false;
         const done = store.setClip(3, {rule: ClipRule.AUTO}).then(() => (isDone = true));
         await Promise.resolve();
@@ -117,7 +117,7 @@ describe("setClip", () => {
         runInAction(() => (renderConfig.isClipRulePending = false));
         await Promise.resolve();
         expect(isDone).toBe(false);
-        runInAction(() => (frame.channel = 5));
+        runInAction(() => (frame.isChosenPlaneShown = true));
         await done;
     });
 

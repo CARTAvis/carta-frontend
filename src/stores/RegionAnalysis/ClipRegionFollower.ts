@@ -44,7 +44,7 @@ export class ClipRegionFollower {
         if (clipRegionId === null || this.appStore.animatorStore.isAnimationActive) {
             return undefined;
         }
-        const shown = this.appStore.regionHistograms.get(frame.frameInfo.fileId)?.get(clipRegionId)?.get(histogramKey(frame.stokes));
-        return shown?.channel === frame.channel && hasPixels(shown.histogram) ? shown.histogram : undefined;
+        const shown = this.appStore.regionHistograms.get(frame.frameInfo.fileId)?.get(clipRegionId)?.get(histogramKey(frame.shownStokes));
+        return shown?.channel === frame.shownChannel && hasPixels(shown.histogram) ? shown.histogram : undefined;
     }
 }

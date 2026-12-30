@@ -2549,6 +2549,41 @@ describe("FrameStore.show", () => {
         frame.show({channel: 1, stokes: 0});
         expect(frame.shown).toEqual({channel: 1, stokes: 0, placeKey: "3:1", histogram: undefined});
     });
+
+    test("tells whether the chosen plane is on the screen, and which plane is", () => {
+        const frame = createFrame();
+        frame.setChannels(2, 1, false);
+        expect([frame.isChosenPlaneShown, frame.shownChannel, frame.shownStokes]).toEqual([false, 2, 1]);
+        frame.show({channel: 2, stokes: 1, histogram});
+        expect(frame.isChosenPlaneShown).toBe(true);
+        for (const [channel, stokes] of [
+            [1, 1],
+            [2, 0]
+        ]) {
+            frame.setChannels(channel, stokes, false);
+            expect([frame.isChosenPlaneShown, frame.shownChannel, frame.shownStokes]).toEqual([false, 2, 1]);
+        }
+        frame.setChannels(2, 1, false);
+        expect(frame.isChosenPlaneShown).toBe(true);
+
+        // Another place, first chosen, and then known to the backend
+        const place = new Map([[3, 1]]);
+        runInAction(() => (frame.axisPlaces.required = place));
+        expect(frame.isChosenPlaneShown).toBe(false);
+        frame.axisPlaces.confirm(place);
+        expect(frame.isChosenPlaneShown).toBe(false);
+        frame.show({channel: 2, stokes: 1, histogram});
+        expect(frame.isChosenPlaneShown).toBe(true);
+    });
+
+    test("waits for the same plane again when the file can have changed", () => {
+        const frame = createFrame();
+        frame.show({channel: 0, stokes: 0, histogram});
+        frame.expectNewPixels();
+        expect([frame.isChosenPlaneShown, frame.shown?.histogram]).toEqual([false, histogram]);
+        frame.show({channel: 0, stokes: 0, histogram});
+        expect(frame.isChosenPlaneShown).toBe(true);
+    });
 });
 
 describe("FrameStore contours and vectors that are on their way", () => {

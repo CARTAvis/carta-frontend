@@ -284,7 +284,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         }
 
         const imageName = frame.filename;
-        const plotName = `channel ${frame.channel} histogram`;
+        const plotName = `channel ${frame.shownChannel} histogram`;
         const linePlotProps: LinePlotComponentProps = {
             xLabel: unitString,
             isDarkMode: appStore.isDarkTheme,

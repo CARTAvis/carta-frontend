@@ -226,6 +226,8 @@ export interface ShownPlane {
     readonly placeKey: string;
     /** Undefined if the plane could not be read */
     readonly histogram: HistogramWithQuartiles | undefined;
+    /** Whether the file can have changed since. The image shows the plane until it arrives again. */
+    readonly isOutdated?: boolean;
 }
 
 export class FrameStore {
@@ -962,13 +964,13 @@ export class FrameStore {
 
     @computed get spectralInfo(): SpectralInfo {
         const spectralInfo: SpectralInfo = {
-            channel: this.channel, // default spectral channel index is along z-axis
+            channel: this.shownChannel, // default spectral channel index is along z-axis
             spectralString: ""
         };
 
         if (this.isSwappedZ) {
             // re-assign spectral channel index along x- or y-axis
-            spectralInfo.channel = this.spectral === 1 ? (this.cursorValue?.position.x ?? this.channel) : (this.cursorValue?.position.y ?? this.channel);
+            spectralInfo.channel = this.spectral === 1 ? (this.cursorValue?.position.x ?? this.shownChannel) : (this.cursorValue?.position.y ?? this.shownChannel);
         }
 
         if (this.frameInfo.fileInfoExtended.depth > 1) {
@@ -1035,7 +1037,7 @@ export class FrameStore {
 
     /** Returns the factor from the values of another image to those of this one, for the shown channels. Undefined if their units cannot be converted. */
     getIntensityFactorFrom(other: FrameStore): number | undefined {
-        return getIntensityFactor({config: other.intensityConfig, channel: other.channel}, {config: this.intensityConfig, channel: this.channel});
+        return getIntensityFactor({config: other.intensityConfig, channel: other.shownChannel}, {config: this.intensityConfig, channel: this.shownChannel});
     }
 
     /** The frequency of all channels, if they are not spectral and the frequency is another axis at one place. Undefined if there is none. */
@@ -1611,7 +1613,7 @@ export class FrameStore {
         const pixel = round2D(this.isPreview && this.previewCursorValue ? this.previewCursorValue?.position : this.cursorValue.position);
         // The center of an image with an even size is between two pixels. The position in a matched image has rounding errors there.
         const halfPixel = 0.5 + 1e-6;
-        return this.cursorValue.channel === this.channel && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
+        return this.cursorValue.channel === this.shownChannel && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
     }
 
     @computed
@@ -1813,11 +1815,32 @@ export class FrameStore {
         this.stokes = stokes;
         renderConfig.setHistChannel(channel);
         renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));
-        const isSamePlane = shown?.channel === channel && shown.stokes === stokes && shown.placeKey === placeKey;
+        const isSamePlane = shown?.channel === channel && shown.stokes === stokes && shown.placeKey === placeKey && !shown.isOutdated;
         if (!isSamePlane || histogram || hasFailed) {
             this.shown = {channel, stokes, placeKey, histogram};
             renderConfig.updateChannelHistogram(histogram);
         }
+    }
+
+    /** The channel on the screen, or the chosen one until the first plane arrives */
+    @computed get shownChannel(): number {
+        return this.shown?.channel ?? this.requiredChannel;
+    }
+
+    /** The Stokes on the screen, or the chosen one until the first plane arrives */
+    @computed get shownStokes(): number {
+        return this.shown?.stokes ?? this.requiredStokes;
+    }
+
+    /** Whether the plane that was chosen last is on the screen: its channel, its Stokes and its places on the other axes. It is there too if it could not be read. */
+    @computed get isChosenPlaneShown(): boolean {
+        const {shown, axisPlaces} = this;
+        return this.isPreview || (!!shown && !shown.isOutdated && shown.channel === this.requiredChannel && shown.stokes === this.requiredStokes && !axisPlaces.isMoving && shown.placeKey === axisPlaces.placeKey);
+    }
+
+    /** The pixels of the file can be others now, so the shown plane has to arrive again. */
+    @action expectNewPixels() {
+        this.shown = this.shown && {...this.shown, isOutdated: true};
     }
 
     /** The rest frequency of the file in Hz, or NaN if it has none, such as in a cube of velocities. */

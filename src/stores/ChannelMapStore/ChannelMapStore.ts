@@ -358,7 +358,7 @@ export class ChannelMapStore {
     @computed get isWaitingForRange(): boolean {
         const channel = this.displayedFrame?.requiredChannel;
         const isPageNew = channel !== undefined && !this.channelArray.includes(channel);
-        return this.isChannelMapEnabled && this.streamedFrames.some(({requiredChannel, renderConfig}) => renderConfig.isRangeOfChannel && (isPageNew || renderConfig.histChannel !== requiredChannel || renderConfig.isClipRulePending));
+        return this.isChannelMapEnabled && this.streamedFrames.some(({requiredChannel, shown, renderConfig}) => renderConfig.isRangeOfChannel && (isPageNew || shown?.channel !== requiredChannel || renderConfig.isClipRulePending));
     }
 
     @computed private get matchedChannels(): Map<FrameStore, number[]> {

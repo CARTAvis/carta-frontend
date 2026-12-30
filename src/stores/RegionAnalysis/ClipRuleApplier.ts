@@ -21,7 +21,7 @@ interface Plane {
 export class ClipRuleApplier {
     private readonly planes = new WeakMap<FrameStore, Plane>();
     private readonly cancels = new Map<FrameStore, () => void>();
-    /** The images that go to another plane, and still have the histogram of the one before */
+    /** The images that show another plane, and still have the histogram of the clip region in the one before */
     private readonly moving = new WeakSet<FrameStore>();
 
     constructor(private readonly appStore: AppStore) {}
@@ -48,20 +48,21 @@ export class ClipRuleApplier {
     /** Returns nothing while there is no rule, or while the range has to stay as it is. An animation would flicker with another range for each channel. */
     private planeOf(frame: FrameStore): Plane | undefined {
         const {appStore} = this;
-        const {clipRule: rule, isUsingCubeHistogram, cubeHistogram, cubeHistogramProgress, channelHistogram, clipRegionId, clipRegionHistogram} = frame.renderConfig;
+        const {clipRule: rule, isUsingCubeHistogram, cubeHistogram, cubeHistogramProgress, clipRegionId, clipRegionHistogram} = frame.renderConfig;
+        const {shown} = frame;
         if (!rule || appStore.animatorStore.isAnimationActive || !appStore.isImageAvailable(frame)) {
             return undefined;
         }
         if (clipRegionId !== null) {
             // A region that moves gives another histogram.
-            return clipRegionHistogram && frame.getRegion(clipRegionId) ? {rule, channel: frame.channel, stokes: frame.stokes, regionId: clipRegionId, histogram: clipRegionHistogram, isOfHistogram: true} : undefined;
+            return clipRegionHistogram && shown && frame.getRegion(clipRegionId) ? {rule, channel: shown.channel, stokes: shown.stokes, regionId: clipRegionId, histogram: clipRegionHistogram, isOfHistogram: true} : undefined;
         }
         if (isUsingCubeHistogram) {
             // The range of a whole cube must not depend on the channel that is shown, so the noise is that of the middle channel.
             const channel = Math.floor((frame.frameInfo.fileInfoExtended.depth || 1) / 2);
-            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.stokes, regionId: null, histogram: cubeHistogram, isOfHistogram: false} : undefined;
+            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.requiredStokes, regionId: null, histogram: cubeHistogram, isOfHistogram: false} : undefined;
         }
-        return channelHistogram && {rule, channel: frame.channel, stokes: frame.stokes, regionId: null, histogram: channelHistogram, isOfHistogram: true};
+        return shown?.histogram && {rule, channel: shown.channel, stokes: shown.stokes, regionId: null, histogram: shown.histogram, isOfHistogram: true};
     }
 
     @action private update(frame: FrameStore, plane: Plane | undefined) {

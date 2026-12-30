@@ -25,7 +25,10 @@ describe("AppStore image export lifecycle", () => {
     beforeEach(() => {
         oldImage = store.activeImage;
         runInAction(() => {
-            store.activeImage = {type: ImageType.FRAME, store: {frameInfo: {fileId: 1}, axisPlaces: new AxisPlaces(() => undefined), overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}} as any;
+            store.activeImage = {
+                type: ImageType.FRAME,
+                store: {frameInfo: {fileId: 1}, axisPlaces: new AxisPlaces(() => undefined), isChosenPlaneShown: true, overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}
+            } as any;
         });
         rs.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
         rs.spyOn(store, "waitForExportData").mockResolvedValue();
@@ -116,7 +119,7 @@ describe("AppStore image export lifecycle", () => {
     });
 
     describe("while data arrives", () => {
-        const frame = observable({frameInfo: {fileId: 1}, overlayStore: {}, axisPlaces: new AxisPlaces(() => undefined), isWaitingForVectorOverlay: true, contourProgress: -1, vectorOverlayStore: {progress: 0.5}});
+        const frame = observable({frameInfo: {fileId: 1}, overlayStore: {}, axisPlaces: new AxisPlaces(() => undefined), isChosenPlaneShown: true, isWaitingForVectorOverlay: true, contourProgress: -1, vectorOverlayStore: {progress: 0.5}});
         beforeEach(() => {
             runInAction(() => {
                 frame.isWaitingForVectorOverlay = true;

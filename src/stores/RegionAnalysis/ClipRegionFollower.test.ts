@@ -20,7 +20,16 @@ const REGION = {regionId: 5, isClosedRegion: true, regionType: 3, controlPoints:
 function createSession() {
     const regions = observable([REGION], {deep: false});
     const frame = observable(
-        {frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], channel: 2, stokes: 0, getRegion: (id: number) => regions.find(({regionId}) => regionId === id)} as unknown as FrameStore,
+        {
+            frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}},
+            polarizations: [],
+            shown: undefined,
+            shownStokes: 0,
+            get shownChannel() {
+                return (this as any).shown?.channel ?? 2;
+            },
+            getRegion: (id: number) => regions.find(({regionId}) => regionId === id)
+        } as unknown as FrameStore,
         {frameInfo: false, getRegion: false},
         {deep: false}
     );
@@ -37,8 +46,9 @@ function createSession() {
     const stops = [new ClipRegionFollower(appStore).follow(), new ClipRuleApplier(appStore).follow()];
     const showImage = (channel: number) =>
         runInAction(() => {
-            frame.channel = channel;
-            renderConfig.updateChannelHistogram(histogramOf(0, 1000));
+            const histogram = histogramOf(0, 1000);
+            frame.shown = {channel, stokes: 0, placeKey: "", histogram};
+            renderConfig.updateChannelHistogram(histogram);
         });
     const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: histogramOf(min, max)}));
     const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));

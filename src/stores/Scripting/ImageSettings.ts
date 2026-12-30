@@ -181,7 +181,6 @@ export async function setClip(appStore: AppStore, fileId: number, settings: Clip
     } else {
         renderConfig.setPercentileRank(percentile as number);
     }
-    const isPlaneShown = () => frame.channel === frame.requiredChannel && frame.stokes === frame.requiredStokes;
     const canWait = () =>
         renderConfig.clipRule === (rule ?? null) &&
         renderConfig.clipRegionId === regionId &&
@@ -190,12 +189,12 @@ export async function setClip(appStore: AppStore, fileId: number, settings: Clip
         !appStore.animatorStore.isAnimationActive &&
         appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE;
     if (regionId !== null) {
-        await when(() => isPlaneShown() || !canWait());
+        await when(() => frame.isChosenPlaneShown || !canWait());
         if (canWait()) {
             await applyClipRegion(appStore, frame, regionId);
         }
     }
-    await when(() => (!renderConfig.isClipRulePending && isPlaneShown()) || !canWait());
+    await when(() => (!renderConfig.isClipRulePending && frame.isChosenPlaneShown) || !canWait());
     if (percentile !== undefined && !RenderConfigStore.isPercentileValid(percentile) && renderConfig.clipRule === null) {
         // The GUI shows it as a custom range.
         renderConfig.setPercentileRank(-1);
@@ -204,7 +203,7 @@ export async function setClip(appStore: AppStore, fileId: number, settings: Clip
 
 /** Uses the histogram of a region as it is now. The one that is shown can be from before the last change of the region. */
 async function applyClipRegion(appStore: AppStore, frame: FrameStore, regionId: number) {
-    const {channel, stokes, renderConfig} = frame;
+    const {shownChannel: channel, shownStokes: stokes, renderConfig} = frame;
     let histogram: CARTA.Histogram.$Properties;
     try {
         const {result} = await appStore.regionAnalyses.calculate({kind: "histogram", frame, channel, stokes, region: requestShapeOf(frame, regionId), histogram: DEFAULT_HISTOGRAM}).result;
@@ -215,7 +214,7 @@ async function applyClipRegion(appStore: AppStore, frame: FrameStore, regionId: 
     if (!hasPixels(histogram)) {
         throw new ScriptingError("unsupported_region", `Region ${regionId} has no pixels with a value`, "settings.regionId");
     }
-    if (renderConfig.clipRegionId === regionId && frame.channel === channel && frame.stokes === stokes) {
+    if (renderConfig.clipRegionId === regionId && frame.shownChannel === channel && frame.shownStokes === stokes) {
         renderConfig.setClipRegionHistogram(histogram);
     }
 }

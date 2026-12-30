@@ -23,6 +23,8 @@ describe("animation jobs", () => {
                 polarizations: [Polarizations.I, Polarizations.Q].slice(0, stokes),
                 channel: 5,
                 stokes: 0,
+                shownChannel: 5,
+                shownStokes: 0,
                 requiredChannel: 5,
                 requiredStokes: 0,
                 spectralSiblings: [],
@@ -75,7 +77,7 @@ describe("animation jobs", () => {
             {},
             {deep: false}
         );
-        const show = (...channels: number[]) => channels.forEach(channel => runInAction(() => (frame.channel = channel)));
+        const show = (...channels: number[]) => channels.forEach(channel => runInAction(() => (frame.channel = frame.shownChannel = channel)));
         return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, animator, frame, show};
     }
 
@@ -84,10 +86,23 @@ describe("animation jobs", () => {
         const {id, settings} = await store.startAnimation({channels: [2, 8], step: 4, frameRate: 10});
         expect(settings).toEqual({mode: "channel", axis: null, playMode: "forward", channels: [2, 8], step: 4, frameRate: 10, loop: false});
         expect([frame.channel, frame.animationChannelRange, animator.isAnimationActive]).toEqual([2, [2, 8], true]);
+        // The backend has not sent the first channel yet.
+        expect(store.getAnimation()).toMatchObject({isPlaying: true, channel: 5});
+        show(2);
         expect(store.getAnimation()).toMatchObject({isPlaying: true, channel: 2});
         show(6);
         expect(animator.isAnimationActive).toBe(false);
         expect(store.getJob(id)).toMatchObject({status: "done", progress: 1, result: {isPlaying: false, mode: "channel", channels: [2, 8]}});
+    });
+
+    test("a range whose end is still on the screen from before is played", async () => {
+        const {store, show} = createSession();
+        const {id} = await store.startAnimation({channels: [2, 5], step: 3});
+        expect(store.getJob(id).status).toBe("running");
+        show(2);
+        expect(store.getJob(id).status).toBe("running");
+        show(5);
+        expect(store.getJob(id).status).toBe("done");
     });
 
     test.each<[AnimationSettings["playMode"], number, number[], number]>([

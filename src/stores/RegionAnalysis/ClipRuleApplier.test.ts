@@ -14,7 +14,7 @@ import {ClipRuleApplier} from "./ClipRuleApplier";
 const HISTOGRAM = {numBins: 4, binWidth: 100, firstBinCenter: 50, bins: [1, 1, 1, 1], mean: 200, stdDev: 1};
 
 function createSession() {
-    const frame = observable({frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], channel: 2, stokes: 0} as unknown as FrameStore, {frameInfo: false}, {deep: false});
+    const frame = observable({frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], shown: undefined, requiredStokes: 0} as unknown as FrameStore, {frameInfo: false}, {deep: false});
     const preference = {percentile: 99.9, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
     const renderConfig = new RenderConfigStore(preference, frame);
     Object.assign(frame, {renderConfig});
@@ -43,8 +43,9 @@ function createSession() {
 /** The backend sends the histogram with the image. */
 function show(frame: FrameStore, channel: number, quartiles?: {median: number; q1: number}) {
     runInAction(() => {
-        frame.channel = channel;
-        frame.renderConfig.updateChannelHistogram({...HISTOGRAM, ...(quartiles && {quartiles})});
+        const histogram = {...HISTOGRAM, ...(quartiles && {quartiles})};
+        frame.shown = {channel, stokes: 0, placeKey: "", histogram};
+        frame.renderConfig.updateChannelHistogram(histogram);
     });
 }
 
@@ -86,19 +87,12 @@ describe("ClipRuleApplier", () => {
         stop();
     });
 
-    test("waits for the histogram of a new plane, also if the image comes back before it", async () => {
+    test("does not wait for quantiles of a plane that could not be read", () => {
         const {frame, renderConfig, sent, stop} = createSession();
         renderConfig.setClipRule(ClipRule.ZSCALE);
         show(frame, 2, {median: 100, q1: 100 - 0.6745});
-        runInAction(() => (frame.channel = 3));
-        expect([renderConfig.isClipRulePending, sent.length]).toEqual([true, 0]);
-        runInAction(() => (frame.channel = 2));
-        expect(renderConfig.isClipRulePending).toBe(false);
-        runInAction(() => (frame.channel = 3));
-        show(frame, 3);
-        expect(sent.map(({request}) => request.channel)).toEqual([3]);
-        await sent[0].answer(200);
-        expect(renderConfig.scaleMinVal).toBeCloseTo(197);
+        runInAction(() => (frame.shown = {channel: 3, stokes: 0, placeKey: "", histogram: undefined}));
+        expect([renderConfig.isClipRulePending, sent.length]).toEqual([false, 0]);
         stop();
     });
 

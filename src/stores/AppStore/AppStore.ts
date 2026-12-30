@@ -3124,6 +3124,7 @@ export class AppStore {
         const {fileId} = frame.frameInfo;
         if (hasChanged) {
             this.tileService.forgetPixels(fileId);
+            frame.expectNewPixels();
             renderConfig.updateCubeHistogram(null, 0);
             this.widgetsStore.lightCurveWidgets.forEach(({curves}) => curves.forEach(curve => curve.forget(frame)));
         }
@@ -4554,7 +4555,7 @@ export class AppStore {
 
     /**
      * Returns what the image view still waits for: "tiles", "channel", "axisPositions", "contours", "vectorOverlay", "catalogs" or "pvPreview".
-     * "channel" means that a shown image has not reached the channel or the Stokes that it is set to. Its tiles may not have been asked for yet.
+     * "channel" means that an image does not show the plane that it is set to. Its tiles may not have been asked for yet.
      * For a channel map, it means that the clip range of the new page is not known yet.
      */
     @computed get pendingDrawing(): string[] {
@@ -4567,7 +4568,7 @@ export class AppStore {
         }
         // A channel map shows other channels, and an animation follows its own.
         const isChannelKnown = !isChannelMapEnabled && !this.animatorStore.isAnimationActive;
-        if (isChannelKnown && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+        if (isChannelKnown && frames.some(frame => this.isImageAvailable(frame) && !frame.isChosenPlaneShown)) {
             pending.push("channel");
         }
         if (this.channelMapStore.isWaitingForRange) {

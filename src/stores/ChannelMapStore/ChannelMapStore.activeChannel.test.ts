@@ -23,7 +23,8 @@ function createPagedMap() {
             channel: 0,
             requiredChannel: 0,
             frameInfo: {fileInfoExtended: {depth: 12}},
-            renderConfig: {histChannel: 0, isRangeOfChannel: true, isClipRulePending: false},
+            shown: {channel: 0},
+            renderConfig: {isRangeOfChannel: true, isClipRulePending: false},
             setChannel: (channel: number) => {
                 channelsSet[index].push(channel);
                 runInAction(() => (frame.requiredChannel = channel));
@@ -99,9 +100,11 @@ test("waits for the clip range of a new page, but not for a range that stays", (
     expect(change({isRangeOfChannel: false})).toBe(false);
     expect(change({isRangeOfChannel: true})).toBe(true);
     // The quantiles of a clip rule come after the histogram.
-    expect(change({histChannel: 3, isClipRulePending: true})).toBe(true);
+    runInAction(() => (frames[0].shown = {channel: 3}));
+    expect(change({isClipRulePending: true})).toBe(true);
     expect(change({isClipRulePending: false})).toBe(false);
-    expect(change({histChannel: 2})).toBe(true);
+    runInAction(() => (frames[0].shown = {channel: 2}));
+    expect(store.isWaitingForRange).toBe(true);
     store.setChannelMapEnabled(false);
     expect(store.isWaitingForRange).toBe(false);
 });

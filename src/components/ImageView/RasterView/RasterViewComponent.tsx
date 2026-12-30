@@ -176,10 +176,9 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         ctx.clearRect(0, 0, w, h);
 
         const render = (frame: FrameStore, selection: PixelSelection, shouldKeepPixels = false): boolean => {
-            const histStokesIndex = frame.renderConfig.stokesIndex;
-            const histChannel = frame.renderConfig.histChannel;
-            // The histogram of a channel is set when the frame of the channel is complete. Until then, the canvas keeps the last picture.
-            const isReady = (frame.channel === histChannel || frame.isPreview || AppStore.Instance.channelMapStore.isChannelMapEnabled) && (frame.stokes === histStokesIndex || frame.polarizations.indexOf(frame.stokes) === histStokesIndex);
+            const {shown} = frame;
+            // While another plane is on its way, the canvas keeps the last picture. The tiles of the shown plane may not be here any more, such as after a new mask.
+            const isReady = !shown || frame.isPreview || (shown.stokes === frame.stokes && (shown.channel === frame.channel || channelMapStore.isChannelMapEnabled));
             if (isReady) {
                 this.updateUniforms(frame, Math.floor(frame.renderWidth), Math.floor(frame.renderHeight), this.props.pixelHighlightValue, selection);
                 this.setBlending(selection);

@@ -403,7 +403,7 @@ export class ContourDialogComponent extends React.Component {
 
         const linePlotProps: LinePlotComponentProps = {
             imageName: dataSource.filename,
-            plotName: dataSource.renderConfig.isUsingCubeHistogramContours && dataSource.renderConfig.cubeHistogram ? "cube histogram" : `channel ${dataSource.renderConfig.histChannel} histogram`,
+            plotName: dataSource.renderConfig.isUsingCubeHistogramContours && dataSource.renderConfig.cubeHistogram ? "cube histogram" : `channel ${dataSource.shownChannel} histogram`,
             xLabel: unitString,
             isDarkMode: appStore.isDarkTheme,
             isLogY: this.widgetStore.isLogScaleY,

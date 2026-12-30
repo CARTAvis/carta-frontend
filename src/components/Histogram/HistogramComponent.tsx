@@ -207,7 +207,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
         }
 
         const imageName = frame.filename;
-        const plotName = `channel ${this.shownHistogram?.channel ?? frame.channel} histogram`;
+        const plotName = `channel ${this.shownHistogram?.channel ?? frame.shownChannel} histogram`;
 
         if (this.isTargetData || !this.currentLinePlotProps) {
             const linePlotProps: LinePlotComponentProps = {

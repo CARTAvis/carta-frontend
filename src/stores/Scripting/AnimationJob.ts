@@ -62,16 +62,18 @@ function nameOf<T extends string>(names: Record<T, number>, value: number): T | 
     return (Object.keys(names) as T[]).find(name => names[name] === value);
 }
 
-/** Returns the index of the shown polarization in the list of the image, where the computed ones come after the stored ones. */
-function polarizationIndexOf({stokes, polarizations, frameInfo}: FrameStore): number {
+/** Returns the index of a Stokes in the list of the image, where the computed ones come after the stored ones. */
+function polarizationIndexOf({polarizations, frameInfo}: FrameStore, stokes: number): number {
     return stokes < (frameInfo.fileInfoExtended.stokes ?? 1) ? stokes : polarizations.indexOf(stokes);
 }
 
 export function animationStateOf({animatorStore, activeFrame, activeImageIndex}: AppStore): AnimationState {
-    // Give the channel on the screen while an animation plays. Otherwise the image shows the channel that it is set to a moment later.
-    const channel = activeFrame && (animatorStore.isAnimationActive ? activeFrame.channel : activeFrame.requiredChannel);
+    // Give the plane on the screen while an animation plays. Otherwise the image shows the plane that it is set to a moment later.
+    const {isAnimationActive} = animatorStore;
+    const channel = isAnimationActive ? activeFrame?.shownChannel : activeFrame?.requiredChannel;
+    const stokes = isAnimationActive ? activeFrame?.shownStokes : activeFrame?.requiredStokes;
     return {
-        isPlaying: animatorStore.isAnimationActive,
+        isPlaying: isAnimationActive,
         mode: nameOf(MODES, animatorStore.animationMode) ?? null,
         axis: (activeFrame && animatorStore.animatedAxis !== undefined && axisNameOf(activeFrame, animatorStore.animatedAxis)) || null,
         playMode: nameOf(PLAY_MODES, animatorStore.playMode) ?? "forward",
@@ -80,7 +82,7 @@ export function animationStateOf({animatorStore, activeFrame, activeImageIndex}:
         fileId: activeFrame?.frameInfo.fileId ?? null,
         channels: activeFrame ? [activeFrame.animationChannelRange[0], activeFrame.animationChannelRange[1]] : null,
         channel: channel ?? null,
-        stokes: (activeFrame && FULL_POLARIZATIONS.get(activeFrame.polarizations[polarizationIndexOf(activeFrame)])) ?? null,
+        stokes: (activeFrame && FULL_POLARIZATIONS.get(activeFrame.polarizations[polarizationIndexOf(activeFrame, stokes ?? 0)])) ?? null,
         axisIndices: activeFrame ? axisIndicesOf(activeFrame, activeFrame.axisPlaces?.shown) : {},
         imageIndex: activeImageIndex
     };
@@ -112,7 +114,7 @@ function isAtChosenTime({activeFrame, timeSeriesStore}: AppStore): boolean {
     if (!timeAxis || timeIndex === undefined) {
         return true;
     }
-    return timeIndex === (timeAxis.isChannelAxis ? frame.channel : frame.axisPlaces.shown.get(timeAxis.axis));
+    return timeIndex === (timeAxis.isChannelAxis ? frame.shownChannel : frame.axisPlaces.shown.get(timeAxis.axis));
 }
 
 /** Follows the positions of an animation that plays its range once, and tells when it is at the end. */
@@ -291,11 +293,12 @@ export class AnimationJob extends ScriptingJob {
         const {appStore} = this;
         const {animatorStore, timeSeriesStore} = appStore;
         const position = () => {
+            // The first plane of the range was asked for, but the old one can still be on the screen. It can be the end of the range.
             switch (mode) {
                 case AnimationMode.CHANNEL:
                     return frame.channel;
                 case AnimationMode.STOKES:
-                    return polarizationIndexOf(frame);
+                    return polarizationIndexOf(frame, frame.stokes);
                 case AnimationMode.FRAME:
                     return appStore.activeImageIndex;
                 case AnimationMode.AXIS:

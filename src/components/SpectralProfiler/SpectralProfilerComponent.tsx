@@ -141,7 +141,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
         if (!frame || !frame.channelValues) {
             return null;
         }
-        const channel = frame.channel;
+        const channel = frame.shownChannel;
         if (channel < 0 || channel >= frame.channelValues.length) {
             return null;
         }

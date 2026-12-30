@@ -1705,7 +1705,7 @@ describe("AppStore.waitForImageData", () => {
 
     /** Shows an image that has reached its channel, and returns it. */
     function showImage() {
-        const frame = observable({frameInfo: {fileId: 99}, axisPlaces: new AxisPlaces(() => undefined), channel: 0, requiredChannel: 0, stokes: 0, requiredStokes: 0, isWaitingForContours: false, isWaitingForVectorOverlay: false});
+        const frame = observable({frameInfo: {fileId: 99}, axisPlaces: new AxisPlaces(() => undefined), isChosenPlaneShown: true, isWaitingForContours: false, isWaitingForVectorOverlay: false});
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as never);
         return frame;
     }
@@ -1714,18 +1714,23 @@ describe("AppStore.waitForImageData", () => {
         const frame = showImage();
         expect(appStore.pendingDrawing).toEqual([]);
         runInAction(() => {
-            frame.requiredChannel = 3;
+            frame.isChosenPlaneShown = false;
             frame.axisPlaces.required = new Map([[3, 1]]);
             frame.isWaitingForContours = true;
             frame.isWaitingForVectorOverlay = true;
         });
         expect(appStore.pendingDrawing).toEqual(["channel", "axisPositions", "contours", "vectorOverlay"]);
         runInAction(() => {
-            frame.channel = 3;
+            frame.isChosenPlaneShown = true;
             frame.axisPlaces.confirm(frame.axisPlaces.required);
             frame.isWaitingForContours = false;
             frame.isWaitingForVectorOverlay = false;
         });
+        expect(appStore.pendingDrawing).toEqual([]);
+
+        // The plane of an image that the backend does not have cannot come.
+        rs.spyOn(appStore, "isImageAvailable").mockReturnValue(false);
+        runInAction(() => (frame.isChosenPlaneShown = false));
         expect(appStore.pendingDrawing).toEqual([]);
     });
 
@@ -1751,7 +1756,7 @@ describe("AppStore.waitForImageData", () => {
     });
 
     test("stops waiting for a channel that never comes, and for a canvas that keeps redrawing", async () => {
-        runInAction(() => (showImage().requiredChannel = 3));
+        runInAction(() => (showImage().isChosenPlaneShown = false));
         rs.spyOn(appStore, "setCanvasUpdated").mockImplementation(rs.fn());
         await expect(appStore.waitForImageData(1100)).resolves.toEqual(["channel", "canvas"]);
     });
