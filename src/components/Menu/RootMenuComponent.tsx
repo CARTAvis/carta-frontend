@@ -18,6 +18,7 @@ import {pythonConnectionOf, sessionAddressOf} from "utilities/scripting/connecti
 
 import {ToolbarMenuComponent} from "./ToolbarMenu/ToolbarMenuComponent";
 import {ScriptConnectionComponent} from "./ScriptConnectionComponent";
+import {ScrollingToolbar} from "./ScrollingToolbar";
 
 import "./RootMenuComponent.scss";
 
@@ -555,9 +556,9 @@ export class RootMenuComponent extends React.Component {
                         <MenuItem text={<WholePixelText text="Help" />} />
                     </Menu>
                 </PopoverNext>
-                <div className="root-menu-toolbar">
+                <ScrollingToolbar>
                     <ToolbarMenuComponent />
-                </div>
+                </ScrollingToolbar>
                 <Alert
                     className={classNames({[Classes.DARK]: appStore.isDarkTheme})}
                     isOpen={this.isDocumentationAlertVisible}
