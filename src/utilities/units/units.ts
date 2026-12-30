@@ -120,6 +120,11 @@ export function formattedFrequency(freqGHz: number): string | null {
     return freqString;
 }
 
+/** Format a spectral value with 4 decimals, or in exponential notation if 4 decimals would lose its digits, such as a wavelength in m. */
+export function formattedSpectralValue(value: number): string {
+    return value !== 0 && Math.abs(value) < 0.1 ? toExponential(value, 6) : toFixed(value, 4);
+}
+
 export function getAngleInRad(arcsec: number): number {
     return isFinite(arcsec) ? (arcsec * Math.PI) / 648000 : NaN;
 }

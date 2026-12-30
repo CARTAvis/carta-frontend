@@ -1325,6 +1325,71 @@ describe("FrameStore.getRegionProperties", () => {
     });
 });
 
+describe("FrameStore spectral text of a channel", () => {
+    // A frame of which the spectral axis has the given header cards. The frame has a WCS, and AST converts every value to 7.
+    const makeFrame = (cards: {name: string; value: string}[], axesNumbers: object = {}): FrameStore => {
+        const names = cards.map(card => card.name);
+        const {fileInfoExtended} = STOKES_CUBEFRAME_INFO;
+        const frame = new FrameStore({
+            ...STOKES_CUBEFRAME_INFO,
+            fileInfoExtended: {
+                ...fileInfoExtended,
+                axesNumbers: {...fileInfoExtended.axesNumbers, ...axesNumbers},
+                headerEntries: [...fileInfoExtended.headerEntries.filter(entry => !names.includes(entry.name ?? "")), ...cards]
+            }
+        } as FrameInfo);
+        runInAction(() => {
+            frame.wcsInfo3D = 1 as AST.FrameSet;
+            frame.spectralFrame = 1 as AST.SpecFrame;
+        });
+        rs.spyOn(AST, "transformSpectralPoint").mockReturnValue(7);
+        return frame;
+    };
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test("shows no velocity for a frequency axis without a rest frequency", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [1e11]} as any);
+        const frame = makeFrame([]);
+        expect(frame.getFreqWithChannel(0).velocityString).toBe("");
+
+        frame.restFreqStore.setCustomVal(102);
+        expect(frame.getFreqWithChannel(0).velocityString).toBe("Velocity: 7.0000 km/s");
+    });
+
+    test("shows no frequency for a velocity axis without a rest frequency", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [1000]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "VRAD"},
+            {name: "CUNIT3", value: "km/s"}
+        ]);
+        expect(frame.getFreqWithChannel(0)).toMatchObject({spectralString: "Radio velocity: 1000.0000 km/s", freqString: ""});
+
+        frame.restFreqStore.setCustomVal(102);
+        expect(frame.getFreqWithChannel(0).freqString).toBe("Frequency: 7.0000 GHz");
+    });
+
+    test("keeps the digits of a wavelength in m", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [5e-7, 5.01e-7]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "WAVE"},
+            {name: "CUNIT3", value: "m"}
+        ]);
+        expect(frame.getFreqWithChannel(0).spectralString).toBe("Vacuum wavelength: 5.000000e-7 m");
+        expect(frame.getFreqWithChannel(1).spectralString).toBe("Vacuum wavelength: 5.010000e-7 m");
+    });
+
+    test("shows the frequency at the cursor if the frequency is on the x axis", () => {
+        // Pixel n of the x axis has the frequency 100 + n Hz. The image has 3 planes.
+        rs.spyOn(AST, "transform3DPointArrays").mockImplementation((_transform: unknown, x: Float64Array, y: Float64Array, z: Float64Array) => ({x: x.map(pixel => 100 + pixel), y, z}));
+        rs.spyOn(FrameStore.prototype, "spectralAxis", "get").mockReturnValue({valid: true, type: {name: "Frequency", code: "FREQ", unit: "Hz"}, ctype: "FREQ", specsys: "", value: 0});
+        rs.spyOn(FrameStore.prototype, "isSpectralCoordinateConvertible", "get").mockReturnValue(false);
+        const frame = makeFrame([], {spatialX: 3, spatialY: 2, spectral: 1, depth: 3});
+        expect(frame.isSwappedZ).toBe(true);
+        expect(frame.getFreqWithChannel(50).spectralString).toBe("Frequency: 150.0000 Hz");
+    });
+});
+
 describe("FrameStore cursor info", () => {
     const {global: overlay, numbers} = AppStore.Instance.overlaySettings;
     let previousSystem: SystemType;
