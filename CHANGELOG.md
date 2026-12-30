@@ -102,6 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed persistent scrollbars in the region list and catalog scatter plot, and fixed the catalog plot widget toolbar being clipped without a scrollbar when the widget is too narrow ([#2848](https://github.com/CARTAvis/carta-frontend/issues/2848)).
 * Fixed Chromium logging two permissions policy errors each time CARTA starts ([#3160](https://github.com/CARTAvis/carta-frontend/issues/3160)).
 * Fixed incorrect color mapping in the Stokes QU scatter plot after applying data smoothing ([#2851](https://github.com/CARTAvis/carta-frontend/issues/2851)).
+* Fixed drawing a region on a point, compass or ruler annotation moving the annotation, and the region dialog ignoring a new world coordinate in an image rotated by 90 degrees ([#3266](https://github.com/CARTAvis/carta-frontend/issues/3266)).
 * Fixed workspaces failing to load images from a non-zeroth HDU with "does not exist" ([#2934](https://github.com/CARTAvis/carta-frontend/issues/2934)).
 * Fixed a text annotation moving away when a corner is entered in world coordinates in the region dialog.
 * Fixed the region dialog accepting a zero or negative compass length, which was then not saved in exported regions.

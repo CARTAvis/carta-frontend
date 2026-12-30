@@ -1139,6 +1139,7 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
                     stageScale: this.props.stageScale,
                     selected: regionSet.selectedRegionIds.has(r.regionId),
                     isFocused,
+                    listening: regionSet.mode !== RegionMode.CREATING,
                     onSelect: this.handleSelect,
                     onDoubleClick: this.handleRegionDoubleClicked
                 };
@@ -1152,7 +1153,6 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
                 } else {
                     const allProps = {
                         ...commonProps,
-                        listening: regionSet.mode !== RegionMode.CREATING,
                         isRegionCornerMode: AppStore.Instance.preferenceStore.isRegionCornerMode
                     };
                     return r.isPolygonalRegion || r.isLineLikeRegion ? <LineSegmentRegionComponent {...allProps} key={r.regionId} /> : <SimpleShapeRegionComponent {...allProps} key={r.regionId} />;

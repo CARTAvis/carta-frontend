@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
 
 import {ZoomPoint} from "models/Zoom/ZoomPoint" with {rstest: "importActual"};
 
@@ -374,6 +375,22 @@ describe("RegionComponents", () => {
 
     test("draws the regions of an open image", () => {
         expect(new RegionComponents(makeProps(false)).render()).toHaveLength(1);
+    });
+
+    test.each([
+        ["point region", CARTA.RegionType.POINT],
+        ["point annotation", CARTA.RegionType.ANNPOINT],
+        ["compass annotation", CARTA.RegionType.ANNCOMPASS],
+        ["ruler annotation", CARTA.RegionType.ANNRULER],
+        ["rectangle", CARTA.RegionType.RECTANGLE],
+        ["line", CARTA.RegionType.LINE]
+    ])("a %s takes the mouse only while no region is created", (_name, regionType) => {
+        const props = makeProps(false);
+        props.regions = [{regionId: 1, regionType}];
+        const isListening = () => (new RegionComponents(props).render() as any)[0].props.listening;
+        expect(isListening()).toBe(true);
+        props.frame.regionSet.mode = RegionMode.CREATING;
+        expect(isListening()).toBe(false);
     });
 
     test("draws nothing for a closed image", () => {
