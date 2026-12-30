@@ -15,6 +15,7 @@ import {type AnimationSettings, type AnimationState, ScriptingAnimation} from ".
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {type RegionInfo, type RegionSettings, ScriptingRegions} from "./ScriptingRegions";
 import {ScriptingSpectralLines, type SpectralLineSettings, type SpectralLinesOptions, type SpectralLinesResult} from "./ScriptingSpectralLines";
+import {VectorOverlayJob, type VectorOverlayJobSettings} from "./VectorOverlayJob";
 
 /** The options of every `start...` method. */
 export interface JobStartOptions {
@@ -293,6 +294,16 @@ export class ScriptingStore implements AnalysisNeedHost {
     };
 
     /**
+     * Starts a job that sets the vector overlay of an open image and draws it. A setting that is left
+     * out keeps the value that the image has. Cancelling the job removes the overlay.
+     *
+     * @throws A `ScriptingError` when the job cannot start. Then the overlay has not changed.
+     */
+    startVectorOverlay = (fileId: number, settings: VectorOverlayJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(VectorOverlayJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
      * Starts a job that runs JavaScript in the page. The code is the body of an async function, as in
      * the snippet editor, and what it returns is the result of the job. The snippet editor does not
      * change. `cancelJob` drops the result, but it cannot stop the code.
@@ -482,6 +493,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startContours: {params: ["fileId", "settings", "options"], job: true},
+        startVectorOverlay: {params: ["fileId", "settings", "options"], job: true},
         startCatalogOverlay: {params: ["catalogId", "settings", "options"], job: true},
         describeCatalog: {params: ["catalogId"], job: false},
         startCatalogFilter: {params: ["catalogId", "filters", "options"], job: true},

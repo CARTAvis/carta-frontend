@@ -41,6 +41,7 @@ export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingRegions";
 export * from "./Scripting/ScriptingSpectralLines";
 export * from "./Scripting/ScriptingStore";
+export * from "./Scripting/VectorOverlayJob";
 export * from "./Snippet/SnippetStore";
 export * from "./SpatialProfileStore/SpatialProfileStore";
 export * from "./SpectralProfileStore/SpectralProfileStore";
