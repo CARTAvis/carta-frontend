@@ -6,6 +6,7 @@ import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceWriteError
 import {ApiService} from "services";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
+import {getSvgText} from "utilities/export/svgExport";
 
 import {type AddedKind, type AddedObject, listAdded, removeAdded} from "./AddedObjects";
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
@@ -1002,6 +1003,29 @@ export class ScriptingStore {
     };
 
     /**
+     * Returns the image view as a vector graphic, as it is now. A script sets the image ratio and waits for the drawing itself, as for a PNG.
+     *
+     * @param format - "svg" or "pdf"
+     * @param backgroundColor - a CSS color. Transparent by default.
+     * @returns the text of the SVG, or the PDF as base64, and the size in pixels.
+     * @throws A `ScriptingError` when the format is unknown, or the view shows no active image.
+     */
+    getVectorImage = async (format: string, backgroundColor: string = "rgba(255, 255, 255, 0)"): Promise<{data: string; width: number; height: number}> => {
+        if (format !== "svg" && format !== "pdf") {
+            throw new ScriptingError("invalid_settings", 'Give the format as "svg" or "pdf"', "format");
+        }
+        const {activeFrame, imageViewConfigStore} = this.appStore;
+        const {getImageViewSvg} = await import("utilities/export/imageViewSvgExport");
+        const svg = activeFrame && imageViewConfigStore.visibleFrames.includes(activeFrame) ? getImageViewSvg(backgroundColor, format === "pdf") : null;
+        if (!svg) {
+            throw new ScriptingError("image_not_open", "The image view shows no active image");
+        }
+        const [width, height] = ["width", "height"].map(name => Number(svg.getAttribute(name)));
+        const data = format === "pdf" ? await (await import("utilities/export/pdfExport")).getPdfBase64(svg) : getSvgText(svg);
+        return {data, width, height};
+    };
+
+    /**
      * Returns the alerts and toasts shown since the last call, the oldest first. The session keeps the latest 200.
      *
      * @param options - `afterId` returns the notices after this ID instead.
@@ -1261,6 +1285,7 @@ export class ScriptingStore {
         cancelJob: {params: ["jobId"], job: false},
         deleteJob: {params: ["jobId"], job: false},
         waitForDrawn: {params: ["options"], job: false},
+        getVectorImage: {params: ["format", "backgroundColor"], job: false},
         alerts: {params: ["options"], job: false},
         setAlertsShown: {params: ["isShown"], job: false},
         listWorkspaces: {params: [], job: false},

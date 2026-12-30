@@ -78,10 +78,12 @@ export function embedRasterAsSvgImage(canvas: HTMLCanvasElement, x: number, y: n
     return image;
 }
 
+export function getSvgText(svgElement: SVGSVGElement): string {
+    return new XMLSerializer().serializeToString(svgElement);
+}
+
 export function downloadSvg(svgElement: SVGSVGElement, filename: string): void {
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgElement);
-    const blob = new Blob([svgString], {type: "image/svg+xml;charset=utf-8"});
+    const blob = new Blob([getSvgText(svgElement)], {type: "image/svg+xml;charset=utf-8"});
     downloadBlob(blob, filename);
 }
 

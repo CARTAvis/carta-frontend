@@ -142,6 +142,16 @@ export function addSrgbColorProfile(pdf: jsPDF): void {
 
 /** Converts an SVG document to a vector PDF and downloads it. */
 export async function downloadPdf(svgElement: SVGSVGElement, filename: string): Promise<void> {
+    (await makePdf(svgElement)).save(filename);
+}
+
+/** Returns the PDF as base64. */
+export async function getPdfBase64(svgElement: SVGSVGElement): Promise<string> {
+    const uri = (await makePdf(svgElement)).output("datauristring");
+    return uri.slice(uri.indexOf(",") + 1);
+}
+
+async function makePdf(svgElement: SVGSVGElement): Promise<jsPDF> {
     const pdfSvg = prepareSvgForPdf(svgElement);
     const svgWidth = Number(pdfSvg.getAttribute("width"));
     const svgHeight = Number(pdfSvg.getAttribute("height"));
@@ -163,5 +173,5 @@ export async function downloadPdf(svgElement: SVGSVGElement, filename: string): 
     await addPdfUnicodeFont(pdf, pdfSvg);
 
     await svg2pdf(pdfSvg, pdf, {x: 0, y: 0, width, height});
-    pdf.save(filename);
+    return pdf;
 }

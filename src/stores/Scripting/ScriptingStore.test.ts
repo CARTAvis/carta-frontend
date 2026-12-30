@@ -927,3 +927,11 @@ describe("getWindowSummary", () => {
         expect(store.connection.isShown).toBe(true);
     });
 });
+
+describe("getVectorImage", () => {
+    test("refuses an unknown format, and a view without an active image", async () => {
+        const store = new ScriptingStore({activeFrame: null, imageViewConfigStore: {visibleFrames: []}} as unknown as AppStore);
+        await expect(store.getVectorImage("png")).rejects.toMatchObject({reason: "invalid_settings"});
+        await expect(store.getVectorImage("pdf")).rejects.toMatchObject({reason: "image_not_open"});
+    });
+});
