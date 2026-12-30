@@ -30,7 +30,7 @@ import {
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
-import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore,type RegionStore} from "stores/Frame";
+import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
