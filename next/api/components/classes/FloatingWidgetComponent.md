@@ -2,7 +2,7 @@
 
 # Class: FloatingWidgetComponent
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L29)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L29)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new FloatingWidgetComponent(): FloatingWidgetComponent;
 readonly static HEADER_HEIGHT: 25 = 25;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L30)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L30)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:30](https
 readonly static ROOT_MENU_HEIGHT: 40 = 40;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L31)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L31)
 
 ## Methods
 
@@ -52,7 +52,7 @@ Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:31](https
 componentDidMount(): void;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L34)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L34)
 
 #### Returns
 
@@ -66,7 +66,7 @@ Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:34](https
 componentDidUpdate(prevProps): void;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L38)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L38)
 
 #### Parameters
 
@@ -86,7 +86,7 @@ Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:38](https
 render(): any;
 ```
 
-Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:160](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L160)
+Defined in: [src/components/FloatingWidget/FloatingWidgetComponent.tsx:160](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/FloatingWidget/FloatingWidgetComponent.tsx#L160)
 
 #### Returns
 

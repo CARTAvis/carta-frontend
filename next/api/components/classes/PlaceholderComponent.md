@@ -2,7 +2,7 @@
 
 # Class: PlaceholderComponent
 
-Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Placeholder/PlaceholderComponent.tsx#L17)
+Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Placeholder/PlaceholderComponent.tsx#L17)
 
 ## Extends
 
@@ -34,7 +34,7 @@ new PlaceholderComponent(): PlaceholderComponent;
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Placeholder/PlaceholderComponent.tsx#L18)
+Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Placeholder/PlaceholderComponent.tsx#L18)
 
 ##### Returns
 
@@ -48,7 +48,7 @@ Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:18](https://git
 render(): any;
 ```
 
-Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Placeholder/PlaceholderComponent.tsx#L32)
+Defined in: [src/components/Placeholder/PlaceholderComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Placeholder/PlaceholderComponent.tsx#L32)
 
 #### Returns
 

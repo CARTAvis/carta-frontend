@@ -48,7 +48,7 @@
 type ColumnFilter = object;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/Tables/FilterableTableComponent.tsx#L17)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/Tables/FilterableTableComponent.tsx#L17)
 
 #### Properties
 
@@ -58,7 +58,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https
 columnFilter: string;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/Tables/FilterableTableComponent.tsx#L17)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/Tables/FilterableTableComponent.tsx#L17)
 
 ##### index
 
@@ -66,7 +66,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https
 index: number;
 ```
 
-Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/Tables/FilterableTableComponent.tsx#L17)
+Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/Tables/FilterableTableComponent.tsx#L17)
 
 ## Variables
 
@@ -76,7 +76,7 @@ Defined in: [src/components/Shared/Tables/FilterableTableComponent.tsx:17](https
 const AppToaster: object;
 ```
 
-Defined in: [src/components/Shared/toaster.ts:18](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/toaster.ts#L18)
+Defined in: [src/components/Shared/toaster.ts:18](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/toaster.ts#L18)
 
 #### Type Declaration
 
@@ -114,7 +114,7 @@ show: (toast) => Promise<void>;
 const AstFonts: Font[];
 ```
 
-Defined in: [src/components/Shared/FontSelect/FontSelect.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/FontSelect/FontSelect.tsx#L38)
+Defined in: [src/components/Shared/FontSelect/FontSelect.tsx:38](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/FontSelect/FontSelect.tsx#L38)
 
 ***
 
@@ -124,7 +124,7 @@ Defined in: [src/components/Shared/FontSelect/FontSelect.tsx:38](https://github.
 const ColormapComponent: React.FC<ColormapComponentProps>;
 ```
 
-Defined in: [src/components/Shared/ColormapComponent/ColormapComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ColormapComponent/ColormapComponent.tsx#L35)
+Defined in: [src/components/Shared/ColormapComponent/ColormapComponent.tsx:35](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ColormapComponent/ColormapComponent.tsx#L35)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/components/Shared/ColormapComponent/ColormapComponent.tsx:35](h
 const DataSourceSelectComponent: any;
 ```
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L16)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L16)
 
 ***
 
@@ -144,7 +144,7 @@ Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.ts
 const PointShapeSelectComponent: any;
 ```
 
-Defined in: [src/components/Shared/PointShapeSelectComponent/PointShapeSelectComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/PointShapeSelectComponent/PointShapeSelectComponent.tsx#L9)
+Defined in: [src/components/Shared/PointShapeSelectComponent/PointShapeSelectComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/PointShapeSelectComponent/PointShapeSelectComponent.tsx#L9)
 
 ***
 
@@ -154,7 +154,7 @@ Defined in: [src/components/Shared/PointShapeSelectComponent/PointShapeSelectCom
 const ProfilerInfoComponent: React.FC<ProfilerInfoComponentProps>;
 ```
 
-Defined in: [src/components/Shared/ProfilerInfo/ProfilerInfoComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ProfilerInfo/ProfilerInfoComponent.tsx#L12)
+Defined in: [src/components/Shared/ProfilerInfo/ProfilerInfoComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ProfilerInfo/ProfilerInfoComponent.tsx#L12)
 
 ***
 
@@ -164,7 +164,7 @@ Defined in: [src/components/Shared/ProfilerInfo/ProfilerInfoComponent.tsx:12](ht
 const SCALING_POPOVER_PROPS: Partial<PopoverProps>;
 ```
 
-Defined in: [src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx#L41)
+Defined in: [src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx:41](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx#L41)
 
 ***
 
@@ -174,7 +174,7 @@ Defined in: [src/components/Shared/ScalingSelectComponent/ScalingSelectComponent
 const ScalingParameterControlComponent: React.FC<ScalingParameterControlProps>;
 ```
 
-Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx#L65)
+Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx:65](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx#L65)
 
 ***
 
@@ -184,7 +184,7 @@ Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParam
 const ScalingSelectComponent: React.FC<ScalingComponentProps>;
 ```
 
-Defined in: [src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx#L43)
+Defined in: [src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx:43](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ScalingSelectComponent/ScalingSelectComponent.tsx#L43)
 
 ***
 
@@ -194,7 +194,7 @@ Defined in: [src/components/Shared/ScalingSelectComponent/ScalingSelectComponent
 const VERTICAL_RANGE_PADDING: 0.05 = 0.05;
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:140](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/LinePlot/LinePlotComponent.tsx#L140)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:140](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/LinePlot/LinePlotComponent.tsx#L140)
 
 ## Functions
 
@@ -204,7 +204,7 @@ Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:140](https://g
 function AnnotationMenuComponent(__namedParameters): any;
 ```
 
-Defined in: [src/components/Shared/AnnotationMenu/AnnotationMenuComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/AnnotationMenu/AnnotationMenuComponent.tsx#L11)
+Defined in: [src/components/Shared/AnnotationMenu/AnnotationMenuComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/AnnotationMenu/AnnotationMenuComponent.tsx#L11)
 
 #### Parameters
 
@@ -224,7 +224,7 @@ Defined in: [src/components/Shared/AnnotationMenu/AnnotationMenuComponent.tsx:11
 function ColormapBlock(__namedParameters): any;
 ```
 
-Defined in: [src/components/Shared/ColormapComponent/ColormapComponent.tsx:138](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ColormapComponent/ColormapComponent.tsx#L138)
+Defined in: [src/components/Shared/ColormapComponent/ColormapComponent.tsx:138](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ColormapComponent/ColormapComponent.tsx#L138)
 
 #### Parameters
 
@@ -262,7 +262,7 @@ Defined in: [src/components/Shared/ColormapComponent/ColormapComponent.tsx:138](
 function CoordNumericInput(__namedParameters): any;
 ```
 
-Defined in: [src/components/Shared/CoordNumericInput/CoordNumericInput.tsx:125](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/CoordNumericInput/CoordNumericInput.tsx#L125)
+Defined in: [src/components/Shared/CoordNumericInput/CoordNumericInput.tsx:125](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/CoordNumericInput/CoordNumericInput.tsx#L125)
 
 #### Parameters
 
@@ -282,7 +282,7 @@ Defined in: [src/components/Shared/CoordNumericInput/CoordNumericInput.tsx:125](
 function copyToClipboardWithToast(value, successMessage?): Promise<boolean>;
 ```
 
-Defined in: [src/components/Shared/toaster.ts:38](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/toaster.ts#L38)
+Defined in: [src/components/Shared/toaster.ts:38](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/toaster.ts#L38)
 
 #### Parameters
 
@@ -306,7 +306,7 @@ Defined in: [src/components/Shared/toaster.ts:38](https://github.com/CARTAvis/ca
 function ErrorToast(message): ToastProps;
 ```
 
-Defined in: [src/components/Shared/toaster.ts:53](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/toaster.ts#L53)
+Defined in: [src/components/Shared/toaster.ts:53](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/toaster.ts#L53)
 
 #### Parameters
 
@@ -330,7 +330,7 @@ function fontSelect(
 ): any;
 ```
 
-Defined in: [src/components/Shared/FontSelect/FontSelect.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/FontSelect/FontSelect.tsx#L46)
+Defined in: [src/components/Shared/FontSelect/FontSelect.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/FontSelect/FontSelect.tsx#L46)
 
 #### Parameters
 
@@ -358,7 +358,7 @@ Defined in: [src/components/Shared/FontSelect/FontSelect.tsx:46](https://github.
 function genMeanRmsMarkers(histogram, isDarkTheme): LineMarker[];
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/LinePlot/LinePlotComponent.tsx#L37)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/LinePlot/LinePlotComponent.tsx#L37)
 
 #### Parameters
 
@@ -387,7 +387,7 @@ Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:37](https://gi
 function getRegionIconOpacity(opacity): number;
 ```
 
-Defined in: [src/components/Shared/regionIcon.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/regionIcon.ts#L6)
+Defined in: [src/components/Shared/regionIcon.ts:6](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/regionIcon.ts#L6)
 
 #### Parameters
 
@@ -407,7 +407,7 @@ Defined in: [src/components/Shared/regionIcon.ts:6](https://github.com/CARTAvis/
 function ImageCoordNumericInput(__namedParameters): any;
 ```
 
-Defined in: [src/components/Shared/CoordNumericInput/CoordNumericInput.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/CoordNumericInput/CoordNumericInput.tsx#L82)
+Defined in: [src/components/Shared/CoordNumericInput/CoordNumericInput.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/CoordNumericInput/CoordNumericInput.tsx#L82)
 
 #### Parameters
 
@@ -427,7 +427,7 @@ Defined in: [src/components/Shared/CoordNumericInput/CoordNumericInput.tsx:82](h
 function RangeSlider(props): any;
 ```
 
-Defined in: [src/components/Shared/Slider/Slider.tsx:72](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/Slider/Slider.tsx#L72)
+Defined in: [src/components/Shared/Slider/Slider.tsx:72](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/Slider/Slider.tsx#L72)
 
 #### Parameters
 
@@ -447,7 +447,7 @@ Defined in: [src/components/Shared/Slider/Slider.tsx:72](https://github.com/CART
 function ResizeDetector(__namedParameters): any;
 ```
 
-Defined in: [src/components/Shared/ResizeDetector/ResizeDetector.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ResizeDetector/ResizeDetector.tsx#L12)
+Defined in: [src/components/Shared/ResizeDetector/ResizeDetector.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ResizeDetector/ResizeDetector.tsx#L12)
 
 #### Parameters
 
@@ -472,7 +472,7 @@ function scalingParameterToSliderValue(
 ): number;
 ```
 
-Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx#L34)
+Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx#L34)
 
 Convert a scaling parameter to its slider position.
 
@@ -506,7 +506,7 @@ Convert a scaling parameter to its slider position.
 function ScrollShadow(__namedParameters): any;
 ```
 
-Defined in: [src/components/Shared/ScrollShadow/ScrollShadow.tsx:5](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ScrollShadow/ScrollShadow.tsx#L5)
+Defined in: [src/components/Shared/ScrollShadow/ScrollShadow.tsx:5](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ScrollShadow/ScrollShadow.tsx#L5)
 
 #### Parameters
 
@@ -528,7 +528,7 @@ Defined in: [src/components/Shared/ScrollShadow/ScrollShadow.tsx:5](https://gith
 function Slider(props): any;
 ```
 
-Defined in: [src/components/Shared/Slider/Slider.tsx:62](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/Slider/Slider.tsx#L62)
+Defined in: [src/components/Shared/Slider/Slider.tsx:62](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/Slider/Slider.tsx#L62)
 
 #### Parameters
 
@@ -553,7 +553,7 @@ function sliderValueToScalingParameter(
 ): number;
 ```
 
-Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx#L50)
+Defined in: [src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/ScalingParameterControlComponent/ScalingParameterControlComponent.tsx#L50)
 
 Convert a slider position back to its scaling parameter.
 
@@ -591,7 +591,7 @@ function SuccessToast(
 ): ToastProps;
 ```
 
-Defined in: [src/components/Shared/toaster.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/toaster.ts#L29)
+Defined in: [src/components/Shared/toaster.ts:29](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/toaster.ts#L29)
 
 #### Parameters
 
@@ -619,7 +619,7 @@ Defined in: [src/components/Shared/toaster.ts:29](https://github.com/CARTAvis/ca
 function WarningToast(message): ToastProps;
 ```
 
-Defined in: [src/components/Shared/toaster.ts:66](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/toaster.ts#L66)
+Defined in: [src/components/Shared/toaster.ts:66](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/toaster.ts#L66)
 
 #### Parameters
 

@@ -2,7 +2,7 @@
 
 # Class: PopoverSettingsComponent
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L14)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L14)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new PopoverSettingsComponent(): PopoverSettingsComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L15)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L15)
 
 #### Returns
 

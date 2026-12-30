@@ -2,7 +2,7 @@
 
 # Class: TelemetryService
 
-Defined in: [src/services/TelemetryService.ts:30](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L30)
+Defined in: [src/services/TelemetryService.ts:30](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L30)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/TelemetryService.ts:30](https://github.com/CARTAvis/ca
 readonly static SERVER_URL: "https://telemetry.cartavis.org" = "https://telemetry.cartavis.org";
 ```
 
-Defined in: [src/services/TelemetryService.ts:33](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L33)
+Defined in: [src/services/TelemetryService.ts:33](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L33)
 
 ## Accessors
 
@@ -24,7 +24,7 @@ Defined in: [src/services/TelemetryService.ts:33](https://github.com/CARTAvis/ca
 get decodedUserId(): string;
 ```
 
-Defined in: [src/services/TelemetryService.ts:59](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L59)
+Defined in: [src/services/TelemetryService.ts:59](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L59)
 
 ##### Returns
 
@@ -40,7 +40,7 @@ Defined in: [src/services/TelemetryService.ts:59](https://github.com/CARTAvis/ca
 get effectiveTelemetryMode(): TelemetryMode;
 ```
 
-Defined in: [src/services/TelemetryService.ts:46](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L46)
+Defined in: [src/services/TelemetryService.ts:46](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L46)
 
 ##### Returns
 
@@ -56,7 +56,7 @@ Defined in: [src/services/TelemetryService.ts:46](https://github.com/CARTAvis/ca
 get isConsentRequired(): boolean;
 ```
 
-Defined in: [src/services/TelemetryService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L54)
+Defined in: [src/services/TelemetryService.ts:54](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L54)
 
 ##### Returns
 
@@ -72,7 +72,7 @@ Defined in: [src/services/TelemetryService.ts:54](https://github.com/CARTAvis/ca
 get static Instance(): TelemetryService;
 ```
 
-Defined in: [src/services/TelemetryService.ts:39](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L39)
+Defined in: [src/services/TelemetryService.ts:39](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L39)
 
 ##### Returns
 
@@ -86,7 +86,7 @@ Defined in: [src/services/TelemetryService.ts:39](https://github.com/CARTAvis/ca
 addFileCloseEntry(id): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:273](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L273)
+Defined in: [src/services/TelemetryService.ts:273](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L273)
 
 #### Parameters
 
@@ -114,7 +114,7 @@ addFileOpenEntry(
 ): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:268](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L268)
+Defined in: [src/services/TelemetryService.ts:268](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L268)
 
 #### Parameters
 
@@ -165,7 +165,7 @@ addSpectralProfileEntry(
 ): void;
 ```
 
-Defined in: [src/services/TelemetryService.ts:277](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L277)
+Defined in: [src/services/TelemetryService.ts:277](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L277)
 
 #### Parameters
 
@@ -209,7 +209,7 @@ addTelemetryEntry(
 ): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:294](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L294)
+Defined in: [src/services/TelemetryService.ts:294](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L294)
 
 #### Parameters
 
@@ -237,7 +237,7 @@ Defined in: [src/services/TelemetryService.ts:294](https://github.com/CARTAvis/c
 checkAndGenerateId(shouldFlush?, shouldForceNewId?): Generator<any, boolean, unknown>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:93](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L93)
+Defined in: [src/services/TelemetryService.ts:93](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L93)
 
 #### Parameters
 
@@ -261,7 +261,7 @@ Defined in: [src/services/TelemetryService.ts:93](https://github.com/CARTAvis/ca
 clearTelemetry(): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:250](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L250)
+Defined in: [src/services/TelemetryService.ts:250](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L250)
 
 #### Returns
 
@@ -275,7 +275,7 @@ Defined in: [src/services/TelemetryService.ts:250](https://github.com/CARTAvis/c
 dispose(): void;
 ```
 
-Defined in: [src/services/TelemetryService.ts:88](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L88)
+Defined in: [src/services/TelemetryService.ts:88](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L88)
 
 #### Returns
 
@@ -289,7 +289,7 @@ Defined in: [src/services/TelemetryService.ts:88](https://github.com/CARTAvis/ca
 flushTelemetry(shouldIncludeEndSession?): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:192](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L192)
+Defined in: [src/services/TelemetryService.ts:192](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L192)
 
 #### Parameters
 
@@ -309,7 +309,7 @@ Defined in: [src/services/TelemetryService.ts:192](https://github.com/CARTAvis/c
 getDb(): Promise<IDBPDatabase<TelemetryDb>>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:255](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L255)
+Defined in: [src/services/TelemetryService.ts:255](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L255)
 
 #### Returns
 
@@ -323,7 +323,7 @@ Defined in: [src/services/TelemetryService.ts:255](https://github.com/CARTAvis/c
 optIn(mode): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:150](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L150)
+Defined in: [src/services/TelemetryService.ts:150](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L150)
 
 #### Parameters
 
@@ -343,7 +343,7 @@ Defined in: [src/services/TelemetryService.ts:150](https://github.com/CARTAvis/c
 optOut(): Promise<void>;
 ```
 
-Defined in: [src/services/TelemetryService.ts:171](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/services/TelemetryService.ts#L171)
+Defined in: [src/services/TelemetryService.ts:171](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TelemetryService.ts#L171)
 
 #### Returns
 

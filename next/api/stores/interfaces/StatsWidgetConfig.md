@@ -2,7 +2,7 @@
 
 # Interface: StatsWidgetConfig
 
-Defined in: [src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts#L10)
+Defined in: [src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts#L10)
 
 The settings that a statistics widget saves in the layout copy of a workspace. A regular layout saves no settings for it.
 
@@ -14,6 +14,6 @@ The settings that a statistics widget saves in the layout copy of a workspace. A
 widgetId: string;
 ```
 
-Defined in: [src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts#L12)
+Defined in: [src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts:12](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Widgets/StatsWidgetStore/StatsWidgetStore.ts#L12)
 
 The own ID of the widget. It stays the same in every session that restores the workspace.

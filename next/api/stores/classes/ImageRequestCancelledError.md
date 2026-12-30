@@ -2,7 +2,7 @@
 
 # Class: ImageRequestCancelledError
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:322](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/ImageGeneration/ImageGenerationRequests.ts#L322)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:322](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/ImageGeneration/ImageGenerationRequests.ts#L322)
 
 The error of a request that makes images, when the request is cancelled.
 
@@ -18,7 +18,7 @@ The error of a request that makes images, when the request is cancelled.
 new ImageRequestCancelledError(): ImageRequestCancelledError;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:323](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/ImageGeneration/ImageGenerationRequests.ts#L323)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:323](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/ImageGeneration/ImageGenerationRequests.ts#L323)
 
 #### Returns
 

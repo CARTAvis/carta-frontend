@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceLeftOutItems
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:157](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Workspace/WorkspaceRestorer.ts#L157)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:157](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Workspace/WorkspaceRestorer.ts#L157)
 
 The images and catalogs that the user chose to open a workspace without, by their workspace IDs.
 
@@ -14,7 +14,7 @@ The images and catalogs that the user chose to open a workspace without, by thei
 catalogIds: number[];
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:159](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Workspace/WorkspaceRestorer.ts#L159)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:159](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Workspace/WorkspaceRestorer.ts#L159)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:159](https://github.com/C
 imageIds: number[];
 ```
 
-Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:158](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Workspace/WorkspaceRestorer.ts#L158)
+Defined in: [src/stores/Workspace/WorkspaceRestorer.ts:158](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Workspace/WorkspaceRestorer.ts#L158)
