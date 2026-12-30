@@ -565,3 +565,20 @@ describe("formatTimeSeriesTickLabels", () => {
         ).toEqual({labels: ["2020-05-31T00:00Z", "2020-05-31T00:00Z"], hasCollisions: true});
     });
 });
+
+describe("parseIsoInScaleToMjdUtc with a date or a time that does not exist", () => {
+    beforeEach(() => {
+        rs.clearAllMocks();
+        (AST.parseDateToMJD as Mock).mockReturnValue(59000);
+        (AST.convertMJD as Mock).mockImplementation(mjd => mjd);
+    });
+
+    test.each(["2026-02-30T00:00:00", "2026-13-01T00:00:00", "2026-00-10T00:00:00", "2026-04-31T00:00:00", "2025-02-29T00:00:00", "2026-01-01T24:00:00", "2026-01-01T12:60:00", "2026-01-01T12:00:60"])("rejects %s", iso => {
+        expect(parseIsoInScaleToMjdUtc(iso, TimeScale.UTC)).toBeNaN();
+        expect(AST.parseDateToMJD).not.toHaveBeenCalled();
+    });
+
+    test.each(["2024-02-29T00:00:00", "2026-12-31T23:59:59.999", "2016-12-31T23:59:60Z", "0001-01-01T00:00:00"])("accepts %s", iso => {
+        expect(parseIsoInScaleToMjdUtc(iso, TimeScale.UTC)).toBe(59000);
+    });
+});

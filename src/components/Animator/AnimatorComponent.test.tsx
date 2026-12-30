@@ -202,6 +202,32 @@ describe("AnimatorComponent", () => {
         component.componentWillUnmount();
     });
 
+    test.each([false, true])("keeps the step buttons from use while an animation runs: %s", isAnimationActive => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            activeFrame: {frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}},
+            activeImageIndex: 0,
+            imageViewConfigStore: {imageNum: 1},
+            widgetsStore: {animatorWidgets: new Map()},
+            timeSeriesStore: {elements: []},
+            animatorStore: {step: 1, isAnimationActive, numericInputType: NumericInputType.FrameRate},
+            channelMapStore: {isChannelMapEnabled: false}
+        } as any);
+        const component = new AnimatorComponent({} as any);
+        component.width = 300;
+        const disabledById = new Map<string, boolean | undefined>();
+        const visit = (node: React.ReactNode) => {
+            if (React.isValidElement<{children?: React.ReactNode; disabled?: boolean; "data-testid"?: string}>(node)) {
+                disabledById.set(node.props["data-testid"] ?? "", node.props.disabled);
+                React.Children.forEach(node.props.children, visit);
+            }
+        };
+        visit(component.render());
+
+        expect(["first", "previous", "next", "last"].map(name => disabledById.get(`animator-${name}-button`))).toEqual(Array(4).fill(isAnimationActive));
+        expect(disabledById.get("animator-play-stop-button")).toBeFalsy();
+        component.componentWillUnmount();
+    });
+
     test.each([false, true])("selects the appropriate control with step two and channel-map mode %s", isChannelMapEnabled => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame: {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},

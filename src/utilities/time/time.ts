@@ -106,13 +106,23 @@ export function parseIsoUtcToMjdUtc(isoUtc: string): number {
     return parseIsoInScaleToMjdUtc(isoUtc, TimeScale.UTC);
 }
 
+/** Whether the date and the time of a complete ISO-8601 date-time exist. AST rolls 30 February over to March. */
+function isExistingDateTime(iso: string): boolean {
+    const date = iso.slice(0, 10);
+    const [hour, minute, second] = iso.slice(11, 19).split(":").map(Number);
+    const parsedDate = new Date(`${date}T00:00:00Z`);
+    const isExistingDate = isFinite(parsedDate.getTime()) && parsedDate.toISOString().startsWith(date);
+    const isLeapSecond = hour === 23 && minute === 59 && second === 60;
+    return isExistingDate && hour < 24 && minute < 60 && (second < 60 || isLeapSecond);
+}
+
 /** Parses a complete ISO-8601 date-time in the selected scale and returns the corresponding MJD in UTC. */
 export function parseIsoInScaleToMjdUtc(iso: string, scale: TimeScale): number {
     const trimmed = iso?.trim() ?? "";
     if (scale !== TimeScale.UTC && /Z$/i.test(trimmed)) {
         return NaN;
     }
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?$/.test(trimmed)) {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?$/.test(trimmed) || !isExistingDateTime(trimmed)) {
         return NaN;
     }
     return parseObsDateToMjdUtc(trimmed.replace(/Z$/i, ""), scale);
