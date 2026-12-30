@@ -42,4 +42,16 @@ describe("getHasFilter", () => {
         expect(hasFilter(dataType, filter)).toBe(isExpected);
         expect(hasFilter(dataType, filter, false)).toBe(false);
     });
+
+    test("keeps a valid filter on an earlier column when a boolean column has an invalid filter", () => {
+        const headers = new Map([
+            ["name", {dataIndex: 0, filter: "Source 1", display: true}],
+            ["flag", {dataIndex: 1, filter: "x", display: true}]
+        ]);
+        const columns = new Map([
+            [0, {dataType: CARTA.ColumnType.String}],
+            [1, {dataType: CARTA.ColumnType.Bool}]
+        ]);
+        expect(getHasFilter(headers, columns)).toBe(true);
+    });
 });
