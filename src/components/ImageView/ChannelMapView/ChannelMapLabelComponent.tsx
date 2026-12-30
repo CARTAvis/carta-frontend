@@ -36,7 +36,8 @@ export class ChannelMapLabelComponent extends React.Component<ChannelMapLabelCom
         if ((channelMapStore.shouldShowFrequencyString || channelMapStore.shouldShowVelocityString) && frame) {
             let freqString: string;
             ({spectralString, velocityString, freqString} = frame.getFreqWithChannel(this.props.channel));
-            if (frame.spectralAxis?.type?.code === SpectralType.VRAD) {
+            const code = frame.spectralAxis?.type?.code;
+            if (code === SpectralType.VRAD || code === SpectralType.VOPT || code === "VELO") {
                 [spectralString, velocityString] = [freqString, spectralString];
             }
         }

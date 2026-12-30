@@ -176,3 +176,9 @@ export function pixelToFluxDensityUnit(pixelUnit: string): string {
     }
     return pixelUnit.replace(/\/beam|\/arcsec\^2|\/arcsec2|\/sr|\/spaxel|\/pixel/i, "");
 }
+
+/** Format a spectral value with 4 decimals, or in exponential notation if the axis scale is too small for 4 decimals, such as a wavelength in m. */
+export function formattedSpectralValue(value: number, axisScale?: number): string {
+    const scale = axisScale !== undefined && isFinite(axisScale) && axisScale > 0 ? axisScale : Math.abs(value);
+    return value !== 0 && isFinite(value) && scale < 1e-3 ? toExponential(value, 6) : toFixed(value, 4);
+}

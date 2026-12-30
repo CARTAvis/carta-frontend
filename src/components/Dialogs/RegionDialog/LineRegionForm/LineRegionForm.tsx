@@ -9,7 +9,7 @@ import {CoordinateMode, InputType} from "enums";
 import {IsValidWcsPoint, Point2D, WCSPoint2D} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, type RegionStore, WCS_PRECISION} from "stores/Frame";
-import {closeTo, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getValueFromArcsecString, isWCSStringFormatValid, length2D} from "utilities";
+import {closeTo, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getValueFromArcsecString, hasPointMoved, isWCSStringFormatValid, length2D} from "utilities";
 
 import "./LineRegionForm.scss";
 
@@ -93,16 +93,10 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
         return false;
     };
 
-    /** Whether the point is not the center. In a rotated image, one world coordinate can change both pixel coordinates. */
-    private isAnotherCenter(point: Point2D | null | undefined): point is Point2D {
-        const {center} = this.props.region;
-        return !!point && isFinite(point.x) && isFinite(point.y) && !(closeTo(point.x, center.x, LineRegionForm.RegionPixelEps) && closeTo(point.y, center.y, LineRegionForm.RegionPixelEps));
-    }
-
     private handleCenterWCSXChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
-            if (this.isAnotherCenter(newPoint)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, LineRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -113,7 +107,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private handleCenterWCSYChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
-            if (this.isAnotherCenter(newPoint)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, LineRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -153,6 +147,17 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
         return false;
     };
 
+    /** Moves an end point of the line. A world coordinate can change both pixel coordinates, such as in a rotated image. */
+    private moveEndPoint = (index: 0 | 1, newPoint: Point2D | null): boolean => {
+        const {region} = this.props;
+        const otherPoint = region.controlPoints[1 - index];
+        if (newPoint && hasPointMoved(newPoint, region.controlPoints[index], LineRegionForm.RegionPixelEps) && hasPointMoved(newPoint, otherPoint, LineRegionForm.RegionPixelEps)) {
+            region.setControlPoint(index, newPoint);
+            return true;
+        }
+        return false;
+    };
+
     private handleStartXValueChange = (value: number, existingValue: number): boolean => {
         if (isFinite(value) && isFinite(existingValue) && !closeTo(value, existingValue, LineRegionForm.RegionPixelEps)) {
             const region = this.props.region;
@@ -173,11 +178,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private handleStartXWCSChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.startWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.startWCS.y});
-            if (newPoint) {
-                const value = newPoint.x;
-                const existingValue = this.startPoint.x;
-                return this.handleStartXValueChange(value, existingValue);
-            }
+            return this.moveEndPoint(0, newPoint);
         }
         return false;
     };
@@ -202,11 +203,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private handleStartYWCSChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.startWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.startWCS.x, y: wcsString});
-            if (newPoint) {
-                const value = newPoint.y;
-                const existingValue = this.startPoint.y;
-                return this.handleStartYValueChange(value, existingValue);
-            }
+            return this.moveEndPoint(0, newPoint);
         }
         return false;
     };
@@ -231,11 +228,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private handleEndXWCSChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.endWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.endWCS.y});
-            if (newPoint) {
-                const value = newPoint.x;
-                const existingValue = this.endPoint.x;
-                return this.handleEndXValueChange(value, existingValue);
-            }
+            return this.moveEndPoint(1, newPoint);
         }
         return false;
     };
@@ -260,11 +253,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private handleEndYWCSChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.endWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.endWCS.x, y: wcsString});
-            if (newPoint) {
-                const value = newPoint.y;
-                const existingValue = this.endPoint.y;
-                return this.handleEndYValueChange(value, existingValue);
-            }
+            return this.moveEndPoint(1, newPoint);
         }
         return false;
     };

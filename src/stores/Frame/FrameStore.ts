@@ -65,6 +65,7 @@ import {
     displayVelocityFromRedshift,
     formattedArcsec,
     formattedFrequency,
+    formattedSpectralValue,
     frequencyFromVelocity,
     getAngleInRad,
     getAnnulusWcsAxisScale,
@@ -944,8 +945,7 @@ export class FrameStore {
             const restFreq = this.restFreqStore.restFreqInHz;
 
             // The channels are along another axis if the spectral axis is that of x or y.
-            const spectralAxis = this.isSwappedZ ? this.getImageAxis(this.spectralNumber) : undefined;
-            const value = spectralAxis ? otherChannelAxisOf(spectralAxis).values[Math.round(spectralInfo.channel)] : undefined;
+            const value = this.isSwappedZ && this.channelInfo?.fromWCS ? this.getSpectralValuesInNativeWcs([spectralInfo.channel])?.[0] : undefined;
             const {spectralString, velocityString, freqString} = this.getFreqWithChannel(spectralInfo.channel, value);
             spectralInfo.spectralString = spectralString;
             spectralInfo.velocityString = velocityString;
@@ -1065,12 +1065,14 @@ export class FrameStore {
         }
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
-        if (!spectralType?.name || !this.channelInfo || spectralValue === undefined) {
+        if (!spectralType?.name || !this.channelInfo || spectralValue === undefined || !isFinite(spectralValue)) {
             return {spectralString: "", velocityString: "", freqString: ""};
         }
         const specsys = this.spectralAxis?.specsys;
         const spectralSystemSuffix = this.spectralSystem ? ` (${this.spectralSystem})` : "";
-        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${toFixed(spectralValue, 4)} ${spectralType.unit ?? ""}`;
+        const {values} = this.channelInfo;
+        const axisScale = this.isSwappedZ || !values.length ? undefined : Math.max(...[values[0], values[Math.floor(values.length / 2)], values[values.length - 1]].filter(isFinite).map(Math.abs));
+        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${formattedSpectralValue(spectralValue, axisScale)} ${spectralType.unit ?? ""}`;
         if (spectralType.code === "FREQ") {
             const freqVal = spectralValue;
             // convert frequency value to unit in GHz

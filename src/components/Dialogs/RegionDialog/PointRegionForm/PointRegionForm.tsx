@@ -9,7 +9,7 @@ import {CoordinateMode, InputType} from "enums";
 import {Point2D} from "models";
 import {AppStore} from "stores";
 import {type PointAnnotationStore, type RegionStore} from "stores/Frame";
-import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid} from "utilities";
+import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, hasPointMoved, isWCSStringFormatValid} from "utilities";
 
 import {WCSPoint2D} from "../../../../models/Point2D/Point2D";
 
@@ -47,16 +47,10 @@ export class PointRegionForm extends React.Component<{region: RegionStore; wcsIn
         return false;
     };
 
-    /** Whether the point is not the center. In a rotated image, one world coordinate can change both pixel coordinates. */
-    private isAnotherCenter(point: Point2D | null | undefined): point is Point2D {
-        const {center} = this.props.region;
-        return !!point && isFinite(point.x) && isFinite(point.y) && !(closeTo(point.x, center.x, PointRegionForm.RegionPixelEps) && closeTo(point.y, center.y, PointRegionForm.RegionPixelEps));
-    }
-
     private handleCenterWCSXChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
-            if (this.isAnotherCenter(newPoint)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, PointRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -67,7 +61,7 @@ export class PointRegionForm extends React.Component<{region: RegionStore; wcsIn
     private handleCenterWCSYChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
-            if (this.isAnotherCenter(newPoint)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, PointRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }

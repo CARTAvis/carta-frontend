@@ -573,7 +573,7 @@ export abstract class AbstractCatalogProfileStore {
 
     @computed get hasFilter(): boolean {
         // The types of the columns are those of the file. The rows can be empty, such as after a filter without matches.
-        return getHasFilter(this.catalogControlHeader, new Map(this.catalogHeader.map(({columnIndex, dataType}) => [columnIndex, {dataType}])));
+        return getHasFilter(this.catalogControlHeader, new Map(this.catalogHeader.map((header, index) => [index, header])));
     }
 
     /** Whether rows are on their way, for the table or to be drawn. */

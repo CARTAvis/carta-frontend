@@ -397,22 +397,30 @@ export const GetIntensityOptions = (config: IntensityConfig): string[] => {
         return supportedOptions;
     }
     // The unit of the image is not one of the usual ones, such as MJy/beam, or is written in another way, such as Jy/arcsec2.
-    const isSameUnit = (unit: string) => FindIntensityUnitType(unit) === FindIntensityUnitType(nativeUnit) && GetUnitScale(unit) === GetUnitScale(nativeUnit);
-    return [nativeUnit, ...supportedOptions.filter(unit => !isSameUnit(unit))];
+    return [nativeUnit, ...supportedOptions.filter(unit => !IsSameIntensityUnit(unit, nativeUnit))];
 };
+
+/** Whether two units are the same, however they are written, such as Jy/arcsec2 and Jy/arcsec^2. */
+const IsSameIntensityUnit = (unit: string, other: string): boolean => {
+    const type = FindIntensityUnitType(unit);
+    return unit === other || (type !== IntensityUnitType.Unsupported && type === FindIntensityUnitType(other) && GetUnitScale(unit) === GetUnitScale(other));
+};
+
+/** Whether the values of an image can be shown in a unit, however it is written. */
+export const HasIntensityOption = (config: IntensityConfig, unit: string): boolean => GetIntensityOptions(config).some(option => IsSameIntensityUnit(option, unit));
 
 /**
  * Whether the values of an image can be shown in a unit: CARTA can convert them, or the image has the same unit. CARTA does not need to know the
  * unit then. Two images without a unit also have the same one.
  */
 export const IsIntensityUnitShowable = (config: IntensityConfig, unit: string | undefined): boolean => {
-    return config.nativeIntensityUnit.trim() === (unit ?? "").trim() || (!!unit && GetIntensityOptions(config).includes(unit));
+    return config.nativeIntensityUnit.trim() === (unit ?? "").trim() || (!!unit && HasIntensityOption(config, unit));
 };
 
 export const GetCommonIntensityOptions = (intensityConfigs: IntensityConfig[]): string[] => {
     if ((intensityConfigs as IntensityConfig[]).length !== undefined && intensityConfigs[0]) {
         const intensityOptionsArray = intensityConfigs.map(intensityConfig => GetIntensityOptions(intensityConfig));
-        return intensityOptionsArray.reduce((prevFrameOptions, currentFrameOptions) => prevFrameOptions.filter(option => currentFrameOptions.includes(option)));
+        return intensityOptionsArray.reduce((prevFrameOptions, currentFrameOptions) => prevFrameOptions.filter(option => currentFrameOptions.some(other => IsSameIntensityUnit(option, other))));
     } else {
         return [];
     }

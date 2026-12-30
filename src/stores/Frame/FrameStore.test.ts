@@ -244,6 +244,71 @@ describe("FrameStore", () => {
             expect(reference.offsetCenter).toEqual({x: 2, y: 3});
         });
 
+        test("keeps the size of the view when an image with smaller pixels is unmatched", () => {
+            // The pixels of the matched image are half the size of the pixels of the reference
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            expect(secondary.spatialTransform?.scale).toBeCloseTo(0.5);
+
+            secondary.clearSpatialReference();
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(reference.axisZoomLevel.x / 2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(reference.axisZoomLevel.y / 2);
+        });
+
+        test("keeps the size of the view when an image with smaller pixels becomes the spatial reference", () => {
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            // Simulate promoting the secondary image to spatial reference
+            secondary.clearSpatialReference();
+            expect(reference.setSpatialReference(secondary)).toBe(true);
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(2);
+        });
+
+        test("falls back to scale 1 when unmatching with a non-finite or zero transform scale", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            const spy = rs.spyOn(FrameStore.prototype, "spatialTransform", "get").mockReturnValue({
+                scale: 0,
+                transformCoordinate: (coord: {x: number; y: number}) => coord
+            } as any);
+
+            try {
+                secondary.clearSpatialReference();
+            } finally {
+                spy.mockRestore();
+            }
+
+            expect(secondary.zoomLevel).toBe(4);
+            expect(secondary.axisZoomLevel).toEqual(reference.axisZoomLevel);
+        });
+
+        test("requests the value at the cursor of the reference when an image is matched", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 11, y: 1}} as any));
+            const updateCursor = rs.spyOn(secondary.frameRegionSet, "updateCursorRegionPosition").mockImplementation(() => {});
+
+            secondary.setSpatialReference(reference);
+            expect(updateCursor.mock.calls).toEqual([[{x: 1, y: 1}]]);
+
+            // The cursor is outside the image
+            secondary.clearSpatialReference();
+            runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 30, y: 1}} as any));
+            updateCursor.mockClear();
+            secondary.setSpatialReference(reference);
+            expect(updateCursor).not.toHaveBeenCalled();
+        });
+
         test("swaps the reference and the matched image when offset coordinates are shown", () => {
             const [reference, secondary] = [createFrame(1), createFrame(2)];
             reference.toggleOffsetCoord();

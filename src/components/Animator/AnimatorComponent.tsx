@@ -539,7 +539,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 }
                 placement="top"
                 shouldReturnFocusOnClose={false}
-                disabled={!hasAnimationControls || appStore.channelMapStore.isChannelMapEnabled}
+                disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive || appStore.channelMapStore.isChannelMapEnabled}
             >
                 <Tooltip content="Playback mode" position={Position.TOP}>
                     <AnchorButton icon={this.getPlayModeIcon()} disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive || appStore.channelMapStore.isChannelMapEnabled} data-testid="animator-playback-mode-button">

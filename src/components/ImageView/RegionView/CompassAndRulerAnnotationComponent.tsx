@@ -312,7 +312,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
                 />
             </Group>
             <Group>
-                {props.selected && (
+                {props.selected && frame.regionSet.mode !== RegionMode.CREATING && (
                     <>
                         <Anchor anchor={"origin"} x={originPoints.x} y={originPoints.y} selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary} {...anchorCommonProps} />
                         {hasArrows && (
@@ -640,7 +640,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                 {region.isAuxiliaryLineVisible && hasAuxiliaryLines && <Line closed points={[xPointArray[0], xPointArray[1], hypotenusePointArray[0], hypotenusePointArray[1], yPointArray[0], yPointArray[1]]} opacity={0} />}
             </Group>
             <Group>
-                {props.selected && (
+                {props.selected && frame.regionSet.mode !== RegionMode.CREATING && (
                     <>
                         <Anchor
                             anchor={"start"}

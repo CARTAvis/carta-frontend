@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Classes, NumericInput, type NumericInputProps} from "@blueprintjs/core";
+import {Classes, Intent, NumericInput, type NumericInputProps} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
@@ -41,9 +41,6 @@ function runAndSyncText(input: HTMLInputElement, handler: () => void): void {
 export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
     private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
     private inputElement: HTMLInputElement | null = null;
-    /** The shown text is a value that is not used, because it is outside of the limits or no number. */
-    private isTextRefused = false;
-    private isRestoringText = false;
 
     private setInputRef = (element: HTMLInputElement | null) => {
         this.inputElement = element;
@@ -105,22 +102,38 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         this.setState({isFocused: true});
     };
 
+    // Show the value that is used after an edit, so that text that was not accepted does not stay. Do not commit the nearest limit
+    // instead: the animator uses limits outside the valid range to wrap around.
     handleOnBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
         this.setState({isFocused: false});
-        if (this.isTextRefused) {
-            // Show the value that is used.
-            this.isTextRefused = false;
-            this.isRestoringText = true;
-            const input = ev.currentTarget;
-            runAndSyncText(input, () => (input.value = this.state.valueString));
-            this.isRestoringText = false;
+        const text = ev.currentTarget.value;
+        // An input with its own onKeyDown shows props.value and commits the text itself. A parent that marks the text as wrong does not
+        // use the previous value either, such as a redshift that is out of range, so the text has to stay next to the error.
+        if (this.props.onKeyDown || this.props.intent === Intent.DANGER) {
+            return;
         }
+        // Blueprint keeps text that it reported until the value prop takes that text, so pass the text once before the used value.
+        // Use a state updater so a value just queued by clampValueOnBlur is read instead of stale state.
+        let shouldRevert = false;
+        let acceptedText = "";
+        this.setState(
+            (state, props) => {
+                acceptedText = props.value == null ? state.valueString : SafeNumericInput.toValueString(props.value);
+                if (text === acceptedText) {
+                    return null;
+                }
+                shouldRevert = true;
+                return {valueString: text};
+            },
+            () => {
+                if (shouldRevert) {
+                    this.setState((_state, props) => ({valueString: props.value == null ? acceptedText : SafeNumericInput.toValueString(props.value)}));
+                }
+            }
+        );
     };
 
     safeHandleValueChanged = (valueAsNumber: number, valueAsString: string, inputElement: HTMLInputElement) => {
-        if (this.isRestoringText) {
-            return;
-        }
         if (this.props.intOnly) {
             const roundValue = Math.ceil(valueAsNumber);
             if (isFinite(roundValue)) {
@@ -137,9 +150,6 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         ) {
             this.props.onValueChange(valueAsNumber, valueAsString, inputElement);
             this.setState({valueString: valueAsString});
-            this.isTextRefused = false;
-        } else {
-            this.isTextRefused = !!this.props.onValueChange && this.props.value !== undefined && !Number.isNaN(this.props.value);
         }
     };
 
