@@ -395,6 +395,71 @@ describe("ImageFittingStore world center in an image whose corner is outside the
     });
 });
 
+describe("ImageFittingStore createRegions on a matched image", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("skips fitted components whose center cannot be mapped to the reference or whose local transform is invalid", async () => {
+        const bad = -Number.MAX_VALUE;
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform: unknown, x: number, y: number) => {
+            if (x === 100) {
+                return {x: bad, y: bad};
+            }
+            // x=50 center converts validly, but neighbor (y=50.5) is bad so Transform2D.isValid is false
+            if (x === 50 && y > 50) {
+                return {x: bad, y: bad};
+            }
+            return {x: x + 1, y: y + 1};
+        });
+        const addRegionAsync = rs.fn(async () => ({setDashLength: rs.fn()}));
+        const frame = {
+            spatialReference: {},
+            spatialTransformAST: 1 as unknown as AST.Mapping,
+            hasSquarePixels: true,
+            regionSet: {addRegionAsync},
+            fittingResultRegionParams: [
+                {
+                    points: [
+                        {x: 100, y: 10},
+                        {x: 4, y: 2}
+                    ],
+                    rotation: 0
+                },
+                {
+                    points: [
+                        {x: 50, y: 50},
+                        {x: 4, y: 2}
+                    ],
+                    rotation: 0
+                },
+                {
+                    points: [
+                        {x: 10, y: 20},
+                        {x: 4, y: 2}
+                    ],
+                    rotation: 15
+                }
+            ]
+        };
+        const store = new ImageFittingStore();
+        Object.defineProperty(store, "effectiveFrame", {get: () => frame});
+
+        await store.createRegions();
+
+        expect(addRegionAsync).toHaveBeenCalledTimes(1);
+        expect(addRegionAsync).toHaveBeenCalledWith(
+            CARTA.RegionType.ELLIPSE,
+            [
+                {x: 11, y: 21},
+                {x: 4, y: 2}
+            ],
+            15,
+            "Fitting result: Component #3"
+        );
+    });
+});
+
 describe("ImageFittingStore while it fits", () => {
     afterEach(() => {
         rs.restoreAllMocks();

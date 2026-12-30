@@ -4,7 +4,9 @@ import Konva from "konva";
 rs.mock("utilities", () => ({
     getInterpolatedPathAtDistance: rs.fn((start, points) => [start, ...points]),
     rotate2D: (point, angle) => ({x: point.x * Math.cos(angle) - point.y * Math.sin(angle), y: point.x * Math.sin(angle) + point.y * Math.cos(angle)}),
-    scale2D: rs.fn()
+    scale2D: rs.fn(),
+    isAstBadPoint: point => point.x === -Number.MAX_VALUE,
+    transformPoint: (_transform, point) => (point.x > 60 ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {x: point.x + 1, y: point.y})
 }));
 
 import {getInterpolatedPathAtDistance} from "utilities";
@@ -12,6 +14,7 @@ import {getInterpolatedPathAtDistance} from "utilities";
 import {
     adjustPosToMutatedStage,
     adjustPosToUnityStage,
+    canvasToRegionImagePos,
     drawWithoutRegionHandles,
     getCanvasPathAtScreenDistance,
     getCompassLabelDefaultOffset,
@@ -22,6 +25,7 @@ import {
     getZoomInvariantCanvasTransform,
     getZoomInvariantTransform,
     REGION_HANDLE_NAME,
+    regionImageToCanvasPos,
     transformedImageToCanvasPos
 } from "./shared";
 
@@ -44,6 +48,19 @@ describe("region view stage coordinate helpers", () => {
             requiredFrameViewForRegionRender: {xMin: 0, xMax: 100, yMin: 0, yMax: 100}
         };
         expect(transformedImageToCanvasPos({x: 50, y: 25}, frame as any, 200, 100, stage)).toEqual({x: 45, y: 13.75});
+    });
+
+    test("gives no position for a point that a matched image or its reference cannot show", () => {
+        const view = {xMin: 0, xMax: 100, yMin: 0, yMax: 100};
+        const matched = {spatialReference: {requiredFrameView: view, requiredFrameViewForRegionRender: view}, spatialTransformAST: 1, requiredFrameView: view, requiredFrameViewForRegionRender: view} as any;
+
+        expect(canvasToRegionImagePos(50, 0, matched, 100, 100)).toEqual({x: 51, y: 100});
+        expect(canvasToRegionImagePos(70, 0, matched, 100, 100)).toBeNull();
+        expect(regionImageToCanvasPos({x: 50, y: 25}, matched, 200, 100, stage)).toEqual({x: 46, y: 13.75});
+        expect(regionImageToCanvasPos({x: 70, y: 25}, matched, 200, 100, stage)).toBeNull();
+        // The points of an image that is not matched are used as they are
+        const single = {...matched, spatialReference: null};
+        expect(canvasToRegionImagePos(70, 0, single, 100, 100)).toEqual({x: 70, y: 100});
     });
 
     test("requires both stage scales to be one before using the unit frame view", () => {

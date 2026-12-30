@@ -496,6 +496,7 @@ export class RegionStore {
         return this.isSelectablePoint(this.selectedPointIndex);
     }
 
+    /** Returns the outline of the region in a matched image, without the points that the image cannot show. */
     public getRegionApproximation(astTransform: AST.Mapping): Point2D[] {
         let approximatePoints = this.regionApproximationMap.get(astTransform);
         if (!approximatePoints) {
@@ -520,6 +521,7 @@ export class RegionStore {
             } else {
                 approximatePoints = getApproximatePolygonPoints(astTransform, this.controlPoints, RegionStore.TargetVertexCount, false);
             }
+            approximatePoints = approximatePoints.filter(point => !isAstBadPoint(point));
             this.regionApproximationMap.set(astTransform, approximatePoints);
         }
         return approximatePoints;
@@ -530,7 +532,7 @@ export class RegionStore {
         if (!approximation) {
             approximation = {
                 outer: this.getRegionApproximation(astTransform),
-                inner: getApproximateEllipsePoints(astTransform, this.center, this.innerSize.y, this.innerSize.x, this.rotation, RegionStore.TargetVertexCount)
+                inner: getApproximateEllipsePoints(astTransform, this.center, this.innerSize.y, this.innerSize.x, this.rotation, RegionStore.TargetVertexCount).filter(point => !isAstBadPoint(point))
             };
             this.annulusApproximationMap.set(astTransform, approximation);
         }

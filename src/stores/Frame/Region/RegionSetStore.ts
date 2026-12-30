@@ -840,8 +840,7 @@ export class RegionSetStore {
                         if (!isAstBadPoint(centerNewFrame)) {
                             // Transform2D samples the forward transform, so it needs the center in the matched image.
                             const transform = new Transform2D(spatialTransformAST, isForward ? region.center : centerNewFrame);
-                            // Near the edge of the sky, the points around the center can have no place in the other image.
-                            if (isFinite(transform.scale) && transform.scale > 0 && isFinite(transform.rotation)) {
+                            if (transform.isValid) {
                                 const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
                                 rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
                                 newControlPoints = [centerNewFrame, size];

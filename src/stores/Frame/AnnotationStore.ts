@@ -372,8 +372,8 @@ export class CompassAnnotationStore extends RegionStore {
     public getCompassApproximation(wcsInfo: AST.FrameSet | null, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
         const originPoint = isSpatiallyMatched && spatialTransform ? transformPoint(spatialTransform, this.controlPoints[0], false) : this.controlPoints[0];
 
-        // Early return for invalid WCS - rendering component handles this case separately
-        if (!wcsInfo || !this.activeFrame.isValidWcs) {
+        // Early return for invalid WCS or an origin outside the sky - rendering component handles this case separately
+        if (!wcsInfo || !this.activeFrame.isValidWcs || isAstBadPoint(originPoint)) {
             return {northApproximatePoints: [], eastApproximatePoints: []};
         }
 
@@ -583,6 +583,9 @@ export class RulerAnnotationStore extends RegionStore {
         // If matched, transform image coordinate of reference image to matched image using Mapping
         const imagePointStart = mapping ? transformPoint(mapping, this.controlPoints[0], false) : this.controlPoints[0];
         const imagePointFinish = mapping ? transformPoint(mapping, this.controlPoints[1], false) : this.controlPoints[1];
+        if (isAstBadPoint(imagePointStart) || isAstBadPoint(imagePointFinish)) {
+            return {xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [], corner: {x: NaN, y: NaN}};
+        }
         xIn[0] = imagePointStart.x;
         xIn[1] = imagePointFinish.x;
         yIn[0] = imagePointStart.y;
