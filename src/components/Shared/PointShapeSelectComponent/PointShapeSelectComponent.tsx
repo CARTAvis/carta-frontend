@@ -10,11 +10,6 @@ import {crosshairLines, DEFAULT_CROSSHAIR_GAP, hasCrosshairCorner} from "utiliti
 /** The crosshairs with two lines have one item. The corner is a setting of its own. */
 const SHAPES = Object.values(CARTA.PointAnnotationShape).filter(shape => !hasCrosshairCorner(shape as CARTA.PointAnnotationShape) || shape === CARTA.PointAnnotationShape.CROSSHAIR_UPPER_RIGHT);
 
-const TITLES = new Map([
-    [CARTA.PointAnnotationShape.CROSSHAIR, "Crosshair"],
-    [CARTA.PointAnnotationShape.CROSSHAIR_UPPER_RIGHT, "Crosshair (two lines)"]
-]);
-
 export const PointShapeSelectComponent = observer((props: {handleChange: (pointShape: CARTA.PointAnnotationShape) => void; pointShape: CARTA.PointAnnotationShape; "data-testid"?: string}) => {
     const appStore = AppStore.Instance;
     const preference = appStore.preferenceStore;
@@ -35,16 +30,7 @@ export const PointShapeSelectComponent = observer((props: {handleChange: (pointS
 
     const renderShapePopOver = (shape: CARTA.PointAnnotationShape, itemProps: ItemRendererProps) => {
         const shapeItem = getPointShape(shape);
-        return (
-            <MenuItem
-                data-testid={props["data-testid"] ? `${props["data-testid"]}-option-${shape}` : undefined}
-                icon={shapeItem}
-                text={TITLES.get(shape) ?? ""}
-                key={shape}
-                onClick={itemProps.handleClick}
-                active={itemProps.modifiers.active}
-            />
-        );
+        return <MenuItem data-testid={props["data-testid"] ? `${props["data-testid"]}-option-${shape}` : undefined} icon={shapeItem} text="" key={shape} onClick={itemProps.handleClick} active={itemProps.modifiers.active} />;
     };
 
     const getPointShape = (shape: CARTA.PointAnnotationShape) => {
