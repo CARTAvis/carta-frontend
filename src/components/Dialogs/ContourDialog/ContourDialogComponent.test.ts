@@ -116,6 +116,23 @@ describe("ContourDialogComponent", () => {
         expect(findPlot(dialog.render())?.props).toMatchObject({imageName: "cube.fits", plotName: "channel 3 histogram"});
     });
 
+    test("names a per-cube histogram export as cube histogram", () => {
+        const frame = Object.assign(createFrame(), {filename: "cube.fits", channel: 3, frameInfo: {fileId: 0, fileInfoExtended: {depth: 5, stokes: 1}}});
+        Object.assign(frame.renderConfig, {isUsingCubeHistogramContours: true, cubeHistogram: {bins: [1], firstBinCenter: 0, binWidth: 1, numBins: 1}});
+        runInAction(() => (appStore.contourDataSource = frame));
+        Object.assign(appStore, {animatorStore: {isAnimationActive: false}});
+        Object.assign(appStore.dialogStore, {selectedTabOf: () => 0});
+        dialog = new ContourDialogComponent({appStore} as any);
+        const findPlot = (node: React.ReactNode): React.ReactElement<LinePlotComponentProps> | undefined => {
+            if (!React.isValidElement<{children?: React.ReactNode; panel?: React.ReactNode}>(node)) {
+                return undefined;
+            }
+            return node.type === LinePlotComponent ? (node as React.ReactElement<LinePlotComponentProps>) : React.Children.toArray([node.props.children, node.props.panel]).map(findPlot).find(Boolean);
+        };
+
+        expect(findPlot(dialog.render())?.props).toMatchObject({imageName: "cube.fits", plotName: "cube histogram"});
+    });
+
     describe("settings that are not applied", () => {
         const captureOf = (component: ContourDialogComponent) => (component as any).captureUnappliedSettings();
         const applyTo = (component: ContourDialogComponent, settings: unknown) => (component as any).applyUnappliedSettings(settings);

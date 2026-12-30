@@ -119,7 +119,7 @@ describe("LinePlotComponent PNG export", () => {
     test("draws the spectral lines solid after a dashed mean", () => {
         let dash: number[] = [];
         const strokes: number[][] = [];
-        const context = {setLineDash: (value: number[]) => (dash = value), stroke: () => strokes.push(dash)};
+        const context = {setLineDash: (value: number[]) => (dash = [...value]), stroke: () => strokes.push([...dash])};
         const ctx = new Proxy(context, {get: (target, key) => target[key as keyof typeof target] ?? (() => {}), set: () => true});
         const composedCanvas = {getContext: () => ctx, toBlob: () => {}};
         const ownerDocument = {createElement: () => composedCanvas, defaultView: window};
