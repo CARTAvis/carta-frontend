@@ -2,7 +2,7 @@
 
 # Class: RegionSelectorComponent
 
-Defined in: [src/components/Shared/RegionSelector/RegionSelectorComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/components/Shared/RegionSelector/RegionSelectorComponent.tsx#L14)
+Defined in: [src/components/Shared/RegionSelector/RegionSelectorComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/RegionSelector/RegionSelectorComponent.tsx#L14)
 
 ## Extends
 
@@ -35,7 +35,7 @@ new RegionSelectorComponent(): RegionSelectorComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/RegionSelector/RegionSelectorComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/components/Shared/RegionSelector/RegionSelectorComponent.tsx#L45)
+Defined in: [src/components/Shared/RegionSelector/RegionSelectorComponent.tsx:45](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/Shared/RegionSelector/RegionSelectorComponent.tsx#L45)
 
 #### Returns
 

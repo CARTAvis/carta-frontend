@@ -2,7 +2,7 @@
 
 # Class: PvPreviewComponent
 
-Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/components/PvGenerator/PvPreviewComponent.tsx#L18)
+Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/PvGenerator/PvPreviewComponent.tsx#L18)
 
 ## Extends
 
@@ -34,7 +34,7 @@ new PvPreviewComponent(): PvPreviewComponent;
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/components/PvGenerator/PvPreviewComponent.tsx#L19)
+Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:19](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/PvGenerator/PvPreviewComponent.tsx#L19)
 
 ##### Returns
 
@@ -48,7 +48,7 @@ Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:19](https://githu
 render(): any;
 ```
 
-Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/components/PvGenerator/PvPreviewComponent.tsx#L34)
+Defined in: [src/components/PvGenerator/PvPreviewComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/components/PvGenerator/PvPreviewComponent.tsx#L34)
 
 #### Returns
 

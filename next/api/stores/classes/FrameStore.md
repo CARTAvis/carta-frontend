@@ -2,7 +2,7 @@
 
 # Class: FrameStore
 
-Defined in: [src/stores/Frame/FrameStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L191)
+Defined in: [src/stores/Frame/FrameStore.ts:192](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L192)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:191](https://github.com/CARTAvis/car
 new FrameStore(frameInfo, pvGeneratorWidget?): FrameStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1522](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1522)
+Defined in: [src/stores/Frame/FrameStore.ts:1531](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1531)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1522](https://github.com/CARTAvis/ca
 animationChannelRange: NumberRange;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:281](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L281)
+Defined in: [src/stores/Frame/FrameStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L282)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:281](https://github.com/CARTAvis/car
 axisZoomLevel: Point2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:275](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L275)
+Defined in: [src/stores/Frame/FrameStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L276)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:275](https://github.com/CARTAvis/car
 center: Point2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:266](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L266)
+Defined in: [src/stores/Frame/FrameStore.ts:267](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L267)
 
 View center in pixel coordinates
 
@@ -68,7 +68,7 @@ View center in pixel coordinates
 channel: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:278](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L278)
+Defined in: [src/stores/Frame/FrameStore.ts:279](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L279)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:278](https://github.com/CARTAvis/car
 readonly channelMapInnerOverlayStore: ChannelMapInnerOverlayStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:229](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L229)
+Defined in: [src/stores/Frame/FrameStore.ts:230](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L230)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:229](https://github.com/CARTAvis/car
 readonly channelMapOuterOverlayStore: ChannelMapOuterOverlayStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:228](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L228)
+Defined in: [src/stores/Frame/FrameStore.ts:229](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L229)
 
 ***
 
@@ -98,7 +98,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:228](https://github.com/CARTAvis/car
 channelSecondaryValues: number[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L262)
+Defined in: [src/stores/Frame/FrameStore.ts:263](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L263)
 
 ***
 
@@ -108,7 +108,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:262](https://github.com/CARTAvis/car
 channelSelectionToken: object = {};
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:329](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L329)
+Defined in: [src/stores/Frame/FrameStore.ts:330](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L330)
 
 Identity token used to invalidate delayed channel input after a later selection.
 
@@ -120,7 +120,7 @@ Identity token used to invalidate delayed channel input after a later selection.
 channelValues: number[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L261)
+Defined in: [src/stores/Frame/FrameStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L262)
 
 ***
 
@@ -130,7 +130,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:261](https://github.com/CARTAvis/car
 colorbarLabelCustomText: string = "arbitrary units";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:288](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L288)
+Defined in: [src/stores/Frame/FrameStore.ts:289](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L289)
 
 ***
 
@@ -140,7 +140,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:288](https://github.com/CARTAvis/car
 readonly colorbarStore: ColorbarStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:230](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L230)
+Defined in: [src/stores/Frame/FrameStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L231)
 
 ***
 
@@ -150,7 +150,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:230](https://github.com/CARTAvis/car
 readonly contourConfig: ContourConfigStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:242](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L242)
+Defined in: [src/stores/Frame/FrameStore.ts:243](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L243)
 
 ***
 
@@ -160,7 +160,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:242](https://github.com/CARTAvis/car
 contourStores: Map<number, ContourStore>;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L284)
+Defined in: [src/stores/Frame/FrameStore.ts:285](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L285)
 
 ***
 
@@ -170,7 +170,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:284](https://github.com/CARTAvis/car
 currentCompressionQuality: number = 100;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:283](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L283)
+Defined in: [src/stores/Frame/FrameStore.ts:284](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L284)
 
 ***
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:283](https://github.com/CARTAvis/car
 currentFrameView: FrameView | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L282)
+Defined in: [src/stores/Frame/FrameStore.ts:283](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L283)
 
 ***
 
@@ -190,7 +190,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:282](https://github.com/CARTAvis/car
 cursorInfo: CursorInfo | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L271)
+Defined in: [src/stores/Frame/FrameStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L272)
 
 ***
 
@@ -206,7 +206,7 @@ cursorValue:
   | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:272](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L272)
+Defined in: [src/stores/Frame/FrameStore.ts:273](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L273)
 
 ***
 
@@ -216,7 +216,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:272](https://github.com/CARTAvis/car
 readonly defaultColorbarLabelText: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:291](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L291)
+Defined in: [src/stores/Frame/FrameStore.ts:292](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L292)
 
 The colorbar label text that the image starts with.
 
@@ -228,7 +228,7 @@ The colorbar label text that the image starts with.
 readonly defaultTitleText: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:293](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L293)
+Defined in: [src/stores/Frame/FrameStore.ts:294](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L294)
 
 The title text that the image starts with.
 
@@ -240,7 +240,7 @@ The title text that the image starts with.
 readonly defaultWcsEpoch: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:225](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L225)
+Defined in: [src/stores/Frame/FrameStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L226)
 
 ***
 
@@ -250,7 +250,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:225](https://github.com/CARTAvis/car
 readonly defaultWcsEquinox: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:224](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L224)
+Defined in: [src/stores/Frame/FrameStore.ts:225](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L225)
 
 ***
 
@@ -260,7 +260,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:224](https://github.com/CARTAvis/car
 readonly defaultWcsSystem: SystemType;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L223)
+Defined in: [src/stores/Frame/FrameStore.ts:224](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L224)
 
 ***
 
@@ -270,7 +270,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:223](https://github.com/CARTAvis/car
 fittingLog: string = "";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L310)
+Defined in: [src/stores/Frame/FrameStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L311)
 
 ***
 
@@ -280,7 +280,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:310](https://github.com/CARTAvis/car
 fittingModelImage: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:311](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L311)
+Defined in: [src/stores/Frame/FrameStore.ts:312](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L312)
 
 ***
 
@@ -290,7 +290,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:311](https://github.com/CARTAvis/car
 fittingResidualImage: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:312](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L312)
+Defined in: [src/stores/Frame/FrameStore.ts:313](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L313)
 
 ***
 
@@ -300,7 +300,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:312](https://github.com/CARTAvis/car
 fittingResult: string = "";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:308](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L308)
+Defined in: [src/stores/Frame/FrameStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L309)
 
 ***
 
@@ -310,7 +310,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:308](https://github.com/CARTAvis/car
 fittingResultRegionParams: object[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:309](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L309)
+Defined in: [src/stores/Frame/FrameStore.ts:310](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L310)
 
 #### points
 
@@ -332,7 +332,7 @@ rotation: number;
 frameInfo: FrameInfo;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:226](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L226)
+Defined in: [src/stores/Frame/FrameStore.ts:227](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L227)
 
 ***
 
@@ -342,7 +342,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:226](https://github.com/CARTAvis/car
 generatedPVRegionId: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:307](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L307)
+Defined in: [src/stores/Frame/FrameStore.ts:308](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L308)
 
 ***
 
@@ -352,7 +352,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:307](https://github.com/CARTAvis/car
 generation: ImageGeneration | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:304](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L304)
+Defined in: [src/stores/Frame/FrameStore.ts:305](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L305)
 
 How a moment, PV, HiPS or image fitting image was made, so that a workspace can make it again.
 
@@ -364,7 +364,7 @@ How a moment, PV, HiPS or image fitting image was made, so that a workspace can 
 hasAipsBeamSupport: boolean | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L306)
+Defined in: [src/stores/Frame/FrameStore.ts:307](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L307)
 
 Whether the backend opened the image with AIPS beam support. It is undefined for an image that is not opened from a file.
 
@@ -376,7 +376,7 @@ Whether the backend opened the image with AIPS beam support. It is undefined for
 intensityUnit: string | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L323)
+Defined in: [src/stores/Frame/FrameStore.ts:324](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L324)
 
 ***
 
@@ -386,7 +386,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:323](https://github.com/CARTAvis/car
 isCursorMoving: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:273](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L273)
+Defined in: [src/stores/Frame/FrameStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L274)
 
 ***
 
@@ -396,7 +396,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:273](https://github.com/CARTAvis/car
 isDisposed: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:237](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L237)
+Defined in: [src/stores/Frame/FrameStore.ts:238](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L238)
 
 ***
 
@@ -406,7 +406,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:237](https://github.com/CARTAvis/car
 isMoving: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:285](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L285)
+Defined in: [src/stores/Frame/FrameStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L286)
 
 ***
 
@@ -416,7 +416,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:285](https://github.com/CARTAvis/car
 isOffsetCoord: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:325](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L325)
+Defined in: [src/stores/Frame/FrameStore.ts:326](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L326)
 
 ***
 
@@ -426,7 +426,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:325](https://github.com/CARTAvis/car
 isRequestingMoments: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:314](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L314)
+Defined in: [src/stores/Frame/FrameStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L315)
 
 ***
 
@@ -436,7 +436,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:314](https://github.com/CARTAvis/car
 isRequestingPV: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:316](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L316)
+Defined in: [src/stores/Frame/FrameStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L317)
 
 ***
 
@@ -446,7 +446,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:316](https://github.com/CARTAvis/car
 isRequestPVCancelling: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L318)
+Defined in: [src/stores/Frame/FrameStore.ts:319](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L319)
 
 ***
 
@@ -456,7 +456,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:318](https://github.com/CARTAvis/car
 isRestFrameEnabled: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L256)
+Defined in: [src/stores/Frame/FrameStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L257)
 
 ***
 
@@ -466,7 +466,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:256](https://github.com/CARTAvis/car
 isRestFrameShiftInputValid: boolean = true;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L260)
+Defined in: [src/stores/Frame/FrameStore.ts:261](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L261)
 
 ***
 
@@ -476,7 +476,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:260](https://github.com/CARTAvis/car
 readonly isValidWcs: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L222)
+Defined in: [src/stores/Frame/FrameStore.ts:223](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L223)
 
 ***
 
@@ -486,7 +486,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:222](https://github.com/CARTAvis/car
 isZooming: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:286](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L286)
+Defined in: [src/stores/Frame/FrameStore.ts:287](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L287)
 
 ***
 
@@ -496,7 +496,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:286](https://github.com/CARTAvis/car
 momentImages: FrameStore[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:301](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L301)
+Defined in: [src/stores/Frame/FrameStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L302)
 
 ***
 
@@ -506,7 +506,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:301](https://github.com/CARTAvis/car
 offsetCenter: Point2D | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:270](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L270)
+Defined in: [src/stores/Frame/FrameStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L271)
 
 View center for the relative coordinate in pixel coordinates
 
@@ -518,7 +518,7 @@ View center for the relative coordinate in pixel coordinates
 overlayBeamSettings: OverlayBeamStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:294](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L294)
+Defined in: [src/stores/Frame/FrameStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L295)
 
 ***
 
@@ -528,7 +528,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:294](https://github.com/CARTAvis/car
 readonly overlayStore: OverlayStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:227](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L227)
+Defined in: [src/stores/Frame/FrameStore.ts:228](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L228)
 
 ***
 
@@ -538,7 +538,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:227](https://github.com/CARTAvis/car
 readonly pixelUnitSizeArcsec: Point2D | null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:203](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L203)
+Defined in: [src/stores/Frame/FrameStore.ts:204](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L204)
 
 ***
 
@@ -548,7 +548,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:203](https://github.com/CARTAvis/car
 pointShapeCache: PointAnnotationShape;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:246](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L246)
+Defined in: [src/stores/Frame/FrameStore.ts:247](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L247)
 
 ***
 
@@ -558,7 +558,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:246](https://github.com/CARTAvis/car
 previewPVRasterData: Float32Array;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:322](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L322)
+Defined in: [src/stores/Frame/FrameStore.ts:323](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L323)
 
 ***
 
@@ -568,7 +568,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:322](https://github.com/CARTAvis/car
 pvImages: FrameStore[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:302](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L302)
+Defined in: [src/stores/Frame/FrameStore.ts:303](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L303)
 
 ***
 
@@ -578,7 +578,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:302](https://github.com/CARTAvis/car
 rasterScalingReference: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:297](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L297)
+Defined in: [src/stores/Frame/FrameStore.ts:298](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L298)
 
 ***
 
@@ -588,7 +588,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:297](https://github.com/CARTAvis/car
 readonly renderConfig: RenderConfigStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:241](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L241)
+Defined in: [src/stores/Frame/FrameStore.ts:242](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L242)
 
 ***
 
@@ -598,7 +598,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:241](https://github.com/CARTAvis/car
 requestingMomentsProgress: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:315](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L315)
+Defined in: [src/stores/Frame/FrameStore.ts:316](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L316)
 
 ***
 
@@ -608,7 +608,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:315](https://github.com/CARTAvis/car
 requestingPVProgress: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L317)
+Defined in: [src/stores/Frame/FrameStore.ts:318](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L318)
 
 ***
 
@@ -618,7 +618,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:317](https://github.com/CARTAvis/car
 requiredChannel: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L280)
+Defined in: [src/stores/Frame/FrameStore.ts:281](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L281)
 
 ***
 
@@ -628,7 +628,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:280](https://github.com/CARTAvis/car
 requiredFrameViewForRegionRender: FrameView;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:216](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L216)
+Defined in: [src/stores/Frame/FrameStore.ts:217](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L217)
 
 ***
 
@@ -638,7 +638,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:216](https://github.com/CARTAvis/car
 requiredStokes: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:279](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L279)
+Defined in: [src/stores/Frame/FrameStore.ts:280](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L280)
 
 ***
 
@@ -648,7 +648,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:279](https://github.com/CARTAvis/car
 restFrameRedshift: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L257)
+Defined in: [src/stores/Frame/FrameStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L258)
 
 ***
 
@@ -658,7 +658,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:257](https://github.com/CARTAvis/car
 restFrameShiftMode: RestFrameShiftMode = PreferenceStore.Instance.imageViewRestFrameShiftMode;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L258)
+Defined in: [src/stores/Frame/FrameStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L259)
 
 ***
 
@@ -668,7 +668,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:258](https://github.com/CARTAvis/car
 restFrameVelocityConvention: VelocityConvention = PreferenceStore.Instance.imageViewRestFrameVelocityConvention;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L259)
+Defined in: [src/stores/Frame/FrameStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L260)
 
 ***
 
@@ -678,7 +678,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:259](https://github.com/CARTAvis/car
 restFreqStore: RestFreqStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:239](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L239)
+Defined in: [src/stores/Frame/FrameStore.ts:240](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L240)
 
 ***
 
@@ -688,7 +688,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:239](https://github.com/CARTAvis/car
 secondaryRasterScalingImages: FrameStore[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L300)
+Defined in: [src/stores/Frame/FrameStore.ts:301](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L301)
 
 ***
 
@@ -698,7 +698,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:300](https://github.com/CARTAvis/car
 secondarySpatialImages: FrameStore[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:298](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L298)
+Defined in: [src/stores/Frame/FrameStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L299)
 
 ***
 
@@ -708,7 +708,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:298](https://github.com/CARTAvis/car
 secondarySpectralImages: FrameStore[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:299](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L299)
+Defined in: [src/stores/Frame/FrameStore.ts:300](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L300)
 
 ***
 
@@ -718,7 +718,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:299](https://github.com/CARTAvis/car
 skyRefIs: SkyRefIs = SkyRefIs.Origin;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:326](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L326)
+Defined in: [src/stores/Frame/FrameStore.ts:327](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L327)
 
 ***
 
@@ -728,7 +728,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:326](https://github.com/CARTAvis/car
 spatialReference: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:295](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L295)
+Defined in: [src/stores/Frame/FrameStore.ts:296](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L296)
 
 ***
 
@@ -738,7 +738,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:295](https://github.com/CARTAvis/car
 spatialTransformAST: any = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L234)
+Defined in: [src/stores/Frame/FrameStore.ts:235](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L235)
 
 ***
 
@@ -753,7 +753,7 @@ spectralCoordsSupported:
   | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:232](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L232)
+Defined in: [src/stores/Frame/FrameStore.ts:233](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L233)
 
 ***
 
@@ -763,7 +763,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:232](https://github.com/CARTAvis/car
 spectralReference: FrameStore | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:296](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L296)
+Defined in: [src/stores/Frame/FrameStore.ts:297](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L297)
 
 ***
 
@@ -773,7 +773,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:296](https://github.com/CARTAvis/car
 spectralSystem: SpectralSystem | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L255)
+Defined in: [src/stores/Frame/FrameStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L256)
 
 ***
 
@@ -783,7 +783,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:255](https://github.com/CARTAvis/car
 spectralSystemsSupported: SpectralSystem[] | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:233](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L233)
+Defined in: [src/stores/Frame/FrameStore.ts:234](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L234)
 
 ***
 
@@ -793,7 +793,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:233](https://github.com/CARTAvis/car
 spectralType: SpectralType | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:251](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L251)
+Defined in: [src/stores/Frame/FrameStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L252)
 
 ***
 
@@ -803,7 +803,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:251](https://github.com/CARTAvis/car
 spectralTypeSecondary: SpectralType | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:253](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L253)
+Defined in: [src/stores/Frame/FrameStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L254)
 
 ***
 
@@ -813,7 +813,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:253](https://github.com/CARTAvis/car
 spectralUnit: SpectralUnit | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:252](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L252)
+Defined in: [src/stores/Frame/FrameStore.ts:253](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L253)
 
 ***
 
@@ -823,7 +823,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:252](https://github.com/CARTAvis/car
 spectralUnitSecondary: SpectralUnit | null = null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:254](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L254)
+Defined in: [src/stores/Frame/FrameStore.ts:255](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L255)
 
 ***
 
@@ -833,7 +833,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:254](https://github.com/CARTAvis/car
 stokes: number = 0;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L277)
+Defined in: [src/stores/Frame/FrameStore.ts:278](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L278)
 
 ***
 
@@ -843,7 +843,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:277](https://github.com/CARTAvis/car
 stokesFiles: StokesFile[] = [];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:320](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L320)
+Defined in: [src/stores/Frame/FrameStore.ts:321](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L321)
 
 ***
 
@@ -853,7 +853,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:320](https://github.com/CARTAvis/car
 titleCustomText: string = "";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:289](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L289)
+Defined in: [src/stores/Frame/FrameStore.ts:290](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L290)
 
 ***
 
@@ -863,7 +863,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:289](https://github.com/CARTAvis/car
 updatePreviewDataGenerator: Generator;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4129](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4129)
+Defined in: [src/stores/Frame/FrameStore.ts:4149](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4149)
 
 ***
 
@@ -873,7 +873,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4129](https://github.com/CARTAvis/ca
 readonly vectorOverlayConfig: VectorOverlayConfigStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:243](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L243)
+Defined in: [src/stores/Frame/FrameStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L244)
 
 ***
 
@@ -883,7 +883,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:243](https://github.com/CARTAvis/car
 readonly vectorOverlayStore: VectorOverlayStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:244](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L244)
+Defined in: [src/stores/Frame/FrameStore.ts:245](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L245)
 
 ***
 
@@ -893,7 +893,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:244](https://github.com/CARTAvis/car
 wcsInfo: FrameSet;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:218](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L218)
+Defined in: [src/stores/Frame/FrameStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L219)
 
 ***
 
@@ -903,7 +903,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:218](https://github.com/CARTAvis/car
 readonly wcsInfo3D: FrameSet;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L221)
+Defined in: [src/stores/Frame/FrameStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L222)
 
 ***
 
@@ -913,7 +913,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:221](https://github.com/CARTAvis/car
 readonly wcsInfoForTransformation: FrameSet;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:219](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L219)
+Defined in: [src/stores/Frame/FrameStore.ts:220](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L220)
 
 ***
 
@@ -923,7 +923,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:219](https://github.com/CARTAvis/car
 wcsInfoOffset: any = undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:220](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L220)
+Defined in: [src/stores/Frame/FrameStore.ts:221](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L221)
 
 ***
 
@@ -933,7 +933,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:220](https://github.com/CARTAvis/car
 zoomAxis: ZoomAxis = "x";
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:276](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L276)
+Defined in: [src/stores/Frame/FrameStore.ts:277](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L277)
 
 ***
 
@@ -943,7 +943,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:276](https://github.com/CARTAvis/car
 zoomLevel: number = 1;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:274](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L274)
+Defined in: [src/stores/Frame/FrameStore.ts:275](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L275)
 
 ## Accessors
 
@@ -955,7 +955,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:274](https://github.com/CARTAvis/car
 get aspectRatio(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:375](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L375)
+Defined in: [src/stores/Frame/FrameStore.ts:376](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L376)
 
 ##### Returns
 
@@ -971,7 +971,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:375](https://github.com/CARTAvis/car
 get beamAllChannels(): $Properties[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:643](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L643)
+Defined in: [src/stores/Frame/FrameStore.ts:644](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L644)
 
 ##### Returns
 
@@ -987,7 +987,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:643](https://github.com/CARTAvis/car
 get beamProperties(): BeamProperties | null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:607](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L607)
+Defined in: [src/stores/Frame/FrameStore.ts:608](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L608)
 
 ##### Returns
 
@@ -1003,7 +1003,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:607](https://github.com/CARTAvis/car
 get centerMovement(): Point2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:343](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L343)
+Defined in: [src/stores/Frame/FrameStore.ts:344](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L344)
 
 ##### Returns
 
@@ -1019,7 +1019,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:343](https://github.com/CARTAvis/car
 get centerWCS(): WCSPoint2D | null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1482](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1482)
+Defined in: [src/stores/Frame/FrameStore.ts:1491](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1491)
 
 ##### Returns
 
@@ -1035,7 +1035,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1482](https://github.com/CARTAvis/ca
 get channelInfo(): ChannelInfo | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:696](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L696)
+Defined in: [src/stores/Frame/FrameStore.ts:697](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L697)
 
 ##### Returns
 
@@ -1051,7 +1051,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:696](https://github.com/CARTAvis/car
 get channelType(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:970](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L970)
+Defined in: [src/stores/Frame/FrameStore.ts:979](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L979)
 
 ##### Returns
 
@@ -1067,7 +1067,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:970](https://github.com/CARTAvis/car
 get channelValueBounds(): any;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1281](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1281)
+Defined in: [src/stores/Frame/FrameStore.ts:1290](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1290)
 
 ##### Returns
 
@@ -1083,7 +1083,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1281](https://github.com/CARTAvis/ca
 get contourProgress(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1356](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1356)
+Defined in: [src/stores/Frame/FrameStore.ts:1365](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1365)
 
 ##### Returns
 
@@ -1099,7 +1099,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1356](https://github.com/CARTAvis/ca
 get coordinateOptions(): object[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1450](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1450)
+Defined in: [src/stores/Frame/FrameStore.ts:1459](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1459)
 
 ##### Returns
 
@@ -1115,7 +1115,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1450](https://github.com/CARTAvis/ca
 get coordinateOptionsZ(): object[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1456](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1456)
+Defined in: [src/stores/Frame/FrameStore.ts:1465](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1465)
 
 ##### Returns
 
@@ -1131,7 +1131,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1456](https://github.com/CARTAvis/ca
 get defaultZoomAxis(): ZoomAxis;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:804](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L804)
+Defined in: [src/stores/Frame/FrameStore.ts:805](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L805)
 
 ##### Returns
 
@@ -1147,7 +1147,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:804](https://github.com/CARTAvis/car
 get depthAxisInfo(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1064](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1064)
+Defined in: [src/stores/Frame/FrameStore.ts:1073](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1073)
 
 ##### Returns
 
@@ -1163,7 +1163,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1064](https://github.com/CARTAvis/ca
 get depthNumber(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:918](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L918)
+Defined in: [src/stores/Frame/FrameStore.ts:927](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L927)
 
 ##### Returns
 
@@ -1179,7 +1179,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:918](https://github.com/CARTAvis/car
 get dimension(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:923](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L923)
+Defined in: [src/stores/Frame/FrameStore.ts:932](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L932)
 
 ##### Returns
 
@@ -1195,7 +1195,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:923](https://github.com/CARTAvis/car
 get dirX(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:940](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L940)
+Defined in: [src/stores/Frame/FrameStore.ts:949](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L949)
 
 ##### Returns
 
@@ -1211,7 +1211,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:940](https://github.com/CARTAvis/car
 get dirXLabel(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1031](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1031)
+Defined in: [src/stores/Frame/FrameStore.ts:1040](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1040)
 
 ##### Returns
 
@@ -1227,7 +1227,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1031](https://github.com/CARTAvis/ca
 get dirXNumber(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:898](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L898)
+Defined in: [src/stores/Frame/FrameStore.ts:907](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L907)
 
 ##### Returns
 
@@ -1243,7 +1243,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:898](https://github.com/CARTAvis/car
 get dirY(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:945](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L945)
+Defined in: [src/stores/Frame/FrameStore.ts:954](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L954)
 
 ##### Returns
 
@@ -1259,7 +1259,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:945](https://github.com/CARTAvis/car
 get dirYLabel(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1035](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1035)
+Defined in: [src/stores/Frame/FrameStore.ts:1044](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1044)
 
 ##### Returns
 
@@ -1275,7 +1275,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1035](https://github.com/CARTAvis/ca
 get dirYNumber(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:903](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L903)
+Defined in: [src/stores/Frame/FrameStore.ts:912](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L912)
 
 ##### Returns
 
@@ -1291,7 +1291,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:903](https://github.com/CARTAvis/car
 get dynamicLayout(): object;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1512](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1512)
+Defined in: [src/stores/Frame/FrameStore.ts:1521](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1521)
 
 ##### Returns
 
@@ -1319,7 +1319,7 @@ layoutName: string;
 get effectiveRestFrameRedshift(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1191](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1191)
+Defined in: [src/stores/Frame/FrameStore.ts:1200](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1200)
 
 ##### Returns
 
@@ -1335,7 +1335,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1191](https://github.com/CARTAvis/ca
 get effectiveZoomLevel(): Point2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:351](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L351)
+Defined in: [src/stores/Frame/FrameStore.ts:352](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L352)
 
 ##### Returns
 
@@ -1351,7 +1351,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:351](https://github.com/CARTAvis/car
 get filename(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:331](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L331)
+Defined in: [src/stores/Frame/FrameStore.ts:332](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L332)
 
 ##### Returns
 
@@ -1367,7 +1367,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:331](https://github.com/CARTAvis/car
 get fovSize(): Point2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L502)
+Defined in: [src/stores/Frame/FrameStore.ts:503](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L503)
 
 ##### Returns
 
@@ -1383,7 +1383,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:502](https://github.com/CARTAvis/car
 get fovSizeWCS(): WCSPoint2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:506](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L506)
+Defined in: [src/stores/Frame/FrameStore.ts:507](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L507)
 
 ##### Returns
 
@@ -1399,7 +1399,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:506](https://github.com/CARTAvis/car
 get hasLinearStokes(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1404](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1404)
+Defined in: [src/stores/Frame/FrameStore.ts:1413](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1413)
 
 ##### Returns
 
@@ -1415,7 +1415,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1404](https://github.com/CARTAvis/ca
 get hasSharedRegions(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:363](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L363)
+Defined in: [src/stores/Frame/FrameStore.ts:364](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L364)
 
 ##### Returns
 
@@ -1431,7 +1431,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:363](https://github.com/CARTAvis/car
 get hasSquarePixels(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:395](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L395)
+Defined in: [src/stores/Frame/FrameStore.ts:396](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L396)
 
 ##### Returns
 
@@ -1447,7 +1447,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:395](https://github.com/CARTAvis/car
 get hasStokes(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1273](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1273)
+Defined in: [src/stores/Frame/FrameStore.ts:1282](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1282)
 
 ##### Returns
 
@@ -1463,7 +1463,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1273](https://github.com/CARTAvis/ca
 get hasVisibleBeam(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:692](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L692)
+Defined in: [src/stores/Frame/FrameStore.ts:693](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L693)
 
 ##### Returns
 
@@ -1479,7 +1479,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:692](https://github.com/CARTAvis/car
 get headerRestFreq(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1478](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1478)
+Defined in: [src/stores/Frame/FrameStore.ts:1487](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1487)
 
 ##### Returns
 
@@ -1495,7 +1495,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1478](https://github.com/CARTAvis/ca
 get headerUnit(): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:576](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L576)
+Defined in: [src/stores/Frame/FrameStore.ts:577](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L577)
 
 ##### Returns
 
@@ -1511,7 +1511,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:576](https://github.com/CARTAvis/car
 get id(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:339](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L339)
+Defined in: [src/stores/Frame/FrameStore.ts:340](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L340)
 
 The unique identifier of the frame.
 
@@ -1529,7 +1529,7 @@ The unique identifier of the frame.
 get intensityConfig(): IntensityConfig;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:827](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L827)
+Defined in: [src/stores/Frame/FrameStore.ts:828](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L828)
 
 ##### Returns
 
@@ -1545,7 +1545,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:827](https://github.com/CARTAvis/car
 get isAxisZoomable(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:347](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L347)
+Defined in: [src/stores/Frame/FrameStore.ts:348](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L348)
 
 ##### Returns
 
@@ -1561,7 +1561,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:347](https://github.com/CARTAvis/car
 get isCoordChannel(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1232](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1232)
+Defined in: [src/stores/Frame/FrameStore.ts:1241](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1241)
 
 ##### Returns
 
@@ -1577,7 +1577,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1232](https://github.com/CARTAvis/ca
 get isCoordChannelSecondary(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1236](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1236)
+Defined in: [src/stores/Frame/FrameStore.ts:1245](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1245)
 
 ##### Returns
 
@@ -1593,7 +1593,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1236](https://github.com/CARTAvis/ca
 get isCoordVelocity(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1240](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1240)
+Defined in: [src/stores/Frame/FrameStore.ts:1249](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1249)
 
 ##### Returns
 
@@ -1609,7 +1609,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1240](https://github.com/CARTAvis/ca
 get isCursorValueCurrent(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1323](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1323)
+Defined in: [src/stores/Frame/FrameStore.ts:1332](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1332)
 
 ##### Returns
 
@@ -1625,7 +1625,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1323](https://github.com/CARTAvis/ca
 get isNormalImage(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:391](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L391)
+Defined in: [src/stores/Frame/FrameStore.ts:392](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L392)
 
 ##### Returns
 
@@ -1641,7 +1641,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:391](https://github.com/CARTAvis/car
 get isPreview(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1495](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1495)
+Defined in: [src/stores/Frame/FrameStore.ts:1504](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1504)
 
 ##### Returns
 
@@ -1657,7 +1657,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1495](https://github.com/CARTAvis/ca
 get isPVImage(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:789](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L789)
+Defined in: [src/stores/Frame/FrameStore.ts:790](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L790)
 
 ##### Returns
 
@@ -1673,7 +1673,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:789](https://github.com/CARTAvis/car
 get isRenderable(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:572](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L572)
+Defined in: [src/stores/Frame/FrameStore.ts:573](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L573)
 
 ##### Returns
 
@@ -1689,7 +1689,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:572](https://github.com/CARTAvis/car
 get isRestFrameActive(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1187](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1187)
+Defined in: [src/stores/Frame/FrameStore.ts:1196](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1196)
 
 ##### Returns
 
@@ -1705,7 +1705,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1187](https://github.com/CARTAvis/ca
 get isRestFrameSupported(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1183](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1183)
+Defined in: [src/stores/Frame/FrameStore.ts:1192](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1192)
 
 ##### Returns
 
@@ -1721,7 +1721,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1183](https://github.com/CARTAvis/ca
 get isRestFreqEditable(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1225](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1225)
+Defined in: [src/stores/Frame/FrameStore.ts:1234](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1234)
 
 ##### Returns
 
@@ -1737,7 +1737,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1225](https://github.com/CARTAvis/ca
 get isSecondarySpectralPropsEqual(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1214](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1214)
+Defined in: [src/stores/Frame/FrameStore.ts:1223](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1223)
 
 ##### Returns
 
@@ -1753,7 +1753,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1214](https://github.com/CARTAvis/ca
 get isSpectralAxisNonlinear(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1172](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1172)
+Defined in: [src/stores/Frame/FrameStore.ts:1181](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1181)
 
 ##### Returns
 
@@ -1769,7 +1769,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1172](https://github.com/CARTAvis/ca
 get isSpectralChannel(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:966](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L966)
+Defined in: [src/stores/Frame/FrameStore.ts:975](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L975)
 
 ##### Returns
 
@@ -1785,7 +1785,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:966](https://github.com/CARTAvis/car
 get isSpectralCoordinateConvertible(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1158](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1158)
+Defined in: [src/stores/Frame/FrameStore.ts:1167](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1167)
 
 ##### Returns
 
@@ -1801,7 +1801,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1158](https://github.com/CARTAvis/ca
 get isSpectralPropsEqual(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1203](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1203)
+Defined in: [src/stores/Frame/FrameStore.ts:1212](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1212)
 
 ##### Returns
 
@@ -1817,7 +1817,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1203](https://github.com/CARTAvis/ca
 get isSpectralSystemConvertible(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1165](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1165)
+Defined in: [src/stores/Frame/FrameStore.ts:1174](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1174)
 
 ##### Returns
 
@@ -1833,7 +1833,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1165](https://github.com/CARTAvis/ca
 get isStretchedToView(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:387](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L387)
+Defined in: [src/stores/Frame/FrameStore.ts:388](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L388)
 
 Whether the image is stretched to the shape of the image view, for example a PV image, whose
 axes have different units. The height of the view then sets how much of the image shows on
@@ -1853,7 +1853,7 @@ both axes.
 get isSwappedZ(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:962](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L962)
+Defined in: [src/stores/Frame/FrameStore.ts:971](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L971)
 
 ##### Returns
 
@@ -1869,7 +1869,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:962](https://github.com/CARTAvis/car
 get isUVImage(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1104](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1104)
+Defined in: [src/stores/Frame/FrameStore.ts:1113](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1113)
 
 ##### Returns
 
@@ -1885,7 +1885,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1104](https://github.com/CARTAvis/ca
 get isXY(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:954](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L954)
+Defined in: [src/stores/Frame/FrameStore.ts:963](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L963)
 
 ##### Returns
 
@@ -1901,7 +1901,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:954](https://github.com/CARTAvis/car
 get isYX(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:958](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L958)
+Defined in: [src/stores/Frame/FrameStore.ts:967](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L967)
 
 ##### Returns
 
@@ -1917,7 +1917,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:958](https://github.com/CARTAvis/car
 get maxMip(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:367](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L367)
+Defined in: [src/stores/Frame/FrameStore.ts:368](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L368)
 
 ##### Returns
 
@@ -1933,7 +1933,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:367](https://github.com/CARTAvis/car
 get nativeSpectralCoordinate(): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1244](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1244)
+Defined in: [src/stores/Frame/FrameStore.ts:1253](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1253)
 
 ##### Returns
 
@@ -1949,7 +1949,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1244](https://github.com/CARTAvis/ca
 get numChannels(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1277](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1277)
+Defined in: [src/stores/Frame/FrameStore.ts:1286](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1286)
 
 ##### Returns
 
@@ -1965,7 +1965,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1277](https://github.com/CARTAvis/ca
 get obsTimeMjdUtc(): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1007](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1007)
+Defined in: [src/stores/Frame/FrameStore.ts:1016](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1016)
 
 ##### Returns
 
@@ -1981,7 +1981,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1007](https://github.com/CARTAvis/ca
 get offsetCenterWCS(): WCSPoint2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2941](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2941)
+Defined in: [src/stores/Frame/FrameStore.ts:2950](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2950)
 
 ##### Returns
 
@@ -1997,7 +1997,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2941](https://github.com/CARTAvis/ca
 get polarizationInfo(): string[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1444](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1444)
+Defined in: [src/stores/Frame/FrameStore.ts:1453](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1453)
 
 ##### Returns
 
@@ -2013,7 +2013,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1444](https://github.com/CARTAvis/ca
 get polarizations(): Polarizations[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1418](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1418)
+Defined in: [src/stores/Frame/FrameStore.ts:1427](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1427)
 
 ##### Returns
 
@@ -2035,7 +2035,7 @@ get previewCursorValue():
   | null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1499](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1499)
+Defined in: [src/stores/Frame/FrameStore.ts:1508](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1508)
 
 ##### Returns
 
@@ -2056,7 +2056,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1499](https://github.com/CARTAvis/ca
 get regionSet(): RegionSetStore;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:355](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L355)
+Defined in: [src/stores/Frame/FrameStore.ts:356](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L356)
 
 ##### Returns
 
@@ -2072,7 +2072,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:355](https://github.com/CARTAvis/car
 get renderConfigSiblings(): FrameStore[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1312](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1312)
+Defined in: [src/stores/Frame/FrameStore.ts:1321](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1321)
 
 ##### Returns
 
@@ -2088,7 +2088,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1312](https://github.com/CARTAvis/ca
 get renderedAxesNumbers(): [number, number];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:928](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L928)
+Defined in: [src/stores/Frame/FrameStore.ts:937](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L937)
 
 ##### Returns
 
@@ -2104,7 +2104,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:928](https://github.com/CARTAvis/car
 get renderHeight(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:568](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L568)
+Defined in: [src/stores/Frame/FrameStore.ts:569](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L569)
 
 ##### Returns
 
@@ -2120,7 +2120,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:568](https://github.com/CARTAvis/car
 get renderWidth(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:564](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L564)
+Defined in: [src/stores/Frame/FrameStore.ts:565](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L565)
 
 ##### Returns
 
@@ -2136,7 +2136,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:564](https://github.com/CARTAvis/car
 get requiredFrameView(): FrameView;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:423](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L423)
+Defined in: [src/stores/Frame/FrameStore.ts:424](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L424)
 
 ##### Returns
 
@@ -2152,7 +2152,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:423](https://github.com/CARTAvis/car
 get requiredPolarization(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1462](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1462)
+Defined in: [src/stores/Frame/FrameStore.ts:1471](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1471)
 
 ##### Returns
 
@@ -2168,7 +2168,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1462](https://github.com/CARTAvis/ca
 get requiredPolarizationIndex(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1470](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1470)
+Defined in: [src/stores/Frame/FrameStore.ts:1479](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1479)
 
 ##### Returns
 
@@ -2184,7 +2184,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1470](https://github.com/CARTAvis/ca
 get requiredPolarizationInfo(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1466](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1466)
+Defined in: [src/stores/Frame/FrameStore.ts:1475](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1475)
 
 ##### Returns
 
@@ -2200,7 +2200,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1466](https://github.com/CARTAvis/ca
 get requiredTiles(): [TileCoordinate[], Point2D];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:481](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L481)
+Defined in: [src/stores/Frame/FrameStore.ts:482](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L482)
 
 ##### Returns
 
@@ -2216,7 +2216,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:481](https://github.com/CARTAvis/car
 get requiredUnit(): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:590](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L590)
+Defined in: [src/stores/Frame/FrameStore.ts:591](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L591)
 
 ##### Returns
 
@@ -2232,7 +2232,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:590](https://github.com/CARTAvis/car
 get restFrameFactor(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1195](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1195)
+Defined in: [src/stores/Frame/FrameStore.ts:1204](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1204)
 
 ##### Returns
 
@@ -2248,7 +2248,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1195](https://github.com/CARTAvis/ca
 get restFrameRadialVelocity(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1199](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1199)
+Defined in: [src/stores/Frame/FrameStore.ts:1208](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1208)
 
 ##### Returns
 
@@ -2264,7 +2264,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1199](https://github.com/CARTAvis/ca
 get shouldShowBeamForAllChannels(): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:603](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L603)
+Defined in: [src/stores/Frame/FrameStore.ts:604](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L604)
 
 ##### Returns
 
@@ -2280,7 +2280,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:603](https://github.com/CARTAvis/car
 get spatialSiblings(): FrameStore[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1301](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1301)
+Defined in: [src/stores/Frame/FrameStore.ts:1310](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1310)
 
 ##### Returns
 
@@ -2296,7 +2296,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1301](https://github.com/CARTAvis/ca
 get spatialTransform(): Transform2D | null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:518](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L518)
+Defined in: [src/stores/Frame/FrameStore.ts:519](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L519)
 
 ##### Returns
 
@@ -2312,7 +2312,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:518](https://github.com/CARTAvis/car
 get spectral(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:950](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L950)
+Defined in: [src/stores/Frame/FrameStore.ts:959](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L959)
 
 ##### Returns
 
@@ -2336,7 +2336,7 @@ get spectralAxis():
   | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1122](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1122)
+Defined in: [src/stores/Frame/FrameStore.ts:1131](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1131)
 
 ##### Returns
 
@@ -2359,7 +2359,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1122](https://github.com/CARTAvis/ca
 get spectralCoordinate(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1248](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1248)
+Defined in: [src/stores/Frame/FrameStore.ts:1257](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1257)
 
 ##### Returns
 
@@ -2375,7 +2375,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1248](https://github.com/CARTAvis/ca
 get spectralCoordinateSecondary(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1252](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1252)
+Defined in: [src/stores/Frame/FrameStore.ts:1261](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1261)
 
 ##### Returns
 
@@ -2391,7 +2391,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1252](https://github.com/CARTAvis/ca
 get spectralInfo(): SpectralInfo;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:762](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L762)
+Defined in: [src/stores/Frame/FrameStore.ts:763](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L763)
 
 ##### Returns
 
@@ -2407,7 +2407,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:762](https://github.com/CARTAvis/car
 get spectralLabel(): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1256](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1256)
+Defined in: [src/stores/Frame/FrameStore.ts:1265](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1265)
 
 ##### Returns
 
@@ -2423,7 +2423,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1256](https://github.com/CARTAvis/ca
 get spectralNumber(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:908](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L908)
+Defined in: [src/stores/Frame/FrameStore.ts:917](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L917)
 
 ##### Returns
 
@@ -2439,7 +2439,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:908](https://github.com/CARTAvis/car
 get spectralSiblings(): FrameStore[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1290](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1290)
+Defined in: [src/stores/Frame/FrameStore.ts:1299](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1299)
 
 ##### Returns
 
@@ -2455,7 +2455,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1290](https://github.com/CARTAvis/ca
 get spectralUnitStr(): string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1265](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1265)
+Defined in: [src/stores/Frame/FrameStore.ts:1274](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1274)
 
 ##### Returns
 
@@ -2471,7 +2471,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1265](https://github.com/CARTAvis/ca
 get stokesInfo(): string[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1411](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1411)
+Defined in: [src/stores/Frame/FrameStore.ts:1420](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1420)
 
 ##### Returns
 
@@ -2487,7 +2487,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1411](https://github.com/CARTAvis/ca
 get stokesNumber(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:913](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L913)
+Defined in: [src/stores/Frame/FrameStore.ts:922](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L922)
 
 ##### Returns
 
@@ -2503,7 +2503,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:913](https://github.com/CARTAvis/car
 get stokesOptions(): object[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1377](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1377)
+Defined in: [src/stores/Frame/FrameStore.ts:1386](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1386)
 
 ##### Returns
 
@@ -2519,7 +2519,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1377](https://github.com/CARTAvis/ca
 get transformedWcsInfo(): any;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:532](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L532)
+Defined in: [src/stores/Frame/FrameStore.ts:533](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L533)
 
 ##### Returns
 
@@ -2535,7 +2535,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:532](https://github.com/CARTAvis/car
 get unitFrameView(): FrameView;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:403](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L403)
+Defined in: [src/stores/Frame/FrameStore.ts:404](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L404)
 
 ##### Returns
 
@@ -2551,7 +2551,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:403](https://github.com/CARTAvis/car
 get uvAxis(): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1108](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1108)
+Defined in: [src/stores/Frame/FrameStore.ts:1117](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1117)
 
 ##### Returns
 
@@ -2565,7 +2565,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1108](https://github.com/CARTAvis/ca
 addFittingModelImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4097](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4097)
+Defined in: [src/stores/Frame/FrameStore.ts:4117](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4117)
 
 #### Parameters
 
@@ -2585,7 +2585,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4097](https://github.com/CARTAvis/ca
 addFittingResidualImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4103](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4103)
+Defined in: [src/stores/Frame/FrameStore.ts:4123](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4123)
 
 #### Parameters
 
@@ -2605,7 +2605,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4103](https://github.com/CARTAvis/ca
 addMomentImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4027](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4027)
+Defined in: [src/stores/Frame/FrameStore.ts:4047](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4047)
 
 #### Parameters
 
@@ -2625,7 +2625,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4027](https://github.com/CARTAvis/ca
 addPvImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4054](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4054)
+Defined in: [src/stores/Frame/FrameStore.ts:4074](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4074)
 
 #### Parameters
 
@@ -2645,7 +2645,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4054](https://github.com/CARTAvis/ca
 addSecondaryRasterScalingImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4017](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4017)
+Defined in: [src/stores/Frame/FrameStore.ts:4037](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4037)
 
 #### Parameters
 
@@ -2665,7 +2665,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4017](https://github.com/CARTAvis/ca
 addSecondarySpatialImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3906](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3906)
+Defined in: [src/stores/Frame/FrameStore.ts:3926](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3926)
 
 #### Parameters
 
@@ -2685,7 +2685,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3906](https://github.com/CARTAvis/ca
 addSecondarySpectralImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3983](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3983)
+Defined in: [src/stores/Frame/FrameStore.ts:4003](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4003)
 
 #### Parameters
 
@@ -2705,7 +2705,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3983](https://github.com/CARTAvis/ca
 applyContours(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3664](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3664)
+Defined in: [src/stores/Frame/FrameStore.ts:3676](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3676)
 
 #### Returns
 
@@ -2719,7 +2719,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3664](https://github.com/CARTAvis/ca
 applyPVWcsSettings(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2070](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2070)
+Defined in: [src/stores/Frame/FrameStore.ts:2079](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2079)
 
 #### Returns
 
@@ -2733,7 +2733,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2070](https://github.com/CARTAvis/ca
 applyVectorOverlay(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3707](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3707)
+Defined in: [src/stores/Frame/FrameStore.ts:3719](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3719)
 
 #### Returns
 
@@ -2747,7 +2747,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3707](https://github.com/CARTAvis/ca
 clearContours(shouldUpdateBackend?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3692](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3692)
+Defined in: [src/stores/Frame/FrameStore.ts:3704](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3704)
 
 #### Parameters
 
@@ -2767,7 +2767,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3692](https://github.com/CARTAvis/ca
 clearRasterScalingReference(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4010](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4010)
+Defined in: [src/stores/Frame/FrameStore.ts:4030](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4030)
 
 #### Returns
 
@@ -2781,7 +2781,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4010](https://github.com/CARTAvis/ca
 clearSpatialReference(shouldMoveRegions?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3857](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3857)
+Defined in: [src/stores/Frame/FrameStore.ts:3873](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3873)
 
 Stops matching the image to its spatial reference.
 
@@ -2807,7 +2807,7 @@ them where they are when the image is closed next.
 clearSpectralReference(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3971](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3971)
+Defined in: [src/stores/Frame/FrameStore.ts:3991](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3991)
 
 #### Returns
 
@@ -2821,7 +2821,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3971](https://github.com/CARTAvis/ca
 clearVectorOverlay(shouldUpdateBackend?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3739](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3739)
+Defined in: [src/stores/Frame/FrameStore.ts:3751](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3751)
 
 #### Parameters
 
@@ -2845,7 +2845,7 @@ convertFreqMHzToSettingWCS(
 ): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2534](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2534)
+Defined in: [src/stores/Frame/FrameStore.ts:2543](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2543)
 
 #### Parameters
 
@@ -2877,7 +2877,7 @@ convertFreqMHzToSettingWCSArray(
 ): number[] | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2538](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2538)
+Defined in: [src/stores/Frame/FrameStore.ts:2547](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2547)
 
 #### Parameters
 
@@ -2905,7 +2905,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2538](https://github.com/CARTAvis/ca
 convertNativeSpectralValueToRestFrame(value): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1975](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1975)
+Defined in: [src/stores/Frame/FrameStore.ts:1984](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1984)
 
 #### Parameters
 
@@ -2925,7 +2925,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1975](https://github.com/CARTAvis/ca
 convertObservedSpectralValueToRestFrame(observedValue): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1956](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1956)
+Defined in: [src/stores/Frame/FrameStore.ts:1965](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1965)
 
 #### Parameters
 
@@ -2949,7 +2949,7 @@ convertSettingWCSToFreqMHz(
 ): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2542](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2542)
+Defined in: [src/stores/Frame/FrameStore.ts:2551](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2551)
 
 #### Parameters
 
@@ -2981,7 +2981,7 @@ convertSettingWCSToFreqMHzArray(
 ): number[] | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2546](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2546)
+Defined in: [src/stores/Frame/FrameStore.ts:2555](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2555)
 
 #### Parameters
 
@@ -3009,7 +3009,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2546](https://github.com/CARTAvis/ca
 convertToNativeWCS(value): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2530](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2530)
+Defined in: [src/stores/Frame/FrameStore.ts:2539](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2539)
 
 #### Parameters
 
@@ -3029,7 +3029,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2530](https://github.com/CARTAvis/ca
 dispose(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1821](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1821)
+Defined in: [src/stores/Frame/FrameStore.ts:1830](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1830)
 
 #### Returns
 
@@ -3043,7 +3043,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:1821](https://github.com/CARTAvis/ca
 endMoving(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3660](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3660)
+Defined in: [src/stores/Frame/FrameStore.ts:3672](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3672)
 
 #### Returns
 
@@ -3057,7 +3057,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3660](https://github.com/CARTAvis/ca
 findChannelIndexByValue(x): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2699](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2699)
+Defined in: [src/stores/Frame/FrameStore.ts:2708](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2708)
 
 #### Parameters
 
@@ -3082,7 +3082,7 @@ findChannelIndexInCoordinate(
 ): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2709](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2709)
+Defined in: [src/stores/Frame/FrameStore.ts:2718](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2718)
 
 Returns the index of the channel nearest to a spectral value in the given spectral type, unit
 and system. A value outside the channels gives the first or last channel. Returns nothing
@@ -3124,7 +3124,7 @@ findChannelPositionInCoordinate(
 ): number | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2734](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2734)
+Defined in: [src/stores/Frame/FrameStore.ts:2743](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2743)
 
 Returns the channel position of a spectral value in the given spectral type, unit and system,
 such as 2.5 between channels 2 and 3. A value outside the channels gives a position below 0
@@ -3161,7 +3161,7 @@ For example, a script can give a velocity range for an image that shows frequenc
 fitZoom(): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3601](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3601)
+Defined in: [src/stores/Frame/FrameStore.ts:3613](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3613)
 
 #### Returns
 
@@ -3180,7 +3180,7 @@ genRegionWcsProperties(
 ): string | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2786](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2786)
+Defined in: [src/stores/Frame/FrameStore.ts:2795](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2795)
 
 #### Parameters
 
@@ -3212,7 +3212,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2786](https://github.com/CARTAvis/ca
 getBeamProperties(options?): BeamProperties | null;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:611](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L611)
+Defined in: [src/stores/Frame/FrameStore.ts:612](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L612)
 
 #### Parameters
 
@@ -3238,7 +3238,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:611](https://github.com/CARTAvis/car
 getCatalogControlMap(frame): CatalogControlMap;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2653](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2653)
+Defined in: [src/stores/Frame/FrameStore.ts:2662](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2662)
 
 #### Parameters
 
@@ -3258,7 +3258,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2653](https://github.com/CARTAvis/ca
 getControlMap(frame): ControlMap;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2628](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2628)
+Defined in: [src/stores/Frame/FrameStore.ts:2637](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2637)
 
 #### Parameters
 
@@ -3278,7 +3278,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2628](https://github.com/CARTAvis/ca
 getCursorInfo(cursorPosImageSpace): object;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2550](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2550)
+Defined in: [src/stores/Frame/FrameStore.ts:2559](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2559)
 
 #### Parameters
 
@@ -3340,7 +3340,7 @@ y: number = precisionY;
 getFreqWithChannel(channel): object;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:855](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L855)
+Defined in: [src/stores/Frame/FrameStore.ts:858](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L858)
 
 #### Parameters
 
@@ -3378,7 +3378,7 @@ velocityString: string = "";
 getImagePosFromWCS(wcsList): Point2D[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2509](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2509)
+Defined in: [src/stores/Frame/FrameStore.ts:2518](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2518)
 
 Converts positions from WCS coordinates to image coordinates.
 Note: This function is used by carta-python and must not be removed.
@@ -3406,7 +3406,7 @@ be converted, such as one outside the projection, has NaN for x and y.
 getImageXValueFromArcsec(arcsecValue): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2685](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2685)
+Defined in: [src/stores/Frame/FrameStore.ts:2694](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2694)
 
 #### Parameters
 
@@ -3426,7 +3426,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2685](https://github.com/CARTAvis/ca
 getImageYValueFromArcsec(arcsecValue): number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2692](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2692)
+Defined in: [src/stores/Frame/FrameStore.ts:2701](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2701)
 
 #### Parameters
 
@@ -3446,7 +3446,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2692](https://github.com/CARTAvis/ca
 getIntensityConfig(polarization?): IntensityConfig;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:831](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L831)
+Defined in: [src/stores/Frame/FrameStore.ts:832](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L832)
 
 #### Parameters
 
@@ -3466,7 +3466,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:831](https://github.com/CARTAvis/car
 getRegion(regionId): RegionStore | undefined;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2526](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2526)
+Defined in: [src/stores/Frame/FrameStore.ts:2535](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2535)
 
 #### Parameters
 
@@ -3486,7 +3486,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2526](https://github.com/CARTAvis/ca
 getRegionProperties(regionId): string[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2758](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2758)
+Defined in: [src/stores/Frame/FrameStore.ts:2767](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2767)
 
 #### Parameters
 
@@ -3511,7 +3511,7 @@ getWCSFromImagePos(posList): (
 })[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2522](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2522)
+Defined in: [src/stores/Frame/FrameStore.ts:2531](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2531)
 
 Converts positions from image coordinates to WCS coordinates.
 Note: This function is used by carta-python and must not be removed.
@@ -3545,7 +3545,7 @@ world coordinate overflows, has null for x and y.
 getWcsSizeInArcsec(size): Point2D;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2678](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2678)
+Defined in: [src/stores/Frame/FrameStore.ts:2687](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2687)
 
 #### Parameters
 
@@ -3569,7 +3569,7 @@ incrementChannels(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3341](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3341)
+Defined in: [src/stores/Frame/FrameStore.ts:3350](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3350)
 
 #### Parameters
 
@@ -3597,7 +3597,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3341](https://github.com/CARTAvis/ca
 refitZoom(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3643](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3643)
+Defined in: [src/stores/Frame/FrameStore.ts:3655](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3655)
 
 Fits the zoom again after the size of the view changes, to the same image as the last time. Keeps a zoom that was
 set after the last fit. Does nothing for a matched image, because it follows its reference.
@@ -3614,7 +3614,7 @@ set after the last fit. Does nothing for a matched image, because it follows its
 refreshCursorInfo(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2614](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2614)
+Defined in: [src/stores/Frame/FrameStore.ts:2623](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2623)
 
 Formats the cursor position again, in the current system and number format.
 
@@ -3630,7 +3630,7 @@ Formats the cursor position again, in the current system and number format.
 removeCatalogControlMap(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2668](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2668)
+Defined in: [src/stores/Frame/FrameStore.ts:2677](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2677)
 
 #### Parameters
 
@@ -3650,7 +3650,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2668](https://github.com/CARTAvis/ca
 removeControlMap(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2643](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2643)
+Defined in: [src/stores/Frame/FrameStore.ts:2652](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2652)
 
 #### Parameters
 
@@ -3670,7 +3670,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2643](https://github.com/CARTAvis/ca
 removeMomentImage(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4033](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4033)
+Defined in: [src/stores/Frame/FrameStore.ts:4053](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4053)
 
 #### Returns
 
@@ -3684,7 +3684,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4033](https://github.com/CARTAvis/ca
 removePvImage(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4060](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4060)
+Defined in: [src/stores/Frame/FrameStore.ts:4080](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4080)
 
 #### Returns
 
@@ -3698,7 +3698,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4060](https://github.com/CARTAvis/ca
 removeSecondaryRasterScalingImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4023](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4023)
+Defined in: [src/stores/Frame/FrameStore.ts:4043](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4043)
 
 #### Parameters
 
@@ -3718,7 +3718,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4023](https://github.com/CARTAvis/ca
 removeSecondarySpatialImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3912](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3912)
+Defined in: [src/stores/Frame/FrameStore.ts:3932](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3932)
 
 #### Parameters
 
@@ -3738,7 +3738,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3912](https://github.com/CARTAvis/ca
 removeSecondarySpectralImage(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3989](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3989)
+Defined in: [src/stores/Frame/FrameStore.ts:4009](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4009)
 
 #### Parameters
 
@@ -3758,7 +3758,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3989](https://github.com/CARTAvis/ca
 resetFitting(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4109](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4109)
+Defined in: [src/stores/Frame/FrameStore.ts:4129](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4129)
 
 #### Returns
 
@@ -3772,7 +3772,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4109](https://github.com/CARTAvis/ca
 resetMomentRequestState(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4045](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4045)
+Defined in: [src/stores/Frame/FrameStore.ts:4065](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4065)
 
 #### Returns
 
@@ -3786,7 +3786,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4045](https://github.com/CARTAvis/ca
 resetPvRequestState(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4072](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4072)
+Defined in: [src/stores/Frame/FrameStore.ts:4092](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4092)
 
 #### Returns
 
@@ -3800,7 +3800,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4072](https://github.com/CARTAvis/ca
 setAnimationRange(range): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3652](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3652)
+Defined in: [src/stores/Frame/FrameStore.ts:3664](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3664)
 
 #### Parameters
 
@@ -3820,7 +3820,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3652](https://github.com/CARTAvis/ca
 setAxisZoom(zoomX, zoomY): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3373](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3373)
+Defined in: [src/stores/Frame/FrameStore.ts:3382](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3382)
 
 #### Parameters
 
@@ -3848,7 +3848,7 @@ setCenter(
 ): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3469](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3469)
+Defined in: [src/stores/Frame/FrameStore.ts:3478](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3478)
 
 Set the view center in the pixel coordinates.
 
@@ -3886,7 +3886,7 @@ enable spatial coordinates transform.
 setCenterWcs(wcsX, wcsY): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3500](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3500)
+Defined in: [src/stores/Frame/FrameStore.ts:3509](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3509)
 
 Set the view center in WCS coordinate.
 
@@ -3918,7 +3918,7 @@ y-axis value in the WCS coordinate
 setChannel(channel, isRecursive?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3267](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3267)
+Defined in: [src/stores/Frame/FrameStore.ts:3276](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3276)
 
 Sets the channel of the frame.
 
@@ -3952,7 +3952,7 @@ setChannels(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3308](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3308)
+Defined in: [src/stores/Frame/FrameStore.ts:3317](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3317)
 
 Sets the channel and the Stokes parameter of the frame.
 
@@ -3988,7 +3988,7 @@ Whether to update channels of spectrally matched frames.
 setColorbarLabelCustomText(text): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2620](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2620)
+Defined in: [src/stores/Frame/FrameStore.ts:2629](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2629)
 
 #### Parameters
 
@@ -4008,7 +4008,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2620](https://github.com/CARTAvis/ca
 setCursorPosition(posImageSpace): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3513](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3513)
+Defined in: [src/stores/Frame/FrameStore.ts:3522](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3522)
 
 #### Parameters
 
@@ -4032,7 +4032,7 @@ setCursorValue(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3542](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3542)
+Defined in: [src/stores/Frame/FrameStore.ts:3551](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3551)
 
 #### Parameters
 
@@ -4060,7 +4060,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3542](https://github.com/CARTAvis/ca
 setFittingLog(log): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4093](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4093)
+Defined in: [src/stores/Frame/FrameStore.ts:4113](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4113)
 
 #### Parameters
 
@@ -4080,7 +4080,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4093](https://github.com/CARTAvis/ca
 setFittingResult(results): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4085](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4085)
+Defined in: [src/stores/Frame/FrameStore.ts:4105](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4105)
 
 #### Parameters
 
@@ -4100,7 +4100,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4085](https://github.com/CARTAvis/ca
 setFittingResultRegionParams(params): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4089](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4089)
+Defined in: [src/stores/Frame/FrameStore.ts:4109](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4109)
 
 #### Parameters
 
@@ -4120,7 +4120,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4089](https://github.com/CARTAvis/ca
 setFrameInfo(frameInfo): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4177](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4177)
+Defined in: [src/stores/Frame/FrameStore.ts:4197](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4197)
 
 #### Parameters
 
@@ -4140,7 +4140,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4177](https://github.com/CARTAvis/ca
 setGeneratedPVRegionId(regionId): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4077](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4077)
+Defined in: [src/stores/Frame/FrameStore.ts:4097](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4097)
 
 #### Parameters
 
@@ -4160,7 +4160,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4077](https://github.com/CARTAvis/ca
 setIntensityUnit(intensityUnitStr): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4125](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4125)
+Defined in: [src/stores/Frame/FrameStore.ts:4145](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4145)
 
 #### Parameters
 
@@ -4180,7 +4180,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4125](https://github.com/CARTAvis/ca
 setIsRequestingMoments(isRequestingMoments): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4037](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4037)
+Defined in: [src/stores/Frame/FrameStore.ts:4057](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4057)
 
 #### Parameters
 
@@ -4200,7 +4200,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4037](https://github.com/CARTAvis/ca
 setIsRequestingPV(isRequestingPV): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4064](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4064)
+Defined in: [src/stores/Frame/FrameStore.ts:4084](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4084)
 
 #### Parameters
 
@@ -4220,7 +4220,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4064](https://github.com/CARTAvis/ca
 setIsRequestPVCancelling(isRequestPVCancelling): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4081](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4081)
+Defined in: [src/stores/Frame/FrameStore.ts:4101](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4101)
 
 #### Parameters
 
@@ -4244,7 +4244,7 @@ setOffsetCenter(
 ): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2962](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2962)
+Defined in: [src/stores/Frame/FrameStore.ts:2971](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2971)
 
 Set the offset center and update the displayed coordinates.
 
@@ -4282,7 +4282,7 @@ enable spatial coordinates transform.
 setOffsetCenterWcs(wcsX, wcsY): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3001](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3001)
+Defined in: [src/stores/Frame/FrameStore.ts:3010](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3010)
 
 Set the offset center in WCS coordinates.
 
@@ -4314,7 +4314,7 @@ y-axis value in the WCS coordinates.
 setPreviewPVRasterData(previewPVRasterData, shouldSkipUpdatePreviewData?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4117](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4117)
+Defined in: [src/stores/Frame/FrameStore.ts:4137](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4137)
 
 #### Parameters
 
@@ -4338,7 +4338,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4117](https://github.com/CARTAvis/ca
 setRasterScalingReference(frame): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3993](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3993)
+Defined in: [src/stores/Frame/FrameStore.ts:4013](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4013)
 
 #### Parameters
 
@@ -4358,7 +4358,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3993](https://github.com/CARTAvis/ca
 setRestFrameEnabled(isEnabled): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3160](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3160)
+Defined in: [src/stores/Frame/FrameStore.ts:3169](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3169)
 
 #### Parameters
 
@@ -4378,7 +4378,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3160](https://github.com/CARTAvis/ca
 setRestFrameRadialVelocity(velocityKms): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3196](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3196)
+Defined in: [src/stores/Frame/FrameStore.ts:3205](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3205)
 
 #### Parameters
 
@@ -4398,7 +4398,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3196](https://github.com/CARTAvis/ca
 setRestFrameRedshift(redshift): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3168](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3168)
+Defined in: [src/stores/Frame/FrameStore.ts:3177](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3177)
 
 #### Parameters
 
@@ -4418,7 +4418,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3168](https://github.com/CARTAvis/ca
 setRestFrameShift(value): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3203](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3203)
+Defined in: [src/stores/Frame/FrameStore.ts:3212](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3212)
 
 #### Parameters
 
@@ -4438,7 +4438,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3203](https://github.com/CARTAvis/ca
 setRestFrameShiftInputValid(isValid): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3189](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3189)
+Defined in: [src/stores/Frame/FrameStore.ts:3198](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3198)
 
 #### Parameters
 
@@ -4458,7 +4458,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3189](https://github.com/CARTAvis/ca
 setRestFrameShiftMode(mode): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3175](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3175)
+Defined in: [src/stores/Frame/FrameStore.ts:3184](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3184)
 
 #### Parameters
 
@@ -4478,7 +4478,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3175](https://github.com/CARTAvis/ca
 setRestFrameVelocityConvention(convention): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3182](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3182)
+Defined in: [src/stores/Frame/FrameStore.ts:3191](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3191)
 
 #### Parameters
 
@@ -4498,7 +4498,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3182](https://github.com/CARTAvis/ca
 setSkyRefIs(value): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2880](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2880)
+Defined in: [src/stores/Frame/FrameStore.ts:2889](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2889)
 
 Set the SkyRefIs mode (Origin or Pole) and re-create the offset frameset.
 
@@ -4520,7 +4520,7 @@ Set the SkyRefIs mode (Origin or Pole) and re-create the offset frameset.
 setSpatialReference(frame): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3756](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3756)
+Defined in: [src/stores/Frame/FrameStore.ts:3768](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3768)
 
 #### Parameters
 
@@ -4540,7 +4540,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3756](https://github.com/CARTAvis/ca
 setSpectralCoordinate(coordStr, shouldAlignSpectralSiblings?): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3113](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3113)
+Defined in: [src/stores/Frame/FrameStore.ts:3122](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3122)
 
 #### Parameters
 
@@ -4564,7 +4564,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3113](https://github.com/CARTAvis/ca
 setSpectralCoordinateSecondary(coordStr, shouldAlignSpectralSiblings?): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3132](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3132)
+Defined in: [src/stores/Frame/FrameStore.ts:3141](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3141)
 
 #### Parameters
 
@@ -4588,7 +4588,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3132](https://github.com/CARTAvis/ca
 setSpectralCoordinateToRadioVelocity(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3106](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3106)
+Defined in: [src/stores/Frame/FrameStore.ts:3115](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3115)
 
 #### Returns
 
@@ -4602,7 +4602,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3106](https://github.com/CARTAvis/ca
 setSpectralReference(frame): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3917](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3917)
+Defined in: [src/stores/Frame/FrameStore.ts:3937](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3937)
 
 #### Parameters
 
@@ -4622,7 +4622,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3917](https://github.com/CARTAvis/ca
 setSpectralSystem(spectralSystem, shouldAlignSpectralSiblings?): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3146](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3146)
+Defined in: [src/stores/Frame/FrameStore.ts:3155](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3155)
 
 #### Parameters
 
@@ -4646,7 +4646,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3146](https://github.com/CARTAvis/ca
 setStokes(polarization, isRecursive?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3277](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3277)
+Defined in: [src/stores/Frame/FrameStore.ts:3286](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3286)
 
 Sets the Stokes parameter of the frame. Required for carta-python.
 If the provided `polarization` value is not found in the frame, the function will return without making any changes.
@@ -4677,7 +4677,7 @@ Whether to update channels of spectrally matched frames.
 setStokesByIndex(polarizationIndex, isRecursive?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3291](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3291)
+Defined in: [src/stores/Frame/FrameStore.ts:3300](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3300)
 
 Sets the Stokes parameter of the frame by the index.
 If the provided `polarizationIndex` is not a valid index or exceeds the range, the function will return without making any changes.
@@ -4708,7 +4708,7 @@ Whether to update channels of spectrally matched frames.
 setStokesFiles(stokesFiles): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4050](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4050)
+Defined in: [src/stores/Frame/FrameStore.ts:4070](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4070)
 
 #### Parameters
 
@@ -4728,7 +4728,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4050](https://github.com/CARTAvis/ca
 setTitleCustomText(text): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2624](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2624)
+Defined in: [src/stores/Frame/FrameStore.ts:2633](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2633)
 
 #### Parameters
 
@@ -4748,7 +4748,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2624](https://github.com/CARTAvis/ca
 setZoom(zoom, isAbsolute?): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3360](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3360)
+Defined in: [src/stores/Frame/FrameStore.ts:3369](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3369)
 
 #### Parameters
 
@@ -4772,7 +4772,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3360](https://github.com/CARTAvis/ca
 setZoomAxis(axis): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3380](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3380)
+Defined in: [src/stores/Frame/FrameStore.ts:3389](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3389)
 
 #### Parameters
 
@@ -4792,7 +4792,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3380](https://github.com/CARTAvis/ca
 startMoving(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3656](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3656)
+Defined in: [src/stores/Frame/FrameStore.ts:3668](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3668)
 
 #### Returns
 
@@ -4806,7 +4806,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3656](https://github.com/CARTAvis/ca
 toggleOffsetCoord(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2868](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2868)
+Defined in: [src/stores/Frame/FrameStore.ts:2877](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2877)
 
 Toggle of the offset coordinates. This function initially sets the current view center (instead of the image center) as the offset center.
 The offset coordinates stay off when that center is outside the sky.
@@ -4823,7 +4823,7 @@ The offset coordinates stay off when that center is outside the sky.
 updateCursorRegion(pos): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3546](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3546)
+Defined in: [src/stores/Frame/FrameStore.ts:3560](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3560)
 
 #### Parameters
 
@@ -4843,7 +4843,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3546](https://github.com/CARTAvis/ca
 updateFromContourData(contourImageData): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3213](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3213)
+Defined in: [src/stores/Frame/FrameStore.ts:3222](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3222)
 
 #### Parameters
 
@@ -4863,7 +4863,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3213](https://github.com/CARTAvis/ca
 updateFromVectorOverlayData(vectorOverlayData): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3252](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3252)
+Defined in: [src/stores/Frame/FrameStore.ts:3261](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3261)
 
 #### Parameters
 
@@ -4883,7 +4883,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3252](https://github.com/CARTAvis/ca
 updateOffsetCenter(): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:2935](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L2935)
+Defined in: [src/stores/Frame/FrameStore.ts:2944](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L2944)
 
 #### Returns
 
@@ -4897,7 +4897,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:2935](https://github.com/CARTAvis/ca
 updatePreviewData(previewData): Generator<void, void, unknown>;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4132](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4132)
+Defined in: [src/stores/Frame/FrameStore.ts:4152](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4152)
 
 #### Parameters
 
@@ -4917,7 +4917,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4132](https://github.com/CARTAvis/ca
 updateRequestingMomentsProgress(progress): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4041](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4041)
+Defined in: [src/stores/Frame/FrameStore.ts:4061](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4061)
 
 #### Parameters
 
@@ -4937,7 +4937,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:4041](https://github.com/CARTAvis/ca
 updateRequestingPvProgress(progress): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:4068](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L4068)
+Defined in: [src/stores/Frame/FrameStore.ts:4088](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L4088)
 
 #### Parameters
 
@@ -4961,7 +4961,7 @@ updateWcsSystem(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:1845](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L1845)
+Defined in: [src/stores/Frame/FrameStore.ts:1854](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L1854)
 
 #### Parameters
 
@@ -4994,7 +4994,7 @@ zoomToPoint(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3582](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3582)
+Defined in: [src/stores/Frame/FrameStore.ts:3594](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3594)
 
 #### Parameters
 
@@ -5030,7 +5030,7 @@ zoomToPointAxis(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3394](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3394)
+Defined in: [src/stores/Frame/FrameStore.ts:3403](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3403)
 
 #### Parameters
 
@@ -5063,7 +5063,7 @@ zoomToPointXY(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3387](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3387)
+Defined in: [src/stores/Frame/FrameStore.ts:3396](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3396)
 
 #### Parameters
 
@@ -5095,7 +5095,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3387](https://github.com/CARTAvis/ca
 zoomToSizeX(x): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3413](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3413)
+Defined in: [src/stores/Frame/FrameStore.ts:3422](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3422)
 
 #### Parameters
 
@@ -5115,7 +5115,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3413](https://github.com/CARTAvis/ca
 zoomToSizeXWcs(wcsX): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3428](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3428)
+Defined in: [src/stores/Frame/FrameStore.ts:3437](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3437)
 
 #### Parameters
 
@@ -5135,7 +5135,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3428](https://github.com/CARTAvis/ca
 zoomToSizeY(y): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3437](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3437)
+Defined in: [src/stores/Frame/FrameStore.ts:3446](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3446)
 
 #### Parameters
 
@@ -5155,7 +5155,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:3437](https://github.com/CARTAvis/ca
 zoomToSizeYWcs(wcsY): boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:3452](https://github.com/CARTAvis/carta-frontend/blob/a835df3f22edd3240d344dcea8f523c58179fc98/src/stores/Frame/FrameStore.ts#L3452)
+Defined in: [src/stores/Frame/FrameStore.ts:3461](https://github.com/CARTAvis/carta-frontend/blob/7dfdbf97ba597a6154718598567c96700ef92316/src/stores/Frame/FrameStore.ts#L3461)
 
 #### Parameters
 
