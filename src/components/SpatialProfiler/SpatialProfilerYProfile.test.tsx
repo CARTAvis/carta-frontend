@@ -22,12 +22,12 @@ const CreateFrame = (fileId: number, filename: string): any => {
 };
 
 /** Shows the Y profile of cube.fits, which is 10 pixels wide and 100 pixels high, while iquv.fits is the active image. */
-const CreateProfiler = () => {
-    const frames = [CreateFrame(0, "cube.fits"), CreateFrame(1, "iquv.fits")];
+const CreateProfiler = (frameProps = {}) => {
+    const frames = [{...CreateFrame(0, "cube.fits"), ...frameProps}, CreateFrame(1, "iquv.fits")];
     const profile = new SpatialProfileStore(0, RegionId.CURSOR);
     const values = Float32Array.from({length: 100}, (_, index) => index);
     profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values} as any);
-    Object.assign(profile, {x: 2, y: 50, value: 50});
+    Object.assign(profile, {x: 2, y: 50});
     const spatialProfileWidgets = new Map<string, SpatialProfileWidgetStore>();
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
         frames,
@@ -39,7 +39,7 @@ const CreateProfiler = () => {
     const widgetStore = new SpatialProfileWidgetStore("y");
     widgetStore.setFileId(0);
     spatialProfileWidgets.set("profiler", widgetStore);
-    return {frames, widgetStore, component: new SpatialProfilerComponent({id: "profiler", docked: true} as any)};
+    return {frames, widgetStore, profile, component: new SpatialProfilerComponent({id: "profiler", docked: true} as any)};
 };
 
 describe("SpatialProfilerComponent", () => {
@@ -81,5 +81,18 @@ describe("SpatialProfilerComponent", () => {
         });
         smoothingStore.setType(SmoothingType.DECIMATION);
         expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 7.0)");
+    });
+
+    test("shows the value of its own polarization at a point region", () => {
+        const profiler = CreateProfiler({hasStokes: true, requiredPolarizationInfo: "Stokes I"});
+        component = profiler.component;
+        const {widgetStore, frames, profile} = profiler;
+        Object.assign(frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.POINT});
+        widgetStore.setSelectedStokes("U");
+        // The backend sends a message for each polarization, in no fixed order
+        const makeProfile = (coordinate: string) => ({coordinate, start: 0, end: 100, mip: 1, rawValuesFp32: new Uint8Array(400)});
+        profile.updateFromStream({x: 2, y: 50, channel: 0, stokes: 2, value: 200, profiles: [makeProfile("Uy")]});
+        profile.updateFromStream({x: 2, y: 50, channel: 0, stokes: 1, value: 100, profiles: [makeProfile("Qx")]});
+        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 2.0e+2)");
     });
 });
