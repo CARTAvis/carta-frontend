@@ -2178,6 +2178,21 @@ describe("WorkspaceRestorer", () => {
         expect(appStore.frames[0].setIntensityUnit).not.toHaveBeenCalled();
     });
 
+    test("restores Jy/arcsec^2 when the image header writes the unit as Jy/arcsec2", async () => {
+        const {appStore} = createSession();
+        const appendFile = appStore.appendFile.getMockImplementation()!;
+        appStore.appendFile.mockImplementation(async (...args: unknown[]) => {
+            const frame = await (appendFile as (...args: unknown[]) => ReturnType<typeof appendFile>)(...args);
+            Object.assign(appStore.frames[0], {headerUnit: "Jy/arcsec2", intensityConfig: {nativeIntensityUnit: "Jy/arcsec2"}});
+            return frame;
+        });
+
+        const problems = await restore(createWorkspace({files: [{...IMAGE, intensityUnit: "Jy/arcsec^2"}]}));
+
+        expect(problems).toEqual([]);
+        expect(appStore.frames[0].setIntensityUnit).toHaveBeenCalledWith("Jy/arcsec^2");
+    });
+
     describe("the rest frequency, rest frame, beam and offset coordinates of an image", () => {
         const savedSettings = {
             restFrequency: {value: 230.5, unit: "GHz"},

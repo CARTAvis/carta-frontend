@@ -93,6 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the streaming indicator staying on after a workspace with images on other channels is opened ([#3086](https://github.com/CARTAvis/carta-frontend/issues/3086)).
 * Fixed an image opened after closing an image with a ruler annotation being shown without world coordinates ([#3081](https://github.com/CARTAvis/carta-frontend/issues/3081)).
 * Fixed the reference image shifting or disappearing when loading multiple images with automatic spatial matching ([#2398](https://github.com/CARTAvis/carta-frontend/issues/2398)).
+* Fixed the Spectral Profiler converting to K with a wrong frequency when the spectral axis is in km/s, offering no conversion for Jy/arcsec^2, and showing Jy/beam for a profile in MJy/beam ([#3264](https://github.com/CARTAvis/carta-frontend/issues/3264)).
 * Fixed SIMBAD object links ignoring the selected SIMBAD mirror and breaking on names with "+" ([#3078](https://github.com/CARTAvis/carta-frontend/issues/3078)).
 * Fixed the catalog overlay colormap preview not reflecting the selected inversion direction ([#2030](https://github.com/CARTAvis/carta-frontend/issues/2030)).
 * Fixed regions shifting horizontally when resizing the image viewer for images with non-square pixels ([#2638](https://github.com/CARTAvis/carta-frontend/issues/2638)).

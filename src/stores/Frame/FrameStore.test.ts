@@ -5,7 +5,7 @@ import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 
-import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
+import {FrequencyUnit, NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
@@ -533,6 +533,48 @@ describe("FrameStore", () => {
             expect(config["bmaj"]).toEqual([0.9315811991691589, 0.9315744042396545, 0.9315680265426636]);
             expect(config["bmin"]).toEqual([0.8433393239974976, 0.8433324098587036, 0.843326985836029]);
             expect(config["freqGHz"]).toEqual([90.73634849111, 90.73631797353188, 90.73628745595375]);
+        });
+
+        test.each([
+            ["m/s", 1e6],
+            ["km/s", 1e3]
+        ])("uses the frequency of a velocity axis in %s", (unit, velocity) => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit}});
+            mockChannelInfo.mockReturnValue({values: [velocity]});
+            const previousImpl = mockGetFreqInGHz.getMockImplementation();
+            mockGetFreqInGHz.mockImplementation((unitStr: string, val: number) => {
+                if (unitStr === "GHz") {
+                    return val;
+                }
+                if (unitStr === "Hz") {
+                    return val * 1e-9;
+                }
+                return NaN;
+            });
+            try {
+                const frame = new FrameStore(EMPTYFRAME_INFO);
+                frame.restFreqStore.setCustomVal(102);
+                frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+                // 102 GHz * (1 - 1000 km/s / c)
+                expect(frame.intensityConfig.freqGHz?.[0]).toBeCloseTo(101.65976, 5);
+            } finally {
+                if (previousImpl) {
+                    mockGetFreqInGHz.mockImplementation(previousImpl);
+                }
+            }
+        });
+
+        test("returns NaN frequency for an unrecognized velocity unit", () => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit: "cm/s"}});
+            mockChannelInfo.mockReturnValue({values: [1e8]});
+            const frame = new FrameStore(EMPTYFRAME_INFO);
+            frame.restFreqStore.setCustomVal(102);
+            frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+            expect(frame.intensityConfig.freqGHz?.[0]).toBeNaN();
         });
 
         test("returns the beam config for the requested polarization", () => {
