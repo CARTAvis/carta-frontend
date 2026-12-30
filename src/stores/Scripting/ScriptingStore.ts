@@ -11,6 +11,7 @@ import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from ".
 import {type AnimationSettings, type AnimationState, ScriptingAnimation} from "./ScriptingAnimation";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {type RegionInfo, type RegionSettings, ScriptingRegions} from "./ScriptingRegions";
+import {ScriptingSpectralLines, type SpectralLineSettings, type SpectralLinesOptions, type SpectralLinesResult} from "./ScriptingSpectralLines";
 
 /** The options of every `start...` method. */
 export interface JobStartOptions {
@@ -57,10 +58,12 @@ export class ScriptingStore implements AnalysisNeedHost {
     private readonly generation: ImageGenerationJobs;
     private readonly regions: ScriptingRegions;
     private readonly animation: ScriptingAnimation;
+    private readonly spectralLines: ScriptingSpectralLines;
 
     constructor(private readonly appStore: AppStore) {
         this.regions = new ScriptingRegions(appStore);
         this.animation = new ScriptingAnimation(appStore);
+        this.spectralLines = new ScriptingSpectralLines(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -128,6 +131,29 @@ export class ScriptingStore implements AnalysisNeedHost {
     /** Returns whether the animation plays, and its settings. */
     getAnimationState = (): AnimationState => {
         return this.animation.state;
+    };
+
+    /**
+     * Labels spectral lines in an open Spectral Profiler, in place of the lines that are there unless
+     * `keep` is true. CARTA shifts the rest frequencies by the velocity or the redshift of the source,
+     * as the Spectral Line Query widget does. The result counts the lines of this call that are in and
+     * out of the range of the plot.
+     *
+     * @throws A `ScriptingError` when there is no such Spectral Profiler, when the settings are not
+     *         valid, or when the plot cannot show the lines, such as when its axis shows channels.
+     *         Then the lines have not changed.
+     */
+    showSpectralLines = (widgetId: string, lines: SpectralLineSettings[], options?: SpectralLinesOptions): SpectralLinesResult => {
+        return this.spectralLines.show(widgetId, lines, options);
+    };
+
+    /**
+     * Removes all spectral lines from a Spectral Profiler.
+     *
+     * @throws A `ScriptingError` when there is no such Spectral Profiler.
+     */
+    clearSpectralLines = (widgetId: string): void => {
+        this.spectralLines.clear(widgetId);
     };
 
     /**
@@ -372,6 +398,8 @@ export class ScriptingStore implements AnalysisNeedHost {
         startAnimation: {params: ["settings"], job: false},
         stopAnimation: {params: [], job: false},
         getAnimationState: {params: [], job: false},
+        showSpectralLines: {params: ["widgetId", "lines", "options"], job: false},
+        clearSpectralLines: {params: ["widgetId"], job: false},
         startMoments: {params: ["fileId", "settings", "options"], job: true},
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},

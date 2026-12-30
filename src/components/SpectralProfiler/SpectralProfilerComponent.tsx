@@ -306,31 +306,14 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
     };
 
     private fillVisibleSpectralLines = (): LineMarker[] => {
-        const spectralLineMarkers: LineMarker[] = [];
-        const spectralLines = this.widgetStore.transformedSpectralLines;
-        if (spectralLines?.length > 0) {
-            // find x range
-            let xMin, xMax;
-            if (this.plotData) {
-                xMin = this.widgetStore.isAutoScaledX ? this.plotData.xMin : this.widgetStore.minX;
-                xMax = this.widgetStore.isAutoScaledX ? this.plotData.xMax : this.widgetStore.maxX;
-            }
-            // only keep visible lines within x range
-            for (let lineIndex = 0; lineIndex < spectralLines.length; lineIndex++) {
-                const line = spectralLines[lineIndex];
-                if (isFinite(xMin) && isFinite(xMax) && line && isFinite(line.value) && line.value >= xMin && line.value <= xMax) {
-                    spectralLineMarkers.push({
-                        value: line.value,
-                        id: `spectral-line-${lineIndex}`,
-                        label: `${line.species} ${line.qn}`,
-                        draggable: false,
-                        horizontal: false,
-                        color: AppStore.Instance.isDarkTheme ? Colors.GREEN4 : Colors.GREEN2
-                    });
-                }
-            }
-        }
-        return spectralLineMarkers;
+        return this.widgetStore.visibleSpectralLines.map(({species, value, qn}, index) => ({
+            value,
+            id: `spectral-line-${index}`,
+            label: `${species} ${qn}`.trim(),
+            draggable: false,
+            horizontal: false,
+            color: AppStore.Instance.isDarkTheme ? Colors.GREEN4 : Colors.GREEN2
+        }));
     };
 
     private getExportComments = (plotKey: string): string[] => {
