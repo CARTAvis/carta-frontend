@@ -92,12 +92,28 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         const text = ev.currentTarget.value;
         // An input with its own onKeyDown shows props.value and commits the text itself. A parent that marks the text as wrong does not
         // use the previous value either, such as a redshift that is out of range, so the text has to stay next to the error.
-        if (this.props.onKeyDown || this.props.intent === Intent.DANGER || text === SafeNumericInput.toValueString(this.props.value)) {
+        if (this.props.onKeyDown || this.props.intent === Intent.DANGER) {
             return;
         }
         // Blueprint keeps text that it reported until the value prop takes that text, so pass the text once before the used value.
-        const acceptedText = this.state.valueString;
-        this.setState({valueString: text}, () => this.setState((_state, props) => ({valueString: props.value == null ? acceptedText : SafeNumericInput.toValueString(props.value)})));
+        // Use a state updater so a value just queued by clampValueOnBlur is read instead of stale state.
+        let shouldRevert = false;
+        let acceptedText = "";
+        this.setState(
+            (state, props) => {
+                acceptedText = props.value == null ? state.valueString : SafeNumericInput.toValueString(props.value);
+                if (text === acceptedText) {
+                    return null;
+                }
+                shouldRevert = true;
+                return {valueString: text};
+            },
+            () => {
+                if (shouldRevert) {
+                    this.setState((_state, props) => ({valueString: props.value == null ? acceptedText : SafeNumericInput.toValueString(props.value)}));
+                }
+            }
+        );
     };
 
     safeHandleValueChanged = (valueAsNumber: number, valueAsString: string, inputElement: HTMLInputElement) => {

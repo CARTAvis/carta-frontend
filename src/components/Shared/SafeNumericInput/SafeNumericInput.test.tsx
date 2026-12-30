@@ -166,7 +166,8 @@ describe("SafeNumericInput after an edit", () => {
         const input = screen.getByRole("spinbutton");
         for (const [text, shownText] of [
             ["7", "7"],
-            ["40", "7"]
+            ["40", "7"],
+            ["", "7"]
         ]) {
             fireEvent.focus(input);
             fireEvent.change(input, {target: {value: text}});
@@ -174,6 +175,46 @@ describe("SafeNumericInput after an edit", () => {
             expect(input).toHaveValue(shownText);
         }
         expect(onValueChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the clamped value when clampValueOnBlur is enabled", () => {
+        const onUsed = rs.fn();
+        const {unmount} = render(<StatefulInput value={2} min={1} max={20} clampValueOnBlur={true} onUsed={onUsed} />);
+        let input = screen.getByRole("spinbutton");
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value: "40"}});
+        fireEvent.blur(input);
+        expect(input).toHaveValue("20");
+        expect(onUsed).toHaveBeenCalledWith(20);
+        unmount();
+
+        // Already at the maximum bound: Blueprint still needs the two-step revert to clear "40"
+        const {unmount: unmountBound} = render(<StatefulInput value={20} min={1} max={20} clampValueOnBlur={true} onUsed={rs.fn()} />);
+        input = screen.getByRole("spinbutton");
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value: "40"}});
+        fireEvent.blur(input);
+        expect(input).toHaveValue("20");
+        unmountBound();
+
+        // Uncontrolled with clampValueOnBlur
+        const {unmount: unmountUncontrolled} = render(<SafeNumericInput min={1} max={20} clampValueOnBlur={true} onValueChange={rs.fn()} />);
+        input = screen.getByRole("spinbutton");
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value: "40"}});
+        fireEvent.blur(input);
+        expect(input).toHaveValue("20");
+        unmountUncontrolled();
+
+        // Non-numeric and empty text still revert when clampValueOnBlur is enabled
+        render(<StatefulInput value={5} min={1} max={20} clampValueOnBlur={true} onUsed={rs.fn()} />);
+        input = screen.getByRole("spinbutton");
+        for (const text of ["abc", ""]) {
+            fireEvent.focus(input);
+            fireEvent.change(input, {target: {value: text}});
+            fireEvent.blur(input);
+            expect(input).toHaveValue("5");
+        }
     });
 
     it("accepts further edits", () => {
