@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed sliders selecting incorrect values after their widgets are resized ([#2875](https://github.com/CARTAvis/carta-frontend/issues/2875)).
 * Fixed regions shifting or disappearing when resizing the viewer with a position–velocity image open ([#3197](https://github.com/CARTAvis/carta-frontend/issues/3197)).
 * Fixed the image viewer cursor info bar displaying image coordinates as negative zero, e.g. "(-0, -0)" ([#2910](https://github.com/CARTAvis/carta-frontend/issues/2910)).
+* Fixed the Spatial Profiler showing the value of another polarization at a point region when two profilers show different polarizations ([#3265](https://github.com/CARTAvis/carta-frontend/issues/3265)).
 * Fixed zooming the Stokes analysis scatter plot not graying out the out-of-range parts of the profile plots ([#2847](https://github.com/CARTAvis/carta-frontend/issues/2847)).
 * Fixed the coordinate system and number formats being cleared for all images when an image without world coordinates opens ([#3108](https://github.com/CARTAvis/carta-frontend/issues/3108)).
 * Fixed opening an image setting the color, grid, labels and colorbar of the WCS overlay back to the preferences ([#3126](https://github.com/CARTAvis/carta-frontend/issues/3126)).
@@ -183,7 +184,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
 * Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
-* Fixed the Spatial Profiler showing the value of another polarization at a point region when two profilers show different polarizations ([#3265](https://github.com/CARTAvis/carta-frontend/issues/3265)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
