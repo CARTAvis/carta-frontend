@@ -8,6 +8,7 @@ import {type CatalogDescription, CatalogFilterJob, CatalogRowsJob, type CatalogR
 import {CatalogOverlayJob, type CatalogOverlaySettings} from "./CatalogOverlayJob";
 import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
+import {HipsImageJob, type HipsImageSettings} from "./HipsImageJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {type SimbadQuery, SimbadQueryJob, type VizierQuery, VizierQueryJob, type VizierSearch, VizierSearchJob} from "./OnlineCatalogJobs";
 import {type AnimationSettings, type AnimationState, ScriptingAnimation} from "./ScriptingAnimation";
@@ -281,6 +282,17 @@ export class ScriptingStore implements AnalysisNeedHost {
     };
 
     /**
+     * Starts a job that loads an image of a HiPS survey and adds it to the open images. The result
+     * has its file ID. The Online Data Query dialog does not change. The backend cannot stop the
+     * request, so after a cancel the image is closed when it arrives.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startHipsImage = (settings: HipsImageSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(HipsImageJob.start(this.nextId++, this.appStore, settings)), options);
+    };
+
+    /**
      * Starts a job that runs JavaScript in the page. The code is the body of an async function, as in
      * the snippet editor, and what it returns is the result of the job. The snippet editor does not
      * change. `cancelJob` drops the result, but it cannot stop the code.
@@ -477,6 +489,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startSimbadQuery: {params: ["fileId", "query", "options"], job: true},
         startVizierSearch: {params: ["query", "options"], job: true},
         startVizierQuery: {params: ["fileId", "query", "options"], job: true},
+        startHipsImage: {params: ["settings", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},

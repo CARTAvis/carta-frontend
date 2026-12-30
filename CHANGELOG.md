@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for labelling spectral lines in the Spectral Profiler from scripts ([#3244](https://github.com/CARTAvis/carta-frontend/issues/3244)).
 * Added support for filtering a catalog and reading its columns and rows from scripts ([#3248](https://github.com/CARTAvis/carta-frontend/issues/3248)).
 * Added support for querying SIMBAD and VizieR from scripts ([#3246](https://github.com/CARTAvis/carta-frontend/issues/3246)).
+* Added support for loading HiPS images from scripts ([#3247](https://github.com/CARTAvis/carta-frontend/issues/3247)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).

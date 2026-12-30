@@ -11,13 +11,14 @@ import {type ScriptingErrorCode, type ScriptingJob} from "./ScriptingJob";
  * closes. It checks at once too, because a job that starts without a connection would otherwise
  * never end.
  *
+ * @param frame - the image of the job, or undefined for a job that has no image.
  * @param extraFailure - returns a reason and a code when the job must fail for a reason of its kind.
  * @returns a function that ends the watch.
  */
-export function watchJobImage(job: ScriptingJob, appStore: AppStore, frame: FrameStore, extraFailure?: () => [string, ScriptingErrorCode] | undefined): () => void {
+export function watchJobImage(job: ScriptingJob, appStore: AppStore, frame: FrameStore | undefined, extraFailure?: () => [string, ScriptingErrorCode] | undefined): () => void {
     return reaction(
         () => ({
-            isOpen: appStore.frames.includes(frame),
+            isOpen: !frame || appStore.frames.includes(frame),
             isLoadingWorkspace: appStore.isLoadingWorkspace,
             isConnected: appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE,
             extra: extraFailure?.()
