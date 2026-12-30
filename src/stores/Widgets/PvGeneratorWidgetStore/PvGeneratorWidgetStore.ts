@@ -238,6 +238,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         return undefined;
     };
 
+    /** Whether the current in-flight PV request started by this widget is a preview. */
+    private isRequestingPreview: boolean = false;
+
     /** The settings of the last preview request. A workspace saves them with the preview. */
     @observable.ref private previewRequest: PvRequestSettings | undefined = undefined;
     /** The saved preview request by the IDs of this session, or why it cannot be made. A restore makes the preview with it. */
@@ -327,6 +330,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             }
             frame.resetPvRequestState();
             frame.setIsRequestingPV(true);
+            this.isRequestingPreview = isPreview && !!pvGeneratorId;
             return previewRequest;
         }
     }
@@ -335,8 +339,12 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         return () => {
             const frame = this.effectiveFrame;
             if (frame) {
-                AppStore.Instance.cancelRequestingPV(frame.frameInfo.fileId, parseInt(pvGeneratorId.split("-")[2]));
-                frame.setIsRequestPVCancelling(true);
+                const previewId = this.isRequestingPreview ? parseInt(pvGeneratorId.split("-")[2]) : undefined;
+                this.isRequestingPreview = false;
+                AppStore.Instance.cancelRequestingPV(frame.frameInfo.fileId, previewId);
+                if (frame.isRequestingPV) {
+                    frame.setIsRequestPVCancelling(true);
+                }
             }
         };
     };

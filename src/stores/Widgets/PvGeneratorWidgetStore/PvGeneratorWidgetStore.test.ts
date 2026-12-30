@@ -524,4 +524,27 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         expect(problems).toEqual(["the PV preview needs about 0.04 GB, more than the PV preview cube size limit of 0.01 GB, so it was not made again. Raise the limit in Preferences > Performance to make it"]);
         expect(appStore.widgetsStore.closePvPreviewViewer).toHaveBeenCalledWith("pv-generator-0");
     });
+
+    test("passes the preview ID on cancel only when the active request is a preview", () => {
+        const {store, appStore} = createSession(1);
+        const frame = appStore.activeFrame;
+        Object.assign(frame, {isRequestingPV: true, isSpectralAxisNonlinear: false, numChannels: 10, setIsRequestPVCancelling: rs.fn()});
+        Object.assign(appStore, {requestPV: rs.fn(), cancelRequestingPV: rs.fn()});
+        // Full PV image request from pv-generator-0 must not send previewId 0
+        (store as any).sendRequest(frame, {fileId: 3, regionId: 1, width: 3, spectralRange: {min: 0, max: 9}, reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1}, false, "pv-generator-0", 10);
+        store.requestingPVCancelled("pv-generator-0")();
+        expect(appStore.cancelRequestingPV).toHaveBeenCalledWith(3, undefined);
+        expect(frame.setIsRequestPVCancelling).toHaveBeenCalledWith(true);
+
+        // Preview request from pv-generator-0 passes previewId 0 and does not mark cancelling if already reset
+        (appStore.cancelRequestingPV as any).mockClear();
+        (frame.setIsRequestPVCancelling as any).mockClear();
+        (appStore.cancelRequestingPV as any).mockImplementation(() => {
+            frame.isRequestingPV = false;
+        });
+        (store as any).sendRequest(frame, {fileId: 3, regionId: 1, width: 3, spectralRange: {min: 0, max: 9}, reverse: false, previewRegionId: -1, xyRebin: 1, zRebin: 1}, true, "pv-generator-0", 10);
+        store.requestingPVCancelled("pv-generator-0")();
+        expect(appStore.cancelRequestingPV).toHaveBeenCalledWith(3, 0);
+        expect(frame.setIsRequestPVCancelling).not.toHaveBeenCalled();
+    });
 });
