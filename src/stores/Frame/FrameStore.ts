@@ -3552,8 +3552,13 @@ export class FrameStore {
         this.cursorValue = {position, channel, value};
     };
 
+    private isPointInImage = (pos: Point2D): boolean => {
+        const {width, height} = this.frameInfo.fileInfoExtended;
+        return pos.x + 0.5 >= 0 && pos.x + 0.5 <= width && pos.y + 0.5 >= 0 && pos.y + 0.5 <= height;
+    };
+
     @action updateCursorRegion = (pos: Point2D) => {
-        const isHoverImage = pos.x + 0.5 >= 0 && pos.x + 0.5 <= this.frameInfo.fileInfoExtended.width && pos.y + 0.5 >= 0 && pos.y + 0.5 <= this.frameInfo.fileInfoExtended.height;
+        const isHoverImage = this.isPointInImage(pos);
         if (this.spatialReference && this.spatialTransformAST) {
             const pointRefImage = transformPoint(this.spatialTransformAST, pos, true);
             this.spatialReference.updateCursorRegion(pointRefImage);
@@ -3569,9 +3574,7 @@ export class FrameStore {
                 continue;
             }
             const pointSecondaryImage = transformPoint(frame.spatialTransformAST, pos, false);
-            const isHoverSecondaryImage =
-                pointSecondaryImage.x + 0.5 >= 0 && pointSecondaryImage.x + 0.5 <= frame.frameInfo.fileInfoExtended.width && pointSecondaryImage.y + 0.5 >= 0 && pointSecondaryImage.y + 0.5 <= frame.frameInfo.fileInfoExtended.height;
-            if (isHoverSecondaryImage) {
+            if (frame.isPointInImage(pointSecondaryImage)) {
                 frame.frameRegionSet.updateCursorRegionPosition(pointSecondaryImage);
             }
         }
@@ -3836,6 +3839,10 @@ export class FrameStore {
         if (spatialRefCursorPos) {
             const cursorPosImage = transformPoint(this.spatialTransformAST, spatialRefCursorPos, false);
             this.cursorInfo = this.getCursorInfo(cursorPosImage);
+            // Request the value at the new position. A frozen cursor sends no other request.
+            if (this.isPointInImage(cursorPosImage)) {
+                this.frameRegionSet.updateCursorRegionPosition(cursorPosImage);
+            }
         }
 
         // udpate center position for setting inputs
@@ -3870,8 +3877,12 @@ export class FrameStore {
                 this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
             }
             this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
-            this.zoomLevel = this.spatialReference.zoomLevel;
-            this.axisZoomLevel = {...this.spatialReference.axisZoomLevel};
+            // Keep the angular size of the view if the pixel sizes are different
+            const {scale} = this.spatialTransform;
+            const zoomScale = isFinite(scale) && scale > 0 ? scale : 1;
+            const {axisZoomLevel} = this.spatialReference;
+            this.zoomLevel = this.spatialReference.zoomLevel * zoomScale;
+            this.axisZoomLevel = {x: axisZoomLevel.x * zoomScale, y: axisZoomLevel.y * zoomScale};
             this.zoomAxis = this.spatialReference.zoomAxis;
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;
