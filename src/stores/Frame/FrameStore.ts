@@ -285,6 +285,9 @@ export class FrameStore {
     @observable contourStores: Map<number, ContourStore> = new Map();
     /** The contour settings that the backend got last. It does not answer the same settings again. */
     private sentContourParameters: CARTA.SetContourParameters.$Properties | undefined;
+    private sentVectorOverlayParameters: CARTA.SetVectorOverlayParameters.$Properties | undefined;
+    /** The channel and Stokes parameter of the last vector overlay that has fully arrived. It is undefined while other settings are on their way. */
+    private arrivedVectorOverlayPlane: {channel: number; stokes: number} | undefined;
     /** The channel and the Stokes parameter of the contours that arrived last, for each level. */
     private readonly contourPlanes = new Map<number, {channel: number; stokes: number}>();
     @observable isMoving: boolean = false;
@@ -3262,6 +3265,9 @@ export class FrameStore {
             } else {
                 this.vectorOverlayStore.setData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
             }
+            if (vectorOverlayData.progress >= 1) {
+                this.arrivedVectorOverlayPlane = {channel: vectorOverlayData.channel ?? 0, stokes: this.requiredStokes};
+            }
         }
     }
 
@@ -3760,12 +3766,30 @@ export class FrameStore {
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
-        this.backendService.setVectorOverlayParameters(parameters);
+        if (this.backendService.setVectorOverlayParameters(parameters)) {
+            // Without a threshold, the backend sends the vectors again also for the same settings.
+            if (!config.isThresholdEnabled || !isEqual(parameters, this.sentVectorOverlayParameters)) {
+                this.arrivedVectorOverlayPlane = undefined;
+            }
+            this.sentVectorOverlayParameters = parameters;
+        }
     };
+
+    /**
+     * Whether the vectors of the settings that were sent last have fully arrived for the present
+     * channel. After `applyVectorOverlay`, this is true only when the backend already had the same
+     * settings and does not send the vectors again.
+     */
+    get hasVectorOverlayArrived(): boolean {
+        const plane = this.arrivedVectorOverlayPlane;
+        return !!this.sentVectorOverlayParameters && plane?.channel === this.requiredChannel && plane.stokes === this.requiredStokes;
+    }
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.vectorOverlayStore.clearData();
+        this.sentVectorOverlayParameters = undefined;
+        this.arrivedVectorOverlayPlane = undefined;
 
         if (shouldUpdateBackend) {
             // Send clearing vector overlay parameter message to the backend, to prevent overlay from being automatically updated

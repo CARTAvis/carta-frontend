@@ -272,6 +272,64 @@ describe("FrameStore", () => {
         });
     });
 
+    describe("an arrived vector overlay", () => {
+        let frame: FrameStore;
+        let send: MockInstance;
+        const receive = (progress: number, channel: number = 0) => frame.updateFromVectorOverlayData({fileId: 0, channel, progress, angleTiles: [], intensityTiles: []});
+        const apply = (threshold?: number) => {
+            frame.vectorOverlayConfig.setThresholdEnabled(threshold !== undefined);
+            frame.vectorOverlayConfig.threshold = threshold ?? 0;
+            frame.applyVectorOverlay();
+        };
+
+        beforeEach(() => {
+            frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+            send = rs.spyOn(BackendService.Instance, "setVectorOverlayParameters").mockReturnValue(true);
+        });
+
+        afterEach(() => {
+            send.mockRestore();
+        });
+
+        test("has all of its data, and stays when the same threshold is sent again", () => {
+            apply(1);
+            receive(0.5);
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+            receive(1);
+            expect(frame.hasVectorOverlayArrived).toBe(true);
+            apply(1);
+            expect(frame.hasVectorOverlayArrived).toBe(true);
+        });
+
+        test("is on its way again after other settings, or without a threshold", () => {
+            apply(1);
+            receive(1);
+            apply(2);
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+            // The first answer did not come yet, so the same settings do not end the wait.
+            apply(2);
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+            receive(1);
+            apply();
+            receive(1);
+            // The backend compares the threshold NaN, which never equals itself, and sends the vectors again.
+            apply();
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+        });
+
+        test("is not one of another channel, a cleared one, or one that could not be sent", () => {
+            apply(1);
+            receive(1, 1);
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+            receive(1);
+            frame.clearVectorOverlay();
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+            send.mockReturnValue(false);
+            apply(1);
+            expect(frame.hasVectorOverlayArrived).toBe(false);
+        });
+    });
+
     describe("spatial matching", () => {
         const createFrame = (fileId: number) => new FrameStore({...STOKES_CUBEFRAME_INFO, fileId});
 
