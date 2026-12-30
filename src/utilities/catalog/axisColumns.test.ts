@@ -111,6 +111,16 @@ describe("catalog axis columns", () => {
     });
 
     describe("getAutoSelectedCatalogAxisColumn", () => {
+        test.each([
+            [CatalogOverlay.RA, "ra"],
+            [CatalogOverlay.DEC, "dec"]
+        ])("takes the plain %s of a Roman catalog, which has several measured positions, in any order", (axis, expected) => {
+            const suffixes = ["_centroid", "", "_centroid_err", "_centroid_win", "_centroid_win_err", "_psf", "_psf_err"];
+            const columns = ["label", "x_centroid", "y_centroid", "x_psf", ...suffixes.flatMap(suffix => [`ra${suffix}`, `dec${suffix}`]), "kron_radius"];
+            expect(getAutoSelectedCatalogAxisColumn(axis, columns, CatalogSystemType.ICRS)).toBe(expected);
+            expect(getAutoSelectedCatalogAxisColumn(axis, columns.toReversed(), CatalogSystemType.ICRS)).toBe(expected);
+        });
+
         test("takes the head of the ranking", () => {
             const columns = ["RAJ2000", "RA_ICRS", "RAB1950", "ra"];
             expect(getAutoSelectedCatalogAxisColumn(CatalogOverlay.RA, columns, CatalogSystemType.ICRS)).toBe("RA_ICRS");

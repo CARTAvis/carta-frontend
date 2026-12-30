@@ -73,7 +73,9 @@ export class FileListTableComponent extends React.Component<FileListTableCompone
 
     private static readonly CatalogFileTypeMap = new Map<CARTA.CatalogFileType, {type: string; description: string}>([
         [CARTA.CatalogFileType.FITSTable, {type: "FITS", description: "Flexible Image Transport System"}],
-        [CARTA.CatalogFileType.VOTable, {type: "VOTable", description: "XML-Based Table Format"}]
+        [CARTA.CatalogFileType.VOTable, {type: "VOTable", description: "XML-Based Table Format"}],
+        [CARTA.CatalogFileType.Parquet, {type: "Parquet", description: "Apache Parquet Table"}],
+        [CARTA.CatalogFileType.ECSV, {type: "ECSV", description: "Enhanced Character-Separated Values"}]
     ]);
 
     private static getFileTypeDisplay(type: CARTA.FileType) {
