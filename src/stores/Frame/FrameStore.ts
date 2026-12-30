@@ -1927,7 +1927,8 @@ export class FrameStore {
         const yValue = this.spectral === 2 ? value : this.dirX === 2 ? refValue?.x : refValue?.y;
         const zValue = this.spectral === 3 ? value : this.dirX === 3 ? refValue?.x : refValue?.y;
         const index = AST.transform3DPoint(this.wcsInfo3D, xValue, yValue, zValue, false);
-        return this.spectral === 1 ? index?.x : this.spectral === 2 ? index?.y : index?.z;
+        const valueIndex = this.spectral === 1 ? index?.x : this.spectral === 2 ? index?.y : index?.z;
+        return isAstBad(valueIndex) ? NaN : valueIndex;
     };
 
     private getSpatialRefPix = (): Point2D => {
@@ -3611,9 +3612,13 @@ export class FrameStore {
 
     @action fitZoom = (): number => {
         if (this.spatialReference && this.spatialTransform && this.spatialTransformAST) {
-            // Calculate midpoint of image
+            // Calculate midpoint of image before mutating center so an off-sky midpoint leaves both frames unchanged
+            const imageCenter = {x: (this.frameInfo.fileInfoExtended.width - 1) / 2.0, y: (this.frameInfo.fileInfoExtended.height - 1) / 2.0};
+            const imageCenterReferenceSpace = transformPoint(this.spatialTransformAST, imageCenter, true);
+            if (isAstBadPoint(imageCenterReferenceSpace)) {
+                return this.spatialReference.zoomLevel;
+            }
             this.initCenter();
-            const imageCenterReferenceSpace = transformPoint(this.spatialTransformAST, this.center, true);
             this.spatialReference.setCenter(imageCenterReferenceSpace.x, imageCenterReferenceSpace.y);
             // Calculate bounding box for transformed image
             const corners = [
@@ -3773,13 +3778,17 @@ export class FrameStore {
 
         if (!frame.hasSquarePixels || !this.hasSquarePixels) {
             console.log("Cannot perform spatial transform between images with non-square pixels");
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             return false;
         }
 
         if (this.isValidWcs !== frame.isValidWcs) {
             console.log(`Error creating spatial transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}`);
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             return false;
         }
         // The new reference can still be matched to this image. Two images that refer to each other pass every change back and forth without end.
@@ -3788,6 +3797,7 @@ export class FrameStore {
         }
         // Matching to the same reference again does not compute `spatialTransform` again, so its last valid result stays
         if (this.spatialReference !== frame) {
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.lastSpatialTransform = null;
         }
         this.spatialReference = frame;
@@ -3815,7 +3825,9 @@ export class FrameStore {
 
         if (!this.spatialTransformAST) {
             console.log(`Error creating spatial transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}`);
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             return false;
         }
         const currentTransform = this.spatialTransform;
@@ -3830,7 +3842,9 @@ export class FrameStore {
             !this.transformedWcsInfo
         ) {
             console.log(`Error creating spatial transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}`);
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             AST.deleteObject(this.spatialTransformAST);
             this.spatialTransformAST = null;
             return false;
@@ -3871,14 +3885,16 @@ export class FrameStore {
      */
     @action clearSpatialReference = (shouldMoveRegions: boolean = true) => {
         // Adjust center and zoom based on existing spatial reference
-        if (this.spatialReference && this.spatialTransform && this.spatialTransformAST) {
-            if (shouldMoveRegions) {
-                this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+        if (this.spatialReference) {
+            if (this.spatialTransform && this.spatialTransformAST) {
+                if (shouldMoveRegions) {
+                    this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+                }
+                this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
+                this.zoomLevel = this.spatialReference.zoomLevel;
+                this.axisZoomLevel = {...this.spatialReference.axisZoomLevel};
+                this.zoomAxis = this.spatialReference.zoomAxis;
             }
-            this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
-            this.zoomLevel = this.spatialReference.zoomLevel;
-            this.axisZoomLevel = {...this.spatialReference.axisZoomLevel};
-            this.zoomAxis = this.spatialReference.zoomAxis;
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;
         }

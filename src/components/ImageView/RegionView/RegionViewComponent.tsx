@@ -689,7 +689,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             frame.zoomToPoint(cursorPosImageSpace.x, cursorPosImageSpace.y, newZoom, true);
 
             // Zoom stage
-            const zoomCenter = PreferenceStore.Instance.zoomPoint === ZoomPoint.CURSOR ? {x: mouseEvent.offsetX, y: mouseEvent.offsetY} : {x: this.props.width / 2, y: this.props.height / 2};
+            const canZoomAtCursor = !frame.spatialReference || !frame.spatialTransformAST || !!canvasToRegionImagePos(mouseEvent.offsetX, mouseEvent.offsetY, frame, this.props.width, this.props.height);
+            const zoomCenter = PreferenceStore.Instance.zoomPoint === ZoomPoint.CURSOR && canZoomAtCursor ? {x: mouseEvent.offsetX, y: mouseEvent.offsetY} : {x: this.props.width / 2, y: this.props.height / 2};
             this.stageZoomToPoint(zoomCenter.x, zoomCenter.y, {x: zoom.x * scale, y: zoom.y * scale});
         }
     };
@@ -1016,10 +1017,11 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             const lineEnd = regionImageToCanvasPos(controlPoints[controlPoints.length - 1], frame, this.props.width, this.props.height, this.stageRef.current);
             const lineStart = regionImageToCanvasPos(controlPoints[0], frame, this.props.width, this.props.height, this.stageRef.current);
             const cusorCanvasPos = adjustPosToMutatedStage(this.currentCursorPos, this.stageRef.current);
+            const isPolyline = this.creatingRegion.regionType === CARTA.RegionType.POLYLINE || this.creatingRegion.regionType === CARTA.RegionType.ANNPOLYLINE;
             let points: number[];
-            if (!lineStart || !lineEnd) {
+            if (!lineEnd) {
                 points = [];
-            } else if (controlPoints.length > 1 && this.creatingRegion?.regionType !== CARTA.RegionType.POLYLINE && this.creatingRegion?.regionType !== CARTA.RegionType.ANNPOLYLINE) {
+            } else if (controlPoints.length > 1 && !isPolyline && lineStart) {
                 points = [lineStart.x ?? 0, lineStart.y ?? 0, cusorCanvasPos.x ?? 0, cusorCanvasPos.y ?? 0, lineEnd.x ?? 0, lineEnd.y ?? 0];
             } else {
                 points = [lineEnd.x ?? 0, lineEnd.y ?? 0, cusorCanvasPos.x ?? 0, cusorCanvasPos.y ?? 0];

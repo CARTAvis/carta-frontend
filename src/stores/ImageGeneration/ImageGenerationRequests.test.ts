@@ -197,6 +197,8 @@ describe("pvProblemOf for an image that is matched to another image", () => {
         );
         (AST.transformPoint as Mock).mockImplementation(() => ({x: NaN, y: NaN}));
         expect(pvProblemOf(cube, LINE_REGION)).toBeUndefined();
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
+        expect(pvProblemOf(cube, LINE_REGION)).toBeUndefined();
         // An image that shares no spatial reference with the cube.
         const unrelated = referenceOf([]);
         const shape = {

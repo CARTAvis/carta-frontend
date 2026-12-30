@@ -8,7 +8,7 @@ import {ImageType, SkyRefIs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, OverlaySettings, type OverlayStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {setAstSystem} from "utilities";
+import {isAstBad, setAstSystem} from "utilities";
 
 import "./OverlayComponent.scss";
 
@@ -80,7 +80,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
             AST.deleteObject(wcsInfoOffsetSky);
         }
 
-        if (!centerWcs || !isFinite(centerWcs.y)) {
+        if (!centerWcs || isAstBad(centerWcs.y)) {
             return viewSizeArcsec;
         }
 

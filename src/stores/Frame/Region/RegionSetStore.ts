@@ -936,8 +936,14 @@ export class RegionSetStore {
                                 newControlPoints.push(pointNewFrame);
                             }
                         }
-                        // A line needs both of its ends
-                        if (region.isLineLikeRegion && newControlPoints.length < region.controlPoints.length) {
+                        const minControlPoints = region.isLineLikeRegion
+                            ? region.controlPoints.length
+                            : region.regionType === CARTA.RegionType.POLYGON || region.regionType === CARTA.RegionType.ANNPOLYGON
+                              ? 3
+                              : region.regionType === CARTA.RegionType.POLYLINE || region.regionType === CARTA.RegionType.ANNPOLYLINE
+                                ? 2
+                                : 1;
+                        if (newControlPoints.length < minControlPoints) {
                             newControlPoints = [];
                         }
                         break;

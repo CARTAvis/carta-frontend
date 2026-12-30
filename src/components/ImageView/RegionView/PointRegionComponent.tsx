@@ -57,6 +57,11 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
             const positionImageSpace = canvasToRegionImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
             if (positionImageSpace) {
                 this.props.frame.regionSet.translateRegionDrag(this.props.region, subtract2D(positionImageSpace, this.props.region.center));
+            } else {
+                const currentCanvasPos = regionImageToCanvasPos(this.props.region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+                if (currentCanvasPos) {
+                    konvaEvent.target.position(currentCanvasPos);
+                }
             }
         }
     };

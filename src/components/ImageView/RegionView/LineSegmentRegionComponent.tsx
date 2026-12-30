@@ -43,6 +43,7 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
     @observable hoverIndex: number = -1;
     @observable hoverIntersection: Point2D | null = null;
 
+    private lastValidAnchorCanvasPos: Point2D | null = null;
     private previousCursorStyle: string;
 
     constructor(props: any) {
@@ -105,6 +106,9 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
     };
 
     private handleAnchorDragStart = (konvaEvent: Konva.KonvaEventObject<MouseEvent>) => {
+        if (konvaEvent.target) {
+            this.lastValidAnchorCanvasPos = konvaEvent.target.position();
+        }
         this.props.onSelect?.(this.props.region);
         this.props.region.beginEditing();
 
@@ -115,6 +119,7 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
     };
 
     private handleAnchorDragEnd = () => {
+        this.lastValidAnchorCanvasPos = null;
         this.props.region.endEditing();
     };
 
@@ -131,15 +136,22 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
                 // Calculate rotation from anchor position
                 const newAnchorPoint = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
                 if (!newAnchorPoint) {
+                    if (this.lastValidAnchorCanvasPos) {
+                        node.position(this.lastValidAnchorCanvasPos);
+                    }
                     return;
                 }
                 const delta = subtract2D(newAnchorPoint, region.center);
                 const topAnchorPosition = rotate2D({x: 1, y: 0}, (region.rotation * Math.PI) / 180.0);
                 const angle = (180.0 / Math.PI) * angle2D(topAnchorPosition, delta);
                 region.setRotation(region.rotation + angle);
+                this.lastValidAnchorCanvasPos = node.position();
             } else if (index >= 0 && index < region.controlPoints.length) {
                 const positionImageSpace = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
                 if (!positionImageSpace) {
+                    if (this.lastValidAnchorCanvasPos) {
+                        node.position(this.lastValidAnchorCanvasPos);
+                    }
                     return;
                 }
                 const isCtrlPressed = evt.ctrlKey || evt.metaKey;
@@ -158,6 +170,7 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
                     }
                     this.hoverIntersection = null;
                 }
+                this.lastValidAnchorCanvasPos = node.position();
             }
         }
     };
@@ -279,6 +292,11 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
             const newPosition = canvasToRegionImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
             if (newPosition) {
                 this.props.frame.regionSet.translateRegionDrag(region, subtract2D(newPosition, centerImageSpace));
+            } else {
+                const currentCanvasPos = regionImageToCanvasPos(centerImageSpace, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+                if (currentCanvasPos) {
+                    konvaEvent.target.position(currentCanvasPos);
+                }
             }
         }
     };

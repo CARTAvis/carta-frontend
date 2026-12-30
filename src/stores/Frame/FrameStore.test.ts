@@ -1918,6 +1918,61 @@ describe("FrameStore with points outside the sky", () => {
 
             expect(updatePosition).toHaveBeenCalledWith({x: 11, y: 0});
         });
+
+        test("leaves center and zoom alone when fitting a matched image whose center is outside the reference sky", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 1, y: 2};
+                reference.zoomLevel = 3;
+                frame.center = {x: 1, y: 2};
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+
+            // width=40, height=40 -> midpoint (19.5, 19.5) is outside the sky (hypot >= 10)
+            frame.fitZoom();
+
+            expect(frame.center).toEqual({x: 1, y: 2});
+            expect(reference.center).toEqual({x: 1, y: 2});
+            expect(reference.zoomLevel).toBe(3);
+        });
+
+        test("detaches from the previous reference when matching to another fails or when clearing without a valid transform", () => {
+            const refA = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const refB = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 2});
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1});
+            runInAction(() => {
+                refA.center = {x: 1, y: 2};
+                refA.isValidWcs = true;
+                refB.center = {x: 11, y: 0};
+                refB.isValidWcs = false;
+                frame.isValidWcs = true;
+            });
+            expect(frame.setSpatialReference(refA)).toBe(true);
+            expect(refA.secondarySpatialImages).toContain(frame);
+
+            expect(frame.setSpatialReference(refB)).toBe(false);
+            expect(frame.spatialReference).toBeNull();
+            expect(refA.secondarySpatialImages).not.toContain(frame);
+
+            // Also verify clearSpatialReference detaches even when spatialTransform is null
+            runInAction(() => {
+                frame.spatialReference = refA;
+                frame.spatialTransformAST = null;
+                refA.addSecondarySpatialImage(frame);
+            });
+            frame.clearSpatialReference(false);
+            expect(frame.spatialReference).toBeNull();
+            expect(refA.secondarySpatialImages).not.toContain(frame);
+        });
+    });
+
+    test("gives NaN for a spectral index outside the valid domain", () => {
+        rs.spyOn(AST, "transform3DPoint").mockReturnValue({x: bad, y: bad, z: bad});
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const getIndex = (frame as unknown as {getSpectralIndexFromNativeWcs: (value: number) => number}).getSpectralIndexFromNativeWcs;
+        expect(getIndex(100)).toBeNaN();
     });
 
     test("gives NaN for a channel with no spectral value", () => {

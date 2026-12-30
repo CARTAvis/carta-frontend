@@ -40,8 +40,10 @@ function getTextSelectionCanvasPoints(region: RegionStore, context: RegionSelect
 
 function getCompassSelectionCanvasPoints(region: CompassAnnotationStore, context: RegionSelectionGeometryContext): Point2D[] {
     const {frame, layerWidth, layerHeight, stage} = context;
-    const controlPoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[0], false) : region.controlPoints[0];
-    const originPoint = transformedImageToCanvasPos(controlPoint, frame, layerWidth, layerHeight, stage);
+    const originPoint = imagePointToSelectionCanvas(region.controlPoints[0], context);
+    if (!isFinite(originPoint.x) || !isFinite(originPoint.y)) {
+        return [];
+    }
 
     if (!frame.isValidWcs) {
         const northOffset = getZoomInvariantCanvasOffset({x: 0, y: -region.length}, stage);

@@ -24,7 +24,8 @@ export class Transform2D {
         this.rotation = Math.atan2(transformedNorthVector.y, transformedNorthVector.x) - Math.atan2(northVector.y, northVector.x);
         this.translation = subtract2D(transformedRef, refPixel);
         this.origin = {x: refPixel.x, y: refPixel.y};
-        this.isValid = ![transformedRef, transformedRefTop, transformedRefBottom].some(isAstBadPoint) && isFinite(this.scale) && this.scale > 0;
+        this.isValid =
+            ![refPixel, transformedRef, transformedRefTop, transformedRefBottom].some(isAstBadPoint) && isFinite(this.scale) && this.scale > 0 && isFinite(this.rotation) && isFinite(this.translation.x) && isFinite(this.translation.y);
     }
 
     transformCoordinate(point: Point2D, isForward: boolean = true) {

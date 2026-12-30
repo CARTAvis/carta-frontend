@@ -52,6 +52,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
     private editOppositeAnchorPoint: Point2D;
     private editOppositeAnchorCanvasPos: Point2D | null;
     private editStartCenterPoint: Point2D;
+    private lastValidAnchorCanvasPos: Point2D | null = null;
     private previousCursorStyle: string;
     private textRef: any = React.createRef();
 
@@ -60,7 +61,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
     }
 
     componentDidMount() {
-        if (this.props.region.regionType === CARTA.RegionType.ANNTEXT && this.props.region.size.x === 0 && this.props.region.size.y === 0) {
+        if (this.props.region.regionType === CARTA.RegionType.ANNTEXT && this.props.region.size.x === 0 && this.props.region.size.y === 0 && this.textRef.current) {
             this.props.region.setControlPoint(1, {x: (this.textRef.current.textWidth * devicePixelRatio) / this.props.frame.aspectRatio, y: (this.textRef.current.textHeight * devicePixelRatio) / this.props.frame.aspectRatio}, true);
         }
     }
@@ -131,12 +132,12 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         this.props.region.beginEditing();
     };
 
-    private applyCornerScaling = (region: RegionStore, canvasX: number, canvasY: number, anchor: string) => {
+    private applyCornerScaling = (region: RegionStore, canvasX: number, canvasY: number, anchor: string): boolean => {
         const frame = this.props.frame;
         const zoom = getEffectiveZoomLevel(frame);
         const newAnchorPoint = canvasToRegionImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
         if (!newAnchorPoint) {
-            return;
+            return false;
         }
 
         const edit = getResizedSimpleShapeFromCorner({
@@ -149,14 +150,15 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
             textScale: {x: AppStore.Instance.imageRatio / zoom.x, y: AppStore.Instance.imageRatio / zoom.y}
         });
         region.setControlPoints([edit.center, edit.size]);
+        return true;
     };
 
-    private applyCenterScaling = (region: RegionStore, canvasX: number, canvasY: number, anchor: string, shouldKeepAspect: boolean) => {
+    private applyCenterScaling = (region: RegionStore, canvasX: number, canvasY: number, anchor: string, shouldKeepAspect: boolean): boolean => {
         const frame = this.props.frame;
         const zoom = getEffectiveZoomLevel(frame);
         const newAnchorPoint = canvasToRegionImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
         if (!newAnchorPoint) {
-            return;
+            return false;
         }
 
         region.setSize(
@@ -171,6 +173,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
                 textScale: {x: AppStore.Instance.imageRatio / zoom.x, y: AppStore.Instance.imageRatio / zoom.y}
             })
         );
+        return true;
     };
 
     private handleDragStart = () => {
@@ -188,6 +191,11 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
             const positionImageSpace = canvasToRegionImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
             if (positionImageSpace) {
                 this.props.frame.regionSet.translateRegionDrag(this.props.region, subtract2D(positionImageSpace, this.props.region.center));
+            } else {
+                const currentCanvasPos = regionImageToCanvasPos(this.props.region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+                if (currentCanvasPos) {
+                    konvaEvent.target.position(currentCanvasPos);
+                }
             }
         }
     };
@@ -258,6 +266,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         if (konvaEvent.target) {
             const node = konvaEvent.target;
             const anchor = node.id();
+            this.lastValidAnchorCanvasPos = node.position();
             this.selectSimpleShapeAnchor(anchor);
             this.startEditing(anchor);
         }
@@ -279,6 +288,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
     };
 
     private handleAnchorDragEnd = () => {
+        this.lastValidAnchorCanvasPos = null;
         this.props.region.endEditing();
     };
 
@@ -346,20 +356,26 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
                 // Calculate rotation from anchor position
                 const newAnchorPoint = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
                 if (!newAnchorPoint) {
+                    if (this.lastValidAnchorCanvasPos) {
+                        anchor.position(this.lastValidAnchorCanvasPos);
+                    }
                     return;
                 }
                 const delta = subtract2D(newAnchorPoint, region.center);
                 const topAnchorPosition = rotate2D({x: 0, y: 1}, (region.rotation * Math.PI) / 180.0);
                 const angle = (180.0 / Math.PI) * angle2D(topAnchorPosition, delta);
                 region.setRotation(region.rotation + angle);
+                this.lastValidAnchorCanvasPos = anchor.position();
             } else {
                 const isKeepAspectMode = evt.shiftKey;
                 const isCtrlPressed = evt.ctrlKey || evt.metaKey;
                 const isRegionCornerMode = (this.props.isRegionCornerMode && !isCtrlPressed) || (!this.props.isRegionCornerMode && isCtrlPressed);
-                if (isRegionCornerMode) {
-                    this.applyCornerScaling(region, offsetPoint.x, offsetPoint.y, anchorName);
-                } else {
-                    this.applyCenterScaling(region, offsetPoint.x, offsetPoint.y, anchorName, isKeepAspectMode);
+                const didResize = isRegionCornerMode ? this.applyCornerScaling(region, offsetPoint.x, offsetPoint.y, anchorName) : this.applyCenterScaling(region, offsetPoint.x, offsetPoint.y, anchorName, isKeepAspectMode);
+                if (!didResize) {
+                    if (this.lastValidAnchorCanvasPos) {
+                        anchor.position(this.lastValidAnchorCanvasPos);
+                    }
+                    return;
                 }
 
                 if (anchorName === "left" || anchorName === "right" || anchorName === "top" || anchorName === "bottom") {
@@ -375,6 +391,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
                         anchor.position(dragBoundedPos);
                     }
                 }
+                this.lastValidAnchorCanvasPos = anchor.position();
             }
         }
     };
@@ -559,7 +576,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
 
             shapeNode =
                 region.regionType === CARTA.RegionType.ANNTEXT ? (
-                    <Text {...this.getTextProps(region, centerPixelSpace)} />
+                    <Text ref={this.textRef} {...this.getTextProps(region, centerPixelSpace)} />
                 ) : (
                     <Line
                         x={centerPixelSpace.x}
