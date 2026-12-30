@@ -9,7 +9,8 @@ export class SpatialProfileStore {
     readonly regionId: number;
     readonly fileId: number;
     @observable channel: number | null | undefined = undefined;
-    @observable value: number | null | undefined = undefined;
+    /** The pixel value at the point, for each coordinate. The polarizations have different values. */
+    @observable values: Map<Coordinate, number | null | undefined> = new Map();
     @observable x: number | null | undefined = undefined;
     @observable y: number | null | undefined = undefined;
     @observable profiles: Map<Coordinate, ProcessedSpatialProfile> = new Map<Coordinate, ProcessedSpatialProfile>();
@@ -24,13 +25,20 @@ export class SpatialProfileStore {
         return this.profiles?.get(coordinate);
     };
 
+    public getValue = (coordinate: Coordinate): number | null | undefined => {
+        return this.values.get(coordinate);
+    };
+
     @action updateFromStream(spatialProfileData: CARTA.SpatialProfileData.$Properties) {
         if (spatialProfileData) {
             this.channel = spatialProfileData.channel;
-            this.value = spatialProfileData.value;
             this.x = spatialProfileData.x;
             this.y = spatialProfileData.y;
-            spatialProfileData.profiles?.forEach(profile => this.profiles.set(profile.coordinate, ProtobufProcessing.processSpatialProfile(profile)));
+            // All profiles of a message have the same polarization, and the value is of that polarization
+            spatialProfileData.profiles?.forEach(profile => {
+                this.profiles.set(profile.coordinate, ProtobufProcessing.processSpatialProfile(profile));
+                this.values.set(profile.coordinate, spatialProfileData.value);
+            });
         }
     }
 

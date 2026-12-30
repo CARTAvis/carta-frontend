@@ -520,7 +520,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 if (this.pointInfo?.posImageSpace) {
                     const wcsLabel = this.pointInfo?.infoWCS ? `WCS: ${this.widgetStore.isXProfile ? this.pointInfo.infoWCS.x : this.pointInfo.infoWCS.y}, ` : "";
                     const imageLabel = `Image: ${toFixed(this.widgetStore.isXProfile ? this.pointInfo.posImageSpace.x : this.pointInfo.posImageSpace.y)} px, `;
-                    const valueLabel = `${this.profileStore?.value != null ? formattedExponential(this.profileStore.value, 5) : ""}`;
+                    const value = this.profileStore?.getValue(this.widgetStore.fullCoordinate);
+                    const valueLabel = value != null ? formattedExponential(value, 5) : "";
 
                     const smoothedProfilerInfo =
                         this.profileStore && this.plotData?.smoothingValues ? this.genSmoothedProfilerInfo(this.plotData.smoothingValues, (this.widgetStore.isXProfile ? this.profileStore.x : this.profileStore.y) ?? undefined) : null;
