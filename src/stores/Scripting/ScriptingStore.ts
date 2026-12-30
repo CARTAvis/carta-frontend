@@ -8,6 +8,7 @@ import {CatalogOverlayJob, type CatalogOverlaySettings} from "./CatalogOverlayJo
 import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type AnimationSettings, type AnimationState, ScriptingAnimation} from "./ScriptingAnimation";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {type RegionInfo, type RegionSettings, ScriptingRegions} from "./ScriptingRegions";
 
@@ -55,9 +56,11 @@ export class ScriptingStore implements AnalysisNeedHost {
     private readonly needs = {stats: new Set<AnalysisNeed>(), spectral: new Set<AnalysisNeed>()};
     private readonly generation: ImageGenerationJobs;
     private readonly regions: ScriptingRegions;
+    private readonly animation: ScriptingAnimation;
 
     constructor(private readonly appStore: AppStore) {
         this.regions = new ScriptingRegions(appStore);
+        this.animation = new ScriptingAnimation(appStore);
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -103,6 +106,28 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     removeRegion = (fileId: number, regionId: number): void => {
         this.regions.remove(fileId, regionId);
+    };
+
+    /**
+     * Starts the animation, and returns its state when the backend has started it. It plays until it
+     * is stopped, so it is not a job. Settings that are left out keep their value.
+     *
+     * @throws A `ScriptingError` when an animation already plays, when there is nothing to animate,
+     *         when the settings are not valid, or when the backend refuses the animation or the
+     *         connection is lost.
+     */
+    startAnimation = (settings?: AnimationSettings): Promise<AnimationState> => {
+        return this.animation.start(settings);
+    };
+
+    /** Stops the animation. Does nothing when no animation plays. */
+    stopAnimation = (): void => {
+        this.animation.stop();
+    };
+
+    /** Returns whether the animation plays, and its settings. */
+    getAnimationState = (): AnimationState => {
+        return this.animation.state;
     };
 
     /**
@@ -344,6 +369,9 @@ export class ScriptingStore implements AnalysisNeedHost {
         addRegion: {params: ["fileId", "region"], job: false},
         listRegions: {params: ["fileId"], job: false},
         removeRegion: {params: ["fileId", "regionId"], job: false},
+        startAnimation: {params: ["settings"], job: false},
+        stopAnimation: {params: [], job: false},
+        getAnimationState: {params: [], job: false},
         startMoments: {params: ["fileId", "settings", "options"], job: true},
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startRegionStatistics: {params: ["fileId", "regionId", "settings", "options"], job: true},

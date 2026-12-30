@@ -115,9 +115,10 @@ export class AnimatorStore {
         this.numericInputType = type;
     };
 
-    @flow.bound *startAnimation() {
+    /** Starts the animation. Returns false when there is nothing to animate or when the backend refuses it. It returns true when the user stops the animation before the backend answers. */
+    @flow.bound *startAnimation(): Generator<Promise<unknown>, boolean, unknown> {
         if (this.shouldStartAnimationDisable) {
-            return;
+            return false;
         }
 
         const appStore = AppStore.Instance;
@@ -134,17 +135,17 @@ export class AnimatorStore {
             this.isAnimationActive = true;
             this.animate();
             this.animateHandle = setInterval(this.animate, this.frameInterval);
-            return;
+            return true;
         }
 
         if (!activeFrame) {
             console.warn("No active frame to start animation.");
-            return;
+            return false;
         }
 
         const animationFrames = this.genAnimationFrames(activeFrame);
         if (!animationFrames) {
-            return;
+            return false;
         }
         // Calculate new required frame view (cropped to file size)
         const reqView = activeFrame.requiredFrameView;
@@ -198,21 +199,23 @@ export class AnimatorStore {
         try {
             yield appStore.backendService.startAnimation(animationMessage);
             if (isStale()) {
-                return;
+                return true;
             }
             appStore.tileService.setAnimationEnabled(true);
             console.log("Animation started successfully");
         } catch (err) {
             console.error(err);
-            if (!isStale()) {
-                this.isAnimationActive = false;
-                appStore.tileService.setAnimationEnabled(false);
+            if (isStale()) {
+                return true;
             }
-            return;
+            this.isAnimationActive = false;
+            appStore.tileService.setAnimationEnabled(false);
+            return false;
         }
         clearTimeout(this.stopHandle);
         this.stopHandle = undefined;
         this.stopHandle = setTimeout(this.stopAnimation, 1000 * 60 * preferenceStore.stopAnimationPlaybackMinutes);
+        return true;
     }
 
     @action stopAnimation = () => {
@@ -300,29 +303,29 @@ export class AnimatorStore {
 
     /** Whether the animation feature should be disabled. It is disabled when no image is loaded or only one animation step is available, e.g., animating channels of a 2D image. */
     @computed get shouldStartAnimationDisable() {
-        const frame = AppStore.Instance.activeFrame;
-        if (!frame || this.animationMode === AnimationMode.NONE) {
-            return true;
-        }
-
-        if (this.animationMode === AnimationMode.FRAME && (frame.isPreview || AppStore.Instance.imageViewConfigStore.imageNum <= 1)) {
-            return true;
-        }
-
-        if (this.animationMode === AnimationMode.CHANNEL && frame.frameInfo.fileInfoExtended.depth <= 1) {
-            return true;
-        }
-
-        if (this.animationMode === AnimationMode.STOKES && frame.frameInfo.fileInfoExtended.stokes <= 1) {
-            return true;
-        }
-
-        if (this.animationMode === AnimationMode.TIME_SERIES && TimeSeriesStore.Instance.elements.length <= 1) {
-            return true;
-        }
-
-        return false;
+        return !this.canAnimate(this.animationMode);
     }
+
+    /** Returns whether there is more than one step to play in the mode `mode`. */
+    canAnimate = (mode: AnimationMode): boolean => {
+        const appStore = AppStore.Instance;
+        const frame = appStore.activeFrame;
+        if (!frame) {
+            return false;
+        }
+        switch (mode) {
+            case AnimationMode.FRAME:
+                return !frame.isPreview && appStore.imageViewConfigStore.imageNum > 1;
+            case AnimationMode.CHANNEL:
+                return frame.frameInfo.fileInfoExtended.depth > 1;
+            case AnimationMode.STOKES:
+                return frame.frameInfo.fileInfoExtended.stokes > 1;
+            case AnimationMode.TIME_SERIES:
+                return TimeSeriesStore.Instance.elements.length > 1;
+            default:
+                return false;
+        }
+    };
 
     private genAnimationFrames = (frame: FrameStore): AnimationFrames | undefined => {
         const startFrame: CARTA.AnimationFrame.$Properties = {
