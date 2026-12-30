@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed a snippet and a snippet folder with the same name not both showing in the menu ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed a layout being replaced without asking when the new name has extra spaces ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed the startup layout being reset when its deletion is cancelled ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
+* Fixed number inputs, such as the widths in the image view settings and the average width of the PV generator, still showing a value that was not accepted, and the PV generator accepting widths that are not integers ([#3259](https://github.com/CARTAvis/carta-frontend/issues/3259)).
 * Fixed the startup layout being lost when that layout is renamed ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed the startup layout being reset when the layouts cannot be loaded ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed the workspace dialog loading thumbnails from addresses outside the workspace ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
@@ -183,7 +184,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
 * Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
-* Fixed number inputs, such as the widths in the image view settings and the average width of the PV generator, still showing a value that was not accepted, and the PV generator accepting widths that are not integers ([#3259](https://github.com/CARTAvis/carta-frontend/issues/3259)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
