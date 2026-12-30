@@ -4,6 +4,7 @@ import axios from "axios";
 
 import {ApiService} from "services";
 import {rememberLocalMark} from "utilities/connection/sameComputer";
+import {loadIcons} from "utilities/icons/loadIcons";
 
 // Pre-load static assets
 import allMaps from "./static/allmaps.png";
@@ -41,6 +42,7 @@ async function fetchConfig() {
         ApiService.setRuntimeConfig({});
     }
 
+    await loadIcons();
     const container = document.getElementById("root") as HTMLElement;
     const root = createRoot(container);
     root.render(
