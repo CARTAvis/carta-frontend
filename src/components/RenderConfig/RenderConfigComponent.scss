@@ -73,12 +73,6 @@
             direction: rtl;
         }
 
-        .clip-region-select select {
-            width: 130px;
-            direction: ltr;
-            text-overflow: ellipsis;
-        }
-
         .step-input {
             .#{$ns}-input-group input {
                 width: 98px;

@@ -55,7 +55,7 @@ const PercentileSelect = Select<string>;
 
 /** Returns the text of a choice for the clip range of new images: a rule or a percentile. */
 function clipText(value: string): string {
-    return isClipRule(value) ? (CLIP_RULE_TEXTS.get(value)?.name ?? value) : `${value}%`;
+    return isClipRule(value) ? (CLIP_RULE_TEXTS.get(value) ?? value) : `${value}%`;
 }
 
 const PV_PREVIEW_CUBE_SIZE_LIMIT = 2; //in unit of GB

@@ -17,9 +17,9 @@ export interface RuleClip {
 }
 
 /** How the buttons and the preferences name the rules */
-export const CLIP_RULE_TEXTS = new Map<ClipRule, {name: string; description: string}>([
-    [ClipRule.AUTO, {name: "Auto", description: "Choose the scaling and the clip range from the noise and the peak"}],
-    [ClipRule.ZSCALE, {name: "ZScale", description: "Linear, around the median, similar to zscale of DS9"}]
+export const CLIP_RULE_TEXTS = new Map<ClipRule, string>([
+    [ClipRule.AUTO, "Auto"],
+    [ClipRule.ZSCALE, "ZScale"]
 ]);
 
 /** From the first quartile and the median to the standard deviation of normal noise */

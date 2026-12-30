@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
@@ -18,6 +18,7 @@ import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramPlotData, t
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
+import {ClipRegionSelectComponent} from "./ClipRegionSelectComponent/ClipRegionSelectComponent";
 import {ColorBlendingConfigComponent} from "./ColorBlendingConfigComponent/ColorBlendingConfigComponent";
 import {ColormapConfigComponent} from "./ColormapConfigComponent/ColormapConfigComponent";
 import {HistogramConfigComponent} from "./HistogramConfigComponent/HistogramConfigComponent";
@@ -147,11 +148,6 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         this.disposers.forEach(disposer => disposer());
         this.disposers.length = 0;
     }
-
-    handleClipRegionChange = (ev: React.ChangeEvent<HTMLSelectElement>) => {
-        const regionId = Number(ev.currentTarget.value);
-        AppStore.Instance.activeFrame?.renderConfig.setClipRegion(regionId === RegionId.IMAGE ? null : regionId);
-    };
 
     handleScaleMinChange = ev => {
         if (ev.type === "keydown" && ev.key !== "Enter") {
@@ -442,10 +438,8 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                     Custom
                 </Button>
             );
-            const clipRuleButtons = [...CLIP_RULE_TEXTS].map(([rule, {name, description}]) => (
-                <Tooltip key={rule} content={description} placement="top">
-                    <Button size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
-                </Tooltip>
+            const clipRuleButtons = [...CLIP_RULE_TEXTS].map(([rule, name]) => (
+                <Button key={rule} size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
             ));
             percentileButtonsDiv = (
                 <div className="percentile-buttons">
@@ -456,7 +450,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         } else {
             const percentileRankOptions: OptionProps[] = RenderConfigStore.PERCENTILE_RANKS.map(rank => ({label: `${rank}%`, value: rank}));
             percentileRankOptions.push({label: "Custom", value: -1});
-            percentileRankOptions.unshift(...[...CLIP_RULE_TEXTS].map(([rule, {name}]) => ({label: name, value: rule})));
+            percentileRankOptions.unshift(...[...CLIP_RULE_TEXTS].map(([rule, name]) => ({label: name, value: rule})));
             percentileSelectDiv = (
                 <div className="percentile-select">
                     <FormGroup label="Clip Percentile" inline={true}>
@@ -499,26 +493,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                                     disableHistogramSelect={appStore.animatorStore.isAnimationActive || frame.renderConfig.clipRegionId !== null}
                                     warnOnCubeHistogram={(frame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.CUBE_HISTOGRAMS) === 0}
                                 />
-                                {!frame.isPreview && (
-                                    <FormGroup label="Range from" inline={true}>
-                                        <HTMLSelect
-                                            className="clip-region-select"
-                                            value={frame.renderConfig.clipRegionId ?? RegionId.IMAGE}
-                                            onChange={this.handleClipRegionChange}
-                                            title={frame.getRegion(frame.renderConfig.clipRegionId ?? RegionId.IMAGE)?.nameString}
-                                            data-testid="clip-region-select"
-                                        >
-                                            <option value={RegionId.IMAGE}>Image</option>
-                                            {frame.regionSet.regions
-                                                .filter(region => region.isClosedRegion && !region.isAnnotation && !region.isTemporary)
-                                                .map(region => (
-                                                    <option key={region.regionId} value={region.regionId}>
-                                                        {region.nameString}
-                                                    </option>
-                                                ))}
-                                        </HTMLSelect>
-                                    </FormGroup>
-                                )}
+                                {!frame.isPreview && <ClipRegionSelectComponent frame={frame} />}
                                 <FormGroup label={"Clip min"} inline={true}>
                                     <SafeNumericInput
                                         value={frame.renderConfig.scaleMinVal}
