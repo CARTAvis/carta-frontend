@@ -253,7 +253,8 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
             minWidth: 280,
             minHeight: 400,
             defaultWidth: 660,
-            defaultHeight: 420,
+            // High enough to show all tabs
+            defaultHeight: 490,
             title: "image-view-settings",
             isCloseable: true,
             parentId: "image-view",

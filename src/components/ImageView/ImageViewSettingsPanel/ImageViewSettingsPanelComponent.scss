@@ -17,6 +17,10 @@
 
     .#{$ns}-tab-list {
         width: 10em;
+        // The tab list scrolls apart from the panel. Hide overflow-x, because overflow-y: auto would make it scroll too.
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
     }
 
     .#{$ns}-numeric-input input {
