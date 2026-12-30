@@ -32,6 +32,7 @@ interface CompassRulerAnnotationProps {
     layerHeight: number;
     selected: boolean;
     isFocused: boolean;
+    listening: boolean;
     stageRef: any;
     /** Not read. A change draws the region again with the new stage scale. */
     stageScale?: Point2D;
@@ -280,7 +281,17 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
 
     return (
         <>
-            <Group ref={shapeRef} visible={hasArrows} listening={!region.isLocked} draggable onClick={handleClick} onDblClick={handleDoubleClick} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragMove={handleDrag}>
+            <Group
+                ref={shapeRef}
+                visible={hasArrows}
+                listening={props.listening && !region.isLocked}
+                draggable
+                onClick={handleClick}
+                onDblClick={handleDoubleClick}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+                onDragMove={handleDrag}
+            >
                 {region.hasEastArrowhead ? <Arrow {...generateProps(false)} /> : <Line {...generateProps(false)} />}
                 {region.hasNorthArrowhead ? <Arrow {...generateProps(true)} /> : <Line {...generateProps(true)} />}
                 <Text
@@ -301,7 +312,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
                 />
             </Group>
             <Group>
-                {props.selected && (
+                {props.selected && props.listening && (
                     <>
                         <Anchor anchor={"origin"} x={originPoints.x} y={originPoints.y} selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary} {...anchorCommonProps} />
                         {hasArrows && (
@@ -547,7 +558,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
             <Group
                 ref={shapeRef}
                 visible={hasRuler}
-                listening={!region.isLocked}
+                listening={props.listening && !region.isLocked}
                 draggable
                 onClick={handleClick}
                 onDblClick={handleDoubleClick}
@@ -654,7 +665,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
                 {region.isAuxiliaryLineVisible && hasAuxiliaryLines && <Line closed points={[xPointArray[0], xPointArray[1], hypotenusePointArray[0], hypotenusePointArray[1], yPointArray[0], yPointArray[1]]} opacity={0} />}
             </Group>
             <Group>
-                {props.selected && (
+                {props.selected && props.listening && (
                     <>
                         <Anchor
                             anchor={"start"}

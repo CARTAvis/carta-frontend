@@ -5,7 +5,7 @@ import {runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 
-import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
+import {FrequencyUnit, NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
@@ -248,6 +248,71 @@ describe("FrameStore", () => {
             reference.setSpatialReference(secondary);
             expect(secondary.offsetCenter).toEqual({x: -8, y: 3});
             expect(reference.offsetCenter).toEqual({x: 2, y: 3});
+        });
+
+        test("keeps the size of the view when an image with smaller pixels is unmatched", () => {
+            // The pixels of the matched image are half the size of the pixels of the reference
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            expect(secondary.spatialTransform?.scale).toBeCloseTo(0.5);
+
+            secondary.clearSpatialReference();
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(reference.axisZoomLevel.x / 2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(reference.axisZoomLevel.y / 2);
+        });
+
+        test("keeps the size of the view when an image with smaller pixels becomes the spatial reference", () => {
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            // Simulate promoting the secondary image to spatial reference
+            secondary.clearSpatialReference();
+            expect(reference.setSpatialReference(secondary)).toBe(true);
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(2);
+        });
+
+        test("falls back to scale 1 when unmatching with a non-finite or zero transform scale", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            const spy = rs.spyOn(FrameStore.prototype, "spatialTransform", "get").mockReturnValue({
+                scale: 0,
+                transformCoordinate: (coord: {x: number; y: number}) => coord
+            } as any);
+
+            try {
+                secondary.clearSpatialReference();
+            } finally {
+                spy.mockRestore();
+            }
+
+            expect(secondary.zoomLevel).toBe(4);
+            expect(secondary.axisZoomLevel).toEqual(reference.axisZoomLevel);
+        });
+
+        test("requests the value at the cursor of the reference when an image is matched", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 11, y: 1}} as any));
+            const updateCursor = rs.spyOn(secondary.frameRegionSet, "updateCursorRegionPosition").mockImplementation(() => {});
+
+            secondary.setSpatialReference(reference);
+            expect(updateCursor.mock.calls).toEqual([[{x: 1, y: 1}]]);
+
+            // The cursor is outside the image
+            secondary.clearSpatialReference();
+            runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 30, y: 1}} as any));
+            updateCursor.mockClear();
+            secondary.setSpatialReference(reference);
+            expect(updateCursor).not.toHaveBeenCalled();
         });
 
         test("swaps the reference and the matched image when offset coordinates are shown", () => {
@@ -533,6 +598,48 @@ describe("FrameStore", () => {
             expect(config["bmaj"]).toEqual([0.9315811991691589, 0.9315744042396545, 0.9315680265426636]);
             expect(config["bmin"]).toEqual([0.8433393239974976, 0.8433324098587036, 0.843326985836029]);
             expect(config["freqGHz"]).toEqual([90.73634849111, 90.73631797353188, 90.73628745595375]);
+        });
+
+        test.each([
+            ["m/s", 1e6],
+            ["km/s", 1e3]
+        ])("uses the frequency of a velocity axis in %s", (unit, velocity) => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit}});
+            mockChannelInfo.mockReturnValue({values: [velocity]});
+            const previousImpl = mockGetFreqInGHz.getMockImplementation();
+            mockGetFreqInGHz.mockImplementation((unitStr: string, val: number) => {
+                if (unitStr === "GHz") {
+                    return val;
+                }
+                if (unitStr === "Hz") {
+                    return val * 1e-9;
+                }
+                return NaN;
+            });
+            try {
+                const frame = new FrameStore(EMPTYFRAME_INFO);
+                frame.restFreqStore.setCustomVal(102);
+                frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+                // 102 GHz * (1 - 1000 km/s / c)
+                expect(frame.intensityConfig.freqGHz?.[0]).toBeCloseTo(101.65976, 5);
+            } finally {
+                if (previousImpl) {
+                    mockGetFreqInGHz.mockImplementation(previousImpl);
+                }
+            }
+        });
+
+        test("returns NaN frequency for an unrecognized velocity unit", () => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit: "cm/s"}});
+            mockChannelInfo.mockReturnValue({values: [1e8]});
+            const frame = new FrameStore(EMPTYFRAME_INFO);
+            frame.restFreqStore.setCustomVal(102);
+            frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+            expect(frame.intensityConfig.freqGHz?.[0]).toBeNaN();
         });
 
         test("returns the beam config for the requested polarization", () => {
@@ -1322,6 +1429,88 @@ describe("FrameStore.getRegionProperties", () => {
         expect(properties).toHaveLength(1);
         expect(properties[0]).toMatch(/^ellipse\[\[/);
         expect(getProperties("unused", false)).toHaveLength(1);
+    });
+});
+
+describe("FrameStore spectral text of a channel", () => {
+    // A frame of which the spectral axis has the given header cards. The frame has a WCS, and AST converts every value to 7.
+    const makeFrame = (cards: {name: string; value: string}[], axesNumbers: object = {}): FrameStore => {
+        const names = cards.map(card => card.name);
+        const {fileInfoExtended} = STOKES_CUBEFRAME_INFO;
+        const frame = new FrameStore({
+            ...STOKES_CUBEFRAME_INFO,
+            fileInfoExtended: {
+                ...fileInfoExtended,
+                axesNumbers: {...fileInfoExtended.axesNumbers, ...axesNumbers},
+                headerEntries: [...fileInfoExtended.headerEntries.filter(entry => !names.includes(entry.name ?? "")), ...cards]
+            }
+        } as FrameInfo);
+        runInAction(() => {
+            frame.wcsInfo3D = 1 as AST.FrameSet;
+            frame.spectralFrame = 1 as AST.SpecFrame;
+        });
+        rs.spyOn(AST, "transformSpectralPoint").mockReturnValue(7);
+        return frame;
+    };
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test("shows no velocity for a frequency axis without a rest frequency", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [1e11]} as any);
+        const frame = makeFrame([]);
+        expect(frame.getFreqWithChannel(0).velocityString).toBe("");
+
+        frame.restFreqStore.setCustomVal(102);
+        expect(frame.getFreqWithChannel(0).velocityString).toBe("Velocity: 7.0000 km/s");
+    });
+
+    test("shows no frequency for a velocity axis without a rest frequency", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [1000]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "VRAD"},
+            {name: "CUNIT3", value: "km/s"}
+        ]);
+        expect(frame.getFreqWithChannel(0)).toMatchObject({spectralString: "Radio velocity: 1000.0000 km/s", freqString: ""});
+
+        frame.restFreqStore.setCustomVal(102);
+        expect(frame.getFreqWithChannel(0).freqString).toBe("Frequency: 7.0000 GHz");
+    });
+
+    test("keeps the digits of a wavelength in m", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [5e-7, 5.01e-7]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "WAVE"},
+            {name: "CUNIT3", value: "m"}
+        ]);
+        expect(frame.getFreqWithChannel(0).spectralString).toBe("Vacuum wavelength: 5.000000e-7 m");
+        expect(frame.getFreqWithChannel(1).spectralString).toBe("Vacuum wavelength: 5.010000e-7 m");
+    });
+
+    test("keeps fixed notation on a zero-crossing velocity axis in km/s", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [-10, -0.05, 1.7763568394002505e-15, 10]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "VRAD"},
+            {name: "CUNIT3", value: "km/s"}
+        ]);
+        expect(frame.getFreqWithChannel(1).spectralString).toBe("Radio velocity: -0.0500 km/s");
+        expect(frame.getFreqWithChannel(2).spectralString).toBe("Radio velocity: 0.0000 km/s");
+    });
+
+    test("returns empty strings without calling AST for a non-finite channel", () => {
+        const frame = makeFrame([]);
+        (AST.transformSpectralPoint as Mock).mockClear();
+        expect(frame.getFreqWithChannel(NaN)).toEqual({spectralString: "", velocityString: "", freqString: ""});
+        expect(AST.transformSpectralPoint).not.toHaveBeenCalled();
+    });
+
+    test("shows the frequency at the cursor if the frequency is on the x axis", () => {
+        // Pixel n of the x axis has the frequency 100 + n Hz. The image has 3 planes.
+        rs.spyOn(AST, "transform3DPointArrays").mockImplementation((_transform: unknown, x: Float64Array, y: Float64Array, z: Float64Array) => ({x: x.map(pixel => 100 + pixel), y, z}));
+        rs.spyOn(FrameStore.prototype, "spectralAxis", "get").mockReturnValue({valid: true, type: {name: "Frequency", code: "FREQ", unit: "Hz"}, ctype: "FREQ", specsys: "", value: 0});
+        rs.spyOn(FrameStore.prototype, "isSpectralCoordinateConvertible", "get").mockReturnValue(false);
+        const frame = makeFrame([], {spatialX: 3, spatialY: 2, spectral: 1, depth: 3});
+        expect(frame.isSwappedZ).toBe(true);
+        expect(frame.getFreqWithChannel(50).spectralString).toBe("Frequency: 150.0000 Hz");
     });
 });
 

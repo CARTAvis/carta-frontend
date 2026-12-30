@@ -198,10 +198,14 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
     }, 100);
 
-    private setupPopoutDragListeners() {
+    /**
+     * Popping out the image viewer moves this component to the popout window without mounting it again.
+     * So this also runs when the pointer enters, before a drag can start.
+     */
+    private setupPopoutDragListeners = () => {
         this.cleanupPopoutDragListeners();
         this.popoutDragCleanup = setupKonvaPopoutDragListeners(this.stageRef.current);
-    }
+    };
 
     private cleanupPopoutDragListeners() {
         if (this.popoutDragCleanup) {
@@ -1041,7 +1045,7 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
 
         return (
-            <div onKeyDown={this.onKeyDown} tabIndex={0}>
+            <div onKeyDown={this.onKeyDown} onPointerEnter={this.setupPopoutDragListeners} tabIndex={0}>
                 <Stage
                     ref={this.stageRef}
                     className={className}
@@ -1139,6 +1143,7 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
                     stageScale: this.props.stageScale,
                     selected: regionSet.selectedRegionIds.has(r.regionId),
                     isFocused,
+                    listening: regionSet.mode !== RegionMode.CREATING,
                     onSelect: this.handleSelect,
                     onDoubleClick: this.handleRegionDoubleClicked
                 };
@@ -1152,7 +1157,6 @@ export class RegionComponents extends React.Component<RegionComponentsProps> {
                 } else {
                     const allProps = {
                         ...commonProps,
-                        listening: regionSet.mode !== RegionMode.CREATING,
                         isRegionCornerMode: AppStore.Instance.preferenceStore.isRegionCornerMode
                     };
                     return r.isPolygonalRegion || r.isLineLikeRegion ? <LineSegmentRegionComponent {...allProps} key={r.regionId} /> : <SimpleShapeRegionComponent {...allProps} key={r.regionId} />;

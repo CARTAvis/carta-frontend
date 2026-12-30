@@ -18,6 +18,7 @@ interface PointRegionComponentProps {
     layerHeight: number;
     selected: boolean;
     isFocused: boolean;
+    listening: boolean;
     stageRef: any;
     /** Not read. A change draws the region again with the new stage scale. */
     stageScale?: Point2D;
@@ -92,7 +93,7 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
                 color={region.color}
                 opacity={region.visualOpacity}
                 selectionOpacity={region.isLocked ? 0 : this.props.selected ? region.visualOpacity : 0}
-                listening={!region.isLocked}
+                listening={this.props.listening && !region.isLocked}
                 onDragStart={this.handleDragStart}
                 onDragEnd={this.handleDragEnd}
                 onDragMove={this.handleDrag}

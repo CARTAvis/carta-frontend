@@ -164,18 +164,25 @@ export function stringFiltering(columnData: Array<string>, dataIndexes: number[]
     return filteredDataIndexes;
 }
 
-export function getHasFilter(controlHeader: Map<string, ControlHeader>, queryResult: Map<number, ProcessedColumnData>): boolean {
+/**
+ * Whether any shown column has a filter that applies to its values.
+ * @param controlHeader - The table state of each column.
+ * @param columns - The data type of each column, by its data index.
+ */
+export function getHasFilter(controlHeader: Map<string, ControlHeader>, columns: ReadonlyMap<number, {dataType?: CARTA.ColumnType | null}>): boolean {
     const trueRegex = /^[tTyY].*$/;
     const falseRegex = /^[fFnN].*$/;
 
     let hasFilter = false;
     controlHeader.forEach((value, key) => {
         if (value.filter && value.display) {
-            const column = queryResult.get(value.dataIndex ?? NaN);
+            const column = columns.get(value.dataIndex ?? NaN);
             if (column?.dataType === CARTA.ColumnType.String) {
                 hasFilter = true;
             } else if (column?.dataType === CARTA.ColumnType.Bool) {
-                hasFilter = (value.filter.match(trueRegex) ?? []).length > 0 || (value.filter.match(falseRegex) ?? []).length > 0;
+                if ((value.filter.match(trueRegex) ?? []).length > 0 || (value.filter.match(falseRegex) ?? []).length > 0) {
+                    hasFilter = true;
+                }
             } else {
                 const {operator, values} = getComparisonOperatorAndValue(value.filter);
                 if (operator >= 0 && values.length) {

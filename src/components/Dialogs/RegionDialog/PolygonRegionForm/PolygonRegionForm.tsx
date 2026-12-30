@@ -9,7 +9,7 @@ import {CoordinateMode, InputType} from "enums";
 import {Point2D, WCSPoint2D} from "models";
 import {AppStore} from "stores";
 import {type RegionStore} from "stores/Frame";
-import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid} from "utilities";
+import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, hasPointMoved, isWCSStringFormatValid} from "utilities";
 
 @observer
 export class PolygonRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet}> {
@@ -41,13 +41,7 @@ export class PolygonRegionForm extends React.Component<{region: RegionStore; wcs
             const pointWCS = getFormattedWCSPoint(this.props.wcsInfo, region.controlPoints[index]);
             if (pointWCS && isWCSStringFormatValid(wcsString, isXCoordinate ? AppStore.Instance.overlaySettings.numbers.formatTypeX : AppStore.Instance.overlaySettings.numbers.formatTypeY)) {
                 const newPoint = getPixelValueFromWCS(this.props.wcsInfo, isXCoordinate ? {x: wcsString, y: pointWCS.y} : {x: pointWCS.x, y: wcsString});
-                if (!newPoint) {
-                    return false;
-                }
-                const value = isXCoordinate ? newPoint.x : newPoint.y;
-                const existingValue = isXCoordinate ? region.controlPoints[index].x : region.controlPoints[index].y;
-
-                if (isFinite(value) && !closeTo(value, existingValue, PolygonRegionForm.RegionPixelEps)) {
+                if (newPoint && hasPointMoved(newPoint, region.controlPoints[index], PolygonRegionForm.RegionPixelEps)) {
                     this.props.region.setControlPoint(index, newPoint);
                     return true;
                 }
