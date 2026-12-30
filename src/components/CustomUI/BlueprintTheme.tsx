@@ -1,7 +1,20 @@
 import * as React from "react";
 import {Button, Classes, FormGroup, H5, HTMLSelect, InputGroup, NumericInput, Switch, TextArea} from "@blueprintjs/core";
 import {type ThemeProps, withTheme} from "@rjsf/core";
-import {ADDITIONAL_PROPERTY_FLAG, type BaseInputTemplateProps, canExpand, type FieldTemplateProps, getInputProps, getTemplate, type IconButtonProps, type ObjectFieldTemplateProps, TranslatableString, type WidgetProps} from "@rjsf/utils";
+import {
+    ADDITIONAL_PROPERTY_FLAG,
+    type BaseInputTemplateProps,
+    canExpand,
+    type FieldTemplateProps,
+    getInputProps,
+    getSubmitButtonOptions,
+    getTemplate,
+    type IconButtonProps,
+    type ObjectFieldTemplateProps,
+    type SubmitButtonProps,
+    TranslatableString,
+    type WidgetProps
+} from "@rjsf/utils";
 import validator from "@rjsf/validator-ajv8";
 
 import {PlotField} from "./PlotField";
@@ -146,12 +159,18 @@ const makeIconButton = (icon: "arrow-down" | "arrow-up" | "cross" | "duplicate" 
     return IconButton;
 };
 
+function SubmitButton({uiSchema}: SubmitButtonProps) {
+    const {submitText, norender, props} = getSubmitButtonOptions(uiSchema);
+    return norender ? null : <Button {...props} type="submit" intent="primary" text={submitText} />;
+}
+
 const ButtonTemplates = {
     AddButton: makeIconButton("plus", TranslatableString.AddButton),
     CopyButton: makeIconButton("duplicate", TranslatableString.CopyButton),
     MoveDownButton: makeIconButton("arrow-down", TranslatableString.MoveDownButton),
     MoveUpButton: makeIconButton("arrow-up", TranslatableString.MoveUpButton),
-    RemoveButton: makeIconButton("cross", TranslatableString.RemoveButton)
+    RemoveButton: makeIconButton("cross", TranslatableString.RemoveButton),
+    SubmitButton
 };
 
 function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {

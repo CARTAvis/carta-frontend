@@ -1,0 +1,30 @@
+.custom-widget {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    container-type: size;
+    --custom-plot-height: 100cqh;
+
+    .rjsf {
+        padding: 12px;
+        // A plot fills the widget, less the padding and the margin that the form puts under a field
+        --custom-plot-height: calc(100cqh - 54px);
+    }
+
+    .field-range-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        input {
+            flex: 1;
+            margin: 0;
+        }
+
+        // Keeps the slider the same size as its value gets longer
+        .range-view {
+            min-width: 3em;
+            text-align: right;
+        }
+    }
+}

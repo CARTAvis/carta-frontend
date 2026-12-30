@@ -7,6 +7,8 @@ import {fromCustomUIHostId} from "stores/CustomUI/CustomUIStore";
 
 import {CustomUIContent} from "./CustomUIContent";
 
+import "./CustomWidgetComponent.scss";
+
 @observer
 export class CustomWidgetComponent extends React.Component<WidgetProps> {
     public static get WidgetConfig(): DefaultWidgetConfig {
@@ -25,8 +27,7 @@ export class CustomWidgetComponent extends React.Component<WidgetProps> {
 
     render() {
         return (
-            // A plot fills the widget, less the margin that the form puts under a field
-            <div className="custom-widget" style={{width: "100%", height: "100%", overflow: "auto", containerType: "size", "--custom-plot-height": "calc(100cqh - 30px)"} as React.CSSProperties}>
+            <div className="custom-widget">
                 <CustomUIContent id={fromCustomUIHostId(this.props.id)} />
             </div>
         );
