@@ -10,6 +10,7 @@ import {AppearanceControl, Font, FontStyle} from "enums";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type PointAnnotationStore, REGION_STYLE_RULES as rules, RegionStore, type RulerAnnotationStore, type TextAnnotationStore, type VectorAnnotationStore} from "stores/Frame";
 import {clamp, SWATCH_COLORS} from "utilities";
+import {CROSSHAIR_CORNERS, hasCrosshairCorner, isCrosshair, pointWidthFor} from "utilities/region/pointShapes";
 import {limitsOf} from "utilities/settings/settingRules";
 
 import "./AppearanceForm.scss";
@@ -89,13 +90,48 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
     }, AppearanceForm.AppearanceChangeDelay);
 
     private handlePointShapeChange = (item: CARTA.PointAnnotationShape) => {
-        this.apply(region => (region as PointAnnotationStore).setPointShape(item));
+        const {pointAnnotationShape, pointAnnotationWidth} = AppStore.Instance.preferenceStore;
+        this.apply(region => {
+            const point = region as PointAnnotationStore;
+            if (isCrosshair(item) !== isCrosshair(point.pointShape)) {
+                point.setPointWidth(pointWidthFor(item, {shape: pointAnnotationShape, width: pointAnnotationWidth}));
+            }
+            point.setPointShape(item);
+        });
         const activeFrame = AppStore.Instance.activeFrame;
         if (activeFrame) {
             const frame = activeFrame.spatialReference ?? activeFrame;
             frame.pointShapeCache = item;
         }
     };
+
+    private renderCrosshairControls({pointShape, pointGap, lineWidth}: PointAnnotationStore) {
+        if (!isCrosshair(pointShape)) {
+            return null;
+        }
+        return (
+            <>
+                <FormGroup inline={true} label="Gap" labelInfo="(%)">
+                    <SafeNumericInput
+                        data-testid="region-dialog-point-gap-input"
+                        placeholder="Gap"
+                        {...limitsOf(rules.point.pointGap)}
+                        value={pointGap}
+                        stepSize={1}
+                        onValueChange={gap => this.apply(r => (r as PointAnnotationStore).setPointGap(gap))}
+                    />
+                </FormGroup>
+                {hasCrosshairCorner(pointShape) && (
+                    <FormGroup inline={true} label="Corner">
+                        <HTMLSelect data-testid="region-dialog-point-corner-select" options={[...CROSSHAIR_CORNERS]} value={pointShape} onChange={ev => this.handlePointShapeChange(Number(ev.target.value))} />
+                    </FormGroup>
+                )}
+                <FormGroup inline={true} label="Line width" labelInfo="(px)">
+                    <SafeNumericInput placeholder="Line width" {...limitsOf(rules.point.lineWidth)} value={lineWidth} stepSize={0.5} onValueChange={this.handleLineWidthChange} data-testid="region-dialog-line-width-input" />
+                </FormGroup>
+            </>
+        );
+    }
 
     private static getCompassArrowheadSelection(region: CompassAnnotationStore) {
         if (region.hasNorthArrowhead && region.hasEastArrowhead) return "both";
@@ -187,6 +223,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                                 onValueChange={width => this.apply(r => (r as PointAnnotationStore).setPointWidth(width))}
                             />
                         </FormGroup>
+                        {this.renderCrosshairControls(region as PointAnnotationStore)}
                     </>
                 )}
                 {visibleControls.has(AppearanceControl.VectorPointer) && (

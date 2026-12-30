@@ -44,6 +44,7 @@ import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, Regi
 import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
 import {clamp, CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SWATCH_COLORS} from "utilities";
+import {pointWidthFor} from "utilities/region/pointShapes";
 
 import {colormapSessionKeys, otherScalingParameterKeys, splitSessionKeys} from "./sessionValueKeys";
 
@@ -155,7 +156,13 @@ export class PreferenceDialogComponent extends React.Component {
     };
 
     private handlePointAnnotationShapeChange = (item: CARTA.PointAnnotationShape) => {
-        PreferenceStore.Instance.setPreference(PreferenceKeys.POINT_ANNOTATION_SHAPE, item);
+        const preference = PreferenceStore.Instance;
+        const {pointAnnotationShape: shape, pointAnnotationWidth: width} = preference;
+        const newWidth = pointWidthFor(item, {shape, width});
+        preference.setPreference(PreferenceKeys.POINT_ANNOTATION_SHAPE, item);
+        if (newWidth !== width) {
+            preference.setPreference(PreferenceKeys.POINT_ANNOTATION_WIDTH, newWidth);
+        }
         this.updatePointShapeCache(item);
     };
 

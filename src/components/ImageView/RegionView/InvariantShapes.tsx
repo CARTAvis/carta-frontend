@@ -5,6 +5,7 @@ import type Konva from "konva";
 import {SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
+import {crosshairLines, DEFAULT_CROSSHAIR_GAP, isCrosshair} from "utilities/region/pointShapes";
 
 import {getZoomInvariantCanvasTransform, REGION_HANDLE_NAME} from "./shared";
 
@@ -87,6 +88,9 @@ const HandlePointShapeDraw = (ctx: Konva.Context, shape: Konva.Shape, width: num
     ctx.restore();
 };
 
+/** The half width of the area around a line of a crosshair where the pointer takes it */
+const CROSSHAIR_HIT_DISTANCE = 5;
+
 interface PointProps {
     x: number;
     y: number;
@@ -104,30 +108,77 @@ interface PointProps {
     onDblClick: (ev) => void;
     pointShape?: CARTA.PointAnnotationShape;
     pointWidth?: number;
+    /** The space in the middle of a crosshair, in percent of its width */
+    pointGap?: number;
+    /** Only of a crosshair */
+    lineWidth?: number;
 }
 
 export const Point = (props: PointProps) => {
     const pointWidth = props.pointWidth && props.pointWidth !== 0 ? props.pointWidth : DEFAULT_POINT_WIDTH;
+    const crosshair = props.pointShape !== undefined && isCrosshair(props.pointShape) ? crosshairLines(props.pointShape, pointWidth, props.pointGap ?? DEFAULT_CROSSHAIR_GAP) : undefined;
+    // The lines of a crosshair are along the sides of the screen, also in an image that is matched to a rotated one.
+    const rotation = crosshair ? 0 : props.rotation;
+    const drawInvariant = (ctx: Konva.Context, shape: Konva.Shape, draw: () => void) => {
+        ctx.save();
+        ApplyZoomInvariantTransform(ctx, shape, rotation);
+        ctx.beginPath();
+        draw();
+        ctx.fillStrokeShape(shape);
+        ctx.restore();
+    };
     const handlePointDraw = (ctx: Konva.Context, shape: Konva.Shape) => {
-        HandlePointShapeDraw(ctx, shape, pointWidth, props.rotation, props.pointShape);
+        if (crosshair) {
+            drawInvariant(ctx, shape, () =>
+                crosshair.forEach(({start, end}) => {
+                    ctx.moveTo(start.x, start.y);
+                    ctx.lineTo(end.x, end.y);
+                })
+            );
+        } else {
+            HandlePointShapeDraw(ctx, shape, pointWidth, rotation, props.pointShape);
+        }
+    };
+    // A crosshair is large, so only its lines and its middle take the pointer. Then regions between the lines can still be chosen.
+    const handleCrosshairHit = (ctx: Konva.Context, shape: Konva.Shape) => {
+        drawInvariant(ctx, shape, () => {
+            const distance = CROSSHAIR_HIT_DISTANCE;
+            ctx.rect(-distance, -distance, 2 * distance, 2 * distance);
+            crosshair?.forEach(({start, end}) => {
+                const [x, y] = [Math.min(start.x, end.x), Math.min(start.y, end.y)];
+                ctx.rect(x - distance, y - distance, Math.abs(end.x - start.x) + 2 * distance, Math.abs(end.y - start.y) + 2 * distance);
+            });
+        });
     };
 
     const handlePointBoundDraw = (ctx: Konva.Context, shape: Konva.Shape) => {
-        HandlePointShapeDraw(ctx, shape, POINT_HOVER_DIST + pointWidth, props.rotation);
+        HandlePointShapeDraw(ctx, shape, POINT_HOVER_DIST + pointWidth, rotation);
     };
 
     const fill = props.pointShape === CARTA.PointAnnotationShape.BOX || props.pointShape === CARTA.PointAnnotationShape.CIRCLE_LINED || props.pointShape === CARTA.PointAnnotationShape.DIAMOND_LINED ? undefined : props.color;
 
     return (
         <Group>
-            <Shape x={props.x} y={props.y} opacity={props.opacity} rotation={props.rotation} fill={fill} stroke={props.color} strokeScaleEnabled={false} sceneFunc={handlePointDraw} />
+            <Shape
+                x={props.x}
+                y={props.y}
+                opacity={props.opacity}
+                rotation={rotation}
+                fill={fill}
+                stroke={props.color}
+                strokeWidth={crosshair ? props.lineWidth : undefined}
+                strokeScaleEnabled={false}
+                sceneFunc={handlePointDraw}
+                listening={!crosshair}
+            />
             {!AppStore.Instance.activeFrame?.regionSet.isLocked && (
                 <Shape
                     name={REGION_HANDLE_NAME}
                     x={props.x}
                     y={props.y}
-                    rotation={props.rotation}
+                    rotation={rotation}
                     sceneFunc={handlePointBoundDraw}
+                    hitFunc={crosshair ? handleCrosshairHit : undefined}
                     stroke={props.selectionType === SelectionType.Secondary ? SECONDARY_SELECTION_STROKE_COLOR : ACTIVE_SELECTION_STROKE_COLOR}
                     strokeWidth={1}
                     strokeScaleEnabled={false}

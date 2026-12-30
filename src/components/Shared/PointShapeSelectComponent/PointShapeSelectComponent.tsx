@@ -5,6 +5,15 @@ import {CARTA} from "carta-protobuf";
 import {observer} from "mobx-react";
 
 import {AppStore} from "stores";
+import {crosshairLines, DEFAULT_CROSSHAIR_GAP, hasCrosshairCorner} from "utilities/region/pointShapes";
+
+/** The crosshairs with two lines have one item. The corner is a setting of its own. */
+const SHAPES = Object.values(CARTA.PointAnnotationShape).filter(shape => !hasCrosshairCorner(shape as CARTA.PointAnnotationShape) || shape === CARTA.PointAnnotationShape.CROSSHAIR_UPPER_RIGHT);
+
+const TITLES = new Map([
+    [CARTA.PointAnnotationShape.CROSSHAIR, "Crosshair"],
+    [CARTA.PointAnnotationShape.CROSSHAIR_UPPER_RIGHT, "Crosshair (two lines)"]
+]);
 
 export const PointShapeSelectComponent = observer((props: {handleChange: (pointShape: CARTA.PointAnnotationShape) => void; pointShape: CARTA.PointAnnotationShape; "data-testid"?: string}) => {
     const appStore = AppStore.Instance;
@@ -26,7 +35,16 @@ export const PointShapeSelectComponent = observer((props: {handleChange: (pointS
 
     const renderShapePopOver = (shape: CARTA.PointAnnotationShape, itemProps: ItemRendererProps) => {
         const shapeItem = getPointShape(shape);
-        return <MenuItem data-testid={props["data-testid"] ? `${props["data-testid"]}-option-${shape}` : undefined} icon={shapeItem} text="" key={shape} onClick={itemProps.handleClick} active={itemProps.modifiers.active} />;
+        return (
+            <MenuItem
+                data-testid={props["data-testid"] ? `${props["data-testid"]}-option-${shape}` : undefined}
+                icon={shapeItem}
+                text={TITLES.get(shape) ?? ""}
+                key={shape}
+                onClick={itemProps.handleClick}
+                active={itemProps.modifiers.active}
+            />
+        );
     };
 
     const getPointShape = (shape: CARTA.PointAnnotationShape) => {
@@ -50,8 +68,10 @@ export const PointShapeSelectComponent = observer((props: {handleChange: (pointS
                 return <Icon icon="plus" color={color} />;
             case CARTA.PointAnnotationShape.X:
                 return <Icon icon="cross" color={color} />;
-            default:
-                return <Icon icon="square" color={color} />;
+            default: {
+                const lines = crosshairLines(shape, 16, DEFAULT_CROSSHAIR_GAP).map(({start, end}) => `M ${8 + start.x} ${8 + start.y} L ${8 + end.x} ${8 + end.y}`);
+                return lines.length ? iconWrapper(<path d={lines.join(" ")} />, color, false) : <Icon icon="square" color={color} />;
+            }
         }
     };
 
@@ -59,7 +79,7 @@ export const PointShapeSelectComponent = observer((props: {handleChange: (pointS
         <Select
             className={Classes.FILL}
             filterable={false}
-            items={Object.values(CARTA.PointAnnotationShape)}
+            items={SHAPES}
             activeItem={preference.pointAnnotationShape}
             onItemSelect={item => props.handleChange(item as CARTA.PointAnnotationShape)}
             itemRenderer={renderShapePopOver}

@@ -255,6 +255,19 @@ describe("renderRegionsToSvg", () => {
         expect(group.querySelector("circle")).toBeNull();
     });
 
+    it("draws a crosshair with its gap and line width, and leaves its middle open", () => {
+        const region = {...baseRegion(CARTA.RegionType.ANNPOINT, [{x: 50, y: 50}]), pointShape: CARTA.PointAnnotationShape.CROSSHAIR_LOWER_LEFT, pointWidth: 80, pointGap: 50, lineWidth: 3};
+        const path = renderRegion(region, 2).querySelector("path");
+
+        expect(path).toHaveAttribute("stroke-width", "6");
+        const lines = Array.from(path?.getAttribute("d")?.matchAll(/M([\d.]+),([\d.]+)L([\d.]+),([\d.]+)/g) ?? [], match => match.slice(1).map(Number));
+        expect(lines.map(([x1, y1, x2, y2]) => [x2 - x1, y2 - y1])).toEqual([
+            [0, 40],
+            [-40, 0]
+        ]);
+        expect([lines[0][0] - lines[1][0], lines[0][1] - lines[1][1]]).toEqual([40, 40]);
+    });
+
     it("maps ellipse control-point axes to SVG radii", () => {
         const region = baseRegion(CARTA.RegionType.ANNELLIPSE, [
             {x: 50, y: 50},

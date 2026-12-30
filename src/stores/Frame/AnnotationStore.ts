@@ -8,6 +8,7 @@ import {Font, FontStyle} from "enums";
 import {type Point2D} from "models";
 import {type FrameStore} from "stores/Frame";
 import {getPixelSizes, isAstBad, isAstBadPoint, MIN_EDITED_REGION_DIMENSION, transformPoint} from "utilities";
+import {DEFAULT_CROSSHAIR_GAP, isCrosshair} from "utilities/region/pointShapes";
 
 import {RegionStore} from "./Region/RegionStore";
 
@@ -29,6 +30,8 @@ function getValidPath(values: ArrayLike<number>, shouldStopAtBadPoint: boolean):
 export class PointAnnotationStore extends RegionStore {
     @observable pointShape: CARTA.PointAnnotationShape = CARTA.PointAnnotationShape.SQUARE;
     @observable pointWidth: number = 6;
+    /** The space in the middle of a crosshair, in percent of its width */
+    @observable pointGap: number = DEFAULT_CROSSHAIR_GAP;
 
     constructor(
         fileId: number,
@@ -57,23 +60,27 @@ export class PointAnnotationStore extends RegionStore {
         this.modifiedTimestamp = performance.now();
     };
 
+    @action setPointGap = (gap: number) => {
+        this.pointGap = gap;
+        this.modifiedTimestamp = performance.now();
+    };
+
     public getAnnotationStyles = () => {
         return {
             pointShape: this.pointShape,
-            pointWidth: this.pointWidth
+            pointWidth: this.pointWidth,
+            ...(isCrosshair(this.pointShape) ? {pointGap: this.pointGap} : {})
         };
     };
 
     public getAnnotationStylesForExport = () => {
-        return {
-            pointShape: this.pointShape,
-            pointWidth: this.pointWidth
-        };
+        return this.getAnnotationStyles();
     };
 
-    public initializeStyles = (annotationStyles: {pointShape: CARTA.PointAnnotationShape; pointWidth: number}) => {
+    public initializeStyles = (annotationStyles: {pointShape: CARTA.PointAnnotationShape; pointWidth: number; pointGap?: number}) => {
         this.setPointShape(annotationStyles.pointShape);
         this.setPointWidth(annotationStyles.pointWidth);
+        this.setPointGap(annotationStyles.pointGap || DEFAULT_CROSSHAIR_GAP);
     };
 }
 

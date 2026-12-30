@@ -8,6 +8,7 @@ import {FileBrowserStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
 import {newRegionId} from "stores/Frame/Region/RegionIds";
 import {getNextRegionOpacity, getTransformedAnnulusProperties, isAstBadPoint, scale2D, transformPoint} from "utilities";
+import {pointWidthFor} from "utilities/region/pointShapes";
 import {isAnnulusRegionType, refuseAnnulusAxes} from "utilities/region/region";
 import {RefusedArgumentError} from "utilities/scripting/errors";
 
@@ -666,7 +667,9 @@ export class RegionSetStore {
                 return new TextAnnotationStore(...commonInputs, this.preference.annotationColor, this.preference.textAnnotationLineWidth, this.preference.annotationDashLength);
             case CARTA.RegionType.ANNPOINT: {
                 const region = new PointAnnotationStore(...commonInputs, ...annotationStyles);
-                region.initializeStyles({pointShape: pointShape ?? this.preference.pointAnnotationShape, pointWidth: this.preference.pointAnnotationWidth});
+                const {pointAnnotationShape, pointAnnotationWidth} = this.preference;
+                const shape = pointShape ?? pointAnnotationShape;
+                region.initializeStyles({pointShape: shape, pointWidth: pointWidthFor(shape, {shape: pointAnnotationShape, width: pointAnnotationWidth})});
                 return region;
             }
             case CARTA.RegionType.ANNVECTOR:

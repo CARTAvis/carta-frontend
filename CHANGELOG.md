@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added the type of Zarr and ASDF images, such as those of the Roman telescope, to the file browser.
 * Added choosing the images of the time series, and reading its times, for scripts.
 * Added measuring light curves, and showing them in the widget, for scripts.
+* Added crosshairs to the shapes of point annotations: four or two lines around a source, which leave its middle open ([#3129](https://github.com/CARTAvis/carta-frontend/issues/3129)).
+* Added Parquet, ECSV, CSV and IPAC catalogs. The file browser shows the format of each file.
 * Added choosing the axes of an image, going to other places on the axes that are not shown, playing them, and saving a part of them, for scripts.
 * Added the position angle on the sky, from north to east, to the results of an image fit. The angle in the image is still shown.
 * Added masks by value: pixels outside or inside a range count as NaN in the image and in all calculations ([#1034](https://github.com/CARTAvis/carta-frontend/issues/1034)).

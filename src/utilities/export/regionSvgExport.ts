@@ -9,6 +9,7 @@ import {AppStore} from "stores";
 import {type CompassAnnotationStore, type FrameStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {getTextCenterFromOffset} from "utilities/region/annotationTextPosition";
 import {getScaledEllipseAxes, imageSizeToCanvas, imageToCanvasPos as imageToCanvas} from "utilities/region/geometry";
+import {crosshairLines, DEFAULT_CROSSHAIR_GAP, isCrosshair} from "utilities/region/pointShapes";
 import {getInterpolatedPathAtDistance} from "utilities/region/region";
 import {getRulerDistanceText} from "utilities/region/ruler";
 import {getTextAnnotationProps} from "utilities/region/textAnnotation";
@@ -80,10 +81,16 @@ function getStrokeAttrs(region: RegionStore, pixelRatio = 1, dashLength = region
 }
 
 function renderPointRegion(center: Point2D, region: RegionStore, pixelRatio: number, rotation = 0): SVGElement {
-    const point = region as RegionStore & {pointShape?: CARTA.PointAnnotationShape; pointWidth?: number};
+    const point = region as RegionStore & {pointShape?: CARTA.PointAnnotationShape; pointWidth?: number; pointGap?: number};
     const width = (point.pointWidth || 6) * pixelRatio;
     const halfWidth = width / 2;
     const shape = point.pointShape ?? CARTA.PointAnnotationShape.SQUARE;
+    if (isCrosshair(shape)) {
+        // Along the sides of the picture, as on the screen
+        const lines = crosshairLines(shape, width, point.pointGap ?? DEFAULT_CROSSHAIR_GAP);
+        const d = lines.map(({start, end}) => `M${center.x + start.x},${center.y + start.y}L${center.x + end.x},${center.y + end.y}`).join("");
+        return createSvgElement("path", {d, fill: "none", stroke: region.color, "stroke-width": region.lineWidth * pixelRatio});
+    }
     const isLined = shape === CARTA.PointAnnotationShape.BOX || shape === CARTA.PointAnnotationShape.CIRCLE_LINED || shape === CARTA.PointAnnotationShape.DIAMOND_LINED;
     const strokeAttrs = {stroke: region.color, "stroke-width": region.lineWidth * pixelRatio, fill: isLined ? "none" : region.color};
     let element: SVGElement;

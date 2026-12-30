@@ -27,7 +27,7 @@ function valuesOf(numericEnum: object): number[] {
 export const REGION_STYLE_RULES = {
     /** Every region that is not one of the annotations below */
     region: LINE_RULES,
-    point: {...LINE_RULES, pointShape: {kind: "choice", choices: valuesOf(CARTA.PointAnnotationShape)}, pointWidth: {kind: "number", min: 0.5, max: 50}},
+    point: {...LINE_RULES, pointShape: {kind: "choice", choices: valuesOf(CARTA.PointAnnotationShape)}, pointWidth: {kind: "number", min: 0.5, max: 200}, pointGap: {kind: "number", min: 10, max: 90}},
     text: {...LINE_RULES, ...FONT_RULES, text: TEXT, position: {kind: "choice", choices: valuesOf(CARTA.TextAnnotationPosition)}},
     vector: {...LINE_RULES, ...POINTER_RULES},
     compass: {

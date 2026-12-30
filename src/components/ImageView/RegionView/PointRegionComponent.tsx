@@ -100,6 +100,8 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
                 onDblClick={this.handleDoubleClick}
                 pointShape={region.pointShape}
                 pointWidth={region.pointWidth}
+                pointGap={region.pointGap}
+                lineWidth={region.lineWidth}
                 selectionType={this.props.isFocused ? SelectionType.Active : SelectionType.Secondary}
                 zoom={zoom}
             />
