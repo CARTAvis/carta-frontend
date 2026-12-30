@@ -5,7 +5,7 @@ import {autorun, runInAction} from "mobx";
 import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogType, CatalogUpdateMode, DragMode, ImageType, PreferenceKeys, WorkspaceItemKind} from "enums";
 import {REGULAR_WIDGET_SETTINGS} from "models/Layout/RegularLayout.fixture";
 import {CatalogWebGLService} from "services";
-import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, PreferenceStore, WidgetsStore, WorkspaceIdRegistry} from "stores";
+import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, HookStore, PreferenceStore, WidgetsStore, WorkspaceIdRegistry} from "stores";
 import {type ProcessedColumnData} from "utilities";
 
 // These tests open, draw and bind catalogs rather than choose their overlay axes, and their catalogs carry nothing that
@@ -311,6 +311,63 @@ describe("CatalogStore.open", () => {
         expect(catalogStore.catalogImageIds.size).toBe(0);
         // The backend was asked to load the file, so it is told the catalog will not be used.
         expect(closeCatalogFile).toHaveBeenCalledWith(1);
+    });
+});
+
+describe("AppStore.addCatalog", () => {
+    const frame = {id: 7, frameInfo: {fileId: 7}} as any;
+    const columns = [
+        {name: "x", data: [1, 2, 3], units: "pix"},
+        {name: "y", data: new Float32Array([4, 5, 6])},
+        {name: "name", data: ["a", "b", "c"]},
+        {name: "isStar", data: [true, false, true]}
+    ];
+
+    beforeEach(() => {
+        rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === 7 ? frame : undefined));
+        CatalogStore.Instance.catalogProfileStores.clear();
+        rs.spyOn(CatalogWebGLService.Instance, "updatePositionArray").mockImplementation(rs.fn());
+    });
+
+    afterEach(() => {
+        CatalogStore.Instance.catalogProfileStores.forEach((_, fileId) => {
+            CatalogStore.Instance.removeCatalogDisplayStore(fileId);
+            CatalogStore.Instance.catalogGLData.delete(fileId);
+            WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Catalog, fileId);
+        });
+        CatalogStore.Instance.catalogProfileStores.clear();
+        CatalogStore.Instance.catalogImageIds.clear();
+        HookStore.Instance.clear();
+        rs.restoreAllMocks();
+    });
+
+    test("makes a catalog of the columns, and draws the sources at their positions", async () => {
+        const loaded: unknown[] = [];
+        HookStore.Instance.set("h", "catalogLoaded", ({catalogId}) => loaded.push(catalogId));
+
+        const fileId = (await AppStore.Instance.addCatalog("sources", columns, {frame, x: "x", y: "y"})) as number;
+
+        const catalog = CatalogStore.Instance.catalogProfileStores.get(fileId);
+        const rows = [...(catalog?.catalogControlHeader.keys() ?? [])].map(name => catalog?.catalogControlHeader.get(name)?.display);
+        expect(rows).toEqual([true, true, true, true]);
+        expect(Array.from(catalog?.rows.data.get(2)?.data as string[])).toEqual(["a", "b", "c"]);
+        expect(Array.from(catalog?.rows.data.get(3)?.data as boolean[])).toEqual([true, false, true]);
+        const {x, y} = CatalogStore.Instance.catalogGLData.get(fileId) ?? {};
+        expect([Array.from(x ?? []), Array.from(y ?? [])]).toEqual([
+            [1, 2, 3],
+            [4, 5, 6]
+        ]);
+        expect(loaded).toEqual([fileId]);
+    });
+
+    test.each([
+        ["columns of different lengths", [columns[0], {name: "y", data: [1]}], {}],
+        ["no rows", [{name: "x", data: []}], {}],
+        ["a position column that does not exist", columns, {x: "x", y: "dec"}],
+        ["only one position column", columns, {x: "x"}]
+    ])("refuses %s", async (_, badColumns, options) => {
+        await expect(AppStore.Instance.addCatalog("sources", badColumns, {frame, ...options})).rejects.toThrow();
+        expect(CatalogStore.Instance.catalogProfileStores.size).toBe(0);
     });
 });
 

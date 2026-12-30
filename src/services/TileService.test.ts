@@ -195,3 +195,100 @@ describe("TileService groups of tiles", () => {
         expect(shownTiles(fineTiles)).toEqual([]);
     });
 });
+
+describe("TileService.readTiles", () => {
+    const fileId = 30;
+    const tiles = [new TileCoordinate(0, 0, 1), new TileCoordinate(1, 0, 1)];
+    let service: TileService;
+    let internals: TileServiceInternals;
+    let workers: Pick<Worker, "postMessage" | "onmessage">[];
+
+    const read = () => service.readTiles(tiles, fileId, 0, 0, 11);
+    /** Sends a tile whose only pixel has the X coordinate of the tile as its value */
+    const receive = ({x, y, layer}: TileCoordinate) =>
+        internals.handleStreamedTiles({
+            fileId,
+            channel: 0,
+            stokes: 0,
+            syncId: 1,
+            animationId: 0,
+            compressionType: CARTA.CompressionType.ZFP,
+            compressionQuality: 11,
+            tiles: [{x, y, layer, width: 1, height: 1, imageData: new Uint8Array(new Float32Array([x]).buffer)}]
+        });
+    const nextTask = () => new Promise(resolve => setTimeout(resolve));
+    const requestedTiles = () => AddRequiredTiles.mock.calls.flatMap(([, encodedTiles]) => encodedTiles as number[]);
+    const encode = (coordinates: TileCoordinate[]) => coordinates.map(tile => tile.encode());
+
+    beforeEach(() => {
+        service = TileService.Instance;
+        internals = service as unknown as TileServiceInternals;
+        internals.cachedTiles = new LRUCache<bigint, RasterTile>(BigInt64Array, ArrayBuffer, 16);
+        internals.lruCapacitySystem = 16;
+        internals.textureCoordinateQueue = Array.from({length: 16}, (_, i) => i);
+        workers = (service as unknown as {workers: typeof workers}).workers;
+        workers.forEach(worker => {
+            worker.postMessage = (message: unknown) => worker.onmessage?.call(worker as Worker, {data: message} as MessageEvent);
+        });
+        service.requestTiles([], fileId, 0, 0, {x: 0, y: 0}, 11, true);
+        internals.handleStreamSync({fileId, channel: 0, stokes: 0, syncId: 1, animationId: 0, tileCount: 2, endSync: false});
+        AddRequiredTiles.mockClear();
+    });
+
+    afterEach(() => {
+        service.setAnimationEnabled(false);
+        service.handleFileClosed(fileId);
+    });
+
+    test("requests only the tiles that have not arrived, and gives them in the order they were asked for", async () => {
+        service.requestTiles([tiles[1]], fileId, 0, 0, {x: 0, y: 0}, 11);
+        receive(tiles[1]);
+        AddRequiredTiles.mockClear();
+
+        const pixels = read();
+        expect(requestedTiles()).toEqual(encode([tiles[0]]));
+        receive(tiles[0]);
+
+        expect((await pixels).map(({coordinate, data}) => [coordinate.x, ...data])).toEqual([
+            [0, 0],
+            [1, 1]
+        ]);
+    });
+
+    test("does not request a tile again that is on its way to the screen", async () => {
+        service.requestTiles(tiles, fileId, 0, 0, {x: 0, y: 0}, 11);
+        AddRequiredTiles.mockClear();
+
+        const pixels = read();
+        receive(tiles[0]);
+        await nextTask();
+        receive(tiles[1]);
+
+        await expect(pixels).resolves.toHaveLength(2);
+        expect(requestedTiles()).toEqual([]);
+    });
+
+    test("does not put the tiles that it reads on screen again", async () => {
+        service.requestTiles(tiles, fileId, 0, 0, {x: 0, y: 0}, 11);
+        tiles.forEach(receive);
+        const shown = rs.fn();
+        const subscription = service.tileStream.subscribe(shown);
+
+        await read();
+
+        subscription.unsubscribe();
+        expect(shown).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ["the image changes to another channel", () => service.requestTiles(tiles, fileId, 1, 0, {x: 0, y: 0}, 11, true)],
+        ["an image that is not shown changes to another channel", () => service.updateHiddenFileChannels(fileId, 1, 0)],
+        ["the image is closed", () => service.handleFileClosed(fileId)]
+    ])("fails when %s before all tiles have arrived", {timeout: 2000}, async (_, change) => {
+        const pixels = read();
+        receive(tiles[0]);
+        await nextTask();
+        change();
+        await expect(pixels).rejects.toThrow();
+    });
+});

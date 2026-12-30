@@ -36,6 +36,11 @@ export const LayerToMip = (layer: number, imageSize: Point2D, tileSize: Point2D)
     return Math.pow(2.0, totalLayers - layer);
 };
 
+/** The compression quality to request tiles with. Velocities need more precision than the preference gives. */
+export const GetTileCompressionQuality = (headerUnit: string | undefined, preferredQuality: number): number => {
+    return headerUnit && ["km/s", "km s-1", "km s^-1", "km.s-1"].includes(headerUnit) ? Math.max(preferredQuality, 32) : preferredQuality;
+};
+
 export const GetRequiredTiles = (frameView: FrameView, imageSize: Point2D, tileSize: Point2D): TileCoordinate[] => {
     // Validate FrameView object
     if (!frameView || !isFinite(frameView.xMin) || !isFinite(frameView.xMax) || !isFinite(frameView.yMin) || !isFinite(frameView.yMax) || !isFinite(frameView.mip)) {

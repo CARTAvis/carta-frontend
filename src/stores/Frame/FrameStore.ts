@@ -2,7 +2,7 @@ import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
-import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
+import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked, when} from "mobx";
 
 import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
@@ -72,6 +72,7 @@ import {
     GetRequiredTiles,
     getRestFrameSpectralTransform as getRestFrameSpectralTransformUtility,
     getSwappedDirAxisInfo,
+    GetTileCompressionQuality,
     getTransformedChannel,
     getTransformedRegionProperties,
     getUnformattedWCSPoint,
@@ -82,6 +83,7 @@ import {
     isUniformlySpaced,
     isValidRedshift,
     isWCSStringFormatValid,
+    LayerToMip,
     minMax2D,
     multiply2D,
     parseObsDateToMjdUtc,
@@ -100,6 +102,24 @@ import {
 
 import {OverlayBeamStore} from "./OverlayBeamStore/OverlayBeamStore";
 import {RegionSetStore} from "./Region/RegionSetStore";
+
+/** The most pixels that can be read at once, which take 64 MB. */
+const MAX_READ_PIXELS = 2 ** 24;
+const IMAGE_CHANGE_TIMEOUT_MS = 60_000;
+
+/** A part of an image. */
+export interface ImagePixels {
+    /** The values by row, from the bottom up. Blank pixels are NaN. */
+    data: Float32Array;
+    width: number;
+    height: number;
+    /** The position in the image of the centre of the first pixel. Each next one is `mip` further. */
+    x: number;
+    y: number;
+    mip: number;
+    channel: number;
+    stokes: number;
+}
 
 export interface FrameInfo {
     fileId: number;
@@ -625,6 +645,86 @@ export class FrameStore {
     @computed get beamProperties(): BeamProperties | null {
         return this.getBeamProperties();
     }
+
+    /**
+     * Returns the pixels of the image on the channel and polarization that it is set to, as CARTA shows them: averaged over
+     * `mip` by `mip` pixels, and with the precision of the compression quality in the preferences. Blank pixels are NaN.
+     *
+     * @param options - the part of the image to read, in image pixels, and the averaging, which is a power of 2. Both are by
+     *                  default those of the current view. Averaging stops when the image fits in one tile.
+     * @throws an error when there are too many pixels, or when the image changes or is closed before they have all arrived.
+     */
+    getPixels = async (options: Partial<FrameView> = {}): Promise<ImagePixels> => {
+        if (this.isPreview) {
+            throw new Error("The pixels of a preview cannot be read");
+        }
+        if (AppStore.Instance.channelMapStore.isChannelMapEnabled) {
+            throw new Error("The pixels cannot be read while the channel map is shown");
+        }
+        const isShown = () => this.channel === this.requiredChannel && this.stokes === this.requiredStokes;
+        await when(() => this.isDisposed || isShown(), {timeout: IMAGE_CHANGE_TIMEOUT_MS});
+        if (this.isDisposed) {
+            throw new Error("The image is closed");
+        }
+
+        const {width: imageWidth, height: imageHeight} = this.frameInfo.fileInfoExtended;
+        const tileSize = {x: TILE_SIZE, y: TILE_SIZE};
+        const view = {...this.requiredFrameView, ...options};
+        const mip = Math.min(view.mip, LayerToMip(0, {x: imageWidth, y: imageHeight}, tileSize));
+        if (!Number.isInteger(Math.log2(mip)) || mip < 1) {
+            throw new Error(`The averaging must be a power of 2, and not ${view.mip}`);
+        }
+        const [left, bottom] = [view.xMin, view.yMin].map(min => Math.max(0, Math.floor((min + 0.5) / mip)));
+        const right = Math.min(Math.ceil(imageWidth / mip), Math.ceil((view.xMax + 0.5) / mip));
+        const top = Math.min(Math.ceil(imageHeight / mip), Math.ceil((view.yMax + 0.5) / mip));
+        const [width, height] = [right - left, top - bottom];
+        if (!(width > 0 && height > 0)) {
+            throw new Error("The bounds are outside the image");
+        }
+        if (width * height > MAX_READ_PIXELS) {
+            throw new Error(`Cannot read ${width} x ${height} pixels at once. Use smaller bounds, or a mip above ${mip}`);
+        }
+
+        const bounds = {xMin: left * mip - 0.5, xMax: right * mip - 0.5, yMin: bottom * mip - 0.5, yMax: top * mip - 0.5, mip};
+        const tiles = GetRequiredTiles(bounds, {x: imageWidth, y: imageHeight}, tileSize);
+        const {channel, stokes} = this;
+        const quality = GetTileCompressionQuality(this.headerUnit, PreferenceStore.Instance.imageCompressionQuality);
+        const data = new Float32Array(width * height).fill(NaN);
+        for (const tile of await TileService.Instance.readTiles(tiles, this.frameInfo.fileId, channel, stokes, quality)) {
+            const [tileLeft, tileBottom] = [tile.coordinate.x * TILE_SIZE - left, tile.coordinate.y * TILE_SIZE - bottom];
+            for (let y = Math.max(0, -tileBottom); y < Math.min(tile.height, height - tileBottom); y++) {
+                for (let x = Math.max(0, -tileLeft); x < Math.min(tile.width, width - tileLeft); x++) {
+                    const value = tile.data[y * tile.width + x];
+                    // The tiles have -FLT_MAX for a blank pixel
+                    data[(tileBottom + y) * width + tileLeft + x] = value < -3.4e38 ? NaN : value;
+                }
+            }
+        }
+        return {data, width, height, x: (left + 0.5) * mip - 0.5, y: (bottom + 0.5) * mip - 0.5, mip, channel, stokes};
+    };
+
+    /**
+     * Returns the statistics of a region on the current channel and polarization, by name, such as `Mean`. It does not need a
+     * Statistics widget.
+     *
+     * @param regionId - the ID of a closed region, or -1 for the whole image.
+     * @param statsTypes - the `CARTA.StatsType` of each statistic, by default those of the Statistics widget.
+     */
+    getRegionStats = (regionId: number = RegionId.IMAGE, statsTypes: CARTA.StatsType[] = PreferenceStore.Instance.statistics.filter(type => typeof type === "number")): Promise<Record<string, number>> => {
+        return AppStore.Instance.regionDataRequests.requestStats(this, regionId, statsTypes);
+    };
+
+    /**
+     * Returns the spectral profile of a region, with one value for each channel. It does not need a Spectral Profiler widget.
+     * `channelValues` has the spectral coordinate of each channel.
+     *
+     * @param regionId - the ID of a point or a closed region, or 0 for the cursor.
+     * @param statsType - what to calculate over the region. It is not used for a point.
+     * @param coordinate - "z" for the current polarization, or with a polarization before it, such as "Qz".
+     */
+    getSpectralProfile = (regionId: number, statsType: CARTA.StatsType = CARTA.StatsType.Mean, coordinate: string = "z"): Promise<Float32Array | Float64Array> => {
+        return AppStore.Instance.regionDataRequests.requestSpectralProfile(this, regionId, statsType, coordinate);
+    };
 
     getBeamProperties = (options: {stokes?: number; channel?: number} = {}): BeamProperties | null => {
         const {stokes = this.requiredStokes, channel = this.requiredChannel} = options;
