@@ -27,6 +27,7 @@ export class FileBrowserDialogComponent extends React.Component {
     @observable imageArithmeticString: string = "";
     @observable inputPathString: string = "";
     @observable isEditPathEnabled: boolean = false;
+    @observable private numBreadcrumbRefreshes = 0;
     private readonly imageArithmeticInputRef: React.RefObject<HTMLInputElement | null>;
 
     private static readonly DefaultWidth = 1200;
@@ -971,22 +972,9 @@ export class FileBrowserDialogComponent extends React.Component {
         }
     };
 
-    // Refresh file list to trigger the Breadcrumb re-rendering
-    @action refreshFileList = () => {
-        const fileBrowserStore = FileBrowserStore.Instance;
-        switch (fileBrowserStore.browserMode) {
-            case BrowserMode.Catalog:
-            case BrowserMode.CatalogSave:
-                if (fileBrowserStore.catalogFileList) {
-                    fileBrowserStore.catalogFileList = {...fileBrowserStore.catalogFileList};
-                }
-                break;
-            default:
-                if (fileBrowserStore.fileList) {
-                    fileBrowserStore.fileList = {...fileBrowserStore.fileList};
-                }
-                break;
-        }
+    /** Draws the path again when the dialog has its size, because the breadcrumbs measure how many of them fit. */
+    @action refreshBreadcrumbs = () => {
+        this.numBreadcrumbRefreshes++;
     };
 
     public render() {
@@ -1004,7 +992,7 @@ export class FileBrowserDialogComponent extends React.Component {
             onClose: this.closeFileBrowser,
             // `onOpened` comes after the opening animation, when the user may have typed a filter already.
             onOpening: this.clearFilterString,
-            onOpened: this.refreshFileList,
+            onOpened: this.refreshBreadcrumbs,
             title: "File Browser"
         };
 
@@ -1084,7 +1072,7 @@ export class FileBrowserDialogComponent extends React.Component {
                                     defaultValue={"/" + (fileBrowserStore.getfileListByMode?.directory || "")}
                                 />
                             ) : (
-                                <Breadcrumbs className="path-breadcrumbs" breadcrumbRenderer={this.renderBreadcrumb} items={this.pathItems} />
+                                <Breadcrumbs key={this.numBreadcrumbRefreshes} className="path-breadcrumbs" breadcrumbRenderer={this.renderBreadcrumb} items={this.pathItems} />
                             )}
                         </React.Fragment>
                     )}
