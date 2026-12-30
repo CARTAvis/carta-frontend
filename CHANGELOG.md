@@ -124,6 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed smoothing a zoomed range of a spectral profile giving wrong values at the edges ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
 * Fixed the 100% clip limit in the Render Configuration going past the maximum of the image by one histogram bin ([#3031](https://github.com/CARTAvis/carta-frontend/issues/3031)).
 * Fixed profile fitting failing for spectral profiles with blank channels ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
+* Fixed the histogram of the Contour dialog being exported without a name, and spectral lines being dashed in the PNG export of a profile with the mean/RMS shown ([#3269](https://github.com/CARTAvis/carta-frontend/issues/3269)).
 * Fixed zero being ignored as the limit of a range ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
 * Fixed empty bins being exported as 0.5 from a histogram on a log scale ([#3056](https://github.com/CARTAvis/carta-frontend/issues/3056)).
 * Fixed the sum of squares in the Spectral Profiler not using the squared factor when its unit is converted ([#3190](https://github.com/CARTAvis/carta-frontend/pull/3190)).
