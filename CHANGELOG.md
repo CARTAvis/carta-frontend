@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 * Added a What's New button after an update, and an item in the Help menu.
+* Added a button and a Help menu item for updates of the desktop app.
 * Added a notice when a script changes the stored preferences, with the old and the new values.
 * Added light curves: a widget that shows how the brightness of a point source or of the pixels in a region changes with time, over the images of a time series or the times of a cube, with errors ([#2652](https://github.com/CARTAvis/carta-frontend/issues/2652)).
 * Added the type of Zarr and ASDF images, such as those of the Roman telescope, to the file browser.
@@ -89,6 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the state of the connection and the notices at the top right leaving a narrow window.
 * Fixed regions being removed when matching to a reference image that cannot show them. They are kept, with a message, and come back when the matching stops.
 * Fixed the results of an image fit pairing sizes in arcsec with the wrong ones in pixels. For images with non-square pixels, the values in the image are listed apart.
 * Fixed the page freezing on wide-field images when the tolerance of the WCS overlay is below 0.5%, and changes of the tolerance not being drawn at once ([#451](https://github.com/CARTAvis/carta-frontend/issues/451)).

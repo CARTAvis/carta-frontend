@@ -394,11 +394,14 @@ export class RootMenuComponent extends React.Component {
             </Menu>
         );
 
+        const {desktopUpdateStore} = appStore;
+        const updateText = desktopUpdateStore.version && `Update to ${desktopUpdateStore.version}`;
         const helpMenu = (
             <Menu>
                 <MenuItem text="Online Manual" icon={"manual"} onClick={() => this.handleDocumentationClicked(`https://carta.readthedocs.io/en/${CARTA_INFO.docsVersion}`)} />
                 <MenuItem text="Controls and Shortcuts" icon={"key-control"} label={"Shift + ?"} onClick={() => appStore.dialogStore.showDialog(DialogId.Hotkey)} />
                 <MenuItem text="What's New" icon={"lightbulb"} href={WHATS_NEW_URL} target="_blank" rel="noopener noreferrer" onClick={appStore.whatsNewStore.markSeen} />
+                {updateText && <MenuItem text={`${updateText}...`} icon={"import"} onClick={desktopUpdateStore.install} />}
                 <MenuItem text="About" icon={"info-sign"} onClick={() => appStore.dialogStore.showDialog(DialogId.About)} />
             </Menu>
         );
@@ -552,7 +555,9 @@ export class RootMenuComponent extends React.Component {
                         <MenuItem text={<WholePixelText text="Help" />} />
                     </Menu>
                 </PopoverNext>
-                <ToolbarMenuComponent />
+                <div className="root-menu-toolbar">
+                    <ToolbarMenuComponent />
+                </div>
                 <Alert
                     className={classNames({[Classes.DARK]: appStore.isDarkTheme})}
                     isOpen={this.isDocumentationAlertVisible}
@@ -565,9 +570,28 @@ export class RootMenuComponent extends React.Component {
                 </Alert>
                 {/* The first of the group at the right, so that it moves nothing when it comes. */}
                 <ScriptConnectionComponent />
-                {appStore.whatsNewStore.isShown && (
-                    <ButtonGroup className="whats-new" data-testid="whats-new">
-                        <AnchorButton size="small" variant="minimal" intent={Intent.PRIMARY} icon="lightbulb" text="What's new" href={WHATS_NEW_URL} target="_blank" rel="noopener noreferrer" onClick={appStore.whatsNewStore.markSeen} />
+                {/* Only one of them at a time: after an update, there is something new. */}
+                {desktopUpdateStore.isButtonShown && (
+                    <ButtonGroup className="root-menu-notice" data-testid="desktop-update">
+                        <Button size="small" variant="minimal" intent={Intent.PRIMARY} icon="import" text={updateText} title={updateText} aria-label={updateText} onClick={desktopUpdateStore.install} />
+                        <Button size="small" variant="minimal" icon="small-cross" aria-label="Close the update" onClick={desktopUpdateStore.dismiss} />
+                    </ButtonGroup>
+                )}
+                {appStore.whatsNewStore.isShown && !desktopUpdateStore.isButtonShown && (
+                    <ButtonGroup className="root-menu-notice" data-testid="whats-new">
+                        <AnchorButton
+                            size="small"
+                            variant="minimal"
+                            intent={Intent.PRIMARY}
+                            icon="lightbulb"
+                            text="What's new"
+                            title="What's new"
+                            aria-label="What's new"
+                            href={WHATS_NEW_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={appStore.whatsNewStore.markSeen}
+                        />
                         <Button size="small" variant="minimal" icon="small-cross" aria-label="Close what's new" onClick={appStore.whatsNewStore.markSeen} />
                     </ButtonGroup>
                 )}

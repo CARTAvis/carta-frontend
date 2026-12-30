@@ -9,6 +9,29 @@
         min-width: 0 !important;
     }
 
+    // In a narrow window, the tools scroll, so that the notices and the state of the connection stay in the window.
+    .root-menu-toolbar {
+        display: flex;
+        flex: 1 1 0;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        > * {
+            flex-shrink: 0;
+        }
+    }
+
+    .root-menu-notice {
+        flex-shrink: 0;
+
+        @media (max-width: 1400px) {
+            .#{$ns}-button-text {
+                display: none;
+            }
+        }
+    }
+
     .connectivity-icon {
         padding-right: 8px;
 

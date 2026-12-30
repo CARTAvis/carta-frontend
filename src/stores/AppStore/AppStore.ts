@@ -86,6 +86,7 @@ import {
     WidgetsStore
 } from "stores";
 import {AxesDialogStore} from "stores/AxesDialogStore/AxesDialogStore";
+import {DesktopUpdateStore} from "stores/DesktopUpdate/DesktopUpdateStore";
 import {
     axisPositionMessagesOf,
     type AxisPositions,
@@ -469,6 +470,7 @@ export class AppStore {
     // Auth
     readonly lastSessionStore = new LastSessionStore(this);
     readonly whatsNewStore = new WhatsNewStore(PreferenceStore.Instance);
+    readonly desktopUpdateStore = new DesktopUpdateStore();
 
     @observable username: string = "";
     @action setUsername = (username: string) => {
@@ -2510,7 +2512,7 @@ export class AppStore {
                 }
                 await this.loadDefaultFiles();
                 this.updateASTColors();
-                if (this.preferenceStore.shouldCheckNewRelease) {
+                if (this.preferenceStore.shouldCheckNewRelease && !this.desktopUpdateStore.isSupported) {
                     await this.checkNewRelease();
                 }
             } catch (err) {
