@@ -2,7 +2,7 @@
 
 # Enumeration: ImageType
 
-Defined in: [src/enums/imageView.ts:13](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/imageView.ts#L13)
+Defined in: [src/enums/imageView.ts:13](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/imageView.ts#L13)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/imageView.ts:13](https://github.com/CARTAvis/carta-fronte
 COLOR_BLENDING: 1;
 ```
 
-Defined in: [src/enums/imageView.ts:15](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/imageView.ts#L15)
+Defined in: [src/enums/imageView.ts:15](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/imageView.ts#L15)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/imageView.ts:15](https://github.com/CARTAvis/carta-fronte
 FRAME: 0;
 ```
 
-Defined in: [src/enums/imageView.ts:14](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/imageView.ts#L14)
+Defined in: [src/enums/imageView.ts:14](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/imageView.ts#L14)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/imageView.ts:14](https://github.com/CARTAvis/carta-fronte
 PV_PREVIEW: 2;
 ```
 
-Defined in: [src/enums/imageView.ts:16](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/imageView.ts#L16)
+Defined in: [src/enums/imageView.ts:16](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/imageView.ts#L16)

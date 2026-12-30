@@ -2,7 +2,7 @@
 
 # Interface: CatalogRowFilters
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:7](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Catalog/RowSource/CatalogRowSource.ts#L7)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:7](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/RowSource/CatalogRowSource.ts#L7)
 
 The filters a catalog's rows are asked for with, as the table showed them and as they are sent.
 
@@ -14,7 +14,7 @@ The filters a catalog's rows are asked for with, as the table showed them and as
 configs: FilterConfig[];
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Catalog/RowSource/CatalogRowSource.ts#L10)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:10](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/RowSource/CatalogRowSource.ts#L10)
 
 ***
 
@@ -24,6 +24,6 @@ Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:10](https://github
 texts: ReadonlyMap<string, string>;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Catalog/RowSource/CatalogRowSource.ts#L9)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:9](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/RowSource/CatalogRowSource.ts#L9)
 
 Each column's filter text, by column name.

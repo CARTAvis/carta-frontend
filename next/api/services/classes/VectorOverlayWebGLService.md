@@ -2,7 +2,7 @@
 
 # Class: VectorOverlayWebGLService
 
-Defined in: [src/services/VectorOverlayWebGLService.ts:38](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/VectorOverlayWebGLService.ts#L38)
+Defined in: [src/services/VectorOverlayWebGLService.ts:38](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/VectorOverlayWebGLService.ts#L38)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/VectorOverlayWebGLService.ts:38](https://github.com/CA
 readonly gl: WebGL2RenderingContext | null;
 ```
 
-Defined in: [src/services/VectorOverlayWebGLService.ts:41](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/VectorOverlayWebGLService.ts#L41)
+Defined in: [src/services/VectorOverlayWebGLService.ts:41](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/VectorOverlayWebGLService.ts#L41)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/VectorOverlayWebGLService.ts:41](https://github.com/CA
 shaderUniforms: ShaderUniforms;
 ```
 
-Defined in: [src/services/VectorOverlayWebGLService.ts:43](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/VectorOverlayWebGLService.ts#L43)
+Defined in: [src/services/VectorOverlayWebGLService.ts:43](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/VectorOverlayWebGLService.ts#L43)
 
 ## Accessors
 
@@ -34,7 +34,7 @@ Defined in: [src/services/VectorOverlayWebGLService.ts:43](https://github.com/CA
 get static Instance(): VectorOverlayWebGLService;
 ```
 
-Defined in: [src/services/VectorOverlayWebGLService.ts:45](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/VectorOverlayWebGLService.ts#L45)
+Defined in: [src/services/VectorOverlayWebGLService.ts:45](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/VectorOverlayWebGLService.ts#L45)
 
 ##### Returns
 
@@ -48,7 +48,7 @@ Defined in: [src/services/VectorOverlayWebGLService.ts:45](https://github.com/CA
 setCanvasSize(width, height): void;
 ```
 
-Defined in: [src/services/VectorOverlayWebGLService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/VectorOverlayWebGLService.ts#L52)
+Defined in: [src/services/VectorOverlayWebGLService.ts:52](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/VectorOverlayWebGLService.ts#L52)
 
 #### Parameters
 

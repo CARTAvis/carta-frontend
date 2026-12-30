@@ -2,7 +2,7 @@
 
 # Enumeration: VectorOverlayDialogTabs
 
-Defined in: [src/enums/tab.ts:75](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/tab.ts#L75)
+Defined in: [src/enums/tab.ts:75](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/tab.ts#L75)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:75](https://github.com/CARTAvis/carta-frontend/blo
 Configuration: 0;
 ```
 
-Defined in: [src/enums/tab.ts:76](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/tab.ts#L76)
+Defined in: [src/enums/tab.ts:76](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/tab.ts#L76)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/tab.ts:76](https://github.com/CARTAvis/carta-frontend/blo
 Styling: 1;
 ```
 
-Defined in: [src/enums/tab.ts:77](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/enums/tab.ts#L77)
+Defined in: [src/enums/tab.ts:77](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/tab.ts#L77)

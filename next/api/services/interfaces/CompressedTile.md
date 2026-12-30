@@ -2,7 +2,7 @@
 
 # Interface: CompressedTile
 
-Defined in: [src/services/TileService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TileService.ts#L20)
+Defined in: [src/services/TileService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/TileService.ts#L20)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/TileService.ts:20](https://github.com/CARTAvis/carta-f
 channel: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:22](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TileService.ts#L22)
+Defined in: [src/services/TileService.ts:22](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/TileService.ts#L22)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/TileService.ts:22](https://github.com/CARTAvis/carta-f
 compressionQuality: number | null | undefined;
 ```
 
-Defined in: [src/services/TileService.ts:23](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TileService.ts#L23)
+Defined in: [src/services/TileService.ts:23](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/TileService.ts#L23)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/services/TileService.ts:23](https://github.com/CARTAvis/carta-f
 tile: $Properties;
 ```
 
-Defined in: [src/services/TileService.ts:21](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/services/TileService.ts#L21)
+Defined in: [src/services/TileService.ts:21](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/TileService.ts#L21)

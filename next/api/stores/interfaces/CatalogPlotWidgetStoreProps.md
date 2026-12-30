@@ -2,7 +2,7 @@
 
 # Interface: CatalogPlotWidgetStoreProps
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L7)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:7](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L7)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:7](https
 plotType: CatalogPlotType;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L10)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:10](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L10)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:10](http
 xColumnName: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L8)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:8](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L8)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:8](https
 yColumnName?: string;
 ```
 
-Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/7a4710224b3858186a61b4e26f70273fd1ff8e89/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L9)
+Defined in: [src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Widgets/CatalogWidget/CatalogPlotWidgetStore.ts#L9)
