@@ -12,7 +12,7 @@ import {DialogId, ImageViewLayer, RegionMode} from "enums";
 import {ZoomPoint} from "models/Zoom/ZoomPoint";
 import {AppStore, PreferenceStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
-import {add2D, average2D, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D, transformPoint} from "utilities";
+import {add2D, average2D, getRectFromPoints, length2D, pointDistanceSquared, type Rect2D, subtract2D} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
 import {CompassAnnotation, RulerAnnotation} from "./CompassAndRulerAnnotationComponent";
@@ -20,7 +20,7 @@ import {CursorRegionComponent} from "./CursorRegionComponent";
 import {LineSegmentRegionComponent} from "./LineSegmentRegionComponent";
 import {PointRegionComponent} from "./PointRegionComponent";
 import {isRegionInSelectionRect} from "./regionSelectionCanvasGeometry";
-import {adjustPosToMutatedStage, canvasToImagePos, canvasToTransformedImagePos, getEffectiveZoomLevel, getWheelDelta, getZoomAxisForWheel, imageToCanvasPos, transformedImageToCanvasPos} from "./shared";
+import {adjustPosToMutatedStage, canvasToImagePos, canvasToRegionImagePos, canvasToTransformedImagePos, getEffectiveZoomLevel, getWheelDelta, getZoomAxisForWheel, imageToCanvasPos, regionImageToCanvasPos} from "./shared";
 import {SimpleShapeRegionComponent} from "./SimpleShapeRegionComponent";
 
 import "./RegionViewComponent.scss";
@@ -210,13 +210,8 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
     }
 
-    private getCursorPosImageSpace = (offsetX: number, offsetY: number): Point2D => {
-        const frame = this.frame;
-        let cursorPosImageSpace = canvasToTransformedImagePos(offsetX, offsetY, frame, this.props.width, this.props.height);
-        if (frame.spatialReference && frame.spatialTransformAST) {
-            cursorPosImageSpace = transformPoint(frame.spatialTransformAST, cursorPosImageSpace, true);
-        }
-        return cursorPosImageSpace;
+    private getCursorPosImageSpace = (offsetX: number, offsetY: number): Point2D | null => {
+        return canvasToRegionImagePos(offsetX, offsetY, this.frame, this.props.width, this.props.height);
     };
 
     @action private regionCreationStart = (mouseEvent: MouseEvent) => {
@@ -229,6 +224,9 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
         }
         const regionType = frame.regionSet.newRegionType;
         const cursorPosImageSpace = this.getCursorPosImageSpace(mouseEvent.offsetX, mouseEvent.offsetY);
+        if (!cursorPosImageSpace) {
+            return;
+        }
         switch (regionType) {
             case CARTA.RegionType.POINT:
                 this.creatingRegion = frame.regionSet.addPointRegion(cursorPosImageSpace, false);
@@ -373,6 +371,9 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             return;
         }
         const cursorPosImageSpace = this.getCursorPosImageSpace(mouseEvent.offsetX, mouseEvent.offsetY);
+        if (!cursorPosImageSpace) {
+            return;
+        }
 
         if (this.creatingRegion.controlPoints.length) {
             const previousPoint = this.creatingRegion.controlPoints[this.creatingRegion.controlPoints.length - 1];
@@ -390,6 +391,9 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
             return;
         }
         const cursorPosImageSpace = this.getCursorPosImageSpace(mouseEvent.offsetX, mouseEvent.offsetY);
+        if (!cursorPosImageSpace) {
+            return;
+        }
         const frame = this.frame;
         const zoom = getEffectiveZoomLevel(frame);
 
@@ -1001,30 +1005,26 @@ export class RegionViewComponent extends React.Component<RegionViewComponentProp
 
         AppStore.Instance.updateLayerPixelRatio(this.layerRef);
 
-        let creatingLine: React.JSX.Element | null = null;
+        let creatingLine: React.ReactNode = null;
         const selectionRect = this.getRegionSelectionRect();
         const selectionBox =
             selectionRect && this.isSelectionRectLargeEnough(selectionRect) ? (
                 <Rect x={selectionRect.x} y={selectionRect.y} width={selectionRect.width} height={selectionRect.height} fill={REGION_SELECTION_BOX_FILL} listening={false} />
             ) : null;
         if (this.currentCursorPos && this.creatingRegion?.isPolygonalRegion && this.creatingRegion.isValid) {
-            let firstControlPoint = this.creatingRegion.controlPoints[0];
-            let lastControlPoint = this.creatingRegion.controlPoints[this.creatingRegion.controlPoints.length - 1];
-
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                firstControlPoint = transformPoint(frame.spatialTransformAST, firstControlPoint, false);
-                lastControlPoint = transformPoint(frame.spatialTransformAST, lastControlPoint, false);
-            }
-            const lineStart = transformedImageToCanvasPos(firstControlPoint, frame, this.props.width, this.props.height, this.stageRef.current);
-            const lineEnd = transformedImageToCanvasPos(lastControlPoint, frame, this.props.width, this.props.height, this.stageRef.current);
+            const controlPoints = this.creatingRegion.controlPoints;
+            const lineEnd = regionImageToCanvasPos(controlPoints[controlPoints.length - 1], frame, this.props.width, this.props.height, this.stageRef.current);
+            const lineStart = regionImageToCanvasPos(controlPoints[0], frame, this.props.width, this.props.height, this.stageRef.current);
             const cusorCanvasPos = adjustPosToMutatedStage(this.currentCursorPos, this.stageRef.current);
             let points: number[];
-            if (this.creatingRegion.controlPoints.length > 1 && this.creatingRegion?.regionType !== CARTA.RegionType.POLYLINE && this.creatingRegion?.regionType !== CARTA.RegionType.ANNPOLYLINE) {
+            if (!lineStart || !lineEnd) {
+                points = [];
+            } else if (controlPoints.length > 1 && this.creatingRegion?.regionType !== CARTA.RegionType.POLYLINE && this.creatingRegion?.regionType !== CARTA.RegionType.ANNPOLYLINE) {
                 points = [lineStart.x ?? 0, lineStart.y ?? 0, cusorCanvasPos.x ?? 0, cusorCanvasPos.y ?? 0, lineEnd.x ?? 0, lineEnd.y ?? 0];
             } else {
                 points = [lineEnd.x ?? 0, lineEnd.y ?? 0, cusorCanvasPos.x ?? 0, cusorCanvasPos.y ?? 0];
             }
-            creatingLine = (
+            creatingLine = points.length > 0 && (
                 <Line points={points} dash={[5]} stroke={this.creatingRegion.color} strokeWidth={this.creatingRegion.lineWidth} strokeScaleEnabled={false} opacity={0.5} lineJoin={"round"} listening={false} perfectDrawEnabled={false} />
             );
         }

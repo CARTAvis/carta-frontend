@@ -10,10 +10,10 @@ import {SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, type RegionStore, type VectorAnnotationStore} from "stores/Frame";
-import {angle2D, average2D, closestPointOnLine, rotate2D, subtract2D, transformPoint} from "utilities";
+import {angle2D, average2D, closestPointOnLine, rotate2D, subtract2D} from "utilities";
 
 import {Anchor, NonEditableAnchor, ROTATOR_ANCHOR_HEIGHT} from "./InvariantShapes";
-import {adjustPosToUnityStage, canvasToTransformedImagePos, getDirectionalStageScale, getEffectiveZoomLevel, transformedImageToCanvasPos} from "./shared";
+import {adjustPosToUnityStage, canvasToRegionImagePos, getDirectionalStageScale, getEffectiveZoomLevel, regionImageToCanvasPos, transformedImageToCanvasPos} from "./shared";
 
 function getScreenLineRotation(start: Point2D, end: Point2D, stageScale: Point2D): number {
     return (Math.atan2((end.y - start.y) * stageScale.y, (end.x - start.x) * stageScale.x) * 180) / Math.PI;
@@ -129,18 +129,18 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
             const offsetPoint = adjustPosToUnityStage(node.position(), this.props.stageRef.current);
             if (anchor.includes("rotator")) {
                 // Calculate rotation from anchor position
-                let newAnchorPoint = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
-                if (frame.spatialReference && frame.spatialTransformAST) {
-                    newAnchorPoint = transformPoint(frame.spatialTransformAST, newAnchorPoint, true);
+                const newAnchorPoint = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
+                if (!newAnchorPoint) {
+                    return;
                 }
                 const delta = subtract2D(newAnchorPoint, region.center);
                 const topAnchorPosition = rotate2D({x: 1, y: 0}, (region.rotation * Math.PI) / 180.0);
                 const angle = (180.0 / Math.PI) * angle2D(topAnchorPosition, delta);
                 region.setRotation(region.rotation + angle);
             } else if (index >= 0 && index < region.controlPoints.length) {
-                let positionImageSpace = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
-                if (frame.spatialReference && frame.spatialTransformAST) {
-                    positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+                const positionImageSpace = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
+                if (!positionImageSpace) {
+                    return;
                 }
                 const isCtrlPressed = evt.ctrlKey || evt.metaKey;
                 if (
@@ -200,9 +200,10 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
         const frame = this.props.frame;
 
         if (this.props.isFocused && region.controlPoints.length >= 2) {
-            let positionImageSpace = canvasToTransformedImagePos(mouseEvent.offsetX, mouseEvent.offsetY, frame, this.props.layerWidth, this.props.layerHeight);
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+            const positionImageSpace = canvasToRegionImagePos(mouseEvent.offsetX, mouseEvent.offsetY, frame, this.props.layerWidth, this.props.layerHeight);
+            if (!positionImageSpace) {
+                this.hoverIntersection = null;
+                return;
             }
             let minDistance = Number.MAX_VALUE;
             let closestIndex = -1;
@@ -275,11 +276,10 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
             const frame = this.props.frame;
             const centerImageSpace = average2D(region.controlPoints);
             const position = adjustPosToUnityStage(konvaEvent.target.position(), this.props.stageRef.current);
-            let newPosition = canvasToTransformedImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                newPosition = transformPoint(frame.spatialTransformAST, newPosition, true);
+            const newPosition = canvasToRegionImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
+            if (newPosition) {
+                this.props.frame.regionSet.translateRegionDrag(region, subtract2D(newPosition, centerImageSpace));
             }
-            this.props.frame.regionSet.translateRegionDrag(region, subtract2D(newPosition, centerImageSpace));
         }
     };
 
@@ -320,7 +320,8 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
 
         let controlPoints = region.controlPoints;
         let centerPointCanvasSpace: Point2D;
-        let anchorControlPoints: Point2D[];
+        let anchorControlPoints: (Point2D | null)[];
+        let hasCenter = true;
         let anchors: React.ReactNode[] | null = null;
         let newAnchor: React.ReactNode | null = null;
         let pointArray: Array<number>;
@@ -332,17 +333,16 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
 
         if (frame.spatialReference && frame.spatialTransformAST) {
             const centerReferenceImage = average2D(controlPoints);
-            const centerSecondaryImage = transformPoint(frame.spatialTransformAST, centerReferenceImage, false);
-            centerPointCanvasSpace = transformedImageToCanvasPos(centerSecondaryImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-            const pointsSecondaryImage = region.getRegionApproximation(frame.spatialTransformAST);
-            const N = (pointsSecondaryImage as Point2D[]).length;
-            pointArray = new Array<number>(N * 2);
-            for (let i = 0; i < N; i++) {
-                const approxPointPixelSpace = transformedImageToCanvasPos(pointsSecondaryImage[i], frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-                pointArray[i * 2] = approxPointPixelSpace.x - centerPointCanvasSpace.x;
-                pointArray[i * 2 + 1] = approxPointPixelSpace.y - centerPointCanvasSpace.y;
+            const centerCanvasPos = regionImageToCanvasPos(centerReferenceImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+            const outline = region.getRegionApproximation(frame.spatialTransformAST).map(point => transformedImageToCanvasPos(point, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current));
+            // The image can show a part of the path without the center, or nothing of the region
+            if (!centerCanvasPos && !outline.length) {
+                return null;
             }
-            anchorControlPoints = controlPoints.map(point => transformedImageToCanvasPos(transformPoint(frame.spatialTransformAST!, point, false), frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current));
+            hasCenter = !!centerCanvasPos;
+            centerPointCanvasSpace = centerCanvasPos ?? outline[0];
+            pointArray = outline.flatMap(point => [point.x - centerPointCanvasSpace.x, point.y - centerPointCanvasSpace.y]);
+            anchorControlPoints = controlPoints.map(point => regionImageToCanvasPos(point, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current));
         } else {
             controlPoints = controlPoints.map(p => {
                 return transformedImageToCanvasPos(p, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
@@ -358,12 +358,15 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
         }
 
         if (this.props.selected && this.props.listening && !region.isLocked && !AppStore.Instance.activeFrame?.regionSet.isLocked) {
-            const hasLineDirection = isLineRegion && anchorControlPoints.length > 1;
-            const lineRotation = hasLineDirection ? getScreenLineRotation(anchorControlPoints[0], anchorControlPoints[anchorControlPoints.length - 1], stageScale) : rotation;
+            const lineStart = anchorControlPoints[0];
+            const lineEnd = anchorControlPoints[anchorControlPoints.length - 1];
+            const hasLineDirection = isLineRegion && anchorControlPoints.length > 1 && !!lineStart && !!lineEnd;
+            const lineRotation = hasLineDirection ? getScreenLineRotation(lineStart, lineEnd, stageScale) : rotation;
             const anchorRotation = hasLineDirection ? lineRotation + 90 : rotation;
-            anchors = anchorControlPoints.map((point, index) => this.anchorNode(point.x, point.y, anchorRotation, index, false, this.props.isFocused));
+            // An empty group stands in for an anchor that the image cannot show, because a drag takes the index of a point from its node
+            anchors = anchorControlPoints.map((point, index) => (point ? this.anchorNode(point.x, point.y, anchorRotation, index, false, this.props.isFocused) : <Group key={index} />));
 
-            if (isLineRegion && frame.hasSquarePixels) {
+            if (isLineRegion && frame.hasSquarePixels && hasCenter) {
                 const rotatorAngle = (lineRotation * Math.PI) / 180.0;
                 anchors.push(
                     this.anchorNode(
@@ -379,9 +382,8 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
         }
 
         if (this.props.isFocused && this.hoverIntersection && !region.isLocked && !AppStore.Instance.activeFrame?.regionSet.isLocked) {
-            const hoverImagePoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, this.hoverIntersection, false) : this.hoverIntersection;
-            const hoverCanvasPoint = transformedImageToCanvasPos(hoverImagePoint, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-            newAnchor = <NonEditableAnchor x={hoverCanvasPoint.x} y={hoverCanvasPoint.y} rotation={rotation} zoom={zoom} />;
+            const hoverCanvasPoint = regionImageToCanvasPos(this.hoverIntersection, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+            newAnchor = hoverCanvasPoint && <NonEditableAnchor x={hoverCanvasPoint.x} y={hoverCanvasPoint.y} rotation={rotation} zoom={zoom} />;
         }
 
         const arrowScales = region.regionType === CARTA.RegionType.ANNVECTOR ? getDirectionalStageScale(pointArray, this.props.stageRef.current) : undefined;
@@ -402,7 +404,7 @@ export class LineSegmentRegionComponent extends React.Component<LineSegmentRegio
             onDragMove: this.handleDrag,
             perfectDrawEnabled: false,
             strokeScaleEnabled: false,
-            draggable: true,
+            draggable: hasCenter,
             points: pointArray,
             hitStrokeWidth: NEW_ANCHOR_MAX_DISTANCE * 2
         };

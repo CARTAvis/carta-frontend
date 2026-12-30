@@ -13,6 +13,7 @@ import {isAstBad, subtract2D, transformPoint} from "utilities";
 import {Anchor} from "./InvariantShapes";
 import {
     adjustPosToUnityStage,
+    canvasToRegionImagePos,
     canvasToTransformedImagePos,
     getCanvasPathAtScreenDistance,
     getCompassLabelDefaultOffset,
@@ -126,11 +127,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
             if (anchor.id() === "origin") {
                 props.frame.regionSet.beginRegionDrag(props.region);
                 const anchorPos = adjustPosToUnityStage(anchor.position(), props.stageRef.current);
-                let positionImageSpace = canvasToTransformedImagePos(anchorPos.x, anchorPos.y, frame, props.layerWidth, props.layerHeight);
-                if (frame.spatialReference && frame.spatialTransformAST) {
-                    positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
-                }
-                anchorDragImagePoint.current = positionImageSpace;
+                anchorDragImagePoint.current = canvasToRegionImagePos(anchorPos.x, anchorPos.y, frame, props.layerWidth, props.layerHeight);
             } else {
                 props.region.beginEditing();
                 selectPointFromAnchorNode(anchor);
@@ -148,16 +145,15 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
             const anchor = konvaEvent.target;
             const anchorPos = anchor.position();
             const offsetPoint = adjustPosToUnityStage(anchorPos, props.stageRef.current);
-            let positionImageSpace = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
+            const positionImageSpace = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
             const controlPoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[0], false) : region.controlPoints[0];
             const originPoints = transformedImageToCanvasPos(controlPoint, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
             const distance = getScreenDistance(anchorPos, originPoints, props.stageRef.current);
 
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
-            }
-
             if (anchor.id() === "origin") {
+                if (!positionImageSpace) {
+                    return;
+                }
                 const previousPosition = anchorDragImagePoint.current;
                 if (previousPosition) {
                     props.frame.regionSet.translateRegionDrag(region, subtract2D(positionImageSpace, previousPosition));
@@ -417,9 +413,9 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
             const anchorPos = anchor.position();
             const anchorName = anchor.id();
             const offsetPoint = adjustPosToUnityStage(anchorPos, props.stageRef.current);
-            let positionImageSpace = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+            const positionImageSpace = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
+            if (!positionImageSpace) {
+                return;
             }
 
             if (anchorName === "start") {

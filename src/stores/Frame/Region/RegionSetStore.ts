@@ -901,9 +901,11 @@ export class RegionSetStore {
                         if (!isAstBadPoint(centerNewFrame)) {
                             // Transform2D samples the forward transform, so it needs the center in the matched image.
                             const transform = new Transform2D(spatialTransformAST, isForward ? region.center : centerNewFrame);
-                            const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
-                            rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
-                            newControlPoints = [centerNewFrame, size];
+                            if (transform.isValid) {
+                                const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
+                                rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
+                                newControlPoints = [centerNewFrame, size];
+                            }
                         }
                         break;
                     case CARTA.RegionType.POINT:
@@ -933,6 +935,10 @@ export class RegionSetStore {
                             if (!isAstBadPoint(pointNewFrame)) {
                                 newControlPoints.push(pointNewFrame);
                             }
+                        }
+                        // A line needs both of its ends
+                        if (region.isLineLikeRegion && newControlPoints.length < region.controlPoints.length) {
+                            newControlPoints = [];
                         }
                         break;
                     default:

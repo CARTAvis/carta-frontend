@@ -23,12 +23,11 @@ import {
     rotate2D,
     scale2D,
     subtract2D,
-    transformPoint,
     usesSimpleShapeBoxSize
 } from "utilities";
 
 import {Anchor} from "./InvariantShapes";
-import {adjustPosToUnityStage, canvasToTransformedImagePos, getEffectiveZoomLevel, getZoomInvariantCanvasOffset, getZoomInvariantTransform, transformedImageToCanvasPos} from "./shared";
+import {adjustPosToUnityStage, canvasToRegionImagePos, getEffectiveZoomLevel, getZoomInvariantCanvasOffset, getZoomInvariantTransform, regionImageToCanvasPos, transformedImageToCanvasPos} from "./shared";
 
 interface SimpleShapeRegionComponentProps {
     region: RegionStore;
@@ -49,9 +48,9 @@ interface SimpleShapeRegionComponentProps {
 @observer
 export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegionComponentProps> {
     private editAnchor: string;
-    private centerCanvasPos: Point2D;
+    private centerCanvasPos: Point2D | null;
     private editOppositeAnchorPoint: Point2D;
-    private editOppositeAnchorCanvasPos: Point2D;
+    private editOppositeAnchorCanvasPos: Point2D | null;
     private editStartCenterPoint: Point2D;
     private previousCursorStyle: string;
     private textRef: any = React.createRef();
@@ -90,12 +89,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         const textScale = {x: AppStore.Instance.imageRatio / zoom.x, y: AppStore.Instance.imageRatio / zoom.y};
 
         // Find center's canvas space position
-        let centerImagePos = region.center;
-        if (frame.spatialReference && frame.spatialTransformAST) {
-            centerImagePos = transformPoint(frame.spatialTransformAST, centerImagePos, false);
-        }
-        const centerCanvasPos = transformedImageToCanvasPos(centerImagePos, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-        this.centerCanvasPos = centerCanvasPos;
+        this.centerCanvasPos = regionImageToCanvasPos(region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
 
         let w: number, h: number;
         if (usesSimpleShapeBoxSize(this.props.region.regionType)) {
@@ -132,12 +126,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         this.editOppositeAnchorPoint = add2D(this.editStartCenterPoint, relativeOppositeAnchorPoint);
 
         // Find opposite anchor's canvas space position for corner mode
-        let editOppositeAnchorImagePos = this.editOppositeAnchorPoint;
-        if (frame.spatialReference && frame.spatialTransformAST) {
-            editOppositeAnchorImagePos = transformPoint(frame.spatialTransformAST, editOppositeAnchorImagePos, false);
-        }
-        const editOppositeAnchorCanvasPos = transformedImageToCanvasPos(editOppositeAnchorImagePos, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-        this.editOppositeAnchorCanvasPos = editOppositeAnchorCanvasPos;
+        this.editOppositeAnchorCanvasPos = regionImageToCanvasPos(this.editOppositeAnchorPoint, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
 
         this.props.region.beginEditing();
     };
@@ -145,10 +134,9 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
     private applyCornerScaling = (region: RegionStore, canvasX: number, canvasY: number, anchor: string) => {
         const frame = this.props.frame;
         const zoom = getEffectiveZoomLevel(frame);
-        let newAnchorPoint = canvasToTransformedImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
-
-        if (frame.spatialReference && frame.spatialTransformAST) {
-            newAnchorPoint = transformPoint(frame.spatialTransformAST, newAnchorPoint, true);
+        const newAnchorPoint = canvasToRegionImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
+        if (!newAnchorPoint) {
+            return;
         }
 
         const edit = getResizedSimpleShapeFromCorner({
@@ -166,10 +154,9 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
     private applyCenterScaling = (region: RegionStore, canvasX: number, canvasY: number, anchor: string, shouldKeepAspect: boolean) => {
         const frame = this.props.frame;
         const zoom = getEffectiveZoomLevel(frame);
-        let newAnchorPoint = canvasToTransformedImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
-
-        if (frame.spatialReference && frame.spatialTransformAST) {
-            newAnchorPoint = transformPoint(frame.spatialTransformAST, newAnchorPoint, true);
+        const newAnchorPoint = canvasToRegionImagePos(canvasX, canvasY, frame, this.props.layerWidth, this.props.layerHeight);
+        if (!newAnchorPoint) {
+            return;
         }
 
         region.setSize(
@@ -198,11 +185,10 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         if (konvaEvent.target) {
             const frame = this.props.frame;
             const position = adjustPosToUnityStage(konvaEvent.target.position(), this.props.stageRef.current);
-            let positionImageSpace = canvasToTransformedImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+            const positionImageSpace = canvasToRegionImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
+            if (positionImageSpace) {
+                this.props.frame.regionSet.translateRegionDrag(this.props.region, subtract2D(positionImageSpace, this.props.region.center));
             }
-            this.props.frame.regionSet.translateRegionDrag(this.props.region, subtract2D(positionImageSpace, this.props.region.center));
         }
     };
 
@@ -318,7 +304,8 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
             if (isTextRegionType(region.regionType)) {
                 offset = multiply2D(offset, {x: AppStore.Instance.imageRatio / zoom.x, y: AppStore.Instance.imageRatio / zoom.y});
             }
-            return isCornerMode ? add2D(this.editOppositeAnchorCanvasPos, scale2D(offset, 2)) : add2D(this.centerCanvasPos, offset);
+            const origin = isCornerMode ? this.editOppositeAnchorCanvasPos : this.centerCanvasPos;
+            return origin ? add2D(origin, scale2D(offset, isCornerMode ? 2 : 1)) : undefined;
         }
         return undefined;
     };
@@ -327,7 +314,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         // Handle keep-aspect drag bound of diagonal anchors
         const frame = this.props.frame;
         const zoom = getEffectiveZoomLevel(frame);
-        if (frame && (anchorName === "top-left" || anchorName === "bottom-left" || anchorName === "top-right" || anchorName === "bottom-right")) {
+        if (frame && this.centerCanvasPos && (anchorName === "top-left" || anchorName === "bottom-left" || anchorName === "top-right" || anchorName === "bottom-right")) {
             const size = {x: region.size.x / devicePixelRatio, y: region.size.y / devicePixelRatio};
             let offset = rotate2D(scale2D(size, getSimpleShapeAnchorSizeScale(region.regionType)), (region.rotation * Math.PI) / 180.0);
             if (isTextRegionType(region.regionType)) {
@@ -357,9 +344,9 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
             const offsetPoint = adjustPosToUnityStage(anchorPos, this.props.stageRef.current);
             if (anchorName.includes("rotator")) {
                 // Calculate rotation from anchor position
-                let newAnchorPoint = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
-                if (frame.spatialReference && frame.spatialTransformAST) {
-                    newAnchorPoint = transformPoint(frame.spatialTransformAST, newAnchorPoint, true);
+                const newAnchorPoint = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, this.props.layerWidth, this.props.layerHeight);
+                if (!newAnchorPoint) {
+                    return;
                 }
                 const delta = subtract2D(newAnchorPoint, region.center);
                 const topAnchorPosition = rotate2D({x: 0, y: 1}, (region.rotation * Math.PI) / 180.0);
@@ -425,21 +412,18 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         }
 
         return anchorConfigs.map(config => {
-            const centerReferenceImage = region.center;
-            const transformedCenter = frame.spatialReference && isText && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, centerReferenceImage, false) : centerReferenceImage;
-            let posCanvas: Point2D;
+            let posCanvas: Point2D | null;
 
             if (isText) {
-                const centerCanvas = transformedImageToCanvasPos(transformedCenter, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+                const centerCanvas = regionImageToCanvasPos(region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
                 const canvasOffset = getZoomInvariantCanvasOffset({x: config.offset.x, y: -config.offset.y}, this.props.stageRef.current, textRotation);
-                posCanvas = add2D(centerCanvas, canvasOffset);
+                posCanvas = centerCanvas && add2D(centerCanvas, canvasOffset);
             } else {
-                let posImage = add2D(transformedCenter, rotate2D(config.offset, (region.rotation * Math.PI) / 180));
-
-                if (frame.spatialReference && frame.spatialTransformAST) {
-                    posImage = transformPoint(frame.spatialTransformAST, posImage, false);
-                }
-                posCanvas = transformedImageToCanvasPos(posImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+                const posImage = add2D(region.center, rotate2D(config.offset, (region.rotation * Math.PI) / 180));
+                posCanvas = regionImageToCanvasPos(posImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+            }
+            if (!posCanvas) {
+                return null;
             }
 
             const isSelectedSimpleShapeAnchor = region.hasSelectedPoint && config.anchor === getSimpleShapeAnchorName(region.selectedPointIndex);
@@ -564,16 +548,14 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
         /* eslint-enable @typescript-eslint/no-unused-vars */
 
         if (frame.spatialReference && frame.spatialTransformAST) {
-            const centerSecondaryImage = transformPoint(frame.spatialTransformAST, centerReferenceImage, false);
-            const centerPixelSpace = transformedImageToCanvasPos(centerSecondaryImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-            const pointsSecondaryImage = region.getRegionApproximation(frame.spatialTransformAST);
-            const N = (pointsSecondaryImage as Point2D[]).length;
-            const pointArray = new Array<number>(N * 2);
-            for (let i = 0; i < N; i++) {
-                const approxPointPixelSpace = transformedImageToCanvasPos(pointsSecondaryImage[i], frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-                pointArray[i * 2] = approxPointPixelSpace.x - centerPixelSpace.x;
-                pointArray[i * 2 + 1] = approxPointPixelSpace.y - centerPixelSpace.y;
+            const centerCanvasPos = regionImageToCanvasPos(centerReferenceImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+            const outline = region.getRegionApproximation(frame.spatialTransformAST).map(point => transformedImageToCanvasPos(point, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current));
+            const centerPixelSpace = centerCanvasPos ?? outline[0];
+            // The image can show a part of the outline without the center, or nothing of the region
+            if (!centerPixelSpace || (!centerCanvasPos && region.regionType === CARTA.RegionType.ANNTEXT)) {
+                return null;
             }
+            const pointArray = outline.flatMap(point => [point.x - centerPixelSpace.x, point.y - centerPixelSpace.y]);
 
             shapeNode =
                 region.regionType === CARTA.RegionType.ANNTEXT ? (
@@ -597,7 +579,7 @@ export class SimpleShapeRegionComponent extends React.Component<SimpleShapeRegio
                         onDragMove={this.handleDrag}
                         perfectDrawEnabled={false}
                         lineJoin={"round"}
-                        draggable={true}
+                        draggable={!!centerCanvasPos}
                         points={pointArray}
                     />
                 );

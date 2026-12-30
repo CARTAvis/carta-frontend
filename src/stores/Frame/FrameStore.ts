@@ -515,16 +515,27 @@ export class FrameStore {
         return {x: "NaN", y: "NaN"};
     }
 
+    /** The last valid result of `spatialTransform` for the current spatial reference. */
+    private lastSpatialTransform: Transform2D | null = null;
+
+    /**
+     * The local transform to the spatial reference, or null when there is no valid one. Images that are more than 90 degrees
+     * apart can have no center in common.
+     */
     @computed get spatialTransform() {
         if (this.spatialReference && this.spatialTransformAST) {
             const center = transformPoint(this.spatialTransformAST, this.spatialReference.center, false);
             // Try use center of the screen as a reference point
-            if (!isAstBadPoint(center)) {
-                return new Transform2D(this.spatialTransformAST, center);
-            } else {
+            let transform = isAstBadPoint(center) ? null : new Transform2D(this.spatialTransformAST, center);
+            if (!transform?.isValid) {
                 // Otherwise use the center of the image
-                return new Transform2D(this.spatialTransformAST, {x: this.frameInfo.fileInfoExtended.width / 2.0 + 0.5, y: this.frameInfo.fileInfoExtended.height / 2.0 + 0.5});
+                transform = new Transform2D(this.spatialTransformAST, {x: this.frameInfo.fileInfoExtended.width / 2.0 + 0.5, y: this.frameInfo.fileInfoExtended.height / 2.0 + 0.5});
             }
+            // The view can move to a part of the sky that this image cannot show. The image then keeps its last place.
+            if (transform.isValid) {
+                this.lastSpatialTransform = transform;
+            }
+            return this.lastSpatialTransform;
         }
         return null;
     }
@@ -3775,6 +3786,10 @@ export class FrameStore {
         if (frame.spatialReference === this) {
             frame.clearSpatialReference();
         }
+        // Matching to the same reference again does not compute `spatialTransform` again, so its last valid result stays
+        if (this.spatialReference !== frame) {
+            this.lastSpatialTransform = null;
+        }
         this.spatialReference = frame;
         console.log(`Setting spatial reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
@@ -3872,6 +3887,7 @@ export class FrameStore {
             AST.deleteObject(this.spatialTransformAST);
         }
         this.spatialTransformAST = null;
+        this.lastSpatialTransform = null;
         const gl = ContourWebGLService.Instance.gl;
         if (gl) {
             this.controlMaps.forEach(controlMap => {

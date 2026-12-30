@@ -1,7 +1,7 @@
 import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, type Mock, rs, test} from "@rstest/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import {runInAction} from "mobx";
+import {autorun, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 
@@ -1845,6 +1845,58 @@ describe("FrameStore with points outside the sky", () => {
                 [1, 2, 2]
             ]);
             expect(zoomToPointAxis).toHaveBeenCalledWith("x", {x: 3, y: 4}, 2);
+        });
+
+        test("keeps the last valid transform when the view moves to a part of the sky that the image cannot show", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 1, y: 2};
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+            const transform = frame.spatialTransform;
+            expect(transform?.scale).toBe(1);
+
+            runInAction(() => (reference.center = {x: 11, y: 0}));
+
+            expect(frame.spatialTransform).toEqual(transform);
+        });
+
+        test("keeps the last valid transform after it is matched to the same reference again", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 1, y: 2};
+                reference.isValidWcs = true;
+                frame.isValidWcs = true;
+            });
+            // The image view observes the transform
+            const stopObserving = autorun(() => frame.spatialTransform);
+            frame.setSpatialReference(reference);
+            frame.setSpatialReference(reference);
+            expect(frame.spatialTransform?.scale).toBe(1);
+
+            runInAction(() => (reference.center = {x: 11, y: 0}));
+
+            expect(frame.spatialTransform?.scale).toBe(1);
+            stopObserving();
+        });
+
+        test("is not matched when neither center has a place in the other image", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 11, y: 0};
+                reference.isValidWcs = true;
+                frame.isValidWcs = true;
+            });
+
+            expect(frame.setSpatialReference(reference)).toBe(false);
+
+            expect(frame.spatialReference).toBeNull();
+            expect(frame.spatialTransform).toBeNull();
+            expect(reference.secondarySpatialImages).toEqual([]);
         });
 
         test("keeps its own cursor when the reference has no such point", () => {
