@@ -1,0 +1,359 @@
+import {CARTA} from "carta-protobuf";
+import {makeObservable, observable, runInAction} from "mobx";
+import {type Subscription} from "rxjs";
+
+import {ImageType} from "enums";
+import {IsCancelledRequest} from "services";
+import {type AppStore} from "stores";
+import {type FrameStore} from "stores/Frame";
+import {pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
+import {calculationOf, DEFAULT_FIT_RADIUS, isMeasurable, keyOfElement, LightCurveMethod, LightCurveReceiver, type LightCurveSettings, type Measurement, measurementWarningsOf, sampleOf} from "stores/LightCurve/measurement";
+import {elementsOf, seriesOf, type TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
+import {clamp} from "utilities/math/math";
+import {getTransformedChannel} from "utilities/wcs/wcs";
+
+import {channelOf, finiteOrNull, openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
+import {watchImage} from "./JobWatch";
+import {ScriptingError, ScriptingJob} from "./ScriptingJob";
+import {closeWidget, type ScriptingWidget, showWidget} from "./WidgetTools";
+
+const METHODS: Record<string, LightCurveMethod> = {pointSource: LightCurveMethod.PointSource, statistics: LightCurveMethod.Statistics};
+const STATISTICS: Record<string, CARTA.StatsType> = {
+    FluxDensity: CARTA.StatsType.FluxDensity,
+    Sum: CARTA.StatsType.Sum,
+    Mean: CARTA.StatsType.Mean,
+    Max: CARTA.StatsType.Max
+};
+
+interface CurveSettings {
+    /** How the brightness is measured: "pointSource" fits a source with the shape of the beam at the center of the region, and "statistics" uses the pixels in the region. There is no default. */
+    method: string;
+    /** Only for "statistics": "FluxDensity", "Sum", "Mean" or "Max". The default is the flux density. */
+    statistic?: string;
+    /** The images. The default is the time series if the image of the region is in it, or else the times of this image. */
+    fileIds?: number[];
+    /** The polarization of all images, such as "I". The default is the one that the image of the region shows. */
+    stokes?: string;
+    /** Only for "pointSource": fits a constant background too. The default is false. */
+    isBackgroundFitted?: boolean;
+}
+
+export interface LightCurveJobSettings extends CurveSettings {
+    /** A channel of the image of the region. Images that are matched with it in the spectrum use the matching channel. The default is the channel that each image shows. */
+    channel?: number;
+}
+
+export interface ShowLightCurveSettings extends CurveSettings {
+    /** Opens the widget above the layout, where it can cover the image. By default it is beside the image. */
+    isFloating?: boolean;
+}
+
+/** One time of a light curve */
+export interface LightCurveJobPoint {
+    fileId: number;
+    fileName: string;
+    /** The place on the time axis of the image, from 0. Null for an image without one */
+    timeIndex: number | null;
+    mjdUtc: number | null;
+    /** Null if the channels of the image are its times */
+    channel: number | null;
+    frequencyHz: number | null;
+    value: number | null;
+    /** One standard deviation. Null if the method has none */
+    error: number | null;
+    unit: string;
+    /** Why there is no value */
+    problem: string | null;
+}
+
+export interface LightCurveResult {
+    fileId: number;
+    regionId: number;
+    method: string;
+    statistic: string | null;
+    /** Null for images without polarizations */
+    stokes: string | null;
+    isBackgroundFitted: boolean;
+    /** The center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
+    position: {x: number; y: number} | null;
+    notes: string[];
+    /** In the order of time */
+    points: LightCurveJobPoint[];
+}
+
+interface Curve extends LightCurveSettings {
+    frame: FrameStore;
+    regionId: number;
+    methodName: string;
+    statisticName: string | null;
+    statistic: CARTA.StatsType;
+    stokes: string | null;
+    elements: TimeSeriesElement[];
+}
+
+/** Returns the times to measure, in their order. */
+function elementsToMeasure(appStore: AppStore, frame: FrameStore, fileIds: number[] | undefined): TimeSeriesElement[] {
+    const {timeSeriesStore} = appStore;
+    const parameter = "settings.fileIds";
+    if (fileIds === undefined || fileIds === null) {
+        if (timeSeriesStore.isMember(frame)) {
+            return timeSeriesStore.seriesElements;
+        }
+        if (!frame.timeAxis) {
+            throw new ScriptingError("invalid_settings", `${frame.filename} has one time, and it is not in the time series. Give the images, or make a time series`, parameter);
+        }
+        return elementsOf(frame);
+    }
+    if (!Array.isArray(fileIds) || !fileIds.length) {
+        throw new ScriptingError("invalid_settings", "Give the images as a list of file IDs", parameter);
+    }
+    const frames = Array.from(new Set(fileIds)).map(fileId => openFrameOf(appStore, fileId));
+    // The times of one cube have an order also without dates.
+    if (frames.length === 1 && frames[0].timeAxis) {
+        return elementsOf(frames[0]);
+    }
+    for (const image of frames) {
+        const problem = timeSeriesStore.memberProblemOf(image);
+        if (problem) {
+            throw new ScriptingError("invalid_settings", `The time of ${image.filename} is not known. ${problem}`, parameter);
+        }
+    }
+    return seriesOf(frames);
+}
+
+/** @throws A `ScriptingError` when the settings are not valid, or when there is nothing to measure. */
+function curveOf(appStore: AppStore, fileId: number, regionId: number, settings: CurveSettings): Curve {
+    const frame = openFrameOf(appStore, fileId);
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+        throw new ScriptingError("invalid_settings", "Give the settings as an object", "settings");
+    }
+    const region = frame.getRegion(regionId);
+    if (!region || !isMeasurable(region)) {
+        throw new ScriptingError("unsupported_region", `Image ${fileId} has no point or closed region with the ID ${regionId}`, region ? "regionId" : undefined);
+    }
+    const {method: methodName, isBackgroundFitted = false} = settings;
+    if (typeof methodName !== "string" || !Object.hasOwn(METHODS, methodName)) {
+        throw new ScriptingError("invalid_settings", `Give the method, one of: ${Object.keys(METHODS).join(", ")}`, "settings.method");
+    }
+    const method = METHODS[methodName];
+    const isPointSource = method === LightCurveMethod.PointSource;
+    if (isPointSource && settings.statistic != null) {
+        throw new ScriptingError("invalid_settings", "Only the method statistics has a statistic", "settings.statistic");
+    }
+    if (typeof isBackgroundFitted !== "boolean" || (!isPointSource && isBackgroundFitted)) {
+        throw new ScriptingError("invalid_settings", "Only the method pointSource can fit a background. Give true or false", "settings.isBackgroundFitted");
+    }
+    const statisticName = settings.statistic ?? "FluxDensity";
+    if (!Object.hasOwn(STATISTICS, statisticName)) {
+        throw new ScriptingError("invalid_settings", `The statistic must be one of: ${Object.keys(STATISTICS).join(", ")}`, "settings.statistic");
+    }
+    // The image of the region does not need to have a polarization that is asked for, because others can be measured.
+    const stokes = settings.stokes ?? (frame.hasStokes ? stokesChoiceOf(frame).name : null);
+    return {
+        frame,
+        regionId,
+        methodName,
+        method,
+        statisticName: isPointSource ? null : statisticName,
+        statistic: STATISTICS[statisticName],
+        stokes,
+        coordinate: stokes === null ? "z" : `${stokes}z`,
+        fitRadius: DEFAULT_FIT_RADIUS,
+        isBackgroundFitted,
+        region,
+        owner: frame.spatialReference ?? frame,
+        elements: elementsToMeasure(appStore, frame, settings.fileIds)
+    };
+}
+
+/** Returns the channel of an image. `given` is one of `source`, whose matched images use the matching one, as when the user changes the channel. */
+function channelIn(appStore: AppStore, frame: FrameStore, source: FrameStore, given: number | undefined): number {
+    if (given === undefined || frame === source) {
+        return given ?? frame.requiredChannel;
+    }
+    if (!source.spectralSiblings.includes(frame)) {
+        return frame.requiredChannel;
+    }
+    const channel = getTransformedChannel(source.wcsInfo3D!, frame.wcsInfo3D!, appStore.spectralMatchingType, given);
+    return Number.isFinite(channel) ? Math.round(clamp(channel, 0, frame.numChannels - 1)) : frame.requiredChannel;
+}
+
+/** A job that measures a light curve. It changes nothing on the screen, and does not need a light curve widget. */
+export class LightCurveJob extends ScriptingJob {
+    @observable private measuringProgress = 0;
+    private resultValue: LightCurveResult | null = null;
+    private readonly measurements = new Map<string, Measurement>();
+    private readonly channels = new Map<FrameStore, number>();
+    private readonly position: LightCurveResult["position"];
+    private subscriptions: Subscription[] = [];
+    private disposeWatch: (() => void) | undefined;
+    /** Undefined when no request runs */
+    private requestId: number | undefined;
+
+    private constructor(
+        id: number,
+        private readonly appStore: AppStore,
+        private readonly curve: Curve,
+        private readonly channel: number | undefined
+    ) {
+        super(id, "lightCurve");
+        makeObservable(this);
+        const {frame, owner, regionId} = curve;
+        const [position] = pointsInImage([frame.getRegion(regionId)!.center], owner, frame) ?? [];
+        this.position = position ? {x: position.x, y: position.y} : null;
+    }
+
+    /**
+     * Starts a job that measures the brightness in a region at several times.
+     *
+     * @throws A `ScriptingError` when the settings are not valid, or when there is nothing to measure.
+     */
+    static start(id: number, appStore: AppStore, fileId: number, regionId: number, settings: LightCurveJobSettings): LightCurveJob {
+        const curve = curveOf(appStore, fileId, regionId, settings);
+        const channel = settings.channel ?? undefined;
+        if (channel !== undefined) {
+            channelOf(curve.frame, channel);
+        }
+        const job = new LightCurveJob(id, appStore, curve, channel);
+        job.run();
+        return job;
+    }
+
+    private run() {
+        const {appStore, curve} = this;
+        const {backendService} = appStore;
+        const {images, message} = calculationOf(curve.elements, curve, frame => {
+            const channel = channelIn(appStore, frame, curve.frame, this.channel);
+            this.channels.set(frame, channel);
+            return channel;
+        });
+        if (!images.length) {
+            throw new ScriptingError("invalid_settings", `No image has the polarization ${curve.stokes}`, "settings.stokes");
+        }
+        const receiver = new LightCurveReceiver(images, (key, measurement) => this.measurements.set(key, measurement));
+        const {requestId, answer} = backendService.requestLightCurve(message);
+        this.requestId = requestId;
+        const isMeant = (streamed: {requestId: number}) => streamed.requestId === requestId;
+        this.subscriptions = [
+            backendService.lightCurveInfoStream.subscribe(streamed => isMeant(streamed) && receiver.handleInfo(streamed.message)),
+            backendService.lightCurvePointsStream.subscribe(streamed => isMeant(streamed) && receiver.handlePoints(streamed.message)),
+            backendService.progressStream.subscribe(streamed => isMeant(streamed) && runInAction(() => (this.measuringProgress = clamp(streamed.progress.progress ?? 0, 0, 1))))
+        ];
+        this.disposeWatch = watchImage(appStore, [curve.frame, curve.owner, ...images.map(({frame}) => frame)], (reason, text) => this.fail(reason, text));
+        answer.then(
+            () => {
+                this.requestId = undefined;
+                const {failures} = receiver;
+                if (failures.length === images.length) {
+                    this.fail("request_failed", failures[0].message || "No image could be measured", failures[0].code ?? undefined);
+                } else if (this.isRunning) {
+                    this.resultValue = this.makeResult();
+                    this.end("done");
+                }
+            },
+            error => {
+                this.requestId = undefined;
+                if (IsCancelledRequest(error)) {
+                    this.end("cancelled");
+                } else {
+                    this.failRequest(error);
+                }
+            }
+        );
+    }
+
+    private makeResult(): LightCurveResult {
+        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, elements} = this.curve;
+        const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.curve));
+        this.notes = measurementWarningsOf(method, samples);
+        return {
+            fileId: frame.frameInfo.fileId,
+            regionId,
+            method: methodName,
+            statistic: statisticName,
+            stokes,
+            isBackgroundFitted,
+            position: this.position,
+            notes: this.notes,
+            points: samples.map(({element, info, value, error, unit, problem}) => ({
+                fileId: element.frame.frameInfo.fileId,
+                fileName: element.frame.filename,
+                timeIndex: element.timeIndex ?? null,
+                mjdUtc: element.mjdUtc ?? null,
+                channel: element.frame.timeAxis?.isChannelAxis ? null : (this.channels.get(element.frame) ?? null),
+                frequencyHz: finiteOrNull(info?.frequencyHz),
+                value: finiteOrNull(value),
+                error: finiteOrNull(error),
+                unit,
+                problem: problem ?? (finiteOrNull(value) === null ? "It could not be measured" : null)
+            }))
+        };
+    }
+
+    protected onEnd() {
+        this.subscriptions.forEach(subscription => subscription.unsubscribe());
+        this.subscriptions = [];
+        this.disposeWatch?.();
+        this.disposeWatch = undefined;
+        if (this.requestId !== undefined) {
+            this.appStore.backendService.cancelRequest(this.requestId);
+            this.requestId = undefined;
+        }
+    }
+
+    get progress(): number {
+        return this.status === "done" ? 1 : this.isRunning ? this.measuringProgress : 0;
+    }
+
+    get result(): LightCurveResult | null {
+        return this.resultValue;
+    }
+
+    get settings() {
+        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, elements} = this.curve;
+        return {
+            fileId: frame.frameInfo.fileId,
+            regionId,
+            method: methodName,
+            statistic: statisticName,
+            stokes,
+            isBackgroundFitted,
+            channel: this.channel ?? null,
+            fileIds: Array.from(new Set(elements.map(element => element.frame.frameInfo.fileId)))
+        };
+    }
+
+    cancel() {
+        this.end("cancelled");
+    }
+}
+
+/**
+ * Opens a new light curve widget with one curve. The widget shows the time series, or the times of the active image. If the active image
+ * has other times, one of the images becomes active.
+ *
+ * @throws A `ScriptingError` when the widget cannot show the images. Then no widget stays open.
+ */
+export function showLightCurve(appStore: AppStore, fileId: number, regionId: number, settings: ShowLightCurveSettings): ScriptingWidget {
+    const {timeSeriesStore} = appStore;
+    const curve = curveOf(appStore, fileId, regionId, settings);
+    const {frame, elements, method, statistic, coordinate, isBackgroundFitted} = curve;
+    const frames = new Set(elements.map(element => element.frame));
+    const [first] = frames;
+    const isSeries = frames.size === timeSeriesStore.members.length && timeSeriesStore.members.every(member => frames.has(member));
+    if (!isSeries && (frames.size > 1 || !first.timeAxis || timeSeriesStore.isMember(first))) {
+        throw new ScriptingError("invalid_settings", "The light curve widget shows the time series, or the times of one image that is not in it. Make these images the time series first", "settings.fileIds");
+    }
+    const widget = showWidget(appStore, "light-curve", {isNew: true, isFloating: settings.isFloating});
+    const store = appStore.widgetsStore.lightCurveWidgets.get(widget.id);
+    if (!store) {
+        closeWidget(appStore, widget.id);
+        throw new ScriptingError("request_failed", "The light curve widget did not open");
+    }
+    const {activeImage} = appStore;
+    if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
+        appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
+    }
+    store.changeCurve({regionId, method, statistic, coordinate, isBackgroundFitted});
+    return widget;
+}

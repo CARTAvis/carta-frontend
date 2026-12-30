@@ -36,6 +36,7 @@ export * from "./Scripting/FileJobs";
 export * from "./Scripting/HipsJob";
 export * from "./Scripting/ImageFittingJob";
 export * from "./Scripting/ImageGenerationJobs";
+export * from "./Scripting/LightCurveTools";
 export * from "./Scripting/LineJobs";
 export * from "./Scripting/NoticeLog";
 export * from "./Scripting/OverlayJobs";

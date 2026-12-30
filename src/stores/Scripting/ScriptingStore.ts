@@ -60,6 +60,7 @@ import {
     setSpectralSystem
 } from "./ImageSettings";
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
+import {LightCurveJob, type LightCurveJobSettings, showLightCurve, type ShowLightCurveSettings} from "./LightCurveTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
@@ -242,6 +243,16 @@ export class ScriptingStore {
      */
     startHistogram = (fileId: number, regionId: number | null, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(startHistogram(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Starts a job that measures the brightness of a point source or of the pixels in a region at several times: over the images of
+     * the time series, over given images, or over the times of a cube.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startLightCurve = (fileId: number, regionId: number, settings: LightCurveJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(LightCurveJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options);
     };
 
     /**
@@ -777,6 +788,15 @@ export class ScriptingStore {
         return this.noteWidget(() => showSpectralProfile(this.appStore, fileId, regionId, settings));
     };
 
+    /**
+     * Opens a new light curve widget with one curve. It can make one of the measured images active, because the widget follows the active image.
+     *
+     * @throws A `ScriptingError` when the widget cannot show these images, such as some that are not the time series.
+     */
+    showLightCurve = (fileId: number, regionId: number, settings: ShowLightCurveSettings): ScriptingWidget => {
+        return this.noteWidget(() => showLightCurve(this.appStore, fileId, regionId, settings));
+    };
+
     /** Lists the open widgets, docked and floating. */
     listWidgets = (): ScriptingWidget[] => {
         return listWidgets(this.appStore);
@@ -1225,6 +1245,7 @@ export class ScriptingStore {
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpatialProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startHistogram: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startLightCurve: {params: ["fileId", "regionId", "settings", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
         cancelJob: {params: ["jobId"], job: false},
@@ -1307,6 +1328,7 @@ export class ScriptingStore {
         showCatalogTable: {params: ["catalogId", "options"], job: false},
         showCatalogPlot: {params: ["catalogId", "settings"], job: false},
         showSpectralProfile: {params: ["fileId", "regionId", "settings"], job: false},
+        showLightCurve: {params: ["fileId", "regionId", "settings"], job: false},
         dockWidget: {params: ["widgetId"], job: false},
         moveWidget: {params: ["widgetId", "bounds"], job: false},
         shareWorkspace: {params: ["name"], job: false},

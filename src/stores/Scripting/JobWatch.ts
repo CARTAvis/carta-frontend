@@ -21,14 +21,15 @@ export function watchConnection(appStore: AppStore, onLost: OnLost): () => void 
 }
 
 /**
- * Follows what makes the work on an image useless: a lost connection, a workspace that loads, or the end of the image.
+ * Follows what makes the work on one or more images useless: a lost connection, a workspace that loads, or the end of an image.
  *
  * @returns a function that stops following.
  */
-export function watchImage(appStore: AppStore, frame: FrameStore, onLost: OnLost): () => void {
+export function watchImage(appStore: AppStore, images: FrameStore | readonly FrameStore[], onLost: OnLost): () => void {
+    const frames = Array.from(new Set([images].flat()));
     return reaction(
         () => ({
-            isOpen: appStore.frames.includes(frame),
+            isOpen: frames.every(frame => appStore.frames.includes(frame)),
             isLoadingWorkspace: appStore.isLoadingWorkspace,
             isConnected: appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE
         }),
