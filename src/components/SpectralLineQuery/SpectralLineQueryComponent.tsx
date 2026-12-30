@@ -30,7 +30,7 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
         return {
             id: "spectral-line-query",
             type: "spectral-line-query",
-            minWidth: 500,
+            minWidth: 675,
             minHeight: 400,
             defaultWidth: 750,
             defaultHeight: 600,
