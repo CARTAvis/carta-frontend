@@ -241,7 +241,8 @@ describe("ImageFittingStore center errors", () => {
     });
 
     let shownResults = "";
-    const getErrors = (toOffsets: (x: number, y: number) => {x: number; y: number}, error: {x: number; y: number}, shape = {fwhm: {x: 2, y: 2}, pa: 0}) => {
+    let shownLog = "";
+    const getErrors = (toOffsets: (x: number, y: number) => {x: number; y: number}, error: {x: number; y: number}, shape = {fwhm: {x: 2, y: 2}, pa: 0}, hasSquarePixels = true) => {
         const declination = Math.PI / 3;
         // An image centered at RA 0 and declination 60 degrees, with pixels of 3.6 arcsec. AST gives an RA from 0 to a full turn.
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => {
@@ -250,15 +251,17 @@ describe("ImageFittingStore center errors", () => {
             return {x: ((ra % turn) + turn) % turn, y: declination + offset.y * 3.6 * arcsec};
         });
         (AST.normalizeCoordinates as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const setFittingLog = rs.fn((_log: string) => {});
         const setFittingResult = rs.fn((_results: string) => {});
         const frame = {
             filename: "test.fits",
             requiredUnit: "K",
             wcsInfoForTransformation: 1,
             pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
+            hasSquarePixels,
             getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
             setFittingResult,
-            setFittingLog: rs.fn(),
+            setFittingLog,
             setFittingResultRegionParams: rs.fn()
         } as unknown as FrameStore;
         const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
@@ -266,6 +269,7 @@ describe("ImageFittingStore center errors", () => {
         const value = {center: {x: 0, y: 0}, amp: 1, ...shape};
         new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [{...value, center: error}]});
         shownResults = setFittingResult.mock.calls[0][0];
+        shownLog = setFittingLog.mock.calls[0][0];
         const lines = shownResults.split("\n");
         return ["Center X", "Center Y"].map(name => Number(lines.find(line => line.startsWith(name))?.match(/\u00b1 ([\d.]+)/)?.[1]));
     };
@@ -285,6 +289,32 @@ describe("ImageFittingStore center errors", () => {
         expect(lines.find(line => line.startsWith("P.A. (N to E)"))).toContain("= 60 ");
     });
 
+    test("put the larger width first, with its own angle, when the backend gives it second", () => {
+        getErrors((x, y) => ({x, y}), {x: 1, y: 0.5}, {fwhm: {x: 2, y: 3}, pa: 30});
+        const lines = shownResults.split("\n");
+        expect(lines.find(line => line.startsWith("FWHM Major Axis"))).toContain("= 10.8 ");
+        expect(lines.find(line => line.startsWith("Angle (image)"))).toContain("= 120 ");
+        expect(lines.find(line => line.startsWith("P.A. (N to E)"))).toContain("= 120 ");
+        const log = shownLog.split("\n");
+        expect(log[log.findIndex(line => line.startsWith("FWHM Major Axis")) + 1]).toContain("= 3.0");
+    });
+
+    test("list the sky and the image apart when the pixels are not square", () => {
+        // Pixels of 3.6 by 1.8 arcsec: the major axis on the sky is along x, and the larger width in pixels along y.
+        getErrors((x, y) => ({x, y: y / 2}), {x: 1, y: 0.5}, {fwhm: {x: 15, y: 10}, pa: 0}, false);
+        for (const text of [shownResults, shownLog]) {
+            const lines = text.split("\n");
+            const valueOf = (name: string) => Number(lines.find(line => line.startsWith(name))?.match(/= ([\d.e+-]+)/)?.[1]);
+            expect(valueOf("FWHM Major Axis")).toBeCloseTo(36, 3);
+            expect(valueOf("FWHM Minor Axis")).toBeCloseTo(27, 3);
+            expect(valueOf("P.A. (N to E)")).toBeCloseTo(90, 3);
+            expect(lines).toContain("In image pixels:");
+            expect(valueOf("  FWHM along the angle")).toBe(15);
+            expect(valueOf("  FWHM across the angle")).toBe(10);
+            expect(valueOf("  Angle (image)")).toBe(0);
+        }
+    });
+
     test("combine both pixel axes in a rotated image", () => {
         const [x, y] = getErrors((x, y) => ({x: -y, y: x}), {x: 1, y: 0.5});
         expect(x).toBeCloseTo(0.24, 4);
@@ -300,6 +330,7 @@ describe("ImageFittingStore center errors", () => {
             requiredUnit: "K",
             wcsInfoForTransformation: 1,
             pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
+            hasSquarePixels: true,
             getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
             setFittingResult,
             setFittingLog: rs.fn(),

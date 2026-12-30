@@ -28,10 +28,24 @@ import {
     toExponential,
     transformPoint
 } from "utilities";
-import {ellipseWithoutRotation, type GaussianInPixels, gaussianOnSky} from "utilities/fitting/gaussianOnSky";
+import {ellipseWithoutRotation, type GaussianInPixels, gaussianOnSky, toHalfTurn} from "utilities/fitting/gaussianOnSky";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
+
+/** Gives a component with its larger FWHM first, and the angle of that axis. The backend returns the widths in the order of the initial values. */
+function majorAxisFirst(value: CARTA.GaussianComponent.$Properties, error: CARTA.GaussianComponent.$Properties, fixed: boolean[]) {
+    const [, , , isFwhmFixedX, isFwhmFixedY] = fixed;
+    if (!value.fwhm || !error.fwhm || !((value.fwhm.x ?? NaN) < (value.fwhm.y ?? NaN))) {
+        return {value, error, isFwhmFixedX, isFwhmFixedY};
+    }
+    return {
+        value: {...value, fwhm: {x: value.fwhm.y, y: value.fwhm.x}, pa: toHalfTurn((value.pa ?? NaN) + 90)},
+        error: {...error, fwhm: {x: error.fwhm.y, y: error.fwhm.x}},
+        isFwhmFixedX: isFwhmFixedY,
+        isFwhmFixedY: isFwhmFixedX
+    };
+}
 
 function shapeOf({fwhm, pa}: CARTA.GaussianComponent.$Properties): GaussianInPixels {
     return {fwhm: {x: fwhm?.x ?? NaN, y: fwhm?.y ?? NaN}, angle: pa ?? NaN};
@@ -458,14 +472,20 @@ export class ImageFittingStore {
         const shouldShowIntegratedFlux = values.length > 0 && integratedFluxValues.length === values.length && integratedFluxErrors.length === values.length;
 
         for (let i = 0; i < values.length; i++) {
-            const value = values[i];
-            const error = errors[i];
-            if (!value || !error) {
+            const originalValue = values[i];
+            const originalError = errors[i];
+            if (!originalValue || !originalError) {
                 continue;
             }
             results += `Component #${i + 1}:\n`;
             log += `Component #${i + 1}:\n`;
-            const [isCenterFixedX, isCenterFixedY, isAmplitudeFixed, isFwhmFixedX, isFwhmFixedY, isPaFixed] = fixedParams.slice(i * 6, i * 6 + 6);
+            const fixed = fixedParams.slice(i * 6, i * 6 + 6);
+            const hasSky = !!frame.wcsInfoForTransformation && !!frame.pixelUnitSizeArcsec;
+            // The axes on the sky and in the image are the same ones only if the pixels are square.
+            const hasSameAxes = !hasSky || frame.hasSquarePixels;
+            const {value, error, isFwhmFixedX, isFwhmFixedY} = hasSameAxes ? majorAxisFirst(originalValue, originalError, fixed) : {value: originalValue, error: originalError, isFwhmFixedX: fixed[3], isFwhmFixedY: fixed[4]};
+            const [isCenterFixedX, isCenterFixedY, isAmplitudeFixed] = fixed;
+            const isPaFixed = fixed[5];
             if (!frame.wcsInfoForTransformation || !frame.pixelUnitSizeArcsec) {
                 results += toShownFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
                 results += toShownFormat("Center Y       ", value.center?.y, error.center?.y, "px", isCenterFixedY);
@@ -525,10 +545,24 @@ export class ImageFittingStore {
                 results += toShownFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
                 results += toShownFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 results += toShownFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
-                results += toShownFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
-                results += toShownFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
-                results += toShownFormat("Angle (image)  ", value.pa, error.pa, "deg", isPaFixed);
-                results += toShownFormat("P.A. (N to E)  ", onSky?.values.pa, onSky?.errors.pa, "deg", isPaFixed);
+                // On the sky, each axis depends on both widths and the angle if the pixels are not square.
+                const areAllFixed = isFwhmFixedX && isFwhmFixedY && isPaFixed;
+                const [isMajorFixed, isMinorFixed, isSkyAngleFixed] = hasSameAxes ? [isFwhmFixedX, isFwhmFixedY, isPaFixed] : [areAllFixed, areAllFixed, areAllFixed];
+                const inPixels = (toFormat: typeof toShownFormat) =>
+                    "In image pixels:\n" +
+                    toFormat("  FWHM along the angle ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX) +
+                    toFormat("  FWHM across the angle", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY) +
+                    toFormat("  Angle (image)        ", value.pa, error.pa, "deg", isPaFixed);
+
+                results += toShownFormat("FWHM Major Axis", fwhmValueWCS.x, fwhmErrorWCS.x, fwhmUnit, isMajorFixed);
+                results += toShownFormat("FWHM Minor Axis", fwhmValueWCS.y, fwhmErrorWCS.y, fwhmUnit, isMinorFixed);
+                if (hasSameAxes) {
+                    results += toShownFormat("Angle (image)  ", value.pa, error.pa, "deg", isPaFixed);
+                }
+                results += toShownFormat("P.A. (N to E)  ", onSky?.values.pa, onSky?.errors.pa, "deg", isSkyAngleFixed);
+                if (!hasSameAxes) {
+                    results += inPixels(toShownFormat);
+                }
                 if (shouldShowIntegratedFlux) {
                     results += toShownFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }
@@ -538,12 +572,19 @@ export class ImageFittingStore {
                 log += toExpFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 log += toExpFormat("               ", value.center?.y, error.center?.y, "px", isCenterFixedY);
                 log += toExpFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
-                log += toExpFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
-                log += toExpFormat("               ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
-                log += toExpFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
-                log += toExpFormat("               ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
-                log += toExpFormat("Angle (image)  ", value.pa, error.pa, "deg", isPaFixed);
-                log += toExpFormat("P.A. (N to E)  ", onSky?.values.pa, onSky?.errors.pa, "deg", isPaFixed);
+                log += toExpFormat("FWHM Major Axis", fwhmValueWCS.x, fwhmErrorWCS.x, fwhmUnit, isMajorFixed);
+                if (hasSameAxes) {
+                    log += toExpFormat("               ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
+                }
+                log += toExpFormat("FWHM Minor Axis", fwhmValueWCS.y, fwhmErrorWCS.y, fwhmUnit, isMinorFixed);
+                if (hasSameAxes) {
+                    log += toExpFormat("               ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
+                    log += toExpFormat("Angle (image)  ", value.pa, error.pa, "deg", isPaFixed);
+                }
+                log += toExpFormat("P.A. (N to E)  ", onSky?.values.pa, onSky?.errors.pa, "deg", isSkyAngleFixed);
+                if (!hasSameAxes) {
+                    log += inPixels(toExpFormat);
+                }
                 if (shouldShowIntegratedFlux) {
                     log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], fluxUnit, isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
                 }

@@ -65,7 +65,7 @@ function convert({fwhm, angle}: GaussianInPixels, {x, y}: PixelSteps): GaussianO
 }
 
 /** Brings the angle of an axis to the range from 0 to below 180 degrees. */
-function toHalfTurn(angle: number): number {
+export function toHalfTurn(angle: number): number {
     const turned = ((angle % 180) + 180) % 180;
     // A rounding error below 0 is 0, and not 180.
     return 180 - turned < 1e-9 ? 0 : turned;
