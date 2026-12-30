@@ -143,6 +143,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the file information dialog showing search results of the previous image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the zoom of a Y profile stopping at the width of the image ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the smoothed value of a Y profile being shown for another row than that of the point ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
+* Fixed Savitzky-Golay smoothing with a high order of fitting giving a result of a lower order for spectral axes with large values ([#3272](https://github.com/CARTAvis/carta-frontend/issues/3272)).
 * Fixed the cursor value being that of another polarization than the one displayed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the cursor information naming the polarization of the active image instead of the image under the cursor ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed the missing WCS for images whose FITS header contains an entry without a keyword ([#3024](https://github.com/CARTAvis/carta-frontend/issues/3024)).
@@ -183,7 +184,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed numeric inputs without step buttons, such as gamma in the render configuration and plot ranges, rounding the value to fewer decimal places when it is changed with the arrow keys ([#2852](https://github.com/CARTAvis/carta-frontend/issues/2852)).
 * Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
-* Fixed Savitzky-Golay smoothing with a high order of fitting giving a result of a lower order for spectral axes with large values ([#3272](https://github.com/CARTAvis/carta-frontend/issues/3272)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
