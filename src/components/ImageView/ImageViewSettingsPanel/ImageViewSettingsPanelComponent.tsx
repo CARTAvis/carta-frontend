@@ -59,13 +59,13 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
         const isDisabled = !settings.isVisible;
         const isFixed = settings.lengthMode === ScaleBarLengthMode.Fixed;
         const geometry = getScaleBarGeometry(frame, 10);
-        let lengthHelperText: string | undefined;
+        let lengthHelperText = "Uses the pixel scale at the reference pixel of the image.";
         if (settings.isDistanceMissing) {
             lengthHelperText = "Set the distance to use a physical length.";
         } else if (geometry && !geometry.isFitting) {
             lengthHelperText = "The scale bar is longer than the panel at the current zoom, so it is hidden.";
         } else if (geometry && !isFixed) {
-            lengthHelperText = `Now ${formatScaleBarLabel(geometry.length.length, geometry.length.unit)}.`;
+            lengthHelperText = `Now ${formatScaleBarLabel(geometry.length.length, geometry.length.unit)}. ${lengthHelperText}`;
         }
         const unitOptions = [...ANGULAR_SCALE_BAR_UNITS, ...PHYSICAL_SCALE_BAR_UNITS].map(unit => ({label: unit, value: unit}));
 
@@ -191,7 +191,6 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                 <FormGroup inline={true} label="Font size" labelInfo="(px)" disabled={isDisabled}>
                     <SafeNumericInput placeholder="Font size" {...limitsOf(SCALE_BAR_SETTING_RULES.fontSize)} value={settings.fontSize} stepSize={1} disabled={isDisabled} onValueChange={(value: number) => settings.setFontSize(value)} />
                 </FormGroup>
-                <p className={Classes.TEXT_MUTED}>The length uses the pixel scale at the reference pixel of the image.</p>
             </React.Fragment>
         );
     }
