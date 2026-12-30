@@ -914,3 +914,16 @@ describe("ScriptingStore", () => {
         });
     });
 });
+
+describe("getWindowSummary", () => {
+    const makeStore = () => new ScriptingStore({frames: [{filename: "a.fits"}, {filename: "b.fits"}]} as unknown as AppStore);
+
+    test("names the images, and does not count as a script that uses the window", () => {
+        const store = makeStore();
+        store.receive({target: "scripting", action: "getWindowSummary", parameters: "[]"});
+        expect(store.getWindowSummary()).toEqual({images: ["a.fits", "b.fits"]});
+        expect(store.connection.isShown).toBe(false);
+        store.receive({target: "scripting", action: "describe", parameters: "[]"});
+        expect(store.connection.isShown).toBe(true);
+    });
+});

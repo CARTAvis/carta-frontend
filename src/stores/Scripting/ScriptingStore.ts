@@ -157,6 +157,10 @@ export class ScriptingStore {
             this.connection.noteRefusal();
             throw new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA");
         }
+        // A script asks all windows this to find the one it wants. The others are not in use then.
+        if (target === "scripting" && action === "getWindowSummary") {
+            return;
+        }
         this.connection.noteRequest(action ?? "", target ?? "", parameters ?? "", isReadingAction(action ?? ""));
     }
 
@@ -170,6 +174,11 @@ export class ScriptingStore {
             throw new ScriptingError("invalid_settings", "Give the name as text", "name");
         }
         this.connection.introduce(name);
+    };
+
+    /** Returns what a script needs to tell the windows apart: the file names of the images, in the order of the image list. */
+    getWindowSummary = (): {images: string[]} => {
+        return {images: this.appStore.frames.map(({filename}) => filename)};
     };
 
     /** Returns the version of this interface and its methods. */
@@ -1238,6 +1247,7 @@ export class ScriptingStore {
     /** The methods that `describe` lists. */
     private static readonly Methods: Record<string, MethodDescription> = {
         describe: {params: [], job: false},
+        getWindowSummary: {params: [], job: false},
         startMoments: {params: ["fileId", "settings", "options"], job: true},
         startPv: {params: ["fileId", "settings", "options"], job: true},
         startImageFitting: {params: ["fileId", "regionId", "settings", "options"], job: true},
