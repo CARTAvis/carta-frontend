@@ -26,9 +26,9 @@ describe("preferences for scripts", () => {
 
     test("read the values in effect, and what a script can do with each", () => {
         expect(store.getPreferences(["theme", "astColor", "codeSnippetsEnabled"])).toEqual({
-            theme: {label: "Global: theme", accepts: "one of: auto, light, dark", value: "auto", isSessionOnly: false, scope: "user"},
-            astColor: {label: "WCS overlay: color", accepts: "a color, such as #808080 or auto-blue, which fits the theme", value: "auto-blue", isSessionOnly: false, scope: "session"},
-            codeSnippetsEnabled: {label: undefined, accepts: "true or false", value: false, isSessionOnly: false, scope: "none"}
+            theme: {label: "Global: theme", accepts: "one of: auto, light, dark", value: "auto", isSessionOnly: false, isStored: false, scope: "user"},
+            astColor: {label: "WCS overlay: color", accepts: "a color, such as #808080 or auto-blue, which fits the theme", value: "auto-blue", isSessionOnly: false, isStored: false, scope: "session"},
+            codeSnippetsEnabled: {label: undefined, accepts: "true or false", value: false, isSessionOnly: false, isStored: false, scope: "none"}
         });
         const all = store.getPreferences();
         expect(Object.keys(all).length).toBeGreaterThan(90);
@@ -45,14 +45,14 @@ describe("preferences for scripts", () => {
         stored.mockClear();
         await store.setPreference("regionLineWidth", 6, {isSessionOnly: true});
         expect(stored).not.toHaveBeenCalled();
-        expect(valueOf("regionLineWidth")).toMatchObject({value: 6, isSessionOnly: true, scope: "session"});
+        expect(valueOf("regionLineWidth")).toMatchObject({value: 6, isSessionOnly: true, isStored: true, scope: "session"});
         await store.resetPreferences(["regionLineWidth"], {isSessionOnly: true});
         expect(valueOf("regionLineWidth")).toMatchObject({value: 4, isSessionOnly: false});
 
         const cleared = rs.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
         await store.resetPreferences(["regionLineWidth"]);
         expect(cleared).toHaveBeenCalledWith(["regionLineWidth"]);
-        expect(valueOf("regionLineWidth").value).toBe(2);
+        expect(valueOf("regionLineWidth")).toMatchObject({value: 2, isStored: false});
     });
 
     test("tell the user what is stored, with the old and the new value, and nothing about this session only", async () => {

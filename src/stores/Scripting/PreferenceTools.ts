@@ -91,6 +91,8 @@ export interface ScriptingPreference {
     value: unknown;
     /** Whether the value is for this session only, in place of the value that the user has stored. */
     isSessionOnly: boolean;
+    /** Whether the user has stored a value, also when one for this session hides it. Otherwise the default of CARTA applies. */
+    isStored: boolean;
     /** Whether a script can set the preference: for the user, for this session too, or not at all. */
     scope: "user" | "session" | "none";
 }
@@ -224,6 +226,7 @@ export function getPreferences({preferenceStore}: AppStore, names?: string[] | n
                 accepts: describe(key),
                 value: readerOf(key)?.(preferenceStore) ?? null,
                 isSessionOnly: preferenceStore.sessionPreferences.has(key),
+                isStored: preferenceStore.preferences.has(key),
                 scope: Object.hasOwn(PERMISSIONS, key) ? "none" : Object.hasOwn(SESSION_PREFERENCES, key) ? "session" : "user"
             }
         ])
