@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
-import {ConnectionStatus, ImageType, Polarizations} from "enums";
+import {ConnectionStatus, ImageType, Polarizations, SpectralType} from "enums";
 import {RequestError} from "services";
 import {AppStore, type LightCurveResult, ScriptingStore, TimeSeriesStore} from "stores";
 import {LightCurveMethod} from "stores/LightCurve/measurement";
@@ -205,6 +205,23 @@ describe("light curves of scripts", () => {
         expect(stokes).toBe("Q");
         expect(points[0]).toMatchObject({fileId: 1, value: null, problem: "The image does not have this polarization"});
         expect(refusalOf(() => start({method: "pointSource", stokes: "U", fileIds: [1, 6]}))).toMatchObject({parameter: "settings.stokes"});
+    });
+
+    test("use the matching channel in images that are matched in the spectrum, and the shown one in the others", async () => {
+        const matched = MakeFrame(11, {obsTimeMjdUtc: 1});
+        const short = MakeFrame(12, {obsTimeMjdUtc: 2, numChannels: 4, requiredChannel: 1});
+        const other = MakeFrame(13, {obsTimeMjdUtc: 3, requiredChannel: 2});
+        const source = MakeFrame(10, {obsTimeMjdUtc: 0, spectralSiblings: [matched, short]});
+        appStore.spectralMatchingType = SpectralType.CHANNEL;
+        state.frames = [source, matched, short, other];
+        const {settings} = await start({method: "statistics", channel: 7, fileIds: [10, 11, 12, 13]}, 10);
+        expect(sentImages().map(({plane}: any) => [plane.fileId, plane.channel])).toEqual([
+            [10, 7],
+            [11, 7],
+            [12, 3],
+            [13, 2]
+        ]);
+        expect(settings).toMatchObject({channel: 7, fileIds: [10, 11, 12, 13]});
     });
 
     test("fail when no image can be measured, with the reason of the backend", async () => {
