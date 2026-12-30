@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed Enter in an empty image arithmetic field closing the open images ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 * Fixed saving an image ignoring the chosen channel range when one of its limits is zero ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 * Fixed the polarization choice for saving an image carrying over to another image, where it meant other polarizations ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
+* Fixed the image of a popped-out image viewer not following zooming, panning and resizing while the main window is hidden, such as on another macOS desktop ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
+* Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed the remaining files of a URL not being opened after one of them fails ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 * Fixed the polarization not being recognized in file names with digits after it, such as `cube_Q_1.fits`, when combining images ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 * Fixed the dialog that combines polarizations treating the HDUs of one file as the same file, and accepting an empty selection ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).

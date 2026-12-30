@@ -86,6 +86,26 @@ describe("RegionViewComponent", () => {
         component.componentWillUnmount();
     });
 
+    test("listens to drags in the popout window that it moved to when the pointer enters", () => {
+        const popoutWindow = {addEventListener: rs.fn(), removeEventListener: rs.fn()};
+        let ownerWindow: unknown = window;
+        (component as any).stageRef.current.container = () => ({ownerDocument: {defaultView: ownerWindow}});
+        (component as any).syncStage = rs.fn();
+        (component as any).frame.regionSet.regions = [];
+        component.componentDidMount();
+        ownerWindow = popoutWindow;
+
+        const {onPointerEnter} = (component.render() as any).props;
+        onPointerEnter();
+        const added = popoutWindow.addEventListener.mock.calls;
+        expect(added.map(([type]) => type)).toEqual(expect.arrayContaining(["mousemove", "mouseup", "touchmove", "touchend"]));
+
+        // Entering again must not leave each listener there twice.
+        const numAdded = added.length;
+        onPointerEnter();
+        expect(popoutWindow.removeEventListener).toHaveBeenCalledTimes(numAdded);
+    });
+
     test("ends the movement of the reference that a drag of a matched image starts", () => {
         const reference = {center: {x: 0, y: 0}, requiredFrameView: {}, startMoving: rs.fn(), endMoving: rs.fn()};
         const [startMoving, endMoving] = [rs.fn(), rs.fn()];
