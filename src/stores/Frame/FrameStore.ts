@@ -3870,9 +3870,10 @@ export class FrameStore {
             this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
             // Keep the angular size of the view if the pixel sizes are different
             const {scale} = this.spatialTransform;
+            const zoomScale = isFinite(scale) && scale > 0 ? scale : 1;
             const {axisZoomLevel} = this.spatialReference;
-            this.zoomLevel = this.spatialReference.zoomLevel * scale;
-            this.axisZoomLevel = {x: axisZoomLevel.x * scale, y: axisZoomLevel.y * scale};
+            this.zoomLevel = this.spatialReference.zoomLevel * zoomScale;
+            this.axisZoomLevel = {x: axisZoomLevel.x * zoomScale, y: axisZoomLevel.y * zoomScale};
             this.zoomAxis = this.spatialReference.zoomAxis;
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;

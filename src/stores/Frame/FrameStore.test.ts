@@ -265,6 +265,40 @@ describe("FrameStore", () => {
             expect(secondary.axisZoomLevel.y).toBeCloseTo(reference.axisZoomLevel.y / 2);
         });
 
+        test("keeps the size of the view when an image with smaller pixels becomes the spatial reference", () => {
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            // Simulate promoting the secondary image to spatial reference
+            secondary.clearSpatialReference();
+            expect(reference.setSpatialReference(secondary)).toBe(true);
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(2);
+        });
+
+        test("falls back to scale 1 when unmatching with a non-finite or zero transform scale", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            const spy = rs.spyOn(FrameStore.prototype, "spatialTransform", "get").mockReturnValue({
+                scale: 0,
+                transformCoordinate: (coord: {x: number; y: number}) => coord
+            } as any);
+
+            try {
+                secondary.clearSpatialReference();
+            } finally {
+                spy.mockRestore();
+            }
+
+            expect(secondary.zoomLevel).toBe(4);
+            expect(secondary.axisZoomLevel).toEqual(reference.axisZoomLevel);
+        });
+
         test("requests the value at the cursor of the reference when an image is matched", () => {
             const [reference, secondary] = [createFrame(1), createFrame(2)];
             runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 11, y: 1}} as any));
