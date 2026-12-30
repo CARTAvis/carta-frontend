@@ -72,9 +72,91 @@ export const CYCLIC_COLOR_MAPS: ColormapGroup = {title: "Cyclic", colormaps: [Co
 /** The colormaps of the menu, in its order */
 export const COLOR_MAP_GROUPS: ColormapGroup[] = [
     {title: "Perceptually uniform", colormaps: [ColorMap.Cividis, ColorMap.Inferno, ColorMap.Magma, ColorMap.Plasma, ColorMap.Viridis]},
-    {title: "Sequential", colormaps: [ColorMap.Afmhot, ColorMap.Blues, ColorMap.Bone, ColorMap.Cubehelix, ColorMap.GistHeat, ColorMap.Gray, ColorMap.Greens, ColorMap.Greys, ColorMap.Hot, ColorMap.Reds]},
-    {title: "Diverging", colormaps: [ColorMap.Berlin, ColorMap.Coolwarm, ColorMap.Managua, ColorMap.RdBu, ColorMap.RdGy, ColorMap.RdYlBu, ColorMap.Seismic, ColorMap.Spectral, ColorMap.Vanimo]},
-    {title: "Rainbow and others", colormaps: [ColorMap.GistStern, ColorMap.Gnuplot, ColorMap.Gnuplot2, ColorMap.Jet, ColorMap.NipySpectral, ColorMap.Rainbow, ColorMap.Tab10, ColorMap.Turbo]},
+    {
+        title: "Sequential",
+        colormaps: [
+            ColorMap.Afmhot,
+            ColorMap.Autumn,
+            ColorMap.Binary,
+            ColorMap.Blues,
+            ColorMap.Bone,
+            ColorMap.BuGn,
+            ColorMap.BuPu,
+            ColorMap.Cool,
+            ColorMap.Copper,
+            ColorMap.Cubehelix,
+            ColorMap.GistGray,
+            ColorMap.GistHeat,
+            ColorMap.GistYarg,
+            ColorMap.GnBu,
+            ColorMap.Gray,
+            ColorMap.Greens,
+            ColorMap.Greys,
+            ColorMap.Hot,
+            ColorMap.Oranges,
+            ColorMap.OrRd,
+            ColorMap.Pink,
+            ColorMap.PuBu,
+            ColorMap.PuBuGn,
+            ColorMap.PuRd,
+            ColorMap.Purples,
+            ColorMap.RdPu,
+            ColorMap.Reds,
+            ColorMap.Spring,
+            ColorMap.Summer,
+            ColorMap.Winter,
+            ColorMap.Wistia,
+            ColorMap.YlGn,
+            ColorMap.YlGnBu,
+            ColorMap.YlOrBr,
+            ColorMap.YlOrRd
+        ]
+    },
+    {
+        title: "Diverging",
+        colormaps: [
+            ColorMap.Berlin,
+            ColorMap.BrBG,
+            ColorMap.Bwr,
+            ColorMap.Coolwarm,
+            ColorMap.Managua,
+            ColorMap.PiYG,
+            ColorMap.PRGn,
+            ColorMap.PuOr,
+            ColorMap.RdBu,
+            ColorMap.RdGy,
+            ColorMap.RdYlBu,
+            ColorMap.RdYlGn,
+            ColorMap.Seismic,
+            ColorMap.Spectral,
+            ColorMap.Vanimo
+        ]
+    },
+    {
+        title: "Rainbow and others",
+        colormaps: [
+            ColorMap.Brg,
+            ColorMap.CMRmap,
+            ColorMap.Flag,
+            ColorMap.GistEarth,
+            ColorMap.GistNcar,
+            ColorMap.GistRainbow,
+            ColorMap.GistStern,
+            ColorMap.Gnuplot,
+            ColorMap.Gnuplot2,
+            ColorMap.Jet,
+            ColorMap.NipySpectral,
+            ColorMap.Ocean,
+            ColorMap.Prism,
+            ColorMap.Rainbow,
+            ColorMap.Terrain,
+            ColorMap.Turbo
+        ]
+    },
+    {
+        title: "Qualitative",
+        colormaps: [ColorMap.Accent, ColorMap.Dark2, ColorMap.OkabeIto, ColorMap.Paired, ColorMap.Pastel1, ColorMap.Pastel2, ColorMap.Set1, ColorMap.Set2, ColorMap.Set3, ColorMap.Tab10, ColorMap.Tab20, ColorMap.Tab20b, ColorMap.Tab20c]
+    },
     CYCLIC_COLOR_MAPS
 ];
 

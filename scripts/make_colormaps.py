@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "matplotlib>=3.10",
+#     "matplotlib>=3.11",
 #     "numpy>=1.25",
 # ]
 # ///
@@ -22,7 +22,7 @@ Usage (python):
     python make_colormaps.py --out FILE   # Output to custom path
 
 For Python users, it is best to install dependencies matching the script header
-(python>=3.11, matplotlib>=3.10, numpy>=1.25) before running directly.
+(python>=3.11, matplotlib>=3.11, numpy>=1.25) before running directly.
 """
 
 import argparse

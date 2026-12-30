@@ -4,10 +4,11 @@ import {type ItemListRenderer, type ItemRenderer, Select} from "@blueprintjs/sel
 import Sketch from "@uiw/react-color-sketch";
 import classNames from "classnames";
 import * as _ from "lodash";
+import {observer} from "mobx-react";
 // Static assets
 import allMaps from "static/allmaps.png";
 
-import {AppStore} from "stores";
+import {AppStore, PreferenceStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
 import {COLOR_MAP_GROUPS, COLOR_MAPS_ALL, COLOR_MAPS_MONO, CYCLIC_COLOR_MAPS} from "utilities";
 
@@ -31,35 +32,56 @@ interface ColormapComponentProps {
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const ColorMapSelect = Select<string>;
-const COLORMAP_POPOVER_PROPS: Partial<PopoverProps> = {minimal: true, position: "auto-end", popoverClassName: "colormap-select-popover"};
+export const COLORMAP_POPOVER_PROPS: Partial<PopoverProps> = {minimal: true, position: "auto-end", popoverClassName: "colormap-select-popover colormap-search-popover"};
 const ADDITIONAL_COLOR_MAPS = [...COLOR_MAPS_MONO.keys(), RenderConfigStore.COLOR_MAPS_CUSTOM, RenderConfigStore.COLOR_MAPS_PANEL];
 
-/** Returns the colormaps of the menu, in groups. The cyclic ones come first for angles. */
-function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean) {
-    const groups: {title?: string; colormaps: string[]}[] = isAngle ? [CYCLIC_COLOR_MAPS, ...COLOR_MAP_GROUPS.filter(group => group !== CYCLIC_COLOR_MAPS)] : [...COLOR_MAP_GROUPS];
+interface MenuGroup {
+    title?: string;
+    colormaps: string[];
+}
+
+/** Returns the colormaps of the menu, in groups. The favorites come first, and then the cyclic ones for angles. A favorite is not in its own group again. */
+function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean, favorites: string[]) {
+    const ordered = isAngle ? [CYCLIC_COLOR_MAPS, ...COLOR_MAP_GROUPS.filter(group => group !== CYCLIC_COLOR_MAPS)] : COLOR_MAP_GROUPS;
+    const others = ordered.map(({title, colormaps}) => ({title, colormaps: colormaps.filter(colormap => !favorites.includes(colormap))}));
+    const groups: MenuGroup[] = [{title: "Favorites", colormaps: favorites}, ...others].filter(({colormaps}) => colormaps.length);
     if (hasAdditionalColor) {
         groups.push({colormaps: ADDITIONAL_COLOR_MAPS});
     }
     return {groups, items: groups.flatMap(({colormaps}) => colormaps)};
 }
 
-export const ColormapComponent: React.FC<ColormapComponentProps> = props => {
+/** Whether a search finds a colormap */
+export function matchesName(query: string, colormap: string): boolean {
+    return colormap.toLowerCase().includes(query.trim().toLowerCase());
+}
+
+/** Shows the found colormaps under the titles of their groups */
+export function renderColormapGroups(groups: MenuGroup[]): ItemListRenderer<string> {
+    return ({items, filteredItems, renderItem, itemsParentRef, menuProps}) => {
+        const found = groups.map(({title, colormaps}) => ({title, colormaps: colormaps.filter(colormap => filteredItems.includes(colormap))})).filter(({colormaps}) => colormaps.length);
+        return (
+            <Menu role="listbox" {...menuProps} ulRef={itemsParentRef}>
+                {found.map(({title, colormaps}, i) => (
+                    <React.Fragment key={title ?? ""}>
+                        {(title || i > 0) && <MenuDivider title={title} />}
+                        {colormaps.map(colormap => renderItem(colormap, items.indexOf(colormap)))}
+                    </React.Fragment>
+                ))}
+                {!found.length && <MenuItem disabled={true} text="No results" />}
+            </Menu>
+        );
+    };
+}
+
+export const ColormapComponent: React.FC<ColormapComponentProps> = observer(props => {
     const [activeItem, setActiveItem] = React.useState(props.selectedColormap);
     const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
     // Keep the lists between renders. A new list makes the menu preview its first colormap.
     const {isAngle = false, enableAdditionalColor: hasAdditionalColor = false} = props;
-    const {groups, items} = React.useMemo(() => getColormapGroups(isAngle, hasAdditionalColor), [isAngle, hasAdditionalColor]);
-
-    const renderColormapList: ItemListRenderer<string> = ({renderItem, itemsParentRef, menuProps}) => (
-        <Menu role="listbox" {...menuProps} ulRef={itemsParentRef}>
-            {groups.map(({title, colormaps}, i) => (
-                <React.Fragment key={i}>
-                    {(title || i > 0) && <MenuDivider title={title} />}
-                    {colormaps.map(colormap => renderItem(colormap, items.indexOf(colormap)))}
-                </React.Fragment>
-            ))}
-        </Menu>
-    );
+    const {favoriteColormaps} = PreferenceStore.Instance;
+    const {groups, items} = React.useMemo(() => getColormapGroups(isAngle, hasAdditionalColor, favoriteColormaps), [isAngle, hasAdditionalColor, favoriteColormaps]);
+    const [query, setQuery] = React.useState("");
 
     React.useEffect(() => {
         if (!isDropdownOpen) {
@@ -138,6 +160,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = props => {
             setIsDropdownOpen(isOpen);
             if (isOpen) {
                 setActiveItem(props.selectedColormap);
+                setQuery("");
             }
             props.onDropdownOpenChange?.(isOpen);
         }
@@ -150,16 +173,19 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = props => {
             activeItem={activeItem}
             onActiveItemChange={handleActiveItemChange}
             popoverProps={popoverProps}
-            filterable={false}
+            query={query}
+            onQueryChange={setQuery}
+            resetOnQuery={false}
+            itemPredicate={(text, colormap) => (colormap === RenderConfigStore.COLOR_MAPS_PANEL ? !text.trim() : matchesName(text, colormap))}
             items={items}
             onItemSelect={props.onColormapSelect}
             itemRenderer={renderColormapSelectItem}
-            itemListRenderer={renderColormapList}
+            itemListRenderer={renderColormapGroups(groups)}
         >
             <Button disabled={props.disabled} text={colormapBlock} endIcon="double-caret-vertical" alignText={"right"} data-testid="colormap-dropdown" />
         </ColorMapSelect>
     );
-};
+});
 
 export const ColormapBlock = ({
     colormap,

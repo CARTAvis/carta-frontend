@@ -60,6 +60,7 @@ export enum ColorMap {
     Managua = "managua",
     NipySpectral = "nipy_spectral",
     Ocean = "ocean",
+    OkabeIto = "okabe_ito",
     Oranges = "oranges",
     OrRd = "OrRd",
     Paired = "paired",

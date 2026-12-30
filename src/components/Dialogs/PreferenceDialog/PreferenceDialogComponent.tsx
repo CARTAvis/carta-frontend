@@ -15,6 +15,7 @@ import {
     ColormapComponent,
     ColorPickerComponent,
     copyToClipboardWithToast,
+    FavoriteColormapsComponent,
     PointShapeSelectComponent,
     SafeNumericInput,
     ScalingParameterControlComponent,
@@ -415,6 +416,9 @@ export class PreferenceDialogComponent extends React.Component {
                         selectedCustomColor={preference.colormapHex}
                         customColorStart={preference.colormapHexStart}
                     />
+                </FormGroup>
+                <FormGroup inline={true} label="Favorite colormaps">
+                    <FavoriteColormapsComponent />
                 </FormGroup>
                 <FormGroup inline={true} label={sessionLabel(PreferenceDialogTabs.RENDER_CONFIG, "Invert colormap", PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED)}>
                     <Switch

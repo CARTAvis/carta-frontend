@@ -11,8 +11,8 @@ describe("colormaps", () => {
         expect(COLOR_MAPS_ALL.slice(NUM_TEXTURE_COLOR_MAPS)).toEqual([...COLOR_MAPS_MONO.keys()]);
     });
 
-    test("are in the menu once", () => {
+    test("are all in the menu, once", () => {
         expect(new Set(COLOR_MAPS_SELECTED).size).toBe(COLOR_MAPS_SELECTED.length);
-        expect(COLOR_MAPS_SELECTED.every(name => COLOR_MAPS_ALL.includes(name))).toBe(true);
+        expect(COLOR_MAPS_SELECTED.slice().sort()).toEqual(COLOR_MAPS_ALL.slice(0, NUM_TEXTURE_COLOR_MAPS).sort());
     });
 });

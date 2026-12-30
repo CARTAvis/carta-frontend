@@ -31,6 +31,7 @@ const DESCRIPTIONS: Partial<Record<PreferenceKeys, string>> = {
     [PreferenceKeys.LAYOUT]: "the name of a layout",
     [PreferenceKeys.REGION_TYPE]: `one of: ${[CARTA.RegionType.POINT, CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE, CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.ANNULUS, CARTA.RegionType.POLYGON].map(type => `${type} (${CARTA.RegionType[type].toLowerCase()})`).join(", ")}`,
     [PreferenceKeys.STATISTICS]: "a list of the numbers of extra statistics: 19 (median), 20 (median absolute deviation), 21 (interquartile range), 22 (first quartile), 23 (third quartile)",
+    [PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS]: "a list of names of colormaps, such as viridis",
     [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: "a percentage of the height, such as 60%"
 };
 
@@ -69,6 +70,7 @@ const USER_PREFERENCES: Partial<Record<PreferenceKeys, {label: string; valueOf: 
     [PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT]: {label: "Performance: PV preview cube size limit", valueOf: p => p.pvPreviewCubeSizeLimit},
     [PreferenceKeys.STATS_PANEL_ENABLED]: {label: "Performance: statistics panel", valueOf: p => p.isStatsPanelEnabled},
     [PreferenceKeys.STATS_PANEL_MODE]: {label: "Performance: mode of the statistics panel", valueOf: p => p.statsPanelMode},
+    [PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS]: {label: "Render: favorite colormaps", valueOf: p => p.favoriteColormaps},
     [PreferenceKeys.STATISTICS]: {label: "Statistics: extra quantities", valueOf: p => p.extraStatistics},
     [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: {label: "Catalog: position of the table separator", valueOf: p => p.catalogTableSeparatorPosition},
     [PreferenceKeys.CHECK_NEW_RELEASE]: {label: "Check for new releases", valueOf: p => p.shouldCheckNewRelease}

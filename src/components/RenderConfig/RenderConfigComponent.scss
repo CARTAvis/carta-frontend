@@ -15,6 +15,10 @@
     }
 }
 
+.colormap-search-popover .#{$ns}-menu {
+    max-height: 360px;
+}
+
 .render-config-container {
     display: flex;
     width: 100%;

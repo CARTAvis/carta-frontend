@@ -1,8 +1,14 @@
 import {Classes} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen} from "@testing-library/react";
+import {runInAction} from "mobx";
+
+import {PreferenceKeys} from "enums";
+import {ApiService} from "services";
+import {PreferenceStore} from "stores";
 
 import {ColormapComponent} from "./ColormapComponent";
+import {FavoriteColormapsComponent} from "./FavoriteColormapsComponent";
 
 describe("ColormapComponent hover preview", () => {
     beforeEach(() => {
@@ -87,7 +93,7 @@ describe("ColormapComponent groups", () => {
     test("has a title for each group", () => {
         render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} />);
         fireEvent.click(screen.getByTestId("colormap-dropdown"));
-        for (const title of ["Perceptually uniform", "Sequential", "Diverging", "Rainbow and others", "Cyclic"]) {
+        for (const title of ["Perceptually uniform", "Sequential", "Diverging", "Rainbow and others", "Qualitative", "Cyclic"]) {
             expect(screen.getByRole("heading", {name: title})).toBeInTheDocument();
         }
     });
@@ -96,4 +102,64 @@ describe("ColormapComponent groups", () => {
         const names = namesOf({enableAdditionalColor: true});
         expect(names.indexOf("Red")).toBeGreaterThan(names.indexOf("hsv"));
     });
+});
+
+describe("favorite colormaps", () => {
+    const {preferences} = PreferenceStore.Instance;
+    const save = (value: unknown) => runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, value));
+    const names = () => screen.getAllByRole("menuitem").map(item => item.textContent);
+
+    afterEach(() => {
+        runInAction(() => preferences.delete(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS));
+        rs.restoreAllMocks();
+    });
+
+    test("are first in the menu, and not again in their groups", () => {
+        save(["twilight", "gray", "unknown", "viridis"]);
+        render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} isAngle={true} />);
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+        expect(screen.getByRole("heading", {name: "Favorites"})).toBeInTheDocument();
+        expect(names().slice(0, 5)).toEqual(["viridis", "gray", "twilight", "twilight_shifted", "hsv"]);
+        expect(names().filter(name => name === "gray")).toHaveLength(1);
+    });
+
+    test("does not preview a colormap when the favorites change", () => {
+        const onColormapHover = rs.fn();
+        render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} onColormapHover={onColormapHover} />);
+        act(() => save(["gray"]));
+        expect(onColormapHover).not.toHaveBeenCalled();
+    });
+
+    test("are chosen with ticks in a menu that stays open", () => {
+        const setPreference = rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        render(<FavoriteColormapsComponent />);
+        const dropdown = screen.getByTestId("favorite-colormaps-dropdown");
+        expect(dropdown).toHaveTextContent("None");
+        fireEvent.click(dropdown);
+        const item = (name: string) => screen.getByRole("menuitemcheckbox", {name: new RegExp(`${name}$`)});
+        fireEvent.click(item("viridis"));
+        fireEvent.click(item("cividis"));
+        expect(setPreference).toHaveBeenLastCalledWith(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, ["cividis", "viridis"]);
+        expect(dropdown).toHaveTextContent("2 selected");
+        expect(item("viridis")).toHaveAttribute("aria-checked", "true");
+        fireEvent.click(item("viridis"));
+        expect(item("viridis")).toHaveAttribute("aria-checked", "false");
+        expect(dropdown).toHaveTextContent("1 selected");
+    });
+});
+
+test("a search finds colormaps by a part of their name, and shows only the titles of their groups", () => {
+    const onColormapSelect = rs.fn();
+    render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={onColormapSelect} enableAdditionalColor={true} />);
+    fireEvent.click(screen.getByTestId("colormap-dropdown"));
+    const search = screen.getByRole("combobox");
+    fireEvent.change(search, {target: {value: " YLO"}});
+    expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual(["YlOrBr", "YlOrRd"]);
+    expect(screen.getAllByRole("heading").map(title => title.textContent)).toEqual(["Sequential"]);
+    expect(screen.queryByText("Color panel")).not.toBeInTheDocument();
+    fireEvent.change(search, {target: {value: "nothing"}});
+    expect(screen.getByText("No results")).toBeInTheDocument();
+    fireEvent.change(search, {target: {value: "ylorr"}});
+    fireEvent.click(screen.getByText("YlOrRd"));
+    expect(onColormapSelect.mock.calls[0][0]).toBe("YlOrRd");
 });

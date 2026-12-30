@@ -48,6 +48,7 @@ import {
     ZoomPoint
 } from "models";
 import {ApiService} from "services";
+import {COLOR_MAPS_SELECTED} from "utilities/color/constants";
 import {isClipRule} from "utilities/scaling/clipRules";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
 import {setNumberFormatSource} from "utilities/units/numberFormat";
@@ -483,6 +484,12 @@ export class PreferenceStore {
 
     @computed get colormap(): string {
         return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP) ?? DEFAULTS.RENDER_CONFIG.colormap;
+    }
+
+    /** The colormaps that the menus show first, in the order of the menu */
+    @computed get favoriteColormaps(): string[] {
+        const favorites = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS);
+        return Array.isArray(favorites) ? COLOR_MAPS_SELECTED.filter(colormap => favorites.includes(colormap)) : [];
     }
 
     @computed get isColormapInverted(): boolean {
@@ -1103,6 +1110,7 @@ export class PreferenceStore {
             PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
+            PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS,
             PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX,
             PreferenceKeys.RENDER_CONFIG_PERCENTILE,
             PreferenceKeys.RENDER_CONFIG_CLIP_RULE,

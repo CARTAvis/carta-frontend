@@ -46,6 +46,10 @@ Wistia
     Source: https://github.com/wistia/heatmap-palette, in Matplotlib
     License: MIT
 
+okabe_ito
+    Source: Masataka Okabe and Kei Ito, Color Universal Design, https://jfly.uni-koeln.de/color/, in Matplotlib
+    License: Matplotlib license
+
 tab10, tab20, tab20b, tab20c
     Source: Vega, https://github.com/vega/vega, in Matplotlib
     License: BSD 3-Clause
