@@ -114,3 +114,25 @@ test("LinePlotComponent stops dragging a marker at a custom boundary of zero", (
     expect(component.dragBoundsFuncHorizontal({x: 0, y: 20}, {...marker, dragCustomBoundary: {yMin: 0}}).y).toBeCloseTo(50, -1);
     expect(component.dragBoundsFuncHorizontal({x: 0, y: 80}, {...marker, dragCustomBoundary: {yMax: 0}}).y).toBeCloseTo(50, -1);
 });
+
+describe("LinePlotComponent PNG export", () => {
+    test("draws the spectral lines solid after a dashed mean", () => {
+        let dash: number[] = [];
+        const strokes: number[][] = [];
+        const context = {setLineDash: (value: number[]) => (dash = value), stroke: () => strokes.push(dash)};
+        const ctx = new Proxy(context, {get: (target, key) => target[key as keyof typeof target] ?? (() => {}), set: () => true});
+        const composedCanvas = {getContext: () => ctx, toBlob: () => {}};
+        const ownerDocument = {createElement: () => composedCanvas, defaultView: window};
+        const component = new LinePlotComponent({data: []} as unknown as LinePlotComponentProps);
+        Object.assign(component, {
+            plotRef: {canvas: {ownerDocument, width: 10, height: 10}},
+            genChartBorder: () => undefined,
+            genMeanRMSForPngPlot: () => ({mean: {dash: [5], color: "green", x1: 0, x2: 10, y1: 5, y2: 5}}),
+            genSpectralLinesForPngPlot: () => [{x: 1, yBottom: 0, yTop: 10, color: "red", text: "CO"}]
+        });
+
+        component.exportImage();
+
+        expect(strokes).toEqual([[5], []]);
+    });
+});
