@@ -504,8 +504,7 @@ export class ImageFittingStore {
                 const centerXUnit = isCenterFixedX ? "" : formatTypeX === NumberFormatType.HMS ? "s" : "arcsec";
                 const centerYUnit = isCenterFixedY ? "" : formatTypeY === NumberFormatType.HMS ? "s" : "arcsec";
 
-                const fwhmValueWCS = this.getFwhmInArcsec(value.fwhm as Point2D, value.pa ?? 0, frame.pixelUnitSizeArcsec);
-                const fwhmErrorWCS = this.getFwhmInArcsec(error.fwhm as Point2D, value.pa ?? 0, frame.pixelUnitSizeArcsec);
+                const {value: fwhmValueWCS, error: fwhmErrorWCS} = this.getFwhmAndErrorInArcsec(value.fwhm as Point2D, error.fwhm as Point2D, value.pa, error.pa, frame.pixelUnitSizeArcsec);
                 const isValidFwhmValueWCS = !isNaN(fwhmValueWCS.x) && !isNaN(fwhmValueWCS.y) && isFinite(fwhmValueWCS.x) && isFinite(fwhmValueWCS.y);
                 const isValidFwhmErrorWCS = !isNaN(fwhmErrorWCS.x) && !isNaN(fwhmErrorWCS.y) && isFinite(fwhmErrorWCS.x) && isFinite(fwhmErrorWCS.y);
                 let fwhmUnit = AngularSizeUnit.ARCSEC;
@@ -558,16 +557,95 @@ export class ImageFittingStore {
     };
 
     /**
-     * Converts the lengths along the major (x) and the minor (y) axis from pixels to arcsec.
-     * If the pixels are not square, the length of a pixel depends on the direction of the axis.
-     * @param fwhm - The lengths in pixels.
-     * @param pa - The direction of the major axis in degrees, counter-clockwise from the y axis of the image.
-     * @param pixelSize - The size of a pixel in arcsec.
+     * Converts a 2D Gaussian's FWHM and its uncertainties from pixels to arcsec along the true
+     * major and minor axes on the sky. When pixels are not square, the pixel axes are no longer
+     * orthogonal on the sky, so we diagonalize the scaled covariance matrix S * Sigma_px * S^T.
      */
-    private getFwhmInArcsec = (fwhm: Point2D, pa: number, pixelSize: Point2D): Point2D => {
-        const cos = Math.cos((pa * Math.PI) / 180);
-        const sin = Math.sin((pa * Math.PI) / 180);
-        return {x: fwhm.x * Math.hypot(sin * pixelSize.x, cos * pixelSize.y), y: fwhm.y * Math.hypot(cos * pixelSize.x, sin * pixelSize.y)};
+    private getFwhmAndErrorInArcsec = (
+        fwhm: Point2D | null | undefined,
+        fwhmError: Point2D | null | undefined,
+        pa: number | null | undefined,
+        paError: number | null | undefined,
+        pixelSize: Point2D | null | undefined
+    ): {value: Point2D; error: Point2D} => {
+        const nan = {x: NaN, y: NaN};
+        if (!fwhm || !pixelSize || !isFinite(fwhm.x) || !isFinite(fwhm.y) || !isFinite(pixelSize.x) || !isFinite(pixelSize.y)) {
+            return {value: nan, error: nan};
+        }
+        const sx = Math.abs(pixelSize.x);
+        const sy = Math.abs(pixelSize.y);
+        // Square pixels preserve orthogonality and do not depend on PA (even if PA is NaN).
+        if (sx === sy) {
+            return {
+                value: {x: fwhm.x * sx, y: fwhm.y * sy},
+                error: fwhmError ? {x: fwhmError.x * sx, y: fwhmError.y * sy} : nan
+            };
+        }
+        const angleRad = ((pa ?? 0) * Math.PI) / 180;
+        if (!isFinite(angleRad)) {
+            return {value: nan, error: nan};
+        }
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+        const a = fwhm.x;
+        const b = fwhm.y;
+        // Images of pixel major/minor unit vectors under S = diag(sx, sy)
+        const wuX = -sin * sx;
+        const wuY = cos * sy;
+        const wvX = cos * sx;
+        const wvY = sin * sy;
+
+        const a2 = a * a;
+        const b2 = b * b;
+        const sxx = a2 * wuX * wuX + b2 * wvX * wvX;
+        const syy = a2 * wuY * wuY + b2 * wvY * wvY;
+        const sxy = a2 * wuX * wuY + b2 * wvX * wvY;
+
+        const trace = sxx + syy;
+        const det = (a * b * sx * sy) ** 2;
+        const disc = Math.sqrt(Math.max(0, trace * trace - 4 * det));
+        const major = Math.sqrt(Math.max(0, (trace + disc) / 2));
+        const minor = Math.sqrt(Math.max(0, (trace - disc) / 2));
+
+        if (!fwhmError || !isFinite(fwhmError.x) || !isFinite(fwhmError.y)) {
+            return {value: {x: major, y: minor}, error: nan};
+        }
+        // Unit eigenvectors e1 (major) and e2 (minor) of [[sxx, sxy], [sxy, syy]]
+        let e1X: number;
+        let e1Y: number;
+        if (disc === 0) {
+            // Degenerate sky circle: align e1 with the transformed pixel major axis wu
+            const wuNorm = Math.hypot(wuX, wuY);
+            e1X = wuNorm > 0 ? wuX / wuNorm : 0;
+            e1Y = wuNorm > 0 ? wuY / wuNorm : 1;
+        } else {
+            const phi = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+            e1X = Math.cos(phi);
+            e1Y = Math.sin(phi);
+        }
+        const e2X = -e1Y;
+        const e2Y = e1X;
+
+        const errA = fwhmError.x;
+        const errB = fwhmError.y;
+        const errTheta = paError !== null && paError !== undefined && isFinite(paError) ? (paError * Math.PI) / 180 : 0;
+
+        const axisError = (axisLen: number, ex: number, ey: number): number => {
+            const dotU = ex * wuX + ey * wuY;
+            const dotV = ex * wvX + ey * wvY;
+            if (axisLen > 0) {
+                const dDa = (a / axisLen) * dotU * dotU;
+                const dDb = (b / axisLen) * dotV * dotV;
+                const dDtheta = ((b2 - a2) / axisLen) * dotU * dotV;
+                return Math.hypot(dDa * errA, dDb * errB, dDtheta * errTheta);
+            }
+            return Math.hypot(Math.abs(dotU) * errA, Math.abs(dotV) * errB);
+        };
+
+        return {
+            value: {x: major, y: minor},
+            error: {x: axisError(major, e1X, e1Y), y: axisError(minor, e2X, e2Y)}
+        };
     };
 
     /**

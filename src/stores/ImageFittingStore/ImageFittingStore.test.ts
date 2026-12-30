@@ -306,15 +306,13 @@ describe("ImageFittingStore results of an image without square pixels", () => {
     afterEach(() => rs.restoreAllMocks());
 
     /** The FWHM of the major and the minor axis in arcsec, with pixels of 1 x 0.5 arcsec, and their errors. */
-    const getFwhm = (fwhm: {x: number; y: number}, pa: number) => {
+    const getFwhm = (fwhm: {x: number; y: number}, pa: number, paError = 0, pixelUnitSizeArcsec = {x: 1, y: 0.5}) => {
         const setFittingResult = rs.fn((_results: string) => {});
-        const pixelUnitSizeArcsec = {x: 1, y: 0.5};
         const frame = {
             filename: "test.fits",
             requiredUnit: "K",
             wcsInfoForTransformation: 1,
             pixelUnitSizeArcsec,
-            getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * pixelUnitSizeArcsec.x, y: size.y * pixelUnitSizeArcsec.y}),
             setFittingResult,
             setFittingLog: rs.fn(),
             setFittingResultRegionParams: rs.fn()
@@ -322,7 +320,7 @@ describe("ImageFittingStore results of an image without square pixels", () => {
         const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
         const value = {center: {x: 0, y: 0}, amp: 1, fwhm, pa};
-        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, fwhm: {x: 0.2, y: 0.2}}], 0, 0, [], [], "");
+        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, fwhm: {x: 0.2, y: 0.2}, pa: paError}], 0, 0, [], [], "");
         const lines = setFittingResult.mock.calls[0][0].split("\n");
         return ["FWHM Major", "FWHM Minor"].map(name =>
             lines
@@ -336,10 +334,32 @@ describe("ImageFittingStore results of an image without square pixels", () => {
     test.each([
         ["along the y axis", {x: 20, y: 10}, 0, [10, 0.1], [10, 0.2]],
         ["along the x axis", {x: 20, y: 10}, 90, [20, 0.2], [5, 0.1]],
-        // A pixel length along a diagonal is sqrt((1 + 0.25) / 2) arcsec
-        ["along the diagonal", {x: 20, y: 10}, 45, [15.811388, 0.158114], [7.905694, 0.158114]]
+        // Diagonalize S * Sigma_px * S^T: area is conserved at 100 arcsec^2
+        ["along the diagonal", {x: 20, y: 10}, 45, [16.622532, 0.152429], [6.015931, 0.107338]],
+        // 15x10 px at PA 0 becomes 7.5"x10", so major and minor swap on the sky
+        ["swapped major and minor axes", {x: 15, y: 10}, 0, [10, 0.2], [7.5, 0.1]]
     ])("converts the size of a source %s", (_name, fwhm, pa, major, minor) => {
         expect(getFwhm(fwhm, pa)).toEqual([major, minor]);
+    });
+
+    test("propagates position angle uncertainty on non-square pixels", () => {
+        expect(getFwhm({x: 20, y: 10}, 45, 1)).toEqual([
+            [16.622532, 0.204232],
+            [6.015931, 0.118074]
+        ]);
+    });
+
+    test("recovers the true sky FWHM of a 20x10 arcsec Gaussian at sky PA 45 deg", () => {
+        const [[major], [minor]] = getFwhm({x: 33.245065, y: 12.031861}, 19.329904) as [number[], number[]];
+        expect(major).toBeCloseTo(20, 4);
+        expect(minor).toBeCloseTo(10, 4);
+    });
+
+    test("keeps square-pixel FWHM valid when position angle is NaN", () => {
+        expect(getFwhm({x: 20, y: 10}, NaN, 0, {x: 0.5, y: 0.5})).toEqual([
+            [10, 0.1],
+            [5, 0.1]
+        ]);
     });
 });
 
