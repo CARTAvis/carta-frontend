@@ -270,6 +270,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed a region that the backend refused stopping a workspace from being saved ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
 * Fixed regions having the wrong size and rotation after they move to another reference image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed a stack overflow when the spatial reference changes to an image matched to the old one ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the number format and precision settings being offered for offset coordinates, which do not use them.
 * Fixed the center of offset coordinates being reset when images are matched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed a closed image staying in the shared color scale of the matched images ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed the Contour dialog keeping a closed image as its source after all images are closed ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).

@@ -290,8 +290,10 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
         // The settings are for all images, but they have no effect on an image without world coordinates.
         const isFrameWithoutWcs = Boolean(frame?.isNormalImage && !frame.isValidWcs);
         const isSystemDisabled = !global.isValidWcs || isFrameWithoutWcs;
-        const isNumberFormatDisabled = !numbers.isValidWcs || isFrameWithoutWcs;
+        const hasOffsetFormat = !!frame?.isOffsetCoord && global.system !== SystemType.Image;
+        const isNumberFormatDisabled = !numbers.isValidWcs || isFrameWithoutWcs || hasOffsetFormat;
         const disabledIfNoWcs = isSystemDisabled && "This image has no valid WCS data.";
+        const numberFormatHelp = hasOffsetFormat ? "The unit of offset coordinates follows the size of the view." : disabledIfNoWcs;
 
         const isPVImage = frame?.isPVImage;
 
@@ -672,7 +674,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         {numbers.isVisible && <AutoColorPickerComponent color={numbers.color} presetColors={SWATCH_COLORS} setColor={numbers.setColor} disableAlpha={true} />}
                     </FormGroup>
                 </Collapse>
-                <FormGroup inline={true} label="Custom format" disabled={isNumberFormatDisabled} helperText={disabledIfNoWcs}>
+                <FormGroup inline={true} label="Custom format" disabled={isNumberFormatDisabled} helperText={numberFormatHelp}>
                     <Switch checked={numbers.hasCustomFormat} disabled={isNumberFormatDisabled} onChange={ev => numbers.setCustomFormat(ev.currentTarget.checked)} />
                 </FormGroup>
                 <Collapse isOpen={numbers.hasCustomFormat && !isNumberFormatDisabled}>
@@ -699,7 +701,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                         />
                     </FormGroup>
                 </Collapse>
-                <FormGroup inline={true} label="Custom precision" disabled={isNumberFormatDisabled} helperText={disabledIfNoWcs}>
+                <FormGroup inline={true} label="Custom precision" disabled={isNumberFormatDisabled} helperText={numberFormatHelp}>
                     <Switch checked={numbers.hasCustomPrecision} disabled={isNumberFormatDisabled} onChange={ev => numbers.setCustomPrecision(ev.currentTarget.checked)} />
                 </FormGroup>
                 <Collapse isOpen={numbers.hasCustomPrecision && !isNumberFormatDisabled}>

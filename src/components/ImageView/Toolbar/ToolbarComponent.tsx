@@ -218,8 +218,9 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                     <MenuItem
                         key={text}
                         text={text}
-                        icon={isActive ? "tick" : "blank"}
-                        disabled={!overlay.isWcsCoordinates}
+                        // The unit of offset coordinates follows the size of the view.
+                        icon={isActive && !frame.isOffsetCoord ? "tick" : "blank"}
+                        disabled={!overlay.isWcsCoordinates || frame.isOffsetCoord}
                         onClick={() => {
                             overlay.numbers.setFormatX(x);
                             overlay.numbers.setFormatY(y);
