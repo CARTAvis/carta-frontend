@@ -9,7 +9,7 @@ A snippet is the body of an async JavaScript function that runs in the CARTA pag
 
 - `app` (also `carta`): the whole application state and its actions
 - `enums`: the enums of the frontend
-- `utils`: the utility functions of the frontend
+- `utils`: the utility functions and constants of the frontend, from `src/utilities/`
 - `parameters`: arguments from the URL, `{}` when there are none
 
 There is no stable, documented API behind `app`. It is the frontend's own store, and it changes between versions. So look up each function before you use it, and don't write one from memory.
@@ -22,14 +22,15 @@ Read the version that the user runs. `app.frontendVersion` gives it in the brows
 2. Otherwise keep a small copy. Without the history and the other folders it is about 25 MB:
 
     ```bash
-    REF=dev # or a tag, such as v6.0.0
+    REF=dev # or a tag, such as v6.0.0, or another branch
     DIR=~/.cache/carta-snippet/$REF
     if [ ! -d "$DIR" ]; then
         git -c advice.detachedHead=false clone -q --depth 1 --branch "$REF" --filter=blob:none --sparse https://github.com/CARTAvis/carta-frontend.git "$DIR"
         git -C "$DIR" sparse-checkout set src
-    elif [ "$REF" = dev ]; then
-        git -C "$DIR" fetch -q --depth 1 origin dev && git -C "$DIR" reset -q --hard FETCH_HEAD
+    else
+        git -C "$DIR" fetch -q --depth 1 origin "$REF" && git -C "$DIR" reset -q --hard FETCH_HEAD
     fi
+    ls "$DIR/src/stores" # Fails if there is no copy
     ```
 
 3. Without git, read single files from `https://raw.githubusercontent.com/CARTAvis/carta-frontend/<ref>/<path>`.
@@ -44,6 +45,8 @@ Read the version that the user runs. `app.frontendVersion` gives it in the brows
 | Events                                                  | `HOOK_EVENTS` in `src/stores/Hook/HookStore.ts`                    |
 | Enums                                                   | `src/enums/`                                                       |
 | Examples                                                | `src/stores/Snippet/ExampleSnippets.ts`                            |
+| Messages in the log                                     | `src/stores/LogStore/LogStore.ts`                                  |
+| Constants, such as lists of colour maps                 | `src/utilities/`                                                   |
 
 `app.ui`, `app.hooks` and `parameters` are newer than 6.1.0-beta.1. If `src/stores/CustomUI` and `src/stores/Hook` are missing, that version doesn't have them.
 
@@ -75,7 +78,9 @@ console.log(enums.FrameScaling); // One enum with its values
 app.activeFrame.renderConfig.setScaling(enums.FrameScaling.SQRT);
 ```
 
-An enum with numbers also has the reverse entries, so `enums.FrameScaling[1]` is `"LOG"`. Leave those out when you fill a list of choices: `Object.keys(enums.FrameScaling).filter(key => isNaN(Number(key)))`.
+An enum with numbers also has the reverse entries, so `enums.FrameScaling[1]` is `"LOG"`.
+
+An enum can have values that an action ignores without an error, such as `CUSTOM` in `FrameScaling`. So for a list of choices, look for the list that CARTA itself uses: `utils.SUPPORTED_SCALING_TYPES` is a map from each scaling to its label, and `utils.COLOR_MAPS_ALL` has the names of the colour maps.
 
 `enums` doesn't have the enums of the protocol, written `CARTA.X` in the source, such as `CARTA.RegionType` and `CARTA.FileType`. Pass their numbers, with a comment that gives the name. They are in the [protocol documentation](https://carta-protobuf.readthedocs.io/en/latest/enums.html).
 
@@ -104,7 +109,11 @@ region.setColor("#ff0000");
 ```
 
 - `app.openFile` closes the open images first, and `app.appendFile` keeps them. Both return the frame, so `await` them.
-- Positions are in image pixels, from 0.
+- `app.frames` has all open images, and `frame.frameInfo.fileInfoExtended` has the `width` and `height`.
+- Positions are in image pixels, and the centre of the first pixel is 0. The centre of an image is `(width - 1) / 2`.
+- An image that is matched to another one (`frame.spatialReference`) uses the regions of that reference, so their positions are in the pixels of the reference. `src/stores/Frame/FrameStore.ts` has the transform. Images with matched render settings (`frame.rasterScalingReference`) share those too, so a change to one changes them all.
+- `addRegionAsync` returns a region even when the backend refuses it. To add several, or to know which ones worked, use `addExistingRegionsAsync`. It takes a list with the name and colour of each, and returns `undefined` for a region that was refused.
+- `regionSet.regions` includes the cursor, with `regionId` 0. Remove a region with `app.deleteRegion(region)`.
 - `frame.channel` is the channel on screen, and `frame.requiredChannel` is the one that was asked for last.
 - Call the actions (`setChannel`), and don't assign to properties (`frame.channel = 1`). An assignment doesn't request the data from the backend.
 
@@ -120,14 +129,15 @@ app.ui.registerDialog("threshold", {
         required: ["scaling"],
         properties: {
             minimum: {type: "number", title: "Minimum"},
-            scaling: {type: "string", title: "Scaling", enum: Object.keys(enums.FrameScaling).filter(key => isNaN(Number(key)))}
+            scaling: {type: "integer", title: "Scaling", enum: [...utils.SUPPORTED_SCALING_TYPES.keys()], default: enums.FrameScaling.LINEAR}
         }
     },
-    formData: {minimum: 0, scaling: "LINEAR"},
+    uiSchema: {scaling: {"ui:enumNames": [...utils.SUPPORTED_SCALING_TYPES.values()]}},
+    formData: {minimum: 0, scaling: enums.FrameScaling.LINEAR},
     onSubmit: ({minimum, scaling}) => {
         const {renderConfig} = app.activeFrame ?? {};
         renderConfig?.setCustomScale(minimum, renderConfig.scaleMaxVal);
-        renderConfig?.setScaling(enums.FrameScaling[scaling]);
+        renderConfig?.setScaling(scaling);
         app.ui.close("threshold");
     }
 });
@@ -137,6 +147,8 @@ app.ui.open("threshold")?.onClose(() => console.log("closed"));
 - `schema` and `uiSchema` are those of [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/version-5.24.10/) version 5.
 - `onChange` gets the data after each change, valid or not. `onSubmit` only gets valid data, and doesn't close the dialog.
 - `app.ui.update(id, data)` replaces the data without a call of `onChange`, and `app.ui.getData(id)` returns a copy.
+- A list of choices starts with an empty one, unless its property has a `default`.
+- A dialog opens in the middle of the window, and can cover a widget that the snippet opened. To place it, call `app.dialogStore.setDialogGeometry("custom-ui-" + id, {x, y, width, height})` after `open`. `app.widgetsStore.floatingWidgets` has the position of each floating widget.
 - For a form without a Submit button, add `uiSchema: {"ui:submitButtonOptions": {norender: true}}`.
 
 For anything that a form can't do, draw into an element with `render`. It takes the place of `schema`:
@@ -189,8 +201,9 @@ app.hooks.delete("log-value");
 
 - To see what an event passes to its handler, search the source for the event name with `trigger(`, or log the payload once.
 - An unknown event name only gives a warning in the console, and the hook never runs.
-- `cursorMoved` only has the position. The value of the pixel comes later from the backend, with `cursorValueChanged`.
-- Use `debounce` or `throttle`, in milliseconds, for events that fire often: the cursor, pan, zoom, regions, animation and statistics.
+- `cursorMoved` only has the position. The value of the pixel comes later from the backend, with `cursorValueChanged`. Matched images each send their own, so compare its `fileId` with that of `app.hoveredFrame`.
+- `fileLoaded` passes the new `frame`. It also runs for images that CARTA makes, such as moment maps, and for those of a workspace, which sets its saved settings afterwards (`app.isLoadingWorkspace`).
+- Use `debounce` or `throttle`, in milliseconds, for events that fire often: the cursor, pan, zoom, regions, animation and statistics. Both drop events, so leave them out when you need every value.
 - A handler that changes what its own event reports calls itself again. Compare with the current value first.
 - Some data is only requested while something shows it. `statsUpdated` and `spectralProfileUpdated` need an open widget that uses them.
 
@@ -207,11 +220,11 @@ It gives `false` on an error, with the reason in the console, and when another s
 
 `app.snippetStore.saveSnippet(name, {code, categories: [], frontendVersion: app.frontendVersion, snippetVersion: 1})` saves it in the menu, and replaces one with the same name. Ask the user before you replace a snippet of theirs.
 
-A link can run a saved snippet: `?snippet=name&snippet_channel=5` gives `parameters.channel` as the number 5. Use `snippetArgs` for a whole JSON object. CARTA asks the user first. Anyone can make such a link, so check the parameters, and never pass them to `eval` or `innerHTML`.
+A link can run a saved snippet: `?snippet=name&snippet_channel=5` gives `parameters.channel` as the number 5. Use `snippetArgs` for a whole JSON object. CARTA asks the user first. It reads the link only when the page loads, so a link can't change anything in a CARTA that is already open. To give a snippet that is running other parameters, or to switch it off, the user runs it in the browser console: `app.snippetStore.executeSnippetByName(name, {off: true})`. The Snippets menu always runs it without parameters. Say so when a user asks for a link like that. Anyone can make such a link, so check the parameters, and never pass them to `eval` or `innerHTML`.
 
 ## Good practice
 
-- Make a snippet safe to run twice. Fixed IDs for hooks, widgets and dialogs replace the earlier ones, and new IDs pile up.
+- Make a snippet safe to run twice. Fixed IDs for hooks, widgets and dialogs replace the earlier ones, and new IDs pile up. For work that should happen only once, check `app.hooks.has(id)` first.
 - Only remove what the snippet made, with `app.hooks.delete(id)` and `app.ui.unregister(id)`. `app.hooks.clear()` and `app.ui.clear()` also remove those of other snippets.
 - Don't wait in a loop. It keeps other snippets from running, so set a hook and let the snippet finish.
 - Check for no open image, and for an image without channels or polarizations.
