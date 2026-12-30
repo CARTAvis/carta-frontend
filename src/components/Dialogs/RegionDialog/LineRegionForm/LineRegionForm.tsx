@@ -151,7 +151,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private moveEndPoint = (index: 0 | 1, newPoint: Point2D | null): boolean => {
         const {region} = this.props;
         const otherPoint = region.controlPoints[1 - index];
-        if (newPoint && hasPointMoved(newPoint, region.controlPoints[index], LineRegionForm.RegionPixelEps) && (newPoint.x !== otherPoint.x || newPoint.y !== otherPoint.y)) {
+        if (newPoint && hasPointMoved(newPoint, region.controlPoints[index], LineRegionForm.RegionPixelEps) && hasPointMoved(newPoint, otherPoint, LineRegionForm.RegionPixelEps)) {
             region.setControlPoint(index, newPoint);
             return true;
         }

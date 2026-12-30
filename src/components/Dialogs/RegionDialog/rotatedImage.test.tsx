@@ -105,4 +105,17 @@ describe("region forms in an image rotated by 90 degrees", () => {
     ] as const)("moves the %s edge of a rectangle", (_edge, axis, index, value, newCenter, newSize) => {
         expect(typeCoordinate(RectangularRegionForm, CARTA.RegionType.RECTANGLE, [center, {x: 4, y: 8}], axis, index, value).setControlPoints.mock.calls).toEqual([[[newCenter, newSize]]]);
     });
+
+    test("moves a rectangle corner along both pixel axes in an image rotated by 45 degrees", () => {
+        const s = Math.SQRT1_2;
+        rs.spyOn(AST, "transformPoint").mockImplementation(((_transform: unknown, x: number, y: number, isForward?: boolean) => (isForward === false ? {x: s * (x + y), y: s * (-x + y)} : {x: s * (x - y), y: s * (x + y)})) as any);
+        const region = typeCoordinate(RectangularRegionForm, CARTA.RegionType.RECTANGLE, [center, {x: 4, y: 8}], "Y", 1, `${s * (8 + 16) + 2}`);
+        expect(region.setControlPoints).toHaveBeenCalledTimes(1);
+        const [[newCenter, newSize]] = region.setControlPoints.mock.calls[0];
+        // Bottom-left moved by (+sqrt(2), +sqrt(2)) while top-right stayed at (12, 24)
+        expect(newCenter.x).toBeCloseTo(10 + Math.SQRT1_2, 6);
+        expect(newCenter.y).toBeCloseTo(20 + Math.SQRT1_2, 6);
+        expect(newSize.x).toBeCloseTo(4 - Math.SQRT2, 6);
+        expect(newSize.y).toBeCloseTo(8 - Math.SQRT2, 6);
+    });
 });
