@@ -138,13 +138,15 @@ import {
     GetExportBackgroundColor,
     getExportFileName,
     getPasteRegionOffset,
+    hasDrive,
     markAsScriptingMap,
     type NewReleases,
     offsetPointsToAvoidCollision,
     ProtobufProcessing,
     type RegionClipboardData,
     type RegionClipboardItem,
-    scriptingMapToObject
+    scriptingMapToObject,
+    withServerSlashes
 } from "utilities";
 import * as Utils from "utilities";
 import {downloadBlob, downloadSvg} from "utilities/export/svgExport";
@@ -1053,7 +1055,7 @@ export class AppStore {
         if (isImageArithmetic) {
             hdu = "";
         } else {
-            const fullPath = Path.join(path || "", filename || "");
+            const fullPath = hasDrive(filename || "") ? withServerSlashes(filename) : Path.join(withServerSlashes(path || ""), filename || "");
             path = Path.dirname(fullPath);
             filename = Path.basename(fullPath);
         }

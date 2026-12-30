@@ -798,6 +798,17 @@ describe("AppStore.saveWorkspace", () => {
         appStore.alertStore.dismissAlert();
     });
 
+    test.each([
+        ["", "C:\\data\\a.fits"],
+        ["/other", "C:/data/a.fits"],
+        ["C:\\data", "a.fits"]
+    ])("opens an image with a path of Windows by its folder and its name: %s %s", async (folder, file) => {
+        const loadFile = rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("unreadable image"));
+        await expect(appStore.loadFile(folder, file, "", false)).rejects.toThrow("unreadable image");
+        expect(loadFile.mock.calls[0].slice(0, 2)).toEqual(["C:/data", "a.fits"]);
+        appStore.alertStore.dismissAlert();
+    });
+
     test("opens an image with the AIPS beam support of a workspace restore in place of the preference, only while a workspace loads", async () => {
         const loadFile = rs.spyOn(appStore.backendService, "loadFile").mockRejectedValue(new Error("unreadable image"));
         const hasPreference = appStore.preferenceStore.hasAipsBeamSupport;

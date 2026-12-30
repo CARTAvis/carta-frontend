@@ -8,7 +8,7 @@ import {FileCtypeInfo, Freq, type LineOption, ToFileListFilterMode} from "models
 import {BackendService, IsCancelledRequest} from "services";
 import {AppStore, DialogStore, PreferenceStore, type WorkspaceFileLocation} from "stores";
 import {RegionStore} from "stores/Frame";
-import {getDataTypeString, type ProcessedColumnData} from "utilities";
+import {getDataTypeString, type ProcessedColumnData, withServerSlashes} from "utilities";
 
 export type RegionFileType = CARTA.FileType.CRTF | CARTA.FileType.DS9_REG;
 export type ImageFileType = CARTA.FileType.CASA | CARTA.FileType.FITS | CARTA.FileType.HDF5 | CARTA.FileType.MIRIAD | CARTA.FileType.ZARR | CARTA.FileType.ASDF;
@@ -352,7 +352,8 @@ export class FileBrowserStore {
                     directory &&
                     directory !== this.startingDirectory &&
                     directory !== "$BASE" &&
-                    list?.directory.replace(/^\/+/, "") !== directory.replace(/^\/+/, "")
+                    list?.directory.replace(/^\/+/, "") !== directory.replace(/^\/+/, "") &&
+                    this.isImageFolder(list, directory)
                 ) {
                     this.updateFolderInfoInFileList(list.files?.[0]);
                 } else {
@@ -369,7 +370,8 @@ export class FileBrowserStore {
                     directory &&
                     directory !== this.startingDirectory &&
                     directory !== "$BASE" &&
-                    list?.directory.replace(/^\/+/, "") !== directory.replace(/^\/+/, "")
+                    list?.directory.replace(/^\/+/, "") !== directory.replace(/^\/+/, "") &&
+                    this.isImageFolder(list, directory)
                 ) {
                     this.updateFolderInfoInFileList(list.files?.[0]);
                 } else {
@@ -385,6 +387,12 @@ export class FileBrowserStore {
         this.isLoadingList = false;
         this.resetLoadingStates();
     }
+
+    /**
+     * Whether the backend answered with the image that the folder itself is, and not with what is in the folder. The folder in the reply
+     * can also differ because the user typed the path in another way, such as `a/../b`.
+     */
+    private isImageFolder = (list: CARTA.FileListResponse.$Properties, directory: string): boolean => list.files?.length === 1 && list.files[0].name === directory.split("/").filter(Boolean).pop();
 
     /** In all files mode, updates the folder info in the file list with file info and updates the selected file info. */
     private updateFolderInfoInFileList = (fileInfo: CARTA.FileInfo.$Properties) => {
@@ -630,7 +638,7 @@ export class FileBrowserStore {
 
     @action selectFolder = (folder: string, isAbsolutePath: boolean = false) => {
         if (isAbsolutePath) {
-            this.getFileList(folder);
+            this.getFileList(withServerSlashes(folder));
             return;
         }
         const fileList = this.getfileListByMode;
@@ -675,7 +683,7 @@ export class FileBrowserStore {
 
     @action setStartingDirectory(directory?: string) {
         if (directory !== undefined) {
-            this.startingDirectory = directory;
+            this.startingDirectory = withServerSlashes(directory);
         } else {
             if (this.isCatalogMode) {
                 this.startingDirectory = this.catalogFileList?.directory;
