@@ -1588,3 +1588,25 @@ describe("AppStore.resumeSession", () => {
         expect(appStore.isResumingSession).toBe(false);
     });
 });
+
+describe("AppStore.exportImage", () => {
+    test("restores the image ratio and the zoom level when the export ends", async () => {
+        const appStore = AppStore.Instance;
+        const frame = {zoomLevel: 1, effectiveZoomLevel: {x: 1, y: 1}, setZoom: rs.fn()};
+        rs.spyOn(appStore, "waitForImageData").mockResolvedValue(undefined);
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore, "activeFrame", "get")
+            .mockReturnValueOnce(frame as any)
+            .mockReturnValueOnce(frame as any)
+            .mockReturnValue(undefined as any);
+
+        appStore.exportImage(2);
+        expect(appStore.imageRatio).toBe(2);
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(appStore.isExportingImage).toBe(false);
+        expect(appStore.imageRatio).toBe(1);
+        rs.restoreAllMocks();
+    });
+});

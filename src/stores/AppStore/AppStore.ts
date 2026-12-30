@@ -4203,6 +4203,7 @@ export class AppStore {
                     }
                 }
                 this.setIsExportingImage(false);
+                this.resetImageRatio();
             });
         }
     };
