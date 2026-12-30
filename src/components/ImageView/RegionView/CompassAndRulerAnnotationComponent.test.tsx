@@ -93,7 +93,7 @@ describe("RulerAnnotation outside-sky line points", () => {
             ],
             getCurveApproximation: () => approxPoints
         };
-        render(<RulerAnnotation key={1} frame={frame as any} region={region as any} layerWidth={800} layerHeight={600} selected={false} isFocused={false} stageRef={{current: null}} />);
+        render(<RulerAnnotation key={1} frame={frame as any} region={region as any} layerWidth={800} layerHeight={600} selected={false} isFocused={false} listening={true} stageRef={{current: null}} />);
         return [...RECORDED_LINE_POINTS];
     };
 

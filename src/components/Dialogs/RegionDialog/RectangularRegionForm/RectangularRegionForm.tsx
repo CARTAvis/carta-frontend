@@ -9,7 +9,7 @@ import {CoordinateMode, InputType} from "enums";
 import {IsValidWcsPoint, Point2D, WCSPoint2D} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, type RegionStore, type TextAnnotationStore, WCS_PRECISION} from "stores/Frame";
-import {closeTo, divide2D, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getValueFromArcsecString, isWCSStringFormatValid, multiply2D} from "utilities";
+import {closeTo, divide2D, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, getValueFromArcsecString, hasPointMoved, isWCSStringFormatValid, multiply2D} from "utilities";
 
 import "./RectangularRegionForm.scss";
 
@@ -115,8 +115,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     private handleCenterWCSXChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
-            const existingValue = this.props.region.center.x;
-            if (newPoint && isFinite(newPoint.x) && !closeTo(newPoint.x, existingValue, RectangularRegionForm.RegionPixelEps)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, RectangularRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -127,8 +126,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     private handleCenterWCSYChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
-            const existingValue = this.props.region.center.y;
-            if (newPoint && isFinite(newPoint.y) && !closeTo(newPoint.y, existingValue, RectangularRegionForm.RegionPixelEps)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, RectangularRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -184,6 +182,29 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
         return false;
     };
 
+    /** Whether a corner moves along the x axis of the image. A world coordinate can run along either axis, such as in a rotated image. */
+    private static isMovedAlongX(newPoint: Point2D, corner: Point2D): boolean {
+        return Math.abs(newPoint.x - corner.x) >= Math.abs(newPoint.y - corner.y);
+    }
+
+    /** Moves the left or the bottom edge to a new position of their corner. */
+    private moveBottomLeftEdge = (newPoint: Point2D | null, isFixedScreenSize: boolean): boolean => {
+        const corner = this.bottomLeftPoint;
+        if (!newPoint) {
+            return false;
+        }
+        return RectangularRegionForm.isMovedAlongX(newPoint, corner) ? this.handleLeftValueChange(newPoint.x, corner.x, isFixedScreenSize) : this.handleBottomValueChange(newPoint.y, corner.y, isFixedScreenSize);
+    };
+
+    /** Moves the right or the top edge to a new position of their corner. */
+    private moveTopRightEdge = (newPoint: Point2D | null, isFixedScreenSize: boolean): boolean => {
+        const corner = this.topRightPoint;
+        if (!newPoint) {
+            return false;
+        }
+        return RectangularRegionForm.isMovedAlongX(newPoint, corner) ? this.handleRightValueChange(newPoint.x, corner.x, isFixedScreenSize) : this.handleTopValueChange(newPoint.y, corner.y, isFixedScreenSize);
+    };
+
     private handleLeftValueChange = (value: number, existingValue: number, isFixedScreenSize: boolean = false): boolean => {
         if (isFinite(value) && isFinite(existingValue) && !closeTo(value, existingValue, RectangularRegionForm.RegionPixelEps)) {
             const region = this.props.region;
@@ -209,11 +230,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     private handleLeftWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.bottomLeftWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.bottomLeftWCS.y});
-            if (newPoint) {
-                const value = newPoint.x;
-                const existingValue = this.bottomLeftPoint.x;
-                return this.handleLeftValueChange(value, existingValue, isFixedScreenSize);
-            }
+            return this.moveBottomLeftEdge(newPoint, isFixedScreenSize);
         }
         return false;
     };
@@ -243,11 +260,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     private handleBottomWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.bottomLeftWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.bottomLeftWCS.x, y: wcsString});
-            if (newPoint) {
-                const value = newPoint.y;
-                const existingValue = this.bottomLeftPoint.y;
-                return this.handleBottomValueChange(value, existingValue, isFixedScreenSize);
-            }
+            return this.moveBottomLeftEdge(newPoint, isFixedScreenSize);
         }
         return false;
     };
@@ -277,11 +290,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     private handleRightWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.topRightWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.topRightWCS.y});
-            if (newPoint) {
-                const value = newPoint.x;
-                const existingValue = this.topRightPoint.x;
-                return this.handleRightValueChange(value, existingValue, isFixedScreenSize);
-            }
+            return this.moveTopRightEdge(newPoint, isFixedScreenSize);
         }
         return false;
     };
@@ -311,11 +320,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     private handleTopWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.topRightWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.topRightWCS.x, y: wcsString});
-            if (newPoint) {
-                const value = newPoint.y;
-                const existingValue = this.topRightPoint.y;
-                return this.handleTopValueChange(value, existingValue, isFixedScreenSize);
-            }
+            return this.moveTopRightEdge(newPoint, isFixedScreenSize);
         }
         return false;
     };
