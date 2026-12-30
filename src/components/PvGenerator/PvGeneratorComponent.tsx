@@ -1,7 +1,7 @@
 import * as React from "react";
 import {AnchorButton, FormGroup, HTMLSelect, Position, Switch, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {action, computed, makeObservable, observable} from "mobx";
+import {computed, makeObservable} from "mobx";
 import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
@@ -17,7 +17,6 @@ import "./PvGeneratorComponent.scss";
 @observer
 export class PvGeneratorComponent extends React.Component<WidgetProps> {
     axesOrder = {};
-    @observable isValidSpectralRange: boolean = true;
     private widgetId: string;
     private readonly cachedWidgetStore: PvGeneratorWidgetStore;
 
@@ -58,6 +57,17 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         return this.linePoints ? isLineInOnePixel({controlPoints: this.linePoints}) : false;
     }
 
+    /** Whether the range of the widget covers at least two channels of the image. */
+    @computed get isValidSpectralRange(): boolean {
+        const frame = this.widgetStore.effectiveFrame;
+        if (!frame || frame.numChannels <= 1) {
+            return false;
+        }
+        const channelIndexMin = frame.findChannelIndexByValue(this.widgetStore.range?.min);
+        const channelIndexMax = frame.findChannelIndexByValue(this.widgetStore.range?.max);
+        return channelIndexMin !== undefined && channelIndexMax !== undefined && channelIndexMin !== channelIndexMax && Math.max(channelIndexMin, channelIndexMax) < frame.numChannels;
+    }
+
     @computed get estimatedCubeSize(): number | undefined {
         return this.widgetStore?.estimatedCubeSize;
     }
@@ -88,10 +98,6 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         this.cachedWidgetStore = appStore.widgetsStore.pvGeneratorWidgets.get(this.widgetId) ?? new PvGeneratorWidgetStore();
         makeObservable(this);
     }
-
-    @action setisValidSpectralRange = (isValid: boolean) => {
-        this.isValidSpectralRange = isValid;
-    };
 
     private handleFrameChanged = (changeEvent: React.ChangeEvent<HTMLSelectElement>) => {
         if (this.widgetStore.effectiveFrame) {
@@ -166,38 +172,6 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         } else {
             this.widgetStore.setSpectralRange({min: value ?? null, max: this.widgetStore.range?.max});
         }
-
-        const frame = this.widgetStore.effectiveFrame;
-        if (!frame) {
-            this.setisValidSpectralRange(false);
-            return;
-        }
-
-        const channelIndexMin = frame.findChannelIndexByValue(this.widgetStore.range?.min);
-        const channelIndexMax = frame.findChannelIndexByValue(this.widgetStore.range?.max);
-
-        if (channelIndexMin === undefined || channelIndexMax === undefined) {
-            this.setisValidSpectralRange(false);
-            return;
-        }
-
-        let adjustedMin = channelIndexMin;
-        let adjustedMax = channelIndexMax;
-
-        if (adjustedMin > adjustedMax) {
-            const holder = adjustedMax;
-            adjustedMax = adjustedMin;
-            adjustedMin = holder;
-        }
-
-        const minValue = this.widgetStore.range?.min;
-        const maxValue = this.widgetStore.range?.max;
-
-        if (typeof minValue === "number" && typeof maxValue === "number" && isFinite(minValue) && isFinite(maxValue) && adjustedMin < adjustedMax && adjustedMax < frame.numChannels) {
-            this.setisValidSpectralRange(true);
-        } else {
-            this.setisValidSpectralRange(false);
-        }
     };
 
     render() {
@@ -235,6 +209,8 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                         3. Line/Polyline region has intersection with image.
                         <br />
                         4. Line/Polyline region is not in one pixel.
+                        <br />
+                        5. Spectral range has at least two channels.
                     </small>
                 </i>
             </span>
@@ -287,11 +263,9 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                     <SpectralSettingsComponent
                         frame={frame}
                         onSpectralCoordinateChange={coord => {
-                            this.setisValidSpectralRange(true);
                             this.widgetStore.setSpectralCoordinate(coord);
                         }}
                         onSpectralSystemChange={sys => {
-                            this.setisValidSpectralRange(true);
                             this.widgetStore.setSpectralSystem(sys as SpectralSystem);
                         }}
                         disable={frame.isPVImage || !frame.isSpectralChannel}

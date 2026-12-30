@@ -1999,7 +1999,8 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.requestingPVProgress < 1.0) {
             this.backendService.cancelRequestingPV(fileId);
-            if (previewId && this.backendService.stopPvPreview(previewId)) {
+            // The ID of the first preview is 0.
+            if (previewId !== undefined && isFinite(previewId) && this.backendService.stopPvPreview(previewId)) {
                 frame.resetPvRequestState();
             }
         }

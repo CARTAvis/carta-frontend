@@ -34,4 +34,23 @@ describe("PvGeneratorComponent", () => {
         const previewRegionSelect = propsOf(tree, HTMLSelect).find(props => props.onChange === (component as any).handlePreviewRegionChanged);
         expect(previewRegionSelect.value).toBe(widgetStore.effectivePreviewRegionId);
     });
+
+    describe("the spectral range", () => {
+        const isValid = (numChannels: number, range: {min: number; max: number}, isReversed = false) => {
+            const frame = {numChannels, findChannelIndexByValue: (value: number) => (isReversed ? numChannels - 1 - value : value)};
+            const getter = Object.getOwnPropertyDescriptor(PvGeneratorComponent.prototype, "isValidSpectralRange")!.get!;
+            return getter.call({widgetStore: {effectiveFrame: frame, range}});
+        };
+
+        test("is checked against the image that the widget shows now", () => {
+            expect(isValid(12, {min: 3, max: 3})).toBe(false);
+            expect(isValid(12, {min: 0, max: 11})).toBe(true);
+            expect(isValid(12, {min: 0, max: 11}, true)).toBe(true);
+        });
+
+        test("is not valid for an image with one channel", () => {
+            expect(isValid(1, {min: 0, max: 0})).toBe(false);
+            expect(isValid(1, {min: 0, max: 1})).toBe(false);
+        });
+    });
 });

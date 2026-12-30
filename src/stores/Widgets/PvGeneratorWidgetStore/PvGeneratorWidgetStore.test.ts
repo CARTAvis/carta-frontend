@@ -239,6 +239,14 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         rs.restoreAllMocks();
     });
 
+    test("estimates the same cube size when the spectral axis is shown in the reverse order, such as in velocity", () => {
+        const {store, appStore} = createSession(1);
+        expect(store.estimatedCubeSize).toBe(0.04);
+        appStore.activeFrame.findChannelIndexByValue.mockImplementation((value: number) => 9 - value);
+        runInAction(() => store.setSpectralRange({min: 0, max: 9}));
+        expect(store.estimatedCubeSize).toBe(0.04);
+    });
+
     test("saves whether the preview is the active image, and how many other floating widgets are below its viewer", () => {
         const {store, appStore, panel, previewFrame} = createSession(1);
         store.setPreviewFrame(previewFrame as never);

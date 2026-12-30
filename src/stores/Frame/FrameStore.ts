@@ -55,6 +55,7 @@ import {
     convertSettingWCSToFreqMHzArray as convertSettingWCSToFreqMHzArrayUtility,
     convertToNativeWCS as convertToNativeWCSUtility,
     displayVelocityFromRedshift,
+    FLOAT32_MAX,
     formattedArcsec,
     formattedFrequency,
     frequencyFromVelocity,
@@ -1505,8 +1506,9 @@ export class FrameStore {
             return null;
         }
         const cursorPosImage = this.cursorInfo.posImageSpace;
-        const cursorValue = {position: cursorPosImage, channel: 0, value: this.previewPVRasterData ? this.previewPVRasterData[Math.round(cursorPosImage.y) * this.frameInfo.fileInfoExtended.width + Math.round(cursorPosImage.x)] : NaN};
-        return cursorValue;
+        const value = this.previewPVRasterData ? this.previewPVRasterData[Math.round(cursorPosImage.y) * this.frameInfo.fileInfoExtended.width + Math.round(cursorPosImage.x)] : NaN;
+        // The ZFP decoder writes -FLT_MAX for blank pixels, because some shader compilers have trouble with NaN.
+        return {position: cursorPosImage, channel: 0, value: value <= -FLOAT32_MAX ? NaN : value};
     }
 
     @computed get dynamicLayout(): {ctype: string; layoutName: string} {
