@@ -74,6 +74,8 @@ export class LastSessionStore {
     private restoredId: string | undefined;
     private hasCopy = false;
     private isKeeping = false;
+    /** The user has signed out, here or in another window. The page can still run for a while, and must not make a new copy. */
+    private isSignedOut = false;
     private saving: Promise<void> | undefined;
 
     constructor(
@@ -83,6 +85,7 @@ export class LastSessionStore {
         private readonly page: PageStart = readPageStart()
     ) {
         this.peers = peers ?? new SessionPeers(this.id);
+        this.peers.onSignOut = owner => (this.isSignedOut ||= owner === this.owner);
         makeObservable(this);
     }
 
@@ -159,9 +162,13 @@ export class LastSessionStore {
 
     /** Removes the copies of the user, so that the next user of the browser does not find them. */
     forgetAll = async () => {
-        if (this.owner !== undefined) {
-            await this.sessions.removeAll(this.owner);
+        if (this.owner === undefined) {
+            return;
         }
+        this.isSignedOut = true;
+        this.peers.tellSignOut(this.owner);
+        await this.saving;
+        await this.sessions.removeAll(this.owner);
     };
 
     /**
@@ -308,7 +315,7 @@ export class LastSessionStore {
     }
 
     private async save(copy: SavedSession | null | undefined): Promise<void> {
-        if (copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
+        if (this.isSignedOut || copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
             return;
         }
         this.saving = this.write(copy);

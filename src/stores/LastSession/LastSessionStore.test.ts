@@ -19,6 +19,7 @@ class FakeSessions {
     }
 
     list = async (owner: string) => [...this.map.values()].filter(session => session.owner === owner).sort((a, b) => b.time - a.time);
+    removeAll = async (owner: string) => this.map.forEach((session, id) => session.owner === owner && this.map.delete(id));
     remove = async (id: string) => void this.map.delete(id);
     update = async (id: string, change: (session: SavedSession) => boolean) => {
         const session = this.map.get(id);
@@ -47,7 +48,7 @@ function makeStore(
         isLoadingWorkspace: false,
         scripting: {connection: {isShown: false}}
     };
-    const peers = {findOpen: async () => new Set(open), watch: rs.fn()} as unknown as SessionPeers;
+    const peers = {findOpen: async () => new Set(open), watch: rs.fn(), tellSignOut: rs.fn()} as unknown as SessionPeers;
     return {appStore, store: new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId, isBrowserReload, namedId})};
 }
 
@@ -165,6 +166,14 @@ describe("LastSessionStore", () => {
         expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
     });
 
+    test("removes only the sessions of the user who signs out", async () => {
+        const sessions = new FakeSessions(SESSION, {...SESSION, id: "other", owner: "somebody"});
+        const {store} = makeStore(sessions, {mode: LastSessionMode.Never});
+        await store.start(false);
+        await store.forgetAll();
+        expect([...sessions.map.keys()]).toEqual(["other"]);
+    });
+
     test("does not say that a window is empty before it has looked for the last session", async () => {
         const {store} = makeStore(new FakeSessions());
         expect(await store.saveBeforeClose(false)).toBeUndefined();
@@ -202,6 +211,23 @@ describe("LastSessionStore", () => {
         await store.loadRecentSessions();
         expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
         expect(sessions.map.get("old")?.claimedBy).toBeUndefined();
+    });
+});
+
+describe("SessionPeers sign-out", () => {
+    test("tells the other windows that the user has signed out", () => {
+        const channels: any[] = [];
+        const makeChannel = () => {
+            const channel: any = {onmessage: null, postMessage: (data: unknown) => channels.forEach(other => other !== channel && other.onmessage?.({data})), close: () => {}};
+            channels.push(channel);
+            return channel;
+        };
+        const [first, second] = [new SessionPeers("a", makeChannel()), new SessionPeers("b", makeChannel())];
+        first.onSignOut = rs.fn();
+        second.onSignOut = rs.fn();
+        first.tellSignOut("ann");
+        expect(first.onSignOut).not.toHaveBeenCalled();
+        expect(second.onSignOut).toHaveBeenCalledWith("ann");
     });
 });
 
