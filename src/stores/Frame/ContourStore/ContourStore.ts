@@ -22,7 +22,7 @@ interface StoredContourChunk {
 
 /**
  * Rebuilds the source vertices of a chunk from its vertex data, as generateVertexData in
- * carta_computation.cc lays it out. Each polyline of two or more vertices writes each vertex twice,
+ * carta-drawing of carta-engine lays it out. Each polyline of two or more vertices writes each vertex twice,
  * as four floats that start with x and y, after a half-vertex join when it is not the first polyline
  * and before one when it is not the last. A polyline of fewer than two vertices writes nothing, so
  * its vertices are NaN here.

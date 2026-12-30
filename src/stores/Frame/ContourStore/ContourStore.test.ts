@@ -10,7 +10,7 @@ rs.mock("models", () => ({}));
 rs.mock("utilities", () => ({GL2: {ARRAY_BUFFER: 34962, STATIC_DRAW: 35044}}));
 
 /**
- * Lays out vertex data as generateVertexData in carta_computation.cc does: each polyline of two or
+ * Lays out vertex data as generateVertexData in carta-drawing of carta-engine does: each polyline of two or
  * more vertices writes every vertex twice, as four floats each, between half-vertex joins. The
  * normals and lengths are left as -1, as only the positions matter here.
  */

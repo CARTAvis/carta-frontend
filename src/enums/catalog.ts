@@ -72,7 +72,7 @@ export enum CatalogTextureType {
     SizeMinor
 }
 
-// defined to be consistent with the enum in carta_computation.cc
+// defined to be consistent with the enum in carta-drawing of carta-engine
 export enum CatalogMapType {
     SIZE_DIAMETER = 0,
     SIZE_AREA = 1,
