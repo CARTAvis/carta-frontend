@@ -78,32 +78,21 @@ If you wish to modify or develop the CARTA frontend, you may build a production 
 
 The build process relies heavily on `npm` and `nodejs`, so make sure they are installed and accessible.
 
-We recommend using [Docker](https://www.docker.com) or [Singularity](https://apptainer.org/docs/) to perform WebAssembly compilation. If neither is available, the Emscripten compiler (`emcc` version 7.0.1 recommended) needs to be available in the build environment. Installation instructions are available on the [Emscripten homepage](https://emscripten.org/docs/getting_started/downloads.html).
-
-### Build process (using Docker/Singularity)
+### Build process
 Initialise submodules and install package dependencies:
 ```
 git submodule update --init --recursive
 npm install
 ```
-WebAssembly libraries can be built with `npm run build-libs-docker` or `npm run build-libs-singularity`.
-Additional build steps (building WebAssembly wrappers, protocol buffer modules and compiling the Typescript code) are performed by `npm run build-docker` or `npm run build-singularity`. This produces a production build in the `build` folder.
-
-To run a development build server, simply run `npm run start`. 
-
-### Build process (without Docker/Singularity)
-If your build environment does not have access to Docker or Singularity, WebAssembly compilation must be performed in an environment with access to the Emscripten compiler. 
-
-Initialise submodules and install package dependencies:
-```
-git submodule update --init --recursive
-npm install
-```
-
-WebAssembly libraries can be built with `npm run build-libs`.
-Additional build steps (building WebAssembly wrappers, protocol buffer modules and compiling the Typescript code) are performed by `npm run build`. This produces a production build in the `build` folder.
+Run `npm run build` to build the protocol buffer modules and compile the Typescript code. This produces a production build in the `build` folder.
 
 To run a development build server, simply run `npm run start`.
+
+### WebAssembly
+Two WebAssembly modules are part of the repository, so that no compiler is needed to build the frontend:
+
+* `vendor/carta-wasm` decompresses images, prepares contours and catalog overlays, and smooths and fits profiles. It is written in Rust, and built from carta-engine with `scripts/build_wasm.sh`. The file `SOURCE` names the commit.
+* `vendor/starlink-ast-0.1.0.tgz`, an npm package, calculates world coordinates.
 
 ## Developer documentation
 

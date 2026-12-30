@@ -162,40 +162,12 @@ Temporary Items
 
 src/**/*.css
 
-# WebAssembly stuff
-# AST
-wasm_libs/ast/*
-wasm_libs/ast-*.tar.gz
-wasm_src/ast_wrapper/build/*
-public/static/js/ast_wrapper.wasm
-# ZFP
-wasm_libs/zfp/*
-wasm_libs/zfp-*.tar.gz
-wasm_src/zfp_wrapper/build/*
-wasm_src/zfp_wrapper/post.js
-public/static/js/zfp_wrapper.wasm
-# ZSTD
-wasm_libs/zstd/*
-wasm_libs/zstd-1.4.4.tar.gz
-wasm_src/carta_computation/build/*
-wasm_src/carta_computation/post.js
-public/static/js/carta_computation.wasm
-# GSL
-wasm_libs/gsl/*
-wasm_libs/gsl-*.tar.gz
-wasm_src/gsl_wrapper/build/*
-public/static/js/gsl_wrapper.wasm
-
 # Protocol buffers
 protobuf/build/*
 
 # Git info text
 src/static/gitInfo.ts
 
-/wasm_libs/built/
-
-/emscripten*.simg
-/emscripten.simg/
 carta-frontend-*.tgz
 
 # agent skills

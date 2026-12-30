@@ -1,12 +1,12 @@
-FROM emscripten/emsdk:7.0.1
+FROM debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Install build dependencies and update TLS certificates
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        bash curl wget git python3 make cmake \
-        gcc g++ pkg-config ca-certificates openssl && \
+        bash curl wget git python3 make \
+        gcc g++ ca-certificates openssl && \
     update-ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
@@ -26,18 +26,6 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /usr/local/bin/
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv/python
 RUN uv python install 3.11
 
-# Copy CARTA WASM library sources and build scripts
-WORKDIR /opt/carta
-
-COPY wasm_libs/ ./wasm_libs/
-
-# Build AST, ZFP, Zstandard and GSL
-RUN bash -c 'set -e; \
-    source /emsdk/emsdk_env.sh; \
-    cd /opt/carta; \
-    bash ./wasm_libs/build_libs.sh'
-
-# Keep the precompiled libraries in the image
 WORKDIR /src
 
 CMD ["/bin/bash"]
