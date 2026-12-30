@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added light curves: a widget that shows how the brightness of a point source or of the pixels in a region changes with time, over the images of a time series or the times of a cube, with errors ([#2652](https://github.com/CARTAvis/carta-frontend/issues/2652)).
 * Added the type of Zarr and ASDF images, such as those of the Roman telescope, to the file browser.
 * Added choosing the images of the time series, and reading its times, for scripts.
+* Added measuring light curves, and showing them in the widget, for scripts.
 * Added choosing the axes of an image, going to other places on the axes that are not shown, playing them, and saving a part of them, for scripts.
 * Added the position angle on the sky, from north to east, to the results of an image fit. The angle in the image is still shown.
 * Added masks by value: pixels outside or inside a range count as NaN in the image and in all calculations ([#1034](https://github.com/CARTAvis/carta-frontend/issues/1034)).
@@ -84,6 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the direction of the beam in the image view when the image is rotated or flipped, such as an image that is matched to another one.
+* Fixed icons that were drawn with a font for a moment, or for up to 20 seconds, after CARTA was opened.
 * Fixed a radio velocity that was shown for position-velocity images without a rest frequency. Such images show their own spectral coordinate, for example the wavelength of a spectrum along a slit.
 * Fixed icons of the main toolbar and the image toolbar that stood between two pixels and looked blurred at times.
 * Fixed color blending adding the NaN color of a layer to the other layers. The NaN color is shown only where no visible layer has a value.
