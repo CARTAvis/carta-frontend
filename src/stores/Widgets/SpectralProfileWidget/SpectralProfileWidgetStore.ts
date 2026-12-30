@@ -706,7 +706,7 @@ export class SpectralProfileWidgetStore
                         this.selectMomentRegion(RegionId.ACTIVE);
                     }
                 },
-                {equals: comparer.structural, fireImmediately: true}
+                {equals: comparer.structural}
             )
         );
 
