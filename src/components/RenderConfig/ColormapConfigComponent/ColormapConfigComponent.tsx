@@ -180,11 +180,11 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                         styles={{current: this.baseColormapStyle, onSelect: this.handleStyleSelected, onHover: this.handleStyleHovered}}
                     />
                 </FormGroup>
-                <FormGroup label={"Invert colormap"} inline={true}>
-                    <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
-                </FormGroup>
                 <FormGroup label={"Steps"} inline={true}>
                     <NumStepsInputComponent numSteps={renderConfig.numSteps} onChange={renderConfig.setNumSteps} data-testid="render-config-num-steps-input" />
+                </FormGroup>
+                <FormGroup label={"Invert colormap"} inline={true}>
+                    <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
                 </FormGroup>
                 {this.renderScalingParameter(renderConfig)}
                 <FormGroup inline={true}>
