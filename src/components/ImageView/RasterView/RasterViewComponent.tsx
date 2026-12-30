@@ -504,11 +504,14 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             yMax: (tile.y + 1) * tileSizeAdjusted,
             mip: 1
         };
+        const [width, height] = [rasterTile.width ?? 0, rasterTile.height ?? 0];
+        // Two tiles calculate the edge between them in the same way. A small difference would leave a line without pixels.
         let bottomLeft = {x: tileImageView.xMin - full.xMin - 0.5, y: tileImageView.yMin - full.yMin - 0.5};
-        const tileScaling = {x: mip * spatialRef.effectiveZoomLevel.x, y: mip * spatialRef.effectiveZoomLevel.y};
+        let topRight = {x: tileImageView.xMin + mip * width - full.xMin - 0.5, y: tileImageView.yMin + mip * height - full.yMin - 0.5};
 
         if (frame.spatialReference && frame.spatialTransform) {
             bottomLeft = add2D(bottomLeft, frame.spatialTransform.translation);
+            topRight = add2D(topRight, frame.spatialTransform.translation);
             // set origin of rotation to image center
             const rotationOriginImageSpace: Point2D = add2D(frame.spatialTransform.origin, frame.spatialTransform.translation);
             const rotationOriginCanvasSpace: Point2D = {
@@ -549,9 +552,10 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         this.gl.uniform1f(shaderUniforms.PixelAspectRatio, aspectRatio);
         // take zoom level into account to convert from image space to canvas space
         bottomLeft = multiply2D(bottomLeft, spatialRef.effectiveZoomLevel);
-        this.gl.uniform2f(shaderUniforms.TileSize, rasterTile.width ?? 0, rasterTile.height ?? 0);
-        this.gl.uniform2f(shaderUniforms.TileOffset, bottomLeft.x, bottomLeft.y);
-        this.gl.uniform2f(shaderUniforms.TileScaling, tileScaling.x, tileScaling.y);
+        topRight = multiply2D(topRight, spatialRef.effectiveZoomLevel);
+        this.gl.uniform2f(shaderUniforms.TileSize, width, height);
+        this.gl.uniform2f(shaderUniforms.TileBottomLeft, bottomLeft.x, bottomLeft.y);
+        this.gl.uniform2f(shaderUniforms.TileTopRight, topRight.x, topRight.y);
         this.gl.drawArrays(GL2.TRIANGLE_STRIP, 0, 4);
         // Every redraw of a PV preview makes a new texture. Free it now, rather than when the browser collects garbage.
         this.gl.deleteTexture(previewTexture);

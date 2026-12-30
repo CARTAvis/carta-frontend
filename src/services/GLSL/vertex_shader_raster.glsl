@@ -13,8 +13,8 @@ uniform float uPixelAspectRatio;
 
 // Tiling parameters
 uniform vec2 uTileSize;
-uniform vec2 uTileScaling;
-uniform vec2 uTileOffset;
+uniform vec2 uTileBottomLeft;
+uniform vec2 uTileTopRight;
 uniform vec2 uTileTextureSize;
 
 vec2 rotateAboutPoint2D(vec2 vector, vec2 origin, float theta) {
@@ -26,7 +26,7 @@ vec2 scaleAboutPoint2D(vec2 vector, vec2 origin, float scale) {
 }
 
 void main(void) {
-    vec2 tilePosition = aVertexPosition.xy * uTileScaling * uTileSize + uTileOffset;
+    vec2 tilePosition = vec2(aVertexPosition.x > 0.5 ? uTileTopRight.x : uTileBottomLeft.x, aVertexPosition.y > 0.5 ? uTileTopRight.y : uTileBottomLeft.y);
     tilePosition = rotateAboutPoint2D(tilePosition, uRotationOrigin, uRotationAngle);
     // adjust based on pixel scales
     tilePosition = scaleAboutPoint2D(tilePosition, uRotationOrigin, uScaleAdjustment);

@@ -36,8 +36,8 @@ interface ShaderUniforms {
     RotationAngle: WebGLUniformLocation | null;
     ScaleAdjustment: WebGLUniformLocation | null;
     TileSize: WebGLUniformLocation | null;
-    TileScaling: WebGLUniformLocation | null;
-    TileOffset: WebGLUniformLocation | null;
+    TileTopRight: WebGLUniformLocation | null;
+    TileBottomLeft: WebGLUniformLocation | null;
     TileTextureOffset: WebGLUniformLocation | null;
     TileTextureSize: WebGLUniformLocation | null;
     TileBorder: WebGLUniformLocation | null;
@@ -123,8 +123,8 @@ export class TileWebGLService {
                 RotationOrigin: this.gl.getUniformLocation(this.shaderProgram, "uRotationOrigin"),
                 RotationAngle: this.gl.getUniformLocation(this.shaderProgram, "uRotationAngle"),
                 TileSize: this.gl.getUniformLocation(this.shaderProgram, "uTileSize"),
-                TileScaling: this.gl.getUniformLocation(this.shaderProgram, "uTileScaling"),
-                TileOffset: this.gl.getUniformLocation(this.shaderProgram, "uTileOffset"),
+                TileTopRight: this.gl.getUniformLocation(this.shaderProgram, "uTileTopRight"),
+                TileBottomLeft: this.gl.getUniformLocation(this.shaderProgram, "uTileBottomLeft"),
                 TileTextureOffset: this.gl.getUniformLocation(this.shaderProgram, "uTileTextureOffset"),
                 TileTextureSize: this.gl.getUniformLocation(this.shaderProgram, "uTileTextureSize"),
                 TileBorder: this.gl.getUniformLocation(this.shaderProgram, "uTileBorder"),
@@ -152,8 +152,8 @@ export class TileWebGLService {
         this.gl.uniform1i(this.shaderUniforms.NumSteps, 0);
         this.gl.uniform1f(this.shaderUniforms.TileBorder, 0 / TILE_SIZE);
         this.gl.uniform2f(this.shaderUniforms.TileSize, 1, 1);
-        this.gl.uniform2f(this.shaderUniforms.TileScaling, 1, 1);
-        this.gl.uniform2f(this.shaderUniforms.TileOffset, 0, 0);
+        this.gl.uniform2f(this.shaderUniforms.TileTopRight, 1, 1);
+        this.gl.uniform2f(this.shaderUniforms.TileBottomLeft, 0, 0);
         this.gl.uniform2f(this.shaderUniforms.TileTextureOffset, 0, 0);
         this.gl.uniform2f(this.shaderUniforms.TileTextureSize, TILE_SIZE, TILE_SIZE);
         this.gl.uniform4f(this.shaderUniforms.NaNColor, 0, 0, 1, 1);
