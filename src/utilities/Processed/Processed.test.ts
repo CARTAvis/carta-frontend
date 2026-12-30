@@ -1,38 +1,8 @@
 import {rs} from "@rstest/core";
 
 rs.mock("carta_computation", () => {
-    const fs = require("fs");
-    const path = require("path");
-    const wasmDir = path.resolve(__dirname, "../../../wasm_src/carta_computation/build");
-    const code = fs.readFileSync(path.resolve(wasmDir, "index.js"), "utf8");
-    const mockModule = {exports: {} as any};
-
-    const customFs = {
-        ...fs,
-        readFileSync: (filename: any, options: any) => {
-            if (typeof filename === "string" && filename.endsWith("carta_computation.wasm")) {
-                return fs.readFileSync(path.resolve(wasmDir, "carta_computation.wasm"));
-            }
-            return fs.readFileSync(filename, options);
-        }
-    };
-
-    const customRequire = (name: string) => {
-        if (name === "fs") {
-            return customFs;
-        }
-        return require(name);
-    };
-
-    const fn = new Function("module", "exports", "require", "__dirname", "__filename", code);
-    fn(mockModule, mockModule.exports, customRequire, wasmDir, path.resolve(wasmDir, "index.js"));
-
-    return {
-        onReady: mockModule.exports.onReady,
-        Decode: (data: Uint8Array, size: number, decimationFactor: number) => mockModule.exports.Decode(data, size, decimationFactor),
-        ConvertInt64Array: (data: Uint8Array, isSigned: boolean) => mockModule.exports.ConvertInt64Array(data, isSigned),
-        default: mockModule.exports
-    };
+    require("../../carta_wasm/loadForTests.testUtils").serveWasmFromDisk();
+    return require("../../carta_wasm/carta_computation");
 });
 
 import * as CARTACompute from "carta_computation";

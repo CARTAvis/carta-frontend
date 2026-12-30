@@ -6,6 +6,8 @@ import {SmoothingType} from "enums";
 // The stores import each other. This order loads them all.
 import "stores";
 
+import {serveWasmFromDisk} from "../../carta_wasm/loadForTests.testUtils";
+
 import {ProfileSmoothingStore} from "./ProfileSmoothingStore";
 
 describe("ProfileSmoothingStore Gaussian smoothing", () => {
@@ -37,12 +39,13 @@ describe("ProfileSmoothingStore Gaussian smoothing", () => {
 });
 
 describe("ProfileSmoothingStore zoomed even-kernel smoothing", () => {
-    const realGsl = require("../../../wasm_src/gsl_wrapper/build/index.js");
+    let realGsl: typeof GSL;
 
     beforeAll(async () => {
-        while (!realGsl.filterGaussian) {
-            await new Promise(resolve => setTimeout(resolve, 5));
-        }
+        serveWasmFromDisk();
+        // A path, because the name is a mock in tests
+        realGsl = require("../../carta_wasm/gsl_wrapper");
+        await require("../../carta_wasm/module").onReady;
     });
 
     beforeEach(() => {

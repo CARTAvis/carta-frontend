@@ -101,7 +101,7 @@ export function histogramGaussianFit(y: number[], bins: number) {
         return {center: histXCenter[maxHistYIndex], stddev: deltaHistXCenter};
     }
     // [amp, center, fwhm]
-    const initialGuess = [_.max(histY), histXCenter[maxHistYIndex], 2 * Math.sqrt(Math.log(10) * 2) * 0.5 * deltaHistXCenter];
+    const initialGuess = [_.max(histY) ?? NaN, histXCenter[maxHistYIndex], 2 * Math.sqrt(Math.log(10) * 2) * 0.5 * deltaHistXCenter];
     const histogramGaussianFitting = GSL.fitting(FittingFunction.GAUSSIAN, new Float64Array(histXCenter), new Float64Array(histY), initialGuess, [0, 0, 0], [0, 0], [1, 1]);
 
     const intensitySmoothedMean = histogramGaussianFitting.center[0];

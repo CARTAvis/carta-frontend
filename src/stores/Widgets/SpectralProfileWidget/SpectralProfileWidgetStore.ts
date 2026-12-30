@@ -1014,7 +1014,7 @@ export class SpectralProfileWidgetStore
             let y: Float32Array | Float64Array | undefined = intensityValues?.slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
             if (this.smoothingStore.type !== SmoothingType.NONE && y) {
                 const smoothedData = this.smoothingStore.getSmoothingValues(x, y);
-                x = smoothedData.x;
+                x = Array.from(smoothedData.x);
                 y = smoothedData.y;
             }
             fittingData = {x: x, y: y};

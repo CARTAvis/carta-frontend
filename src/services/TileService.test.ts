@@ -27,7 +27,7 @@ import {type FrameStore} from "stores/Frame";
 import {type CompleteFrame} from "./PlaneFrames";
 import {NO_CHANNEL, type RasterTile, TileService} from "./TileService";
 
-/** The worker returns only these fields of a message (wasm_src/zfp_wrapper/post.ts). */
+/** The worker returns only these fields of a message (src/carta_wasm/zfpWorker.ts). */
 function returnedArgsOf({width, subsetHeight, subsetLength, requestId, tileCoordinate, layer, fileId, channel, stokes, compression, connectionNumber}: any) {
     return {width, subsetHeight, subsetLength, requestId, tileCoordinate, layer, fileId, channel, stokes, compression, connectionNumber};
 }

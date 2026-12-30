@@ -14,7 +14,7 @@ export default defineConfig({
     }),
     clearMocks: true,
     globals: true,
-    include: ["src/**/*.{test,spec}.{js,jsx,ts,tsx}", "wasm_src/**/*.{test,spec}.{js,jsx,ts,tsx}"],
+    include: ["src/**/*.{test,spec}.{js,jsx,ts,tsx}"],
     setupFiles: ["./src/setupTests.js"],
     testEnvironment: "jsdom",
     coverage: {
@@ -23,15 +23,15 @@ export default defineConfig({
         exclude: ["src/**/*.d.ts", "src/index.tsx", "src/registerServiceWorker.ts", "src/setupTests.js"]
     },
     tools: {
-        // An alias cannot replace this module, because its path in tsconfig.json comes first
-        rspack: (_config, {appendPlugins, rspack}) => appendPlugins(new rspack.NormalModuleReplacementPlugin(/^ast_wrapper$/, fromRoot("src/__mocks__/ast_wrapper.js")))
+        // An alias cannot replace these modules, because their paths in tsconfig.json come first
+        rspack: (_config, {appendPlugins, rspack}) =>
+            appendPlugins(
+                ["ast_wrapper", "carta_computation", "gsl_wrapper", "zfp_wrapper"].map(name => new rspack.NormalModuleReplacementPlugin(new RegExp(`^${name}$`), fromRoot(`src/__mocks__/${name}.js`)))
+            )
     },
     resolve: {
         alias: {
             "carta-protobuf": fromRoot("protobuf/build"),
-            carta_computation: fromRoot("src/__mocks__/carta_computation.js"),
-            gsl_wrapper: fromRoot("src/__mocks__/gsl_wrapper.js"),
-            zfp_wrapper: fromRoot("src/__mocks__/ZFPWorkerMock.js"),
             "carta-schemas": fromRoot("schemas")
         }
     }

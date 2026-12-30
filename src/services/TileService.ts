@@ -2,6 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {LRUCache} from "mnemonist";
 import {action, computed, makeObservable, observable} from "mobx";
 import {Subject} from "rxjs";
+import ZFPWorker from "zfp_wrapper";
 
 import {type Point2D, TileCoordinate} from "models";
 import {BackendService, TileWebGLService} from "services";
@@ -10,8 +11,6 @@ import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {clamp, copyToFP32Texture, createFP32Texture, GL2} from "utilities";
 
 import {type CompleteFrame, PlaneFrames, planeKeyOf, planeOf, type PlaneOfImage} from "./PlaneFrames";
-
-import ZFPWorker from "!worker-loader!zfp_wrapper";
 
 export interface RasterTile {
     data?: Float32Array;
@@ -212,7 +211,7 @@ export class TileService {
         this.workersReady = new Array<boolean>(this.workers.length);
 
         for (let i = 0; i < this.workers.length; i++) {
-            this.workers[i] = new ZFPWorker();
+            this.workers[i] = new ZFPWorker() as Worker;
             this.workers[i].onmessage = (event: MessageEvent) => {
                 if (event.data?.[0] === "ready") {
                     this.setWorkerReady(i);
