@@ -2,6 +2,7 @@ export * from "./AnnotationMenu/AnnotationMenuComponent";
 export * from "./BiasContrastSelectComponent/BiasContrastSelectComponent";
 export * from "./ClearableNumericInput/ClearableNumericInputComponent";
 export * from "./ColormapComponent/ColormapComponent";
+export * from "./ColormapComponent/CustomColormapComponent";
 export * from "./ColormapComponent/FavoriteColormapsComponent";
 export * from "./ColorPicker/AutoColorPickerComponent";
 export * from "./ColorPicker/ColorPickerComponent";

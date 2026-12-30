@@ -3,6 +3,7 @@ import tinycolor from "tinycolor2";
 
 import {ExportBackgroundColor, FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
 // Import from the modules, not from "utilities". Its color module imports the stores, which import this module.
+import {CUSTOM_COLORMAP, isColormapGamma} from "utilities/color/colormapStyle";
 import {COLOR_MAPS_ALL, SUPPORTED_AUTO_COLORS_REGEX} from "utilities/color/constants";
 import {isClipRule} from "utilities/scaling/clipRules";
 import {isSupportedFrameScaling} from "utilities/scaling/scaling";
@@ -18,9 +19,6 @@ interface SessionPreference {
     /** Returns whether a saved value can be applied. A value must also pass the preferences schema when the schema has the key. */
     isValid?: ((value: unknown) => boolean) & {choices?: readonly unknown[]};
 }
-
-/** The name of the custom colormap, as RenderConfigStore.COLOR_MAPS_CUSTOM. That store imports the stores, which import this module. */
-const CUSTOM_COLORMAP = "custom";
 
 /** The value of the preference for the clip rule that clips to the percentile */
 export const PERCENTILE_CLIP = "percentile";
@@ -81,6 +79,8 @@ export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreferen
     [PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED]: {label: "Render: invert the colormap", valueOf: p => p.isColormapInverted, isValid: isBoolean},
     [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX]: {label: "Render: color of a custom colormap", valueOf: p => p.colormapHex, isValid: isColor},
     [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START]: {label: "Render: start color of a custom colormap", valueOf: p => p.colormapHexStart, isValid: isColor},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE]: {label: "Render: middle color of a custom colormap", valueOf: p => p.colormapHexMiddle, isValid: value => value === "" || isColor(value)},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA]: {label: "Render: midtones of a custom colormap", valueOf: p => p.colormapGamma, isValid: isColormapGamma},
     [PreferenceKeys.RENDER_CONFIG_PERCENTILE]: {label: "Render: default percentile ranks", valueOf: p => p.percentile},
     // The stores use null for a percentile. A preference cannot be null.
     [PreferenceKeys.RENDER_CONFIG_CLIP_RULE]: {label: "Render: default percentile ranks", valueOf: p => p.clipRule ?? PERCENTILE_CLIP, isValid: value => value === PERCENTILE_CLIP || isClipRule(value)},

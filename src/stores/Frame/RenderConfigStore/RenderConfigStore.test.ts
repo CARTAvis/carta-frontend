@@ -32,6 +32,8 @@ function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> 
         colormap: "inferno",
         colormapHex: "#FFFFFF",
         colormapHexStart: "#000000",
+        colormapHexMiddle: "",
+        colormapGamma: 1,
         ...overrides
     } as PreferenceStore;
     const frame = {polarizations: [], getIntensityFactorFrom: () => 1} as unknown as FrameStore;
@@ -210,6 +212,26 @@ describe("RenderConfigStore workspace restore", () => {
         expect(renderConfig.colorMap).toBe(RenderConfigStore.COLOR_MAPS_CUSTOM);
         expect(renderConfig.customColormapHexStart).toBe("#112233");
         expect(renderConfig.customColormapHexEnd).toBe("#445566");
+    });
+
+    test("restores the middle color and the midtones, and sets them back for a workspace of two colors", () => {
+        const custom = {start: "#112233", middle: "#ffffff", end: "#445566", gamma: 2.2};
+        const saved = createRenderConfig();
+        saved.setColormapStyle({colormap: "custom", numColors: 8, custom});
+        const config = JSON.parse(JSON.stringify(saved.toConfig()));
+        expect(config).toMatchObject({customColormapHexMiddle: "#ffffff", customColormapGamma: 2.2});
+
+        const renderConfig = createRenderConfig();
+        renderConfig.applyConfig(config);
+        expect(renderConfig.colormapStyle).toEqual({colormap: "custom", inverted: false, numColors: 8, custom});
+
+        const other = createRenderConfig();
+        other.updateFrom(renderConfig);
+        expect(other.customColormap).toEqual(custom);
+
+        renderConfig.applyConfig({customColormapHexStart: "#000000", customColormapHexEnd: "#00ff00"});
+        expect(renderConfig.customColormap).toEqual({start: "#000000", middle: "", end: "#00ff00", gamma: 1});
+        expect(renderConfig.toConfig()).toMatchObject({customColormapHexMiddle: undefined, customColormapGamma: undefined});
     });
 
     test("keeps its own custom colormap colors when a workspace saved none", () => {

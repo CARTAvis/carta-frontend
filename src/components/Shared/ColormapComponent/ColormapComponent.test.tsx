@@ -8,6 +8,7 @@ import {ApiService} from "services";
 import {PreferenceStore} from "stores";
 
 import {ColormapBlock, ColormapComponent} from "./ColormapComponent";
+import {CustomColormapComponent} from "./CustomColormapComponent";
 import {FavoriteColormapsComponent} from "./FavoriteColormapsComponent";
 
 describe("ColormapComponent hover preview", () => {
@@ -146,6 +147,77 @@ describe("favorite colormaps", () => {
         expect(item("viridis")).toHaveAttribute("aria-checked", "false");
         expect(dropdown).toHaveTextContent("1 selected");
     });
+});
+
+describe("favorites with settings", () => {
+    const {preferences} = PreferenceStore.Instance;
+    const gray = {colormap: "gray", inverted: true, numColors: 8};
+    const styles = {current: gray, onSelect: rs.fn(), onHover: rs.fn()};
+    const open = () => {
+        render(<ColormapComponent selectedColormap="gray" inverted={true} numColors={8} onColormapSelect={rs.fn()} styles={styles} />);
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+    };
+    const saved = () => preferences.get(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS);
+
+    beforeEach(() => {
+        rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+    });
+
+    afterEach(() => {
+        runInAction(() => preferences.delete(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS));
+        rs.restoreAllMocks();
+    });
+
+    test("are added from the image, chosen and removed in the menu", () => {
+        runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, ["viridis"]));
+        open();
+        fireEvent.click(screen.getByText("Add current to favorites"));
+        expect(saved()).toEqual(["viridis", gray]);
+        expect(screen.queryByText("Add current to favorites")).not.toBeInTheDocument();
+
+        const item = screen.getByText("gray, inverted, 8 colors");
+        fireEvent.mouseEnter(item.closest("a")!);
+        expect(styles.onHover).toHaveBeenLastCalledWith(gray);
+        fireEvent.click(screen.getByRole("button", {name: "Remove from favorites"}));
+        expect(saved()).toEqual(["viridis"]);
+        expect(styles.onSelect).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByText("Add current to favorites"));
+        fireEvent.click(screen.getByText("gray, inverted, 8 colors"));
+        expect(styles.onSelect).toHaveBeenCalledWith(gray);
+    });
+
+    test("are only in the menu of an image", () => {
+        runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, [gray]));
+        render(<ColormapComponent selectedColormap="gray" inverted={false} onColormapSelect={rs.fn()} />);
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+        expect(screen.queryByText("Favorites")).not.toBeInTheDocument();
+    });
+
+    test("are removed in the preferences, without a change of the others", () => {
+        runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, ["viridis", gray, {colormap: "unknown"}]));
+        render(<FavoriteColormapsComponent />);
+        const dropdown = screen.getByTestId("favorite-colormaps-dropdown");
+        expect(dropdown).toHaveTextContent("2 selected");
+        fireEvent.click(dropdown);
+        fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /cividis$/}));
+        expect(saved()).toEqual(["cividis", "viridis", gray]);
+        fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /gray, inverted, 8 colors$/}));
+        expect(saved()).toEqual(["cividis", "viridis"]);
+    });
+});
+
+test("the middle color starts as the color that is there, and can be removed", () => {
+    const onChange = rs.fn();
+    const custom = {start: "#000000", end: "#ffffff", gamma: 2.2};
+    const {rerender} = render(<CustomColormapComponent custom={custom} onChange={onChange} />);
+    fireEvent.click(screen.getByTestId("custom-colormap-add-middle"));
+    expect(onChange).toHaveBeenLastCalledWith({...custom, middle: "#bababa"});
+    rerender(<CustomColormapComponent custom={{...custom, middle: "#bababa"}} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", {name: "Remove the middle color"}));
+    expect(onChange).toHaveBeenLastCalledWith({...custom, middle: ""});
+    fireEvent.change(screen.getByTestId("custom-colormap-midtones"), {target: {value: "1"}});
+    expect(onChange).toHaveBeenLastCalledWith({...custom, middle: "#bababa", gamma: 1});
 });
 
 test("a search finds colormaps by a part of their name, and shows only the titles of their groups", () => {

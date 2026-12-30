@@ -218,9 +218,9 @@ describe("ColorBlendingStore", () => {
     describe("applyColormapSet", () => {
         it("applies a single gradient colormap correctly", () => {
             const mockSetColorMap1 = rs.fn();
-            const mockSetCustomHexEnd1 = rs.fn();
+            const mockSetCustomColormap1 = rs.fn();
             const mockSetColorMap2 = rs.fn();
-            const mockSetCustomHexEnd2 = rs.fn();
+            const mockSetCustomColormap2 = rs.fn();
 
             const red = [255, 0, 0, 255]; // Red
             const orange = [254, 180, 97, 255];
@@ -236,16 +236,19 @@ describe("ColorBlendingStore", () => {
             expect(mockReferenceSetColorMap).toHaveBeenCalledWith("Red");
 
             // two layers
-            colorBlendingStore.selectedFrames = [{renderConfig: {setColorMap: mockSetColorMap1, setCustomHexEnd: mockSetCustomHexEnd1}} as any];
+            colorBlendingStore.selectedFrames = [{renderConfig: {setColorMap: mockSetColorMap1, setCustomColormap: mockSetCustomColormap1}} as any];
             colorBlendingStore.applyColormapSet(ColormapSet.Rainbow);
             expect(mockReferenceSetColorMap).toHaveBeenCalledWith("Red");
             expect(mockSetColorMap1).toHaveBeenCalledWith("Violet");
 
             // three layers
-            colorBlendingStore.selectedFrames = [{renderConfig: {setColorMap: mockSetColorMap1, setCustomHexEnd: mockSetCustomHexEnd1}} as any, {renderConfig: {setColorMap: mockSetColorMap2, setCustomHexEnd: mockSetCustomHexEnd2}} as any];
+            colorBlendingStore.selectedFrames = [
+                {renderConfig: {setColorMap: mockSetColorMap1, setCustomColormap: mockSetCustomColormap1}} as any,
+                {renderConfig: {setColorMap: mockSetColorMap2, setCustomColormap: mockSetCustomColormap2}} as any
+            ];
             colorBlendingStore.applyColormapSet(ColormapSet.Rainbow);
             expect(mockReferenceSetColorMap).toHaveBeenCalledWith("Red");
-            expect(mockSetCustomHexEnd1).toHaveBeenCalledWith("#80feb3");
+            expect(mockSetCustomColormap1).toHaveBeenCalledWith({start: "#000000", end: "#80feb3"});
             expect(mockSetColorMap1).toHaveBeenCalledWith(RenderConfigStore.COLOR_MAPS_CUSTOM);
             expect(mockSetColorMap2).toHaveBeenCalledWith("Violet");
         });

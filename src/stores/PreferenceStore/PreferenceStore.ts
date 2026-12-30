@@ -48,6 +48,7 @@ import {
     ZoomPoint
 } from "models";
 import {ApiService} from "services";
+import {cleanColormapStyle, type ColormapStyle, type CustomColormap, getColormapStyleKey, isColormapGamma, isColormapStyle} from "utilities/color/colormapStyle";
 import {COLOR_MAPS_SELECTED} from "utilities/color/constants";
 import {isClipRule} from "utilities/scaling/clipRules";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
@@ -98,6 +99,8 @@ const DEFAULTS = {
         colormapInverted: false,
         colormapHex: "#FFFFFF",
         colormapHexStart: "#000000",
+        colormapHexMiddle: "",
+        colormapGamma: 1,
         percentile: 99.9,
         nanColorHex: "#137CBD",
         useSmoothedBiasContrast: true,
@@ -492,6 +495,23 @@ export class PreferenceStore {
         return Array.isArray(favorites) ? COLOR_MAPS_SELECTED.filter(colormap => favorites.includes(colormap)) : [];
     }
 
+    /** The favorites that are saved with their settings, such as the number of steps */
+    @computed get favoriteColormapStyles(): ColormapStyle[] {
+        const favorites = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS);
+        return Array.isArray(favorites) ? favorites.filter(isColormapStyle) : [];
+    }
+
+    /** Adds a colormap to the favorites or removes it. One without settings is saved by its name. */
+    setFavoriteColormap = (style: ColormapStyle, isFavorite: boolean) => {
+        const key = getColormapStyleKey(style);
+        const colormaps = COLOR_MAPS_SELECTED.filter(colormap => (colormap === key ? isFavorite : this.favoriteColormaps.includes(colormap)));
+        const styles = this.favoriteColormapStyles.filter(other => getColormapStyleKey(other) !== key);
+        if (isFavorite && !COLOR_MAPS_SELECTED.includes(key)) {
+            styles.push(cleanColormapStyle(style));
+        }
+        this.setPreference(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, [...colormaps, ...styles]);
+    };
+
     @computed get isColormapInverted(): boolean {
         return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED) ?? DEFAULTS.RENDER_CONFIG.colormapInverted;
     }
@@ -503,6 +523,30 @@ export class PreferenceStore {
     @computed get colormapHexStart(): string {
         return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START) ?? DEFAULTS.RENDER_CONFIG.colormapHexStart;
     }
+
+    /** The color halfway, or an empty text for a custom colormap of two colors */
+    @computed get colormapHexMiddle(): string {
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE) ?? DEFAULTS.RENDER_CONFIG.colormapHexMiddle;
+    }
+
+    @computed get colormapGamma(): number {
+        const gamma = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA);
+        return isColormapGamma(gamma) ? gamma : DEFAULTS.RENDER_CONFIG.colormapGamma;
+    }
+
+    @computed get customColormap(): CustomColormap {
+        return {start: this.colormapHexStart, middle: this.colormapHexMiddle, end: this.colormapHex, gamma: this.colormapGamma};
+    }
+
+    setCustomColormap = ({start, middle = "", end, gamma = 1}: CustomColormap) => {
+        const values: [PreferenceKeys, string | number, string | number][] = [
+            [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START, start, this.colormapHexStart],
+            [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE, middle, this.colormapHexMiddle],
+            [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX, end, this.colormapHex],
+            [PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA, gamma, this.colormapGamma]
+        ];
+        values.filter(([, value, current]) => value !== current).forEach(([key, value]) => this.setPreference(key, value));
+    };
 
     @computed get percentile(): number {
         return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_PERCENTILE) ?? DEFAULTS.RENDER_CONFIG.percentile;
@@ -1110,6 +1154,8 @@ export class PreferenceStore {
             PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,
             PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA,
             PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS,
             PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX,
             PreferenceKeys.RENDER_CONFIG_PERCENTILE,

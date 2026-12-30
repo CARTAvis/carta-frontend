@@ -39,3 +39,13 @@
         image-rendering: pixelated;
     }
 }
+
+.favorite-colormap-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.custom-colormap-middle {
+    display: flex;
+}

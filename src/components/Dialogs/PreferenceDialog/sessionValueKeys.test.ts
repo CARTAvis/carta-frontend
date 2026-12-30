@@ -12,7 +12,13 @@ describe("the keys that the Preferences dialog marks", () => {
     });
 
     test("marks the colors of a custom colormap only when the colormap is custom", () => {
-        expect(colormapSessionKeys(true)).toEqual([PreferenceKeys.RENDER_CONFIG_COLORMAP, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START]);
+        expect(colormapSessionKeys(true)).toEqual([
+            PreferenceKeys.RENDER_CONFIG_COLORMAP,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE,
+            PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA
+        ]);
         expect(colormapSessionKeys(false)).toEqual([PreferenceKeys.RENDER_CONFIG_COLORMAP]);
     });
 

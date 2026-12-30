@@ -5,11 +5,11 @@ import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
-import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
+import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, CustomColormapComponent, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
 import {FrameScaling, Polarizations, PreferenceKeys} from "enums";
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
-import {getScalingParameterConfig, SWATCH_COLORS} from "utilities";
+import {type ColormapStyle, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
 
 import {NumColorsInputComponent} from "./NumColorsInputComponent";
 
@@ -27,7 +27,7 @@ interface ScalingPreviewSession {
 
 interface ColormapPreviewSession {
     renderConfig: RenderConfigStore;
-    baseColormap: string;
+    baseStyle: ColormapStyle;
 }
 
 @observer
@@ -100,30 +100,37 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
         }
     };
 
+    /** The style that the image has without the preview */
+    private get baseColormapStyle(): ColormapStyle {
+        const session = this.colormapPreviewSession;
+        return session?.renderConfig === this.props.renderConfig ? session.baseStyle : this.props.renderConfig.colormapStyle;
+    }
+
     @action private revertColormapPreview = () => {
         const session = this.colormapPreviewSession;
         this.colormapPreviewSession = null;
-
-        if (session && session.renderConfig.colorMap !== session.baseColormap) {
-            session.renderConfig.setColorMap(session.baseColormap);
-        }
+        session?.renderConfig.setColormapStyle(session.baseStyle);
     };
 
-    @action private handleColormapHovered = (colormap: string) => {
+    @action private handleStyleHovered = (style: ColormapStyle) => {
         const renderConfig = this.props.renderConfig;
         if (this.colormapPreviewSession?.renderConfig !== renderConfig) {
             this.revertColormapPreview();
-            this.colormapPreviewSession = {renderConfig, baseColormap: renderConfig.colorMap};
+            this.colormapPreviewSession = {renderConfig, baseStyle: renderConfig.colormapStyle};
         }
-        if (renderConfig.colorMap !== colormap) {
-            renderConfig.setColorMap(colormap);
-        }
+        // A favorite without the colors of the custom colormap leaves those of the image.
+        renderConfig.setColormapStyle({custom: this.baseColormapStyle.custom, ...style});
     };
 
-    @action private handleColormapSelected = (colormap: string) => {
+    @action private handleStyleSelected = (style: ColormapStyle) => {
+        const custom = this.baseColormapStyle.custom;
         this.colormapPreviewSession = null;
-        this.props.renderConfig.setColorMap(colormap);
+        this.props.renderConfig.setColormapStyle({custom, ...style});
     };
+
+    private handleColormapHovered = (colormap: string) => this.handleStyleHovered({...this.baseColormapStyle, colormap});
+
+    private handleColormapSelected = (colormap: string) => this.handleStyleSelected({...this.baseColormapStyle, colormap});
 
     private handleColormapDropdownOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
@@ -167,12 +174,11 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                         onDropdownOpenChange={this.handleColormapDropdownOpenChange}
                         enableAdditionalColor={true}
                         isAngle={appStore.activeFrame?.requiredPolarization === Polarizations.Pangle}
-                        onCustomColorSelect={renderConfig.setCustomHexEnd}
-                        onCustomColorStartSelect={renderConfig.setCustomHexStart}
-                        selectedCustomColor={renderConfig.customColormapHexEnd}
-                        customColorStart={renderConfig.customColormapHexStart}
+                        custom={renderConfig.customColormap}
+                        styles={{current: this.baseColormapStyle, onSelect: this.handleStyleSelected, onHover: this.handleStyleHovered}}
                     />
                 </FormGroup>
+                {this.baseColormapStyle.colormap === RenderConfigStore.COLOR_MAPS_CUSTOM && <CustomColormapComponent custom={renderConfig.customColormap} onChange={renderConfig.setCustomColormap} />}
                 <FormGroup label={"Invert colormap"} inline={true}>
                     <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
                 </FormGroup>

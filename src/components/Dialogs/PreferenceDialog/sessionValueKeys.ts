@@ -16,7 +16,9 @@ export function otherScalingParameterKeys(scaling: FrameScaling): PreferenceKeys
  * the colormap is custom. Otherwise the footer lists their workspace values with the values that the dialog does not show.
  */
 export function colormapSessionKeys(isCustomColormap: boolean): PreferenceKeys[] {
-    return isCustomColormap ? [PreferenceKeys.RENDER_CONFIG_COLORMAP, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START] : [PreferenceKeys.RENDER_CONFIG_COLORMAP];
+    return isCustomColormap
+        ? [PreferenceKeys.RENDER_CONFIG_COLORMAP, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START, PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE, PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA]
+        : [PreferenceKeys.RENDER_CONFIG_COLORMAP];
 }
 
 /**

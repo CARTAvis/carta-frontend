@@ -15,6 +15,7 @@ export * from "./catalog/wholeNumbers";
 export * from "./CatalogApiProcessed/CatalogApiProcessed";
 export * from "./channelMap/channelMap";
 export * from "./color/color";
+export * from "./color/colormapStyle";
 export * from "./color/constants";
 export * from "./cosmology/cosmology";
 export * from "./export/export";

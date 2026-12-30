@@ -288,9 +288,9 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
         if (renderConfig && shaderUniforms) {
             if (renderConfig.colorMapIndex === -1) {
-                tileRenderService.setCustomGradientUniforms(renderConfig.customColormapHexEnd, renderConfig.customColormapHexStart);
+                tileRenderService.setCustomGradientUniforms(renderConfig.customColormap);
             } else if (renderConfig.colorMapIndex >= NUM_TEXTURE_COLOR_MAPS && renderConfig.monoColormapHex) {
-                tileRenderService.setCustomGradientUniforms(renderConfig.monoColormapHex);
+                tileRenderService.setCustomGradientUniforms({start: "#000000", end: renderConfig.monoColormapHex});
             }
             this.gl.uniform1i(shaderUniforms.PixelSelection, selection);
             this.gl.uniform1f(shaderUniforms.MinVal, renderConfig.scaleMinVal);
@@ -571,8 +571,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                     min: frame.renderConfig.scaleMinVal,
                     max: frame.renderConfig.scaleMaxVal,
                     colorMap: frame.renderConfig.colorMapIndex,
-                    customHex: frame.renderConfig.customColormapHexEnd,
-                    customStartHex: frame.renderConfig.customColormapHexStart,
+                    customColormap: frame.renderConfig.customColormap,
                     contrast: frame.renderConfig.contrast,
                     bias: frame.renderConfig.bias,
                     useSmoothedBiasContrast: appStore.imageViewConfigStore.shouldUseSmoothedBiasContrast,

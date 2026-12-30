@@ -12,6 +12,9 @@ uniform int uNumCmaps;
 uniform int uCmapIndex;
 uniform vec3 uCmapCustomGradientEnd;
 uniform vec3 uCmapCustomGradientStart;
+uniform vec3 uCmapCustomGradientMiddle;
+uniform int uCmapCustomHasMiddle;
+uniform float uCmapCustomGamma;
 uniform int uScaleType;
 uniform int uInverted;
 uniform int uNumColors;
@@ -63,6 +66,26 @@ float normalizedSinhScale(float x, float alpha) {
         return exp((x - 1.0) * invAlpha) * (1.0 - exp(-2.0 * x * invAlpha)) / (1.0 - exp(-2.0 * invAlpha));
     }
     return sinhScale(x * invAlpha) / sinhScale(invAlpha);
+}
+
+// See getCustomColor in colormapStyle.ts.
+vec3 customColor(float x) {
+    vec3 start = uCmapCustomGradientStart;
+    vec3 end = uCmapCustomGradientEnd;
+    if (uCmapCustomHasMiddle > 0) {
+        if (x < 0.5) {
+            end = uCmapCustomGradientMiddle;
+            x = 2.0 * x;
+        } else {
+            start = uCmapCustomGradientMiddle;
+            x = 2.0 * x - 1.0;
+        }
+    }
+    if (uCmapCustomGamma == 1.0) {
+        return mix(start, end, x);
+    }
+    vec3 gamma = vec3(uCmapCustomGamma);
+    return pow(mix(pow(start, gamma), pow(end, gamma), x), 1.0 / gamma);
 }
 
 void main(void) {
@@ -164,7 +187,7 @@ void main(void) {
     } else if (rawVal < uPixelHighlightVal) {
         outColor = vec4(x, x, x, 1);
     } else if (uCmapIndex == -1 || uCmapIndex >= uNumCmaps) {
-        outColor = vec4(uCmapCustomGradientStart + (uCmapCustomGradientEnd - uCmapCustomGradientStart) * x, 1);
+        outColor = vec4(customColor(x), 1);
     } else {
         float cmapYVal = (float(uCmapIndex) + 0.5) / float(uNumCmaps);
         vec2 cmapCoords = vec2(x, cmapYVal);

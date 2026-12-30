@@ -7,12 +7,13 @@ import {observer} from "mobx-react";
 import {ColormapBlock, ColormapComponent, SafeNumericInput} from "components/Shared";
 import {type ColormapSet, ImageType} from "enums";
 import {AppStore, ColorBlendingStore, type FrameStore, type RenderConfigStore} from "stores";
+import {type CustomColormap} from "utilities";
 
 import "./ColorBlendingConfigComponent.scss";
 
 interface RenderConfigSnapshot {
     colorMap: string;
-    customColormapHexEnd: string;
+    customColormap: CustomColormap;
 }
 
 interface ColormapSetPreviewSession {
@@ -26,12 +27,12 @@ export class ColorBlendingColormapPreviewController {
     private colormapSetPreviewSession: ColormapSetPreviewSession | null = null;
 
     private captureSnapshot(renderConfig: RenderConfigStore): RenderConfigSnapshot {
-        return {colorMap: renderConfig.colorMap, customColormapHexEnd: renderConfig.customColormapHexEnd};
+        return {colorMap: renderConfig.colorMap, customColormap: renderConfig.customColormap};
     }
 
     private restoreSnapshot(renderConfig: RenderConfigStore, snapshot: RenderConfigSnapshot) {
-        if (renderConfig.customColormapHexEnd !== snapshot.customColormapHexEnd) {
-            renderConfig.setCustomHexEnd(snapshot.customColormapHexEnd);
+        if (renderConfig.customColormap !== snapshot.customColormap) {
+            renderConfig.setCustomColormap(snapshot.customColormap);
         }
         if (renderConfig.colorMap !== snapshot.colorMap) {
             renderConfig.setColorMap(snapshot.colorMap);
@@ -169,8 +170,7 @@ export const ColorBlendingConfigComponent = observer(({widgetWidth}: {widgetWidt
                         onDropdownOpenChange={isOpen => previewController.closeLayer(renderConfig, isOpen)}
                         enableAdditionalColor={true}
                         onCustomColorSelect={renderConfig.setCustomHexEnd}
-                        selectedCustomColor={renderConfig.customColormapHexEnd}
-                        customColorStart={renderConfig.customColormapHexStart}
+                        custom={renderConfig.customColormap}
                     />
                 </Tooltip>
                 <div className="alpha-settings">

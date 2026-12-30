@@ -213,7 +213,7 @@ export class ColorBlendingStore {
                 }
 
                 if (!isExistingSingleColor) {
-                    rasterUnmatchedFrames[i].renderConfig.setCustomHexEnd(hex);
+                    rasterUnmatchedFrames[i].renderConfig.setCustomColormap({start: "#000000", end: hex});
                     rasterUnmatchedFrames[i].renderConfig.setColorMap(RenderConfigStore.COLOR_MAPS_CUSTOM);
                 }
             }

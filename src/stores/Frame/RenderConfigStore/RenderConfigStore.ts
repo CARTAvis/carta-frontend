@@ -10,12 +10,15 @@ import {
     COLOR_MAPS_ALL,
     COLOR_MAPS_MONO,
     COLOR_MAPS_SELECTED,
+    type ColormapStyle,
+    type CustomColormap,
     getClipByRule,
     getColorsForValues,
-    getColorsFromHex,
+    getCustomColors,
     getPercentiles,
     getSteppedPosition,
     isClipRule,
+    isColormapGamma,
     isNumColors,
     isSupportedFrameScaling,
     NUM_TEXTURE_COLOR_MAPS,
@@ -96,6 +99,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable previewHistogramMin: number | null = null;
     @observable customColormapHexEnd: string;
     @observable customColormapHexStart: string;
+    /** The color halfway, or empty for two colors */
+    @observable customColormapHexMiddle: string;
+    @observable customColormapGamma: number;
     /** True while a restore waits for the cube histogram. Then the partial results do not change the saved range. */
     private isAwaitingCompleteCubeHistogram = false;
     /** The polarizations whose range comes from the rule. The others show the percentile until the rule is applied. */
@@ -126,6 +132,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.scaleMax = new Array<number>(stokesLength).fill(1);
         this.customColormapHexEnd = preference.colormapHex;
         this.customColormapHexStart = preference.colormapHexStart;
+        this.customColormapHexMiddle = preference.colormapHexMiddle;
+        this.customColormapGamma = preference.colormapGamma;
         makeObservable(this);
     }
 
@@ -181,8 +189,17 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     }
 
+    @computed get customColormap(): CustomColormap {
+        return {start: this.customColormapHexStart, middle: this.customColormapHexMiddle, end: this.customColormapHexEnd, gamma: this.customColormapGamma};
+    }
+
     @computed get customColorGradient() {
-        return getColorsFromHex(this.customColormapHexEnd, this.customColormapHexStart);
+        return getCustomColors(this.customColormap);
+    }
+
+    /** The colormap with its settings. It has the colors of the custom colormap also when the image uses another one. */
+    @computed get colormapStyle(): ColormapStyle {
+        return {colormap: this.colorMap, inverted: this.isInverted, numColors: this.numColors, custom: this.customColormap};
     }
 
     @computed get colorscaleArray() {
@@ -192,7 +209,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         } else if (this.colorMapIndex >= NUM_TEXTURE_COLOR_MAPS && this.colorMapIndex < COLOR_MAPS_ALL.length) {
             const monoColorHex = this.monoColormapHex;
             if (monoColorHex) {
-                colorsForValues = getColorsFromHex(monoColorHex);
+                colorsForValues = getCustomColors({start: "#000000", end: monoColorHex});
             }
         } else if (this.colorMapIndex >= 0) {
             colorsForValues = getColorsForValues(this.colorMap);
@@ -557,6 +574,24 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.updateSiblings();
     };
 
+    @action setCustomColormap = ({start, middle = "", end, gamma = 1}: CustomColormap) => {
+        this.customColormapHexStart = start;
+        this.customColormapHexMiddle = middle;
+        this.customColormapHexEnd = end;
+        this.customColormapGamma = isColormapGamma(gamma) ? gamma : 1;
+        this.updateSiblings();
+    };
+
+    /** Sets the colormap with all its settings. The colors of the custom colormap stay if the style has none. */
+    @action setColormapStyle = ({colormap, inverted: isInverted = false, numColors = 0, custom}: ColormapStyle) => {
+        this.isInverted = isInverted;
+        this.numColors = isNumColors(numColors) ? numColors : 0;
+        if (custom) {
+            this.setCustomColormap(custom);
+        }
+        this.setColorMap(colormap);
+    };
+
     @computed get monoColormapHex() {
         return COLOR_MAPS_MONO.get(COLOR_MAPS_ALL[this.colorMapIndex]);
     }
@@ -758,6 +793,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.colorMapIndex = other.colorMapIndex;
         this.customColormapHexEnd = other.customColormapHexEnd;
         this.customColormapHexStart = other.customColormapHexStart;
+        this.customColormapHexMiddle = other.customColormapHexMiddle;
+        this.customColormapGamma = other.customColormapGamma;
         this.isInverted = other.isInverted;
         this.numColors = other.numColors;
     };
@@ -771,6 +808,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
         this.customColormapHexStart = config.customColormapHexStart || this.customColormapHexStart;
         this.customColormapHexEnd = config.customColormapHexEnd || this.customColormapHexEnd;
+        // A workspace leaves these out for a colormap of two colors with normal midtones.
+        this.customColormapHexMiddle = config.customColormapHexMiddle ?? "";
+        this.customColormapGamma = isColormapGamma(config.customColormapGamma) ? config.customColormapGamma : 1;
         this.bias = config.bias ?? this.bias;
         this.contrast = config.contrast ?? this.contrast;
         this.gamma = sanitizeScalingParameter(FrameScaling.GAMMA, config.gamma ?? this.gamma, this.gamma);
@@ -857,6 +897,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             colorMap: this.colorMap,
             customColormapHexStart: this.customColormapHexStart,
             customColormapHexEnd: this.customColormapHexEnd,
+            customColormapHexMiddle: this.customColormapHexMiddle || undefined,
+            customColormapGamma: this.customColormapGamma === 1 ? undefined : this.customColormapGamma,
             bias: this.bias,
             contrast: this.contrast,
             gamma: this.gamma,

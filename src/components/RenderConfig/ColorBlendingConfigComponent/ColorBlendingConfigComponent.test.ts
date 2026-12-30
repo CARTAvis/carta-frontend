@@ -5,15 +5,16 @@ rs.mock("stores", () => ({AppStore: {Instance: {}}, ColorBlendingStore: class {}
 
 import {ColormapSet} from "enums";
 import {type ColorBlendingStore, type RenderConfigStore} from "stores";
+import {type CustomColormap} from "utilities";
 
 import {ColorBlendingColormapPreviewController} from "./ColorBlendingConfigComponent";
 
 function createRenderConfig(colorMap: string = "inferno", customColormapHexEnd: string = "#ffffff"): RenderConfigStore {
     const renderConfig = {
         colorMap,
-        customColormapHexEnd,
+        customColormap: {start: "#000000", end: customColormapHexEnd},
         setColorMap: rs.fn((newColormap: string) => (renderConfig.colorMap = newColormap)),
-        setCustomHexEnd: rs.fn((hex: string) => (renderConfig.customColormapHexEnd = hex))
+        setCustomColormap: rs.fn((custom: CustomColormap) => (renderConfig.customColormap = custom))
     };
     return renderConfig as unknown as RenderConfigStore;
 }
@@ -23,7 +24,7 @@ function createColorBlendingStore(renderConfigs: RenderConfigStore[]): ColorBlen
         frames: renderConfigs.map(renderConfig => ({renderConfig, rasterScalingReference: null})),
         applyColormapSet: rs.fn((set: ColormapSet) => {
             renderConfigs.forEach(renderConfig => {
-                renderConfig.setCustomHexEnd(`#${set}`);
+                renderConfig.setCustomColormap({start: "#000000", end: `#${set}`});
                 renderConfig.setColorMap(set);
             });
         })
@@ -66,9 +67,9 @@ describe("ColorBlendingColormapPreviewController colormap set preview", () => {
         controller.closeColormapSet(false);
 
         expect(firstConfig.colorMap).toBe("Custom color");
-        expect(firstConfig.customColormapHexEnd).toBe("#123456");
+        expect(firstConfig.customColormap.end).toBe("#123456");
         expect(secondConfig.colorMap).toBe("plasma");
-        expect(secondConfig.customColormapHexEnd).toBe("#abcdef");
+        expect(secondConfig.customColormap.end).toBe("#abcdef");
     });
 
     test("keeps a committed colormap set", () => {
@@ -81,6 +82,6 @@ describe("ColorBlendingColormapPreviewController colormap set preview", () => {
         controller.closeColormapSet(false);
 
         expect(renderConfig.colorMap).toBe(ColormapSet.CMY);
-        expect(renderConfig.customColormapHexEnd).toBe(`#${ColormapSet.CMY}`);
+        expect(renderConfig.customColormap.end).toBe(`#${ColormapSet.CMY}`);
     });
 });

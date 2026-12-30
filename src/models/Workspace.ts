@@ -109,6 +109,8 @@ export interface WorkspaceRenderConfig {
     colorMap?: string;
     customColormapHexEnd?: string;
     customColormapHexStart?: string;
+    customColormapHexMiddle?: string;
+    customColormapGamma?: number;
     bias?: number;
     contrast?: number;
     gamma?: number;
