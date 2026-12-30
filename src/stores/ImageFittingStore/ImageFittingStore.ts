@@ -250,7 +250,7 @@ export class ImageFittingStore {
     @computed get isFitDisabled() {
         const fileId = this.effectiveFrame?.frameInfo?.fileId;
         const isValidFileId = fileId !== undefined && isFinite(fileId) && fileId >= 0;
-        const isAllFixed = this.components.every(c => c.isAllFixed === true);
+        const isAllFixed = !this.isAutoInitVal && this.components.every(c => c.isAllFixed === true);
         return !isValidFileId || isAllFixed || !this.hasValidParams || this.isFitting;
     }
 
@@ -504,8 +504,8 @@ export class ImageFittingStore {
                 const centerXUnit = isCenterFixedX ? "" : formatTypeX === NumberFormatType.HMS ? "s" : "arcsec";
                 const centerYUnit = isCenterFixedY ? "" : formatTypeY === NumberFormatType.HMS ? "s" : "arcsec";
 
-                const fwhmValueWCS = frame.getWcsSizeInArcsec(value.fwhm as Point2D);
-                const fwhmErrorWCS = frame.getWcsSizeInArcsec(error.fwhm as Point2D);
+                const fwhmValueWCS = this.getFwhmInArcsec(value.fwhm as Point2D, value.pa ?? 0, frame.pixelUnitSizeArcsec);
+                const fwhmErrorWCS = this.getFwhmInArcsec(error.fwhm as Point2D, value.pa ?? 0, frame.pixelUnitSizeArcsec);
                 const isValidFwhmValueWCS = !isNaN(fwhmValueWCS.x) && !isNaN(fwhmValueWCS.y) && isFinite(fwhmValueWCS.x) && isFinite(fwhmValueWCS.y);
                 const isValidFwhmErrorWCS = !isNaN(fwhmErrorWCS.x) && !isNaN(fwhmErrorWCS.y) && isFinite(fwhmErrorWCS.x) && isFinite(fwhmErrorWCS.y);
                 let fwhmUnit = AngularSizeUnit.ARCSEC;
@@ -555,6 +555,19 @@ export class ImageFittingStore {
         frame.setFittingResult(results);
         frame.setFittingLog(log);
         frame.setFittingResultRegionParams(this.getRegionParams(values));
+    };
+
+    /**
+     * Converts the lengths along the major (x) and the minor (y) axis from pixels to arcsec.
+     * If the pixels are not square, the length of a pixel depends on the direction of the axis.
+     * @param fwhm - The lengths in pixels.
+     * @param pa - The direction of the major axis in degrees, counter-clockwise from the y axis of the image.
+     * @param pixelSize - The size of a pixel in arcsec.
+     */
+    private getFwhmInArcsec = (fwhm: Point2D, pa: number, pixelSize: Point2D): Point2D => {
+        const cos = Math.cos((pa * Math.PI) / 180);
+        const sin = Math.sin((pa * Math.PI) / 180);
+        return {x: fwhm.x * Math.hypot(sin * pixelSize.x, cos * pixelSize.y), y: fwhm.y * Math.hypot(cos * pixelSize.x, sin * pixelSize.y)};
     };
 
     /**

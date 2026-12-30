@@ -301,3 +301,74 @@ describe("ImageFittingStore world center in an image whose corner is outside the
         expect(component.center).toEqual({x: 40, y: 70});
     });
 });
+
+describe("ImageFittingStore results of an image without square pixels", () => {
+    afterEach(() => rs.restoreAllMocks());
+
+    /** The FWHM of the major and the minor axis in arcsec, with pixels of 1 x 0.5 arcsec, and their errors. */
+    const getFwhm = (fwhm: {x: number; y: number}, pa: number) => {
+        const setFittingResult = rs.fn((_results: string) => {});
+        const pixelUnitSizeArcsec = {x: 1, y: 0.5};
+        const frame = {
+            filename: "test.fits",
+            requiredUnit: "K",
+            wcsInfoForTransformation: 1,
+            pixelUnitSizeArcsec,
+            getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * pixelUnitSizeArcsec.x, y: size.y * pixelUnitSizeArcsec.y}),
+            setFittingResult,
+            setFittingLog: rs.fn(),
+            setFittingResultRegionParams: rs.fn()
+        } as unknown as FrameStore;
+        const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
+        const value = {center: {x: 0, y: 0}, amp: 1, fwhm, pa};
+        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, fwhm: {x: 0.2, y: 0.2}}], 0, 0, [], [], "");
+        const lines = setFittingResult.mock.calls[0][0].split("\n");
+        return ["FWHM Major", "FWHM Minor"].map(name =>
+            lines
+                .find(line => line.startsWith(name))
+                ?.match(/= ([\d.]+) \u00b1 ([\d.]+) \(arcsec\)/)
+                ?.slice(1)
+                .map(Number)
+        );
+    };
+
+    test.each([
+        ["along the y axis", {x: 20, y: 10}, 0, [10, 0.1], [10, 0.2]],
+        ["along the x axis", {x: 20, y: 10}, 90, [20, 0.2], [5, 0.1]],
+        // A pixel length along a diagonal is sqrt((1 + 0.25) / 2) arcsec
+        ["along the diagonal", {x: 20, y: 10}, 45, [15.811388, 0.158114], [7.905694, 0.158114]]
+    ])("converts the size of a source %s", (_name, fwhm, pa, major, minor) => {
+        expect(getFwhm(fwhm, pa)).toEqual([major, minor]);
+    });
+});
+
+describe("ImageFittingStore.isFitDisabled", () => {
+    afterEach(() => rs.restoreAllMocks());
+
+    test("ignores the locks of the initial values while they are automatic", () => {
+        const frame = {frameInfo: {fileId: 0}};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, frameNames: [], getFrame: () => frame} as unknown as AppStore);
+        const store = new ImageFittingStore();
+        const component = store.components[0];
+        component.setCenterX(1);
+        component.setCenterY(1);
+        component.setAmplitude(1);
+        component.setFwhmX(1);
+        component.setFwhmY(1);
+        component.setPa(1);
+        store.setIsAutoInitVal(false);
+        expect(store.isFitDisabled).toBe(false);
+        component.toggleCenterXFixed();
+        component.toggleCenterYFixed();
+        component.toggleAmplitudeFixed();
+        component.toggleFwhmXFixed();
+        component.toggleFwhmYFixed();
+        component.togglePaFixed();
+        expect(store.isFitDisabled).toBe(true);
+
+        store.setIsAutoInitVal(true);
+
+        expect(store.isFitDisabled).toBe(false);
+    });
+});
