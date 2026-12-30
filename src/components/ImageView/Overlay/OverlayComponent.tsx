@@ -147,7 +147,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
         const h = this.props.overlayStore.viewHeight;
         // Dummy variables for triggering re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const styleString = this.props.overlayStore.styleString;
+        const styleString = this.props.overlayStore.styleString(frame);
         const frameView = refFrame.requiredFrameView;
         const framePadding = this.props.overlayStore.padding;
         const isMoving = frame.isMoving;
