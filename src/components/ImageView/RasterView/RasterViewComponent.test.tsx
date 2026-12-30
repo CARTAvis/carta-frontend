@@ -5,8 +5,12 @@ rs.hoisted(() => {
     (globalThis as any).WebGL2RenderingContext = {TEXTURE0: 0};
 });
 
+import {act, render} from "@testing-library/react";
+import {observable, runInAction} from "mobx";
+import {Subject} from "rxjs";
+
 import {ImageType} from "enums";
-import {PreviewWebGLService} from "services";
+import {TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 
 import {RasterViewComponent} from "./RasterViewComponent";
@@ -31,7 +35,7 @@ describe("RasterViewComponent PV preview", () => {
                           }
                       }
         });
-        rs.spyOn(PreviewWebGLService, "Instance", "get").mockReturnValue({shaderUniforms: {}, gl} as unknown as PreviewWebGLService);
+        rs.spyOn(TileWebGLService, "Instance", "get").mockReturnValue({shaderUniforms: {}, gl} as unknown as TileWebGLService);
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({pixelRatio: 1, imageViewConfigStore: {isPixelGridVisible: false}} as unknown as AppStore);
         const frame = {
             isPreview: true,
@@ -48,5 +52,25 @@ describe("RasterViewComponent PV preview", () => {
         component.renderSingleTileCanvas(frame);
 
         expect(calls).toEqual(["draw", "delete texture1", "draw", "delete texture2"]);
+    });
+
+    test("draws the image when the colormaps load after it", () => {
+        const service = observable({gl: {}, cmapTexture: null as WebGLTexture | null}, {}, {deep: false});
+        rs.spyOn(TileWebGLService, "Instance", "get").mockReturnValue(service as unknown as TileWebGLService);
+        rs.spyOn(TileService, "Instance", "get").mockReturnValue({tileStream: new Subject()} as unknown as TileService);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({imageRatio: 1, imageViewConfigStore: {pixelGridColor: "#FFFFFF"}} as unknown as AppStore);
+        const requestFrame = rs.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
+        const frame = {
+            isPreview: true,
+            axisZoomLevel: {x: 1, y: 1},
+            renderConfig: {},
+            overlayStore: {padding: {left: 0, top: 0}}
+        };
+        render(<RasterViewComponent isDocked={true} image={{type: ImageType.PV_PREVIEW, store: frame} as any} pixelHighlightValue={NaN} row={0} column={0} renderWidth={10} renderHeight={10} />);
+        expect(requestFrame).not.toHaveBeenCalled();
+
+        act(() => runInAction(() => (service.cmapTexture = {})));
+
+        expect(requestFrame).toHaveBeenCalledTimes(1);
     });
 });
