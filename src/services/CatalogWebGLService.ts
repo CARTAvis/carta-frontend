@@ -1,3 +1,5 @@
+import {makeObservable, observable, runInAction} from "mobx";
+
 import {CatalogTextureType} from "enums";
 import {createTextureFromArray, getShaderProgram, GL2, initWebGL2, loadImageTexture, NUM_TEXTURE_COLOR_MAPS} from "utilities";
 
@@ -50,7 +52,8 @@ interface ShaderUniforms {
 
 export class CatalogWebGLService {
     private static staticInstance: CatalogWebGLService;
-    private cmapTexture: WebGLTexture;
+    /** The colormaps, which load after the service starts. */
+    @observable.ref cmapTexture: WebGLTexture | null = null;
     private positionArrays: Map<number, Float32Array>;
     private positionTextures: Map<number, WebGLTexture | null>;
     private sizeTextures: Map<number, WebGLTexture | null>;
@@ -265,6 +268,7 @@ export class CatalogWebGLService {
     }
 
     private constructor() {
+        makeObservable(this);
         this.gl = initWebGL2();
         if (!this.gl) {
             return;
@@ -272,7 +276,7 @@ export class CatalogWebGLService {
 
         this.initShaders();
         loadImageTexture(this.gl, allMaps, GL2.TEXTURE0).then(texture => {
-            this.cmapTexture = texture;
+            runInAction(() => (this.cmapTexture = texture));
         });
     }
 }

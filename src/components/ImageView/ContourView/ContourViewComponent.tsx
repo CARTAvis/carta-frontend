@@ -300,6 +300,7 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         // dummy values to trigger React's componentDidUpdate()
         /* eslint-disable @typescript-eslint/no-unused-vars */
         const appStore = AppStore.Instance;
+        const cmapTexture = ContourWebGLService.Instance.cmapTexture;
         const baseFrame = this.props.frame;
         if (baseFrame) {
             const view = baseFrame.requiredFrameView;

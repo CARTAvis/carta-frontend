@@ -1,3 +1,5 @@
+import {makeObservable, observable, runInAction} from "mobx";
+
 import {getShaderProgram, GL2, initWebGL2, loadImageTexture, NUM_TEXTURE_COLOR_MAPS} from "utilities";
 
 import allMaps from "../static/allmaps.png";
@@ -31,7 +33,8 @@ interface ShaderUniforms {
 export class ContourWebGLService {
     private static staticInstance: ContourWebGLService;
 
-    private cmapTexture: WebGLTexture;
+    /** The colormaps, which load after the service starts. */
+    @observable.ref cmapTexture: WebGLTexture | null = null;
     readonly gl: WebGL2RenderingContext | null;
     shaderUniforms: ShaderUniforms;
     // Shader attribute handles
@@ -97,6 +100,7 @@ export class ContourWebGLService {
     }
 
     private constructor() {
+        makeObservable(this);
         this.gl = initWebGL2();
         if (!this.gl) {
             return;
@@ -104,7 +108,7 @@ export class ContourWebGLService {
 
         this.initShaders();
         loadImageTexture(this.gl, allMaps, GL2.TEXTURE0).then(texture => {
-            this.cmapTexture = texture;
+            runInAction(() => (this.cmapTexture = texture));
         });
     }
 }

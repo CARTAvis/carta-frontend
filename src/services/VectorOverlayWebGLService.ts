@@ -1,3 +1,5 @@
+import {makeObservable, observable, runInAction} from "mobx";
+
 import {getShaderProgram, GL2, initWebGL2, loadImageTexture, NUM_TEXTURE_COLOR_MAPS} from "utilities";
 
 import allMaps from "../static/allmaps.png";
@@ -39,7 +41,8 @@ export class VectorOverlayWebGLService {
     private static staticInstance: VectorOverlayWebGLService;
 
     readonly gl: WebGL2RenderingContext | null;
-    private cmapTexture: WebGLTexture;
+    /** The colormaps, which load after the service starts. */
+    @observable.ref cmapTexture: WebGLTexture | null = null;
     shaderUniforms: ShaderUniforms;
 
     public static get Instance() {
@@ -105,6 +108,7 @@ export class VectorOverlayWebGLService {
     }
 
     private constructor() {
+        makeObservable(this);
         this.gl = initWebGL2();
         if (!this.gl) {
             return;
@@ -112,7 +116,7 @@ export class VectorOverlayWebGLService {
 
         this.initShaders();
         loadImageTexture(this.gl, allMaps, GL2.TEXTURE2).then(texture => {
-            this.cmapTexture = texture;
+            runInAction(() => (this.cmapTexture = texture));
         });
     }
 }

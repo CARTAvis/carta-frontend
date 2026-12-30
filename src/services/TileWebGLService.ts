@@ -1,3 +1,4 @@
+import {makeObservable, observable, runInAction} from "mobx";
 import allMaps from "static/allmaps.png";
 import tinycolor from "tinycolor2";
 
@@ -46,11 +47,13 @@ interface ShaderUniforms {
     PixelAspectRatio: WebGLUniformLocation | null;
 }
 
+/** Draws the raster tiles of all images, and the PV previews. */
 export class TileWebGLService {
-    protected static staticInstance: TileWebGLService;
+    private static staticInstance: TileWebGLService;
 
     readonly gl: WebGL2RenderingContext | null;
-    cmapTexture: WebGLTexture;
+    /** The colormaps. They load after the service starts, and nothing can be drawn before that. */
+    @observable.ref cmapTexture: WebGLTexture | null = null;
     // GL buffers
     vertexPositionBuffer: WebGLBuffer | null;
     vertexUVBuffer: WebGLBuffer | null;
@@ -192,7 +195,8 @@ export class TileWebGLService {
         this.gl.uniform1f(this.shaderUniforms.CmapCustomGamma, gamma);
     }
 
-    protected constructor() {
+    private constructor() {
+        makeObservable(this);
         this.gl = initWebGL2();
         if (!this.gl) {
             return;
@@ -200,22 +204,7 @@ export class TileWebGLService {
         this.initShaders();
         this.initBuffers();
         loadImageTexture(this.gl, allMaps, GL2.TEXTURE1).then(texture => {
-            this.cmapTexture = texture;
+            runInAction(() => (this.cmapTexture = texture));
         });
-    }
-}
-
-export class PreviewWebGLService extends TileWebGLService {
-    protected static staticInstance: PreviewWebGLService;
-
-    public static get Instance() {
-        if (!PreviewWebGLService.staticInstance) {
-            PreviewWebGLService.staticInstance = new PreviewWebGLService();
-        }
-        return PreviewWebGLService.staticInstance;
-    }
-
-    private constructor() {
-        super();
     }
 }

@@ -49,6 +49,7 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
         // dummy values to trigger React's componentDidUpdate()
         /* eslint-disable @typescript-eslint/no-unused-vars */
         const appStore = AppStore.Instance;
+        const cmapTexture = CatalogWebGLService.Instance.cmapTexture;
         const baseFrame = this.props.frame;
         if (baseFrame) {
             const view = baseFrame.requiredFrameView;
