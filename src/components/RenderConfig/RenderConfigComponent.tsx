@@ -423,11 +423,10 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
 
         const {histogramAxes} = appStore.regionAnalyses;
         const cubeOfLogPlot = logPlot && histogramAxes.findCube(logPlot.frame, logPlot.stokes);
-        const percentileButtonCutoff = 630;
         const histogramCutoff = 430;
-        const shouldDisplayRankButtons = this.width > percentileButtonCutoff;
+        const isHistogramShown = this.width > histogramCutoff;
         let percentileButtonsDiv, percentileSelectDiv;
-        if (shouldDisplayRankButtons) {
+        if (isHistogramShown) {
             const percentileRankButtons = RenderConfigStore.PERCENTILE_RANKS.map(rank => (
                 <Button size="small" key={rank} onClick={() => this.handlePercentileRankClick(rank)} active={!frame.renderConfig.clipRule && frame.renderConfig.selectedPercentileVal === rank} data-testid={"clip-button-" + rank}>
                     {`${rank}%`}
@@ -453,8 +452,8 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             percentileRankOptions.unshift(...[...CLIP_RULE_TEXTS].map(([rule, name]) => ({label: name, value: rule})));
             percentileSelectDiv = (
                 <div className="percentile-select">
-                    <FormGroup label="Clip Percentile" inline={true}>
-                        <HTMLSelect options={percentileRankOptions} value={frame.renderConfig.clipRule ?? frame.renderConfig.selectedPercentileVal} onChange={this.handlePercentileRankSelectChanged} />
+                    <FormGroup label="Clip range" inline={true}>
+                        <HTMLSelect options={percentileRankOptions} value={frame.renderConfig.clipRule ?? frame.renderConfig.selectedPercentileVal} onChange={this.handlePercentileRankSelectChanged} data-testid="clip-range-select" />
                     </FormGroup>
                 </div>
             );
@@ -463,9 +462,9 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         return (
             <ResizeDetector onResize={this.onResize} throttleTime={1000}>
                 <div className="render-config-container">
-                    {this.width > histogramCutoff && (
+                    {isHistogramShown && (
                         <div className="histogram-container">
-                            {shouldDisplayRankButtons ? percentileButtonsDiv : percentileSelectDiv}
+                            {percentileButtonsDiv}
                             <div className="histogram-plot">
                                 <LinePlotComponent {...linePlotProps} />
                                 {logPlot && frame.renderConfig.isUsingCubeHistogram && frame.renderConfig.cubeHistogram && !cubeOfLogPlot && (
@@ -492,6 +491,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                                     shouldWarnOnCube={(frame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.CUBE_HISTOGRAMS) === 0}
                                     isCubeDisabled={appStore.animatorStore.isAnimationActive}
                                 />
+                                {percentileSelectDiv}
                                 <FormGroup label={"Clip min"} inline={true}>
                                     <SafeNumericInput
                                         value={frame.renderConfig.scaleMinVal}
@@ -513,7 +513,6 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                                     />
                                 </FormGroup>
                                 <ColormapConfigComponent renderConfig={frame.renderConfig} isBiasContrastOpen={this.widgetStore.isBiasContrastOpen} onBiasContrastOpenChange={this.widgetStore.setBiasContrastOpen} />
-                                {this.width < histogramCutoff && percentileSelectDiv}
                             </div>
                         </ScrollShadow>
                     </div>

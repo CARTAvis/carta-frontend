@@ -40,8 +40,11 @@
             }
         }
 
-        .percentile-select {
-            margin-right: 0;
+        .percentile-select select {
+            width: 130px;
+            direction: ltr;
+            text-align: right;
+            text-align-last: right;
         }
 
         .#{$ns}-form-group {
@@ -121,15 +124,5 @@
     .#{$ns}-button {
         padding: 0 5px;
         white-space: nowrap;
-    }
-}
-
-.percentile-select {
-    margin: 5px auto auto 5px;
-    .#{$ns}-form-group {
-        margin: 0;
-    }
-    .#{$ns}-button {
-        margin-left: 5px;
     }
 }
