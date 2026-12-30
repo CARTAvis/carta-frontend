@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {BrowserMode} from "enums";
+import {BrowserMode, SelectionMode} from "enums";
 
 const APP_STORE_MOCK = rs.hoisted(() => ({
     activeFrame: null as any,
@@ -95,5 +95,32 @@ describe("FileBrowserStore.showExportSelectedRegions", () => {
 
         expect(fileBrowserStore.browserMode).toBe(BrowserMode.File);
         expect(fileBrowserStore.exportRegionIndexes).toEqual([]);
+    });
+});
+
+describe("FileBrowserStore.resetExportRegionIndexes", () => {
+    // the cursor, an annotation, a region, an annotation and a region
+    const regions = [false, true, false, true, false].map((isAnnotation, regionId) => ({regionId, isAnnotation}));
+    let fileBrowserStore: FileBrowserStore;
+
+    beforeEach(() => {
+        APP_STORE_MOCK.activeFrame = {regionSet: {regions}};
+        fileBrowserStore = new FileBrowserStore();
+    });
+
+    test.each([SelectionMode.Annotation, SelectionMode.Region])("keeps the other kind selected when kind %s is deselected and selected again", mode => {
+        fileBrowserStore.resetExportRegionIndexes(SelectionMode.All);
+        fileBrowserStore.clearExportRegionIndexes(mode);
+        expect(fileBrowserStore.exportRegionIndexes).toHaveLength(2);
+
+        fileBrowserStore.resetExportRegionIndexes(mode);
+
+        expect(fileBrowserStore.exportRegionIndexes).toEqual([1, 2, 3, 4]);
+    });
+
+    test("selects only the kind that is asked for, without the cursor", () => {
+        fileBrowserStore.updateExportRegionIndexes([]);
+        fileBrowserStore.resetExportRegionIndexes(SelectionMode.Region);
+        expect(fileBrowserStore.exportRegionIndexes).toEqual([2, 4]);
     });
 });

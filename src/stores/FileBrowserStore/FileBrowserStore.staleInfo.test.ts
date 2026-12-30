@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {flowResult, runInAction} from "mobx";
 
+import {BrowserMode} from "enums";
 import {BackendService} from "services";
 import {AppStore} from "stores";
 
@@ -40,6 +41,17 @@ describe("FileBrowserStore late replies about a file", () => {
         expect(getInfo()).toBe(info);
         expect(fileBrowserStore.isFileInfoResp).toBe(true);
         expect(fileBrowserStore.responseErrorMessage).toBe("");
+    });
+
+    test("a new file does not keep the HDU of the previous file while its information is on the way", async () => {
+        runInAction(() => (fileBrowserStore.browserMode = BrowserMode.File));
+        fileBrowserStore.selectFile({fileInfo: {name: "two_hdus.fits"}, hdu: "1"});
+        expect(fileBrowserStore.selectedHDU).toBe("1");
+
+        fileBrowserStore.selectFile({fileInfo: {name: "image.fits"}});
+
+        expect(fileBrowserStore.selectedFile?.name).toBe("image.fits");
+        expect(fileBrowserStore.selectedHDU).toBeNull();
     });
 
     test("an error of a file in the previous folder is not shown in the next one", async () => {
