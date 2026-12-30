@@ -1379,6 +1379,23 @@ describe("FrameStore spectral text of a channel", () => {
         expect(frame.getFreqWithChannel(1).spectralString).toBe("Vacuum wavelength: 5.010000e-7 m");
     });
 
+    test("keeps fixed notation on a zero-crossing velocity axis in km/s", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [-10, -0.05, 1.7763568394002505e-15, 10]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "VRAD"},
+            {name: "CUNIT3", value: "km/s"}
+        ]);
+        expect(frame.getFreqWithChannel(1).spectralString).toBe("Radio velocity: -0.0500 km/s");
+        expect(frame.getFreqWithChannel(2).spectralString).toBe("Radio velocity: 0.0000 km/s");
+    });
+
+    test("returns empty strings without calling AST for a non-finite channel", () => {
+        const frame = makeFrame([]);
+        (AST.transformSpectralPoint as Mock).mockClear();
+        expect(frame.getFreqWithChannel(NaN)).toEqual({spectralString: "", velocityString: "", freqString: ""});
+        expect(AST.transformSpectralPoint).not.toHaveBeenCalled();
+    });
+
     test("shows the frequency at the cursor if the frequency is on the x axis", () => {
         // Pixel n of the x axis has the frequency 100 + n Hz. The image has 3 planes.
         rs.spyOn(AST, "transform3DPointArrays").mockImplementation((_transform: unknown, x: Float64Array, y: Float64Array, z: Float64Array) => ({x: x.map(pixel => 100 + pixel), y, z}));

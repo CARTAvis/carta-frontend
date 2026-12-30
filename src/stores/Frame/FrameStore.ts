@@ -856,7 +856,7 @@ export class FrameStore {
     getFreqWithChannel(channel: number) {
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
-        if (!spectralType || !this.channelInfo) {
+        if (!spectralType || !this.channelInfo || !isFinite(channel)) {
             return {spectralString: "", velocityString: "", freqString: ""};
         }
         // On a swapped cube the channel is a pixel along the rendered spectral axis, not an index into the planes
@@ -865,7 +865,9 @@ export class FrameStore {
         const hasRestFreq = this.restFreqStore?.restFreqInHz !== undefined;
         const specsys = this.spectralAxis?.specsys;
         const spectralSystemSuffix = this.spectralSystem ? ` (${this.spectralSystem})` : "";
-        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${formattedSpectralValue(spectralValue)} ${spectralType.unit ?? ""}`;
+        const values = this.channelInfo.values;
+        const axisScale = this.isSwappedZ || !values.length ? undefined : Math.max(...[values[0], values[Math.floor(values.length / 2)], values[values.length - 1]].filter(isFinite).map(Math.abs));
+        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${formattedSpectralValue(spectralValue, axisScale)} ${spectralType.unit ?? ""}`;
         if (spectralType.code === "FREQ") {
             const freqVal = spectralValue;
             // convert frequency value to unit in GHz

@@ -7,6 +7,8 @@ import {ChannelMapLabelComponent} from "./ChannelMapLabelComponent";
 
 const FREQUENCY_AXIS = {code: "FREQ", strings: {spectralString: "Frequency (LSRK): 101.6598 GHz", velocityString: "Velocity: 1000.0000 km/s", freqString: ""}};
 const VELOCITY_AXIS = {code: "VRAD", strings: {spectralString: "Velocity (LSRK): 1000.0000 km/s", velocityString: "", freqString: "Frequency: 101.6598 GHz"}};
+const VOPT_AXIS = {code: "VOPT", strings: {spectralString: "Optical velocity (LSRK): 1000.0000 km/s", velocityString: "", freqString: "Frequency: 101.6598 GHz"}};
+const VELO_AXIS = {code: "VELO", strings: {spectralString: "Velocity (LSRK): 1000.0000 km/s", velocityString: "", freqString: "Frequency: 101.6598 GHz"}};
 
 const RenderLabel = ({code, strings}: typeof FREQUENCY_AXIS, shown: "frequency" | "velocity") => {
     rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
@@ -22,13 +24,16 @@ const RenderLabel = ({code, strings}: typeof FREQUENCY_AXIS, shown: "frequency" 
         }
     } as unknown as AppStore);
     const {container} = render(<ChannelMapLabelComponent {...({channel: 0, top: 0, left: 0, width: 50, height: 50, isDocked: true, isHighlighted: false} as any)} />);
-    rs.restoreAllMocks();
     return container.textContent;
 };
 
+afterEach(() => rs.restoreAllMocks());
+
 describe.each([
     ["frequency", FREQUENCY_AXIS],
-    ["velocity", VELOCITY_AXIS]
+    ["radio velocity", VELOCITY_AXIS],
+    ["optical velocity", VOPT_AXIS],
+    ["apparent velocity", VELO_AXIS]
 ])("channel map label of an image with a %s axis", (_, axis) => {
     test("shows the frequency", () => {
         expect(RenderLabel(axis, "frequency")).toBe("101.6598 GHz");
@@ -37,4 +42,8 @@ describe.each([
     test("shows the velocity", () => {
         expect(RenderLabel(axis, "velocity")).toBe("1000.0000 km/s");
     });
+});
+
+test("shows no frequency for a velocity axis without a rest frequency", () => {
+    expect(RenderLabel({code: "VRAD", strings: {spectralString: "Velocity (LSRK): 1000.0000 km/s", velocityString: "", freqString: ""}}, "frequency")).toBe("");
 });
