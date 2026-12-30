@@ -249,7 +249,8 @@ export class StreamingRowSource implements CatalogRowSource {
             subsetStartIndex: start,
             subsetDataSize: size,
             imageBounds: new CARTA.CatalogImageBounds(overlayAxes),
-            sortColumn,
+            // The backend sorts by any column it gets. No sorting type means ascending there.
+            sortColumn: sortingType === null ? null : sortColumn,
             sortingType
         });
     }
