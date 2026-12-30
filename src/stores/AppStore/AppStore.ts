@@ -2528,6 +2528,12 @@ export class AppStore {
     };
 
     private constructor() {
+        // The browser asks the user whether to leave. An empty page has nothing to lose.
+        window.addEventListener("beforeunload", ev => {
+            if (this.frames.length > 0 && !this.apiService.isLoggingOut) {
+                ev.preventDefault();
+            }
+        });
         makeObservable(this);
         AppStore.staticInstance = this;
         window["app"] = this;

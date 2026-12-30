@@ -193,7 +193,11 @@ export class ApiService {
         }
     };
 
+    /** The user signs out in this page. */
+    isLoggingOut: boolean = false;
+
     public logout = async () => {
+        this.isLoggingOut = true;
         this.dispose();
         // An existing login session will be assumed to exists if this is found in local storage
         localStorage.removeItem("authenticationType");

@@ -67,8 +67,4 @@ export class SavedSessions {
         await transaction.done;
         return isChanged;
     }
-
-    async removeAll(owner: string): Promise<void> {
-        await Promise.all((await this.list(owner)).map(({id}) => this.remove(id)));
-    }
 }

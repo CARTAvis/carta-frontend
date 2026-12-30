@@ -74,8 +74,6 @@ export class LastSessionStore {
     private restoredId: string | undefined;
     private hasCopy = false;
     private isKeeping = false;
-    /** The user has signed out, here or in another window. The page can still run for a while, and must not make a new copy. */
-    private isSignedOut = false;
     private saving: Promise<void> | undefined;
 
     constructor(
@@ -85,7 +83,6 @@ export class LastSessionStore {
         private readonly page: PageStart = readPageStart()
     ) {
         this.peers = peers ?? new SessionPeers(this.id);
-        this.peers.onSignOut = owner => (this.isSignedOut ||= owner === this.owner);
         makeObservable(this);
     }
 
@@ -160,19 +157,8 @@ export class LastSessionStore {
         }
     };
 
-    /** Removes the copies of the user, so that the next user of the browser does not find them. */
-    forgetAll = async () => {
-        if (this.owner === undefined) {
-            return;
-        }
-        this.isSignedOut = true;
-        this.peers.tellSignOut(this.owner);
-        await this.saving;
-        await this.sessions.removeAll(this.owner);
-    };
-
     /**
-     * Saves the session at once. The desktop app calls it before it closes the window, because the page gets no event then.
+     * Saves the session at once: before a sign-out, and when the desktop app closes the window, because the page gets no event then.
      *
      * @param isWindowClosed - Whether the user closes only this window. Then the session does not come back by itself.
      * @returns the ID of the session, empty if the window has no images, or undefined if the session cannot be saved now.
@@ -315,7 +301,7 @@ export class LastSessionStore {
     }
 
     private async save(copy: SavedSession | null | undefined): Promise<void> {
-        if (this.isSignedOut || copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
+        if (copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
             return;
         }
         this.saving = this.write(copy);

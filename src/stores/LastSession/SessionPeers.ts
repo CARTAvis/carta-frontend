@@ -1,4 +1,4 @@
-type Message = {type: "ask" | "here"; from: string; id: string} | {type: "signOut"; owner: string};
+type Message = {type: "ask" | "here"; from: string; id: string};
 type Channel = Pick<BroadcastChannel, "postMessage" | "close" | "onmessage">;
 
 /** How long another window can take to answer. One in the background is slower. */
@@ -13,8 +13,6 @@ export class SessionPeers {
     private readonly answers = new Set<string>();
     private readonly missed = new Map<string, number>();
     private timer: ReturnType<typeof setInterval> | undefined;
-    /** Called when the user signs out in another window. */
-    onSignOut: ((owner: string) => void) | undefined;
 
     constructor(
         private readonly ownId: string,
@@ -23,9 +21,7 @@ export class SessionPeers {
         this.channel = channel;
         if (channel) {
             channel.onmessage = ({data}: MessageEvent<Message>) => {
-                if (data.type === "signOut") {
-                    this.onSignOut?.(data.owner);
-                } else if (data.type === "ask") {
+                if (data.type === "ask") {
                     channel.postMessage({type: "here", from: ownId, id: data.id});
                 } else {
                     this.answers.add(data.from);
@@ -40,10 +36,6 @@ export class SessionPeers {
         this.channel?.postMessage({type: "ask", from: this.ownId, id: this.ownId});
         await new Promise(resolve => setTimeout(resolve, ANSWER_TIME));
         return new Set(this.answers);
-    }
-
-    tellSignOut(owner: string): void {
-        this.channel?.postMessage({type: "signOut", owner});
     }
 
     /** Calls `onClosed` with the ID of each window that closes while this one stays open. */

@@ -74,9 +74,8 @@ export class TelemetryService {
         this.sessionId = uuidv1();
         // Submit accumulated telemetry every 5 minutes, and when the user closes the frontend
 
-        window.onbeforeunload = ev => {
+        window.onbeforeunload = () => {
             this.flushTelemetry(true);
-            ev.preventDefault();
         };
 
         if (process.env.NODE_ENV !== "test") {

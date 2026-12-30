@@ -215,7 +215,7 @@ export class RootMenuComponent extends React.Component {
             serverMenu.push(<MenuItem key="restart" text="Restart Service" disabled={!appStore.apiService.authenticated} onClick={appStore.apiService.stopServer} />);
         }
         if (ApiService.runtimeConfig.logoutAddress) {
-            serverMenu.push(<MenuItem key="logout" text="Logout" disabled={!appStore.apiService.authenticated} onClick={() => appStore.lastSessionStore.forgetAll().catch(console.warn).finally(appStore.apiService.logout)} />);
+            serverMenu.push(<MenuItem key="logout" text="Logout" disabled={!appStore.apiService.authenticated} onClick={() => appStore.lastSessionStore.saveBeforeClose(false).catch(console.warn).finally(appStore.apiService.logout)} />);
         }
         if (ApiService.runtimeConfig.dashboardAddress) {
             serverMenu.push(<MenuItem key="dashboard" text="Dashboard" onClick={this.handleDashboardClicked} />);

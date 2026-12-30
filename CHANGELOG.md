@@ -277,6 +277,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed cubes with the velocity on the first axis, such as those of the CfA CO survey, that were shown as a thin line.
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
 ### Changed
+* Changed the question of the browser before leaving CARTA: it comes only if an image is open, and not at a sign-out.
 * Shown values have no exponent any more between 0.001 and 100000: `0.159476` instead of `1.59476e-1`. This is in the cursor information, the profiles and their axes, the statistics and the other widgets. Whole numbers are shown with all digits. The preference "Notation of values" brings the exponent back with "Scientific". Exported files are as before ([#3176](https://github.com/CARTAvis/carta-frontend/issues/3176)).
 * Images that are matched in raster scaling have their clip range converted between units, such as from Jy/beam to K. Before, they shared the bare numbers. Images whose units have no conversion can no longer be matched in raster scaling ([carta#261](https://github.com/CARTAvis/carta/issues/261)).
 * Changed the image viewer to show catalogs above contours and vector overlays, as exported images do.
