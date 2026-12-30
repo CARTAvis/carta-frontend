@@ -29,3 +29,13 @@
     align-items: center;
     gap: 7px;
 }
+
+.colormap-steps {
+    display: flex;
+    overflow: hidden;
+
+    > div {
+        flex: 1;
+        image-rendering: pixelated;
+    }
+}

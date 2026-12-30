@@ -17,6 +17,8 @@ import "./ColormapComponent.scss";
 interface ColormapComponentProps {
     selectedColormap: string;
     inverted: boolean;
+    /** The steps of the colormap, or 0 for a smooth one */
+    numColors?: number;
     disabled?: boolean;
     onColormapSelect: (selected: string) => void;
     onColormapHover?: (colormap: string) => void;
@@ -136,7 +138,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
                 </div>
             );
         } else {
-            const colormapBlock = <ColormapBlock colormap={colormap} inverted={props.inverted} customColorStart={props.customColorStart} selectedCustomColor={props.selectedCustomColor} />;
+            const colormapBlock = <ColormapBlock colormap={colormap} inverted={props.inverted} numColors={props.numColors} customColorStart={props.customColorStart} selectedCustomColor={props.selectedCustomColor} />;
             return (
                 <MenuItem
                     ref={ref}
@@ -166,7 +168,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
         }
     };
 
-    const colormapBlock = <ColormapBlock colormap={props.selectedColormap} inverted={props.inverted} customColorStart={props.customColorStart} selectedCustomColor={props.selectedCustomColor} />;
+    const colormapBlock = <ColormapBlock colormap={props.selectedColormap} inverted={props.inverted} numColors={props.numColors} customColorStart={props.customColorStart} selectedCustomColor={props.selectedCustomColor} />;
     return (
         <ColorMapSelect
             disabled={props.disabled}
@@ -187,66 +189,50 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
     );
 });
 
+/** The preview has room for this many steps. */
+const MAX_SHOWN_STEPS = 32;
+
 export const ColormapBlock = ({
     colormap,
     inverted: isInverted,
+    numColors = 0,
     roundIcon: isRoundIcon = false,
     customColorStart,
     selectedCustomColor
 }: {
     colormap: string;
     inverted: boolean;
+    numColors?: number;
     roundIcon?: boolean;
     customColorStart?: string;
     selectedCustomColor?: string;
 }) => {
-    const className = "colormap-block";
     const blockHeight = 15;
+    const isCustom = colormap === RenderConfigStore.COLOR_MAPS_CUSTOM;
+    const monoColor = COLOR_MAPS_MONO.get(colormap);
 
-    if (colormap === RenderConfigStore.COLOR_MAPS_CUSTOM) {
-        return (
-            <div
-                className={className}
-                style={{
-                    transform: `scaleX(${isInverted ? -1 : 1})`,
-                    height: `${blockHeight}px`,
-                    backgroundImage: `linear-gradient(to right, ${customColorStart}, ${selectedCustomColor})`,
-                    backgroundSize: `100% 300%`,
-                    backgroundPosition: `0 calc(-300% - ${blockHeight}px)`
-                }}
-            />
-        );
-    } else if (COLOR_MAPS_MONO.get(colormap)) {
-        return (
-            <div
-                className={className}
-                style={{
-                    transform: `scaleX(${isInverted ? -1 : 1})`,
-                    height: `${blockHeight}px`,
-                    width: isRoundIcon ? `${blockHeight}px` : undefined,
-                    borderRadius: isRoundIcon ? `100%` : undefined,
-                    backgroundImage: `linear-gradient(to right, black, ${COLOR_MAPS_MONO.get(colormap)})`,
-                    backgroundSize: `100% 300%`,
-                    backgroundPosition: `0 calc(-300% - ${blockHeight}px)`
-                }}
-            />
-        );
+    let backgroundImage: string;
+    let height = "300%";
+    let top = `calc(-300% - ${blockHeight}px)`;
+    if (isCustom || monoColor) {
+        backgroundImage = isCustom ? `linear-gradient(to right, ${customColorStart}, ${selectedCustomColor})` : `linear-gradient(to right, black, ${monoColor})`;
     } else {
-        const N = COLOR_MAPS_ALL.length - COLOR_MAPS_MONO.size;
-        const i = COLOR_MAPS_ALL.indexOf(colormap);
+        backgroundImage = `url(${allMaps})`;
+        height = `calc(300% * ${COLOR_MAPS_ALL.length - COLOR_MAPS_MONO.size})`;
+        top = `calc(300% * -${COLOR_MAPS_ALL.indexOf(colormap)} - ${blockHeight}px)`;
+    }
+
+    const size = isRoundIcon && !isCustom ? {width: `${blockHeight}px`, borderRadius: "100%"} : {};
+    const style = {transform: `scaleX(${isInverted ? -1 : 1})`, height: `${blockHeight}px`, ...size};
+    if (numColors > 1 && numColors <= MAX_SHOWN_STEPS) {
         return (
-            <div
-                className={className}
-                style={{
-                    transform: `scaleX(${isInverted ? -1 : 1})`,
-                    height: `${blockHeight}px`,
-                    width: isRoundIcon ? `${blockHeight}px` : undefined,
-                    borderRadius: isRoundIcon ? `100%` : undefined,
-                    backgroundImage: `url(${allMaps})`,
-                    backgroundSize: `100% calc(300% * ${N})`,
-                    backgroundPosition: `0 calc(300% * -${i} - ${blockHeight}px)`
-                }}
-            />
+            <div className="colormap-block colormap-steps" style={style}>
+                {Array.from({length: numColors}, (_step, i) => (
+                    // A hundredth of the colormap, at the place where the step takes its color
+                    <div key={i} style={{backgroundImage, backgroundSize: `10000% ${height}`, backgroundPosition: `${(100 * i) / (numColors - 1)}% ${top}`}} />
+                ))}
+            </div>
         );
     }
+    return <div className="colormap-block" style={{...style, backgroundImage, backgroundSize: `100% ${height}`, backgroundPosition: `0 ${top}`}} />;
 };

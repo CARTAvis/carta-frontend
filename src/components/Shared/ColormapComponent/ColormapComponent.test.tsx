@@ -7,7 +7,7 @@ import {PreferenceKeys} from "enums";
 import {ApiService} from "services";
 import {PreferenceStore} from "stores";
 
-import {ColormapComponent} from "./ColormapComponent";
+import {ColormapBlock, ColormapComponent} from "./ColormapComponent";
 import {FavoriteColormapsComponent} from "./FavoriteColormapsComponent";
 
 describe("ColormapComponent hover preview", () => {
@@ -162,4 +162,18 @@ test("a search finds colormaps by a part of their name, and shows only the title
     fireEvent.change(search, {target: {value: "ylorr"}});
     fireEvent.click(screen.getByText("YlOrRd"));
     expect(onColormapSelect.mock.calls[0][0]).toBe("YlOrRd");
+});
+
+test("a colormap with steps shows them, if there is room", () => {
+    const steps = (numColors: number, colormap = "viridis") => {
+        const {container, unmount} = render(<ColormapBlock colormap={colormap} inverted={true} numColors={numColors} />);
+        const places = [...container.firstElementChild!.children].map(step => (step as HTMLElement).style.backgroundPosition.split("% ")[0]);
+        expect((container.firstElementChild as HTMLElement).style.transform).toBe("scaleX(-1)");
+        unmount();
+        return places;
+    };
+    expect(steps(3)).toEqual(["0", "50", "100"]);
+    expect(steps(2, "Red")).toEqual(["0", "100"]);
+    expect(steps(0)).toEqual([]);
+    expect(steps(64)).toEqual([]);
 });
