@@ -16,6 +16,7 @@ export type ScriptingErrorCode =
     | "workspace_loading"
     | "image_not_open"
     | "animation_running"
+    | "nothing_to_animate"
     | "image_busy"
     | "invalid_settings"
     | "unsupported_region"
