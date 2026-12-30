@@ -115,10 +115,9 @@
 }
 
 .percentile-buttons {
-    display: flex;
-    flex-wrap: wrap;
+    flex-shrink: 0;
     gap: 5px;
-    margin: 5px auto 5px 5px;
+    margin: 5px 0 5px 5px;
     .#{$ns}-button {
         padding: 0 5px;
         white-space: nowrap;

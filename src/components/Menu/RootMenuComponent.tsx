@@ -5,7 +5,7 @@ import classNames from "classnames";
 import {action, computed, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {copyToClipboardWithToast, ExportImageMenuComponent, WholePixelText} from "components/Shared";
+import {copyToClipboardWithToast, ExportImageMenuComponent, ScrollingRow, WholePixelText} from "components/Shared";
 import {AnimationMode, BrowserMode, ConnectionStatus, DialogId, ImageType, PreferenceKeys, WidgetType, WorkspaceDialogMode} from "enums";
 import {CustomIcon, type CustomIconName} from "icons/CustomIcons";
 import {CARTA_INFO, type ImageViewItem, type Snippet} from "models";
@@ -18,7 +18,6 @@ import {pythonConnectionOf, sessionAddressOf} from "utilities/scripting/connecti
 
 import {ToolbarMenuComponent} from "./ToolbarMenu/ToolbarMenuComponent";
 import {ScriptConnectionComponent} from "./ScriptConnectionComponent";
-import {ScrollingToolbar} from "./ScrollingToolbar";
 
 import "./RootMenuComponent.scss";
 
@@ -556,9 +555,9 @@ export class RootMenuComponent extends React.Component {
                         <MenuItem text={<WholePixelText text="Help" />} />
                     </Menu>
                 </PopoverNext>
-                <ScrollingToolbar>
+                <ScrollingRow className="root-menu-toolbar">
                     <ToolbarMenuComponent />
-                </ScrollingToolbar>
+                </ScrollingRow>
                 <Alert
                     className={classNames({[Classes.DARK]: appStore.isDarkTheme})}
                     isOpen={this.isDocumentationAlertVisible}

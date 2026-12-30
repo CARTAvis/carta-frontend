@@ -27,6 +27,7 @@ export * from "./ScalingParameterControlComponent/ScalingParameterControlCompone
 export * from "./ScalingSelectComponent/ScalingSelectComponent";
 export * from "./ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent";
 export * from "./ScatterPlot/ScatterPlotComponent";
+export * from "./ScrollingRow/ScrollingRow";
 export * from "./ScrollShadow/ScrollShadow";
 export * from "./Slider/Slider";
 export * from "./SmoothingSettings/SmoothingSettingsComponent";

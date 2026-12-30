@@ -6,7 +6,7 @@ import {action, autorun, type IReactionDisposer, makeObservable, observable, rea
 import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
-import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, ResizeDetector, SafeNumericInput, ScrollShadow} from "components/Shared";
+import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, ResizeDetector, SafeNumericInput, ScrollingRow, ScrollShadow} from "components/Shared";
 import {HelpType, ImageType, LinePlotSelectingMode, PlotType, RegionId} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type FrameStore, RenderConfigStore} from "stores/Frame";
@@ -442,10 +442,10 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                 <Button key={rule} size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
             ));
             percentileButtonsDiv = (
-                <div className="percentile-buttons">
+                <ScrollingRow className="percentile-buttons" isDraggable={true}>
                     <ButtonGroup>{clipRuleButtons}</ButtonGroup>
                     <ButtonGroup>{percentileRankButtons}</ButtonGroup>
-                </div>
+                </ScrollingRow>
             );
         } else {
             const percentileRankOptions: OptionProps[] = RenderConfigStore.PERCENTILE_RANKS.map(rank => ({label: `${rank}%`, value: rank}));

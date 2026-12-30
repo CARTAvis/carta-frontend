@@ -1,0 +1,25 @@
+.scrolling-row {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    --fade-left: 0px;
+    --fade-right: 0px;
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    &.hidden-left {
+        --fade-left: 40px;
+    }
+
+    &.hidden-right {
+        --fade-right: 40px;
+    }
+
+    &.hidden-left,
+    &.hidden-right {
+        mask-image: linear-gradient(to right, transparent, black var(--fade-left), black calc(100% - var(--fade-right)), transparent);
+    }
+}
