@@ -1,3 +1,4 @@
+import {rs} from "@rstest/core";
 import {type CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
@@ -63,8 +64,10 @@ describe("HistogramComponent with two configurations of one region", () => {
     afterEach(() => {
         runInAction(() => {
             appStore.regionHistograms.delete(fileId);
+            appStore.widgetsStore.histogramWidgets.forEach(store => store.dispose());
             appStore.widgetsStore.histogramWidgets.clear();
         });
+        rs.restoreAllMocks();
     });
 
     test("shows the new channel in both widgets, whichever histogram arrives last", () => {
@@ -93,5 +96,37 @@ describe("HistogramComponent with two configurations of one region", () => {
         component.widgetStore.setAutoBins(false);
         component.widgetStore.setNumBins(3);
         expect(component.isTargetData).toBe(false);
+    });
+
+    test("prunes unrequired histograms per polarization", () => {
+        const stokesFrame = {frameInfo: {fileId, fileInfoExtended: {stokes: 2}}, polarizationInfo: ["Stokes I", "Stokes Q"], polarizations: [0, 1], requiredStokes: 0};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(stokesFrame as any);
+        const receiveStokes = (stokes: number, config: CARTA.HistogramConfig.$Properties, channel: number) =>
+            appStore.handleRegionHistogramStream({fileId, regionId: 1, stokes, channel, config, histograms: {numBins: 1, bins: [channel], firstBinCenter: 0, binWidth: 1}} as unknown as CARTA.RegionHistogramData);
+
+        receiveStokes(0, manualConfig, 1);
+        receiveStokes(1, manualConfig, 1);
+
+        // Keep manualConfig only on Stokes Q ("Qz")
+        (appStore as any).removeUnrequiredHistograms({fileId, regionId: 1, histograms: [{...manualConfig, coordinate: "Qz"}]});
+
+        expect(appStore.regionHistograms.get(fileId)?.get(1)?.get(0)?.size).toBe(0);
+        expect(appStore.regionHistograms.get(fileId)?.get(1)?.get(1)?.size).toBe(1);
+    });
+
+    test("keeps the automatic image histogram only for the required polarization", () => {
+        const stokesFrame = {frameInfo: {fileId, fileInfoExtended: {stokes: 2}}, polarizationInfo: ["Stokes I", "Stokes Q"], polarizations: [0, 1], requiredStokes: 0};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(stokesFrame as any);
+        const receiveImage = (stokes: number, config: CARTA.HistogramConfig.$Properties, channel: number) =>
+            appStore.handleRegionHistogramStream({fileId, regionId: RegionId.IMAGE, stokes, channel, config, histograms: {numBins: 1, bins: [channel], firstBinCenter: 0, binWidth: 1}} as unknown as CARTA.RegionHistogramData);
+
+        receiveImage(0, autoConfig, 1);
+        receiveImage(0, manualConfig, 1);
+        receiveImage(1, autoConfig, 1);
+
+        (appStore as any).removeUnrequiredHistograms({fileId, regionId: RegionId.IMAGE, histograms: []});
+
+        expect([...(appStore.regionHistograms.get(fileId)?.get(RegionId.IMAGE)?.get(0)?.keys() ?? [])]).toEqual(["bins:auto;bounds:auto"]);
+        expect(appStore.regionHistograms.get(fileId)?.get(RegionId.IMAGE)?.get(1)?.size).toBe(0);
     });
 });

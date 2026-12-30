@@ -4358,20 +4358,52 @@ export class AppStore {
      * backend always updates the automatic histogram of an image.
      */
     @action private removeUnrequiredHistograms({fileId, regionId, histograms}: CARTA.SetHistogramRequirements) {
-        const requiredKeys = new Set(histograms.map(getHistogramConfigKey));
-        if (regionId === RegionIdType.IMAGE) {
-            requiredKeys.add(AUTO_HISTOGRAM_CONFIG_KEY);
+        const regionMap = this.regionHistograms.get(fileId)?.get(regionId);
+        if (!regionMap) {
+            return;
         }
-        this.regionHistograms
-            .get(fileId)
-            ?.get(regionId)
-            ?.forEach(configHistogramMap => {
+        const frame = this.getFrame(fileId);
+        if (!frame) {
+            const requiredKeys = new Set(histograms.map(getHistogramConfigKey));
+            if (regionId === RegionIdType.IMAGE) {
+                requiredKeys.add(AUTO_HISTOGRAM_CONFIG_KEY);
+            }
+            regionMap.forEach(configHistogramMap => {
                 for (const key of [...configHistogramMap.keys()]) {
                     if (!requiredKeys.has(key)) {
                         configHistogramMap.delete(key);
                     }
                 }
             });
+            return;
+        }
+        const requiredKeysByStokes = new Map<number, Set<string>>();
+        const addRequired = (stokes: number, key: string) => {
+            let keys = requiredKeysByStokes.get(stokes);
+            if (!keys) {
+                keys = new Set<string>();
+                requiredKeysByStokes.set(stokes, keys);
+            }
+            keys.add(key);
+        };
+        for (const histogram of histograms) {
+            const coordinate = histogram.coordinate ?? "z";
+            const stokesIndex = frame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
+            const mappedStokes = stokesIndex >= frame.frameInfo.fileInfoExtended.stokes ? frame.polarizations[stokesIndex] : stokesIndex;
+            const stokes = mappedStokes === -1 ? frame.requiredStokes : mappedStokes;
+            addRequired(stokes, getHistogramConfigKey(histogram));
+        }
+        if (regionId === RegionIdType.IMAGE) {
+            addRequired(frame.requiredStokes, AUTO_HISTOGRAM_CONFIG_KEY);
+        }
+        regionMap.forEach((configHistogramMap, stokes) => {
+            const requiredKeys = requiredKeysByStokes.get(stokes);
+            for (const key of [...configHistogramMap.keys()]) {
+                if (!requiredKeys?.has(key)) {
+                    configHistogramMap.delete(key);
+                }
+            }
+        });
     }
 
     private recalculateSpectralRequirements() {
