@@ -116,13 +116,21 @@ describe("favorite colormaps", () => {
         rs.restoreAllMocks();
     });
 
-    test("are first in the menu, and not again in their groups", () => {
+    test("are first in the menu, and also in their groups", () => {
         save(["twilight", "gray", "unknown", "viridis"]);
-        render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} isAngle={true} />);
+        const [onColormapSelect, onColormapHover] = [rs.fn(), rs.fn()];
+        render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={onColormapSelect} onColormapHover={onColormapHover} isAngle={true} />);
         fireEvent.click(screen.getByTestId("colormap-dropdown"));
         expect(screen.getByRole("heading", {name: "Favorites"})).toBeInTheDocument();
-        expect(names().slice(0, 5)).toEqual(["viridis", "gray", "twilight", "twilight_shifted", "hsv"]);
-        expect(names().filter(name => name === "gray")).toHaveLength(1);
+        expect(names().slice(0, 5)).toEqual(["viridis", "gray", "twilight", "twilight", "twilight_shifted"]);
+        for (const item of screen.getAllByText("gray")) {
+            fireEvent.mouseEnter(item.closest("a")!);
+            expect(onColormapHover).toHaveBeenLastCalledWith("gray");
+            onColormapHover.mockClear();
+        }
+        expect(screen.getAllByText("gray")).toHaveLength(2);
+        fireEvent.click(screen.getAllByText("gray")[0]);
+        expect(onColormapSelect).toHaveBeenCalledWith("gray");
     });
 
     test("does not preview a colormap when the favorites change", () => {

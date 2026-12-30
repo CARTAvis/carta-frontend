@@ -11,6 +11,7 @@ import {
     COLOR_MAP_GROUPS,
     COLOR_MAPS_ALL,
     COLOR_MAPS_MONO,
+    COLOR_MAPS_SELECTED,
     type ColormapStyle,
     CUSTOM_COLORMAP,
     type CustomColormap,
@@ -63,19 +64,23 @@ interface MenuGroup {
     colormaps: string[];
 }
 
+/** Returns the key of a built-in colormap in the favorites. In its own group, the key is the name. */
+function favoriteKey(colormap: string): string {
+    return `favorite-colormap:${colormap}`;
+}
+
 /** Returns the key of a custom colormap in the menu. A favorite is in the menu twice, with a key for each place. */
 function customKey({name}: SavedCustomColormap, isFavorite = false): string {
     return `${isFavorite ? "favorite" : "custom"}:${name}`;
 }
 
-/** Returns the colormaps of the menu, in groups. The favorites come first, and then the cyclic ones for angles. A built-in favorite is not in its own group again, but a custom one is. */
+/** Returns the colormaps of the menu, in groups. The favorites come first, and then the cyclic ones for angles. A favorite is in its own group too. */
 function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean, favorites: string[], styleKeys: string[], customs: Map<string, SavedCustomColormap>, hasUnsaved: boolean): MenuGroup[] {
     const ordered = isAngle ? [CYCLIC_COLOR_MAPS, ...COLOR_MAP_GROUPS.filter(group => group !== CYCLIC_COLOR_MAPS)] : COLOR_MAP_GROUPS;
-    const others = ordered.map(({title, colormaps}) => ({title, colormaps: colormaps.filter(colormap => !favorites.includes(colormap))}));
     const customList = [...new Set(customs.values())];
     return [
         {title: FAVORITES_TITLE, colormaps: [...favorites, ...customList.filter(({favorite: isFavorite}) => isFavorite).map(custom => customKey(custom, true)), ...styleKeys]},
-        ...others,
+        ...ordered,
         {title: undefined, colormaps: hasAdditionalColor ? [...COLOR_MAPS_MONO.keys()] : []},
         {title: "Custom", colormaps: [...(hasUnsaved ? [CUSTOM_COLORMAP] : []), ...customList.map(custom => customKey(custom))]}
     ].filter(({colormaps}) => colormaps.length);
@@ -128,20 +133,22 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
     const baseColormap = props.styles?.current.colormap ?? props.selectedColormap;
     const baseCustom = props.styles?.current.custom ?? props.custom;
     const saved = baseColormap === CUSTOM_COLORMAP && baseCustom ? findCustomColormap(baseCustom) : undefined;
-    const selectedKey = saved ? customKey(saved, saved.favorite) : baseColormap;
+    const ownKey = favoriteColormaps.includes(baseColormap) ? favoriteKey(baseColormap) : baseColormap;
+    const selectedKey = saved ? customKey(saved, saved.favorite) : ownKey;
     // While the menu is open, it keeps the item of the image, also when the image shows another colormap.
     const [unsaved, setUnsaved] = React.useState<CustomColormap | undefined>(undefined);
     const nextUnsaved = baseColormap === CUSTOM_COLORMAP && !saved ? baseCustom : undefined;
 
     // Keep the lists between renders. A new list makes the menu preview its first colormap.
-    const {groups, items, styles, customs} = React.useMemo(() => {
+    const {groups, items, styles, customs, favorites} = React.useMemo(() => {
         const styles = new Map(favoriteStyles.map(style => [getColormapStyleKey(style), style]));
         const customs = new Map(hasAdditionalColor ? customColormaps.flatMap(custom => [true, false].map(isFavorite => [customKey(custom, isFavorite), custom] as const)) : []);
-        const groups = getColormapGroups(isAngle, hasAdditionalColor, favoriteColormaps, [...styles.keys()], customs, !!unsaved);
-        return {groups, items: groups.flatMap(({colormaps}) => colormaps), styles, customs};
+        const favorites = new Map(favoriteColormaps.map(colormap => [favoriteKey(colormap), colormap]));
+        const groups = getColormapGroups(isAngle, hasAdditionalColor, [...favorites.keys()], [...styles.keys()], customs, !!unsaved);
+        return {groups, items: groups.flatMap(({colormaps}) => colormaps), styles, customs, favorites};
     }, [isAngle, hasAdditionalColor, favoriteColormaps, favoriteStyles, customColormaps, unsaved]);
     const [query, setQuery] = React.useState("");
-    const nameOf = React.useCallback((key: string) => customs.get(key)?.name ?? getColormapStyleName(styles.get(key) ?? {colormap: key}), [customs, styles]);
+    const nameOf = React.useCallback((key: string) => customs.get(key)?.name ?? getColormapStyleName(styles.get(key) ?? {colormap: favorites.get(key) ?? key}), [customs, styles, favorites]);
     // With a new function, the menu scrolls back to its active colormap.
     const isFound = React.useCallback((text: string, key: string) => matchesName(text, nameOf(key)), [nameOf]);
 
@@ -168,7 +175,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
         } else if (custom) {
             props.onCustomHover?.(custom);
         } else {
-            props.onColormapHover?.(key);
+            props.onColormapHover?.(favorites.get(key) ?? key);
         }
     };
 
@@ -179,7 +186,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
         } else if (custom) {
             props.onCustomSelect?.(custom);
         } else {
-            props.onColormapSelect(key);
+            props.onColormapSelect(favorites.get(key) ?? key);
         }
     };
 
@@ -191,7 +198,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
             return null;
         }
         const [style, custom] = [styles.get(key), customs.get(key)];
-        let colormapBlock = <ColormapBlock colormap={key} inverted={isMenuInverted} numSteps={menuNumSteps} custom={unsaved} />;
+        let colormapBlock = <ColormapBlock colormap={favorites.get(key) ?? key} inverted={isMenuInverted} numSteps={menuNumSteps} custom={unsaved} />;
         if (style) {
             colormapBlock = <ColormapBlock colormap={style.colormap} inverted={!!style.inverted} numSteps={style.numSteps} custom={style.custom} />;
         } else if (custom) {
@@ -200,14 +207,14 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
         const handleRemove = (ev: React.MouseEvent) => {
             ev.stopPropagation();
             ev.preventDefault();
-            // Without this, the menu scrolls to the group that the colormap goes back to.
+            // The next item becomes the active one. Without this, the menu makes its first item active and scrolls to it.
             setActiveItem(items[items.indexOf(key) + 1] ?? items[0]);
             if (style) {
                 setFavoriteColormap(style, false);
             } else if (custom) {
                 PreferenceStore.Instance.replaceCustomColormap(custom.name, {...custom, favorite: false});
             } else {
-                setFavoriteColormap({colormap: key}, false);
+                setFavoriteColormap({colormap: favorites.get(key) ?? key}, false);
             }
             if (props.styles) {
                 props.styles.onHover(props.styles.current);
@@ -223,7 +230,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
                 labelElement={
                     <span className="colormap-label">
                         <span title={nameOf(key)}>{nameOf(key)}</span>
-                        {(style || (custom && key === customKey(custom, true)) || favoriteColormaps.includes(key)) && <Button icon="small-cross" variant="minimal" size="small" aria-label="Remove from favorites" onClick={handleRemove} />}
+                        {(style || (custom && key === customKey(custom, true)) || favorites.has(key)) && <Button icon="small-cross" variant="minimal" size="small" aria-label="Remove from favorites" onClick={handleRemove} />}
                     </span>
                 }
                 key={key}
@@ -264,7 +271,11 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
             }
             shouldDismissPopover={false}
             onMouseEnter={() => props.styles?.onHover(current)}
-            onClick={() => setFavoriteColormap(current, true)}
+            onClick={() => {
+                // The menu shows the new favorite, and does not scroll to the item in the other group.
+                setActiveItem(COLOR_MAPS_SELECTED.includes(currentKey) ? favoriteKey(currentKey) : currentKey);
+                setFavoriteColormap(current, true);
+            }}
         />
     );
     const addCustomItem = hasAdditionalColor && !query.trim() && (
