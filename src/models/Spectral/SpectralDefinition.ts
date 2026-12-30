@@ -209,7 +209,8 @@ export const FindIntensityUnitType = (unitStr: string): IntensityUnitType => {
     const lowercaseKelvins = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.Kelvin)?.map(unit => {
         return unit.toLowerCase();
     });
-    const lowercaseUnitStr = unitStr?.toLowerCase();
+    // The backend sends the unit without the caret
+    const lowercaseUnitStr = unitStr?.toLowerCase().replace("/arcsec2", "/arcsec^2");
 
     if (lowercaseJyBeam?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JyBeam;
@@ -281,19 +282,32 @@ const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitTy
     return options;
 };
 
+/** Whether two supported intensity units are the same unit, however they are written (such as Jy/arcsec2 and Jy/arcsec^2). */
+const IsSameIntensityUnit = (unitA: string, unitB: string): boolean => {
+    return unitA === unitB || (IsIntensitySupported(unitA) && FindIntensityUnitType(unitA) === FindIntensityUnitType(unitB) && GetUnitScale(unitA) === GetUnitScale(unitB));
+};
+
+/** Get the units that the intensity can be shown in. The native unit is always one of them, as it is written in the header. */
 export const GetIntensityOptions = (config: IntensityConfig): string[] => {
-    const convertibleTypes = FindConvertibleIntensityTypes(config);
-    const supportedOptions: string[] = [];
-    convertibleTypes?.forEach(type => {
-        supportedOptions.push(...(INTENSITY_OPTIONS_MAP.get(type) ?? []));
+    const nativeUnit = config?.nativeIntensityUnit;
+    const nativeType = FindIntensityUnitType(nativeUnit);
+    return FindConvertibleIntensityTypes(config).flatMap(type => {
+        const options = INTENSITY_OPTIONS_MAP.get(type) ?? [];
+        if (type !== nativeType) {
+            return options;
+        }
+        return options.some(option => IsSameIntensityUnit(option, nativeUnit)) ? options.map(option => (IsSameIntensityUnit(option, nativeUnit) ? nativeUnit : option)) : [nativeUnit, ...options];
     });
-    return supportedOptions;
+};
+
+export const HasIntensityOption = (config: IntensityConfig, unit: string): boolean => {
+    return GetIntensityOptions(config).some(option => IsSameIntensityUnit(option, unit));
 };
 
 export const GetCommonIntensityOptions = (intensityConfigs: IntensityConfig[]): string[] => {
     if ((intensityConfigs as IntensityConfig[]).length !== undefined && intensityConfigs[0]) {
         const intensityOptionsArray = intensityConfigs.map(intensityConfig => GetIntensityOptions(intensityConfig));
-        return intensityOptionsArray.reduce((prevFrameOptions, currentFrameOptions) => prevFrameOptions.filter(option => currentFrameOptions.includes(option)));
+        return intensityOptionsArray.reduce((prevFrameOptions, currentFrameOptions) => prevFrameOptions.filter(option => currentFrameOptions.some(currentOption => IsSameIntensityUnit(option, currentOption))));
     } else {
         return [];
     }

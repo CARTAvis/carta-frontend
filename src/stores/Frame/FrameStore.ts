@@ -839,7 +839,8 @@ export class FrameStore {
                 config["freqGHz"] = this.channelInfo?.values.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
             } else if (this.spectralAxis?.type?.code === "VRAD") {
                 config["freqGHz"] = this.channelInfo?.values.map(x => {
-                    const frequency = frequencyFromVelocity(x, this.restFreqStore?.customRestFreq?.value);
+                    const velocityMS = this.spectralAxis?.type.unit === SpectralUnit.KMS ? x * 1e3 : x;
+                    const frequency = frequencyFromVelocity(velocityMS, this.restFreqStore?.customRestFreq?.value);
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });
             }
