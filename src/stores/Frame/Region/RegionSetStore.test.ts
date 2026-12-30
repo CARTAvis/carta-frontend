@@ -514,12 +514,30 @@ describe("RegionSetStore migration to a matched image", () => {
             {x: 30, y: 30}
         ]);
 
-        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        // The two rectangles and the first line
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(3);
 
         const lines = target.regions.filter(region => region.regionType === CARTA.RegionType.LINE);
         expect(lines.map(line => line.controlPoints.length)).toEqual([2]);
         // The local scale is not known, so a box has no size there
         expect(target.regions.some(region => region.regionType === CARTA.RegionType.RECTANGLE)).toBe(false);
+    });
+
+    test("does not count a region that the image already has as not copied", () => {
+        const {regionSet: source} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        source.regions.forEach((region, index) => (region.modifiedTimestamp = index + 1));
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
+
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
+
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
     });
 
     test("does not copy a polygon with fewer than 3 valid vertices or a polyline with fewer than 2", () => {

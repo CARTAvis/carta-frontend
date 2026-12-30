@@ -1899,6 +1899,35 @@ describe("FrameStore with points outside the sky", () => {
             expect(reference.secondarySpatialImages).toEqual([]);
         });
 
+        test("says how many regions are removed because the reference cannot show them", () => {
+            const show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+            const match = (points: Point2D[]) => {
+                const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+                const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1});
+                runInAction(() => {
+                    reference.center = {x: 1, y: 2};
+                    reference.isValidWcs = true;
+                    frame.isValidWcs = true;
+                });
+                points.forEach(point => frame.frameRegionSet.addPointRegion(point));
+                expect(frame.setSpatialReference(reference)).toBe(true);
+                expect(frame.frameRegionSet.regions.filter(region => region.regionId !== RegionId.CURSOR)).toEqual([]);
+                return reference.frameRegionSet.regions.filter(region => region.regionId !== RegionId.CURSOR).map(region => region.center);
+            };
+
+            expect(match([{x: 1, y: 1}])).toEqual([{x: 1, y: 1}]);
+            expect(show).not.toHaveBeenCalled();
+
+            const copied = match([
+                {x: 11, y: 0},
+                {x: 2, y: 2},
+                {x: 0, y: 12}
+            ]);
+            expect(copied).toEqual([{x: 2, y: 2}]);
+            expect(show).toHaveBeenCalledTimes(1);
+            expect(show.mock.calls[0][0]).toMatchObject({message: expect.stringMatching(/^2 region\(s\) of .* were removed/)});
+        });
+
         test("keeps its own cursor when the reference has no such point", () => {
             const {frame} = makeMatched();
             frame.setCursorPosition({x: 11, y: 0});

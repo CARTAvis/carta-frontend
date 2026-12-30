@@ -3866,10 +3866,13 @@ export class FrameStore {
             frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
-        this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
+        const removedRegionNum = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
         // Remove old regions after migration
         for (const region of this.frameRegionSet.regions) {
             this.frameRegionSet.deleteRegion(region);
+        }
+        if (removedRegionNum > 0) {
+            AppToaster.show(WarningToast(`${removedRegionNum} region(s) of ${this.filename} were removed, because the reference image ${frame.filename} cannot show them.`));
         }
 
         AppStore.Instance.widgetsStore.removeRegionsFromRegionWidgetsByFrame(this.frameInfo.fileId);

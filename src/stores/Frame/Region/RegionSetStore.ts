@@ -856,10 +856,16 @@ export class RegionSetStore {
         this.mode = this.mode === RegionMode.MOVING ? RegionMode.CREATING : RegionMode.MOVING;
     };
 
-    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false) => {
+    /**
+     * Copies the regions of a matched image to this set.
+     *
+     * @returns the number of regions that are not copied because this image cannot show them.
+     */
+    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false): number => {
         if (sourceRegionSet?.regions?.length <= 1) {
-            return;
+            return 0;
         }
+        let hiddenRegionNum = 0;
 
         const dstRegionTimestamps = this.regions.map(r => r.modifiedTimestamp);
         let newId = -1;
@@ -971,9 +977,12 @@ export class RegionSetStore {
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
                     newId--;
+                } else {
+                    hiddenRegionNum++;
                 }
             }
         }
+        return hiddenRegionNum;
     };
 
     @action setLocked(shouldLock?: boolean) {
