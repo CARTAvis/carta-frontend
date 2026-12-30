@@ -6,7 +6,7 @@ import type {Point2D} from "models";
 
 import {AppStore} from "stores";
 import type {FrameStore} from "stores/Frame";
-import {LightCurveMethod} from "stores/LightCurve/LightCurve";
+import {LightCurveMethod} from "stores/LightCurve/measurement";
 import {getColorForTheme, transformPoint} from "utilities";
 
 import {transformedImageToCanvasPos} from "./shared";

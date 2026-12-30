@@ -8,7 +8,8 @@ import {BackendService, RequestError} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
 
-import {LightCurve, LightCurveMethod, withoutJanskyPrefix} from "./LightCurve";
+import {LightCurve} from "./LightCurve";
+import {LightCurveMethod, withoutJanskyPrefix} from "./measurement";
 
 const {ERROR_NONE, ERROR_NOT_FOUND} = CARTA.ErrorCode;
 

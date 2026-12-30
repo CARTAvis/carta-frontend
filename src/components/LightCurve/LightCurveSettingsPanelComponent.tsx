@@ -5,7 +5,7 @@ import {observer} from "mobx-react";
 import {PlotTypeSelectorComponent, SafeNumericInput} from "components/Shared";
 import {HelpType, LineSettings, PlotType} from "enums";
 import {type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
-import {LightCurveMethod, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/LightCurve";
+import {LightCurveMethod, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/measurement";
 import {LightCurveTimeFormat} from "stores/Widgets";
 
 import "./LightCurveSettingsPanelComponent.scss";

@@ -15,7 +15,8 @@ import {
     type WorkspaceLightCurveWidgetConfig
 } from "models";
 import {AppStore, TimeSeriesStore} from "stores";
-import {keyOfElement, LIGHT_CURVE_STATISTICS, LightCurve, LightCurveMethod, type LightCurveSample, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/LightCurve";
+import {LightCurve} from "stores/LightCurve/LightCurve";
+import {keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, MAX_FIT_RADIUS, measurementWarningsOf, MIN_FIT_RADIUS, rangeOf, timesText} from "stores/LightCurve/measurement";
 import {formatMjdUtcAsIso, toFixed} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
 
@@ -33,12 +34,6 @@ export const MAX_LIGHT_CURVES = 10;
 
 /** A measured value below this many standard deviations is no detection. */
 export const DETECTION_LIMIT = 3;
-
-/** Frequencies that differ by more than this part can make a source of constant brightness look variable. */
-const MAX_FREQUENCY_DIFFERENCE = 0.01;
-/** What is left after the fit is more than the noise, and more than a small part of the source. The last one is for bright sources, where the errors of the beam are always more than the noise. */
-const MAX_RESIDUAL_RATIO = 1.5;
-const MAX_RESIDUAL_PART = 0.02;
 
 const CURVE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
 
@@ -407,44 +402,19 @@ export class LightCurveWidgetStore
         const measured = samples.filter(({value}) => value !== undefined);
         const count = (isMeant: (sample: LightCurveSample) => boolean) => measured.filter(isMeant).length;
         const warnings: string[] = [];
-        const warn = (number: number, text: (times: string) => string) => number && warnings.push(text(number === 1 ? "1 time" : `${number} times`));
+        const warn = (number: number, text: (times: string) => string) => number && warnings.push(text(timesText(number)));
 
         warn(
             count(({isOutdated}) => !!isOutdated),
             times => `${times} still from before the last change, until the new measurement is done.`
         );
 
-        const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz]));
-        const [lowest, highest] = rangeOf(frequencies);
-        if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
-            warnings.push("The images have different frequencies. The spectrum of the source can look like a change in time.");
-        }
-        warn(frequencies.length ? measured.length - frequencies.length : 0, times => `The frequency of ${times} is unknown.`);
         warn(
             count(({unit}) => unit !== this.unit),
             times => `${times} not shown, because the unit is another one.`
         );
-        warn(
-            count(({info}) => !!info?.hasValueMask),
-            times => `${times} with a mask by value. It hides faint pixels, so a faint source seems brighter.`
-        );
-        warn(
-            count(({info}) => !!info?.isPlacedByPixels),
-            times => `${times} without coordinates of the sky. The same pixels are measured.`
-        );
-        if (method === LightCurveMethod.PointSource) {
-            warn(count(hasMuchLeft), times => `${times} with more left after the fit than noise: another source nearby, a wrong position, or an extended source.`);
-            warn(
-                count(({error}) => error === undefined),
-                times => `${times} without an error, because there are too few pixels around the source.`
-            );
-        } else {
-            const beams = measured.flatMap(({point}) => (point?.beam?.majorAxis ? [point.beam.majorAxis * (point.beam.minorAxis ?? 0)] : []));
-            const [smallest, largest] = rangeOf(beams);
-            if (largest > 1.2 * smallest) {
-                warnings.push("The beams differ. A region has another part of a point source in each image. Use the method Point source for one.");
-            }
-        }
+        warnings.push(...measurementWarningsOf(method, samples));
+
         const problems = new Map<string, number>();
         samples.forEach(({problem}) => problem && problems.set(problem, (problems.get(problem) ?? 0) + 1));
         problems.forEach((number, problem) => warn(number, times => `${times} without a value: ${problem}`));
@@ -499,16 +469,6 @@ export class LightCurveWidgetStore
         const comments = [curve.name, this.summary, ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
-}
-
-/** Returns the lowest and the highest value. There can be too many for the arguments of `Math.min`. */
-function rangeOf(values: readonly number[]): [number, number] {
-    return values.reduce<[number, number]>(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
-}
-
-function hasMuchLeft({point}: LightCurveSample): boolean {
-    const {residualRatio, rms, peak} = point?.pointSource ?? {};
-    return residualRatio != null && rms != null && residualRatio > MAX_RESIDUAL_RATIO && residualRatio * rms > MAX_RESIDUAL_PART * Math.abs(peak ?? 0);
 }
 
 /** Whether a polarization can be negative, such as Stokes V. Then a negative value can be a detection. */

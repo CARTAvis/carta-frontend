@@ -35,6 +35,19 @@ function timesOf(frame: FrameStore): TimeSeriesElement[] {
     });
 }
 
+/** The times that an image adds to a series: one, or one for each place on its time axis */
+export function elementsOf(frame: FrameStore): TimeSeriesElement[] {
+    return frame.timeAxis ? timesOf(frame) : [elementOf(frame, frame.obsTimeMjdUtc)];
+}
+
+/** The times of all images, sorted by date. Equal dates have the order in which the images were opened. */
+export function seriesOf(frames: readonly FrameStore[]): DatedElement[] {
+    return frames
+        .flatMap(elementsOf)
+        .filter((element): element is DatedElement => element.mjdUtc !== undefined)
+        .sort((a, b) => a.mjdUtc - b.mjdUtc || a.frame.id - b.frame.id || (a.timeIndex ?? 0) - (b.timeIndex ?? 0));
+}
+
 export function haveDates(elements: TimeSeriesElement[]): elements is DatedElement[] {
     return elements.every(({mjdUtc}) => mjdUtc !== undefined);
 }
@@ -107,10 +120,7 @@ export class TimeSeriesStore {
 
     /** The times of all members, sorted by date. Equal dates have the order in which the images were opened. */
     @computed get seriesElements(): DatedElement[] {
-        return this.members
-            .flatMap(frame => (frame.timeAxis ? frame.timeAxis.times.map(({mjdUtc}, i) => elementOf(frame, mjdUtc, i)) : [elementOf(frame, frame.obsTimeMjdUtc)]))
-            .filter((element): element is DatedElement => element.mjdUtc !== undefined)
-            .sort((a, b) => a.mjdUtc - b.mjdUtc || a.frame.id - b.frame.id || (a.timeIndex ?? 0) - (b.timeIndex ?? 0));
+        return seriesOf(this.members);
     }
 
     private get activeFrame(): FrameStore | undefined {
