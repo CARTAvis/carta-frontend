@@ -67,7 +67,7 @@ describe("ColormapComponent groups", () => {
     const namesOf = (props: {isAngle?: boolean; enableAdditionalColor?: boolean}) => {
         const {unmount} = render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} {...props} />);
         fireEvent.click(screen.getByTestId("colormap-dropdown"));
-        expect(screen.getByText("Cyclic, for angles")).toBeInTheDocument();
+        expect(screen.getByText("Cyclic")).toBeInTheDocument();
         const names = screen.getAllByRole("menuitem").map(item => item.textContent);
         unmount();
         return names;
@@ -87,7 +87,7 @@ describe("ColormapComponent groups", () => {
     test("has a title for each group", () => {
         render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} />);
         fireEvent.click(screen.getByTestId("colormap-dropdown"));
-        for (const title of ["Perceptually uniform", "Sequential", "Diverging, around a middle value", "Rainbow and others", "Cyclic, for angles"]) {
+        for (const title of ["Perceptually uniform", "Sequential", "Diverging", "Rainbow and others", "Cyclic"]) {
             expect(screen.getByRole("heading", {name: title})).toBeInTheDocument();
         }
     });
