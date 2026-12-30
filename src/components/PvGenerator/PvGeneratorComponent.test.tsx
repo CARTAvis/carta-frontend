@@ -45,4 +45,32 @@ describe("PvGeneratorComponent", () => {
         expect(rebinInputs).toHaveLength(2);
         expect(rebinInputs.every(props => props.intOnly === true)).toBe(true);
     });
+
+    describe("the spectral range", () => {
+        const isValid = (numChannels: number, range: {min: number; max: number}, isReversed = false) => {
+            const frame = {numChannels, findChannelIndexByValue: (value: number) => (isReversed ? numChannels - 1 - value : value)};
+            const getter = Object.getOwnPropertyDescriptor(PvGeneratorComponent.prototype, "isValidSpectralRange")!.get!;
+            return getter.call({widgetStore: {effectiveFrame: frame, range}});
+        };
+
+        test("is checked against the image that the widget shows now", () => {
+            expect(isValid(12, {min: 3, max: 3})).toBe(false);
+            expect(isValid(12, {min: 0, max: 11})).toBe(true);
+            expect(isValid(12, {min: 0, max: 11}, true)).toBe(true);
+        });
+
+        test("is not valid for an image with one channel", () => {
+            expect(isValid(1, {min: 0, max: 0})).toBe(false);
+            expect(isValid(1, {min: 0, max: 1})).toBe(false);
+        });
+
+        test("is not valid when the image, range, or channel indices are missing", () => {
+            const getter = Object.getOwnPropertyDescriptor(PvGeneratorComponent.prototype, "isValidSpectralRange")!.get!;
+            expect(getter.call({widgetStore: {effectiveFrame: undefined, range: {min: 0, max: 1}}})).toBe(false);
+            const frame = {numChannels: 12, findChannelIndexByValue: (value: number | undefined) => (value === undefined ? undefined : value)};
+            expect(getter.call({widgetStore: {effectiveFrame: frame, range: undefined}})).toBe(false);
+            const nanFrame = {numChannels: 12, findChannelIndexByValue: () => NaN};
+            expect(getter.call({widgetStore: {effectiveFrame: nanFrame, range: {min: 0, max: 11}}})).toBe(false);
+        });
+    });
 });

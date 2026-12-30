@@ -25,54 +25,47 @@ function isNumber(value: unknown): value is number {
     return typeof value === "number" && isFinite(value);
 }
 
-/**
- * Returns whether a line region crosses the image. Only the first two control points are used, so
- * a polyline is checked by its first segment.
- *
- * The line crosses the image when the four image corners are not all on one side of the line, and
- * when both ends are not beyond the same edge of the image.
- */
-export function isLineOnImage(region: Pick<RegionStore, "controlPoints"> | null | undefined, frame: Pick<FrameStore, "frameInfo"> | null | undefined): boolean {
-    if (region && frame?.frameInfo?.fileInfoExtended) {
-        const startPoint = region.controlPoints[0];
-        const endPoint = region.controlPoints[1];
-        const width = frame.frameInfo.fileInfoExtended.width;
-        const height = frame.frameInfo.fileInfoExtended.height;
-        const imageCorners: Point2D[] = [
-            {x: -0.5, y: -0.5},
-            {x: width - 0.5, y: -0.5},
-            {x: -0.5, y: height - 0.5},
-            {x: width - 0.5, y: height - 0.5}
-        ];
-
-        // Count on which side of the line each image corner is. See https://stackoverflow.com/a/1560510.
-        let sideValue = 0;
-        for (const corner of imageCorners) {
-            sideValue = sideValue + Math.sign((endPoint.x - startPoint.x) * (corner.y - startPoint.y) - (endPoint.y - startPoint.y) * (corner.x - startPoint.x));
-        }
-
-        if (sideValue <= 2 && sideValue >= -2) {
-            // Both ends can still be beyond the same edge of the image.
-            if ((startPoint.x < -0.5 && endPoint.x < -0.5) || (startPoint.y < -0.5 && endPoint.y < -0.5) || (startPoint.x > width - 0.5 && endPoint.x > width - 0.5) || (startPoint.y > height - 0.5 && endPoint.y > height - 0.5)) {
-                return false;
-            }
-
-            return true;
-        }
-    }
-    return false;
+/** Returns the segments between neighboring control points of a line or polyline region. */
+function segmentsOf(region: Pick<RegionStore, "controlPoints">): [Point2D, Point2D][] {
+    return region.controlPoints.slice(1).map((point, index) => [region.controlPoints[index], point]);
 }
 
-/** Returns whether the first two control points of a line region round to the same pixel. */
-export function isLineInOnePixel(region: Pick<RegionStore, "controlPoints"> | null | undefined): boolean {
-    if (region) {
-        const startPoint = region.controlPoints[0];
-        const endPoint = region.controlPoints[1];
-        if (Math.round(startPoint.x) === Math.round(endPoint.x) && Math.round(startPoint.y) === Math.round(endPoint.y)) {
-            return true;
-        }
+/**
+ * Returns whether a segment crosses an image of this size.
+ *
+ * The segment crosses the image when the four image corners are not all on one side of its line,
+ * and when both ends are not beyond the same edge of the image.
+ */
+function isSegmentOnImage([startPoint, endPoint]: [Point2D, Point2D], width: number, height: number): boolean {
+    const imageCorners: Point2D[] = [
+        {x: -0.5, y: -0.5},
+        {x: width - 0.5, y: -0.5},
+        {x: -0.5, y: height - 0.5},
+        {x: width - 0.5, y: height - 0.5}
+    ];
+
+    // Count on which side of the line each image corner is. See https://stackoverflow.com/a/1560510.
+    let sideValue = 0;
+    for (const corner of imageCorners) {
+        sideValue = sideValue + Math.sign((endPoint.x - startPoint.x) * (corner.y - startPoint.y) - (endPoint.y - startPoint.y) * (corner.x - startPoint.x));
     }
-    return false;
+    if (sideValue > 2 || sideValue < -2) {
+        return false;
+    }
+
+    // Both ends can still be beyond the same edge of the image.
+    return !((startPoint.x < -0.5 && endPoint.x < -0.5) || (startPoint.y < -0.5 && endPoint.y < -0.5) || (startPoint.x > width - 0.5 && endPoint.x > width - 0.5) || (startPoint.y > height - 0.5 && endPoint.y > height - 0.5));
+}
+
+/** Returns whether any segment of a line or polyline region crosses the image. */
+export function isLineOnImage(region: Pick<RegionStore, "controlPoints"> | null | undefined, frame: Pick<FrameStore, "frameInfo"> | null | undefined): boolean {
+    const fileInfo = frame?.frameInfo?.fileInfoExtended;
+    return !!region && !!fileInfo && segmentsOf(region).some(segment => isSegmentOnImage(segment, fileInfo.width, fileInfo.height));
+}
+
+/** Returns whether all control points of a line or polyline region round to the same pixel. */
+export function isLineInOnePixel(region: Pick<RegionStore, "controlPoints"> | null | undefined): boolean {
+    return !!region && segmentsOf(region).every(([startPoint, endPoint]) => Math.round(startPoint.x) === Math.round(endPoint.x) && Math.round(startPoint.y) === Math.round(endPoint.y));
 }
 
 /**

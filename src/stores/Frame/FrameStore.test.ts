@@ -1432,6 +1432,18 @@ describe("FrameStore.getRegionProperties", () => {
     });
 });
 
+describe("FrameStore.previewCursorValue", () => {
+    test("shows a blank pixel of a PV preview as NaN", () => {
+        const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, preview: true} as FrameInfo);
+        // The decoder writes -FLT_MAX for a blank pixel
+        frame.setPreviewPVRasterData(new Float32Array([1, -3.4028234663852886e38, 3, 4]), true);
+        runInAction(() => (frame.cursorInfo = {posImageSpace: {x: 0, y: 0}} as any));
+        expect(frame.previewCursorValue?.value).toBe(1);
+        runInAction(() => (frame.cursorInfo = {posImageSpace: {x: 1, y: 0}} as any));
+        expect(frame.previewCursorValue?.value).toBeNaN();
+    });
+});
+
 describe("FrameStore spectral text of a channel", () => {
     // A frame of which the spectral axis has the given header cards. The frame has a WCS, and AST converts every value to 7.
     const makeFrame = (cards: {name: string; value: string}[], axesNumbers: object = {}): FrameStore => {

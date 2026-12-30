@@ -185,6 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the zoom jumping when a matched image is pinched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed the field of view for image fitting being wrong for images with unequal zoom on the two axes ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed the ellipses of an image fit being misplaced on a spatially matched image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+* Fixed the PV generator refusing a polyline whose first segment is outside the image or very short, keeping Generate disabled after the image changes, offering Generate for a 2D image, giving too small a preview cube size for a velocity axis, showing a huge negative number for blank pixels of the preview, and not stopping the first preview on Cancel ([#3258](https://github.com/CARTAvis/carta-frontend/issues/3258)).
 * Fixed the right ascension error of an image fit being too small away from the equator ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed images that were saved unmatched coming back matched when a workspace is opened with automatic WCS matching on ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
 * Fixed a workspace saved again after it was opened losing the channel and Stokes of an image that was not shown ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).

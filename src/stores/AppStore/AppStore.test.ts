@@ -1589,6 +1589,28 @@ describe("AppStore.resumeSession", () => {
     });
 });
 
+describe("AppStore.cancelRequestingPV", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test.each([
+        ["the first preview", 0, [[0]]],
+        ["a later preview", 2, [[2]]],
+        ["a PV image", undefined, []]
+    ])("stops %s", (_name, previewId, stopped) => {
+        const frame = {requestingPVProgress: 0.5, resetPvRequestState: rs.fn()};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        rs.spyOn(appStore.backendService, "cancelRequestingPV").mockReturnValue(true);
+        const stopPvPreview = rs.spyOn(appStore.backendService, "stopPvPreview").mockReturnValue(true);
+
+        appStore.cancelRequestingPV(1, previewId);
+
+        expect(stopPvPreview.mock.calls).toEqual(stopped);
+        expect(frame.resetPvRequestState).toHaveBeenCalledTimes(stopped.length);
+    });
+});
+
 describe("AppStore.exportImage", () => {
     afterEach(() => rs.restoreAllMocks());
 

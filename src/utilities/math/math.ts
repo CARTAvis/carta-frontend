@@ -2,6 +2,9 @@ import {type CARTA} from "carta-protobuf";
 
 import {type Point2D} from "models";
 
+/** The largest 32-bit float. */
+export const FLOAT32_MAX = 3.4028234663852886e38;
+
 export function smoothStepOffset(val: number, edge0: number, edge1: number, level0: number, level1: number) {
     const stepVal = smoothStep(val, edge0, edge1);
     return level0 + (level1 - level0) * stepVal;
