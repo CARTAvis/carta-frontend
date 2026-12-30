@@ -1444,6 +1444,20 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             expect(widgetStore.selectedMoments).toEqual([CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]);
         });
 
+        test("makes moments from the active region after the chosen region is deleted", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const regions = observable([{regionId: 5, isClosedRegion: true, nameString: "Region 5"}]);
+            frame.getRegion.mockImplementation(((regionId: number) => regions.find(region => region.regionId === regionId)) as any);
+            runInAction(() => widgetStore.selectMomentRegion(5));
+            expect(widgetStore.momentRegionId).toBe(5);
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+
+            runInAction(() => regions.clear());
+
+            expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+        });
+
         test("saves the moment generator settings, with the region by its ID", () => {
             const {widgetStore} = createFittingWidgetStore();
             runInAction(() => {

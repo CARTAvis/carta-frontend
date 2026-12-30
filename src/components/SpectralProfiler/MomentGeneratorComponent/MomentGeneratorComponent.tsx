@@ -317,6 +317,7 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
                 <FormGroup inline={true} label={"Options"}>
                     <Switch
                         label={"Keep previous moment image(s)"}
+                        checked={widgetStore.shouldKeep}
                         onChange={event => {
                             const e = event.target as HTMLInputElement;
                             widgetStore.setKeep(e.checked);

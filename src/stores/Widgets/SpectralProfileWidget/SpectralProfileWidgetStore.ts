@@ -1,6 +1,6 @@
 import type {NumberRange, OptionProps} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
+import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {VERTICAL_RANGE_PADDING} from "components/Shared";
@@ -695,6 +695,19 @@ export class SpectralProfileWidgetStore
                     this.selectMomentRegion(RegionId.IMAGE);
                 }
             })
+        );
+
+        // Make moments from the active region if the chosen region is deleted
+        this.disposers.push(
+            reaction(
+                () => ({regionId: this.momentRegionId, exists: this.effectiveFrame?.getRegion(this.momentRegionId) !== undefined}),
+                (current, previous) => {
+                    if (previous?.exists && !current.exists && previous.regionId === current.regionId) {
+                        this.selectMomentRegion(RegionId.ACTIVE);
+                    }
+                },
+                {equals: comparer.structural, fireImmediately: true}
+            )
         );
 
         // Update boundaries
