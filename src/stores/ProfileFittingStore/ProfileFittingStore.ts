@@ -1,6 +1,7 @@
 import * as GSL from "gsl_wrapper";
 import {action, computed, makeObservable, observable} from "mobx";
 
+import {AppToaster, ErrorToast} from "components/Shared";
 import type {LinePlotInsideBoxMarker, LinePlotInsideTextMarker} from "components/Shared/LinePlot/LinePlotComponent";
 import {FittingContinuum, FittingFunction} from "enums";
 import {MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WorkspaceSpectralFitResult, type WorkspaceSpectralFitting} from "models";
@@ -59,7 +60,7 @@ export function isProfileFitReady(components: ProfileFitComponentInput[]): boole
     return components.length > 0 && lockedInputCount !== components.length * 3;
 }
 
-/** Fits the profile with GSL. Each value of the result is followed by its error. */
+/** Fits the profile. Each value of the result is followed by its error. */
 export function fitProfileData(x: number[], y: Float32Array | Float64Array, input: ProfileFitInput) {
     const inputData: number[] = [];
     const lockedInputData: number[] = [];
@@ -367,7 +368,14 @@ export class ProfileFittingStore {
         const x = this.fittingData.x;
         const y = this.fittingData.y;
         this.setOriginData(x, y);
-        const fittingResult = fitProfileData(x, y, this);
+        let fittingResult: ReturnType<typeof fitProfileData>;
+        try {
+            fittingResult = fitProfileData(x, y, this);
+        } catch (err) {
+            this.setHasResult(false);
+            AppToaster.show(ErrorToast(`The fit failed: ${err instanceof Error ? err.message : err}.`));
+            return;
+        }
         this.setResultYIntercept(fittingResult.yIntercept);
         this.setResultYInterceptError(fittingResult.yInterceptError);
         this.setResultSlope(fittingResult.slope);

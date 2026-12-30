@@ -2593,7 +2593,12 @@ export class AppStore {
             action(() => {
                 this.isCartaComputeReady = true;
                 this.logStore.addInfo("Compute module loaded", ["compute"]);
-            })
+            }),
+            err => {
+                console.error(err);
+                this.logStore.addError(`The compute module could not be loaded: ${err}`, ["compute"]);
+                this.alertStore.showAlert("CARTA could not load all of its parts. Please reload the page.");
+            }
         );
 
         // Log the frontend git commit hash

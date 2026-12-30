@@ -6,8 +6,21 @@ function blank(count: number): Float64Array {
     return new Float64Array(count).fill(NaN);
 }
 
+/** The module reads as many samples of y as of x, wherever its array ends. */
+function checkLengths(x: Samples, y: Samples): void {
+    if (x.length !== y.length) {
+        throw new Error(`There are ${x.length} x and ${y.length} y`);
+    }
+}
+
+/** A width that a number of 32 bits can hold. A bin that is wider than the data has all samples. */
+function widthOfBins(width: number, count: number): number {
+    return Math.max(Math.min(Math.floor(width), count), 1);
+}
+
 /** Y = intercept + slope * X, with the covariance of the two and the sum of the squares of the residual */
 export function getFittingParameters(x: Float64Array, y: Float64Array) {
+    checkLengths(x, y);
     const [intercept, slope, cov00, cov01, cov11, rss] = withArrays([x, y], (wasm, ...addresses) => copyOf(Float64Array, wasm.line_through(addresses[0], addresses[1], x.length)));
     return {intercept, slope, cov00, cov01, cov11, rss};
 }
@@ -47,13 +60,14 @@ export function savitzkyGolaySmooth(x: Samples, y: Samples, kernelSize: number, 
 
 /** The smallest and the largest sample of each `width` samples */
 export function decimation(x: Samples, y: Samples, width: number): {x: Float64Array; y: Float64Array} {
-    const places = withArrays([new Float64Array(y)], (wasm, address) => copyOf(Uint32Array, wasm.extremes(address, y.length, width)));
+    checkLengths(x, y);
+    const places = withArrays([new Float64Array(y)], (wasm, address) => copyOf(Uint32Array, wasm.extremes(address, y.length, widthOfBins(width, y.length))));
     return {x: Float64Array.from(places, place => x[place]), y: Float64Array.from(places, place => y[place])};
 }
 
 /** The mean of each `width` samples */
 export function binning(values: Samples, width: number): Float64Array {
-    return withArrays([new Float64Array(values)], (wasm, address) => copyOf(Float64Array, wasm.binned(address, values.length, width)));
+    return withArrays([new Float64Array(values)], (wasm, address) => copyOf(Float64Array, wasm.binned(address, values.length, widthOfBins(width, values.length))));
 }
 
 export interface ProfileFittingResult {
@@ -84,10 +98,14 @@ function short(value: number): string {
     return String(Number(value.toPrecision(3)));
 }
 
+/** The data do not always tell an error, such as with as many samples as free numbers. */
+function uncertaintyOf(value: number, error: number): string {
+    return Number.isFinite(error) ? ` ± ${scientific(error, 12)} (${short((100 * error) / Math.abs(value))}%)` : " ± unknown";
+}
+
 function lineOfLog(name: string, unit: string, value: number, error: number, isFixed: boolean): string {
     const label = isFixed ? `${name.padEnd(12)} (fixed)` : name;
-    const uncertainty = isFixed ? "" : ` ± ${scientific(error, 12)} (${short((100 * error) / Math.abs(value))}%)`;
-    return ` ${label.padEnd(20)} = ${scientific(value, 12)} @${unit}${uncertainty}\n`;
+    return ` ${label.padEnd(20)} = ${scientific(value, 12)} @${unit}${isFixed ? "" : uncertaintyOf(value, error)}\n`;
 }
 
 /**
@@ -97,20 +115,23 @@ function lineOfLog(name: string, unit: string, value: number, error: number, isF
  * @param locked - 1 for each number of `guess` that does not change
  * @param baseline - the intercept and the slope
  * @param lockedBaseline - 1 for each number of `baseline` that does not change
+ * @throws if the data and the first numbers allow no fit, such as with fewer samples than free numbers
  */
 export function fitting(shape: number, x: Samples, y: Samples, guess: number[], locked: number[], baseline: number[], lockedBaseline: number[]): ProfileFittingResult {
+    checkLengths(x, y);
     const count = guess.length / 3;
+    if (!Number.isInteger(count) || locked.length !== guess.length || baseline.length !== 2 || lockedBaseline.length !== 2) {
+        throw new Error("Each component needs three numbers, and the baseline two");
+    }
     const isLocked = [...lockedBaseline, ...locked].map(Boolean);
     const starts = Float64Array.from([...baseline, ...guess].flatMap((value, i) => [value, Number(isLocked[i])]));
     const found = withArrays([new Float64Array(x), new Float64Array(y), starts], (wasm, ...addresses) => {
-        const address = wasm.fit(addresses[0], addresses[1], x.length, shape, addresses[2], count);
+        const address = wasm.fit(addresses[0], addresses[1], x.length, Number(shape === 1), addresses[2], count);
         return address ? copyOf(Float64Array, address) : undefined;
     });
-    const name = shape ? "Lorentzian" : "Gaussian";
-    const title = ` ${name} function fitting with ${count} component(s)\n`;
+    const name = shape === 1 ? "Lorentzian" : "Gaussian";
     if (!found) {
-        const none = blank(2 * count);
-        return {yIntercept: NaN, yInterceptError: NaN, slope: NaN, slopeError: NaN, center: none, amp: none, fwhm: none, integral: none, residual: blank(x.length), log: `${title} no fit was found\n`};
+        throw new Error("The data and the initial values allow no fit");
     }
 
     const [iterations, hasConverged, firstCost, lastCost, yIntercept, yInterceptError, slope, slopeError] = found;
@@ -119,10 +140,10 @@ export function fitting(shape: number, x: Samples, y: Samples, guess: number[], 
     const column = (part: number) => Float64Array.from({length: 2 * count}, (_, i) => found[8 + 8 * (i >> 1) + 2 * part + (i % 2)]);
     const [amp, center, fwhm, integral] = [0, 1, 2, 3].map(column);
 
-    let log = title;
+    let log = ` ${name} function fitting with ${count} component(s)\n`;
     log += " summary from method 'Levenberg-Marquardt'\n";
     log += ` number of iterations = ${iterations}\n`;
-    log += ` reason for stopping  = ${hasConverged ? "converged" : "too many iterations"}\n`;
+    log += ` reason for stopping  = ${hasConverged ? "converged" : "no minimum was found"}\n`;
     log += ` initial |f(x)|       = ${Math.sqrt(firstCost).toFixed(6)}\n`;
     log += ` final |f(x)|         = ${Math.sqrt(lastCost).toFixed(6)}\n`;
     log += ` initial cost         = ${scientific(firstCost, 12)}\n`;
@@ -140,8 +161,7 @@ export function fitting(shape: number, x: Samples, y: Samples, guess: number[], 
         if (isAmpLocked && isFwhmLocked) {
             log += ` integral of function = ${scientific(integral[2 * i], 12)} @integralUnit\n`;
         } else {
-            const percent = short((100 * integral[2 * i + 1]) / Math.abs(integral[2 * i]));
-            log += ` integral of function ~= ${scientific(integral[2 * i], 12)} @integralUnit ± ${scientific(integral[2 * i + 1], 12)} (${percent}%)\n`;
+            log += ` integral of function ~= ${scientific(integral[2 * i], 12)} @integralUnit${uncertaintyOf(integral[2 * i], integral[2 * i + 1])}\n`;
         }
     }
     return {yIntercept, yInterceptError, slope, slopeError, center, amp, fwhm, integral, residual: found.slice(residualStart), log};

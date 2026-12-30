@@ -102,7 +102,6 @@
     "webpack",
     "src/setupTests.ts",
     "src/**/*.test.ts",
-    "src/**/*.test.tsx",
-    "emscripten.simg"
+    "src/**/*.test.tsx"
   ]
 }

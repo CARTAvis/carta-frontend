@@ -52,6 +52,8 @@ test("Savitzky-Golay smoothing of order 4 is exact with a frequency in GHz", () 
     for (let i = 4; i < 36; i++) {
         expect(smooth[i]).toBeCloseTo(y[i], 6);
     }
+    const line = Float64Array.from(steps, step => 10 * Math.exp(-(step ** 2) / 18));
+    expect(gsl.savitzkyGolaySmooth(x, line, 9, 4)[20]).toBeCloseTo(9.978, 3);
 });
 
 test("decimation keeps the smallest and the largest sample, and binning the mean", () => {
@@ -81,11 +83,63 @@ test("a fit with a fixed number, and its log", () => {
     expect(result.log).toMatch(/ center1 {14}= [23]\.\d{12}e\+01 @xUnit ± \d\.\d{12}e-0\d \(\d[.\de-]*%\)\n/);
 });
 
-test("a fit without anything to change finds nothing", () => {
-    const x = Float64Array.from({length: 10}, (_, i) => i);
-    const result = gsl.fitting(1, x, x, [4, 5, 2], [1, 1, 1], [0, 0], [1, 1]);
-    expect(result.center[0]).toBeNaN();
-    expect(result.log).toContain("no fit was found");
+test("two Lorentzians, one of them below the baseline", () => {
+    const x = Float64Array.from({length: 200}, (_, i) => 1.4e9 + i * 1e5);
+    const truth = [4, 1.4e9 + 6e6, 8e5, -2, 1.4e9 + 1.4e7, 1.2e6];
+    const at = (v, k) => truth[k] / (1 + 4 * ((v - truth[k + 1]) / truth[k + 2]) ** 2);
+    const y = x.map(v => 0.5 + at(v, 0) + at(v, 3));
+    const result = gsl.fitting(1, x, y, [3, truth[1] + 2e5, 1e6, -1, truth[4] - 3e5, 1e6], Array(6).fill(0), [0, 0], [0, 0]);
+    [0, 1].forEach(i => {
+        expect(result.amp[2 * i]).toBeCloseTo(truth[3 * i], 5);
+        expect(result.center[2 * i] - truth[3 * i + 1]).toBeCloseTo(0, 0);
+        expect(result.fwhm[2 * i] / truth[3 * i + 2]).toBeCloseTo(1, 5);
+        expect(result.integral[2 * i] / ((Math.PI / 2) * truth[3 * i] * truth[3 * i + 2])).toBeCloseTo(1, 5);
+        expect(result.integral[2 * i + 1]).toBeGreaterThanOrEqual(0);
+    });
+    expect(result.log).toContain("reason for stopping  = converged");
+});
+
+test("an error that the data do not tell is unknown", () => {
+    const result = gsl.fitting(0, [0, 1, 2], [1, 0.5, 0.0625], [1, 0, 2], [0, 0, 0], [0, 0], [1, 1]);
+    expect(result.amp[1]).toBeNaN();
+    expect(result.log).toMatch(/ amp1 .*@yUnit ± unknown\n/);
+});
+
+test("fits and lines refuse data that do not belong together", () => {
+    const x = new Float64Array(10);
+    expect(() => gsl.fitting(1, x, x, [4, 5, 2], [1, 1, 1], [0, 0], [1, 1])).toThrow("allow no fit");
+    expect(() => gsl.fitting(0, x, x.subarray(1), [4, 5, 2], [0, 0, 0], [0, 0], [1, 1])).toThrow("There are 10 x and 9 y");
+    expect(() => gsl.fitting(0, x, x, [4, 5, 2], [0, 0, 0], [], [])).toThrow("the baseline two");
+    expect(() => gsl.getFittingParameters(x, x.subarray(1))).toThrow("There are 10 x and 9 y");
+});
+
+test("a straight line, also through more data than the memory had room for", () => {
+    const x = Float64Array.from({length: 400_000}, (_, i) => i);
+    const {intercept, slope, rss} = gsl.getFittingParameters(
+        x,
+        x.map(v => 1 + 2 * v)
+    );
+    expect([intercept, slope, rss].map(v => Math.round(v * 1e6) / 1e6)).toEqual([1, 2, 0]);
+});
+
+test("bins that are wider than the data", () => {
+    const y = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (const width of [8, 9, 2 ** 32 + 2]) {
+        expect(Array.from(gsl.binning(y, width))).toEqual([4.5]);
+        expect(Array.from(gsl.decimation(y, y, width).y)).toEqual([1, 8]);
+    }
+});
+
+test("the sizes and the angles of a catalog", () => {
+    const values = new Float32Array([0, 2.5, 10, NaN]);
+    const sizes = (kind, ratio) => Array.from(computation.CalculateCatalogSize(values, 0, 10, 2, 6, 0, kind, ratio));
+    expect(sizes(0, 2)).toEqual([4, 6, 12, 4]);
+    expect(sizes(1, 1)).toEqual([2, 4, 6, 2]);
+    expect(sizes(4, 2)).toEqual([0, 5, 20, NaN]);
+    expect(Array.from(computation.CalculateCatalogOrientation(values, 0, 10, 0, 360, 0))).toEqual([0, 90, 360, 0]);
+    // The shader takes the size without a column then.
+    expect(Array.from(computation.CalculateCatalogSize(values, 5, 5, 2, 6, 0, 0, 1))).toEqual([NaN, NaN, NaN, NaN]);
+    expect(Array.from(computation.ConvertInt64Array(new Uint8Array(8).fill(255), false))).toEqual([2 ** 64]);
 });
 
 test("numbers of 64 bits, the colors of a catalog, and contours that cannot be read", () => {

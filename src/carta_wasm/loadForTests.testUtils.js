@@ -5,6 +5,6 @@ import {resolve} from "node:path";
 export function serveWasmFromDisk() {
     globalThis.fetch = async () => {
         const bytes = await readFile(resolve("vendor/carta-wasm/carta_wasm.wasm"));
-        return {arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)};
+        return {ok: true, arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)};
     };
 }

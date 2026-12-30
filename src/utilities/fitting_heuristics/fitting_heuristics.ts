@@ -89,7 +89,7 @@ export function histogramGaussianFit(y: number[], bins: number) {
     // padding 0 to both sides of the histogram
     const histY: number[] = [0, ...histResult.hist, 0];
     const histXCenterTmp: number[] = [];
-    for (let i = 0; i < histResult.binEdges.length - 2; i++) {
+    for (let i = 0; i < histResult.binEdges.length - 1; i++) {
         histXCenterTmp.push((histResult.binEdges[i] + histResult.binEdges[i + 1]) / 2);
     }
     const deltaHistXCenter = histXCenterTmp[1] - histXCenterTmp[0];
@@ -102,7 +102,12 @@ export function histogramGaussianFit(y: number[], bins: number) {
     }
     // [amp, center, fwhm]
     const initialGuess = [_.max(histY) ?? NaN, histXCenter[maxHistYIndex], 2 * Math.sqrt(Math.log(10) * 2) * 0.5 * deltaHistXCenter];
-    const histogramGaussianFitting = GSL.fitting(FittingFunction.GAUSSIAN, new Float64Array(histXCenter), new Float64Array(histY), initialGuess, [0, 0, 0], [0, 0], [1, 1]);
+    let histogramGaussianFitting: ReturnType<typeof GSL.fitting>;
+    try {
+        histogramGaussianFitting = GSL.fitting(FittingFunction.GAUSSIAN, new Float64Array(histXCenter), new Float64Array(histY), initialGuess, [0, 0, 0], [0, 0], [1, 1]);
+    } catch {
+        return {center: NaN, stddev: NaN};
+    }
 
     const intensitySmoothedMean = histogramGaussianFitting.center[0];
     const intensitySmoothedStddev = histogramGaussianFitting.fwhm[0] / (2 * Math.sqrt(Math.log(2) * 2));

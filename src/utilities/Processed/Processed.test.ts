@@ -177,6 +177,14 @@ describe("ProtobufProcessing", () => {
             expect(result.indexOffsets[0]).toBe(0);
         });
 
+        test("gives the other fields of contours that cannot be read", () => {
+            const error = rs.spyOn(console, "error").mockImplementation(() => {});
+            const result = ProtobufProcessing.processContourSet({level: 3, rawCoordinates: new Uint8Array([1, 2, 3]), uncompressedCoordinatesSize: 16, decimationFactor: 4});
+            expect(result).toEqual({level: 3, coordinates: undefined, indexOffsets: undefined});
+            expect(error).toHaveBeenCalledTimes(1);
+            error.mockRestore();
+        });
+
         test("should correctly decode Case 1 rawCoordinates using WebAssembly", () => {
             const rawCoordinates = new Uint8Array([
                 40, 181, 47, 253, 32, 104, 245, 1, 0, 196, 2, 39, 38, 255, 1, 0, 0, 255, 0, 255, 3, 1, 3, 0, 0, 1, 1, 3, 1, 0, 3, 255, 1, 255, 0, 1, 253, 255, 253, 0, 255, 255, 255, 255, 255, 253, 255, 253, 255, 255, 255, 1, 0, 0, 0, 6, 32,

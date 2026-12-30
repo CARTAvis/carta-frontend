@@ -10,13 +10,10 @@ Guidelines for running and writing unit tests.
     npm install
     ```
 
-2. Build carta-protobuf and WebAssembly libraries:
+2. Build carta-protobuf:
 
     ```
     npm run build-protobuf
-
-    npm run build-libs
-    npm run build-wrappers
     ```
 
 3. Run unit tests:

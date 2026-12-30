@@ -16,7 +16,7 @@ export function Decode(bytes: Uint8Array, decodedSize: number, decimationFactor:
 
 /**
  * The corners of the triangles that draw lines, for the graphics card. The result is in the memory of the module, so use it before the next
- * call of any function here.
+ * call of any function here or in gsl_wrapper.
  * @param starts - the place of the first coordinate of each line
  */
 export function GenerateVertexData(coordinates: Float32Array, starts: Int32Array): Float32Array {

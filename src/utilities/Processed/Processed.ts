@@ -112,7 +112,12 @@ export class ProtobufProcessing {
         if (isCompressed && contourSet.decimationFactor) {
             // decode raw coordinates from Zstd-compressed binary to a float array
             if (contourSet.rawCoordinates && contourSet.uncompressedCoordinatesSize) {
-                floatCoordinates = CARTACompute.Decode(contourSet.rawCoordinates, contourSet.uncompressedCoordinatesSize, contourSet.decimationFactor);
+                try {
+                    floatCoordinates = CARTACompute.Decode(contourSet.rawCoordinates, contourSet.uncompressedCoordinatesSize, contourSet.decimationFactor);
+                } catch (err) {
+                    // The other levels of the message can still be shown.
+                    console.error(`The contours of level ${contourSet.level} cannot be read`, err);
+                }
             }
         } else {
             const u8Copy = contourSet.rawCoordinates?.slice();

@@ -10,7 +10,6 @@
         "protobuf",
         "scripts",
         "acceptance-tests",
-        "webpack",
-        "emscripten.simg"
+        "webpack"
     ]
 }
