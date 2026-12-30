@@ -1590,10 +1590,19 @@ describe("AppStore.resumeSession", () => {
 });
 
 describe("AppStore.exportImage", () => {
+    afterEach(() => rs.restoreAllMocks());
+
     test("restores the image ratio and the zoom level when the export ends", async () => {
         const appStore = AppStore.Instance;
-        const frame = {zoomLevel: 1, effectiveZoomLevel: {x: 1, y: 1}, setZoom: rs.fn()};
+        const frame = {
+            zoomLevel: 1,
+            effectiveZoomLevel: {x: 1, y: 1},
+            setZoom: rs.fn((zoom: number) => {
+                frame.zoomLevel = zoom;
+            })
+        };
         rs.spyOn(appStore, "waitForImageData").mockResolvedValue(undefined);
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([frame] as any);
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
         rs.spyOn(appStore, "activeFrame", "get")
             .mockReturnValueOnce(frame as any)
@@ -1602,11 +1611,37 @@ describe("AppStore.exportImage", () => {
 
         appStore.exportImage(2);
         expect(appStore.imageRatio).toBe(2);
-        await Promise.resolve();
-        await Promise.resolve();
+        expect(frame.setZoom).toHaveBeenCalledWith(2, true);
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
 
         expect(appStore.isExportingImage).toBe(false);
         expect(appStore.imageRatio).toBe(1);
-        rs.restoreAllMocks();
+        expect(frame.setZoom).toHaveBeenLastCalledWith(1, true);
+        expect(frame.zoomLevel).toBe(1);
+    });
+
+    test("restores the image ratio and exporting state when waiting for image data fails", async () => {
+        const appStore = AppStore.Instance;
+        const errorSpy = rs.spyOn(console, "error").mockImplementation(() => {});
+        const frame = {
+            zoomLevel: 1,
+            effectiveZoomLevel: {x: 1, y: 1},
+            setZoom: rs.fn((zoom: number) => {
+                frame.zoomLevel = zoom;
+            })
+        };
+        rs.spyOn(appStore, "waitForImageData").mockRejectedValue(new Error("boom"));
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore, "activeFrame", "get").mockReturnValue(frame as any);
+
+        appStore.exportImage(2);
+        expect(appStore.imageRatio).toBe(2);
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+
+        expect(appStore.isExportingImage).toBe(false);
+        expect(appStore.imageRatio).toBe(1);
+        expect(frame.zoomLevel).toBe(1);
+        expect(errorSpy).toHaveBeenCalledTimes(1);
     });
 });

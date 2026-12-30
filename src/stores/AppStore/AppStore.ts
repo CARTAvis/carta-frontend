@@ -4186,25 +4186,29 @@ export class AppStore {
 
             this.setIsExportingImage(true);
             this.setImageRatio(imageRatio);
-            this.waitForImageData().then(() => {
-                const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
-                if (this.activeFrame) {
-                    const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
-                    if (composedCanvas) {
-                        composedCanvas.toBlob(blob => {
-                            if (blob) {
-                                const link = document.createElement("a") as HTMLAnchorElement;
-                                const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                link.href = URL.createObjectURL(blob);
-                                link.dispatchEvent(new MouseEvent("click"));
-                            }
-                        }, "image/png");
+            this.waitForImageData()
+                .then(() => {
+                    const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
+                    if (this.activeFrame) {
+                        const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
+                        if (composedCanvas) {
+                            composedCanvas.toBlob(blob => {
+                                if (blob) {
+                                    const link = document.createElement("a") as HTMLAnchorElement;
+                                    const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
+                                    link.download = `${getExportFileName(joinedNames, "image")}.png`;
+                                    link.href = URL.createObjectURL(blob);
+                                    link.dispatchEvent(new MouseEvent("click"));
+                                }
+                            }, "image/png");
+                        }
                     }
-                }
-                this.setIsExportingImage(false);
-                this.resetImageRatio();
-            });
+                })
+                .catch(err => console.error(err))
+                .finally(() => {
+                    this.setIsExportingImage(false);
+                    this.resetImageRatio();
+                });
         }
     };
 
