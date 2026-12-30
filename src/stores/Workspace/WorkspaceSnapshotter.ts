@@ -30,7 +30,7 @@ import {
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
-import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore,type RegionStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -533,7 +533,12 @@ export class WorkspaceSnapshotter {
 
         if (frame.spatialReference) {
             workspaceFile.references.spatial = this.imageIdOf(frame.spatialReference);
+            // The reference saves the regions that both images show.
+            if (frame.setAsideRegions?.length) {
+                workspaceFile.regionsSet = {regions: this.captureRegions(frame.setAsideRegions)};
+            }
         } else if (frame.regionSet) {
+            this.reportUnfinishedRegions(frame);
             // Regions are only the image's own while it is not matched to another one.
             // A region without an ID from the backend is not saved, so it is not saved as selected either.
             const regionSet = frame.regionSet;
@@ -543,7 +548,7 @@ export class WorkspaceSnapshotter {
             workspaceFile.regionsSet = {
                 newRegionType: regionSet.newRegionType,
                 regionMode: regionSet.mode,
-                ...(regionSet.regions?.length ? {selectedRegion: isSaved(focusedRegionId) ? focusedRegionId : undefined, ...(selectedRegions.length > 1 ? {selectedRegions} : {}), regions: this.captureRegions(frame)} : {})
+                ...(regionSet.regions?.length ? {selectedRegion: isSaved(focusedRegionId) ? focusedRegionId : undefined, ...(selectedRegions.length > 1 ? {selectedRegions} : {}), regions: this.captureRegions(frame.regionSet.regions)} : {})
             };
         }
 
@@ -668,12 +673,10 @@ export class WorkspaceSnapshotter {
     }
 
     /**
-     * Returns the regions of an image. Leaves out a region that the user is still drawing, and
-     * reports it.
+     * Returns the regions as a workspace saves them. Leaves out a region that the user is still drawing.
      */
-    private captureRegions(frame: FrameStore): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
-        this.reportUnfinishedRegions(frame);
-        return frame.regionSet.regions
+    private captureRegions(regions: RegionStore[]): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
+        return regions
             .filter(region => region.regionId > CURSOR_REGION_ID)
             .map(region => ({
                 id: region.regionId,

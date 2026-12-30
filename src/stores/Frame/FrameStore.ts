@@ -412,6 +412,11 @@ export class FrameStore {
         return this.isAxisZoomable ? this.axisZoomLevel : {x: this.zoomLevel, y: this.zoomLevel};
     }
 
+    /** The regions of the image that its spatial reference cannot show. */
+    get setAsideRegions(): RegionStore[] {
+        return this.frameRegionSet.setAsideRegions;
+    }
+
     @computed get regionSet(): RegionSetStore {
         if (this.spatialReference) {
             return this.spatialReference.regionSet;
@@ -3957,7 +3962,16 @@ export class FrameStore {
             frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
-        this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
+        // A new reference can show other regions than the last one.
+        const lastSetAside = new Set(this.frameRegionSet.setAsideRegions);
+        this.frameRegionSet.returnSetAsideRegions();
+        const notShown = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
+        this.frameRegionSet.setRegionsAside(notShown);
+        const numNewlySetAside = notShown.filter(region => !lastSetAside.has(region)).length;
+        if (numNewlySetAside) {
+            const [subject, pronoun, verb] = numNewlySetAside === 1 ? ["1 region", "It", "comes"] : [`${numNewlySetAside} regions`, "They", "come"];
+            AppToaster.show(WarningToast(`${subject} of ${this.filename} cannot be shown in the reference image. ${pronoun} ${verb} back when matching stops.`));
+        }
         // Remove old regions after migration
         for (const region of this.frameRegionSet.regions) {
             this.frameRegionSet.deleteRegion(region);
@@ -3990,6 +4004,7 @@ export class FrameStore {
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;
         }
+        this.frameRegionSet.returnSetAsideRegions();
 
         if (this.spatialTransformAST) {
             AST.deleteObject(this.spatialTransformAST);

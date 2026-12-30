@@ -44,6 +44,8 @@ export const ROTATION_UNSUPPORTED_MESSAGE = "The pixels of the image are not squ
 
 export class RegionSetStore {
     @observable regions: RegionStore[] = [];
+    /** The regions of a matched image that its reference cannot show. They come back when the matching stops. */
+    @observable.shallow setAsideRegions: RegionStore[] = [];
     @observable focusedRegion: RegionStore | null;
     @observable selectedRegionIds: Set<number> = new Set();
     @observable mode: RegionMode = RegionMode.MOVING;
@@ -788,9 +790,15 @@ export class RegionSetStore {
         this.mode = this.mode === RegionMode.MOVING ? RegionMode.CREATING : RegionMode.MOVING;
     };
 
-    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false) => {
+    /**
+     * Copies the regions of a matched image to its reference, or back.
+     *
+     * @returns the regions that were not copied, because this image cannot show all of their points
+     */
+    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false): RegionStore[] => {
+        const notCopied: RegionStore[] = [];
         if (sourceRegionSet?.regions?.length <= 1) {
-            return;
+            return notCopied;
         }
 
         const dstRegionTimestamps = this.regions.map(r => r.modifiedTimestamp);
@@ -832,9 +840,12 @@ export class RegionSetStore {
                         if (!isAstBadPoint(centerNewFrame)) {
                             // Transform2D samples the forward transform, so it needs the center in the matched image.
                             const transform = new Transform2D(spatialTransformAST, isForward ? region.center : centerNewFrame);
-                            const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
-                            rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
-                            newControlPoints = [centerNewFrame, size];
+                            // Near the edge of the sky, the points around the center can have no place in the other image.
+                            if (isFinite(transform.scale) && transform.scale > 0 && isFinite(transform.rotation)) {
+                                const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
+                                rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
+                                newControlPoints = [centerNewFrame, size];
+                            }
                         }
                         break;
                     case CARTA.RegionType.ANNULUS:
@@ -874,6 +885,10 @@ export class RegionSetStore {
                                 newControlPoints.push(pointNewFrame);
                             }
                         }
+                        // With a point left out, it would be another shape.
+                        if (newControlPoints.length < region.controlPoints.length) {
+                            newControlPoints = [];
+                        }
                         break;
                     default:
                         break;
@@ -907,8 +922,25 @@ export class RegionSetStore {
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
                     copyRegionOrigin(region, newRegion);
+                } else {
+                    notCopied.push(region);
                 }
             }
+        }
+        return notCopied;
+    };
+
+    /** Takes regions out of the image, until {@link returnSetAsideRegions}. */
+    @action setRegionsAside = (regions: RegionStore[]) => {
+        regions.forEach(this.deleteRegion);
+        this.setAsideRegions = [...this.setAsideRegions, ...regions];
+    };
+
+    /** Puts the regions back that {@link setRegionsAside} took out of the image. */
+    @action returnSetAsideRegions = () => {
+        if (this.setAsideRegions.length) {
+            this.regions = [...this.regions, ...this.setAsideRegions];
+            this.setAsideRegions = [];
         }
     };
 

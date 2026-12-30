@@ -309,6 +309,52 @@ describe("FrameStore", () => {
             expect(updateCursor).not.toHaveBeenCalled();
         });
 
+        test("keeps the regions that the reference cannot show, until the matching stops", () => {
+            const isOutside = {limit: 100};
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) =>
+                transform === "shift" ? (isForward && x > isOutside.limit ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {x: x + (isForward ? 10 : -10), y}) : {x, y}
+            );
+            const showToast = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+            const [reference, secondary, other] = [createFrame(1), createFrame(2), createFrame(3)];
+            const add = (points: Point2D[], type: CARTA.RegionType) => secondary.regionSet.addRegion(points, 0, type);
+            const shown = add([{x: 5, y: 5}], CARTA.RegionType.POINT);
+            const line = add(
+                [
+                    {x: 90, y: 5},
+                    {x: 120, y: 5}
+                ],
+                CARTA.RegionType.LINE
+            );
+            const box = add(
+                [
+                    {x: 150, y: 5},
+                    {x: 4, y: 4}
+                ],
+                CARTA.RegionType.RECTANGLE
+            );
+            const typesOf = (frame: FrameStore) => frame.regionSet.regions.slice(1).map(region => region.regionType);
+
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            expect(typesOf(reference)).toEqual([shown.regionType]);
+            expect(secondary.setAsideRegions).toEqual([line, box]);
+            expect(showToast).toHaveBeenCalledTimes(1);
+            expect(JSON.stringify(showToast.mock.calls[0][0])).toContain("2 regions of");
+
+            // A reference that shows the line but not the box. Nothing new is hidden, so there is no message.
+            isOutside.limit = 130;
+            expect(secondary.setSpatialReference(other)).toBe(true);
+            expect(typesOf(other)).toEqual([CARTA.RegionType.LINE]);
+            expect(secondary.setAsideRegions).toEqual([box]);
+            expect(showToast).toHaveBeenCalledTimes(1);
+
+            secondary.clearSpatialReference();
+            expect(typesOf(secondary)).toEqual([CARTA.RegionType.LINE, CARTA.RegionType.RECTANGLE]);
+            expect(secondary.regionSet.regions.at(-1)?.center).toEqual({x: 150, y: 5});
+            expect(secondary.setAsideRegions).toEqual([]);
+            showToast.mockRestore();
+        });
+
         test("swaps the reference and the matched image when offset coordinates are shown", () => {
             const [reference, secondary] = [createFrame(1), createFrame(2)];
             reference.toggleOffsetCoord();
