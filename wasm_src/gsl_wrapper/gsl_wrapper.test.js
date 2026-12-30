@@ -138,4 +138,28 @@ describe("Savitzky-Golay smoothing", () => {
             expect(smoothed[i]).toBeCloseTo(cubic[i], 6);
         }
     });
+
+    test("avoids cancellation for order 1 with large x offsets", () => {
+        const xChannels = Float64Array.from({length: 40}, (_, i) => i);
+        // Exact integers in IEEE 754 double (< 2^53), so any difference comes from fit cancellation
+        const xLarge = Float64Array.from({length: 40}, (_, i) => 1e14 + i);
+        const expected = GSL.savitzkyGolaySmooth(xChannels, line, 9, 1);
+        const actual = GSL.savitzkyGolaySmooth(xLarge, line, 9, 1);
+        for (let i = 4; i < 36; i++) {
+            expect(actual[i]).toBeCloseTo(expected[i], 8);
+        }
+    });
+
+    test("handles constant x values and non-uniform spacing", () => {
+        const constX = Float64Array.from({length: 15}, () => 42);
+        const constY = Float64Array.from({length: 15}, (_, i) => i);
+        expect(Number.isFinite(GSL.savitzkyGolaySmooth(constX, constY, 5, 2)[7])).toBe(true);
+
+        const nonUniformX = Float64Array.from({length: 15}, (_, i) => i + (i % 2 === 0 ? 0 : 0.3));
+        const quadratic = nonUniformX.map(v => 0.5 * v * v - 2 * v + 3);
+        const smoothed = GSL.savitzkyGolaySmooth(nonUniformX, quadratic, 7, 2);
+        for (let i = 3; i < 12; i++) {
+            expect(smoothed[i]).toBeCloseTo(quadratic[i], 6);
+        }
+    });
 });

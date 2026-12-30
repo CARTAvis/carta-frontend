@@ -199,13 +199,21 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             // Fit around the center of the window, in units of its half width. The powers of a large x,
             // such as a frequency in GHz, are too close to each other for the fit.
             const double center = xInArray[i];
-            const double halfWidth = std::max(std::abs(xInArray[i - H] - center), std::abs(xInArray[i + H] - center));
-            const double scale = halfWidth > 0 ? halfWidth : 1.0;
+            double halfWidth = 0.0;
+            for (size_t j = 0; j < wsize; j++) {
+                const double dist = std::abs(xInArray[(i - H) + j] - center);
+                if (isfinite(dist) && dist > halfWidth) {
+                    halfWidth = dist;
+                }
+            }
+            const double scale = halfWidth > 0.0 ? halfWidth : 1.0;
 
             for (size_t j = 0; j < wsize; j++) {
-                for (size_t k = 0; k<cNum; k++) {
-                    const double val = (xInArray[(i - H) + j] - center) / scale;
-                    gsl_matrix_set (X, j, k, pow(val,k));
+                const double val = (xInArray[(i - H) + j] - center) / scale;
+                double power = 1.0;
+                for (size_t k = 0; k < cNum; k++) {
+                    gsl_matrix_set(X, j, k, power);
+                    power *= val;
                 }
                 gsl_vector_set(w, j, 0.2);
             }
@@ -225,14 +233,15 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
         } else {
             double c0, c1, cov00, cov01, cov11, chisq;
             double* x = new double[wsize];
-            double* w = new double[wsize];;
+            double* w = new double[wsize];
+            const double center = xInArray[i];
             for (size_t s = 0; s < wsize; s++) {
-                x[s] = xInArray[(i - H) + s];
+                x[s] = xInArray[(i - H) + s] - center;
                 w[s] = 0.2;
             }
 
             gsl_fit_wlinear (x, 1, w, 1, window, 1, wsize, &c0, &c1, &cov00, &cov01, &cov11, &chisq);
-            yOutArray[i] = c0 + c1 * xInArray[i]; // best fit Y = c0 + c1 * X;
+            yOutArray[i] = c0; // best fit at center (x == 0)
 
             delete[] x;
             delete[] w;
