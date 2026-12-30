@@ -22,7 +22,6 @@ rs.mock("stores/Frame", () => ({
             ["blue", "#0000ff"]
         ]),
         COLOR_MAPS_CUSTOM: "custom",
-        COLOR_MAPS_PANEL: "panel",
         COLOR_MAPS_ALL: ["viridis", "plasma", "inferno", "magma", "red", "green", "blue", "custom", "panel"],
         SCALING_TYPES: new Map([
             ["linear", "Linear"],

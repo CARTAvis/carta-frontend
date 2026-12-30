@@ -15,7 +15,6 @@ import {
     ColormapComponent,
     ColorPickerComponent,
     copyToClipboardWithToast,
-    CustomColormapComponent,
     FavoriteColormapsComponent,
     PointShapeSelectComponent,
     SafeNumericInput,
@@ -413,9 +412,12 @@ export class PreferenceDialogComponent extends React.Component {
                         onColormapSelect={selected => preference.setPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP, selected)}
                         enableAdditionalColor={true}
                         custom={preference.customColormap}
+                        onCustomSelect={custom => {
+                            preference.setCustomColormap(custom);
+                            preference.setPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP, RenderConfigStore.COLOR_MAPS_CUSTOM);
+                        }}
                     />
                 </FormGroup>
-                {preference.colormap === RenderConfigStore.COLOR_MAPS_CUSTOM && <CustomColormapComponent custom={preference.customColormap} onChange={preference.setCustomColormap} />}
                 <FormGroup inline={true} label="Favorite colormaps">
                     <FavoriteColormapsComponent />
                 </FormGroup>

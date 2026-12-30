@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 import {ColormapBlock, ColormapComponent, SafeNumericInput} from "components/Shared";
 import {type ColormapSet, ImageType} from "enums";
 import {AppStore, ColorBlendingStore, type FrameStore, type RenderConfigStore} from "stores";
-import {type CustomColormap} from "utilities";
+import {CUSTOM_COLORMAP, type CustomColormap} from "utilities/color/colormapStyle";
 
 import "./ColorBlendingConfigComponent.scss";
 
@@ -30,7 +30,7 @@ export class ColorBlendingColormapPreviewController {
         return {colorMap: renderConfig.colorMap, customColormap: renderConfig.customColormap};
     }
 
-    private restoreSnapshot(renderConfig: RenderConfigStore, snapshot: RenderConfigSnapshot) {
+    private applyColormap(renderConfig: RenderConfigStore, snapshot: RenderConfigSnapshot) {
         if (renderConfig.customColormap !== snapshot.customColormap) {
             renderConfig.setCustomColormap(snapshot.customColormap);
         }
@@ -39,18 +39,16 @@ export class ColorBlendingColormapPreviewController {
         }
     }
 
-    previewLayer(renderConfig: RenderConfigStore, colormap: string) {
-        if (!this.layerPreviewSessions.has(renderConfig)) {
-            this.layerPreviewSessions.set(renderConfig, this.captureSnapshot(renderConfig));
-        }
-        if (renderConfig.colorMap !== colormap) {
-            renderConfig.setColorMap(colormap);
-        }
+    /** Shows a colormap. Without a custom one, the layer keeps the custom colors that it had before the preview. */
+    previewLayer(renderConfig: RenderConfigStore, colormap: string, custom?: CustomColormap) {
+        const snapshot = this.layerPreviewSessions.get(renderConfig) ?? this.captureSnapshot(renderConfig);
+        this.layerPreviewSessions.set(renderConfig, snapshot);
+        this.applyColormap(renderConfig, {colorMap: colormap, customColormap: custom ?? snapshot.customColormap});
     }
 
-    commitLayer(renderConfig: RenderConfigStore, colormap: string) {
+    commitLayer(renderConfig: RenderConfigStore, colormap: string, custom?: CustomColormap) {
+        this.previewLayer(renderConfig, colormap, custom);
         this.layerPreviewSessions.delete(renderConfig);
-        renderConfig.setColorMap(colormap);
     }
 
     closeLayer(renderConfig: RenderConfigStore, isOpen: boolean) {
@@ -58,7 +56,7 @@ export class ColorBlendingColormapPreviewController {
             const snapshot = this.layerPreviewSessions.get(renderConfig);
             this.layerPreviewSessions.delete(renderConfig);
             if (snapshot) {
-                this.restoreSnapshot(renderConfig, snapshot);
+                this.applyColormap(renderConfig, snapshot);
             }
         }
     }
@@ -97,11 +95,11 @@ export class ColorBlendingColormapPreviewController {
     private revertColormapSet() {
         const session = this.colormapSetPreviewSession;
         this.colormapSetPreviewSession = null;
-        session?.snapshots.forEach((snapshot, renderConfig) => this.restoreSnapshot(renderConfig, snapshot));
+        session?.snapshots.forEach((snapshot, renderConfig) => this.applyColormap(renderConfig, snapshot));
     }
 
     revertAll() {
-        this.layerPreviewSessions.forEach((snapshot, renderConfig) => this.restoreSnapshot(renderConfig, snapshot));
+        this.layerPreviewSessions.forEach((snapshot, renderConfig) => this.applyColormap(renderConfig, snapshot));
         this.layerPreviewSessions.clear();
         this.revertColormapSet();
     }
@@ -169,7 +167,8 @@ export const ColorBlendingConfigComponent = observer(({widgetWidth}: {widgetWidt
                         onColormapHover={colormap => previewController.previewLayer(renderConfig, colormap)}
                         onDropdownOpenChange={isOpen => previewController.closeLayer(renderConfig, isOpen)}
                         enableAdditionalColor={true}
-                        onCustomColorSelect={renderConfig.setCustomHexEnd}
+                        onCustomSelect={custom => previewController.commitLayer(renderConfig, CUSTOM_COLORMAP, custom)}
+                        onCustomHover={custom => previewController.previewLayer(renderConfig, CUSTOM_COLORMAP, custom)}
                         custom={renderConfig.customColormap}
                     />
                 </Tooltip>

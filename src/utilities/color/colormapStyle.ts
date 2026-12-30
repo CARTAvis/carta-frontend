@@ -5,14 +5,15 @@ import {COLOR_MAPS_ALL, COLOR_MAPS_SELECTED} from "./constants";
 export const CUSTOM_COLORMAP = "custom";
 
 /** The most steps of a colormap. More of them look smooth. */
-export const MAX_NUM_COLORS = 64;
+export const MAX_NUM_STEPS = 64;
 
-export function isNumColors(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 2 && (value as number) <= MAX_NUM_COLORS;
+export function isNumSteps(value: unknown): value is number {
+    return Number.isInteger(value) && (value as number) >= 2 && (value as number) <= MAX_NUM_STEPS;
 }
 
 /** The colormap that the user makes from two or three colors */
 export interface CustomColormap {
+    name?: string;
     start: string;
     /** The color halfway. It is empty or left out for a colormap of two colors. */
     middle?: string;
@@ -21,12 +22,20 @@ export interface CustomColormap {
     gamma?: number;
 }
 
+/** A custom colormap in the list of the user. Each one has its own name. */
+export interface SavedCustomColormap extends CustomColormap {
+    name: string;
+    /** The number of steps, or 0 for a smooth colormap */
+    numSteps?: number;
+    favorite?: boolean;
+}
+
 /** A colormap with its settings, as the favorites save it */
 export interface ColormapStyle {
     colormap: string;
     inverted?: boolean;
     /** The number of steps, or 0 for a smooth colormap */
-    numColors?: number;
+    numSteps?: number;
     /** Only for the custom colormap */
     custom?: CustomColormap;
 }
@@ -69,17 +78,17 @@ export function getCustomColors(custom: CustomColormap, size: number = 1024): {c
 }
 
 /** Leaves out the settings that have no effect, so that equal styles have equal fields. */
-export function cleanColormapStyle({colormap, inverted: isInverted, numColors, custom}: ColormapStyle): ColormapStyle {
+export function cleanColormapStyle({colormap, inverted: isInverted, numSteps, custom}: ColormapStyle): ColormapStyle {
     const style: ColormapStyle = {colormap};
     if (isInverted) {
         style.inverted = true;
     }
-    if (numColors) {
-        style.numColors = numColors;
+    if (numSteps) {
+        style.numSteps = numSteps;
     }
     if (colormap === CUSTOM_COLORMAP && custom) {
         const hex = (color: string) => tinycolor(color).toHexString();
-        style.custom = {start: hex(custom.start), ...(custom.middle && {middle: hex(custom.middle)}), end: hex(custom.end), ...(custom.gamma && custom.gamma !== 1 && {gamma: custom.gamma})};
+        style.custom = {...(custom.name && {name: custom.name}), start: hex(custom.start), ...(custom.middle && {middle: hex(custom.middle)}), end: hex(custom.end), ...(custom.gamma && custom.gamma !== 1 && {gamma: custom.gamma})};
     }
     return style;
 }
@@ -90,16 +99,32 @@ export function getColormapStyleKey(style: ColormapStyle): string {
     return Object.keys(clean).length === 1 && COLOR_MAPS_SELECTED.includes(clean.colormap) ? clean.colormap : JSON.stringify(clean);
 }
 
-/** Returns such as "gray, inverted, 8 colors". */
-export function getColormapStyleName({colormap, inverted: isInverted, numColors, custom}: ColormapStyle): string {
+/** Returns such as "gray, inverted, 8 steps". */
+export function getColormapStyleName({colormap, inverted: isInverted, numSteps, custom}: ColormapStyle): string {
     const midtones = MIDTONES.get(custom?.gamma ?? 1);
-    return [colormap, custom && midtones !== "Normal" && midtones?.toLowerCase(), isInverted && "inverted", numColors && `${numColors} colors`].filter(Boolean).join(", ");
+    return [custom?.name ?? colormap, custom && !custom.name && midtones !== "Normal" && midtones?.toLowerCase(), isInverted && "inverted", numSteps && `${numSteps} steps`].filter(Boolean).join(", ");
+}
+
+function isCustomColormap(value: unknown): value is CustomColormap {
+    const {name, start, middle, end, gamma} = (value ?? {}) as CustomColormap;
+    const isColor = (color: unknown) => typeof color === "string" && tinycolor(color).isValid();
+    return (name === undefined || typeof name === "string") && isColor(start) && isColor(end) && (!middle || isColor(middle)) && (gamma === undefined || isColormapGamma(gamma));
+}
+
+export function isSavedCustomColormap(value: unknown): value is SavedCustomColormap {
+    const {name, numSteps} = (value ?? {}) as SavedCustomColormap;
+    return isCustomColormap(value) && !!name && (!numSteps || isNumSteps(numSteps));
+}
+
+/** Returns the custom colormap of a list that has the given colors. If there are several ones, the name decides. */
+export function findCustomColormap(list: SavedCustomColormap[], custom: CustomColormap): SavedCustomColormap | undefined {
+    const colorsOf = ({start, middle, end, gamma}: CustomColormap) => JSON.stringify(cleanColormapStyle({colormap: CUSTOM_COLORMAP, custom: {start, middle, end, gamma}}));
+    const same = list.filter(other => colorsOf(other) === colorsOf(custom));
+    return same.find(({name}) => name === custom.name) ?? same[0];
 }
 
 /** Whether a value from the preferences is a style that can be used */
 export function isColormapStyle(value: unknown): value is ColormapStyle {
-    const {colormap, inverted: isInverted, numColors, custom} = (value ?? {}) as ColormapStyle;
-    const isColor = (color: unknown) => typeof color === "string" && tinycolor(color).isValid();
-    const isCustomValid = !!custom && isColor(custom.start) && isColor(custom.end) && (!custom.middle || isColor(custom.middle)) && (custom.gamma === undefined || isColormapGamma(custom.gamma));
-    return (colormap === CUSTOM_COLORMAP ? isCustomValid : COLOR_MAPS_ALL.includes(colormap)) && (isInverted === undefined || typeof isInverted === "boolean") && (!numColors || isNumColors(numColors));
+    const {colormap, inverted: isInverted, numSteps, custom} = (value ?? {}) as ColormapStyle;
+    return (colormap === CUSTOM_COLORMAP ? isCustomColormap(custom) : COLOR_MAPS_ALL.includes(colormap)) && (isInverted === undefined || typeof isInverted === "boolean") && (!numSteps || isNumSteps(numSteps));
 }

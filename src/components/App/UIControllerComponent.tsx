@@ -7,6 +7,7 @@ import {
     AxesDialogComponent,
     CodeSnippetDialogComponent,
     ContourDialogComponent,
+    CustomColormapDialogComponent,
     ExternalPageDialogComponent,
     FileBrowserDialogComponent,
     FileInfoDialogComponent,
@@ -31,6 +32,7 @@ export class UIControllerComponent extends React.Component {
                 <RegionDialogComponent />
                 <OnlineDataQueryDialogComponent />
                 <ContourDialogComponent />
+                <CustomColormapDialogComponent />
                 <VectorOverlayDialogComponent />
                 <FileInfoDialogComponent />
                 <FileBrowserDialogComponent />

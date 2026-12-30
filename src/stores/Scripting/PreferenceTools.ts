@@ -31,7 +31,8 @@ const DESCRIPTIONS: Partial<Record<PreferenceKeys, string>> = {
     [PreferenceKeys.LAYOUT]: "the name of a layout",
     [PreferenceKeys.REGION_TYPE]: `one of: ${[CARTA.RegionType.POINT, CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE, CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.ANNULUS, CARTA.RegionType.POLYGON].map(type => `${type} (${CARTA.RegionType[type].toLowerCase()})`).join(", ")}`,
     [PreferenceKeys.STATISTICS]: "a list of the numbers of extra statistics: 19 (median), 20 (median absolute deviation), 21 (interquartile range), 22 (first quartile), 23 (third quartile)",
-    [PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS]: 'a list of names of colormaps, such as viridis. A colormap with settings is an object, such as {"colormap": "gray", "inverted": true, "numColors": 8}',
+    [PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS]: 'a list of names of colormaps, such as viridis. A colormap with settings is an object, such as {"colormap": "gray", "inverted": true, "numSteps": 8}',
+    [PreferenceKeys.RENDER_CONFIG_CUSTOM_COLORMAPS]: 'a list of colormaps, such as {"name": "velocity", "start": "#0000ff", "middle": "#ffffff", "end": "#ff0000"}. The middle, gamma, numSteps and favorite can be left out',
     [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: "a percentage of the height, such as 60%"
 };
 
@@ -71,6 +72,7 @@ const USER_PREFERENCES: Partial<Record<PreferenceKeys, {label: string; valueOf: 
     [PreferenceKeys.STATS_PANEL_ENABLED]: {label: "Performance: statistics panel", valueOf: p => p.isStatsPanelEnabled},
     [PreferenceKeys.STATS_PANEL_MODE]: {label: "Performance: mode of the statistics panel", valueOf: p => p.statsPanelMode},
     [PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS]: {label: "Render: favorite colormaps", valueOf: p => [...p.favoriteColormaps, ...p.favoriteColormapStyles]},
+    [PreferenceKeys.RENDER_CONFIG_CUSTOM_COLORMAPS]: {label: "Render: custom colormaps", valueOf: p => p.customColormaps},
     [PreferenceKeys.STATISTICS]: {label: "Statistics: extra quantities", valueOf: p => p.extraStatistics},
     [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: {label: "Catalog: position of the table separator", valueOf: p => p.catalogTableSeparatorPosition},
     [PreferenceKeys.CHECK_NEW_RELEASE]: {label: "Check for new releases", valueOf: p => p.shouldCheckNewRelease}

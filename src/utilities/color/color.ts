@@ -37,11 +37,11 @@ export function getColorsForValues(colorMap: string): {color: Uint8ClampedArray;
  * Returns where a colormap with steps takes the color for a position from 0 to 1. The first and the last step have the colors of its ends.
  * The shader of the raster images does the same.
  *
- * @param numColors - The number of steps, or 0 for a smooth colormap
+ * @param numSteps - The number of steps, or 0 for a smooth colormap
  * @param smooth - The result for a smooth colormap
  */
-export function getSteppedPosition(position: number, numColors: number, smooth: number = position): number {
-    return numColors > 1 ? Math.min(Math.floor(position * numColors), numColors - 1) / (numColors - 1) : smooth;
+export function getSteppedPosition(position: number, numSteps: number, smooth: number = position): number {
+    return numSteps > 1 ? Math.min(Math.floor(position * numSteps), numSteps - 1) / (numSteps - 1) : smooth;
 }
 
 export function isAutoColor(color: string): boolean {

@@ -1,4 +1,4 @@
-import {cleanColormapStyle, getColormapStyleKey, getColormapStyleName, getCustomColor, getCustomColors, isColormapStyle, MIDTONES} from "./colormapStyle";
+import {cleanColormapStyle, findCustomColormap, getColormapStyleKey, getColormapStyleName, getCustomColor, getCustomColors, isColormapStyle, MIDTONES} from "./colormapStyle";
 
 const [DARKER, , BRIGHTER] = [...MIDTONES.keys()];
 function redsOf(custom: Parameters<typeof getCustomColor>[0], size: number): number[] {
@@ -29,8 +29,8 @@ describe("the colors of the custom colormap", () => {
 describe("the styles of the favorites", () => {
     test("leave out what has no effect", () => {
         const custom = {start: "#FFF", middle: "", end: "#000000", gamma: 1};
-        expect(cleanColormapStyle({colormap: "gray", inverted: false, numColors: 0, custom})).toEqual({colormap: "gray"});
-        expect(cleanColormapStyle({colormap: "custom", inverted: true, numColors: 8, custom})).toEqual({colormap: "custom", inverted: true, numColors: 8, custom: {start: "#ffffff", end: "#000000"}});
+        expect(cleanColormapStyle({colormap: "gray", inverted: false, numSteps: 0, custom})).toEqual({colormap: "gray"});
+        expect(cleanColormapStyle({colormap: "custom", inverted: true, numSteps: 8, custom})).toEqual({colormap: "custom", inverted: true, numSteps: 8, custom: {start: "#ffffff", end: "#000000"}});
     });
 
     test("have the name of the colormap as the key only without settings", () => {
@@ -41,18 +41,32 @@ describe("the styles of the favorites", () => {
     });
 
     test("have a name with the settings", () => {
-        expect(getColormapStyleName({colormap: "gray", inverted: true, numColors: 8})).toBe("gray, inverted, 8 colors");
+        expect(getColormapStyleName({colormap: "gray", inverted: true, numSteps: 8})).toBe("gray, inverted, 8 steps");
         expect(getColormapStyleName({colormap: "custom", custom: {start: "#000000", end: "#ffffff", gamma: BRIGHTER}})).toBe("custom, brighter");
+    });
+
+    test("find a custom colormap by its colors, and then by its name", () => {
+        const [first, second, other] = [
+            {name: "first", start: "#000000", end: "#ffffff"},
+            {name: "second", start: "#000000", end: "#ffffff"},
+            {name: "other", start: "#000000", end: "#ff0000"}
+        ];
+        const list = [first, second, other];
+        expect(findCustomColormap(list, {start: "#000", middle: "", end: "#FFFFFF", gamma: 1})).toBe(first);
+        expect(findCustomColormap(list, {name: "second", start: "#000000", end: "#ffffff"})).toBe(second);
+        // The colors of a workspace of someone else can have the same name.
+        expect(findCustomColormap(list, {name: "second", start: "#000000", end: "#ff0000"})).toBe(other);
+        expect(findCustomColormap(list, {start: "#000000", end: "#ffffff", gamma: 2.2})).toBeUndefined();
     });
 
     test.each([
         [{colormap: "gray"}, true],
-        [{colormap: "gray", inverted: true, numColors: 8}, true],
+        [{colormap: "gray", inverted: true, numSteps: 8}, true],
         [{colormap: "custom", custom: {start: "#000", end: "#fff", gamma: 2.2}}, true],
         ["gray", false],
         [null, false],
         [{colormap: "unknown"}, false],
-        [{colormap: "gray", numColors: 1}, false],
+        [{colormap: "gray", numSteps: 1}, false],
         [{colormap: "custom"}, false],
         [{colormap: "custom", custom: {start: "x", end: "#fff"}}, false],
         [{colormap: "custom", custom: {start: "#000", end: "#fff", gamma: 0}}, false]

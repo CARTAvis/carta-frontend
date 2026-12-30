@@ -133,6 +133,8 @@ import {type WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoverySto
 import {type WorkspaceLeftOutItems, type WorkspaceRepointedSources, WorkspaceRestorer, type WorkspaceSourceChanges} from "stores/Workspace/WorkspaceRestorer";
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
+    CUSTOM_COLORMAP,
+    type CustomColormap,
     Distinct,
     exportScreenshot,
     findNewReleases,
@@ -148,6 +150,7 @@ import {
     ProtobufProcessing,
     type RegionClipboardData,
     type RegionClipboardItem,
+    type SavedCustomColormap,
     scriptingMapToObject,
     withServerSlashes
 } from "utilities";
@@ -2377,6 +2380,28 @@ export class AppStore {
 
     @action toggleActiveLayer = () => {
         this.activeLayer = this.activeLayer === ImageViewLayer.RegionCreating ? ImageViewLayer.RegionMoving : ImageViewLayer.RegionCreating;
+    };
+
+    /** Changes a custom colormap in the list of the user, and in the images and the default colormap that use it. */
+    @action updateCustomColormap = (name: string, next: SavedCustomColormap) => {
+        const preferences = this.preferenceStore;
+        const previous = preferences.customColormaps.find(custom => custom.name === name);
+        if (!previous) {
+            return;
+        }
+        const isUsedBy = ({colorMap, customColormap}: {colorMap: string; customColormap: CustomColormap}) => colorMap === CUSTOM_COLORMAP && preferences.findCustomColormap(customColormap) === previous;
+        const renderConfigs = this.frames.map(frame => frame.renderConfig).filter(isUsedBy);
+        const isDefault = isUsedBy({colorMap: preferences.colormap, customColormap: preferences.customColormap});
+
+        renderConfigs.forEach(renderConfig => {
+            // An image with a number of steps of its own keeps it.
+            const hasOwnSteps = renderConfig.numSteps !== (previous.numSteps ?? 0);
+            renderConfig.setColormapStyle({...renderConfig.colormapStyle, numSteps: hasOwnSteps ? renderConfig.numSteps : next.numSteps, custom: next});
+        });
+        if (isDefault) {
+            preferences.setCustomColormap(next);
+        }
+        preferences.replaceCustomColormap(name, next);
     };
 
     @action setImageRatio = (val: number) => {

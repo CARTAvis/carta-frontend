@@ -17,7 +17,7 @@ uniform int uCmapCustomHasMiddle;
 uniform float uCmapCustomGamma;
 uniform int uScaleType;
 uniform int uInverted;
-uniform int uNumColors;
+uniform int uNumSteps;
 uniform int uUseSmoothedBiasContrast;
 uniform float uMinVal;
 uniform float uMaxVal;
@@ -177,8 +177,8 @@ void main(void) {
     }
 
     // A colormap with steps
-    if (uNumColors > 1) {
-        x = min(floor(x * float(uNumColors)), float(uNumColors - 1)) / float(uNumColors - 1);
+    if (uNumSteps > 1) {
+        x = min(floor(x * float(uNumSteps)), float(uNumSteps - 1)) / float(uNumSteps - 1);
     }
 
     // Apply pixel highlight

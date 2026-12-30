@@ -48,7 +48,7 @@ import {
     ZoomPoint
 } from "models";
 import {ApiService} from "services";
-import {cleanColormapStyle, type ColormapStyle, type CustomColormap, getColormapStyleKey, isColormapGamma, isColormapStyle} from "utilities/color/colormapStyle";
+import {cleanColormapStyle, type ColormapStyle, type CustomColormap, findCustomColormap, getColormapStyleKey, isColormapGamma, isColormapStyle, isSavedCustomColormap, type SavedCustomColormap} from "utilities/color/colormapStyle";
 import {COLOR_MAPS_SELECTED} from "utilities/color/constants";
 import {isClipRule} from "utilities/scaling/clipRules";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
@@ -499,6 +499,46 @@ export class PreferenceStore {
     @computed get favoriteColormapStyles(): ColormapStyle[] {
         const favorites = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS);
         return Array.isArray(favorites) ? favorites.filter(isColormapStyle) : [];
+    }
+
+    /** The custom colormaps of the user */
+    @computed get customColormaps(): SavedCustomColormap[] {
+        const saved = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_CUSTOM_COLORMAPS);
+        return Array.isArray(saved) ? saved.filter((custom, i) => isSavedCustomColormap(custom) && saved.findIndex(other => other?.name === custom.name) === i) : [];
+    }
+
+    findCustomColormap = (custom: CustomColormap): SavedCustomColormap | undefined => findCustomColormap(this.customColormaps, custom);
+
+    /** Saves a custom colormap with a free name, and returns the name. */
+    addCustomColormap = (custom: CustomColormap & {numSteps?: number}): string => {
+        let number = this.customColormaps.length + 1;
+        while (this.customColormaps.some(({name}) => name === `custom ${number}`)) {
+            number++;
+        }
+        const name = `custom ${number}`;
+        this.saveCustomColormaps([...this.customColormaps, {...custom, name}]);
+        return name;
+    };
+
+    replaceCustomColormap = (name: string, custom: SavedCustomColormap) => {
+        this.saveCustomColormaps(this.customColormaps.map(other => (other.name === name ? custom : other)));
+    };
+
+    removeCustomColormap = (name: string) => {
+        this.saveCustomColormaps(this.customColormaps.filter(other => other.name !== name));
+    };
+
+    private saveCustomColormaps(customColormaps: SavedCustomColormap[]) {
+        const clean = customColormaps.map(({name, start, middle, end, gamma, numSteps, favorite: isFavorite}) => ({
+            name,
+            start,
+            ...(middle && {middle}),
+            end,
+            ...(gamma && gamma !== 1 && {gamma}),
+            ...(numSteps && {numSteps}),
+            ...(isFavorite && {favorite: true})
+        }));
+        this.setPreference(PreferenceKeys.RENDER_CONFIG_CUSTOM_COLORMAPS, clean);
     }
 
     /** Adds a colormap to the favorites or removes it. One without settings is saved by its name. */

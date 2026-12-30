@@ -1,16 +1,25 @@
 import * as React from "react";
-import {Button, Classes, Menu, MenuDivider, MenuItem, PopoverNext, type PopoverProps} from "@blueprintjs/core";
+import {Button, Menu, MenuDivider, MenuItem, type PopoverProps} from "@blueprintjs/core";
 import {type ItemListRenderer, type ItemRenderer, Select} from "@blueprintjs/select";
-import Sketch from "@uiw/react-color-sketch";
-import classNames from "classnames";
-import * as _ from "lodash";
 import {observer} from "mobx-react";
 // Static assets
 import allMaps from "static/allmaps.png";
 
+import {DialogId} from "enums";
 import {AppStore, PreferenceStore} from "stores";
-import {RenderConfigStore} from "stores/Frame";
-import {COLOR_MAP_GROUPS, COLOR_MAPS_ALL, COLOR_MAPS_MONO, type ColormapStyle, type CustomColormap, CYCLIC_COLOR_MAPS, getColormapStyleKey, getColormapStyleName, getCustomColorText} from "utilities";
+import {
+    COLOR_MAP_GROUPS,
+    COLOR_MAPS_ALL,
+    COLOR_MAPS_MONO,
+    type ColormapStyle,
+    CUSTOM_COLORMAP,
+    type CustomColormap,
+    CYCLIC_COLOR_MAPS,
+    getColormapStyleKey,
+    getColormapStyleName,
+    getCustomColorText,
+    type SavedCustomColormap
+} from "utilities";
 
 import "./ColormapComponent.scss";
 
@@ -18,17 +27,18 @@ interface ColormapComponentProps {
     selectedColormap: string;
     inverted: boolean;
     /** The steps of the colormap, or 0 for a smooth one */
-    numColors?: number;
+    numSteps?: number;
     disabled?: boolean;
     onColormapSelect: (selected: string) => void;
     onColormapHover?: (colormap: string) => void;
     onDropdownOpenChange?: (isOpen: boolean) => void;
-    /** Adds a panel for the end color of the custom colormap. */
-    onCustomColorSelect?: (selected: string) => void;
+    /** Adds the colormaps of one color and the custom ones. */
     enableAdditionalColor?: boolean;
+    onCustomSelect?: (custom: SavedCustomColormap) => void;
+    onCustomHover?: (custom: SavedCustomColormap) => void;
     /** Whether the values are angles. Then the cyclic colormaps come first. */
     isAngle?: boolean;
-    /** The colors of the custom colormap */
+    /** The colors of the image, if it uses a custom colormap */
     custom?: CustomColormap;
     /** Lets the user save and choose favorites with settings. Only an image has all the settings. */
     styles?: ColormapStyleProps;
@@ -44,7 +54,6 @@ interface ColormapStyleProps {
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const ColorMapSelect = Select<string>;
 export const COLORMAP_POPOVER_PROPS: Partial<PopoverProps> = {minimal: true, position: "auto-end", popoverClassName: "colormap-select-popover colormap-search-popover"};
-const ADDITIONAL_COLOR_MAPS = [...COLOR_MAPS_MONO.keys(), RenderConfigStore.COLOR_MAPS_CUSTOM];
 const NO_STYLES: ColormapStyle[] = [];
 
 const FAVORITES_TITLE = "Favorites";
@@ -54,15 +63,21 @@ interface MenuGroup {
     colormaps: string[];
 }
 
+function customKey({name}: SavedCustomColormap): string {
+    return `custom:${name}`;
+}
+
 /** Returns the colormaps of the menu, in groups. The favorites come first, and then the cyclic ones for angles. A favorite is not in its own group again. */
-function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean, hasPanel: boolean, favorites: string[], styleKeys: string[]) {
+function getColormapGroups(isAngle: boolean, hasAdditionalColor: boolean, favorites: string[], styleKeys: string[], customs: Map<string, SavedCustomColormap>, hasUnsaved: boolean): MenuGroup[] {
     const ordered = isAngle ? [CYCLIC_COLOR_MAPS, ...COLOR_MAP_GROUPS.filter(group => group !== CYCLIC_COLOR_MAPS)] : COLOR_MAP_GROUPS;
     const others = ordered.map(({title, colormaps}) => ({title, colormaps: colormaps.filter(colormap => !favorites.includes(colormap))}));
-    const groups: MenuGroup[] = [{title: FAVORITES_TITLE, colormaps: [...favorites, ...styleKeys]}, ...others].filter(({colormaps}) => colormaps.length);
-    if (hasAdditionalColor) {
-        groups.push({colormaps: hasPanel ? [...ADDITIONAL_COLOR_MAPS, RenderConfigStore.COLOR_MAPS_PANEL] : ADDITIONAL_COLOR_MAPS});
-    }
-    return {groups, items: groups.flatMap(({colormaps}) => colormaps)};
+    const customsWith = (isFavorite: boolean) => [...customs].filter(([, custom]) => !!custom.favorite === isFavorite).map(([key]) => key);
+    return [
+        {title: FAVORITES_TITLE, colormaps: [...favorites, ...customsWith(true), ...styleKeys]},
+        ...others,
+        {title: undefined, colormaps: hasAdditionalColor ? [...COLOR_MAPS_MONO.keys()] : []},
+        {title: "Custom", colormaps: [...(hasUnsaved ? [CUSTOM_COLORMAP] : []), ...customsWith(false)]}
+    ].filter(({colormaps}) => colormaps.length);
 }
 
 /** Whether a search finds a colormap */
@@ -74,8 +89,9 @@ export function matchesName(query: string, colormap: string): boolean {
  * Shows the found colormaps under the titles of their groups.
  *
  * @param favoriteAction - An item at the end of the favorites
+ * @param endAction - An item at the end of the menu
  */
-export function renderColormapGroups(groups: MenuGroup[], favoriteAction?: React.ReactNode): ItemListRenderer<string> {
+export function renderColormapGroups(groups: MenuGroup[], favoriteAction?: React.ReactNode, endAction?: React.ReactNode): ItemListRenderer<string> {
     return ({items, filteredItems, renderItem, itemsParentRef, menuProps}) => {
         const found = groups.map(({title, colormaps}) => ({title, colormaps: colormaps.filter(colormap => filteredItems.includes(colormap))})).filter(({colormaps}) => colormaps.length);
         return (
@@ -94,6 +110,7 @@ export function renderColormapGroups(groups: MenuGroup[], favoriteAction?: React
                     </React.Fragment>
                 ))}
                 {!found.length && <MenuItem disabled={true} text="No results" />}
+                {endAction}
             </Menu>
         );
     };
@@ -102,117 +119,116 @@ export function renderColormapGroups(groups: MenuGroup[], favoriteAction?: React
 export const ColormapComponent: React.FC<ColormapComponentProps> = observer(props => {
     const [activeItem, setActiveItem] = React.useState(props.selectedColormap);
     const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
-    // Keep the lists between renders. A new list makes the menu preview its first colormap.
     const {isAngle = false, enableAdditionalColor: hasAdditionalColor = false} = props;
-    const hasPanel = !!props.onCustomColorSelect;
-    const {favoriteColormaps, favoriteColormapStyles, setFavoriteColormap} = PreferenceStore.Instance;
+    const {favoriteColormaps, favoriteColormapStyles, setFavoriteColormap, customColormaps, findCustomColormap} = PreferenceStore.Instance;
     const favoriteStyles = props.styles ? favoriteColormapStyles : NO_STYLES;
-    const {groups, items, styles} = React.useMemo(() => {
+
+    // The custom colormap of the image, which the list of the user can have or not
+    const baseColormap = props.styles?.current.colormap ?? props.selectedColormap;
+    const baseCustom = props.styles?.current.custom ?? props.custom;
+    const saved = baseColormap === CUSTOM_COLORMAP && baseCustom ? findCustomColormap(baseCustom) : undefined;
+    const selectedKey = saved ? customKey(saved) : baseColormap;
+    // While the menu is open, it keeps the item of the image, also when the image shows another colormap.
+    const [unsaved, setUnsaved] = React.useState<CustomColormap | undefined>(undefined);
+    const nextUnsaved = baseColormap === CUSTOM_COLORMAP && !saved ? baseCustom : undefined;
+
+    // Keep the lists between renders. A new list makes the menu preview its first colormap.
+    const {groups, items, styles, customs} = React.useMemo(() => {
         const styles = new Map(favoriteStyles.map(style => [getColormapStyleKey(style), style]));
-        return {...getColormapGroups(isAngle, hasAdditionalColor, hasPanel, favoriteColormaps, [...styles.keys()]), styles};
-    }, [isAngle, hasAdditionalColor, hasPanel, favoriteColormaps, favoriteStyles]);
+        const customs = new Map(hasAdditionalColor ? customColormaps.map(custom => [customKey(custom), custom]) : []);
+        const groups = getColormapGroups(isAngle, hasAdditionalColor, favoriteColormaps, [...styles.keys()], customs, !!unsaved);
+        return {groups, items: groups.flatMap(({colormaps}) => colormaps), styles, customs};
+    }, [isAngle, hasAdditionalColor, favoriteColormaps, favoriteStyles, customColormaps, unsaved]);
     const [query, setQuery] = React.useState("");
+    const nameOf = React.useCallback((key: string) => customs.get(key)?.name ?? getColormapStyleName(styles.get(key) ?? {colormap: key}), [customs, styles]);
     // With a new function, the menu scrolls back to its active colormap.
-    const isFound = React.useCallback((text: string, colormap: string) => (colormap === RenderConfigStore.COLOR_MAPS_PANEL ? !text.trim() : matchesName(text, getColormapStyleName(styles.get(colormap) ?? {colormap}))), [styles]);
+    const isFound = React.useCallback((text: string, key: string) => matchesName(text, nameOf(key)), [nameOf]);
 
     React.useEffect(() => {
         if (!isDropdownOpen) {
-            setActiveItem(props.selectedColormap);
+            setActiveItem(selectedKey);
+            setUnsaved(nextUnsaved);
         }
-    }, [isDropdownOpen, props.selectedColormap]);
+    }, [isDropdownOpen, selectedKey, nextUnsaved]);
 
-    const handleActiveItemChange = (colormap: string | null) => {
+    const handleActiveItemChange = (key: string | null) => {
         // The list also makes its first colormap active when its order changes, such as for another polarization, although the menu is closed.
-        if (colormap === null || !isDropdownOpen) {
+        if (key === null || !isDropdownOpen) {
             return;
         }
-        setActiveItem(colormap);
-        if (colormap !== RenderConfigStore.COLOR_MAPS_PANEL) {
-            handleColormapHover(colormap);
-        }
+        setActiveItem(key);
+        handleHover(key);
     };
 
-    const handleColormapHover = (colormap: string) => {
-        const style = styles.get(colormap);
+    const handleHover = (key: string) => {
+        const [style, custom] = [styles.get(key), customs.get(key)];
         if (style) {
             props.styles?.onHover(style);
+        } else if (custom) {
+            props.onCustomHover?.(custom);
         } else {
-            props.onColormapHover?.(colormap);
+            props.onColormapHover?.(key);
         }
     };
 
-    const handleColormapSelect = (colormap: string) => {
-        const style = styles.get(colormap);
+    const handleSelect = (key: string) => {
+        const [style, custom] = [styles.get(key), customs.get(key)];
         if (style) {
             props.styles?.onSelect(style);
+        } else if (custom) {
+            props.onCustomSelect?.(custom);
         } else {
-            props.onColormapSelect(colormap);
+            props.onColormapSelect(key);
         }
     };
 
     // The colormaps of the menu keep the settings of the image while it shows a favorite with other ones.
-    const {inverted: isMenuInverted = false, numColors: menuNumColors} = props.styles?.current ?? {inverted: props.inverted, numColors: props.numColors};
-    const menuCustom = props.styles?.current.custom ?? props.custom;
+    const {inverted: isMenuInverted = false, numSteps: menuNumSteps} = props.styles?.current ?? {inverted: props.inverted, numSteps: props.numSteps};
 
-    const renderColormapSelectItem: ItemRenderer<string> = (colormap, {handleClick, handleFocus, modifiers, ref}) => {
-        const shouldDisableAlpha = true;
-        const changeDelay = 100;
-
+    const renderColormapSelectItem: ItemRenderer<string> = (key, {handleClick, handleFocus, modifiers, ref}) => {
         if (!modifiers.matchesPredicate) {
             return null;
         }
-
-        if (colormap === RenderConfigStore.COLOR_MAPS_PANEL) {
-            const popoverClassName = classNames("color-picker-popup", {[Classes.DARK]: AppStore.Instance.isDarkTheme});
-
-            const handleEndColorChange = _.throttle((color: any) => {
-                props.onCustomColorSelect?.(color.hex);
-                props.onColormapSelect(RenderConfigStore.COLOR_MAPS_CUSTOM);
-            }, changeDelay);
-
-            return (
-                <div key={"custom-color"} className={"raster-custom-color"}>
-                    <PopoverNext placement="left" shouldReturnFocusOnClose={false} popoverClassName={popoverClassName} content={<Sketch color={props.custom?.end} onChange={handleEndColorChange} disableAlpha={shouldDisableAlpha} />}>
-                        <Button text={"Color panel"} className="raster-color-swatch-button" />
-                    </PopoverNext>
-                </div>
-            );
-        } else {
-            const style = styles.get(colormap);
-            const colormapBlock = style ? (
-                <ColormapBlock colormap={style.colormap} inverted={!!style.inverted} numColors={style.numColors} custom={style.custom} />
-            ) : (
-                <ColormapBlock colormap={colormap} inverted={isMenuInverted} numColors={menuNumColors} custom={menuCustom} />
-            );
-            const handleRemove = (ev: React.MouseEvent) => {
-                ev.stopPropagation();
-                ev.preventDefault();
-                setFavoriteColormap(style!, false);
-                props.styles?.onHover(props.styles.current);
-            };
-            return (
-                <MenuItem
-                    ref={ref}
-                    active={modifiers.active}
-                    disabled={modifiers.disabled}
-                    label={style ? undefined : colormap}
-                    labelElement={
-                        style && (
-                            <span className="favorite-colormap-label">
-                                {getColormapStyleName(style)}
-                                <Button icon="small-cross" variant="minimal" size="small" aria-label="Remove from favorites" onClick={handleRemove} />
-                            </span>
-                        )
-                    }
-                    key={colormap}
-                    onClick={handleClick}
-                    onFocus={handleFocus}
-                    onMouseEnter={() => handleColormapHover(colormap)}
-                    text=""
-                    icon={colormapBlock}
-                />
-            );
+        const [style, custom] = [styles.get(key), customs.get(key)];
+        let colormapBlock = <ColormapBlock colormap={key} inverted={isMenuInverted} numSteps={menuNumSteps} custom={unsaved} />;
+        if (style) {
+            colormapBlock = <ColormapBlock colormap={style.colormap} inverted={!!style.inverted} numSteps={style.numSteps} custom={style.custom} />;
+        } else if (custom) {
+            colormapBlock = <ColormapBlock colormap={CUSTOM_COLORMAP} inverted={isMenuInverted} numSteps={custom.numSteps} custom={custom} />;
         }
+        const handleRemove = (ev: React.MouseEvent) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            if (style) {
+                setFavoriteColormap(style, false);
+            } else if (custom) {
+                PreferenceStore.Instance.replaceCustomColormap(custom.name, {...custom, favorite: false});
+            }
+            if (props.styles) {
+                props.styles.onHover(props.styles.current);
+            } else {
+                handleHover(selectedKey);
+            }
+        };
+        return (
+            <MenuItem
+                ref={ref}
+                active={modifiers.active}
+                disabled={modifiers.disabled}
+                labelElement={
+                    <span className="colormap-label">
+                        <span title={nameOf(key)}>{nameOf(key)}</span>
+                        {(style || custom?.favorite) && <Button icon="small-cross" variant="minimal" size="small" aria-label="Remove from favorites" onClick={handleRemove} />}
+                    </span>
+                }
+                key={key}
+                onClick={handleClick}
+                onFocus={handleFocus}
+                onMouseEnter={() => handleHover(key)}
+                text=""
+                icon={colormapBlock}
+            />
+        );
     };
 
     const popoverProps = {
@@ -220,7 +236,8 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
         onInteraction: (isOpen: boolean) => {
             setIsDropdownOpen(isOpen);
             if (isOpen) {
-                setActiveItem(props.selectedColormap);
+                setActiveItem(selectedKey);
+                setUnsaved(nextUnsaved);
                 setQuery("");
             }
             props.onDropdownOpenChange?.(isOpen);
@@ -229,17 +246,25 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
 
     const current = props.styles?.current;
     const currentKey = current && getColormapStyleKey(current);
-    const addFavoriteItem = current && currentKey && !query.trim() && !favoriteColormaps.includes(currentKey) && !styles.has(currentKey) && (
+    // A custom colormap with its own settings is a favorite by its star.
+    const isSavedCustom = saved && !current?.inverted && (saved.numSteps ?? 0) === (current?.numSteps ?? 0);
+    const addFavoriteItem = current && currentKey && !isSavedCustom && !query.trim() && !favoriteColormaps.includes(currentKey) && !styles.has(currentKey) && (
         <MenuItem
             icon="plus"
             text="Add current to favorites"
-            labelElement={<ColormapBlock colormap={current.colormap} inverted={!!current.inverted} numColors={current.numColors} custom={current.custom} />}
+            labelElement={<ColormapBlock colormap={current.colormap} inverted={!!current.inverted} numSteps={current.numSteps} custom={current.custom} />}
             shouldDismissPopover={false}
             onMouseEnter={() => props.styles?.onHover(current)}
             onClick={() => setFavoriteColormap(current, true)}
         />
     );
-    const colormapBlock = <ColormapBlock colormap={props.selectedColormap} inverted={props.inverted} numColors={props.numColors} custom={props.custom} />;
+    const addCustomItem = hasAdditionalColor && !query.trim() && (
+        <>
+            <MenuDivider />
+            <MenuItem icon="plus" text="Add custom..." onClick={() => AppStore.Instance.dialogStore.showDialog(DialogId.CustomColormap)} data-testid="add-custom-colormap" />
+        </>
+    );
+    const colormapBlock = <ColormapBlock colormap={props.selectedColormap} inverted={props.inverted} numSteps={props.numSteps} custom={props.custom} />;
     return (
         <ColorMapSelect
             disabled={props.disabled}
@@ -251,9 +276,9 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
             resetOnQuery={false}
             itemPredicate={isFound}
             items={items}
-            onItemSelect={handleColormapSelect}
+            onItemSelect={handleSelect}
             itemRenderer={renderColormapSelectItem}
-            itemListRenderer={renderColormapGroups(groups, addFavoriteItem)}
+            itemListRenderer={renderColormapGroups(groups, addFavoriteItem, addCustomItem)}
         >
             <Button disabled={props.disabled} text={colormapBlock} endIcon="double-caret-vertical" alignText={"right"} data-testid="colormap-dropdown" />
         </ColorMapSelect>
@@ -266,18 +291,18 @@ const MAX_SHOWN_STEPS = 32;
 export const ColormapBlock = ({
     colormap,
     inverted: isInverted,
-    numColors = 0,
+    numSteps = 0,
     roundIcon: isRoundIcon = false,
     custom = {start: "#000000", end: "#ffffff"}
 }: {
     colormap: string;
     inverted: boolean;
-    numColors?: number;
+    numSteps?: number;
     roundIcon?: boolean;
     custom?: CustomColormap;
 }) => {
     const blockHeight = 15;
-    const isCustom = colormap === RenderConfigStore.COLOR_MAPS_CUSTOM;
+    const isCustom = colormap === CUSTOM_COLORMAP;
     const monoColor = COLOR_MAPS_MONO.get(colormap);
 
     let backgroundImage: string;
@@ -293,11 +318,11 @@ export const ColormapBlock = ({
 
     const size = isRoundIcon && !isCustom ? {width: `${blockHeight}px`, borderRadius: "100%"} : {};
     const style = {transform: `scaleX(${isInverted ? -1 : 1})`, height: `${blockHeight}px`, ...size};
-    if (numColors > 1 && numColors <= MAX_SHOWN_STEPS) {
+    if (numSteps > 1 && numSteps <= MAX_SHOWN_STEPS) {
         return (
             <div className="colormap-block colormap-steps" style={style}>
-                {Array.from({length: numColors}, (_step, i) => {
-                    const position = i / (numColors - 1);
+                {Array.from({length: numSteps}, (_step, i) => {
+                    const position = i / (numSteps - 1);
                     // For an image, a hundredth of the colormap at the place where the step takes its color
                     const stepStyle = isCustom ? {backgroundColor: getCustomColorText(custom, position)} : {backgroundImage, backgroundSize: `10000% ${height}`, backgroundPosition: `${100 * position}% ${top}`};
                     return <div key={i} style={stepStyle} />;

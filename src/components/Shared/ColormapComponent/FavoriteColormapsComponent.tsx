@@ -4,29 +4,47 @@ import {type ItemRenderer, Select} from "@blueprintjs/select";
 import {observer} from "mobx-react";
 
 import {PreferenceStore} from "stores";
-import {COLOR_MAP_GROUPS, COLOR_MAPS_SELECTED, getColormapStyleKey, getColormapStyleName} from "utilities";
+import {COLOR_MAP_GROUPS, COLOR_MAPS_SELECTED, type ColormapStyle, CUSTOM_COLORMAP, getColormapStyleKey, getColormapStyleName} from "utilities";
 
 import {COLORMAP_POPOVER_PROPS, ColormapBlock, matchesName, renderColormapGroups} from "./ColormapComponent";
 
 /** Chooses the colormaps that the colormap menus show first */
 export const FavoriteColormapsComponent = observer(() => {
-    const {favoriteColormaps, favoriteColormapStyles, setFavoriteColormap} = PreferenceStore.Instance;
+    const {favoriteColormaps, favoriteColormapStyles, setFavoriteColormap, customColormaps, replaceCustomColormap} = PreferenceStore.Instance;
     const [activeItem, setActiveItem] = React.useState<string | null>(null);
-    const {items, groups, styles} = React.useMemo(() => {
+    const {items, groups, styles, customs} = React.useMemo(() => {
         const styles = new Map(favoriteColormapStyles.map(style => [getColormapStyleKey(style), style]));
         const keys = [...styles.keys()];
-        return {items: [...keys, ...COLOR_MAPS_SELECTED], groups: [{title: "Saved from an image", colormaps: keys}, ...COLOR_MAP_GROUPS], styles};
-    }, [favoriteColormapStyles]);
+        const customs = new Map(customColormaps.map(custom => [`custom:${custom.name}`, custom]));
+        const groups = [{title: "Saved from an image", colormaps: keys}, {title: "Custom", colormaps: [...customs.keys()]}, ...COLOR_MAP_GROUPS];
+        return {items: [...keys, ...customs.keys(), ...COLOR_MAPS_SELECTED], groups, styles, customs};
+    }, [favoriteColormapStyles, customColormaps]);
+    const isFavorite = (key: string) => customs.get(key)?.favorite || styles.has(key) || favoriteColormaps.includes(key);
+    const numFavorites = items.filter(isFavorite).length;
+    const styleOf = React.useCallback(
+        (key: string): ColormapStyle => {
+            const custom = customs.get(key);
+            return custom ? {colormap: CUSTOM_COLORMAP, numSteps: custom.numSteps, custom} : (styles.get(key) ?? {colormap: key});
+        },
+        [styles, customs]
+    );
     // With a new function, the menu scrolls back to its active colormap.
-    const isFound = React.useCallback((query: string, key: string) => matchesName(query, getColormapStyleName(styles.get(key) ?? {colormap: key})), [styles]);
-    const numFavorites = favoriteColormaps.length + styles.size;
+    const isFound = React.useCallback((query: string, key: string) => matchesName(query, getColormapStyleName(styleOf(key))), [styleOf]);
+
+    const toggle = (key: string) => {
+        const custom = customs.get(key);
+        if (custom) {
+            replaceCustomColormap(custom.name, {...custom, favorite: !custom.favorite});
+        } else {
+            setFavoriteColormap(styleOf(key), !isFavorite(key));
+        }
+    };
 
     const renderItem: ItemRenderer<string> = (key, {handleClick, handleFocus, modifiers, ref}) => {
         if (!modifiers.matchesPredicate) {
             return null;
         }
-        const style = styles.get(key) ?? {colormap: key};
-        const isFavorite = styles.has(key) || favoriteColormaps.includes(key);
+        const style = styleOf(key);
         return (
             <MenuItem
                 key={key}
@@ -34,13 +52,13 @@ export const FavoriteColormapsComponent = observer(() => {
                 active={modifiers.active}
                 icon={
                     <span className="favorite-colormap">
-                        <Icon icon={isFavorite ? "tick" : "blank"} />
-                        <ColormapBlock colormap={style.colormap} inverted={!!style.inverted} numColors={style.numColors} custom={style.custom} />
+                        <Icon icon={isFavorite(key) ? "tick" : "blank"} />
+                        <ColormapBlock colormap={style.colormap} inverted={!!style.inverted} numSteps={style.numSteps} custom={style.custom} />
                     </span>
                 }
                 text=""
-                label={getColormapStyleName(style)}
-                aria-checked={isFavorite}
+                label={customs.get(key)?.name ?? getColormapStyleName(style)}
+                aria-checked={!!isFavorite(key)}
                 role="menuitemcheckbox"
                 shouldDismissPopover={false}
                 onClick={handleClick}
@@ -58,7 +76,7 @@ export const FavoriteColormapsComponent = observer(() => {
             items={items}
             itemRenderer={renderItem}
             itemListRenderer={renderColormapGroups(groups)}
-            onItemSelect={key => setFavoriteColormap(styles.get(key) ?? {colormap: key}, !styles.has(key) && !favoriteColormaps.includes(key))}
+            onItemSelect={toggle}
         >
             <Button text={numFavorites ? `${numFavorites} selected` : "None"} endIcon="double-caret-vertical" alignText="right" data-testid="favorite-colormaps-dropdown" />
         </Select>

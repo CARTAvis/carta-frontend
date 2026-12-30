@@ -1,0 +1,38 @@
+.custom-colormap-dialog {
+    .custom-colormap-body {
+        flex: 1;
+        overflow: auto;
+        padding: 15px;
+    }
+
+    .custom-colormap-row {
+        display: flex;
+        align-items: center;
+
+        > :first-child {
+            flex: 1;
+            min-width: 0;
+            justify-content: flex-start;
+        }
+    }
+
+    .custom-colormap-settings {
+        margin-top: 15px;
+
+        .bp6-form-group.bp6-inline {
+            > .bp6-label {
+                width: 80px;
+            }
+
+            > .bp6-form-content {
+                flex: 1;
+            }
+        }
+    }
+
+    .custom-colormap-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+}

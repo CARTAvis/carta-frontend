@@ -217,13 +217,13 @@ describe("RenderConfigStore workspace restore", () => {
     test("restores the middle color and the midtones, and sets them back for a workspace of two colors", () => {
         const custom = {start: "#112233", middle: "#ffffff", end: "#445566", gamma: 2.2};
         const saved = createRenderConfig();
-        saved.setColormapStyle({colormap: "custom", numColors: 8, custom});
+        saved.setColormapStyle({colormap: "custom", numSteps: 8, custom});
         const config = JSON.parse(JSON.stringify(saved.toConfig()));
         expect(config).toMatchObject({customColormapHexMiddle: "#ffffff", customColormapGamma: 2.2});
 
         const renderConfig = createRenderConfig();
         renderConfig.applyConfig(config);
-        expect(renderConfig.colormapStyle).toEqual({colormap: "custom", inverted: false, numColors: 8, custom});
+        expect(renderConfig.colormapStyle).toEqual({colormap: "custom", inverted: false, numSteps: 8, custom});
 
         const other = createRenderConfig();
         other.updateFrom(renderConfig);
@@ -441,33 +441,33 @@ describe("a colormap with steps", () => {
             [2.5, 0],
             [NaN, 0]
         ]) {
-            renderConfig.setNumColors(given);
-            expect(renderConfig.numColors).toBe(expected);
+            renderConfig.setNumSteps(given);
+            expect(renderConfig.numSteps).toBe(expected);
         }
     });
 
     test("goes into a workspace only with steps, and an old workspace is smooth", () => {
         const renderConfig = createRenderConfig();
-        expect(JSON.parse(JSON.stringify(renderConfig.toConfig()))).not.toHaveProperty("numColors");
-        renderConfig.setNumColors(5);
+        expect(JSON.parse(JSON.stringify(renderConfig.toConfig()))).not.toHaveProperty("numSteps");
+        renderConfig.setNumSteps(5);
         const restored = createRenderConfig();
         restored.applyConfig(renderConfig.toConfig());
-        expect(restored.numColors).toBe(5);
+        expect(restored.numSteps).toBe(5);
         restored.applyConfig({scaleMin: [0]});
-        expect(restored.numColors).toBe(0);
-        restored.applyConfig({numColors: 1000});
-        expect(restored.numColors).toBe(0);
+        expect(restored.numSteps).toBe(0);
+        restored.applyConfig({numSteps: 1000});
+        expect(restored.numSteps).toBe(0);
     });
 
     test("is shared with matched images, and shown in the colorbar", () => {
         const renderConfig = createRenderConfig();
         renderConfig.setColorMap("custom");
-        renderConfig.setNumColors(4);
+        renderConfig.setNumSteps(4);
         const colors = renderConfig.colorscaleArray.filter(value => typeof value === "string");
         expect(new Set(colors)).toEqual(new Set(["rgb(0, 0, 0, 255)", "rgb(85, 85, 85, 255)", "rgb(170, 170, 170, 255)", "rgb(255, 255, 255, 255)"]));
         const matched = createRenderConfig();
         matched.updateFrom(renderConfig);
-        expect(matched.numColors).toBe(4);
+        expect(matched.numSteps).toBe(4);
     });
 });
 

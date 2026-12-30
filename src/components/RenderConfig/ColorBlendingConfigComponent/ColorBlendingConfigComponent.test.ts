@@ -44,6 +44,16 @@ describe("ColorBlendingColormapPreviewController layer preview", () => {
         expect(renderConfig.colorMap).toBe("inferno");
     });
 
+    test("a colormap after a custom one leaves the custom colors of the layer", () => {
+        const renderConfig = createRenderConfig("inferno", "#123456");
+        const controller = new ColorBlendingColormapPreviewController();
+
+        controller.previewLayer(renderConfig, "custom", {start: "#ffffff", end: "#ff0000"});
+        expect(renderConfig.customColormap.end).toBe("#ff0000");
+        controller.commitLayer(renderConfig, "magma");
+        expect([renderConfig.colorMap, renderConfig.customColormap.end]).toEqual(["magma", "#123456"]);
+    });
+
     test("keeps a committed layer selection", () => {
         const renderConfig = createRenderConfig();
         const controller = new ColorBlendingColormapPreviewController();

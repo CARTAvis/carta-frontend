@@ -23,7 +23,7 @@ describe("RASTER_SHADERS", () => {
     });
 
     test("takes the steps of a colormap after the inversion, with the colors of both ends", () => {
-        expect(fragmentShader).toContain("x = min(floor(x * float(uNumColors)), float(uNumColors - 1)) / float(uNumColors - 1);");
-        expect(fragmentShader.indexOf("uNumColors > 1")).toBeGreaterThan(fragmentShader.indexOf("uInverted > 0"));
+        expect(fragmentShader).toContain("x = min(floor(x * float(uNumSteps)), float(uNumSteps - 1)) / float(uNumSteps - 1);");
+        expect(fragmentShader.indexOf("uNumSteps > 1")).toBeGreaterThan(fragmentShader.indexOf("uInverted > 0"));
     });
 });

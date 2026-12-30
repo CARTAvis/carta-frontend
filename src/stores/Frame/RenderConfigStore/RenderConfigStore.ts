@@ -19,7 +19,7 @@ import {
     getSteppedPosition,
     isClipRule,
     isColormapGamma,
-    isNumColors,
+    isNumSteps,
     isSupportedFrameScaling,
     NUM_TEXTURE_COLOR_MAPS,
     type QuantileValues,
@@ -42,7 +42,6 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     public static readonly CUSTOM_COLOR_MAP_INDEX = -1;
     public static readonly COLOR_MAPS_CUSTOM = "custom";
-    public static readonly COLOR_MAPS_PANEL = "color_panel";
 
     public static readonly PERCENTILE_RANKS = [90, 95, 99, 99.5, 99.9, 99.95, 99.99, 100];
 
@@ -75,8 +74,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable alphaSinh: number;
     @observable alphaAsinh: number;
     @observable isInverted: boolean = false;
-    /** The number of colors, or 0 for a smooth colormap */
-    @observable numColors: number = 0;
+    /** The number of steps, or 0 for a smooth colormap */
+    @observable numSteps: number = 0;
     @observable channelHistogram: CARTA.Histogram.$Properties | undefined = undefined;
     @observable cubeHistogram: CARTA.Histogram.$Properties | null = null;
     /** The region whose pixels the clip range is chosen from, or null for the image */
@@ -102,6 +101,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     /** The color halfway, or empty for two colors */
     @observable customColormapHexMiddle: string;
     @observable customColormapGamma: number;
+    /** The name of the custom colormap in the list of the user. A workspace does not save it. */
+    @observable customColormapName: string | undefined = undefined;
     /** True while a restore waits for the cube histogram. Then the partial results do not change the saved range. */
     private isAwaitingCompleteCubeHistogram = false;
     /** The polarizations whose range comes from the rule. The others show the percentile until the rule is applied. */
@@ -190,7 +191,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     @computed get customColormap(): CustomColormap {
-        return {start: this.customColormapHexStart, middle: this.customColormapHexMiddle, end: this.customColormapHexEnd, gamma: this.customColormapGamma};
+        return {name: this.customColormapName, start: this.customColormapHexStart, middle: this.customColormapHexMiddle, end: this.customColormapHexEnd, gamma: this.customColormapGamma};
     }
 
     @computed get customColorGradient() {
@@ -199,7 +200,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     /** The colormap with its settings. It has the colors of the custom colormap also when the image uses another one. */
     @computed get colormapStyle(): ColormapStyle {
-        return {colormap: this.colorMap, inverted: this.isInverted, numColors: this.numColors, custom: this.customColormap};
+        return {colormap: this.colorMap, inverted: this.isInverted, numSteps: this.numSteps, custom: this.customColormap};
     }
 
     @computed get colorscaleArray() {
@@ -221,7 +222,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         const scaledArray = indexArray.map(x => 1.0 - scaleValueInverse(x, this.scaling, this.alpha, this.gamma, this.bias, this.contrast, AppStore.Instance?.imageViewConfigStore?.shouldUseSmoothedBiasContrast));
         const {color: colors, size} = colorsForValues;
         const rbgString = (step: number): string => {
-            const index = Math.round(getSteppedPosition(step / size, this.numColors, step / (size - 1)) * (size - 1)) * 4;
+            const index = Math.round(getSteppedPosition(step / size, this.numSteps, step / (size - 1)) * (size - 1)) * 4;
             return `rgb(${colors[index]}, ${colors[index + 1]}, ${colors[index + 2]}, ${colors[index + 3]})`;
         };
 
@@ -561,6 +562,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      */
     @action setCustomHexEnd = (colorHex: string) => {
         this.customColormapHexEnd = colorHex;
+        this.customColormapName = undefined;
         this.updateSiblings();
     };
 
@@ -571,10 +573,12 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      */
     @action setCustomHexStart = (colorHex: string) => {
         this.customColormapHexStart = colorHex;
+        this.customColormapName = undefined;
         this.updateSiblings();
     };
 
-    @action setCustomColormap = ({start, middle = "", end, gamma = 1}: CustomColormap) => {
+    @action setCustomColormap = ({name, start, middle = "", end, gamma = 1}: CustomColormap) => {
+        this.customColormapName = name;
         this.customColormapHexStart = start;
         this.customColormapHexMiddle = middle;
         this.customColormapHexEnd = end;
@@ -583,9 +587,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     };
 
     /** Sets the colormap with all its settings. The colors of the custom colormap stay if the style has none. */
-    @action setColormapStyle = ({colormap, inverted: isInverted = false, numColors = 0, custom}: ColormapStyle) => {
+    @action setColormapStyle = ({colormap, inverted: isInverted = false, numSteps = 0, custom}: ColormapStyle) => {
         this.isInverted = isInverted;
-        this.numColors = isNumColors(numColors) ? numColors : 0;
+        this.numSteps = isNumSteps(numSteps) ? numSteps : 0;
         if (custom) {
             this.setCustomColormap(custom);
         }
@@ -724,10 +728,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     /**
      * Divides the colormap into steps.
      *
-     * @param numColors - From 2 to {@link MAX_NUM_COLORS}. Any other number makes the colormap smooth.
+     * @param numSteps - From 2 to {@link MAX_NUM_STEPS}. Any other number makes the colormap smooth.
      */
-    @action setNumColors = (numColors: number) => {
-        this.numColors = isNumColors(numColors) ? numColors : 0;
+    @action setNumSteps = (numSteps: number) => {
+        this.numSteps = isNumSteps(numSteps) ? numSteps : 0;
         this.updateSiblings();
     };
 
@@ -795,8 +799,9 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.customColormapHexStart = other.customColormapHexStart;
         this.customColormapHexMiddle = other.customColormapHexMiddle;
         this.customColormapGamma = other.customColormapGamma;
+        this.customColormapName = other.customColormapName;
         this.isInverted = other.isInverted;
-        this.numColors = other.numColors;
+        this.numSteps = other.numSteps;
     };
 
     @action applyConfig = (config: WorkspaceRenderConfig) => {
@@ -808,6 +813,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
         this.customColormapHexStart = config.customColormapHexStart || this.customColormapHexStart;
         this.customColormapHexEnd = config.customColormapHexEnd || this.customColormapHexEnd;
+        this.customColormapName = undefined;
         // A workspace leaves these out for a colormap of two colors with normal midtones.
         this.customColormapHexMiddle = config.customColormapHexMiddle ?? "";
         this.customColormapGamma = isColormapGamma(config.customColormapGamma) ? config.customColormapGamma : 1;
@@ -819,7 +825,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.alphaSinh = sanitizeScalingParameter(FrameScaling.SINH, config.alphaSinh ?? this.alphaSinh, this.alphaSinh);
         this.alphaAsinh = sanitizeScalingParameter(FrameScaling.ASINH, config.alphaAsinh ?? this.alphaAsinh, this.alphaAsinh);
         this.isInverted = config.inverted ?? this.isInverted;
-        this.numColors = isNumColors(config.numColors) ? config.numColors : 0;
+        this.numSteps = isNumSteps(config.numSteps) ? config.numSteps : 0;
         this.isVisible = config.visible ?? this.isVisible;
         this.scaleMin = config.scaleMin ?? this.scaleMin;
         this.scaleMax = config.scaleMax ?? this.scaleMax;
@@ -907,7 +913,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             alphaSinh: this.alphaSinh,
             alphaAsinh: this.alphaAsinh,
             inverted: this.isInverted,
-            numColors: this.numColors || undefined,
+            numSteps: this.numSteps || undefined,
             useCubeHistogram: this.isUsingCubeHistogram,
             useCubeHistogramContours: this.isUsingCubeHistogramContours,
             selectedPercentile: this.selectedPercentile,

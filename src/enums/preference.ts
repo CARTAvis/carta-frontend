@@ -33,6 +33,7 @@ export enum PreferenceKeys {
     RENDER_CONFIG_COLORMAP_HEX_MIDDLE = "colormapHexMiddle",
     RENDER_CONFIG_COLORMAP_GAMMA = "colormapGamma",
     RENDER_CONFIG_FAVORITE_COLORMAPS = "favoriteColormaps",
+    RENDER_CONFIG_CUSTOM_COLORMAPS = "customColormaps",
     RENDER_CONFIG_PERCENTILE = "percentile",
     RENDER_CONFIG_CLIP_RULE = "clipRule",
     RENDER_CONFIG_SCALING_ALPHA_LEGACY = "scalingAlpha",

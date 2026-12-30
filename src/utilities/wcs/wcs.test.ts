@@ -38,8 +38,7 @@ rs.mock("stores", () => ({
 rs.mock("stores/Frame", () => ({
     __esModule: true,
     RenderConfigStore: {
-        COLOR_MAPS_CUSTOM: "custom",
-        COLOR_MAPS_PANEL: "panel"
+        COLOR_MAPS_CUSTOM: "custom"
     },
     CURSOR_REGION_ID: 0
 }));

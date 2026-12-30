@@ -38,13 +38,13 @@ function createRenderConfig(scaling: FrameScaling, colorMap: string = "inferno")
             renderConfig.scaling = newScaling;
         }),
         get colormapStyle(): ColormapStyle {
-            return {colormap: renderConfig.colorMap, inverted: renderConfig.isInverted, numColors: renderConfig.numColors, custom: renderConfig.custom};
+            return {colormap: renderConfig.colorMap, inverted: renderConfig.isInverted, numSteps: renderConfig.numSteps, custom: renderConfig.custom};
         },
         isInverted: false,
-        numColors: 4,
+        numSteps: 4,
         custom: {start: "#000000", end: "#ffffff"},
-        setColormapStyle: rs.fn(({colormap, inverted: isInverted = false, numColors = 0, custom}: ColormapStyle) => {
-            Object.assign(renderConfig, {colorMap: colormap, isInverted, numColors}, custom && {custom});
+        setColormapStyle: rs.fn(({colormap, inverted: isInverted = false, numSteps = 0, custom}: ColormapStyle) => {
+            Object.assign(renderConfig, {colorMap: colormap, isInverted, numSteps}, custom && {custom});
         }),
         getScalingParameter: rs.fn(() => 0.3),
         setScalingParameter: rs.fn()
@@ -134,7 +134,7 @@ describe("ColormapConfigComponent colormap preview", () => {
         const renderConfig = createRenderConfig(FrameScaling.LINEAR, "inferno");
         const component = createComponent(renderConfig);
         const base = renderConfig.colormapStyle;
-        const favorite = {colormap: "custom", inverted: true, numColors: 8, custom: {start: "#ff0000", end: "#0000ff"}};
+        const favorite = {colormap: "custom", inverted: true, numSteps: 8, custom: {start: "#ff0000", end: "#0000ff"}};
 
         component.handleStyleHovered(favorite);
         expect(renderConfig.colormapStyle).toEqual(favorite);
@@ -145,8 +145,8 @@ describe("ColormapConfigComponent colormap preview", () => {
         expect(renderConfig.colormapStyle).toEqual(base);
 
         component.handleStyleHovered(favorite);
-        component.handleStyleSelected({colormap: "gray", numColors: 3});
+        component.handleStyleSelected({colormap: "gray", numSteps: 3});
         component.handleColormapDropdownOpenChange(false);
-        expect(renderConfig.colormapStyle).toEqual({...base, colormap: "gray", numColors: 3});
+        expect(renderConfig.colormapStyle).toEqual({...base, colormap: "gray", numSteps: 3});
     });
 });

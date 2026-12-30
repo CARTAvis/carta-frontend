@@ -5,13 +5,11 @@ import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
-import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, CustomColormapComponent, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
+import {BiasContrastSelectComponent, ColormapComponent, ColorPickerComponent, NumStepsInputComponent, ScalingParameterControlComponent, ScalingSelectComponent} from "components/Shared";
 import {FrameScaling, Polarizations, PreferenceKeys} from "enums";
 import {AppStore} from "stores";
 import {RenderConfigStore} from "stores/Frame";
-import {type ColormapStyle, getScalingParameterConfig, SWATCH_COLORS} from "utilities";
-
-import {NumColorsInputComponent} from "./NumColorsInputComponent";
+import {type ColormapStyle, CUSTOM_COLORMAP, getScalingParameterConfig, type SavedCustomColormap, SWATCH_COLORS} from "utilities";
 
 interface ColormapConfigProps {
     renderConfig: RenderConfigStore;
@@ -132,6 +130,8 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
 
     private handleColormapSelected = (colormap: string) => this.handleStyleSelected({...this.baseColormapStyle, colormap});
 
+    private styleOfCustom = (custom: SavedCustomColormap): ColormapStyle => ({...this.baseColormapStyle, colormap: CUSTOM_COLORMAP, numSteps: custom.numSteps, custom});
+
     private handleColormapDropdownOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
             this.revertColormapPreview();
@@ -167,7 +167,7 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                 <FormGroup label={"Colormap"} inline={true}>
                     <ColormapComponent
                         inverted={renderConfig.isInverted}
-                        numColors={renderConfig.numColors}
+                        numSteps={renderConfig.numSteps}
                         selectedColormap={renderConfig.colorMap}
                         onColormapSelect={this.handleColormapSelected}
                         onColormapHover={this.handleColormapHovered}
@@ -175,15 +175,16 @@ export class ColormapConfigComponent extends React.Component<ColormapConfigProps
                         enableAdditionalColor={true}
                         isAngle={appStore.activeFrame?.requiredPolarization === Polarizations.Pangle}
                         custom={renderConfig.customColormap}
+                        onCustomSelect={custom => this.handleStyleSelected(this.styleOfCustom(custom))}
+                        onCustomHover={custom => this.handleStyleHovered(this.styleOfCustom(custom))}
                         styles={{current: this.baseColormapStyle, onSelect: this.handleStyleSelected, onHover: this.handleStyleHovered}}
                     />
                 </FormGroup>
-                {this.baseColormapStyle.colormap === RenderConfigStore.COLOR_MAPS_CUSTOM && <CustomColormapComponent custom={renderConfig.customColormap} onChange={renderConfig.setCustomColormap} />}
                 <FormGroup label={"Invert colormap"} inline={true}>
                     <Switch checked={renderConfig.isInverted} onChange={this.handleInvertedChanged} data-testid="render-config-invert-colormap-toggle" />
                 </FormGroup>
-                <FormGroup label={"Colors"} inline={true}>
-                    <NumColorsInputComponent renderConfig={renderConfig} />
+                <FormGroup label={"Steps"} inline={true}>
+                    <NumStepsInputComponent numSteps={renderConfig.numSteps} onChange={renderConfig.setNumSteps} data-testid="render-config-num-steps-input" />
                 </FormGroup>
                 {this.renderScalingParameter(renderConfig)}
                 <FormGroup inline={true}>

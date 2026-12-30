@@ -1,3 +1,4 @@
+import type * as React from "react";
 import {Classes} from "@blueprintjs/core";
 import {rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
@@ -151,10 +152,10 @@ describe("favorite colormaps", () => {
 
 describe("favorites with settings", () => {
     const {preferences} = PreferenceStore.Instance;
-    const gray = {colormap: "gray", inverted: true, numColors: 8};
+    const gray = {colormap: "gray", inverted: true, numSteps: 8};
     const styles = {current: gray, onSelect: rs.fn(), onHover: rs.fn()};
     const open = () => {
-        render(<ColormapComponent selectedColormap="gray" inverted={true} numColors={8} onColormapSelect={rs.fn()} styles={styles} />);
+        render(<ColormapComponent selectedColormap="gray" inverted={true} numSteps={8} onColormapSelect={rs.fn()} styles={styles} />);
         fireEvent.click(screen.getByTestId("colormap-dropdown"));
     };
     const saved = () => preferences.get(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS);
@@ -175,7 +176,7 @@ describe("favorites with settings", () => {
         expect(saved()).toEqual(["viridis", gray]);
         expect(screen.queryByText("Add current to favorites")).not.toBeInTheDocument();
 
-        const item = screen.getByText("gray, inverted, 8 colors");
+        const item = screen.getByText("gray, inverted, 8 steps");
         fireEvent.mouseEnter(item.closest("a")!);
         expect(styles.onHover).toHaveBeenLastCalledWith(gray);
         fireEvent.click(screen.getByRole("button", {name: "Remove from favorites"}));
@@ -183,7 +184,7 @@ describe("favorites with settings", () => {
         expect(styles.onSelect).not.toHaveBeenCalled();
 
         fireEvent.click(screen.getByText("Add current to favorites"));
-        fireEvent.click(screen.getByText("gray, inverted, 8 colors"));
+        fireEvent.click(screen.getByText("gray, inverted, 8 steps"));
         expect(styles.onSelect).toHaveBeenCalledWith(gray);
     });
 
@@ -202,8 +203,72 @@ describe("favorites with settings", () => {
         fireEvent.click(dropdown);
         fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /cividis$/}));
         expect(saved()).toEqual(["cividis", "viridis", gray]);
-        fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /gray, inverted, 8 colors$/}));
+        fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /gray, inverted, 8 steps$/}));
         expect(saved()).toEqual(["cividis", "viridis"]);
+    });
+});
+
+describe("custom colormaps of the user", () => {
+    const {preferences} = PreferenceStore.Instance;
+    const velocity = {name: "velocity", start: "#0000ff", middle: "#ffffff", end: "#ff0000"};
+    const paper = {name: "paper", start: "#ffffff", end: "#000000", gamma: 2.2, numSteps: 8, favorite: true};
+    const names = () => screen.getAllByRole("menuitem").map(item => item.textContent);
+    const open = (props: Partial<React.ComponentProps<typeof ColormapComponent>> = {}) => {
+        render(<ColormapComponent selectedColormap="gray" inverted={false} onColormapSelect={rs.fn()} enableAdditionalColor={true} {...props} />);
+        fireEvent.click(screen.getByTestId("colormap-dropdown"));
+    };
+
+    beforeEach(() => {
+        rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+        runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_CUSTOM_COLORMAPS, [velocity, paper, {name: "wrong", start: "x", end: "#fff"}, velocity]));
+    });
+
+    afterEach(() => {
+        runInAction(() => preferences.delete(PreferenceKeys.RENDER_CONFIG_CUSTOM_COLORMAPS));
+        rs.restoreAllMocks();
+    });
+
+    test("are at the end of the menu, and the favorites at its start", () => {
+        const onCustomSelect = rs.fn();
+        open({onCustomSelect});
+        expect(names()[0]).toBe("paper");
+        expect(names().slice(-2)).toEqual(["velocity", "Add custom..."]);
+        fireEvent.click(screen.getByText("velocity"));
+        expect(onCustomSelect).toHaveBeenCalledWith(velocity);
+    });
+
+    test("leave the favorites with the cross", () => {
+        open();
+        fireEvent.click(screen.getByRole("button", {name: "Remove from favorites"}));
+        expect(names().slice(-3)).toEqual(["velocity", "paper", "Add custom..."]);
+        expect(PreferenceStore.Instance.customColormaps[1].favorite).toBeUndefined();
+    });
+
+    test("have an item for colors that are not in the list", () => {
+        open({selectedColormap: "custom", custom: {start: "#000000", end: "#00ff00"}});
+        expect(names().slice(-3)).toEqual(["custom", "velocity", "Add custom..."]);
+    });
+
+    test("have no such item for the colors of the list", () => {
+        open({selectedColormap: "custom", custom: {start: "#0000FF", middle: "#ffffff", end: "#ff0000", gamma: 1}});
+        expect(names().slice(-2)).toEqual(["velocity", "Add custom..."]);
+        expect(names()).not.toContain("custom");
+    });
+
+    test("are not in the menus without colors of their own, such as that of the contours", () => {
+        open({enableAdditionalColor: false});
+        expect(names()).not.toContain("paper");
+        expect(names()).not.toContain("Add custom...");
+    });
+
+    test("get a favorite with a tick in the preferences", () => {
+        render(<FavoriteColormapsComponent />);
+        const dropdown = screen.getByTestId("favorite-colormaps-dropdown");
+        expect(dropdown).toHaveTextContent("1 selected");
+        fireEvent.click(dropdown);
+        fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /velocity$/}));
+        expect(dropdown).toHaveTextContent("2 selected");
+        expect(PreferenceStore.Instance.customColormaps.map(custom => custom.favorite)).toEqual([true, true]);
     });
 });
 
@@ -228,7 +293,7 @@ test("a search finds colormaps by a part of their name, and shows only the title
     fireEvent.change(search, {target: {value: " YLO"}});
     expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual(["YlOrBr", "YlOrRd"]);
     expect(screen.getAllByRole("heading").map(title => title.textContent)).toEqual(["Sequential"]);
-    expect(screen.queryByText("Color panel")).not.toBeInTheDocument();
+    expect(screen.queryByText("Add custom...")).not.toBeInTheDocument();
     fireEvent.change(search, {target: {value: "nothing"}});
     expect(screen.getByText("No results")).toBeInTheDocument();
     fireEvent.change(search, {target: {value: "ylorr"}});
@@ -237,8 +302,8 @@ test("a search finds colormaps by a part of their name, and shows only the title
 });
 
 test("a colormap with steps shows them, if there is room", () => {
-    const steps = (numColors: number, colormap = "viridis") => {
-        const {container, unmount} = render(<ColormapBlock colormap={colormap} inverted={true} numColors={numColors} />);
+    const steps = (numSteps: number, colormap = "viridis") => {
+        const {container, unmount} = render(<ColormapBlock colormap={colormap} inverted={true} numSteps={numSteps} />);
         const places = [...container.firstElementChild!.children].map(step => (step as HTMLElement).style.backgroundPosition.split("% ")[0]);
         expect((container.firstElementChild as HTMLElement).style.transform).toBe("scaleX(-1)");
         unmount();

@@ -2,6 +2,7 @@ export * from "./AboutDialog/AboutDialogComponent";
 export * from "./AxesDialog/AxesDialogComponent";
 export * from "./CodeSnippetDialog/CodeSnippetDialogComponent";
 export * from "./ContourDialog/ContourDialogComponent";
+export * from "./CustomColormapDialog/CustomColormapDialogComponent";
 export * from "./DraggableDialog/DraggableDialogComponent";
 export * from "./ExternalPageDialog/ExternalPageDialogComponent";
 export * from "./FileBrowser/FileBrowserDialogComponent";
