@@ -155,6 +155,12 @@ describe("ScriptingStore", () => {
         rs.restoreAllMocks();
     });
 
+    test("closes no tab of a browser", () => {
+        const close = rs.spyOn(window, "close").mockImplementation(() => {});
+        expect(() => store.closeWindow()).toThrow("Only a window of the desktop app can be closed");
+        expect(close).not.toHaveBeenCalled();
+    });
+
     test("describes its version and methods", () => {
         const {store} = createSession();
         const description = store.describe();

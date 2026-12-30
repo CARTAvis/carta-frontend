@@ -96,6 +96,8 @@ interface MethodDescription {
 }
 
 /** The longest that a `start...` method waits for its job. */
+/** The time for the answer to leave before the window closes */
+const CLOSE_DELAY_MS = 200;
 const MAX_WAIT_MS = 10000;
 
 /** How many ended jobs are kept before the oldest are removed. */
@@ -910,6 +912,19 @@ export class ScriptingStore {
     };
 
     /**
+     * Closes the window of the desktop app, as the user does with its close button. The app keeps the session for the user, and ends the
+     * server of the window. The answer comes before the window closes.
+     *
+     * @throws A `ScriptingError` in a browser, which does not let a page close its tab.
+     */
+    closeWindow = (): void => {
+        if (!window.location.protocol.startsWith("file")) {
+            throw new ScriptingError("invalid_settings", "Only a window of the desktop app can be closed. The user has to close a tab of a browser");
+        }
+        setTimeout(() => window.close(), CLOSE_DELAY_MS);
+    };
+
+    /**
      * Sets a preference: for the user, who keeps it after the session, or for this session only.
      *
      * @throws A `ScriptingError` when the preference does not exist, when only the user can change it, or when it cannot have the value.
@@ -1320,6 +1335,7 @@ export class ScriptingStore {
         applyLayout: {params: ["name"], job: false},
         saveLayout: {params: ["name", "options"], job: false},
         deleteLayout: {params: ["name"], job: false},
+        closeWindow: {params: [], job: false},
         getPreferences: {params: ["names"], job: false},
         setPreference: {params: ["name", "value", "options"], job: false},
         resetPreferences: {params: ["names", "options"], job: false},
