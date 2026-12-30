@@ -99,3 +99,43 @@ test("smoothing filters reject non-positive kernels, non-finite order/alpha, and
     expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, -5, NaN))).toEqual([0]);
     expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, 3.5, 3))).toEqual([0]);
 });
+
+describe("Savitzky-Golay smoothing", () => {
+    // A line of 40 channels of 1 MHz, with a peak of 10 at channel 20
+    const line = Float64Array.from({length: 40}, (_, i) => 10 * Math.exp(-((i - 20) ** 2) / 18));
+
+    // The values are from the published coefficients of a window of 9 samples: (-21, 14, 39, 54, 59, 54, 39, 14, -21) / 231
+    // for order 2 and (15, -55, 30, 135, 179, 135, 30, -55, 15) / 429 for order 4
+    test.each([
+        [2, 9.668281],
+        [4, 9.978282]
+    ])("fits order %i to a profile in GHz", (order, expected) => {
+        const x = Float64Array.from({length: 40}, (_, i) => 100 + i * 0.001);
+        expect(GSL.savitzkyGolaySmooth(x, line, 9, order)[20]).toBeCloseTo(expected, 5);
+    });
+
+    test("gives the same result for any unit and direction of the axis", () => {
+        const smooth = toX =>
+            Array.from(
+                GSL.savitzkyGolaySmooth(
+                    Float64Array.from({length: 40}, (_, i) => toX(i)),
+                    line,
+                    9,
+                    4
+                )
+            ).slice(4, 36);
+        const inChannels = smooth(i => i);
+        for (const other of [smooth(i => 1e11 + i * 1e6), smooth(i => -i * 0.5)]) {
+            other.forEach((value, i) => expect(value).toBeCloseTo(inChannels[i], 8));
+        }
+    });
+
+    test("keeps a cubic polynomial", () => {
+        const x = Float64Array.from({length: 20}, (_, i) => 100 + i);
+        const cubic = x.map(value => (value - 110) ** 3 - 4 * (value - 110) + 2);
+        const smoothed = GSL.savitzkyGolaySmooth(x, cubic, 7, 3);
+        for (let i = 3; i < 17; i++) {
+            expect(smoothed[i]).toBeCloseTo(cubic[i], 6);
+        }
+    });
+});

@@ -196,9 +196,15 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             c = gsl_vector_alloc (cNum);
             cov = gsl_matrix_alloc (cNum, cNum);
 
+            // Fit around the center of the window, in units of its half width. The powers of a large x,
+            // such as a frequency in GHz, are too close to each other for the fit.
+            const double center = xInArray[i];
+            const double halfWidth = std::max(std::abs(xInArray[i - H] - center), std::abs(xInArray[i + H] - center));
+            const double scale = halfWidth > 0 ? halfWidth : 1.0;
+
             for (size_t j = 0; j < wsize; j++) {
                 for (size_t k = 0; k<cNum; k++) {
-                    const double val = xInArray[(i - H) + j];
+                    const double val = (xInArray[(i - H) + j] - center) / scale;
                     gsl_matrix_set (X, j, k, pow(val,k));
                 }
                 gsl_vector_set(w, j, 0.2);
@@ -207,12 +213,8 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             gsl_multifit_linear_workspace * work = gsl_multifit_linear_alloc (wsize, cNum);
             gsl_multifit_wlinear (X, w, &y.vector, c, cov, &chisq, work);
 
-            double sum = 0;
-            for (size_t t = 0; t < cNum ; t++) {
-                const double val = gsl_vector_get(c,t) * pow(xInArray[i], t);
-                sum = sum + val;
-            }
-            yOutArray[i] = sum;
+            // The other terms are 0 at the center
+            yOutArray[i] = gsl_vector_get(c, 0);
 
             gsl_multifit_linear_free (work);
 
