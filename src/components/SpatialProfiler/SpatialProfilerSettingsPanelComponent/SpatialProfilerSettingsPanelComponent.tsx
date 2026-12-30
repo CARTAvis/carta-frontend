@@ -25,7 +25,7 @@ export class SpatialProfilerSettingsPanelComponent extends React.Component<Widge
         return {
             id: "spatial-profiler-floating-settings",
             type: "floating-settings",
-            minWidth: 280,
+            minWidth: 365,
             minHeight: 225,
             defaultWidth: 400,
             defaultHeight: 450,

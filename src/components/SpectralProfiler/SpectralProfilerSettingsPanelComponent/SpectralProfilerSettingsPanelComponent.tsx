@@ -27,7 +27,7 @@ export class SpectralProfilerSettingsPanelComponent extends React.Component<Widg
         return {
             id: "spectral-profiler-floating-settings",
             type: "floating-settings",
-            minWidth: 450,
+            minWidth: 475,
             minHeight: 400,
             defaultWidth: 575,
             defaultHeight: 690,

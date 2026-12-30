@@ -25,7 +25,7 @@ export class HistogramSettingsPanelComponent extends React.Component<WidgetProps
         return {
             id: "histogram-floating-settings",
             type: "floating-settings",
-            minWidth: 280,
+            minWidth: 350,
             minHeight: 225,
             defaultWidth: 375,
             defaultHeight: 320,

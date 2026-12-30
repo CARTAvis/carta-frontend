@@ -249,7 +249,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
         return {
             id: "image-view-floating-settings",
             type: "floating-settings",
-            minWidth: 280,
+            minWidth: 620,
             minHeight: 400,
             defaultWidth: 660,
             // High enough to show all tabs
