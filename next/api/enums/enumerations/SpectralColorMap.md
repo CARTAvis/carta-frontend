@@ -2,7 +2,7 @@
 
 # Enumeration: SpectralColorMap
 
-Defined in: [src/enums/spectral.ts:2](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L2)
+Defined in: [src/enums/spectral.ts:2](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/spectral.ts#L2)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:2](https://github.com/CARTAvis/carta-frontend
 ENER: "ENER";
 ```
 
-Defined in: [src/enums/spectral.ts:4](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L4)
+Defined in: [src/enums/spectral.ts:4](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/spectral.ts#L4)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:4](https://github.com/CARTAvis/carta-frontend
 FREQ: "FREQ";
 ```
 
-Defined in: [src/enums/spectral.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L3)
+Defined in: [src/enums/spectral.ts:3](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/spectral.ts#L3)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/spectral.ts:3](https://github.com/CARTAvis/carta-frontend
 WAVE: "WAVE";
 ```
 
-Defined in: [src/enums/spectral.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L5)
+Defined in: [src/enums/spectral.ts:5](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/spectral.ts#L5)

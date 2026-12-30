@@ -2,7 +2,7 @@
 
 # Enumeration: HipsCoord
 
-Defined in: [src/enums/hips.ts:2](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/hips.ts#L2)
+Defined in: [src/enums/hips.ts:2](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/hips.ts#L2)
 
 Coordinate systems for HiPS data queries.
 
@@ -14,7 +14,7 @@ Coordinate systems for HiPS data queries.
 Galactic: "galactic";
 ```
 
-Defined in: [src/enums/hips.ts:4](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/hips.ts#L4)
+Defined in: [src/enums/hips.ts:4](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/hips.ts#L4)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/enums/hips.ts:4](https://github.com/CARTAvis/carta-frontend/blo
 Icrs: "icrs";
 ```
 
-Defined in: [src/enums/hips.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/hips.ts#L3)
+Defined in: [src/enums/hips.ts:3](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/hips.ts#L3)

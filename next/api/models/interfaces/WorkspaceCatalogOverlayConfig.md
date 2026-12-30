@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogOverlayConfig
 
-Defined in: [src/models/Workspace.ts:750](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L750)
+Defined in: [src/models/Workspace.ts:750](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L750)
 
 What one catalog table widget shows.
 
@@ -14,7 +14,7 @@ What one catalog table widget shows.
 catalogId?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:752](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L752)
+Defined in: [src/models/Workspace.ts:752](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L752)
 
 Workspace ID of the catalog the widget shows.
 
@@ -26,7 +26,7 @@ Workspace ID of the catalog the widget shows.
 settingsTabs?: object;
 ```
 
-Defined in: [src/models/Workspace.ts:754](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L754)
+Defined in: [src/models/Workspace.ts:754](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L754)
 
 The settings tab that was open for each catalog, by Workspace catalog ID.
 

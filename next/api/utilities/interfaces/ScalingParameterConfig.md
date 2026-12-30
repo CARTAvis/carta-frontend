@@ -2,7 +2,7 @@
 
 # Interface: ScalingParameterConfig
 
-Defined in: [src/utilities/scaling/scaling.ts:7](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/scaling/scaling.ts#L7)
+Defined in: [src/utilities/scaling/scaling.ts:7](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/scaling/scaling.ts#L7)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/scaling/scaling.ts:7](https://github.com/CARTAvis/car
 readonly defaultValue: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:10](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/scaling/scaling.ts#L10)
+Defined in: [src/utilities/scaling/scaling.ts:10](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/scaling/scaling.ts#L10)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/scaling/scaling.ts:10](https://github.com/CARTAvis/ca
 readonly max: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/scaling/scaling.ts#L9)
+Defined in: [src/utilities/scaling/scaling.ts:9](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/scaling/scaling.ts#L9)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/scaling/scaling.ts:9](https://github.com/CARTAvis/car
 readonly min: number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:8](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/scaling/scaling.ts#L8)
+Defined in: [src/utilities/scaling/scaling.ts:8](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/scaling/scaling.ts#L8)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/utilities/scaling/scaling.ts:8](https://github.com/CARTAvis/car
 readonly preferenceKey: PreferenceKeys;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:11](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/scaling/scaling.ts#L11)
+Defined in: [src/utilities/scaling/scaling.ts:11](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/scaling/scaling.ts#L11)

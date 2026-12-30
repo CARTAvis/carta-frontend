@@ -2,7 +2,7 @@
 
 # Enumeration: AngularSizeUnit
 
-Defined in: [src/enums/unit.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L9)
+Defined in: [src/enums/unit.ts:9](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L9)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/unit.ts:9](https://github.com/CARTAvis/carta-frontend/blo
 ARCMIN: "arcmin";
 ```
 
-Defined in: [src/enums/unit.ts:12](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L12)
+Defined in: [src/enums/unit.ts:12](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L12)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/unit.ts:12](https://github.com/CARTAvis/carta-frontend/bl
 ARCSEC: "arcsec";
 ```
 
-Defined in: [src/enums/unit.ts:11](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L11)
+Defined in: [src/enums/unit.ts:11](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L11)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/unit.ts:11](https://github.com/CARTAvis/carta-frontend/bl
 DEG: "deg";
 ```
 
-Defined in: [src/enums/unit.ts:13](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L13)
+Defined in: [src/enums/unit.ts:13](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L13)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/unit.ts:13](https://github.com/CARTAvis/carta-frontend/bl
 MILLIARCSEC: "milliarcsec";
 ```
 
-Defined in: [src/enums/unit.ts:10](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L10)
+Defined in: [src/enums/unit.ts:10](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L10)

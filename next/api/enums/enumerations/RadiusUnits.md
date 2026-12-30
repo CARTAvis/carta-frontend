@@ -2,7 +2,7 @@
 
 # Enumeration: RadiusUnits
 
-Defined in: [src/enums/unit.ts:16](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L16)
+Defined in: [src/enums/unit.ts:16](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L16)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/unit.ts:16](https://github.com/CARTAvis/carta-frontend/bl
 ARCMINUTES: "arcmin";
 ```
 
-Defined in: [src/enums/unit.ts:18](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L18)
+Defined in: [src/enums/unit.ts:18](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L18)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/unit.ts:18](https://github.com/CARTAvis/carta-frontend/bl
 ARCSECONDS: "arcsec";
 ```
 
-Defined in: [src/enums/unit.ts:19](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L19)
+Defined in: [src/enums/unit.ts:19](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L19)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/unit.ts:19](https://github.com/CARTAvis/carta-frontend/bl
 DEGREES: "deg";
 ```
 
-Defined in: [src/enums/unit.ts:17](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/unit.ts#L17)
+Defined in: [src/enums/unit.ts:17](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/unit.ts#L17)

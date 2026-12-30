@@ -2,7 +2,7 @@
 
 # Interface: CatalogLayoutStyle
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogDisplayStore.ts#L123)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:123](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/CatalogDisplayStore.ts#L123)
 
 How the sources of a catalog are drawn, as a regular layout keeps it for a catalog widget. The
 settings belong to the catalog that the widget shows.
@@ -15,7 +15,7 @@ settings belong to the catalog that the widget shows.
 catalogColor: string;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogDisplayStore.ts#L124)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/CatalogDisplayStore.ts#L124)
 
 ***
 
@@ -25,7 +25,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:124](https://github.com/C
 catalogShape: CatalogOverlayShape;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogDisplayStore.ts#L128)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:128](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/CatalogDisplayStore.ts#L128)
 
 ***
 
@@ -35,7 +35,7 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:128](https://github.com/C
 catalogSize: number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogDisplayStore.ts#L127)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:127](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/CatalogDisplayStore.ts#L127)
 
 The size of the sources as they are drawn, in pixels. It is the size that the settings show, multiplied by the pixel size factor.
 
@@ -47,7 +47,7 @@ The size of the sources as they are drawn, in pixels. It is the size that the se
 highlightColor: string;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogDisplayStore.ts#L125)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/CatalogDisplayStore.ts#L125)
 
 ***
 
@@ -57,4 +57,4 @@ Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:125](https://github.com/C
 thickness: number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogDisplayStore.ts#L129)
+Defined in: [src/stores/Catalog/CatalogDisplayStore.ts:129](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/CatalogDisplayStore.ts#L129)

@@ -2,7 +2,7 @@
 
 # Interface: HistogramPlotData
 
-Defined in: [src/utilities/math/histogramPlotData.ts:7](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/math/histogramPlotData.ts#L7)
+Defined in: [src/utilities/math/histogramPlotData.ts:7](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/math/histogramPlotData.ts#L7)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/utilities/math/histogramPlotData.ts:7](https://github.com/CARTA
 values: Point2D[];
 ```
 
-Defined in: [src/utilities/math/histogramPlotData.ts:8](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/math/histogramPlotData.ts#L8)
+Defined in: [src/utilities/math/histogramPlotData.ts:8](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/math/histogramPlotData.ts#L8)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/utilities/math/histogramPlotData.ts:8](https://github.com/CARTA
 xMax: number;
 ```
 
-Defined in: [src/utilities/math/histogramPlotData.ts:10](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/math/histogramPlotData.ts#L10)
+Defined in: [src/utilities/math/histogramPlotData.ts:10](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/math/histogramPlotData.ts#L10)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/utilities/math/histogramPlotData.ts:10](https://github.com/CART
 xMin: number;
 ```
 
-Defined in: [src/utilities/math/histogramPlotData.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/math/histogramPlotData.ts#L9)
+Defined in: [src/utilities/math/histogramPlotData.ts:9](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/math/histogramPlotData.ts#L9)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/utilities/math/histogramPlotData.ts:9](https://github.com/CARTA
 yMax: number;
 ```
 
-Defined in: [src/utilities/math/histogramPlotData.ts:12](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/math/histogramPlotData.ts#L12)
+Defined in: [src/utilities/math/histogramPlotData.ts:12](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/math/histogramPlotData.ts#L12)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/utilities/math/histogramPlotData.ts:12](https://github.com/CART
 yMin: number;
 ```
 
-Defined in: [src/utilities/math/histogramPlotData.ts:11](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/utilities/math/histogramPlotData.ts#L11)
+Defined in: [src/utilities/math/histogramPlotData.ts:11](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/utilities/math/histogramPlotData.ts#L11)

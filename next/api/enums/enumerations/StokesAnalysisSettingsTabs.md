@@ -2,7 +2,7 @@
 
 # Enumeration: StokesAnalysisSettingsTabs
 
-Defined in: [src/enums/tab.ts:20](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L20)
+Defined in: [src/enums/tab.ts:20](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L20)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:20](https://github.com/CARTAvis/carta-frontend/blo
 CONVERSION: 0;
 ```
 
-Defined in: [src/enums/tab.ts:21](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L21)
+Defined in: [src/enums/tab.ts:21](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L21)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/tab.ts:21](https://github.com/CARTAvis/carta-frontend/blo
 LINE_PLOT_STYLING: 1;
 ```
 
-Defined in: [src/enums/tab.ts:22](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L22)
+Defined in: [src/enums/tab.ts:22](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L22)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/tab.ts:22](https://github.com/CARTAvis/carta-frontend/blo
 SCATTER_PLOT_STYLING: 2;
 ```
 
-Defined in: [src/enums/tab.ts:23](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L23)
+Defined in: [src/enums/tab.ts:23](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L23)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/tab.ts:23](https://github.com/CARTAvis/carta-frontend/blo
 SMOOTHING: 3;
 ```
 
-Defined in: [src/enums/tab.ts:24](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L24)
+Defined in: [src/enums/tab.ts:24](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L24)

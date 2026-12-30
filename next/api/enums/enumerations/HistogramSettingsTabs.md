@@ -2,7 +2,7 @@
 
 # Enumeration: HistogramSettingsTabs
 
-Defined in: [src/enums/tab.ts:1](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L1)
+Defined in: [src/enums/tab.ts:1](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:1](https://github.com/CARTAvis/carta-frontend/blob
 CONFIG: 1;
 ```
 
-Defined in: [src/enums/tab.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L3)
+Defined in: [src/enums/tab.ts:3](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L3)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/tab.ts:3](https://github.com/CARTAvis/carta-frontend/blob
 STYLING: 0;
 ```
 
-Defined in: [src/enums/tab.ts:2](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/tab.ts#L2)
+Defined in: [src/enums/tab.ts:2](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/tab.ts#L2)

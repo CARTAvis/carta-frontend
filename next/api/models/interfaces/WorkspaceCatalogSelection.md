@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogSelection
 
-Defined in: [src/models/Workspace.ts:724](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L724)
+Defined in: [src/models/Workspace.ts:724](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L724)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Workspace.ts:724](https://github.com/CARTAvis/carta-fron
 columns?: string[];
 ```
 
-Defined in: [src/models/Workspace.ts:728](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L728)
+Defined in: [src/models/Workspace.ts:728](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L728)
 
 The columns that `contentHash` is taken over.
 
@@ -24,7 +24,7 @@ The columns that `contentHash` is taken over.
 contentHash?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:730](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L730)
+Defined in: [src/models/Workspace.ts:730](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L730)
 
 A fingerprint of the rows up to the last selected row. A restore that finds other rows there does not select any.
 
@@ -36,7 +36,7 @@ A fingerprint of the rows up to the last selected row. A restore that finds othe
 isShowingSelectedData?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:731](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L731)
+Defined in: [src/models/Workspace.ts:731](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L731)
 
 ***
 
@@ -46,6 +46,6 @@ Defined in: [src/models/Workspace.ts:731](https://github.com/CARTAvis/carta-fron
 rowRanges: [number, number][];
 ```
 
-Defined in: [src/models/Workspace.ts:726](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L726)
+Defined in: [src/models/Workspace.ts:726](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L726)
 
 The selected rows, by their index in the catalog data. A restore applies the saved table settings first, so that the same rows get the same indices.

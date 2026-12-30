@@ -2,7 +2,7 @@
 
 # Interface: LinePlotInsideBoxMarker
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/LinePlot/LinePlotComponent.tsx#L50)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/LinePlot/LinePlotComponent.tsx#L50)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:50](https://gi
 boundary: object;
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/LinePlot/LinePlotComponent.tsx#L51)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/LinePlot/LinePlotComponent.tsx#L51)
 
 #### xMax
 
@@ -46,7 +46,7 @@ yMin: number;
 color?: string;
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/LinePlot/LinePlotComponent.tsx#L52)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:52](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/LinePlot/LinePlotComponent.tsx#L52)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:52](https://gi
 opacity?: number;
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/LinePlot/LinePlotComponent.tsx#L53)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/LinePlot/LinePlotComponent.tsx#L53)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:53](https://gi
 strokeColor?: string | null;
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/LinePlot/LinePlotComponent.tsx#L54)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/LinePlot/LinePlotComponent.tsx#L54)
 
 ***
 
@@ -76,4 +76,4 @@ Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:54](https://gi
 text?: string;
 ```
 
-Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/LinePlot/LinePlotComponent.tsx#L55)
+Defined in: [src/components/Shared/LinePlot/LinePlotComponent.tsx:55](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/LinePlot/LinePlotComponent.tsx#L55)

@@ -2,7 +2,7 @@
 
 # Class: ContourWebGLService
 
-Defined in: [src/services/ContourWebGLService.ts:31](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L31)
+Defined in: [src/services/ContourWebGLService.ts:31](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L31)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/ContourWebGLService.ts:31](https://github.com/CARTAvis
 readonly gl: WebGL2RenderingContext | null;
 ```
 
-Defined in: [src/services/ContourWebGLService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L35)
+Defined in: [src/services/ContourWebGLService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L35)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/ContourWebGLService.ts:35](https://github.com/CARTAvis
 shaderUniforms: ShaderUniforms;
 ```
 
-Defined in: [src/services/ContourWebGLService.ts:36](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L36)
+Defined in: [src/services/ContourWebGLService.ts:36](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L36)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/ContourWebGLService.ts:36](https://github.com/CARTAvis
 vertexNormalAttribute: number;
 ```
 
-Defined in: [src/services/ContourWebGLService.ts:39](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L39)
+Defined in: [src/services/ContourWebGLService.ts:39](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L39)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/services/ContourWebGLService.ts:39](https://github.com/CARTAvis
 vertexPositionAttribute: number;
 ```
 
-Defined in: [src/services/ContourWebGLService.ts:38](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L38)
+Defined in: [src/services/ContourWebGLService.ts:38](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L38)
 
 ## Accessors
 
@@ -54,7 +54,7 @@ Defined in: [src/services/ContourWebGLService.ts:38](https://github.com/CARTAvis
 get static Instance(): ContourWebGLService;
 ```
 
-Defined in: [src/services/ContourWebGLService.ts:41](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L41)
+Defined in: [src/services/ContourWebGLService.ts:41](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L41)
 
 ##### Returns
 
@@ -68,7 +68,7 @@ Defined in: [src/services/ContourWebGLService.ts:41](https://github.com/CARTAvis
 setCanvasSize(width, height): void;
 ```
 
-Defined in: [src/services/ContourWebGLService.ts:48](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/ContourWebGLService.ts#L48)
+Defined in: [src/services/ContourWebGLService.ts:48](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/ContourWebGLService.ts#L48)
 
 #### Parameters
 

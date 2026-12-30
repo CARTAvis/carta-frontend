@@ -2,7 +2,7 @@
 
 # Interface: DataSourceSelectComponentProps
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L8)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L8)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.ts
 "data-testid"?: string;
 ```
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L13)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:13](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L13)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.ts
 disabled?: boolean;
 ```
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L11)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L11)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.ts
 fill?: boolean;
 ```
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L12)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:12](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L12)
 
 ***
 
@@ -45,7 +45,7 @@ frame:
   | undefined;
 ```
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L9)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L9)
 
 ***
 
@@ -55,7 +55,7 @@ Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.ts
 onSelect: (frame) => void;
 ```
 
-Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L10)
+Defined in: [src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Shared/DataSourceSelect/DataSourceSelectComponent.tsx#L10)
 
 #### Parameters
 

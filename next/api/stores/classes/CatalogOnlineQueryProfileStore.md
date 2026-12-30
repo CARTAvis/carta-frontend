@@ -2,7 +2,7 @@
 
 # Class: CatalogOnlineQueryProfileStore
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L9)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:9](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L9)
 
 ## Extends
 
@@ -21,7 +21,7 @@ new CatalogOnlineQueryProfileStore(
 ): CatalogOnlineQueryProfileStore;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L18)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:18](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L18)
 
 #### Parameters
 
@@ -57,7 +57,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:18]
 catalogControlHeader: Map<string, ControlHeader>;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L15)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L15)
 
 #### Overrides
 
@@ -71,7 +71,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:15]
 catalogCoordinateSystem: CatalogCoordinateSystem;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:121](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L121)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:121](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L121)
 
 #### Inherited from
 
@@ -85,7 +85,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:121](ht
 catalogHeader: CatalogHeader[];
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L14)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L14)
 
 #### Overrides
 
@@ -99,7 +99,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:14]
 catalogInfo: CatalogInfo;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L13)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L13)
 
 #### Overrides
 
@@ -113,7 +113,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:13]
 catalogType: CatalogType = CatalogType.SIMBAD;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:120](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L120)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:120](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L120)
 
 #### Inherited from
 
@@ -127,7 +127,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:120](ht
 readonly rows: InMemoryRowSource;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L16)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L16)
 
 The catalog's rows, and the requests that bring them in.
 
@@ -143,7 +143,7 @@ The catalog's rows, and the requests that bring them in.
 selectedPointIndices: number[] = [];
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:128](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L128)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:128](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L128)
 
 #### Inherited from
 
@@ -157,7 +157,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:128](ht
 shouldUpdateTableView: boolean = false;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:127](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L127)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:127](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L127)
 
 Whether the table has filter text or a row limit not yet applied.
 
@@ -173,7 +173,7 @@ Whether the table has filter text or a row limit not yet applied.
 readonly static COORDINATE_SYSTEM_NAME: Map<CatalogSystemType, string>;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:135](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L135)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:135](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L135)
 
 #### Inherited from
 
@@ -194,7 +194,7 @@ get activedSystem():
   | undefined;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:438](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L438)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:438](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L438)
 
 ##### Returns
 
@@ -218,7 +218,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:438](ht
 get autoScrollRowNumber(): Region;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:547](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L547)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:547](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L547)
 
 ##### Returns
 
@@ -238,7 +238,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:547](ht
 get catalogFileId(): number;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:434](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L434)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:434](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L434)
 
 ##### Returns
 
@@ -258,7 +258,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:434](ht
 get columnIndices(): number[];
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:455](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L455)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:455](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L455)
 
 ##### Returns
 
@@ -278,7 +278,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:455](ht
 get displayedColumnHeaders(): CatalogHeader[];
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:490](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L490)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:490](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L490)
 
 ##### Returns
 
@@ -298,7 +298,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:490](ht
 get displayedNumericColumnNames(): string[];
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:517](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L517)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:517](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L517)
 
 The displayed columns a scatter plot or histogram can read directly, in table order.
 
@@ -323,7 +323,7 @@ Image overlays are not limited to these: a string column can be a coordinate too
 get hasFilter(): boolean;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:569](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L569)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:569](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L569)
 
 ##### Returns
 
@@ -343,7 +343,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:569](ht
 get initCatalogControlHeader(): Map<string, ControlHeader>;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L36)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L36)
 
 ##### Returns
 
@@ -363,7 +363,7 @@ Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:36]
 get isFileBasedCatalog(): boolean;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:555](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L555)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:555](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L555)
 
 ##### Returns
 
@@ -383,7 +383,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:555](ht
 get isLoadingOntoImage(): boolean;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:575](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L575)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:575](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L575)
 
 Whether rows are on their way, for the table or to be drawn.
 
@@ -405,7 +405,7 @@ Whether rows are on their way, for the table or to be drawn.
 get regionSelected(): number;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:442](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L442)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:442](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L442)
 
 ##### Returns
 
@@ -425,7 +425,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:442](ht
 get selectedData(): Map<number, ProcessedColumnData>;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:527](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L527)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:527](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L527)
 
 ##### Returns
 
@@ -448,7 +448,7 @@ get systemCoordinateMap(): Map<CatalogSystemType, {
 }>;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:159](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L159)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:159](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L159)
 
 ##### Returns
 
@@ -471,7 +471,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:159](ht
 get tableColumnWidths(): (number | null | undefined)[];
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:559](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L559)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:559](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L559)
 
 ##### Returns
 
@@ -489,7 +489,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:559](ht
 applyTableConfig(config): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:677](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L677)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:677](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L677)
 
 Put a saved table state back.
 
@@ -521,7 +521,7 @@ of its rows already, so applying the query means filtering them here and now.
 ensureColumnsRequested(columnNames): boolean;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:475](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L475)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:475](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L475)
 
 Make sure the given columns are among the ones the backend is asked for. Rows that stream in
 later only carry the requested columns, so a column that is mapped but not displayed leaves
@@ -554,7 +554,7 @@ whether any column had to be added.
 get1DPlotData(column): object;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:357](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L357)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:357](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L357)
 
 #### Parameters
 
@@ -596,7 +596,7 @@ get2DCoordinateData(
 ): object;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:280](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L280)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:280](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L280)
 
 Values for the image overlay, read as coordinates of the system they are to be drawn in:
 string formats are parsed, and a latitude beyond a pole is dropped. Only here, where the
@@ -676,7 +676,7 @@ get2DPlotData(
 ): object;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:255](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L255)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:255](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L255)
 
 Values for a scatter plot of any two columns. The axes carry no coordinate meaning here --
 a flux against a velocity is as valid a pair as a longitude against a latitude -- so the
@@ -737,7 +737,7 @@ yHeaderInfo: $Properties;
 getAppliedFilters(): CatalogRowFilters;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:382](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L382)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:382](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L382)
 
 Returns the filters that the rows were asked for with, on the columns shown now. Text still being edited is left out.
 
@@ -757,7 +757,7 @@ Returns the filters that the rows were asked for with, on the columns shown now.
 getColumnHeader(columnName): any;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:244](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L244)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:244](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L244)
 
 The header of one column, or undefined when this catalog does not have that column.
 
@@ -783,7 +783,7 @@ The header of one column, or undefined when this catalog does not have that colu
 getCoordinateEligibility(columnName): CatalogAxisEligibilityResult;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:311](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L311)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:311](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L311)
 
 Whether a column can be read as a coordinate, and how. Settled once and then reused for the
 life of the store.
@@ -822,7 +822,7 @@ by the overlay, so eligibility cannot disagree with the UI's sample.
 getTableFilters(): CatalogRowFilters;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:371](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L371)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:371](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L371)
 
 The filters in the table as it stands: their text, and what is sent for them.
 
@@ -842,7 +842,7 @@ The filters in the table as it stands: their text, and what is sent for them.
 getUserFilters(texts?): FilterConfig[];
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:392](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L392)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:392](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L392)
 
 Returns the rows the shown columns filter, as filter configs.
 
@@ -870,7 +870,7 @@ the filter of each column. The filters typed in the table by default.
 isNumericColumn(columnName): boolean;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:506](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L506)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:506](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L506)
 
 Whether a column's declared type is already numeric, so plotting it needs no parsing.
 
@@ -900,7 +900,7 @@ true when the column's values can be read as numbers directly
 resetUserFilters(): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:783](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L783)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:783](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L783)
 
 Clear the filter text in the table.
 
@@ -920,7 +920,7 @@ Clear the filter text in the table.
 setCatalogCoordinateSystem(catalogSystem): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:707](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L707)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:707](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L707)
 
 #### Parameters
 
@@ -944,7 +944,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:707](ht
 setColumnFilter(filter, columnName): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:583](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L583)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:583](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L583)
 
 #### Parameters
 
@@ -972,7 +972,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:583](ht
 setDisplayedColumns(columnNames): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:611](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L611)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:611](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L611)
 
 Restore the columns shown in the catalog table from a workspace config.
 
@@ -998,7 +998,7 @@ Restore the columns shown in the catalog table from a workspace config.
 setHeaderDisplay(isVisible, columnName): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:603](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L603)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:603](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L603)
 
 #### Parameters
 
@@ -1026,7 +1026,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:603](ht
 setMaxRows(maxRows): void;
 ```
 
-Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L57)
+Defined in: [src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/CatalogOnlineQuery/CatalogOnlineQueryProfileStore.ts#L57)
 
 Every row is held, so the table only changes how many it shows.
 
@@ -1052,7 +1052,7 @@ Every row is held, so the table only changes how many it shows.
 setSelectedPointIndices(pointIndices, shouldAutoPanZoom): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:720](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L720)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:720](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L720)
 
 #### Parameters
 
@@ -1080,7 +1080,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:720](ht
 setTableColumnWidth(width, columnName): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:596](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L596)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:596](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L596)
 
 #### Parameters
 
@@ -1108,7 +1108,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:596](ht
 setTableScrollPosition(left, top): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:646](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L646)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:646](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L646)
 
 Record where the table is scrolled to, in pixels.
 
@@ -1140,7 +1140,7 @@ takePendingTableScrollPosition():
   | undefined;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:660](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L660)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:660](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L660)
 
 The saved scroll position to put the table back to, given once its rows have loaded, since
 a table holding fewer rows cannot be scrolled as far.
@@ -1162,7 +1162,7 @@ a table holding fewer rows cannot be scrolled as far.
 toTableConfig(): WorkspaceCatalogTableConfig;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:621](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L621)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:621](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L621)
 
 The table state a workspace saves: which rows and columns the catalog holds, and how its
 table shows them.
@@ -1183,7 +1183,7 @@ table shows them.
 updateTableStatus(isEnabled): void;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:579](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L579)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:579](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L579)
 
 #### Parameters
 
@@ -1207,7 +1207,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:579](ht
 static getCatalogCoordinateDefaults(system): object;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:228](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L228)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:228](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L228)
 
 The equinox and epoch a coordinate system implies, used when the file declares neither.
 
@@ -1253,7 +1253,7 @@ equinox: string | null;
 static getCatalogSystem(system): CatalogSystemType;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:204](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L204)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:204](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L204)
 
 Maps a catalog's declared coordinate system onto the system CARTA transforms with.
 

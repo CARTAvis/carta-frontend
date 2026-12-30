@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRestoreProgress
 
-Defined in: [src/stores/AppStore/AppStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/AppStore/AppStore.ts#L174)
+Defined in: [src/stores/AppStore/AppStore.ts:174](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/AppStore/AppStore.ts#L174)
 
 The stage that a workspace restore is in, and the item of the stage that it is working on. For
 example, "Opening catalogs", item 2 of 5, "from the VizieR query for I/239/hip_main".
@@ -15,7 +15,7 @@ example, "Opening catalogs", item 2 of 5, "from the VizieR query for I/239/hip_m
 count?: number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/AppStore/AppStore.ts#L179)
+Defined in: [src/stores/AppStore/AppStore.ts:179](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/AppStore/AppStore.ts#L179)
 
 The number of items in this round of the stage.
 
@@ -27,7 +27,7 @@ The number of items in this round of the stage.
 index?: number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/AppStore/AppStore.ts#L177)
+Defined in: [src/stores/AppStore/AppStore.ts:177](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/AppStore/AppStore.ts#L177)
 
 The position of the item in this round of the stage, counted from 1. A retry starts a new round.
 
@@ -39,7 +39,7 @@ The position of the item in this round of the stage, counted from 1. A retry sta
 item?: string;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:181](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/AppStore/AppStore.ts#L181)
+Defined in: [src/stores/AppStore/AppStore.ts:181](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/AppStore/AppStore.ts#L181)
 
 The name of the item, as the user knows it.
 
@@ -51,4 +51,4 @@ The name of the item, as the user knows it.
 stage: string;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:175](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/AppStore/AppStore.ts#L175)
+Defined in: [src/stores/AppStore/AppStore.ts:175](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/AppStore/AppStore.ts#L175)

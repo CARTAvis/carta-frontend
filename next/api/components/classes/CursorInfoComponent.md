@@ -2,7 +2,7 @@
 
 # Class: CursorInfoComponent
 
-Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/CursorInfo/CursorInfoComponent.tsx#L16)
+Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:16](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/CursorInfo/CursorInfoComponent.tsx#L16)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:16](https://githu
 new CursorInfoComponent(props): CursorInfoComponent;
 ```
 
-Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/CursorInfo/CursorInfoComponent.tsx#L36)
+Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:36](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/CursorInfo/CursorInfoComponent.tsx#L36)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:36](https://githu
 height: number = 0;
 ```
 
-Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/CursorInfo/CursorInfoComponent.tsx#L34)
+Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:34](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/CursorInfo/CursorInfoComponent.tsx#L34)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:34](https://githu
 width: number = 0;
 ```
 
-Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/CursorInfo/CursorInfoComponent.tsx#L33)
+Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:33](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/CursorInfo/CursorInfoComponent.tsx#L33)
 
 ## Accessors
 
@@ -62,7 +62,7 @@ Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:33](https://githu
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/CursorInfo/CursorInfoComponent.tsx#L17)
+Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/CursorInfo/CursorInfoComponent.tsx#L17)
 
 ##### Returns
 
@@ -76,7 +76,7 @@ Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:17](https://githu
 render(): any;
 ```
 
-Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:125](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/CursorInfo/CursorInfoComponent.tsx#L125)
+Defined in: [src/components/CursorInfo/CursorInfoComponent.tsx:125](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/CursorInfo/CursorInfoComponent.tsx#L125)
 
 #### Returns
 
