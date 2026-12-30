@@ -18,7 +18,6 @@ import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramPlotData, t
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
-import {ClipRegionSelectComponent} from "./ClipRegionSelectComponent/ClipRegionSelectComponent";
 import {ColorBlendingConfigComponent} from "./ColorBlendingConfigComponent/ColorBlendingConfigComponent";
 import {ColormapConfigComponent} from "./ColormapConfigComponent/ColormapConfigComponent";
 import {HistogramConfigComponent} from "./HistogramConfigComponent/HistogramConfigComponent";
@@ -486,14 +485,12 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                         <ScrollShadow>
                             <div className="options-form">
                                 <HistogramConfigComponent
-                                    darkTheme={appStore.isDarkTheme}
-                                    renderConfig={frame.renderConfig}
+                                    key={frame.id}
+                                    frame={frame}
                                     onCubeHistogramSelected={this.handleCubeHistogramSelected}
-                                    showHistogramSelect={frame.frameInfo.fileInfoExtended.depth > 1}
-                                    disableHistogramSelect={appStore.animatorStore.isAnimationActive || frame.renderConfig.clipRegionId !== null}
-                                    warnOnCubeHistogram={(frame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.CUBE_HISTOGRAMS) === 0}
+                                    shouldWarnOnCube={(frame.frameInfo.fileFeatureFlags & CARTA.FileFeatureFlags.CUBE_HISTOGRAMS) === 0}
+                                    isCubeDisabled={appStore.animatorStore.isAnimationActive}
                                 />
-                                {!frame.isPreview && <ClipRegionSelectComponent frame={frame} />}
                                 <FormGroup label={"Clip min"} inline={true}>
                                     <SafeNumericInput
                                         value={frame.renderConfig.scaleMinVal}

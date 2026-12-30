@@ -1,101 +1,93 @@
 import * as React from "react";
-import {Alert, Button, Classes, FormGroup, MenuItem} from "@blueprintjs/core";
-import {Select} from "@blueprintjs/select";
+import {Alert, Button, Classes, FormGroup, MenuDivider, MenuItem} from "@blueprintjs/core";
+import {type ItemRenderer, Select} from "@blueprintjs/select";
 import classNames from "classnames";
-import {makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
 import {SCALING_POPOVER_PROPS} from "components/Shared";
 import {AppStore} from "stores";
-import {type RenderConfigStore} from "stores/Frame";
+import type {FrameStore} from "stores/Frame";
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
-const HistogramSelect = Select<boolean>;
+/** The pixels of the histogram and the clip range: of the shown channel, of all channels, or of a region with this id in the shown channel */
+type HistogramSource = "channel" | "cube" | number;
 
 interface HistogramConfigProps {
-    renderConfig: RenderConfigStore;
+    frame: FrameStore;
     onCubeHistogramSelected: () => void;
-    onCubeHistogramCancelled?: () => void;
-    darkTheme: boolean;
-    warnOnCubeHistogram: boolean;
-    showHistogramSelect: boolean;
-    disableHistogramSelect: boolean;
+    shouldWarnOnCube: boolean;
+    isCubeDisabled: boolean;
 }
 
-@observer
-export class HistogramConfigComponent extends React.Component<HistogramConfigProps> {
-    @observable shouldShowCubeHistogramAlert: boolean = false;
-
-    constructor(props: any) {
-        super(props);
-        makeObservable(this);
+export const HistogramConfigComponent = observer(({frame, onCubeHistogramSelected, shouldWarnOnCube, isCubeDisabled}: HistogramConfigProps) => {
+    const [isAlertOpen, setIsAlertOpen] = React.useState(false);
+    const {renderConfig} = frame;
+    const hasChannels = frame.frameInfo.fileInfoExtended.depth > 1;
+    const regionIds = frame.isPreview ? [] : frame.regionSet.regions.filter(region => region.isClosedRegion && !region.isAnnotation && !region.isTemporary).map(region => region.regionId);
+    if (!hasChannels && !regionIds.length) {
+        return null;
     }
 
-    renderHistogramSelectItem = (isCube: boolean, {handleClick, modifiers, query}) => {
-        return <MenuItem text={isCube ? "Per-cube" : "Per-channel"} onClick={handleClick} key={isCube ? "cube" : "channel"} />;
+    const items: HistogramSource[] = ["channel", ...(hasChannels ? ["cube" as const] : []), ...regionIds];
+    const activeItem = renderConfig.clipRegionId ?? (renderConfig.isUsingCubeHistogram ? "cube" : "channel");
+    const nameOf = (source: HistogramSource) => {
+        if (source === "cube") {
+            return "Per-cube";
+        } else if (source === "channel") {
+            return hasChannels ? "Per-channel" : "Image";
+        }
+        return frame.getRegion(source)?.nameString;
     };
 
-    handleHistogramChange = (shouldUseCubeHistogram: boolean) => {
-        if (shouldUseCubeHistogram && !this.props.renderConfig.cubeHistogram) {
-            if (this.props.warnOnCubeHistogram) {
-                this.shouldShowCubeHistogramAlert = true;
-            } else {
-                this.handleAlertConfirm();
-            }
+    const handleSelect = (source: HistogramSource) => {
+        if (source === "channel") {
+            renderConfig.setUseCubeHistogram(false);
+            renderConfig.setClipRegion(null);
+        } else if (source !== "cube") {
+            renderConfig.setClipRegion(source);
+        } else if (renderConfig.cubeHistogram) {
+            renderConfig.setUseCubeHistogram(true);
+        } else if (shouldWarnOnCube) {
+            setIsAlertOpen(true);
         } else {
-            this.props.renderConfig.setUseCubeHistogram(shouldUseCubeHistogram);
+            onCubeHistogramSelected();
         }
     };
 
-    render() {
-        if (!this.props.renderConfig) {
-            return null;
-        }
+    const renderItem: ItemRenderer<HistogramSource> = (source, {handleClick, modifiers}) => (
+        <React.Fragment key={source}>
+            {source === regionIds[0] && <MenuDivider />}
+            <MenuItem text={nameOf(source)} active={modifiers.active} disabled={modifiers.disabled} onClick={handleClick} />
+        </React.Fragment>
+    );
 
-        const renderConfig = this.props.renderConfig;
-        return (
-            <React.Fragment>
-                {this.props.showHistogramSelect && (
-                    <FormGroup label={"Histogram"} inline={true} disabled={this.props.disableHistogramSelect}>
-                        <HistogramSelect
-                            activeItem={renderConfig.isUsingCubeHistogram}
-                            popoverProps={SCALING_POPOVER_PROPS}
-                            filterable={false}
-                            items={[true, false]}
-                            onItemSelect={this.handleHistogramChange}
-                            itemRenderer={this.renderHistogramSelectItem}
-                            disabled={this.props.disableHistogramSelect}
-                        >
-                            <Button
-                                text={renderConfig.isUsingCubeHistogram ? "Per-cube" : "Per-channel"}
-                                endIcon="double-caret-vertical"
-                                alignText={"right"}
-                                disabled={this.props.disableHistogramSelect}
-                                data-testid="histogram-mode-dropdown"
-                            />
-                        </HistogramSelect>
-                    </FormGroup>
-                )}
-                <Alert
-                    className={classNames({[Classes.DARK]: AppStore.Instance.isDarkTheme})}
-                    icon={"time"}
-                    isOpen={this.shouldShowCubeHistogramAlert}
-                    onCancel={this.handleAlertCancel}
-                    onConfirm={this.handleAlertConfirm}
-                    cancelButtonText={"Cancel"}
+    return (
+        <>
+            <FormGroup label="Histogram" inline={true}>
+                <Select<HistogramSource>
+                    activeItem={activeItem}
+                    popoverProps={SCALING_POPOVER_PROPS}
+                    filterable={false}
+                    items={items}
+                    itemDisabled={source => source === "cube" && isCubeDisabled}
+                    onItemSelect={handleSelect}
+                    itemRenderer={renderItem}
                 >
-                    <p>Calculating a cube histogram may take a long time, depending on the size of the file. Are you sure you want to continue?</p>
-                </Alert>
-            </React.Fragment>
-        );
-    }
-
-    private handleAlertConfirm = () => {
-        this.props.onCubeHistogramSelected();
-        this.shouldShowCubeHistogramAlert = false;
-    };
-
-    private handleAlertCancel = () => {
-        this.shouldShowCubeHistogramAlert = false;
-    };
-}
+                    <Button text={nameOf(activeItem)} endIcon="double-caret-vertical" alignText="right" ellipsizeText={true} title={nameOf(activeItem)} data-testid="histogram-mode-dropdown" />
+                </Select>
+            </FormGroup>
+            <Alert
+                className={classNames({[Classes.DARK]: AppStore.Instance.isDarkTheme})}
+                icon="time"
+                isOpen={isAlertOpen}
+                onCancel={() => setIsAlertOpen(false)}
+                onConfirm={() => {
+                    setIsAlertOpen(false);
+                    onCubeHistogramSelected();
+                }}
+                cancelButtonText="Cancel"
+            >
+                <p>Calculating a cube histogram may take a long time, depending on the size of the file. Are you sure you want to continue?</p>
+            </Alert>
+        </>
+    );
+});
