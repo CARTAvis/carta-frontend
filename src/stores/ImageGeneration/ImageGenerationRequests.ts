@@ -4,7 +4,7 @@ import {comparer, reaction} from "mobx";
 import {MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceImagePlane, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
 import {BackendService} from "services";
 import {type FrameStore, type RegionStore} from "stores/Frame";
-import {transformPoint} from "utilities/wcs/wcs";
+import {isAstBadPoint, transformPoint} from "utilities/wcs/wcs";
 
 /**
  * The settings of a moment request, as a workspace saves them. The image and the region are not
@@ -103,9 +103,12 @@ export function pointsInImage(points: Point2D[], owner: FrameStore, source: Fram
     const converted = points.map(point => {
         // The forward transform goes from the pixels of an image to the pixels of its spatial reference.
         const inReference = owner.spatialReference ? transformPoint(owner.spatialTransformAST!, point, true) : point;
+        if (isAstBadPoint(inReference)) {
+            return inReference;
+        }
         return source.spatialReference ? transformPoint(source.spatialTransformAST!, inReference, false) : inReference;
     });
-    return converted.every(point => isNumber(point?.x) && isNumber(point?.y)) ? converted : undefined;
+    return converted.every(point => !isAstBadPoint(point)) ? converted : undefined;
 }
 
 /**

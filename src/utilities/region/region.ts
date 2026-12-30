@@ -84,7 +84,8 @@ export interface RegionClipboardData {
  */
 export function getRegionPixelProperties(regionType: CARTA.RegionType, controlPoints: Point2D[], rotation: number): string {
     const point = controlPoints[CENTER_POINT_INDEX];
-    const center = isFinite(point.x) && isFinite(point.y) ? `${toFixed(point.x, 6)}pix, ${toFixed(point.y, 6)}pix` : "Invalid";
+    const center = !isAstBadPoint(point) ? `${toFixed(point.x, 6)}pix, ${toFixed(point.y, 6)}pix` : "Invalid";
+    const rotationText = isFinite(rotation) ? `${toFixed(rotation, 6)}deg` : "Invalid";
 
     switch (regionType) {
         case CARTA.RegionType.POINT:
@@ -98,11 +99,11 @@ export function getRegionPixelProperties(regionType: CARTA.RegionType, controlPo
             return lineProperties;
         case CARTA.RegionType.RECTANGLE: {
             const size = getSizePixelString(controlPoints[SIZE_POINT_INDEX]);
-            return `rotbox[[${center}], [${size}], ${toFixed(rotation, 6)}deg]`;
+            return `rotbox[[${center}], [${size}], ${rotationText}]`;
         }
         case CARTA.RegionType.ELLIPSE: {
             const size = getSizePixelString(controlPoints[SIZE_POINT_INDEX]);
-            return `ellipse[[${center}], [${size}], ${toFixed(rotation, 6)}deg]`;
+            return `ellipse[[${center}], [${size}], ${rotationText}]`;
         }
         case CARTA.RegionType.POLYGON:
             let polygonProperties = "poly[";
@@ -135,7 +136,7 @@ export interface RegionWcsContext {
 
 export function getRegionWcsProperties(regionType: CARTA.RegionType, controlPoints: Point2D[], rotation: number, context: RegionWcsContext): string | undefined {
     const centerPoint = controlPoints[CENTER_POINT_INDEX];
-    if (!centerPoint || !isFinite(centerPoint.x) || !isFinite(centerPoint.y)) {
+    if (isAstBadPoint(centerPoint)) {
         return undefined;
     }
     const wcsCenter = getFormattedWCSPoint(context.wcsInfo, centerPoint);
@@ -146,7 +147,7 @@ export function getRegionWcsProperties(regionType: CARTA.RegionType, controlPoin
     const withUnit = (value: string | undefined, isDegrees: boolean) => (value === undefined || value === "Invalid" || !isDegrees ? `${value}` : `${value}deg`);
     const formatPoint = (point: Partial<WCSPoint2D>) => `${withUnit(point.x, context.isDegreesX)}, ${withUnit(point.y, context.isDegreesY)}`;
     const formatControlPoint = (point: Point2D) => {
-        const wcsPoint = isFinite(point.x) && isFinite(point.y) ? getFormattedWCSPoint(context.wcsInfo, point) : null;
+        const wcsPoint = !isAstBadPoint(point) ? getFormattedWCSPoint(context.wcsInfo, point) : null;
         return wcsPoint ? `[${formatPoint(wcsPoint)}]` : "[Invalid]";
     };
     const formatSize = (size: Point2D | undefined) => {
@@ -204,6 +205,9 @@ export function getTransformedRegionProperties(region: RegionTransformSource, sp
             }
 
             const transform = new Transform2D(spatialTransformAST, center);
+            if (!transform.isValid) {
+                return {controlPoints: [center, {x: NaN, y: NaN}], rotation: NaN};
+            }
             return {
                 controlPoints: [center, scale2D(region.size, 1.0 / transform.scale)],
                 rotation: region.rotation - (transform.rotation * 180) / Math.PI
@@ -218,11 +222,11 @@ export function getTransformedRegionProperties(region: RegionTransformSource, sp
 }
 
 function getPointPixelString(point: Point2D): string {
-    return isFinite(point.x) && isFinite(point.y) ? `[${toFixed(point.x, 6)}pix, ${toFixed(point.y, 6)}pix]` : "[Invalid]";
+    return !isAstBadPoint(point) ? `[${toFixed(point.x, 6)}pix, ${toFixed(point.y, 6)}pix]` : "[Invalid]";
 }
 
 function getSizePixelString(point: Point2D): string {
-    return `${toFixed(point.x, 6)}pix, ${toFixed(point.y, 6)}pix`;
+    return !isAstBadPoint(point) ? `${toFixed(point.x, 6)}pix, ${toFixed(point.y, 6)}pix` : "Invalid";
 }
 
 /**

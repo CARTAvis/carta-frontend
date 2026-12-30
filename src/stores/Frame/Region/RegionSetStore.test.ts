@@ -485,7 +485,7 @@ describe("RegionSetStore migration to a matched image", () => {
         const sampledPoints: Point2D[] = [];
         (Transform2D as unknown as Mock).mockImplementation(function (_transform, point: Point2D) {
             sampledPoints.push(point);
-            return {scale: 2, rotation: 0};
+            return {scale: 2, rotation: 0, isValid: true};
         });
 
         target.migrateRegionsFromExistingSet(source, 1 as any, isForward);
@@ -494,5 +494,75 @@ describe("RegionSetStore migration to a matched image", () => {
         const migrated = target.regions.find(region => region.regionType === CARTA.RegionType.RECTANGLE);
         expect(migrated?.center).toEqual(newCenter);
         expect(migrated?.size).toEqual(newSize);
+    });
+
+    test("does not copy a line that has an end the image cannot show", () => {
+        const {regionSet: source} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 0, rotation: 0, isValid: false};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => (x > 100 ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {x, y}));
+        source.addLineRegion([
+            {x: 10, y: 10},
+            {x: 200, y: 10}
+        ]);
+        source.addLineRegion([
+            {x: 20, y: 20},
+            {x: 30, y: 30}
+        ]);
+
+        // The two rectangles and the first line
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(3);
+
+        const lines = target.regions.filter(region => region.regionType === CARTA.RegionType.LINE);
+        expect(lines.map(line => line.controlPoints.length)).toEqual([2]);
+        // The local scale is not known, so a box has no size there
+        expect(target.regions.some(region => region.regionType === CARTA.RegionType.RECTANGLE)).toBe(false);
+    });
+
+    test("does not count a region that the image already has as not copied", () => {
+        const {regionSet: source} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        source.regions.forEach((region, index) => (region.modifiedTimestamp = index + 1));
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
+
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
+
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
+    });
+
+    test("does not copy a polygon with fewer than 3 valid vertices or a polyline with fewer than 2", () => {
+        const {regionSet: source} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => (x > 100 ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {x, y}));
+        source.addPolygonalRegion([
+            {x: 10, y: 10},
+            {x: 20, y: 20},
+            {x: 200, y: 30}
+        ]);
+        source.addPolylineRegion([
+            {x: 10, y: 10},
+            {x: 200, y: 20}
+        ]);
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+
+        expect(target.regions.some(region => region.regionType === CARTA.RegionType.POLYGON)).toBe(false);
+        // Only the original valid polyline (id 3, points 30,30 & 40,40) is copied; the degenerate one is dropped
+        expect(target.regions.filter(region => region.regionType === CARTA.RegionType.POLYLINE)).toHaveLength(1);
     });
 });

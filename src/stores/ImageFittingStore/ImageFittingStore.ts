@@ -704,29 +704,39 @@ export class ImageFittingStore {
         }
 
         try {
-            const newRegions = await Promise.all(
-                params.map((param, index) => {
-                    const name = `Fitting result: Component #${index + 1}`;
-                    const {points, rotation} = this.getRegionParamsInReference(frame, param);
-                    return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
-                })
-            );
+            const validParams = params
+                .map((param, index) => ({
+                    name: `Fitting result: Component #${index + 1}`,
+                    transformed: this.getRegionParamsInReference(frame, param)
+                }))
+                .filter((item): item is {name: string; transformed: {points: Point2D[]; rotation: number}} => item.transformed !== null);
+            if (!validParams.length) {
+                return;
+            }
+            const newRegions = await Promise.all(validParams.map(({name, transformed}) => frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, transformed.points, transformed.rotation, name)));
             newRegions?.forEach(r => r?.setDashLength(2));
-            AppToaster.show(SuccessToast("tick", `Created ${params?.length} ellipse regions.`));
+            AppToaster.show(SuccessToast("tick", `Created ${validParams.length} ellipse regions.`));
         } catch (err) {
             console.error(err);
         }
     };
 
     /** Converts an ellipse of a matched image to the pixels of its spatial reference, which holds the regions of both. */
-    private getRegionParamsInReference = (frame: FrameStore, params: {points: Point2D[]; rotation: number}): {points: Point2D[]; rotation: number} => {
+    private getRegionParamsInReference = (frame: FrameStore, params: {points: Point2D[]; rotation: number}): {points: Point2D[]; rotation: number} | null => {
         const [center, size] = params.points;
         if (!frame.spatialReference || !frame.spatialTransformAST) {
             return {points: [center, size], rotation: params.rotation};
         }
+        const centerInReference = transformPoint(frame.spatialTransformAST, center, true);
+        if (isAstBadPoint(centerInReference)) {
+            return null;
+        }
         const transform = new Transform2D(frame.spatialTransformAST, center);
+        if (!transform.isValid) {
+            return null;
+        }
         return {
-            points: [transformPoint(frame.spatialTransformAST, center, true), scale2D(size, transform.scale)],
+            points: [centerInReference, scale2D(size, transform.scale)],
             rotation: params.rotation + (transform.rotation * 180) / Math.PI
         };
     };

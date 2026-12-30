@@ -1,10 +1,11 @@
 import type React from "react";
-import {rs} from "@rstest/core";
+import {type Mock, rs} from "@rstest/core";
 import {render} from "@testing-library/react";
+import * as AST from "ast_wrapper";
 
 const RECORDED_LINE_POINTS: Array<Array<number | undefined>> = [];
 const RECORDED_GROUP_LISTENING: Array<boolean | undefined> = [];
-let anchorCount = 0;
+const RECORDED_ANCHORS: Array<{anchor: string; x: number; y: number; onDragMove?: any}> = [];
 
 rs.mock("react-konva", () => ({
     Arrow: () => null,
@@ -20,8 +21,8 @@ rs.mock("react-konva", () => ({
 }));
 
 rs.mock("./InvariantShapes", () => ({
-    Anchor: () => {
-        anchorCount += 1;
+    Anchor: (props: any) => {
+        RECORDED_ANCHORS.push(props);
         return null;
     }
 }));
@@ -36,18 +37,22 @@ rs.mock("konva", () => ({
     }
 }));
 
-rs.mock("./shared", () => ({
-    adjustPosToUnityStage: (pos: {x: number; y: number}) => pos,
-    canvasToTransformedImagePos: (x: number, y: number) => ({x, y}),
-    getCanvasPathAtScreenDistance: () => [],
-    getCompassLabelDefaultOffset: () => ({x: 0, y: 0}),
-    getDirectionalStageScale: () => ({x: 1, y: 1}),
-    getEffectiveZoomLevel: () => 1,
-    getScreenDistance: () => 0,
-    getZoomInvariantCanvasOffset: () => ({x: 0, y: 0}),
-    getZoomInvariantTransform: () => ({}),
-    transformedImageToCanvasPos: (pos: {x: number; y: number}) => pos
+const MOCK_SHARED = rs.hoisted(() => ({
+    adjustPosToUnityStage: rs.fn((pos: {x: number; y: number}) => pos),
+    canvasToRegionImagePos: rs.fn((x: number, y: number) => ({x, y})),
+    canvasToTransformedImagePos: rs.fn((x: number, y: number) => ({x, y})),
+    getCanvasPathAtScreenDistance: rs.fn(() => []),
+    getCompassLabelDefaultOffset: rs.fn(() => ({x: 0, y: 0})),
+    getDirectionalStageScale: rs.fn(() => ({x: 1, y: 1})),
+    getEffectiveZoomLevel: rs.fn(() => ({x: 1, y: 1})),
+    getScreenDistance: rs.fn(() => 0),
+    getZoomInvariantCanvasOffset: rs.fn(() => ({x: 0, y: 0})),
+    getZoomInvariantTransform: rs.fn(() => ({})),
+    regionImageToCanvasPos: rs.fn((pos: {x: number; y: number}) => pos),
+    transformedImageToCanvasPos: rs.fn((pos: {x: number; y: number}) => pos)
 }));
+
+rs.mock("./shared", () => MOCK_SHARED);
 
 import {AppStore} from "stores";
 
@@ -150,7 +155,7 @@ describe("RulerAnnotation outside-sky line points", () => {
 
     test.each([true, false])("RulerAnnotation respects listening=%s and hides anchors when not listening", isListening => {
         RECORDED_GROUP_LISTENING.length = 0;
-        anchorCount = 0;
+        RECORDED_ANCHORS.length = 0;
         const frame = {
             spatialReference: null,
             spatialTransformAST: null,
@@ -191,12 +196,12 @@ describe("RulerAnnotation outside-sky line points", () => {
         };
         render(<RulerAnnotation key={1} frame={frame as any} region={region as any} layerWidth={800} layerHeight={600} selected={true} isFocused={true} listening={isListening} stageRef={{current: null}} />);
         expect(RECORDED_GROUP_LISTENING[0]).toBe(isListening);
-        expect(anchorCount > 0).toBe(isListening);
+        expect(RECORDED_ANCHORS.length > 0).toBe(isListening);
     });
 
     test.each([true, false])("CompassAnnotation respects listening=%s and hides anchors when not listening", isListening => {
         RECORDED_GROUP_LISTENING.length = 0;
-        anchorCount = 0;
+        RECORDED_ANCHORS.length = 0;
         const frame = {
             spatialReference: null,
             spatialTransformAST: null,
@@ -234,6 +239,124 @@ describe("RulerAnnotation outside-sky line points", () => {
         };
         render(<CompassAnnotation key={1} frame={frame as any} region={region as any} layerWidth={800} layerHeight={600} selected={true} isFocused={true} listening={isListening} stageRef={{current: null}} />);
         expect(RECORDED_GROUP_LISTENING[0]).toBe(isListening);
-        expect(anchorCount > 0).toBe(isListening);
+        expect(RECORDED_ANCHORS.length > 0).toBe(isListening);
+    });
+
+    test("hides off-sky anchors on a matched image and snaps dragged anchor back when target is outside the reference sky", () => {
+        const bad = -Number.MAX_VALUE;
+        RECORDED_ANCHORS.length = 0;
+        MOCK_SHARED.canvasToRegionImagePos.mockReturnValue(null);
+        MOCK_SHARED.regionImageToCanvasPos.mockImplementation((pos: {x: number; y: number}) => (pos.x === 10 ? {x: 10, y: 20} : null));
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform, x: number, y: number) => (x === 10 ? {x, y} : {x: bad, y: bad}));
+        const frame = {
+            spatialReference: {},
+            spatialTransformAST: 1,
+            isOffsetCoord: false,
+            isValidWcs: true,
+            wcsInfo: 1,
+            wcsInfoOffset: 1,
+            wcsInfoForTransformation: 1,
+            titleCustomText: ""
+        };
+        const region = {
+            isLocked: false,
+            color: "#ffffff",
+            lineWidth: 1,
+            visualOpacity: 1,
+            dashLength: 0,
+            isAuxiliaryLineVisible: true,
+            isAuxiliaryTextVisible: false,
+            auxiliaryLineDashLength: 0,
+            fontSize: 12,
+            font: "sans-serif",
+            fontStyle: "normal",
+            decimals: 2,
+            textOffset: {x: 0, y: 0},
+            xTextOffset: {x: 0, y: 0},
+            yTextOffset: {x: 0, y: 0},
+            selectedPointIndex: -1,
+            controlPoints: [
+                {x: 10, y: 20},
+                {x: 30, y: 40}
+            ],
+            setControlPoint: rs.fn(),
+            getCurveApproximation: () => ({
+                hypotenuseApproximatePoints: [],
+                xApproximatePoints: [],
+                yApproximatePoints: [],
+                corner: {x: NaN, y: NaN}
+            })
+        };
+
+        render(<RulerAnnotation key={1} frame={frame as any} region={region as any} layerWidth={800} layerHeight={600} selected={true} isFocused={true} listening={true} stageRef={{current: null}} />);
+
+        expect(RECORDED_ANCHORS.map(a => a.anchor)).toEqual(["start"]);
+        const positionFn = rs.fn((pos?: {x: number; y: number}) => pos ?? {x: 500, y: 500});
+        RECORDED_ANCHORS[0].onDragMove({target: {id: () => "start", position: positionFn}});
+        expect(region.setControlPoint).not.toHaveBeenCalled();
+        expect(positionFn).toHaveBeenCalledWith({x: 10, y: 20});
+    });
+});
+
+describe("CompassAnnotation outside the sky on a matched image", () => {
+    beforeEach(() => {
+        RECORDED_ANCHORS.length = 0;
+        MOCK_SHARED.regionImageToCanvasPos.mockReset();
+        MOCK_SHARED.canvasToRegionImagePos.mockReset();
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
+            overlaySettings: {
+                isWcsCoordinates: true,
+                global: {explicitSystem: "ICRS"}
+            },
+            isDarkTheme: false,
+            pixelRatio: 1,
+            activeFrame: {regionSet: {isLocked: false}}
+        } as unknown as AppStore);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("hides the origin anchor when the origin cannot be shown on the matched image", () => {
+        MOCK_SHARED.regionImageToCanvasPos.mockReturnValue(null);
+        (AST.transformPoint as Mock).mockReturnValue({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE});
+        const frame = {
+            spatialReference: {},
+            spatialTransformAST: 1,
+            isValidWcs: true,
+            wcsInfoForTransformation: 1,
+            titleCustomText: ""
+        };
+        const region = {
+            isLocked: false,
+            color: "#ffffff",
+            lineWidth: 1,
+            visualOpacity: 1,
+            dashLength: 0,
+            length: 50,
+            pointerWidth: 10,
+            pointerLength: 10,
+            hasNorthArrowhead: true,
+            hasEastArrowhead: true,
+            northLabel: "N",
+            eastLabel: "E",
+            northTextOffset: {x: 0, y: 0},
+            eastTextOffset: {x: 0, y: 0},
+            fontSize: 12,
+            font: "sans-serif",
+            fontStyle: "normal",
+            hasSelectedPoint: false,
+            controlPoints: [
+                {x: 10, y: 20},
+                {x: 50, y: 50}
+            ],
+            setLength: rs.fn(),
+            getCompassApproximation: () => ({northApproximatePoints: [], eastApproximatePoints: []})
+        };
+
+        render(<CompassAnnotation key={1} frame={frame as any} region={region as any} layerWidth={800} layerHeight={600} selected={true} isFocused={true} listening={true} stageRef={{current: null}} />);
+
+        expect(RECORDED_ANCHORS).toHaveLength(0);
     });
 });

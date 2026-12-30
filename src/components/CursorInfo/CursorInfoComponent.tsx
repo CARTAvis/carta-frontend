@@ -8,7 +8,7 @@ import {ResizeDetector, SimpleTableComponent} from "components/Shared";
 import {HelpType, ImageType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {formattedExponential, toFixed} from "utilities";
+import {formattedExponential, isAstBadPoint, toFixed} from "utilities";
 
 import "./CursorInfoComponent.scss";
 
@@ -89,11 +89,11 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
     };
 
     private genImageCoordContent = (frame: FrameStore): React.ReactNode => {
-        const x = frame?.cursorInfo?.posImageSpace?.x;
-        const y = frame?.cursorInfo?.posImageSpace?.y;
-        if (x === undefined || y === undefined || !isFinite(x) || !isFinite(y) || (x === -Number.MAX_VALUE && y === -Number.MAX_VALUE)) {
+        const posImageSpace = frame?.cursorInfo?.posImageSpace;
+        if (!posImageSpace || isAstBadPoint(posImageSpace)) {
             return "-";
         }
+        const {x, y} = posImageSpace;
 
         return (
             <React.Fragment>

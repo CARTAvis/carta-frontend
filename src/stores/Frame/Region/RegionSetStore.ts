@@ -856,10 +856,16 @@ export class RegionSetStore {
         this.mode = this.mode === RegionMode.MOVING ? RegionMode.CREATING : RegionMode.MOVING;
     };
 
-    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false) => {
+    /**
+     * Copies the regions of a matched image to this set.
+     *
+     * @returns the number of regions that are not copied because this image cannot show them.
+     */
+    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false): number => {
         if (sourceRegionSet?.regions?.length <= 1) {
-            return;
+            return 0;
         }
+        let hiddenRegionNum = 0;
 
         const dstRegionTimestamps = this.regions.map(r => r.modifiedTimestamp);
         let newId = -1;
@@ -901,9 +907,11 @@ export class RegionSetStore {
                         if (!isAstBadPoint(centerNewFrame)) {
                             // Transform2D samples the forward transform, so it needs the center in the matched image.
                             const transform = new Transform2D(spatialTransformAST, isForward ? region.center : centerNewFrame);
-                            const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
-                            rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
-                            newControlPoints = [centerNewFrame, size];
+                            if (transform.isValid) {
+                                const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
+                                rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
+                                newControlPoints = [centerNewFrame, size];
+                            }
                         }
                         break;
                     case CARTA.RegionType.POINT:
@@ -934,6 +942,16 @@ export class RegionSetStore {
                                 newControlPoints.push(pointNewFrame);
                             }
                         }
+                        const minControlPoints = region.isLineLikeRegion
+                            ? region.controlPoints.length
+                            : region.regionType === CARTA.RegionType.POLYGON || region.regionType === CARTA.RegionType.ANNPOLYGON
+                              ? 3
+                              : region.regionType === CARTA.RegionType.POLYLINE || region.regionType === CARTA.RegionType.ANNPOLYLINE
+                                ? 2
+                                : 1;
+                        if (newControlPoints.length < minControlPoints) {
+                            newControlPoints = [];
+                        }
                         break;
                     default:
                         break;
@@ -959,9 +977,12 @@ export class RegionSetStore {
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
                     newId--;
+                } else {
+                    hiddenRegionNum++;
                 }
             }
         }
+        return hiddenRegionNum;
     };
 
     @action setLocked(shouldLock?: boolean) {

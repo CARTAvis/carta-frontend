@@ -8,11 +8,12 @@ import {SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type FrameStore, type RegionStore, type RulerAnnotationStore} from "stores/Frame";
-import {isAstBad, subtract2D, transformPoint} from "utilities";
+import {isAstBad, isAstBadPoint, subtract2D, transformPoint} from "utilities";
 
 import {Anchor} from "./InvariantShapes";
 import {
     adjustPosToUnityStage,
+    canvasToRegionImagePos,
     canvasToTransformedImagePos,
     getCanvasPathAtScreenDistance,
     getCompassLabelDefaultOffset,
@@ -21,6 +22,7 @@ import {
     getScreenDistance,
     getZoomInvariantCanvasOffset,
     getZoomInvariantTransform,
+    regionImageToCanvasPos,
     transformedImageToCanvasPos
 } from "./shared";
 
@@ -127,11 +129,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
             if (anchor.id() === "origin") {
                 props.frame.regionSet.beginRegionDrag(props.region);
                 const anchorPos = adjustPosToUnityStage(anchor.position(), props.stageRef.current);
-                let positionImageSpace = canvasToTransformedImagePos(anchorPos.x, anchorPos.y, frame, props.layerWidth, props.layerHeight);
-                if (frame.spatialReference && frame.spatialTransformAST) {
-                    positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
-                }
-                anchorDragImagePoint.current = positionImageSpace;
+                anchorDragImagePoint.current = canvasToRegionImagePos(anchorPos.x, anchorPos.y, frame, props.layerWidth, props.layerHeight);
             } else {
                 props.region.beginEditing();
                 selectPointFromAnchorNode(anchor);
@@ -149,22 +147,26 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
             const anchor = konvaEvent.target;
             const anchorPos = anchor.position();
             const offsetPoint = adjustPosToUnityStage(anchorPos, props.stageRef.current);
-            let positionImageSpace = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
-            const controlPoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[0], false) : region.controlPoints[0];
-            const originPoints = transformedImageToCanvasPos(controlPoint, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
-            const distance = getScreenDistance(anchorPos, originPoints, props.stageRef.current);
-
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
-            }
+            const originPoints = regionImageToCanvasPos(region.controlPoints[0], frame, props.layerWidth, props.layerHeight, props.stageRef.current);
 
             if (anchor.id() === "origin") {
+                const positionImageSpace = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
+                if (!positionImageSpace) {
+                    if (originPoints) {
+                        anchor.position(originPoints);
+                    }
+                    return;
+                }
                 const previousPosition = anchorDragImagePoint.current;
                 if (previousPosition) {
                     props.frame.regionSet.translateRegionDrag(region, subtract2D(positionImageSpace, previousPosition));
                 }
                 anchorDragImagePoint.current = positionImageSpace;
             } else if (anchor.id() === "northTip" || anchor.id() === "eastTip") {
+                if (!originPoints) {
+                    return;
+                }
+                const distance = getScreenDistance(anchorPos, originPoints, props.stageRef.current);
                 region.setLength(distance);
             }
         }
@@ -186,10 +188,12 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
     const eastApproxPoints = approxPoints.eastApproximatePoints;
     const northPointArray: number[] = [];
     const eastPointArray: number[] = [];
-    const controlPoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[0], false) : region.controlPoints[0];
-    const originPoints = transformedImageToCanvasPos(controlPoint, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
+    const originPoints = regionImageToCanvasPos(region.controlPoints[0], frame, props.layerWidth, props.layerHeight, props.stageRef.current);
 
     const getCompassPointArray = (approxPoints: number[]) => {
+        if (!originPoints) {
+            return [];
+        }
         const canvasPoints: Point2D[] = [];
 
         for (let i = 0; i < approxPoints.length; i += 2) {
@@ -199,17 +203,19 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
         return getCanvasPathAtScreenDistance(originPoints, canvasPoints, region.length, props.stageRef.current).flatMap(point => [point.x - mousePoint.current.x, point.y - mousePoint.current.y]);
     };
 
-    if (!frame.isValidWcs) {
-        const originX = originPoints.x - mousePoint.current.x;
-        const originY = originPoints.y - mousePoint.current.y;
+    if (originPoints) {
+        if (!frame.isValidWcs) {
+            const originX = originPoints.x - mousePoint.current.x;
+            const originY = originPoints.y - mousePoint.current.y;
 
-        const northOffset = getZoomInvariantCanvasOffset({x: 0, y: -region.length}, props.stageRef.current);
-        const eastOffset = getZoomInvariantCanvasOffset({x: -region.length, y: 0}, props.stageRef.current);
-        northPointArray.push(originX, originY, originX + northOffset.x, originY + northOffset.y);
-        eastPointArray.push(originX, originY, originX + eastOffset.x, originY + eastOffset.y);
-    } else {
-        northPointArray.push(...getCompassPointArray(northApproxPoints));
-        eastPointArray.push(...getCompassPointArray(eastApproxPoints));
+            const northOffset = getZoomInvariantCanvasOffset({x: 0, y: -region.length}, props.stageRef.current);
+            const eastOffset = getZoomInvariantCanvasOffset({x: -region.length, y: 0}, props.stageRef.current);
+            northPointArray.push(originX, originY, originX + northOffset.x, originY + northOffset.y);
+            eastPointArray.push(originX, originY, originX + eastOffset.x, originY + eastOffset.y);
+        } else {
+            northPointArray.push(...getCompassPointArray(northApproxPoints));
+            eastPointArray.push(...getCompassPointArray(eastApproxPoints));
+        }
     }
 
     // Dummy variables for triggering re-render
@@ -314,7 +320,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
             <Group>
                 {props.selected && props.listening && (
                     <>
-                        <Anchor anchor={"origin"} x={originPoints.x} y={originPoints.y} selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary} {...anchorCommonProps} />
+                        {originPoints && <Anchor anchor={"origin"} x={originPoints.x} y={originPoints.y} selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary} {...anchorCommonProps} />}
                         {hasArrows && (
                             <Anchor
                                 anchor={"northTip"}
@@ -428,9 +434,13 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
             const anchorPos = anchor.position();
             const anchorName = anchor.id();
             const offsetPoint = adjustPosToUnityStage(anchorPos, props.stageRef.current);
-            let positionImageSpace = canvasToTransformedImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+            const positionImageSpace = canvasToRegionImagePos(offsetPoint.x, offsetPoint.y, frame, props.layerWidth, props.layerHeight);
+            if (!positionImageSpace) {
+                const currentCanvasPos = regionImageToCanvasPos(region.controlPoints[anchorName === "start" ? 0 : 1], frame, props.layerWidth, props.layerHeight, props.stageRef.current);
+                if (currentCanvasPos) {
+                    anchor.position(currentCanvasPos);
+                }
+                return;
             }
 
             if (anchorName === "start") {
@@ -478,8 +488,8 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
     const textTransform = getZoomInvariantTransform(props.stageRef.current);
     const secondaryImagePointStart = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[0], false) : region.controlPoints[0];
     const secondaryImagePointFinish = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[1], false) : region.controlPoints[1];
-    const canvasPosStart = transformedImageToCanvasPos(secondaryImagePointStart, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
-    const canvasPosFinish = transformedImageToCanvasPos(secondaryImagePointFinish, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
+    const canvasPosStart = isAstBadPoint(secondaryImagePointStart) ? null : transformedImageToCanvasPos(secondaryImagePointStart, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
+    const canvasPosFinish = isAstBadPoint(secondaryImagePointFinish) ? null : transformedImageToCanvasPos(secondaryImagePointFinish, frame, props.layerWidth, props.layerHeight, props.stageRef.current);
 
     const wcsInfoSelected = frame.isOffsetCoord ? frame.wcsInfoOffset : frame.wcsInfoForTransformation;
     const wcsInfo = (frame?.isValidWcs && AppStore.Instance.overlaySettings.isWcsCoordinates ? wcsInfoSelected : frame.wcsInfo) ?? frame.wcsInfo; // calculate pixel distance for no valid WCS data images
@@ -529,7 +539,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
 
     const centerPointIndex = Math.floor(hypotenusePointArray.length / 2) % 2 === 0 ? Math.floor(hypotenusePointArray.length / 2) : Math.floor(hypotenusePointArray.length / 2) + 1;
     const centerPoints = {x: hypotenusePointArray[centerPointIndex], y: hypotenusePointArray[centerPointIndex + 1]};
-    const distanceText = getDistanceText(wcsInfo, secondaryImagePointStart, secondaryImagePointFinish);
+    const distanceText = hasRuler ? getDistanceText(wcsInfo, secondaryImagePointStart, secondaryImagePointFinish) : "";
 
     // Dummy variables for triggering re-render
     /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -667,42 +677,46 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
             <Group>
                 {props.selected && props.listening && (
                     <>
-                        <Anchor
-                            anchor={"start"}
-                            x={canvasPosStart.x}
-                            y={canvasPosStart.y}
-                            rotation={0}
-                            isRotator={false}
-                            interactive={areAnchorsInteractive && props.isFocused}
-                            opacity={anchorOpacity}
-                            onMouseEnter={handleAnchorMouseEnter}
-                            onMouseOut={handleAnchorMouseOut}
-                            onDragStart={handleAnchorDragStart}
-                            onDragEnd={handleAnchorDragEnd}
-                            onDragMove={handleAnchorDrag}
-                            onClick={handleAnchorClick}
-                            isSelected={region.selectedPointIndex === 0}
-                            selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
-                            zoom={zoom}
-                        />
-                        <Anchor
-                            anchor={"finish"}
-                            x={canvasPosFinish.x}
-                            y={canvasPosFinish.y}
-                            rotation={0}
-                            isRotator={false}
-                            interactive={areAnchorsInteractive && props.isFocused}
-                            opacity={anchorOpacity}
-                            onMouseEnter={handleAnchorMouseEnter}
-                            onMouseOut={handleAnchorMouseOut}
-                            onDragStart={handleAnchorDragStart}
-                            onDragEnd={handleAnchorDragEnd}
-                            onDragMove={handleAnchorDrag}
-                            onClick={handleAnchorClick}
-                            isSelected={region.selectedPointIndex === 1}
-                            selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
-                            zoom={zoom}
-                        />
+                        {canvasPosStart && (
+                            <Anchor
+                                anchor={"start"}
+                                x={canvasPosStart.x}
+                                y={canvasPosStart.y}
+                                rotation={0}
+                                isRotator={false}
+                                interactive={areAnchorsInteractive && props.isFocused}
+                                opacity={anchorOpacity}
+                                onMouseEnter={handleAnchorMouseEnter}
+                                onMouseOut={handleAnchorMouseOut}
+                                onDragStart={handleAnchorDragStart}
+                                onDragEnd={handleAnchorDragEnd}
+                                onDragMove={handleAnchorDrag}
+                                onClick={handleAnchorClick}
+                                isSelected={region.selectedPointIndex === 0}
+                                selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
+                                zoom={zoom}
+                            />
+                        )}
+                        {canvasPosFinish && (
+                            <Anchor
+                                anchor={"finish"}
+                                x={canvasPosFinish.x}
+                                y={canvasPosFinish.y}
+                                rotation={0}
+                                isRotator={false}
+                                interactive={areAnchorsInteractive && props.isFocused}
+                                opacity={anchorOpacity}
+                                onMouseEnter={handleAnchorMouseEnter}
+                                onMouseOut={handleAnchorMouseOut}
+                                onDragStart={handleAnchorDragStart}
+                                onDragEnd={handleAnchorDragEnd}
+                                onDragMove={handleAnchorDrag}
+                                onClick={handleAnchorClick}
+                                isSelected={region.selectedPointIndex === 1}
+                                selectionType={props.isFocused ? SelectionType.Active : SelectionType.Secondary}
+                                zoom={zoom}
+                            />
+                        )}
                     </>
                 )}
             </Group>
