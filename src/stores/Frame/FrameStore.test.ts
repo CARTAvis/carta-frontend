@@ -887,6 +887,17 @@ describe("FrameStore", () => {
             configureFrameSetIndexMocks();
         });
 
+        test.each([
+            ["a line with a rest frequency", "FREQ", "Hz", 1420405750, SpectralType.VRAD, SpectralUnit.KMS],
+            ["an infrared spectrum without one", "WAVE", "um", undefined, SpectralType.WAVE, SpectralUnit.UM],
+            ["a velocity axis without one", "VRAD", "m/s", undefined, SpectralType.VRAD, SpectralUnit.KMS]
+        ])("shows a velocity on a plane with an offset axis only if it has a meaning: %s", (_name, type, unit, restFreq, spectralType, spectralUnit) => {
+            const {description} = pvFrameInfo.fileInfoExtended;
+            const [offset, spectral] = description!.axes!;
+            const frame = new FrameStore({...pvFrameInfo, fileInfoExtended: {...pvFrameInfo.fileInfoExtended, description: {...description, axes: [offset, {...spectral, type, unit}], restFreq}}} as any);
+            expect([frame.isPVImage, frame.spectralType, frame.spectralUnit]).toEqual([true, spectralType, spectralUnit]);
+        });
+
         test("defaults PV shift input to radio radial velocity", () => {
             const frame = new FrameStore(pvFrameInfo);
 
@@ -1592,7 +1603,7 @@ describe("FrameStore.genRegionWcsProperties output", () => {
         expect(frame.genRegionWcsProperties(CARTA.RegionType.POINT, [{x: 10, y: 20}], 0)).toBe("Point (wcs:FK5) [10.5, 20.25]");
         expect(frame.genRegionWcsProperties(CARTA.RegionType.POINT, [{x: 10, y: 20}], 0, RegionId.CURSOR)).toBe("Point (wcs:FK5) [10.5, 20.25]");
         expect(set.mock.calls.every(([target]) => target === wcsCopy)).toBe(true);
-        expect(set.mock.calls[0]?.[1]).toBe(`System=FK5, Equinox=J2000, Format(${(frame as unknown as FrameStore).dirX})=hms.10, Format(${(frame as unknown as FrameStore).dirY})=dms.10`);
+        expect(set.mock.calls.slice(0, 2).map(call => call[1])).toEqual(["System=FK5, Equinox=J2000", `Format(${(frame as unknown as FrameStore).dirX})=hms.10, Format(${(frame as unknown as FrameStore).dirY})=dms.10`]);
         expect(set.mock.calls.some(([target]) => target === shared)).toBe(false);
         expect(deleteObject.mock.calls.filter(([target]) => target === wcsCopy)).toHaveLength(2);
 

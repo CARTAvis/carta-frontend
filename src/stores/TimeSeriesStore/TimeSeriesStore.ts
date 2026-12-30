@@ -26,6 +26,15 @@ function elementOf(frame: FrameStore, mjdUtc: number | undefined, timeIndex?: nu
     return {frame, mjdUtc, isoUtc: mjdUtc === undefined ? "" : formatMjdUtcAsIso(mjdUtc, 6), ...(timeIndex === undefined ? {} : {timeIndex})};
 }
 
+/** The times of an image with a time axis */
+function timesOf(frame: FrameStore): TimeSeriesElement[] {
+    const {times, unit} = frame.timeAxis!;
+    return times.map(({value, mjdUtc}, i) => {
+        const element = elementOf(frame, mjdUtc, i);
+        return mjdUtc === undefined ? {...element, label: value === undefined ? `${i}` : `${Number(value.toPrecision(12))}${unit ? ` ${unit}` : ""}`} : element;
+    });
+}
+
 export function haveDates(elements: TimeSeriesElement[]): elements is DatedElement[] {
     return elements.every(({mjdUtc}) => mjdUtc !== undefined);
 }
@@ -121,17 +130,19 @@ export class TimeSeriesStore {
         return frame?.timeAxis && !frame.timeAxis.isChannelAxis && !frame.isPreview ? frame : undefined;
     }
 
+    /** The times that a light curve has: those of the time slider, and also those that are the channels of the active image. */
+    @computed get measurableElements(): TimeSeriesElement[] {
+        const {activeFrame, elements} = this;
+        return !elements.length && activeFrame?.timeAxis && !activeFrame.isPreview ? timesOf(activeFrame) : elements;
+    }
+
     /** The times that the user can go to from the active image, in the order of the time slider. */
     @computed get elements(): TimeSeriesElement[] {
         const {source} = this;
         if (source === undefined || source === "series") {
             return source ? this.seriesElements : [];
         }
-        const {times, unit} = source.timeAxis!;
-        return times.map(({value, mjdUtc}, i) => {
-            const element = elementOf(source, mjdUtc, i);
-            return mjdUtc === undefined ? {...element, label: value === undefined ? `${i}` : `${Number(value.toPrecision(12))}${unit ? ` ${unit}` : ""}`} : element;
-        });
+        return timesOf(source);
     }
 
     /** An element of another image, which goes to its time first. `from` is the image that is active until then. */
@@ -183,6 +194,23 @@ export class TimeSeriesStore {
             this.activateWhenShown(element);
         }
     };
+
+    /** Goes to an element of `measurableElements`. */
+    goToElement = (element: TimeSeriesElement) => {
+        const isMeant = ({frame, timeIndex}: TimeSeriesElement) => frame === element.frame && timeIndex === element.timeIndex;
+        const index = this.elements.findIndex(isMeant);
+        if (index >= 0) {
+            this.setIndex(index);
+        } else if (element.timeIndex !== undefined && this.measurableElements.some(isMeant)) {
+            this.goToTime(element.frame, element.timeIndex);
+        }
+    };
+
+    /** The element of `measurableElements` that the active image shows */
+    @computed get currentMeasurableIndex(): number {
+        const {activeFrame} = this;
+        return this.measurableElements.findIndex(({frame, timeIndex}) => frame === activeFrame && (timeIndex === undefined || timeIndex === frame.requiredTimeIndex));
+    }
 
     /** Makes an image active when it has the plane of its new time. Otherwise the slider would tell this time while the picture is of the last one. */
     private activateWhenShown(element: TimeSeriesElement) {

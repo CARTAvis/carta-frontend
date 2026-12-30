@@ -1,0 +1,67 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.light-curve-widget {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+
+    .light-curve-toolbar {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        overflow: hidden;
+
+        .#{$ns}-form-group {
+            padding: 5px 5px 1px;
+            margin: 0;
+        }
+    }
+
+    .light-curve-list {
+        display: flex;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+        gap: 4px;
+        padding: 3px 5px;
+    }
+
+    .light-curve-progress {
+        flex-shrink: 0;
+        height: 4px;
+        padding: 0 5px;
+    }
+
+    .light-curve-plot {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 0;
+    }
+
+    .light-curve-sample,
+    .light-curve-status {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 6px;
+        min-height: 18px;
+        padding: 0 8px 2px;
+        font-size: 12px;
+        overflow: hidden;
+        white-space: nowrap;
+        user-select: text;
+    }
+
+    .light-curve-summary {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0.8;
+    }
+}
+
+.light-curve-warnings {
+    max-width: 420px;
+    margin: 0;
+    padding-left: 16px;
+}

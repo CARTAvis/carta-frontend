@@ -940,6 +940,26 @@ export interface WorkspaceStatsWidgetConfig extends WorkspaceWidgetBinding {
     coordinate?: string;
 }
 
+/** What one curve of a light curve widget measures */
+export interface WorkspaceLightCurve {
+    /** The ID that the region was saved with. Left out for the active region. */
+    regionId?: number;
+    method: "point-source" | "flux-density" | "sum" | "mean" | "maximum";
+    /** The Stokes, such as `"Qz"`. `"z"` means the current Stokes of the image. */
+    coordinate?: string;
+    /** In FWHM of the beam */
+    fitRadius?: number;
+    backgroundFitted?: boolean;
+}
+
+export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
+    curves?: WorkspaceLightCurve[];
+    /** The place in `curves`, from 0 */
+    selectedCurve?: number;
+    /** The times that are not drawn, by the place on the time axis of the image */
+    hiddenTimes?: {imageId: number; timeIndex: number}[];
+}
+
 /** The zoom ranges of the plots of a Stokes analysis widget. */
 export type WorkspaceStokesAnalysisRange =
     | "sharedMinX"
@@ -1283,7 +1303,7 @@ export interface WorkspaceSpectralMoments {
 }
 
 /** What one profile, analysis or statistics widget shows. This is a Widget Config, so the workspace saves it. */
-export type WorkspacePlotWidgetConfig = WidgetWorkspaceConfig<"render-config" | "spatial-profiler" | "spectral-profiler" | "histogram" | "stats" | "stokes" | "spectral-line-query" | "pv-generator">;
+export type WorkspacePlotWidgetConfig = WidgetWorkspaceConfig<"render-config" | "spatial-profiler" | "spectral-profiler" | "histogram" | "stats" | "stokes" | "spectral-line-query" | "pv-generator" | "light-curve">;
 
 /**
  * What one catalog table or plot widget shows. This is a Widget Config. It has no meaning for other

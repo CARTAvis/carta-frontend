@@ -2138,6 +2138,8 @@ describe("AppStore.handleProgressStream", () => {
         appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_CALCULATION, request: fit, progress});
         // The fit of a script
         appStore.handleProgressStream({eventType: CARTA.EventType.FITTING_CALCULATION, request: {plane: {fileId: 4}}, progress});
+        // The widget shows it. The file browser would hide the regions.
+        appStore.handleProgressStream({eventType: CARTA.EventType.LIGHT_CURVE_CALCULATION, request: {}, progress});
         appStore.handleProgressStream({eventType: CARTA.EventType.CATALOG_LIST_REQUEST, request: {}, progress});
 
         expect(frame.updateRequestingMomentsProgress.mock.calls).toEqual([[0.5]]);

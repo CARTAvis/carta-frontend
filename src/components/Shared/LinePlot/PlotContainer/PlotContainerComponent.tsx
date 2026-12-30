@@ -74,7 +74,13 @@ export class MultiPlotProps {
     isHidden?: boolean;
     followingData?: string[];
     shouldNotExport?: boolean;
+    /** The lower and the upper end of the error bar of each point. Undefined for a point without one */
+    errorRanges?: ([number, number] | undefined)[];
+    /** The color of each point. Left out for that of the line */
+    pointColors?: string[];
 }
+
+type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errorRanges">;
 
 function* isolatedSampleIndices(line: LineElement) {
     if (!line.options.segment) {
@@ -156,6 +162,43 @@ const ISOLATED_SAMPLES: Plugin = {
         if (isClipped) {
             unclipArea(ctx);
         }
+    }
+};
+
+/** Draws the error bars of the datasets that have them. They are under the points. */
+const ERROR_BARS: Plugin = {
+    id: "errorBars",
+    beforeDatasetDraw({ctx, chartArea, data}, {meta, index}) {
+        const {errorRanges, data: values} = data.datasets[index] as DatasetWithErrors;
+        const {xScale, yScale} = meta;
+        if (!errorRanges || !xScale || !yScale) {
+            return;
+        }
+        const colors = (data.datasets[index] as DatasetWithErrors).pointBackgroundColor;
+        const spacing = (chartArea.right - chartArea.left) / Math.max(1, values.length);
+        // The caps of many points would only make a band.
+        const cap = spacing < 8 ? 0 : 3;
+        clipArea(ctx, chartArea);
+        ctx.lineWidth = 1;
+        errorRanges.forEach((range, i) => {
+            if (!range?.every(isFinite)) {
+                return;
+            }
+            const pixelX = xScale.getPixelForValue((values[i] as {x: number}).x);
+            const [bottom, top] = range.map(end => yScale.getPixelForValue(end));
+            ctx.strokeStyle = Array.isArray(colors) ? colors[i] : (colors as string);
+            ctx.beginPath();
+            ctx.moveTo(pixelX, bottom);
+            ctx.lineTo(pixelX, top);
+            if (cap) {
+                for (const end of [bottom, top]) {
+                    ctx.moveTo(pixelX - cap, end);
+                    ctx.lineTo(pixelX + cap, end);
+                }
+            }
+            ctx.stroke();
+        });
+        unclipArea(ctx);
     }
 };
 
@@ -741,6 +784,15 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     multiPlotDatasetConfig.borderColor = currentLineColor;
                 }
 
+                if (props.pointColors) {
+                    multiPlotDatasetConfig.pointBackgroundColor = props.pointColors;
+                    multiPlotDatasetConfig.pointBorderColor = "rgba(0, 0, 0, 0)";
+                }
+                if (props.errorRanges) {
+                    (multiPlotDatasetConfig as DatasetWithErrors).errorRanges = props.errorRanges;
+                    multiPlotDatasetConfig.pointBackgroundColor ??= currentLineColor;
+                }
+
                 plotData.push(multiPlotDatasetConfig);
             });
         }
@@ -750,7 +802,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 id: "afterLayout",
                 afterLayout: this.afterChartLayout
             },
-            ISOLATED_SAMPLES
+            ISOLATED_SAMPLES,
+            ERROR_BARS
         ];
 
         // https://github.com/reactchartjs/react-chartjs-2/issues/734 fixed in v3.1.1
