@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 
 // These tests build real axios errors, so they use axios itself, not the mock that every test gets.
 rs.unmock("axios");
-import {AxiosError, type AxiosInstance} from "axios";
+import axios, {AxiosError, type AxiosInstance} from "axios";
 
 import {CatalogDatabase, CatalogSystemType, CatalogType, RadiusUnits} from "enums";
 import {type WorkspaceCatalogQuerySource} from "models";
@@ -270,7 +270,7 @@ describe("CatalogApiService source-driven loading", () => {
         const result = await loading;
 
         expect(result).toEqual({dataSize: 1, fileId: 7});
-        expect(getSimbadCatalog).toHaveBeenCalledWith(expect.stringContaining("CIRCLE('ICRS',12.5,-30.25,0.0333333)"));
+        expect(getSimbadCatalog).toHaveBeenCalledWith(expect.stringContaining("CIRCLE('ICRS',12.5,-30.25,0.0333333)"), undefined);
         expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function));
         expect(rs.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
             expect.objectContaining({fileId: 7, fileInfo: expect.objectContaining({name: "SIMBAD_ICRS_12.5_-30.25_2arcmin"}), query: simbadSource}),
@@ -297,7 +297,7 @@ describe("CatalogApiService source-driven loading", () => {
         const fileIds = await loading;
 
         expect(fileIds).toEqual([9]);
-        expect(query).toHaveBeenCalledWith({x: "12.5", y: "-30.25"}, 2, RadiusUnits.ARCMINUTES, 500, ["I/355/gaiadr3"]);
+        expect(query).toHaveBeenCalledWith({x: "12.5", y: "-30.25"}, 2, RadiusUnits.ARCMINUTES, 500, ["I/355/gaiadr3"], undefined);
         expect(catalogStore.open).toHaveBeenCalledWith(frame, expect.any(Function));
         expect(rs.mocked(CatalogOnlineQueryProfileStore)).toHaveBeenCalledWith(
             expect.objectContaining({fileId: 9, fileInfo: expect.objectContaining({name: "VizieR_ICRS_I/355/gaiadr3_2arcmin"}), query: expect.objectContaining({center: vizierSource.center, radius: 2, table: "I/355/gaiadr3"})}),
@@ -325,5 +325,68 @@ describe("CatalogApiService source-driven loading", () => {
         await expect(service.loadSimbadCatalog(simbadSource)).rejects.toThrow("query canceled");
         expect(rs.mocked(CatalogOnlineQueryProfileStore)).not.toHaveBeenCalled();
         expect(appStore.dialogStore.hideDialog).not.toHaveBeenCalled();
+    });
+});
+
+describe("CatalogApiService queries with a signal", () => {
+    const source: WorkspaceCatalogQuerySource = {type: "simbad", center: {x: 12.5, y: -30.25}, system: CatalogSystemType.ICRS, radius: 2, radiusUnits: RadiusUnits.ARCMINUTES, maxObjects: 500};
+    const hideDialog = rs.fn();
+
+    beforeEach(() => {
+        hideDialog.mockClear();
+        const frame = {frameInfo: {fileId: 4}};
+        Object.assign(AppStore.Instance, {activeFrame: frame, getFrame: () => frame, dialogStore: {hideDialog}});
+        Object.assign(CatalogStore.Instance, {open: mockCatalogOpen(7), catalogProfileStores: new Map()});
+        Object.assign(CatalogApiProcessing, {processSimbadMetaData: () => [], processSimbadData: () => new Map(), processVizierData: () => new Map()});
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    /** Answers a request with an object of SIMBAD, or rejects it when it is cancelled first. */
+    function mockGet() {
+        let answer: () => void = () => {};
+        const get = rs.spyOn(axios, "get").mockImplementation(
+            (_url, config) =>
+                new Promise((resolve, reject) => {
+                    answer = () => resolve({status: 200, data: {metadata: [], data: [["source"]]}});
+                    config?.signal?.addEventListener?.("abort", () => reject(new axios.CanceledError()));
+                })
+        );
+        return {get, answer: () => answer()};
+    }
+
+    test("leaves the dialog open, and is not canceled with the query of the dialog", async () => {
+        const service = new CatalogApiService();
+        const {get, answer} = mockGet();
+        const loading = service.loadSimbadCatalog(source, 4, new AbortController().signal);
+        service.cancelQuery(CatalogDatabase.SIMBAD);
+        answer();
+
+        expect(await loading).toEqual({dataSize: 1, fileId: 7});
+        expect(get.mock.calls[0][1]).not.toHaveProperty("cancelToken");
+        expect(hideDialog).not.toHaveBeenCalled();
+    });
+
+    test("cancels only its own request", async () => {
+        const service = CatalogApiService.Instance;
+        mockGet();
+        const reset = rs.spyOn(service, "resetCancelTokenSource");
+        const abort = new AbortController();
+        const loading = service.loadSimbadCatalog(source, 4, abort.signal);
+        abort.abort();
+
+        await expect(loading).rejects.toSatisfy(axios.isCancel);
+        // A new token would make a running query of the dialog impossible to cancel.
+        expect(reset).not.toHaveBeenCalled();
+    });
+
+    test("throws the error of a VizieR search, and keeps the keywords as one parameter", async () => {
+        const service = new CatalogApiService();
+        const get = rs.spyOn(axios, "get").mockRejectedValue(new Error("Network Error"));
+
+        await expect(service.searchVizierTables({x: "1", y: "2"}, 1, RadiusUnits.DEGREES, "dust & gas", new AbortController().signal)).rejects.toThrow("Details: Network Error");
+        expect(new URL(get.mock.calls[0][0]).searchParams.get("-words")).toBe("dust & gas");
     });
 });

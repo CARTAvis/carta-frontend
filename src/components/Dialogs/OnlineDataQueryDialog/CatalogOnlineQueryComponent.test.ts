@@ -49,6 +49,7 @@ rs.mock("stores", () => ({
     MirrorSiteStore: {Instance: MOCK_MIRROR_STORE}
 }));
 rs.mock("utilities", () => ({
+    ...rs.requireActual<typeof SimbadObject>("../../../utilities/catalog/simbadObject"),
     NUMBER_FORMAT_LABEL: new Map(),
     clamp: rs.fn(),
     getFormattedWCSPoint: rs.fn(),
@@ -60,6 +61,8 @@ import {AppToaster, ErrorToast} from "components/Shared";
 import {CatalogDatabase} from "enums";
 import {CatalogApiService} from "services";
 import {CatalogOnlineQueryStore} from "stores";
+
+import type * as SimbadObject from "../../../utilities/catalog/simbadObject";
 
 import {CatalogQueryComponent} from "./CatalogOnlineQueryComponent";
 

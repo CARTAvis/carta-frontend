@@ -109,8 +109,13 @@ export class CatalogApiService {
         return `SELECT Top ${maxObjects} *, DISTANCE(POINT('ICRS', ${center.x},${center.y}), POINT('ICRS', ra, dec)) as dist FROM basic WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',${center.x},${center.y},${radius}))=1 AND ra IS NOT NULL AND dec IS NOT NULL order by dist`;
     }
 
-    /** Load a SIMBAD catalog from the parameters captured when the request was made. */
-    public loadSimbadCatalog = async (source: WorkspaceCatalogQuerySource, targetFrameId?: number): Promise<{dataSize: number; fileId?: number}> => {
+    /**
+     * Load a SIMBAD catalog from the parameters captured when the request was made.
+     *
+     * @param signal - cancels the query. A query with a signal is not one of the dialog: the dialog
+     * stays open when the catalog has loaded, and its Cancel button does not stop the query.
+     */
+    public loadSimbadCatalog = async (source: WorkspaceCatalogQuerySource, targetFrameId?: number, signal?: AbortSignal): Promise<{dataSize: number; fileId?: number}> => {
         if (!CatalogApiService.hasValidSource(source, "simbad")) {
             return {dataSize: 0};
         }
@@ -119,11 +124,15 @@ export class CatalogApiService {
             AppToaster.show(ErrorToast("Please load an image file"));
             throw new Error("No image file");
         }
-        return this.appendSimbadCatalog(CatalogApiService.simbadQuery(source), source, frameId);
+        return this.appendSimbadCatalog(CatalogApiService.simbadQuery(source), source, frameId, signal);
     };
 
-    /** Load selected VizieR tables without reading mutable query-dialog state after dispatch. */
-    public loadVizierCatalogs = async (source: WorkspaceCatalogQuerySource, tableNames: string[], targetFrameId?: number): Promise<number[]> => {
+    /**
+     * Load selected VizieR tables without reading mutable query-dialog state after dispatch.
+     *
+     * @param signal - cancels the query, as for `loadSimbadCatalog`.
+     */
+    public loadVizierCatalogs = async (source: WorkspaceCatalogQuerySource, tableNames: string[], targetFrameId?: number, signal?: AbortSignal): Promise<number[]> => {
         if (!CatalogApiService.hasValidSource(source, "vizier") || !tableNames?.length || tableNames.some(name => !name?.trim())) {
             return [];
         }
@@ -133,13 +142,13 @@ export class CatalogApiService {
             throw new Error("No image file");
         }
         const point: WCSPoint2D = {x: String(source.center.x), y: String(source.center.y)};
-        const resources = await this.queryVizierSource(point, source.radius, source.radiusUnits, source.maxObjects, tableNames);
-        return this.appendVizierCatalog(resources, source, frameId);
+        const resources = await this.queryVizierSource(point, source.radius, source.radiusUnits, source.maxObjects, tableNames, signal);
+        return this.appendVizierCatalog(resources, source, frameId, signal);
     };
 
-    public getSimbadCatalog = (query: string): Promise<AxiosResponse<any>> => {
+    public getSimbadCatalog = (query: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
         const encoded = encodeURIComponent(query);
-        return this.getFromActiveMirror(this.axiosInstanceSimbad, CatalogDatabase.SIMBAD, `sync?request=doQuery&lang=adql&format=json&query=${encoded}`);
+        return this.getFromActiveMirror(this.axiosInstanceSimbad, CatalogDatabase.SIMBAD, `sync?request=doQuery&lang=adql&format=json&query=${encoded}`, signal);
     };
 
     /**
@@ -235,7 +244,7 @@ export class CatalogApiService {
         };
     };
 
-    private getFromActiveMirror = (instance: AxiosInstance, database: CatalogDatabase, path: string): Promise<AxiosResponse<any>> => {
+    private getFromActiveMirror = (instance: AxiosInstance, database: CatalogDatabase, path: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
         try {
             const activeMirrorUrl = this.getActiveMirrorUrl(database);
             // Take the set now. If the request times out after a later call replaced the set, the
@@ -244,7 +253,9 @@ export class CatalogApiService {
             if (timedOutMirrors?.has(activeMirrorUrl)) {
                 return Promise.reject(this.createMirrorTimeoutError(activeMirrorUrl, true));
             }
-            return instance.get(this.joinUrl(activeMirrorUrl, path), {timeout: CatalogApiService.QUERY_TIMEOUT_MS, transitional: {clarifyTimeoutError: true}}).catch(error => {
+            // The Cancel button of the dialog cancels every request of `instance`.
+            const client = signal ? axios : instance;
+            return client.get(this.joinUrl(activeMirrorUrl, path), {timeout: CatalogApiService.QUERY_TIMEOUT_MS, transitional: {clarifyTimeoutError: true}, signal}).catch(error => {
                 if (axios.isCancel(error)) {
                     throw error;
                 }
@@ -351,8 +362,8 @@ export class CatalogApiService {
         return request.toString();
     };
 
-    public queryVizierTableName = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, keyWords: string): Promise<Map<string, VizierResource>> => {
-        let resources: Map<string, VizierResource> = new Map();
+    /** Returns the VizieR tables with sources in a cone, by name. It throws when the search fails. */
+    public searchVizierTables = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, keyWords: string, signal?: AbortSignal): Promise<Map<string, VizierResource>> => {
         const radiusUnits = this.getRadiusUnits(unit);
         // http://cdsarc.u-strasbg.fr/doc/asu-summary.htx
         // _RA, _DE are a shorthand for _RA(J2000,J2000), _DE(J2000,J2000)
@@ -360,14 +371,18 @@ export class CatalogApiService {
         // when use -meta.max to limit the return data size, the API will not return the correct result.
         let query = `votable?-c=${point.x} ${point.y}&-c.eq=J2000&-c.${radiusUnits}=${radius}&-corr=pos&-out.meta=hud&-meta.all=1&-meta.max=100000`;
         if (keyWords) {
-            query = `${query}&-words=${keyWords}`;
+            query = `${query}&-words=${encodeURIComponent(keyWords)}`;
         }
+        const response = await this.getFromActiveMirror(this.axiosInstanceVizier, CatalogDatabase.VIZIER, query, signal);
+        return response?.status === 200 && response?.data ? CatalogApiProcessing.processVizierData(response.data) : new Map();
+    };
+
+    /** Returns the VizieR tables with sources in a cone, for the dialog. It shows an error to the user, and then returns no tables. */
+    public queryVizierTableName = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, keyWords: string): Promise<Map<string, VizierResource>> => {
+        let resources: Map<string, VizierResource> = new Map();
 
         try {
-            const response = await this.getFromActiveMirror(this.axiosInstanceVizier, CatalogDatabase.VIZIER, query);
-            if (response?.status === 200 && response?.data) {
-                resources = CatalogApiProcessing.processVizierData(response.data);
-            }
+            resources = await this.searchVizierTables(point, radius, unit, keyWords);
         } catch (error) {
             if (axios.isCancel(error)) {
                 if (error?.message) {
@@ -383,7 +398,7 @@ export class CatalogApiService {
         return resources;
     };
 
-    public queryVizierSource = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, max: number, tableNames: string[]): Promise<Map<string, VizierResource>> => {
+    public queryVizierSource = async (point: WCSPoint2D, radius: number, unit: RadiusUnits, max: number, tableNames: string[], signal?: AbortSignal): Promise<Map<string, VizierResource>> => {
         let resources: Map<string, VizierResource> = new Map();
         const radiusUnits = this.getRadiusUnits(unit);
         let sourceString = "-source=";
@@ -395,12 +410,12 @@ export class CatalogApiService {
         const query = `votable?${sourceString}&-c=${point.x} ${point.y}&-c.eq=J2000&-c.${radiusUnits}=${radius}&-out.max=${max}&-sort=_r&-corr=pos&-out.all&-out.add=_r,_RA,_DE&-oc.form=d&-out.meta=hud`;
 
         try {
-            const response = await this.getFromActiveMirror(this.axiosInstanceVizier, CatalogDatabase.VIZIER, query);
+            const response = await this.getFromActiveMirror(this.axiosInstanceVizier, CatalogDatabase.VIZIER, query, signal);
             if (response?.status === 200 && response?.data) {
                 resources = CatalogApiProcessing.processVizierData(response.data);
             }
         } catch (error) {
-            if (axios.isCancel(error)) {
+            if (axios.isCancel(error) && !signal) {
                 CatalogApiService.Instance.resetCancelTokenSource(CatalogDatabase.VIZIER);
             }
             throw error;
@@ -409,7 +424,7 @@ export class CatalogApiService {
     };
 
     /** @returns the file id of every catalog that was loaded. */
-    private appendVizierCatalog = async (resources: Map<string, VizierResource>, source: WorkspaceCatalogQuerySource, targetFrameId: number): Promise<number[]> => {
+    private appendVizierCatalog = async (resources: Map<string, VizierResource>, source: WorkspaceCatalogQuerySource, targetFrameId: number, signal?: AbortSignal): Promise<number[]> => {
         const frame = AppStore.Instance.getFrame(targetFrameId);
         if (!frame) {
             AppToaster.show(ErrorToast("Please load an image file"));
@@ -417,6 +432,9 @@ export class CatalogApiService {
         }
         const fileIds: number[] = [];
         for (const element of resources.values()) {
+            if (signal?.aborted) {
+                break;
+            }
             const fileId = await CatalogStore.Instance.open(frame, async catalogFileId => {
                 const {headers, dataMap, size} = CatalogApiProcessing.processVizierTableData(element.table.tableElement);
                 const coosy: CARTA.Coosys.$Properties = {system: element.coosys.system};
@@ -437,18 +455,20 @@ export class CatalogApiService {
                 return new CatalogOnlineQueryProfileStore(catalogInfo, headers, dataMap, CatalogType.VIZIER);
             });
             if (fileId !== undefined) {
-                this.onCatalogLoaded(fileId);
+                this.onCatalogLoaded(fileId, !signal);
                 fileIds.push(fileId);
             }
         }
         return fileIds;
     };
 
-    /** What the online query dialog does once one of its catalogs has been opened. */
-    private onCatalogLoaded(fileId: number): void {
+    /** What follows once a catalog of an online query has been opened. */
+    private onCatalogLoaded(fileId: number, shouldHideDialog: boolean): void {
         const profileStore = CatalogStore.Instance.catalogProfileStores.get(fileId);
         TelemetryService.Instance.addTelemetryEntry(TelemetryAction.CatalogLoading, {column: profileStore?.catalogHeader.length, row: profileStore?.catalogInfo.dataSize, remote: true});
-        AppStore.Instance.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+        if (shouldHideDialog) {
+            AppStore.Instance.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+        }
     }
 
     public resetCancelTokenSource(type: CatalogDatabase) {
@@ -462,7 +482,7 @@ export class CatalogApiService {
     }
 
     /** @returns how many rows the query returned, and the file id of the catalog it was loaded as. */
-    private appendSimbadCatalog = async (query: string, source: WorkspaceCatalogQuerySource, targetFrameId: number): Promise<{dataSize: number; fileId?: number}> => {
+    private appendSimbadCatalog = async (query: string, source: WorkspaceCatalogQuerySource, targetFrameId: number, signal?: AbortSignal): Promise<{dataSize: number; fileId?: number}> => {
         const frame = AppStore.Instance.getFrame(targetFrameId);
         if (!frame) {
             AppToaster.show(ErrorToast("Please load an image file"));
@@ -473,13 +493,13 @@ export class CatalogApiService {
         let dataSize = 0;
         try {
             loadedFileId = await CatalogStore.Instance.open(frame, async catalogFileId => {
-                const response = await this.getSimbadCatalog(query);
+                const response = await this.getSimbadCatalog(query, signal);
                 dataSize = response?.data?.data?.length;
                 if (response?.status !== 200 || !response?.data?.data?.length) {
                     return undefined;
                 }
                 const headers = CatalogApiProcessing.processSimbadMetaData(response.data?.metadata);
-                const columnData = CatalogApiProcessing.processSimbadData(response.data?.data, headers);
+                const columnData = CatalogApiProcessing.processSimbadData(response.data?.data, headers, frame);
                 const coosys: CARTA.Coosys.$Properties = {system: source.system};
                 const fileName = `${CatalogDatabase.SIMBAD}_${source.system}_${source.center.x}_${source.center.y}_${source.radius}${source.radiusUnits}`;
                 const catalogFileInfo: CARTA.CatalogFileInfo.$Properties = {
@@ -498,10 +518,10 @@ export class CatalogApiService {
                 return new CatalogOnlineQueryProfileStore(catalogInfo, headers, columnData, CatalogType.SIMBAD);
             });
             if (loadedFileId !== undefined) {
-                this.onCatalogLoaded(loadedFileId);
+                this.onCatalogLoaded(loadedFileId, !signal);
             }
         } catch (error) {
-            if (axios.isCancel(error)) {
+            if (axios.isCancel(error) && !signal) {
                 CatalogApiService.Instance.resetCancelTokenSource(CatalogDatabase.SIMBAD);
             }
             throw error;

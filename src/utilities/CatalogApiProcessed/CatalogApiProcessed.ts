@@ -60,24 +60,23 @@ export class CatalogApiProcessing {
         return headers;
     }
 
-    public static processSimbadData(data: [], headers: CARTA.CatalogHeader.$Properties[]): Map<number, ProcessedColumnData> {
+    public static processSimbadData(data: [], headers: CARTA.CatalogHeader.$Properties[], frame = AppStore.Instance.activeFrame): Map<number, ProcessedColumnData> {
         const dataMap = new Map<number, ProcessedColumnData>();
         const raIndex = headers.filter(header => header.name === "ra")[0]?.columnIndex ?? NaN;
         const decIndex = headers.filter(header => header.name === "dec")[0]?.columnIndex ?? NaN;
 
-        const activeFrame = AppStore.Instance.activeFrame;
-        if (!activeFrame) {
+        if (!frame) {
             console.warn("No active frame to process Simbad data.");
             return dataMap;
         }
 
         const raformat = `${NumberFormatType.HMS}.${6}`;
         const deformat = `${NumberFormatType.DMS}.${6}`;
-        const wcsCopy = AST.copy(activeFrame.wcsInfo);
-        if (activeFrame.isXY || activeFrame.isYX) {
+        const wcsCopy = AST.copy(frame.wcsInfo);
+        if (frame.isXY || frame.isYX) {
             AST.set(wcsCopy, `System=${SystemType.ICRS}`);
-            AST.set(wcsCopy, `Format(${activeFrame.dirX})=${activeFrame.isXY ? `${raformat}` : `${deformat}`}`);
-            AST.set(wcsCopy, `Format(${activeFrame.dirY})=${activeFrame.isXY ? `${deformat}` : `${raformat}`}`);
+            AST.set(wcsCopy, `Format(${frame.dirX})=${frame.isXY ? `${raformat}` : `${deformat}`}`);
+            AST.set(wcsCopy, `Format(${frame.dirY})=${frame.isXY ? `${deformat}` : `${raformat}`}`);
         }
         const fraction = Math.PI / 180.0;
 

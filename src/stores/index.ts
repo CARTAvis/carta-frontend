@@ -34,6 +34,7 @@ export * from "./Scripting/CodeJob";
 export * from "./Scripting/ContourJob";
 export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/JobWatch";
+export * from "./Scripting/OnlineCatalogJobs";
 export * from "./Scripting/ScriptingAnimation";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingRegions";
