@@ -351,6 +351,18 @@ describe("the rule for the clip range", () => {
         expect(renderConfig.clipRule).toBe(ClipRule.ZSCALE);
     });
 
+    test("the range is that of the channel, except a custom one and that of the cube", () => {
+        const renderConfig = createClipped();
+        expect(renderConfig.isRangeOfChannel).toBe(true);
+        renderConfig.setPercentileRank(99);
+        expect(renderConfig.isRangeOfChannel).toBe(true);
+        renderConfig.setUseCubeHistogram(true);
+        expect(renderConfig.isRangeOfChannel).toBe(false);
+        renderConfig.setUseCubeHistogram(false);
+        renderConfig.setCustomScale(0, 1);
+        expect(renderConfig.isRangeOfChannel).toBe(false);
+    });
+
     test("a new image, and a new polarization, shows the percentile first", () => {
         const preference = {percentile: 100, clipRule: ClipRule.AUTO, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
         const renderConfig = new RenderConfigStore(preference, {polarizations: [1, 2]} as unknown as FrameStore);

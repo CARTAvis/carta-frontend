@@ -150,11 +150,17 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             return;
         }
 
+        // Keep the last page of a channel map until the clip range of the new page is known. Otherwise its colors would change soon after.
+        const {channelMapStore, pixelRatio} = AppStore.Instance;
+        const hasSameSize = canvas.width === Math.max(1, renderWidth * pixelRatio) && canvas.height === Math.max(1, renderHeight * pixelRatio);
+        if (channel && channelMapStore.isWaitingForRange && hasSameSize) {
+            return;
+        }
+
         if (baseFrame) {
             this.updateCanvasSize(baseFrame, renderWidth, renderHeight, numImageColumns, numImageRows);
         }
 
-        const pixelRatio = AppStore.Instance.pixelRatio;
         const column = this.props.column;
         const row = this.props.row;
         const xOffset = column * renderWidth * pixelRatio;
@@ -589,6 +595,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
                 };
                 const ratio = appStore.imageRatio;
                 const channels = this.props.channel && appStore.channelMapStore.channelsOf(frame);
+                const isWaitingForRange = this.props.channel && appStore.channelMapStore.isWaitingForRange;
             }
         }
         if (this.props.image?.type === ImageType.COLOR_BLENDING) {

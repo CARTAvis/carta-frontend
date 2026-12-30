@@ -1,4 +1,4 @@
-import {debounce, throttle} from "lodash";
+import {throttle} from "lodash";
 import {action, autorun, computed, makeObservable, observable, reaction} from "mobx";
 
 import {ImageType} from "enums";
@@ -46,9 +46,9 @@ export class ChannelMapStore {
             channelArray => {
                 const frame = this.displayedFrame;
                 if (this.isChannelMapEnabled && channelArray.length && frame?.requiredChannel !== undefined && !channelArray.includes(frame.requiredChannel)) {
-                    this.debouncedSetActiveChannel(frame, channelArray[0]);
+                    this.throttledSetActiveChannel(frame, channelArray[0]);
                 } else {
-                    this.debouncedSetActiveChannel.cancel();
+                    this.throttledSetActiveChannel.cancel();
                 }
             }
         );
@@ -98,8 +98,9 @@ export class ChannelMapStore {
     @observable color: string = ChannelMapStore.DEFAULT_LABEL_COLOR;
 
     private throttledRequestChannels = throttle(() => this.requestChannels(), 100);
-    private debouncedSetActiveChannel = debounce((frame: FrameStore, channel: number) => {
-        // The user can switch to another image during the delay.
+    /** At once for the first new page, so that its histogram comes with its tiles. Then at intervals, while the user goes through many pages. */
+    private throttledSetActiveChannel = throttle((frame: FrameStore, channel: number) => {
+        // The user can switch to another image before a delayed call.
         if (frame === this.displayedFrame && !this.channelArray.includes(frame.requiredChannel)) {
             frame.setChannel(channel);
         }
@@ -141,7 +142,7 @@ export class ChannelMapStore {
         }
         this.isChannelMapEnabled = isEnabled;
         if (!isEnabled) {
-            this.debouncedSetActiveChannel.cancel();
+            this.throttledSetActiveChannel.cancel();
             TileService.Instance.hideChannelMap();
             AppStore.Instance.frames.forEach(frame => frame.mapLines.clear());
         }
@@ -348,6 +349,16 @@ export class ChannelMapStore {
     /** All images that the map draws something of. */
     @computed get mappedFrames(): FrameStore[] {
         return Array.from(new Set([...this.streamedFrames, ...this.contourFrames, ...this.vectorOverlayFrames]));
+    }
+
+    /**
+     * Whether the clip range of a shown image will change for the channels in view, because the histogram of its new channel or the
+     * quantiles for its clip rule are not here yet. All panels have one range, which follows the channel of the image.
+     */
+    @computed get isWaitingForRange(): boolean {
+        const channel = this.displayedFrame?.requiredChannel;
+        const isPageNew = channel !== undefined && !this.channelArray.includes(channel);
+        return this.isChannelMapEnabled && this.streamedFrames.some(({requiredChannel, renderConfig}) => renderConfig.isRangeOfChannel && (isPageNew || renderConfig.histChannel !== requiredChannel || renderConfig.isClipRulePending));
     }
 
     @computed private get matchedChannels(): Map<FrameStore, number[]> {

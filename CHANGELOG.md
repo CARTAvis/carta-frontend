@@ -92,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 * Fixed the image changing at an uneven rate while the channel slider is dragged, sometimes twice in a short time.
+* Fixed the colors of a channel map changing shortly after a new page is shown.
 * Fixed the Image View Settings scrolling the tabs and the settings together. The window is also high enough now to show all tabs.
 * Fixed the state of the connection and the notices at the top right leaving a narrow window. The toolbar scrolls sideways instead, and fades out where more tools are hidden.
 * Fixed regions being removed when matching to a reference image that cannot show them. They are kept, with a message, and come back when the matching stops.

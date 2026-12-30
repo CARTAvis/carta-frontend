@@ -2440,6 +2440,7 @@ export class AppStore {
                 return;
             }
 
+            const isSameStokes = frame.stokes === update.stokes;
             frame.channel = update.channel;
             frame.stokes = update.stokes;
 
@@ -2450,10 +2451,10 @@ export class AppStore {
             const quality = this.preferenceStore.imageCompressionQuality;
             if (this.channelMapStore.isChannelMapEnabled) {
                 // The backend must know the map before the new channel. Otherwise it drops the tiles that it still owes. A map of an
-                // image without a plane, such as after a reconnect, sends the plane first.
+                // image without a plane, such as after a reconnect, sends the plane first. A map of another Stokes has to come after its plane.
                 const {fileId} = frame.frameInfo;
                 const isPlaneKnown = this.tileService.hasPlane(fileId);
-                if (this.channelMapStore.streamedFrames.includes(frame) && !this.tileService.isChannelMapShown(fileId)) {
+                if (this.channelMapStore.streamedFrames.includes(frame) && (isSameStokes || !this.tileService.isChannelMapShown(fileId))) {
                     this.channelMapStore.requestChannels();
                 }
                 if (isPlaneKnown || !this.tileService.hasPlane(fileId)) {
@@ -4558,6 +4559,7 @@ export class AppStore {
     /**
      * Returns what the image view still waits for: "tiles", "channel", "axisPositions", "contours", "vectorOverlay", "catalogs" or "pvPreview".
      * "channel" means that a shown image has not reached the channel or the Stokes that it is set to. Its tiles may not have been asked for yet.
+     * For a channel map, it means that the clip range of the new page is not known yet.
      */
     @computed get pendingDrawing(): string[] {
         const frames = this.imageViewConfigStore.visibleFrames;
@@ -4570,6 +4572,9 @@ export class AppStore {
         // A channel map shows other channels, and an animation follows its own.
         const isChannelKnown = !isChannelMapEnabled && !this.animatorStore.isAnimationActive;
         if (isChannelKnown && frames.some(frame => frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+            pending.push("channel");
+        }
+        if (this.channelMapStore.isWaitingForRange) {
             pending.push("channel");
         }
         if ((isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).some(frame => frame.axisPlaces.isMoving)) {

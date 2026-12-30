@@ -271,6 +271,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     }
 
+    /** Whether the clip range is chosen for the shown channel. It is not for a custom range, and for the range of the cube. */
+    @computed get isRangeOfChannel(): boolean {
+        return !this.isUsingCubeHistogram && (this.clipRule !== null || this.selectedPercentileVal > 0);
+    }
+
     /** What the clip range is chosen from. The histogram of the image is used until that of the region is there. */
     @computed get clipHistogram() {
         return this.clipRegionHistogram ?? this.histogram;

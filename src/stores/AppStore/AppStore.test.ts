@@ -1121,15 +1121,19 @@ describe("AppStore.updateChannels in a channel map", () => {
         rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => calls.push("plane"));
         rs.spyOn(appStore.channelMapStore, "displayedFrame", "get").mockReturnValue(frame);
         rs.spyOn(appStore.channelMapStore, "requestChannels").mockImplementation(() => calls.push("map"));
-        const isShown = rs.spyOn(appStore.tileService, "isChannelMapShown").mockReturnValue(false);
         rs.spyOn(appStore.tileService, "hasPlane").mockReturnValue(true);
         runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
 
         appStore.updateChannels([{frame, channel: 5, stokes: 0}]);
-        isShown.mockReturnValue(true);
         appStore.updateChannels([{frame, channel: 6, stokes: 0}]);
 
-        expect(calls).toEqual(["map", "plane", "plane"]);
+        expect(calls).toEqual(["map", "plane", "map", "plane"]);
+
+        // The backend would drop the tiles of another Stokes that it does not know yet.
+        calls.length = 0;
+        rs.spyOn(appStore.tileService, "isChannelMapShown").mockReturnValue(true);
+        appStore.updateChannels([{frame, channel: 6, stokes: 1}]);
+        expect(calls).toEqual(["plane"]);
         expect(frame.channel).toBe(6);
         runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
         rs.restoreAllMocks();

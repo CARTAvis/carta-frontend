@@ -15,74 +15,95 @@ rs.mock("services", () => ({NO_CHANNEL: -1, TileService: {Instance: {hideChannel
 
 const NO_LINES = {contours: [], vectors: []};
 
-test("a delayed channel change does not reach the image that the user switches to", () => {
-    rs.useFakeTimers();
-    const createFrame = () => {
-        const frame = {
+/** A store with one panel of the first image, and the channels that the images are set to */
+function createPagedMap() {
+    const channelsSet: number[][] = [[], []];
+    const createFrame = (index: number) => {
+        const frame = observable({
             channel: 0,
             requiredChannel: 0,
             frameInfo: {fileInfoExtended: {depth: 12}},
-            setChannel: rs.fn((channel: number) => {
-                frame.requiredChannel = channel;
-            })
-        };
+            renderConfig: {histChannel: 0, isRangeOfChannel: true, isClipRulePending: false},
+            setChannel: (channel: number) => {
+                channelsSet[index].push(channel);
+                runInAction(() => (frame.requiredChannel = channel));
+            }
+        });
         return frame;
     };
-    const frames = [createFrame(), createFrame()];
+    const frames = [0, 1].map(createFrame);
     const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frames[0]}]}, {}, {deep: false});
     Object.assign(AppStore.Instance, {imageViewConfigStore});
     const store = new ChannelMapStore();
     store.setChannelMapEnabled(true);
     store.setNumColumns(1);
     store.setNumRows(1);
+    return {frames, imageViewConfigStore, store, channelsSet};
+}
 
+test("a new page sets the channel at once, and quick pages only the last one", () => {
+    rs.useFakeTimers();
+    const {store, channelsSet} = createPagedMap();
     store.setStartChannel(3);
-    rs.advanceTimersByTime(200);
-    expect(frames[0].setChannel).toHaveBeenCalledWith(3);
-
-    frames[0].setChannel.mockClear();
-    frames[0].requiredChannel = 0;
+    expect(channelsSet).toEqual([[3], []]);
+    store.setStartChannel(4);
     store.setStartChannel(5);
-    store.setStartChannel(0);
+    expect(channelsSet).toEqual([[3], []]);
     rs.advanceTimersByTime(200);
-    expect(frames[0].setChannel).not.toHaveBeenCalled();
+    expect(channelsSet).toEqual([[3, 5], []]);
+    rs.useRealTimers();
+});
 
-    store.setStartChannel(6);
+test("a delayed channel change does not reach a closed map or the image that the user switches to", () => {
+    rs.useFakeTimers();
+    const {frames, imageViewConfigStore, store, channelsSet} = createPagedMap();
+    store.setStartChannel(3);
+    store.setStartChannel(4);
     store.setChannelMapEnabled(false);
-    rs.advanceTimersByTime(200);
-    expect(frames[0].setChannel).not.toHaveBeenCalled();
+    rs.advanceTimersByTime(400);
+    expect(channelsSet).toEqual([[3], []]);
 
     store.setChannelMapEnabled(true);
-    store.setStartChannel(4);
+    store.setStartChannel(6);
+    store.setStartChannel(7);
     runInAction(() => (imageViewConfigStore.visibleImages = [{type: ImageType.FRAME, store: frames[1]}]));
-    rs.advanceTimersByTime(200);
-    frames.forEach(frame => expect(frame.setChannel).not.toHaveBeenCalledWith(4));
+    rs.advanceTimersByTime(400);
+    expect(channelsSet[0]).not.toContain(7);
+    expect(channelsSet[1]).not.toContain(7);
     rs.useRealTimers();
 });
 
 test("a delayed channel change does not overwrite a channel chosen on the new page", () => {
     rs.useFakeTimers();
-    const frame = {
-        channel: 0,
-        requiredChannel: 0,
-        frameInfo: {fileInfoExtended: {depth: 12}},
-        setChannel: rs.fn((channel: number) => {
-            frame.requiredChannel = channel;
-        })
-    };
-    const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frame}]}, {}, {deep: false});
-    Object.assign(AppStore.Instance, {imageViewConfigStore});
-    const store = new ChannelMapStore();
-    store.setChannelMapEnabled(true);
+    const {frames, store, channelsSet} = createPagedMap();
     store.setNumColumns(2);
     store.setNumRows(2);
-
     store.setStartChannel(4);
-    frame.requiredChannel = 5;
-    rs.advanceTimersByTime(200);
-
-    expect(frame.setChannel).not.toHaveBeenCalledWith(4);
+    store.setStartChannel(8);
+    frames[0].setChannel(9);
+    rs.advanceTimersByTime(400);
+    expect(channelsSet[0]).toEqual([4, 9]);
     rs.useRealTimers();
+});
+
+test("waits for the clip range of a new page, but not for a range that stays", () => {
+    const {frames, store} = createPagedMap();
+    const {renderConfig} = frames[0];
+    const change = (changes: Partial<typeof renderConfig>) => {
+        runInAction(() => Object.assign(renderConfig, changes));
+        return store.isWaitingForRange;
+    };
+    expect(store.isWaitingForRange).toBe(false);
+    store.setStartChannel(3);
+    expect(store.isWaitingForRange).toBe(true);
+    expect(change({isRangeOfChannel: false})).toBe(false);
+    expect(change({isRangeOfChannel: true})).toBe(true);
+    // The quantiles of a clip rule come after the histogram.
+    expect(change({histChannel: 3, isClipRulePending: true})).toBe(true);
+    expect(change({isClipRulePending: false})).toBe(false);
+    expect(change({histChannel: 2})).toBe(true);
+    store.setChannelMapEnabled(false);
+    expect(store.isWaitingForRange).toBe(false);
 });
 
 test("an earlier channel that is shown late does not move the map, and the channel that the user asks for does", () => {
