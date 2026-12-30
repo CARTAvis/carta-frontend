@@ -95,6 +95,23 @@ describe("StreamingRowSource", () => {
         expect(source.activeQuery.filters.texts).toEqual(new Map([["FLUX", "> 1"]]));
     });
 
+    test("asks for the order of the file when the sorting is turned off", () => {
+        const source = openSource();
+        respond(source, source.sortBy("RA", CARTA.SortingType.Ascending));
+        respond(source, source.sortBy("RA", CARTA.SortingType.Descending));
+
+        const clearRequest = source.sortBy("RA", null);
+        const request = wire(clearRequest);
+
+        // An empty sorting type means ascending in the message, so the column has to be left out
+        expect(source.activeQuery.sortColumn).toBeNull();
+        expect(request?.sortColumn ?? "").toBe("");
+
+        respond(source, clearRequest);
+        const nextPage = wire(source.loadMore(COLUMNS));
+        expect(nextPage?.sortColumn ?? "").toBe("");
+    });
+
     test("fetches columns for every row loaded so far, keeping the rows shown", () => {
         const source = openSource();
         respond(source, source.loadMore(COLUMNS));

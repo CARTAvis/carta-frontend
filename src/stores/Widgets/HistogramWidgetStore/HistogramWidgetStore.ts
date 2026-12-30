@@ -1,10 +1,10 @@
 import {CARTA} from "carta-protobuf";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable} from "mobx";
+import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, runInAction} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {HistogramSettingsTabs, LineSettings, PlotType, Polarizations, RegionsType} from "enums";
 import {type ConfigurableStore, type Persisted, VALID_COORDINATES, type WorkspaceConfigurableWidget, type WorkspaceHistogramWidgetConfig, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspaceLayoutConfigurable} from "models";
-import {closeTo, isAutoColor} from "utilities";
+import {isAutoColor} from "utilities";
 
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "../LinePlotDataRange";
 import {RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
@@ -35,10 +35,27 @@ export interface HistogramWorkspaceLayoutConfig extends Omit<HistogramWidgetConf
     numBins?: number;
 }
 
+/**
+ * Returns a key of the bins and the pixel bounds of a histogram. Two configurations have the same key
+ * only when the backend makes the same histogram for them. The bounds are compared exactly, because
+ * the pixel values of an image can be of any size. The backend sends them back unchanged.
+ */
+export function getHistogramConfigKey(config: Pick<CARTA.HistogramConfig.$Properties, "fixedNumBins" | "numBins" | "fixedBounds" | "bounds"> | null | undefined): string {
+    const bins = config?.fixedNumBins ? (config.numBins ?? 0) : "auto";
+    const bounds = config?.fixedBounds ? `${config.bounds?.min ?? 0},${config.bounds?.max ?? 0}` : "auto";
+    return `bins:${bins};bounds:${bounds}`;
+}
+
+/** The key of a histogram with automatic bins and pixel bounds. */
+export const AUTO_HISTOGRAM_CONFIG_KEY = getHistogramConfigKey(null);
+
 export class HistogramWidgetStore
     extends RegionWidgetStore
     implements ConfigurableStore<HistogramWidgetConfig, Persisted<HistogramWidgetConfig>>, WorkspaceLayoutConfigurable<HistogramWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceHistogramWidgetConfig>
 {
+    /** The lowest number of bins on the slider. */
+    public static readonly MIN_NUM_BINS = 2;
+
     widgetId: string = "";
     protected override readonly canShowPvPreview = true;
     @observable settingsTabId: HistogramSettingsTabs = HistogramSettingsTabs.CONFIG;
@@ -73,11 +90,11 @@ export class HistogramWidgetStore
     @observable maxNumBins: number;
 
     // Config settings in the protobuf message
-    public isFixedNumBins: boolean;
-    public numBins: number | null | undefined;
-    public isFixedBounds: boolean;
-    public minPix: number | undefined;
-    public maxPix: number | undefined;
+    @observable isFixedNumBins: boolean;
+    @observable numBins: number | null | undefined;
+    @observable isFixedBounds: boolean;
+    @observable minPix: number | undefined;
+    @observable maxPix: number | undefined;
 
     // Cached histogram config settings
     private cachedMinPix: number;
@@ -204,6 +221,16 @@ export class HistogramWidgetStore
         this.maxNumBins = maxNumBins;
     };
 
+    /** Sets the end of the slider to twice the number of bins. The number of bins is not known before the first histogram arrives. */
+    @action resetMaxNumBins = () => {
+        this.maxNumBins = Math.max(this.currentNumBins ?? 0, HistogramWidgetStore.MIN_NUM_BINS) * 2;
+    };
+
+    /** The key of the histogram that the widget asks the backend for. */
+    @computed get configKey(): string {
+        return getHistogramConfigKey({fixedNumBins: this.isFixedNumBins, numBins: this.numBins, fixedBounds: this.isFixedBounds, bounds: {min: this.minPix, max: this.maxPix}});
+    }
+
     @computed get tabTitle(): string {
         if (!this.effectiveFrame) {
             return "Histogram";
@@ -302,13 +329,7 @@ export class HistogramWidgetStore
                 const maxPix = widgetStore.maxPix;
 
                 const histogramConfig = regionRequirements.histograms.find(
-                    config =>
-                        config.coordinate === coordinate &&
-                        config.fixedNumBins === isFixedNumBins &&
-                        config.numBins === numBins &&
-                        config.fixedBounds === isFixedBounds &&
-                        closeTo(config.bounds?.min ?? NaN, minPix ?? NaN) &&
-                        closeTo(config.bounds?.max ?? NaN, maxPix ?? NaN)
+                    config => config.coordinate === coordinate && config.fixedNumBins === isFixedNumBins && config.numBins === numBins && config.fixedBounds === isFixedBounds && config.bounds?.min === minPix && config.bounds?.max === maxPix
                 );
 
                 if (!histogramConfig) {
@@ -388,8 +409,8 @@ export class HistogramWidgetStore
                                 updatedConfig.fixedNumBins !== config.fixedNumBins ||
                                 updatedConfig.numBins !== config.numBins ||
                                 updatedConfig.fixedBounds !== config.fixedBounds ||
-                                !closeTo(updatedConfig.bounds?.min ?? NaN, config.bounds?.min ?? NaN) ||
-                                !closeTo(updatedConfig.bounds?.max ?? NaN, config.bounds?.max ?? NaN)
+                                updatedConfig.bounds?.min !== config.bounds?.min ||
+                                updatedConfig.bounds?.max !== config.bounds?.max
                             ) {
                                 diffList.push(updatedRegionRequirements);
                                 return;
@@ -413,7 +434,7 @@ export class HistogramWidgetStore
         this.isFixedBounds = false;
         this.minPix = 0;
         this.maxPix = 0;
-        this.maxNumBins = (this.effectiveFrame?.renderConfig.histogram?.numBins ?? NaN) * 2;
+        this.resetMaxNumBins();
 
         makeObservable(this);
 
@@ -421,23 +442,14 @@ export class HistogramWidgetStore
             autorun(() => {
                 // Update the config parameters
                 if (this.isAbleToGenerate) {
-                    if (this.isCurrentAutoBounds) {
-                        this.isFixedBounds = false;
-                        this.minPix = 0;
-                        this.maxPix = 0;
-                    } else {
-                        this.isFixedBounds = true;
-                        this.minPix = this.currentMinPix;
-                        this.maxPix = this.currentMaxPix;
-                    }
-
-                    if (this.isCurrentAutoBins) {
-                        this.isFixedNumBins = false;
-                        this.numBins = -1;
-                    } else {
-                        this.isFixedNumBins = true;
-                        this.numBins = this.currentNumBins;
-                    }
+                    const {isCurrentAutoBounds, currentMinPix, currentMaxPix, isCurrentAutoBins, currentNumBins} = this;
+                    runInAction(() => {
+                        this.isFixedBounds = !isCurrentAutoBounds;
+                        this.minPix = isCurrentAutoBounds ? 0 : currentMinPix;
+                        this.maxPix = isCurrentAutoBounds ? 0 : currentMaxPix;
+                        this.isFixedNumBins = !isCurrentAutoBins;
+                        this.numBins = isCurrentAutoBins ? -1 : currentNumBins;
+                    });
                 }
             })
         );
@@ -509,6 +521,7 @@ export class HistogramWidgetStore
         if (widgetSettings.autoBins === false && typeof widgetSettings.numBins === "number" && Number.isInteger(widgetSettings.numBins) && widgetSettings.numBins > 0) {
             this.setAutoBins(false);
             this.setNumBins(widgetSettings.numBins);
+            this.resetMaxNumBins();
         }
     };
 

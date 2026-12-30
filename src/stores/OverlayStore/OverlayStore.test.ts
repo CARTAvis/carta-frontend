@@ -79,6 +79,25 @@ function setPreference(key: PreferenceKeys, value: unknown) {
     runInAction(() => PreferenceStore.Instance.preferences.set(key, value));
 }
 
+describe("the tolerance of the overlay curves", () => {
+    beforeEach(() => {
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {}} as any);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test.each([0.1, 0.4, 0.5, 1.4, 2])("passes %s%% to AST as a fraction, without rounding it", tolerance => {
+        const overlay = createOverlay();
+
+        overlay.global.setTolerance(tolerance);
+
+        const fraction = overlay.global.styleString().match(/Tol=([^,]+)/)?.[1];
+        expect(Number(fraction)).toBeCloseTo(tolerance / 100, 10);
+    });
+});
+
 describe("the WCS overlay in the layout copy of a workspace", () => {
     beforeEach(() => {
         mockAppStore = {frames: [], activeFrame: null, imageRatio: 1, imageViewConfigStore: {visibleFrames: []}};

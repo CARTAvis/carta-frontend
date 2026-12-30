@@ -257,7 +257,7 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                     <HTMLSelect value={selectedValue} options={this.widgetStore.regionOptions} onChange={this.handleRegionChanged} data-testid="pv-generator-pv-cut-region-dropdown" />
                 </FormGroup>
                 <FormGroup inline={true} label="Average width">
-                    <SafeNumericInput min={1} max={20} stepSize={1} value={this.widgetStore.width} onValueChange={value => this.widgetStore.setWidth(value)} />
+                    <SafeNumericInput intOnly={true} min={1} max={20} stepSize={1} value={this.widgetStore.width} onValueChange={value => this.widgetStore.setWidth(value)} data-testid="pv-generator-average-width-input" />
                 </FormGroup>
                 {frame && (
                     <SpectralSettingsComponent
@@ -314,6 +314,7 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                     <div className="rebin-select">
                         <FormGroup inline={true} label={"XY"}>
                             <SafeNumericInput
+                                intOnly={true}
                                 min={1}
                                 max={Math.ceil(Math.max(this.widgetStore.effectiveFrame?.frameInfo?.fileInfoExtended?.height ?? 1, this.widgetStore.effectiveFrame?.frameInfo?.fileInfoExtended?.width ?? 1) / 2) || 1}
                                 stepSize={1}
@@ -324,6 +325,7 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                         </FormGroup>
                         <FormGroup inline={true} label={"Z"}>
                             <SafeNumericInput
+                                intOnly={true}
                                 min={1}
                                 max={Math.ceil((this.widgetStore.effectiveFrame?.frameInfo?.fileInfoExtended?.depth ?? 2) / 2) || 1}
                                 stepSize={1}
