@@ -87,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed queries of SIMBAD and VizieR when a mirror does not work: CARTA tries other mirrors by itself, and tells which one it uses.
+* Fixed the endless wait for spectral lines when Splatalogue does not answer. It stops after 60 seconds.
 * Fixed the direction of the beam in the image view when the image is rotated or flipped, such as an image that is matched to another one.
 * Fixed icons that were drawn with a font for a moment, or for up to 20 seconds, after CARTA was opened.
 * Fixed a radio velocity that was shown for position-velocity images without a rest frequency. Such images show their own spectral coordinate, for example the wavelength of a spectrum along a slit.

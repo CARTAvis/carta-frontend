@@ -1106,8 +1106,8 @@ describe("WorkspaceRestorer", () => {
 
         // A query after the superseded restore waits for the mirror again.
         get.mockRejectedValue(timeout);
-        await expect(CatalogApiService.Instance.loadSimbadCatalog(source)).rejects.toThrow("Mirror");
-        expect(get).toHaveBeenCalledTimes(2);
+        await expect(CatalogApiService.Instance.loadSimbadCatalog(source)).rejects.toThrow("None of the mirrors");
+        expect(get).toHaveBeenCalledTimes(4);
     });
 
     test("shows the stage and the item of the stage that it is on", async () => {

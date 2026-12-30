@@ -26,6 +26,17 @@ export class MirrorTimeoutError extends Error {
     }
 }
 
+/** A mirror that could not be reached, or that answered with an error. */
+class MirrorRequestError extends Error {
+    /** @param status - of HTTP. Undefined without an answer. */
+    constructor(
+        message: string,
+        readonly status: number | undefined
+    ) {
+        super(message);
+    }
+}
+
 /** How an online catalog is loaded. */
 export interface OnlineCatalogLoadOptions {
     /** A script loads it: no catalog widget opens or shows it, and the online query dialog stays as it is. */
@@ -44,6 +55,10 @@ export class CatalogApiService {
 
     /** How long a SIMBAD or VizieR request waits for the mirror to answer, in milliseconds. */
     public static readonly QUERY_TIMEOUT_MS = 60000;
+    /** The same while there is another mirror to try. It is long enough for a slow mirror with a large catalog to begin its answer. */
+    public static readonly FIRST_TIMEOUT_MS = 30000;
+    /** How many mirrors one query tries */
+    private static readonly MaxMirrors = 3;
 
     private static staticInstance: CatalogApiService;
     private axiosInstanceSimbad: AxiosInstance;
@@ -244,28 +259,85 @@ export class CatalogApiService {
         };
     };
 
-    private getFromActiveMirror = (instance: AxiosInstance, database: CatalogDatabase, path: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
-        try {
-            const activeMirrorUrl = this.getActiveMirrorUrl(database);
-            // Take the set now. If the request times out after a later call replaced the set, the
-            // mirror is not added to the later set.
-            const timedOutMirrors = this.timedOutMirrors;
-            if (timedOutMirrors?.has(activeMirrorUrl)) {
-                return Promise.reject(this.createMirrorTimeoutError(activeMirrorUrl, true));
-            }
-            return instance.get(this.joinUrl(activeMirrorUrl, path), {timeout: CatalogApiService.QUERY_TIMEOUT_MS, transitional: {clarifyTimeoutError: true}, signal}).catch(error => {
-                if (axios.isCancel(error)) {
+    /**
+     * Sends a query to the active mirror. If that one does not work, the next mirrors that the user allows are tried. The one that answers
+     * becomes the active mirror of this session, and the user is told.
+     *
+     * A workspace restore asks only the active mirror, because it has its own way to change mirrors: the user chooses one in Recovery.
+     */
+    private getFromActiveMirror = async (instance: AxiosInstance, database: CatalogDatabase, path: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+        const activeMirrorUrl = this.getActiveMirrorUrl(database);
+        const mirrors = this.timedOutMirrors ? [activeMirrorUrl] : this.mirrorsToTry(database, activeMirrorUrl);
+        const failed: string[] = [];
+        for (const mirrorUrl of mirrors) {
+            const isLast = failed.length === mirrors.length - 1;
+            try {
+                const response = await this.getFromMirror(instance, mirrorUrl, path, isLast ? CatalogApiService.QUERY_TIMEOUT_MS : CatalogApiService.FIRST_TIMEOUT_MS, signal);
+                if (failed.length) {
+                    this.useOtherMirror(database, mirrorUrl, failed);
+                }
+                return response;
+            } catch (error) {
+                failed.push(this.mirrorLabel(mirrorUrl));
+                if (isLast || !CatalogApiService.canOtherMirrorHelp(error)) {
+                    if (failed.length > 1 && CatalogApiService.canOtherMirrorHelp(error)) {
+                        throw new Error(`None of the mirrors ${failed.join(", ")} worked. Try again later, or select another mirror site.`);
+                    }
                     throw error;
                 }
-                if (axios.isAxiosError(error) && error.code === AxiosError.ETIMEDOUT) {
-                    timedOutMirrors?.add(activeMirrorUrl);
-                    throw this.createMirrorTimeoutError(activeMirrorUrl);
-                }
-                throw this.createMirrorRequestError(activeMirrorUrl, error);
-            });
-        } catch (error) {
-            return Promise.reject(error);
+            }
         }
+        throw new Error("There is no mirror to try");
+    };
+
+    private mirrorsToTry = (database: CatalogDatabase, activeMirrorUrl: string): string[] => {
+        const mirrorSiteStore = MirrorSiteStore.Instance;
+        const others = mirrorSiteStore
+            .getMirrorSites(database)
+            .filter(mirror => !mirrorSiteStore.isMirrorUnavailable(database, mirror))
+            .map(mirror => this.normalizeMirrorUrl(database, mirror))
+            .filter((mirror): mirror is string => !!mirror && mirror !== activeMirrorUrl);
+        return [activeMirrorUrl, ...others].slice(0, CatalogApiService.MaxMirrors);
+    };
+
+    /** Whether the mirror is the problem. A query that is wrong is refused by every mirror, and a cancelled one must stop. */
+    private static canOtherMirrorHelp(error: unknown): boolean {
+        if (error instanceof MirrorTimeoutError) {
+            return true;
+        }
+        if (!(error instanceof MirrorRequestError)) {
+            return false;
+        }
+        const {status} = error;
+        return status === undefined || status >= 500 || [401, 403, 404, 408, 410, 429].includes(status);
+    }
+
+    private useOtherMirror = (database: CatalogDatabase, mirrorUrl: string, failed: string[]) => {
+        // Of several queries at the same time, only the first one tells the user.
+        if (this.getActiveMirrorUrl(database) === mirrorUrl) {
+            return;
+        }
+        MirrorSiteStore.Instance.setActiveMirror(database, mirrorUrl);
+        AppToaster.show(WarningToast(`The ${database} mirror ${failed.join(" and ")} did not work, so CARTA uses ${this.mirrorLabel(mirrorUrl)} until it is closed.`));
+    };
+
+    private getFromMirror = (instance: AxiosInstance, mirrorUrl: string, path: string, timeout: number, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+        // Take the set now. If the request times out after a later call replaced the set, the
+        // mirror is not added to the later set.
+        const timedOutMirrors = this.timedOutMirrors;
+        if (timedOutMirrors?.has(mirrorUrl)) {
+            return Promise.reject(this.createMirrorTimeoutError(mirrorUrl, timeout, true));
+        }
+        return instance.get(this.joinUrl(mirrorUrl, path), {timeout, transitional: {clarifyTimeoutError: true}, signal}).catch(error => {
+            if (axios.isCancel(error)) {
+                throw error;
+            }
+            if (axios.isAxiosError(error) && error.code === AxiosError.ETIMEDOUT) {
+                timedOutMirrors?.add(mirrorUrl);
+                throw this.createMirrorTimeoutError(mirrorUrl, timeout);
+            }
+            throw this.createMirrorRequestError(mirrorUrl, error);
+        });
     };
 
     /** Returns the host of a mirror URL, such as simbad.example, or the whole URL when it cannot be parsed. */
@@ -283,15 +355,15 @@ export class CatalogApiService {
      * @param didTimeOutEarlier - true when this request did not wait, because the mirror timed out
      * on an earlier request. Then the user can see that the restore waited only once.
      */
-    private createMirrorTimeoutError = (mirrorUrl: string, didTimeOutEarlier = false): Error => {
-        const seconds = CatalogApiService.QUERY_TIMEOUT_MS / 1000;
+    private createMirrorTimeoutError = (mirrorUrl: string, timeout: number, didTimeOutEarlier = false): Error => {
+        const seconds = timeout / 1000;
         const query = didTimeOutEarlier ? " to an earlier query" : "";
         return new MirrorTimeoutError(`Mirror ${this.mirrorLabel(mirrorUrl)} did not respond within ${seconds} seconds${query}. The mirror may be unavailable. Select another mirror site and retry.`, mirrorUrl, didTimeOutEarlier);
     };
 
     private createMirrorRequestError = (mirrorUrl: string, error: any): Error => {
         const details = error?.message ? ` Details: ${error.message}` : "";
-        return new Error(`Request to mirror ${this.mirrorLabel(mirrorUrl)} failed. The mirror may be unavailable. Select another mirror site and retry.${details}`);
+        return new MirrorRequestError(`Request to mirror ${this.mirrorLabel(mirrorUrl)} failed. The mirror may be unavailable. Select another mirror site and retry.${details}`, error?.response?.status);
     };
 
     private getActiveMirrorUrl = (database: CatalogDatabase): string => {

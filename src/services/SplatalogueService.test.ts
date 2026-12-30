@@ -25,6 +25,15 @@ describe("SplatalogueService", () => {
         expect(params).toHaveProperty("lineIntensity", "None");
     });
 
+    test("stops waiting after a minute, and says so", async () => {
+        MockAxiosPost.mockRejectedValueOnce(Object.assign(new Error("timeout of 60000ms exceeded"), {code: "ETIMEDOUT"}));
+        await expect(SplatalogueService.Instance.query(300000, 300100)).rejects.toThrow("Splatalogue did not respond within 60 seconds.");
+        expect(MockAxiosPost.mock.lastCall?.[2]).toMatchObject({timeout: 60000});
+        const error = new Error("Network Error");
+        MockAxiosPost.mockRejectedValueOnce(error);
+        await expect(SplatalogueService.Instance.query(300000, 300100)).rejects.toBe(error);
+    });
+
     test("query with corrent parameters when intensity limit is enabled", () => {
         MockAxiosPost.mockImplementationOnce(() => {
             return {data: []};

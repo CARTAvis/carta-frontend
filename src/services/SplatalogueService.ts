@@ -11,6 +11,8 @@ export interface SpectralLineResponse {
 
 export class SplatalogueService {
     private static baseUrl = "https://splatalogue.online/splata-slap/advanceded/false/";
+    /** How long a query waits for Splatalogue, in milliseconds */
+    static readonly QUERY_TIMEOUT_MS = 60000;
     private readonly axiosInstance: AxiosInstance;
 
     private static splatalogueHeaderTypeMap = new Map<SpectralLineHeaders, CARTA.ColumnType>([
@@ -77,8 +79,17 @@ export class SplatalogueService {
      */
     query = async (freqMin: number, freqMax: number, intensityLimit?: number, signal?: AbortSignal): Promise<SpectralLineResponse> => {
         const params = SplatalogueService.getParams(freqMin, freqMax, intensityLimit);
-        const response = await this.axiosInstance.post("", {body: JSON.stringify(params)}, {signal});
-        return SplatalogueService.convertTable(response?.data);
+        const timeout = SplatalogueService.QUERY_TIMEOUT_MS;
+        try {
+            const response = await this.axiosInstance.post("", {body: JSON.stringify(params)}, {signal, timeout, transitional: {clarifyTimeoutError: true}});
+            return SplatalogueService.convertTable(response?.data);
+        } catch (error) {
+            // The code of `AxiosError.ETIMEDOUT`
+            if ((error as {code?: string})?.code === "ETIMEDOUT") {
+                throw new Error(`Splatalogue did not respond within ${timeout / 1000} seconds. It may be unavailable. Try again later.`);
+            }
+            throw error;
+        }
     };
 
     private static convertTable = (data: object[]) => {

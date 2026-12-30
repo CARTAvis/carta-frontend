@@ -4,6 +4,7 @@ import {rs} from "@rstest/core";
 rs.unmock("axios");
 import {AxiosError, type AxiosInstance} from "axios";
 
+import {AppToaster, WarningToast} from "components/Shared";
 import {CatalogDatabase, CatalogSystemType, CatalogType, RadiusUnits} from "enums";
 import {type WorkspaceCatalogQuerySource} from "models";
 import {AppStore, CatalogOnlineQueryConfigStore, CatalogOnlineQueryProfileStore, CatalogStore, MirrorSiteStore} from "stores";
@@ -25,9 +26,10 @@ rs.mock("stores", () => ({
     CatalogStore: {Instance: {}},
     MirrorSiteStore: {
         Instance: {
-            getMirrorSites: rs.fn(() => ["https://active.example/", "https://unused.example/"]),
+            getMirrorSites: rs.fn(() => ["https://active.example/"]),
             getActiveMirror: rs.fn(() => "https://active.example/"),
-            isMirrorUnavailable: rs.fn(() => false)
+            isMirrorUnavailable: rs.fn(() => false),
+            setActiveMirror: rs.fn()
         }
     }
 }));
@@ -44,7 +46,70 @@ interface TestableCatalogApiService {
 }
 
 describe("CatalogApiService active mirror", () => {
-    test("identifies the active mirror and does not try another mirror when the request fails", async () => {
+    describe("with other mirrors", () => {
+        const timeout = new AxiosError("timeout", AxiosError.ETIMEDOUT);
+        const withStatus = (status: number) => Object.assign(new AxiosError(`Status ${status}`), {response: {status}});
+        const setUp = () => {
+            const service = new CatalogApiService() as unknown as TestableCatalogApiService;
+            const get = rs.fn();
+            service.axiosInstanceSimbad = {get} as unknown as AxiosInstance;
+            const hosts = () => get.mock.calls.map(([url]) => new URL(url).host);
+            return {service, get, hosts};
+        };
+
+        beforeEach(() => {
+            rs.mocked(MirrorSiteStore.Instance.getMirrorSites).mockReturnValue(["a", "active", "off", "b", "c"].map(name => `https://${name}.example/`));
+            rs.mocked(MirrorSiteStore.Instance.isMirrorUnavailable).mockImplementation((_, mirror) => mirror.includes("off"));
+            rs.mocked(MirrorSiteStore.Instance.setActiveMirror).mockClear();
+            rs.mocked(AppToaster.show).mockClear();
+        });
+
+        afterEach(() => {
+            rs.mocked(MirrorSiteStore.Instance.getMirrorSites).mockReturnValue(["https://active.example/"]);
+            rs.mocked(MirrorSiteStore.Instance.isMirrorUnavailable).mockReturnValue(false);
+        });
+
+        test.each([timeout, withStatus(404), withStatus(503), new Error("Network Error")])("tries the next allowed one after %s, uses it from then on, and tells the user", async error => {
+            const {service, get, hosts} = setUp();
+            get.mockRejectedValueOnce(error).mockResolvedValueOnce({data: 1});
+            await expect(service.getSimbadCatalog("test")).resolves.toEqual({data: 1});
+            expect(hosts()).toEqual(["active.example", "a.example"]);
+            expect(get.mock.calls[0][1].timeout).toBe(CatalogApiService.FIRST_TIMEOUT_MS);
+            expect(MirrorSiteStore.Instance.setActiveMirror).toHaveBeenCalledWith(CatalogDatabase.SIMBAD, expect.stringContaining("https://a.example/"));
+            expect(AppToaster.show).toHaveBeenCalledTimes(1);
+            expect(WarningToast).toHaveBeenLastCalledWith("The SIMBAD mirror active.example did not work, so CARTA uses a.example until it is closed.");
+        });
+
+        test("tries three, waits longer for the last one, and names all of them", async () => {
+            const {service, get, hosts} = setUp();
+            get.mockRejectedValue(timeout);
+            await expect(service.getSimbadCatalog("test")).rejects.toThrow("None of the mirrors active.example, a.example, b.example worked.");
+            expect(hosts()).toEqual(["active.example", "a.example", "b.example"]);
+            expect(get.mock.calls[2][1].timeout).toBe(CatalogApiService.QUERY_TIMEOUT_MS);
+            expect(MirrorSiteStore.Instance.setActiveMirror).not.toHaveBeenCalled();
+        });
+
+        test("does not repeat a wrong query or a cancelled one", async () => {
+            const {service, get} = setUp();
+            get.mockRejectedValueOnce(withStatus(400));
+            await expect(service.getSimbadCatalog("test")).rejects.toThrow("Request to mirror active.example failed.");
+            const cancellation = {__CANCEL__: true, message: "Simbad query canceled by the user."};
+            get.mockRejectedValueOnce(cancellation);
+            await expect(service.getSimbadCatalog("test")).rejects.toBe(cancellation);
+            expect(get).toHaveBeenCalledTimes(2);
+        });
+
+        test("asks only the active mirror while a workspace is restored", async () => {
+            const {service, get} = setUp();
+            get.mockRejectedValue(timeout);
+            const forget = service.rememberTimedOutMirrors();
+            await expect(service.getSimbadCatalog("test")).rejects.toThrow("Mirror active.example did not respond within 60 seconds.");
+            forget();
+            expect(get).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    test("identifies the active mirror when it is the only one and the request fails", async () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
         const get = rs.fn().mockRejectedValue(new Error("Network Error"));
         service.axiosInstanceSimbad = {get} as unknown as AxiosInstance;
