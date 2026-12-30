@@ -520,11 +520,17 @@ export class ImageFittingStore {
                     fwhmErrorWCS.y = AngularSize.convertValueFromArcsec(fwhmErrorWCS.y, fwhmUnit);
                 }
 
+                // With pixels that are not square, each axis on the sky depends on both widths in pixels and on the angle.
+                const hasSquarePixels = Math.abs(frame.pixelUnitSizeArcsec.x) === Math.abs(frame.pixelUnitSizeArcsec.y);
+                const isSkyFwhmFixed = isFwhmFixedX && isFwhmFixedY && isPaFixed;
+                const isMajorAxisFixed = hasSquarePixels ? isFwhmFixedX : isSkyFwhmFixed;
+                const isMinorAxisFixed = hasSquarePixels ? isFwhmFixedY : isSkyFwhmFixed;
+
                 results += toFixFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
                 results += toFixFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 results += toFixFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
-                results += toFixFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
-                results += toFixFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
+                results += toFixFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isMajorAxisFixed);
+                results += toFixFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isMinorAxisFixed);
                 results += toFixFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
                     results += toFixFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);
@@ -535,10 +541,18 @@ export class ImageFittingStore {
                 log += toExpFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 log += toExpFormat("               ", value.center?.y, error.center?.y, "px", isCenterFixedY);
                 log += toExpFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
-                log += toExpFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isFwhmFixedX);
-                log += toExpFormat("               ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
-                log += toExpFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isFwhmFixedY);
-                log += toExpFormat("               ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
+                log += toExpFormat("FWHM Major Axis", fwhmValueWCS?.x, fwhmErrorWCS?.x, fwhmUnit, isMajorAxisFixed);
+                if (hasSquarePixels) {
+                    log += toExpFormat("               ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
+                }
+                log += toExpFormat("FWHM Minor Axis", fwhmValueWCS?.y, fwhmErrorWCS?.y, fwhmUnit, isMinorAxisFixed);
+                if (hasSquarePixels) {
+                    log += toExpFormat("               ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
+                } else {
+                    // The axes in the image do not pair up with the axes on the sky, so list them on their own.
+                    log += toExpFormat("FWHM along PA  ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
+                    log += toExpFormat("FWHM across PA ", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
+                }
                 log += toExpFormat("P.A.           ", value.pa, error.pa, "deg", isPaFixed);
                 if (shouldShowIntegratedFlux) {
                     log += toExpFormat("Integrated flux", integratedFluxValues[i], integratedFluxErrors[i], "Jy", isAmplitudeFixed && isFwhmFixedX && isFwhmFixedY);

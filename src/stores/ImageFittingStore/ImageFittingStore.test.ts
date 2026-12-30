@@ -305,23 +305,31 @@ describe("ImageFittingStore world center in an image whose corner is outside the
 describe("ImageFittingStore results of an image without square pixels", () => {
     afterEach(() => rs.restoreAllMocks());
 
-    /** The FWHM of the major and the minor axis in arcsec, with pixels of 1 x 0.5 arcsec, and their errors. */
-    const getFwhm = (fwhm: {x: number; y: number}, pa: number, paError = 0, pixelUnitSizeArcsec = {x: 1, y: 0.5}) => {
+    /** The FWHM lines of the result and of the log. The default pixels are 1 x 0.5 arcsec. */
+    const getFwhmLines = (fwhm: {x: number; y: number}, pa: number, paError = 0, pixelUnitSizeArcsec = {x: 1, y: 0.5}, fixedParams: boolean[] = Array(7).fill(false)) => {
         const setFittingResult = rs.fn((_results: string) => {});
+        const setFittingLog = rs.fn((_log: string) => {});
         const frame = {
             filename: "test.fits",
             requiredUnit: "K",
             wcsInfoForTransformation: 1,
             pixelUnitSizeArcsec,
             setFittingResult,
-            setFittingLog: rs.fn(),
+            setFittingLog,
             setFittingResultRegionParams: rs.fn()
         } as unknown as FrameStore;
         const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
         const value = {center: {x: 0, y: 0}, amp: 1, fwhm, pa};
-        new ImageFittingStore().setResultString(frame, -1, {}, Array(7).fill(false), [value], [{...value, fwhm: {x: 0.2, y: 0.2}, pa: paError}], 0, 0, [], [], "");
-        const lines = setFittingResult.mock.calls[0][0].split("\n");
+        new ImageFittingStore().setResultString(frame, -1, {}, fixedParams, [value], [{...value, fwhm: {x: 0.2, y: 0.2}, pa: paError}], 0, 0, [], [], "");
+        // In the log, a line without a name continues the line above it.
+        const getLines = (text: string) => text.split("\n").filter((line, index, lines) => line.startsWith("FWHM") || (line.startsWith(" ") && lines[index - 1].startsWith("FWHM")));
+        return {result: getLines(setFittingResult.mock.calls[0][0]), log: getLines(setFittingLog.mock.calls[0][0])};
+    };
+
+    /** The FWHM of the major and the minor axis in arcsec, and their errors. */
+    const getFwhm = (...args: Parameters<typeof getFwhmLines>) => {
+        const lines = getFwhmLines(...args).result;
         return ["FWHM Major", "FWHM Minor"].map(name =>
             lines
                 .find(line => line.startsWith(name))
@@ -360,6 +368,37 @@ describe("ImageFittingStore results of an image without square pixels", () => {
             [10, 0.1],
             [5, 0.1]
         ]);
+    });
+
+    /** The name, the value, the unit and the "fixed" mark of each line. */
+    const summarize = (lines: string[]) =>
+        lines.map(line =>
+            line
+                .replace(/ +/g, " ")
+                .replace(/ = ([^ ]+)(?: \u00b1 [^ ]+)?/, (_match, value) => ` = ${Number(value)}`)
+                .trim()
+        );
+
+    test("lists the widths in pixels along and across the angle, apart from the axes on the sky", () => {
+        const fixedParams = [false, false, false, true, false, false, false];
+        const {result, log} = getFwhmLines({x: 10, y: 30}, 0, 0, undefined, fixedParams);
+
+        expect(summarize(log)).toEqual(["FWHM Major Axis = 30 (arcsec)", "FWHM Minor Axis = 5 (arcsec)", "FWHM along PA = 10 (px) (fixed)", "FWHM across PA = 30 (px)"]);
+        expect(summarize(result)).toEqual(["FWHM Major Axis = 30 (arcsec)", "FWHM Minor Axis = 5 (arcsec)"]);
+    });
+
+    test("marks the axes on the sky as fixed only when both widths and the angle are fixed", () => {
+        const getMarks = (fixedParams: boolean[]) => getFwhmLines({x: 10, y: 30}, 0, 0, undefined, fixedParams).result.map(line => line.endsWith("(fixed)"));
+
+        expect(getMarks([false, false, false, true, true, false, false])).toEqual([false, false]);
+        expect(getMarks([false, false, false, true, true, true, false])).toEqual([true, true]);
+    });
+
+    test("pairs the widths in pixels with the axes on the sky when the pixels are square", () => {
+        const fixedParams = [false, false, false, true, false, false, false];
+        const {log} = getFwhmLines({x: 20, y: 10}, 45, 0, {x: 0.5, y: 0.5}, fixedParams);
+
+        expect(summarize(log)).toEqual(["FWHM Major Axis = 10 (arcsec) (fixed)", "= 20 (px) (fixed)", "FWHM Minor Axis = 5 (arcsec)", "= 10 (px)"]);
     });
 });
 
