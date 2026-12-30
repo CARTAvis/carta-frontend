@@ -238,6 +238,36 @@ describe("AppStore requests that make moment and PV images", () => {
         expect(hipsImage.generation).toEqual({request: {type: "hips", query: {hips: "CDS/P/DSS2/red", width: 100, height: 80}}});
     });
 
+    describe("a HiPS query with a signal", () => {
+        const query = {hips: "CDS/P/DSS2/red", width: 100, height: 80};
+
+        test("throws the reason of the backend, without a message and with the dialog open", async () => {
+            const alert = rs.spyOn(appStore.alertStore, "showAlert").mockImplementation(() => {});
+            const toast = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+            const hideDialog = rs.spyOn(appStore.dialogStore, "hideDialog");
+            rs.spyOn(appStore.backendService, "requestRemoteFile").mockResolvedValue({success: false, message: "Unknown survey"});
+
+            await expect(appStore.loadRemoteFile({...query}, new AbortController().signal)).rejects.toThrow("Unknown survey");
+            expect(alert).not.toHaveBeenCalled();
+            expect(toast).not.toHaveBeenCalled();
+            expect(hideDialog).not.toHaveBeenCalled();
+        });
+
+        test("closes an image that arrives after the signal is aborted", async () => {
+            const abort = new AbortController();
+            const addFrame = rs.spyOn(appStore, "addFrame");
+            const closeFile = rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+            const request = rs.spyOn(appStore.backendService, "requestRemoteFile").mockImplementation(async message => {
+                abort.abort();
+                return {success: true, openFileAck: {fileId: message.fileId}} as CARTA.RemoteFileResponse.$Properties;
+            });
+
+            expect(await appStore.loadRemoteFile({...query}, abort.signal)).toBeUndefined();
+            expect(addFrame).not.toHaveBeenCalled();
+            expect(closeFile).toHaveBeenCalledWith(request.mock.calls[0][0].fileId);
+        });
+    });
+
     test("save the folder of an opened image as the last used folder, and not the folder of a generated image", () => {
         const saveFolder = rs.spyOn(appStore.fileBrowserStore, "saveStartingDirectory").mockImplementation(() => {});
         const ack = (fileId: number, name: string) => ({fileId, fileInfo: {name}, fileInfoExtended: {width: 10, height: 10, dimensions: 2, depth: 1, stokes: 1}});

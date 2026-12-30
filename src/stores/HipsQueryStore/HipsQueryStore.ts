@@ -14,6 +14,16 @@ export interface HipsSurvey {
     type: "Sky map" | "Planet map" | "Cube";
 }
 
+/** The limits of a HiPS data query. `MinDimension` is for each side in pixels, and `MaxDimension` is for all pixels of the image. */
+export const HIPS_CONSTRAINT = {
+    MinDimension: 5,
+    MaxDimension: 5e7,
+    MinFov: 0,
+    MaxFov: 360,
+    MinRotAngle: 0,
+    MaxRotAngle: 360
+};
+
 /** Management of HiPS data queries. */
 export class HipsQueryStore {
     private static staticInstance: HipsQueryStore;
@@ -95,14 +105,7 @@ export class HipsQueryStore {
         [HipsProjection.XPH, "HEALPix polar, aka “butterfly”"]
     ]);
 
-    readonly hipsConstraint = {
-        MinDimension: 5,
-        MaxDimension: 5e7,
-        MinFov: 0,
-        MaxFov: 360,
-        MinRotAngle: 0,
-        MaxRotAngle: 360
-    };
+    readonly hipsConstraint = HIPS_CONSTRAINT;
 
     public static get Instance() {
         if (!HipsQueryStore.staticInstance) {

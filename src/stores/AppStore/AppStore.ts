@@ -1012,24 +1012,36 @@ export class AppStore {
     /**
      * Loads a file by HiPS data queries and adds it as a frame.
      * @param remoteRequest - Parameters for the query.
+     * @param signal - Given for a query that is not one of the dialog, such as from a script. The
+     * user then sees no message, every failure is thrown, and the dialog stays open. When the signal
+     * is aborted before the image arrives, the image is closed and not added.
      * @returns The added frame.
      * @throws If there is an error loading the file.
      */
-    @flow.bound *loadRemoteFile(remoteRequest: CARTA.RemoteFileRequest.$Properties) {
-        const isRestoring = this.isLoadingWorkspace;
+    @flow.bound *loadRemoteFile(remoteRequest: CARTA.RemoteFileRequest.$Properties, signal?: AbortSignal) {
+        // A workspace restore reports the failed query with the reason, in its report.
+        const isSilent = this.isLoadingWorkspace || !!signal;
         this.openingImageCount++;
         try {
             remoteRequest.fileId = this.fileCounter;
             this.fileCounter++;
             const ack: CARTA.RemoteFileResponse.$Properties = yield this.backendService.requestRemoteFile(remoteRequest);
+            if (signal?.aborted) {
+                if (ack.openFileAck) {
+                    this.backendService.closeFile(remoteRequest.fileId);
+                }
+                return undefined;
+            }
             if (!ack.success || !ack.openFileAck) {
-                // A workspace restore reports the failed query with the reason, in its report.
-                if (isRestoring) {
+                if (isSilent) {
                     throw new Error(ack.message || "the query returned no image");
                 }
                 AppToaster.show({icon: "warning-sign", message: `HiPS data query failed: ${ack.message}`, intent: "danger", timeout: 3000});
             }
             if (ack.openFileAck && !this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
+                if (signal) {
+                    throw new Error("the image could not be loaded");
+                }
                 AppToaster.show({icon: "warning-sign", message: "HiPS data query failed: Load file failed.", intent: "danger", timeout: 3000});
             }
             // The file ID 0 is a valid ID: it is the first image of the session.
@@ -1040,7 +1052,9 @@ export class AppStore {
                 delete query.fileId;
                 hipsImage.generation = {request: {type: "hips", query}};
             }
-            this.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+            if (!signal) {
+                this.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+            }
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spatialProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.spectralProfileWidgets);
             WidgetsStore.resetWidgetPlotXYBounds(this.widgetsStore.stokesAnalysisWidgets);
@@ -1049,7 +1063,7 @@ export class AppStore {
             // Look the image up again, in case it was closed in the meantime.
             return hipsImage ? (this.getFrame(hipsImage.frameInfo.fileId) ?? undefined) : undefined;
         } catch (err) {
-            this.alertLoadError(`HiPS data query failed: ${err}`, isRestoring);
+            this.alertLoadError(`HiPS data query failed: ${err}`, isSilent);
             throw err;
         } finally {
             this.openingImageCount--;

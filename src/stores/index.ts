@@ -32,6 +32,7 @@ export * from "./Scripting/CatalogDataJobs";
 export * from "./Scripting/CatalogOverlayJob";
 export * from "./Scripting/CodeJob";
 export * from "./Scripting/ContourJob";
+export * from "./Scripting/HipsImageJob";
 export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/JobWatch";
 export * from "./Scripting/OnlineCatalogJobs";
