@@ -24,7 +24,12 @@ function connect(popoutWindow: Window): () => void {
 }
 
 /** Connects the events of a popout window to the main window while a widget is shown in it. */
-export const PopoutConnection = ({popoutWindow}: {popoutWindow: Window}) => {
-    React.useEffect(() => connectPopoutWindow(popoutWindow, connect), [popoutWindow]);
+export const PopoutConnection = ({popoutWindow, onConnected}: {popoutWindow: Window; onConnected?: () => void}) => {
+    React.useEffect(() => {
+        const disconnect = connectPopoutWindow(popoutWindow, connect);
+        onConnected?.();
+        return disconnect;
+        // `onConnected` is for a new window only, and is another function in each render.
+    }, [popoutWindow]);
     return null;
 };

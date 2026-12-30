@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {acceptPopoutElements, connectPopoutWindow, getFocusedWindow} from "./popout";
+import {acceptPopoutElements, connectPopoutWindow, fitPopoutWindow, getFocusedWindow} from "./popout";
 
 describe("popout", () => {
     let popoutWindow: Window & typeof globalThis;
@@ -32,6 +32,35 @@ describe("popout", () => {
 
         connectPopoutWindow(popoutWindow, connect)();
         expect(connect).toHaveBeenCalledTimes(2);
+    });
+
+    test.each([
+        ["the size of the floating widget", 1920, 1080, {width: 650, height: 275}],
+        ["the same ratio on a screen that is too small", 325, 1080, {width: 325, height: 138}]
+    ])("gives the content of a new window %s", async (_name, availWidth, availHeight, expected) => {
+        rs.spyOn(window, "screen", "get").mockReturnValue({availWidth, availHeight} as Screen);
+        // The window has a title bar of 28 pixels and a tab strip of 30 pixels.
+        const fakeWindow = {
+            closed: false,
+            outerWidth: 900,
+            outerHeight: 400,
+            resizeTo: (width: number, height: number) => Object.assign(fakeWindow, {outerWidth: width, outerHeight: height})
+        };
+        const content = () => ({offsetWidth: fakeWindow.outerWidth, offsetHeight: fakeWindow.outerHeight - 58});
+
+        await fitPopoutWindow(fakeWindow as unknown as Window, content as unknown as () => HTMLElement, {width: 650, height: 275});
+
+        expect(content()).toEqual({offsetWidth: expected.width, offsetHeight: expected.height});
+    });
+
+    test("stops resizing a window that does not follow", async () => {
+        const resizeTo = rs.fn();
+        const fakeWindow = {closed: false, outerWidth: 900, outerHeight: 400, resizeTo};
+        rs.spyOn(window, "screen", "get").mockReturnValue({availWidth: 1920, availHeight: 1080} as Screen);
+
+        await fitPopoutWindow(fakeWindow as unknown as Window, () => ({offsetWidth: 900, offsetHeight: 342}) as HTMLElement, {width: 650, height: 275});
+
+        expect(resizeTo).toHaveBeenCalledTimes(1);
     });
 
     test("does not connect the main window", () => {

@@ -182,6 +182,27 @@ describe("WidgetsStore PV preview test ids", () => {
             expect(widgetsStore.floatingWidgets.map(widget => widget.id)).toEqual(["log-0"]);
         });
 
+        test("opens the window of a widget at the size of the floating widget", () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+            const windowSize = (id: string) => {
+                const {width, height} = (model.getNodeById(id) as any).getLayout().getRect();
+                return [width, height];
+            };
+
+            widgetsStore.popOutWidget("stats-0");
+            const {defaultWidth, defaultHeight} = getWidgetMap().get("stats")!.config;
+            expect(windowSize("stats-0")).toEqual([defaultWidth, defaultHeight]);
+
+            const config = new WidgetConfig("log-0", getWidgetMap().get("log")!.config);
+            config.setDefaultSize(730, 410);
+            widgetsStore.addFloatingWidget(config);
+            widgetsStore.popOutWidget("log-0");
+            expect(windowSize("log-0")).toEqual([730, 410]);
+        });
+
         test("pops out the settings of a widget by a command, and closes their window with the widget", async () => {
             const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
             rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: createModel()} as any);

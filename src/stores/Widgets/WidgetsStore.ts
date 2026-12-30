@@ -1,7 +1,7 @@
 import * as React from "react";
 import {Classes, HotkeysProvider, OverlaysProvider, PortalProvider} from "@blueprintjs/core";
 import classNames from "classnames";
-import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, type Node as LayoutNode, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
+import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, type Node as LayoutNode, Orientation, Rect, type TabNode, type TabSetNode} from "flexlayout-react";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {Observer} from "mobx-react";
 
@@ -71,7 +71,7 @@ import {
     type StatsWidgetStore,
     type StokesAnalysisWidgetStore
 } from "stores/Widgets";
-import {acceptPopoutElements, applyPopoutTheme, copyStylesToPopoutWindow, openPopoutWindow, POPOUT_BLOCKED_MESSAGE, smoothStepOffset} from "utilities";
+import {acceptPopoutElements, applyPopoutTheme, copyStylesToPopoutWindow, fitPopoutWindow, openPopoutWindow, POPOUT_BLOCKED_MESSAGE, smoothStepOffset} from "utilities";
 
 export type {DefaultWidgetConfig} from "models";
 
@@ -201,6 +201,8 @@ export class WidgetsStore {
     private beingUnpinned: Set<string> = new Set();
     private popoutPositions: Map<string, PopoutPositionInfo> = new Map();
     private floatingOriginPopouts: Map<string, WidgetConfig> = new Map();
+    /** The sizes that widgets get in their new windows, by widget ID, until the windows show them. */
+    private newPopoutSizes: Map<string, {width: number; height: number}> = new Map();
 
     private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "animator"];
     private static readonly ImageViewerRestoredHeightPercent = smoothStepOffset(window.innerHeight, 720, 1080, 65, 75); // modify layoutConfig.ts as well if changing this
@@ -837,6 +839,7 @@ export class WidgetsStore {
         this.popoutPositions.clear();
         // A new layout can use the ID of a floating widget again for a docked one.
         this.floatingOriginPopouts.clear();
+        this.newPopoutSizes.clear();
     };
 
     private getNearestSibling = (tabsetNode: TabSetNode) => {
@@ -1080,7 +1083,13 @@ export class WidgetsStore {
                     React.createElement(
                         OverlaysProvider,
                         null,
-                        React.createElement(HotkeysProvider, null, React.createElement(PopoutConnection, {popoutWindow}), React.createElement(FlexLayoutDomMarker, {nodeId: testId, target: "tab-content"}), element)
+                        React.createElement(
+                            HotkeysProvider,
+                            null,
+                            React.createElement(PopoutConnection, {popoutWindow, onConnected: () => this.fitNewPopout(node.getId(), popoutWindow)}),
+                            React.createElement(FlexLayoutDomMarker, {nodeId: testId, target: "tab-content"}),
+                            element
+                        )
                     )
                 );
             }
@@ -1756,8 +1765,31 @@ export class WidgetsStore {
         const popoutAction = this.onAction(Actions.popoutTab(widget.getId()));
         if (popoutAction) {
             layoutModel.doAction(popoutAction);
+            // The image viewer never floats, so its window keeps the shape of its docked place.
+            if (widget.getComponent() !== ImageViewComponent.WidgetConfig.type) {
+                this.setNewPopoutSize(widget, new WidgetConfig(widget.getId(), getWidgetMap().get(widget.getComponent() ?? "")?.config ?? PlaceholderComponent.WidgetConfig));
+            }
         }
         return widget.isPoppedOut();
+    };
+
+    /** Gives the window that is about to open for a widget the size of the floating widget, instead of the size of a tab set. */
+    private setNewPopoutSize = (tabNode: TabNode, {defaultWidth: width, defaultHeight: height}: WidgetConfig) => {
+        const layout = tabNode.getLayout();
+        if (layout.isMainLayout()) {
+            return;
+        }
+        const {x, y} = layout.getRect();
+        layout.setRect(new Rect(x, y, width, height));
+        this.newPopoutSizes.set(tabNode.getId(), {width, height});
+    };
+
+    private fitNewPopout = (id: string, popoutWindow: Window) => {
+        const size = this.newPopoutSizes.get(id);
+        if (size) {
+            this.newPopoutSizes.delete(id);
+            fitPopoutWindow(popoutWindow, () => popoutWindow.document.querySelector<HTMLElement>(".flexlayout__tab"), size);
+        }
     };
 
     @action popoutFloatingWidget = (widgetConfig: WidgetConfig) => {
@@ -1792,6 +1824,7 @@ export class WidgetsStore {
         this.beingUnpinned.add(id);
         layoutModel.doAction(Actions.addTab(tabJson, firstTabSet.getId(), DockLocation.CENTER, -1, false));
         layoutModel.doAction(Actions.popoutTab(id));
+        this.setNewPopoutSize(layoutModel.getNodeById(id) as TabNode, widgetConfig);
         this.removeFloatingWidget(id, true);
         this.beingUnpinned.delete(id);
     };

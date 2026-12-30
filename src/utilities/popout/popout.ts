@@ -138,6 +138,42 @@ export async function openPopoutWindow(getElement: () => HTMLElement | null | un
     return popoutWindow;
 }
 
+/** How often, and how many times, `fitPopoutWindow` corrects the size of a new window, in milliseconds. */
+const FIT_INTERVAL = 100;
+const FIT_TIMES = 5;
+
+/**
+ * Resizes a new pop-out window until an element that fills it, but for a tab strip, has a size.
+ *
+ * The browser adds a title bar whose height is not known before the window is open, and resizes a window some time after
+ * the call. So this function corrects the size a few times, and stops when the browser does not follow. A size that the
+ * screen has no room for shrinks and keeps its width-to-height ratio.
+ */
+export async function fitPopoutWindow(popoutWindow: Window, getElement: () => HTMLElement | null, size: {width: number; height: number}): Promise<void> {
+    let sizeBeforeResize: string | undefined;
+    for (let i = 0; i < FIT_TIMES && !popoutWindow.closed; i++) {
+        const element = getElement();
+        if (element?.offsetWidth && element.offsetHeight) {
+            const currentSize = `${element.offsetWidth}x${element.offsetHeight}`;
+            if (currentSize === sizeBeforeResize) {
+                return;
+            }
+            // The title bar and the tab strip.
+            const extraWidth = popoutWindow.outerWidth - element.offsetWidth;
+            const extraHeight = popoutWindow.outerHeight - element.offsetHeight;
+            const {availWidth, availHeight} = window.screen;
+            const scale = Math.min(1, (availWidth - extraWidth) / size.width, (availHeight - extraHeight) / size.height);
+            const width = Math.round(size.width * scale) + extraWidth;
+            const height = Math.round(size.height * scale) + extraHeight;
+            if (width !== popoutWindow.outerWidth || height !== popoutWindow.outerHeight) {
+                sizeBeforeResize = currentSize;
+                popoutWindow.resizeTo(width, height);
+            }
+        }
+        await new Promise(resolve => setTimeout(resolve, FIT_INTERVAL));
+    }
+}
+
 let isAcceptingPopoutElements = false;
 
 /**
