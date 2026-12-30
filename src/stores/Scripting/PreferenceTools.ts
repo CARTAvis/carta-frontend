@@ -1,6 +1,7 @@
 import Ajv from "ajv";
-import {flowResult} from "mobx";
+import {comparer, flowResult} from "mobx";
 
+import {AppToaster} from "components/Shared/toaster";
 import {type FrameScaling, PreferenceKeys} from "enums";
 import {type AppStore} from "stores";
 import type {PreferenceStore} from "stores/PreferenceStore/PreferenceStore";
@@ -22,41 +23,44 @@ interface SchemaProperty {
     multipleOf?: number;
 }
 
-/** How the preferences are read that a session cannot have a value of its own for. */
-const USER_PREFERENCES: Partial<Record<PreferenceKeys, (preferences: PreferenceStore) => unknown>> = {
-    [PreferenceKeys.GLOBAL_THEME]: p => p.theme,
-    [PreferenceKeys.GLOBAL_AUTOLAUNCH]: p => p.shouldAutoLaunch,
-    [PreferenceKeys.GLOBAL_LAST_SESSION]: p => p.lastSessionMode,
-    [PreferenceKeys.GLOBAL_NUMBER_DIGITS]: p => p.numberDigits,
-    [PreferenceKeys.GLOBAL_NUMBER_NOTATION]: p => p.numberNotation,
-    [PreferenceKeys.GLOBAL_EXTRA_COORDINATE_DIGITS]: p => p.extraCoordinateDigits,
-    [PreferenceKeys.GLOBAL_FILE_FILTER_MODE]: p => p.fileFilterMode,
-    [PreferenceKeys.GLOBAL_CURSOR_POSITION]: p => p.cursorPosition,
-    [PreferenceKeys.GLOBAL_ZOOM_POINT]: p => p.zoomPoint,
-    [PreferenceKeys.GLOBAL_DRAG_PANNING]: p => p.isDragPanning,
-    [PreferenceKeys.GLOBAL_SPECTRAL_MATCHING_TYPE]: p => p.spectralMatchingType,
-    [PreferenceKeys.GLOBAL_KEEP_LAST_USED_FOLDER]: p => p.shouldKeepLastUsedFolder,
-    [PreferenceKeys.SILENT_FILE_SORTING_STRING]: p => p.fileSortingString,
-    [PreferenceKeys.SILENT_FILE_FILTERING_TYPE]: p => p.fileFilteringType,
-    [PreferenceKeys.LAYOUT]: p => p.layout,
-    [PreferenceKeys.LAYOUT_DYNAMIC_LAYOUT_ENABLE]: p => p.isDynamicLayoutEnabled,
-    [PreferenceKeys.LAYOUT_IS_HIGH_DIM_PRIORITY]: p => p.isHighDimPriority,
-    [PreferenceKeys.PERFORMANCE_IMAGE_COMPRESSION_QUALITY]: p => p.imageCompressionQuality,
-    [PreferenceKeys.PERFORMANCE_ANIMATION_COMPRESSION_QUALITY]: p => p.animationCompressionQuality,
-    [PreferenceKeys.PERFORMANCE_GPU_TILE_CACHE]: p => p.gpuTileCache,
-    [PreferenceKeys.PERFORMANCE_SYSTEM_TILE_CACHE]: p => p.systemTileCache,
-    [PreferenceKeys.PERFORMANCE_CONTOUR_COMPRESSION_LEVEL]: p => p.contourCompressionLevel,
-    [PreferenceKeys.PERFORMANCE_CONTOUR_CHUNK_SIZE]: p => p.contourChunkSize,
-    [PreferenceKeys.PERFORMANCE_STREAM_CONTOURS_WHILE_ZOOMING]: p => p.shouldStreamContoursWhileZooming,
-    [PreferenceKeys.PERFORMANCE_LOW_BAND_WIDTH_MODE]: p => p.isLowBandwidthMode,
-    [PreferenceKeys.PERFORMANCE_STOP_ANIMATION_PLAYBACK_MINUTES]: p => p.stopAnimationPlaybackMinutes,
-    [PreferenceKeys.PERFORMANCE_LIMIT_OVERLAY_REDRAW]: p => p.shouldLimitOverlayRedraw,
-    [PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT]: p => p.pvPreviewCubeSizeLimit,
-    [PreferenceKeys.STATS_PANEL_ENABLED]: p => p.isStatsPanelEnabled,
-    [PreferenceKeys.STATS_PANEL_MODE]: p => p.statsPanelMode,
-    [PreferenceKeys.STATISTICS]: p => p.extraStatistics,
-    [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: p => p.catalogTableSeparatorPosition,
-    [PreferenceKeys.CHECK_NEW_RELEASE]: p => p.shouldCheckNewRelease
+const MAX_SHOWN_CHANGES = 5;
+const NOTICE_MS = 10_000;
+
+/** The names of the preferences that a session cannot have a value of its own for, and how they are read. */
+const USER_PREFERENCES: Partial<Record<PreferenceKeys, {label: string; valueOf: (preferences: PreferenceStore) => unknown}>> = {
+    [PreferenceKeys.GLOBAL_THEME]: {label: "Global: theme", valueOf: p => p.theme},
+    [PreferenceKeys.GLOBAL_AUTOLAUNCH]: {label: "Global: auto-launch file browser", valueOf: p => p.shouldAutoLaunch},
+    [PreferenceKeys.GLOBAL_LAST_SESSION]: {label: "Global: last session", valueOf: p => p.lastSessionMode},
+    [PreferenceKeys.GLOBAL_NUMBER_DIGITS]: {label: "Global: digits of values", valueOf: p => p.numberDigits},
+    [PreferenceKeys.GLOBAL_NUMBER_NOTATION]: {label: "Global: notation of values", valueOf: p => p.numberNotation},
+    [PreferenceKeys.GLOBAL_EXTRA_COORDINATE_DIGITS]: {label: "Global: digits of coordinates", valueOf: p => p.extraCoordinateDigits},
+    [PreferenceKeys.GLOBAL_FILE_FILTER_MODE]: {label: "Global: file list", valueOf: p => p.fileFilterMode},
+    [PreferenceKeys.GLOBAL_CURSOR_POSITION]: {label: "Global: initial cursor position", valueOf: p => p.cursorPosition},
+    [PreferenceKeys.GLOBAL_ZOOM_POINT]: {label: "Global: zoom to", valueOf: p => p.zoomPoint},
+    [PreferenceKeys.GLOBAL_DRAG_PANNING]: {label: "Global: drag-to-pan", valueOf: p => p.isDragPanning},
+    [PreferenceKeys.GLOBAL_SPECTRAL_MATCHING_TYPE]: {label: "Global: spectral matching", valueOf: p => p.spectralMatchingType},
+    [PreferenceKeys.GLOBAL_KEEP_LAST_USED_FOLDER]: {label: "Global: save last used directory", valueOf: p => p.shouldKeepLastUsedFolder},
+    [PreferenceKeys.SILENT_FILE_SORTING_STRING]: {label: "File browser: sorting", valueOf: p => p.fileSortingString},
+    [PreferenceKeys.SILENT_FILE_FILTERING_TYPE]: {label: "File browser: type of the filter", valueOf: p => p.fileFilteringType},
+    [PreferenceKeys.LAYOUT]: {label: "Layouts: initial layout", valueOf: p => p.layout},
+    [PreferenceKeys.LAYOUT_DYNAMIC_LAYOUT_ENABLE]: {label: "Layouts: dynamic layout", valueOf: p => p.isDynamicLayoutEnabled},
+    [PreferenceKeys.LAYOUT_IS_HIGH_DIM_PRIORITY]: {label: "Layouts: higher dimension priority", valueOf: p => p.isHighDimPriority},
+    [PreferenceKeys.PERFORMANCE_IMAGE_COMPRESSION_QUALITY]: {label: "Performance: compression quality of images", valueOf: p => p.imageCompressionQuality},
+    [PreferenceKeys.PERFORMANCE_ANIMATION_COMPRESSION_QUALITY]: {label: "Performance: compression quality of animations", valueOf: p => p.animationCompressionQuality},
+    [PreferenceKeys.PERFORMANCE_GPU_TILE_CACHE]: {label: "Performance: GPU tile cache size", valueOf: p => p.gpuTileCache},
+    [PreferenceKeys.PERFORMANCE_SYSTEM_TILE_CACHE]: {label: "Performance: system tile cache size", valueOf: p => p.systemTileCache},
+    [PreferenceKeys.PERFORMANCE_CONTOUR_COMPRESSION_LEVEL]: {label: "Performance: contour compression level", valueOf: p => p.contourCompressionLevel},
+    [PreferenceKeys.PERFORMANCE_CONTOUR_CHUNK_SIZE]: {label: "Performance: contour chunk size", valueOf: p => p.contourChunkSize},
+    [PreferenceKeys.PERFORMANCE_STREAM_CONTOURS_WHILE_ZOOMING]: {label: "Performance: stream image tiles while zooming", valueOf: p => p.shouldStreamContoursWhileZooming},
+    [PreferenceKeys.PERFORMANCE_LOW_BAND_WIDTH_MODE]: {label: "Performance: low bandwidth mode", valueOf: p => p.isLowBandwidthMode},
+    [PreferenceKeys.PERFORMANCE_STOP_ANIMATION_PLAYBACK_MINUTES]: {label: "Performance: minutes until animation playback stops", valueOf: p => p.stopAnimationPlaybackMinutes},
+    [PreferenceKeys.PERFORMANCE_LIMIT_OVERLAY_REDRAW]: {label: "Performance: limit overlay redraw", valueOf: p => p.shouldLimitOverlayRedraw},
+    [PreferenceKeys.PERFORMANCE_PV_PREVIEW_CUBE_SIZE_LIMIT]: {label: "Performance: PV preview cube size limit", valueOf: p => p.pvPreviewCubeSizeLimit},
+    [PreferenceKeys.STATS_PANEL_ENABLED]: {label: "Performance: statistics panel", valueOf: p => p.isStatsPanelEnabled},
+    [PreferenceKeys.STATS_PANEL_MODE]: {label: "Performance: mode of the statistics panel", valueOf: p => p.statsPanelMode},
+    [PreferenceKeys.STATISTICS]: {label: "Statistics: extra quantities", valueOf: p => p.extraStatistics},
+    [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: {label: "Catalog: position of the table separator", valueOf: p => p.catalogTableSeparatorPosition},
+    [PreferenceKeys.CHECK_NEW_RELEASE]: {label: "Check for new releases", valueOf: p => p.shouldCheckNewRelease}
 };
 
 /** The preferences that are a permission or a consent of the user. A script can read them, and only the user can change them. */
@@ -82,11 +86,37 @@ export interface SetPreferenceOptions {
 }
 
 function readerOf(name: string): ((preferences: PreferenceStore) => unknown) | undefined {
-    const tables = [USER_PREFERENCES, PERMISSIONS];
-    if (Object.hasOwn(SESSION_PREFERENCES, name)) {
-        return SESSION_PREFERENCES[name as PreferenceKeys]?.valueOf;
+    const table = [SESSION_PREFERENCES, USER_PREFERENCES].find(preferences => Object.hasOwn(preferences, name));
+    if (table) {
+        return table[name as PreferenceKeys]?.valueOf;
     }
-    return tables.find(table => Object.hasOwn(table, name))?.[name as PreferenceKeys];
+    return Object.hasOwn(PERMISSIONS, name) ? PERMISSIONS[name as PreferenceKeys] : undefined;
+}
+
+function textOf(value: unknown): string | undefined {
+    if (typeof value === "boolean") {
+        return value ? "on" : "off";
+    }
+    return typeof value === "string" || typeof value === "number" ? `${value}` : undefined;
+}
+
+/** Tells the user which stored preferences a script changed, with the old and the new values. Changes for the session only need no notice. */
+function showChanges(preferenceStore: PreferenceStore, keys: PreferenceKeys[], before: unknown[]) {
+    const changes = keys.flatMap((key, i) => {
+        const after = readerOf(key)?.(preferenceStore);
+        if (comparer.structural(before[i], after)) {
+            return [];
+        }
+        const label = (SESSION_PREFERENCES[key] ?? USER_PREFERENCES[key])?.label ?? key;
+        // The number of a WCS matching means nothing to the user.
+        const [from, to] = key === PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING ? [] : [textOf(before[i]), textOf(after)];
+        return [from && to ? `${label}, from ${from} to ${to}` : label];
+    });
+    if (changes.length) {
+        const rest = changes.length - MAX_SHOWN_CHANGES;
+        const text = [...changes.slice(0, MAX_SHOWN_CHANGES), ...(rest > 0 ? [`and ${rest} more`] : [])].join("; ");
+        AppToaster.show({icon: "cog", message: `A script changed your preferences. ${text}`, timeout: NOTICE_MS});
+    }
 }
 
 /** @throws A `ScriptingError` when CARTA has no such preference for scripts. */
@@ -184,13 +214,16 @@ export async function setPreference(appStore: AppStore, name: string, value: unk
         preferenceStore.setSessionValue(key, value);
         return;
     }
+    const before = [readerOf(key)?.(preferenceStore)];
     let next = value;
     if (key === PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING) {
         // The store switches the given types on or off, so give it the ones that differ.
         preferenceStore.clearSessionValues([key]);
         next = (value as number) ^ preferenceStore.autoWCSMatching;
     }
-    if (!(await flowResult(preferenceStore.setPreference(key, next)))) {
+    const isStored = await flowResult(preferenceStore.setPreference(key, next));
+    showChanges(preferenceStore, [key], before);
+    if (!isStored) {
         throw new ScriptingError("storage_failed", `The preference ${key} could not be stored. It has its new value in this session only`);
     }
 }
@@ -215,7 +248,12 @@ export async function resetPreferences({preferenceStore}: AppStore, names: strin
     });
     if (isSessionOnly) {
         preferenceStore.clearSessionValues(keys);
-    } else if (keys.length && !(await flowResult(preferenceStore.clearPreferences(keys)))) {
+        return;
+    }
+    const before = keys.map(key => readerOf(key)?.(preferenceStore));
+    const isStored = !keys.length || (await flowResult(preferenceStore.clearPreferences(keys)));
+    showChanges(preferenceStore, keys, before);
+    if (!isStored) {
         throw new ScriptingError("storage_failed", "The preferences could not be reset in the storage. They have their defaults in this session only");
     }
 }

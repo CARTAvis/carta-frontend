@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {runInAction} from "mobx";
 
+import {AppToaster} from "components/Shared";
 import {PreferenceKeys} from "enums";
 import {ApiService} from "services";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
@@ -50,6 +51,31 @@ describe("preferences for scripts", () => {
         await store.resetPreferences(["regionLineWidth"]);
         expect(cleared).toHaveBeenCalledWith(["regionLineWidth"]);
         expect(valueOf("regionLineWidth").value).toBe(2);
+    });
+
+    test("tell the user what is stored, with the old and the new value, and nothing about this session only", async () => {
+        const show = rs.spyOn(AppToaster, "show").mockResolvedValue(undefined);
+        const messages = () => {
+            const texts = show.mock.calls.map(([toast]) => toast.message);
+            show.mockClear();
+            return texts;
+        };
+        await store.setPreference("colormap", "viridis", {isSessionOnly: true});
+        await store.resetPreferences(["colormap"], {isSessionOnly: true});
+        expect(messages()).toEqual([]);
+
+        await store.setPreference("colormap", "viridis");
+        expect(messages()).toEqual(["A script changed your preferences. Render: default colormap, from inferno to viridis"]);
+        await store.setPreference("colormap", "viridis");
+        expect(messages()).toEqual([]);
+        await store.setPreference("theme", "dark");
+        expect(messages()).toEqual(["A script changed your preferences. Global: theme, from auto to dark"]);
+        await store.setPreference("autoWCSMatching", 3);
+        expect(messages()).toEqual(["A script changed your preferences. Global: WCS matching on append"]);
+
+        rs.spyOn(ApiService.Instance, "clearPreferences").mockResolvedValue(true);
+        await store.resetPreferences(["colormap", "theme", "astGridVisible"]);
+        expect(messages()).toEqual(["A script changed your preferences. Render: default colormap, from viridis to inferno; Global: theme, from dark to auto"]);
     });
 
     test("set the WCS matching to a value, whatever it was", async () => {
