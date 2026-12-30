@@ -23,6 +23,7 @@ import {
 } from "enums";
 import {
     type ConfigurableStore,
+    FindMatchingIntensityOption,
     GetCommonIntensityOptions,
     GetIntensityConversion,
     GetIntensityOptions,
@@ -650,7 +651,8 @@ export class SpectralProfileWidgetStore
                     if (frame) {
                         const isMultiProfileActive = this.profileSelectionStore.activeProfileCategory === MultiProfileCategory.IMAGE;
                         if (isMultiProfileActive) {
-                            this.setMultiProfileIntensityUnit(GetIntensityConversion(frame.intensityConfig, this.intensityUnit) ? this.intensityUnit : frame.headerUnit);
+                            const matchingOption = this.intensityUnit ? FindMatchingIntensityOption(this.intensityOptions, this.intensityUnit) : undefined;
+                            this.setMultiProfileIntensityUnit(matchingOption ?? this.intensityOptions[0] ?? frame.headerUnit);
                         }
                     }
                 }
@@ -749,8 +751,8 @@ export class SpectralProfileWidgetStore
         const isMultiProfileActive = this.profileSelectionStore.activeProfileCategory === MultiProfileCategory.IMAGE;
         if (isMultiProfileActive) {
             const frame = this.effectiveFrame;
-            const hasSelectedUnit = this.intensityUnit && (frame?.intensityConfig.nativeIntensityUnit === this.intensityUnit || GetIntensityConversion(frame?.intensityConfig, this.intensityUnit));
-            return hasSelectedUnit ? this.intensityUnit : frame?.headerUnit;
+            const matchingOption = this.intensityUnit ? FindMatchingIntensityOption(this.intensityOptions, this.intensityUnit) : undefined;
+            return matchingOption ?? (frame?.headerUnit && this.intensityOptions.includes(frame.headerUnit) ? frame.headerUnit : (this.intensityOptions[0] ?? frame?.headerUnit));
         }
         return this.effectiveFrame?.intensityUnit;
     }

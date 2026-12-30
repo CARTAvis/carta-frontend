@@ -1578,3 +1578,87 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         expect(legacyWidgetStore.restFrameRadialVelocity).toBeCloseTo(59958.4916, 3);
     });
 });
+
+describe("SpectralProfileWidgetStore multi-profile intensity unit reconciliation", () => {
+    afterEach(() => rs.restoreAllMocks());
+
+    const makeFrame = (fileId: number, unit: string) => {
+        const intensityConfig = {nativeIntensityUnit: unit, bmaj: [4], bmin: [2], freqGHz: [100]};
+        return {
+            channelInfo: {},
+            channelSecondaryValues: [10, 11],
+            channelValues: [100, 110],
+            channelValueBounds: undefined,
+            filename: `${fileId}.fits`,
+            frameInfo: {fileId},
+            getIntensityConfig: rs.fn(() => intensityConfig),
+            getRegion: rs.fn(() => undefined),
+            hasStokes: false,
+            headerUnit: unit,
+            intensityConfig,
+            intensityUnit: unit,
+            isCoordChannel: false,
+            isSpectralChannel: true,
+            regionSet: {focusedRegion: undefined, regions: [], regionMap: new Map()},
+            requiredPolarization: Polarizations.I,
+            requiredUnit: unit,
+            resetMomentRequestState: rs.fn(),
+            restFreqStore: {restFreqInHz: undefined},
+            setIsRequestingMoments: rs.fn(),
+            spectralReference: {},
+            spectralType: SpectralType.FREQ,
+            spectralTypeSecondary: SpectralType.FREQ,
+            spectralUnitStr: SpectralUnit.GHZ,
+            spectralLabel: "Frequency (GHz)",
+            spectralAxis: {type: {code: SpectralType.FREQ, unit: SpectralUnit.GHZ}}
+        };
+    };
+
+    test("matches Jy/arcsec2 to Jy/arcsec^2 and replaces unavailable MJy/beam when switching active frames", () => {
+        const frameArcsec2 = makeFrame(1, "Jy/arcsec2");
+        const frameJyBeam = makeFrame(2, "Jy/beam");
+        const frameMJyBeam = makeFrame(3, "MJy/beam");
+        const appStore = observable({
+            activeFrame: frameArcsec2,
+            preferenceStore: PreferenceStore.Instance,
+            focusedRegion: undefined,
+            frameNames: [],
+            frames: [frameArcsec2, frameJyBeam, frameMJyBeam],
+            getFrame: rs.fn((fileId: number) => appStore.frames.find(f => f.frameInfo.fileId === fileId)),
+            getFrameName: rs.fn(() => "test.fits"),
+            spatialAndSpectalMatchedFileIds: [],
+            spectralProfiles: new Map()
+        });
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+        const store = new SpectralProfileWidgetStore();
+        try {
+            runInAction(() => {
+                store.profileSelectionStore.activeProfileCategory = MultiProfileCategory.IMAGE;
+            });
+            runInAction(() => {
+                store.setMultiProfileIntensityUnit("Jy/arcsec2");
+            });
+            runInAction(() => {
+                appStore.activeFrame = frameJyBeam;
+            });
+            expect(store.intensityOptions).toContain("Jy/arcsec^2");
+            expect(store.intensityUnit).toBe("Jy/arcsec^2");
+            expect(store.displayIntensityUnit).toBe("Jy/arcsec^2");
+
+            runInAction(() => {
+                appStore.activeFrame = frameMJyBeam;
+            });
+            runInAction(() => {
+                store.setMultiProfileIntensityUnit("MJy/beam");
+            });
+            runInAction(() => {
+                appStore.activeFrame = frameJyBeam;
+            });
+            expect(store.intensityOptions).not.toContain("MJy/beam");
+            expect(store.intensityOptions).toContain(store.intensityUnit!);
+            expect(store.displayIntensityUnit).toBe(store.intensityUnit);
+        } finally {
+            store.dispose();
+        }
+    });
+});

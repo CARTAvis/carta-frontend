@@ -542,13 +542,39 @@ describe("FrameStore", () => {
             mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
             mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit}});
             mockChannelInfo.mockReturnValue({values: [velocity]});
-            mockGetFreqInGHz.mockRestore();
+            const previousImpl = mockGetFreqInGHz.getMockImplementation();
+            mockGetFreqInGHz.mockImplementation((unitStr: string, val: number) => {
+                if (unitStr === "GHz") {
+                    return val;
+                }
+                if (unitStr === "Hz") {
+                    return val * 1e-9;
+                }
+                return NaN;
+            });
+            try {
+                const frame = new FrameStore(EMPTYFRAME_INFO);
+                frame.restFreqStore.setCustomVal(102);
+                frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+                // 102 GHz * (1 - 1000 km/s / c)
+                expect(frame.intensityConfig.freqGHz?.[0]).toBeCloseTo(101.65976, 5);
+            } finally {
+                if (previousImpl) {
+                    mockGetFreqInGHz.mockImplementation(previousImpl);
+                }
+            }
+        });
+
+        test("returns NaN frequency for an unrecognized velocity unit", () => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit: "cm/s"}});
+            mockChannelInfo.mockReturnValue({values: [1e8]});
             const frame = new FrameStore(EMPTYFRAME_INFO);
             frame.restFreqStore.setCustomVal(102);
             frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
 
-            // 102 GHz * (1 - 1000 km/s / c)
-            expect(frame.intensityConfig.freqGHz?.[0]).toBeCloseTo(101.65976, 5);
+            expect(frame.intensityConfig.freqGHz?.[0]).toBeNaN();
         });
 
         test("returns the beam config for the requested polarization", () => {

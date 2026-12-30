@@ -2,6 +2,7 @@ import {IntensityUnitType, SpectralType, SpectralUnit} from "../../enums";
 
 import {
     FindIntensityUnitType,
+    FindMatchingIntensityOption,
     GetCommonIntensityOptions,
     GetComputedEntriesForDisplay,
     GetFluxDensityFromSum,
@@ -186,11 +187,17 @@ describe("spectral intensity units", () => {
         expect(IsFrequencyDensityUnit("erg")).toBe(false);
     });
 
-    test.each(["Jy/beam", "MJy/beam", "mJy/sr", "MJy/sr", "Jy/arcsec2", "Jy/arcsec^2", "K", "Jy/pixel"])("offers the native unit %s once, along with other units", unit => {
+    test.each(["Jy/beam", "MJy/beam", "mJy/sr", "Jy/sr", "uJy/sr", "MJy/sr", "Jy/arcsec2", "Jy/arcsec^2", "MJy/arcsec^2", "K", "Jy/pixel"])("offers the native unit %s once, along with other units", unit => {
         const options = GetIntensityOptions(GetConfig(unit));
         expect(options.filter(option => option === unit)).toHaveLength(1);
         expect(options.length).toBeGreaterThan(3);
         expect(new Set(options).size).toBe(options.length);
+    });
+
+    test("finds a matching unit option regardless of notation", () => {
+        expect(FindMatchingIntensityOption(["Jy/beam", "Jy/arcsec^2"], "Jy/arcsec2")).toBe("Jy/arcsec^2");
+        expect(FindMatchingIntensityOption(["Jy/beam", "Jy/arcsec2"], "Jy/arcsec^2")).toBe("Jy/arcsec2");
+        expect(FindMatchingIntensityOption(["Jy/beam", "mJy/beam"], "MJy/beam")).toBeUndefined();
     });
 
     test("treats Jy/arcsec2, as the backend sends it, as Jy/arcsec^2", () => {

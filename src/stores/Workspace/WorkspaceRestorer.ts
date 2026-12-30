@@ -31,7 +31,7 @@ import {
 import {
     describeCatalogSource,
     describeImageSource,
-    GetIntensityOptions,
+    HasIntensityOption,
     isWidgetWorkspaceConfigOf,
     type Point2D,
     PresetLayout,
@@ -2255,7 +2255,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
         const intensityUnit = fileInfo.intensityUnit;
         if (intensityUnit !== undefined) {
-            if (intensityUnit === frame.headerUnit || GetIntensityOptions(frame.intensityConfig).includes(intensityUnit)) {
+            if (intensityUnit === frame.headerUnit || HasIntensityOption(frame.intensityConfig, intensityUnit)) {
                 frame.setIntensityUnit(intensityUnit);
             } else {
                 unsupported.push(`the intensity unit ${intensityUnit}`);
