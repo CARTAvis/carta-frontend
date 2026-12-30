@@ -499,9 +499,15 @@ export class SpectralProfileWidgetStore
         this.isHighlighted = isHighlighted;
     };
 
-    @action addSpectralLines = (spectralLines: SpectralLine[]) => {
+    /**
+     * Sets the spectral lines of the plot. The values are frequencies in MHz, in the rest frame when the
+     * x axis shows the rest frame, and as observed otherwise.
+     *
+     * @param shouldKeep - whether the lines that are already there stay.
+     */
+    @action addSpectralLines = (spectralLines: SpectralLine[], shouldKeep: boolean = false) => {
         if (spectralLines) {
-            this.spectralLinesMHz = spectralLines;
+            this.spectralLinesMHz = shouldKeep ? [...this.spectralLinesMHz, ...spectralLines] : spectralLines;
         }
     };
 
@@ -1149,26 +1155,54 @@ export class SpectralProfileWidgetStore
         return undefined;
     }
 
-    @computed get transformedSpectralLines(): SpectralLine[] {
+    /** Why the plot cannot show spectral lines, or undefined when it can. */
+    @computed get spectralLinesProblem(): string | undefined {
         const frame = this.effectiveFrame;
-
-        // Ignoring plotting lines when:
-        // 1. x coordinate is channel
-        // 2. showing multiple profiles of different images in radio/optical velocity.(observation sources are not aligned now)
-        const isPlotDisabled = frame?.isCoordChannel || (frame?.isCoordVelocity && this.profileSelectionStore.isShowingProfilesOfMultiImages);
-
-        const transformedSpectralLines: SpectralLine[] = [];
-        if (frame && !isPlotDisabled) {
-            this.spectralLinesMHz?.forEach(spectralLine => {
-                const transformedValue = frame.convertFreqMHzToSettingWCS(spectralLine?.value);
-                if (transformedValue !== undefined && isFinite(transformedValue)) {
-                    const displayValue = this.isXAxisRestFrameActive ? transformedValue : this.convertObservedXToDisplay(transformedValue);
-                    transformedSpectralLines.push({species: spectralLine?.species, value: displayValue, qn: spectralLine?.qn});
-                }
-            });
+        if (!frame) {
+            return "it has no image";
         }
-        return transformedSpectralLines;
+        if (frame.isCoordChannel) {
+            return "its axis shows channels";
+        }
+        // The observation sources are not aligned now.
+        if (frame.isCoordVelocity && this.profileSelectionStore.isShowingProfilesOfMultiImages) {
+            return "its axis shows velocity and the profiles are from several images";
+        }
+        return undefined;
     }
+
+    @computed get transformedSpectralLines(): SpectralLine[] {
+        return this.spectralLinesProblem ? [] : this.toDisplayedLines(this.spectralLinesMHz ?? []);
+    }
+
+    /** The range of the x axis, or undefined when no profile is shown. */
+    @computed get shownXRange(): {min: number; max: number} | undefined {
+        const min = this.isAutoScaledX ? this.plotData?.xMin : this.minX;
+        const max = this.isAutoScaledX ? this.plotData?.xMax : this.maxX;
+        return this.plotData && min !== undefined && max !== undefined && isFinite(min) && isFinite(max) ? {min, max} : undefined;
+    }
+
+    /** The spectral lines in the range of the plot. */
+    @computed get visibleSpectralLines(): SpectralLine[] {
+        return this.transformedSpectralLines.filter(this.isInShownRange);
+    }
+
+    isInShownRange = ({value}: SpectralLine): boolean => {
+        const range = this.shownXRange;
+        return range !== undefined && value >= range.min && value <= range.max;
+    };
+
+    /** Converts the frequencies of lines, in MHz, to the values of the x axis. Leaves out the lines that cannot be converted. */
+    toDisplayedLines = (lines: SpectralLine[]): SpectralLine[] => {
+        const displayedLines: SpectralLine[] = [];
+        for (const {species, value, qn} of lines) {
+            const transformedValue = this.effectiveFrame?.convertFreqMHzToSettingWCS(value);
+            if (transformedValue !== undefined && isFinite(transformedValue)) {
+                displayedLines.push({species, value: this.isXAxisRestFrameActive ? transformedValue : this.convertObservedXToDisplay(transformedValue), qn});
+            }
+        }
+        return displayedLines;
+    };
 
     @computed get yUnit(): string | undefined {
         if (this.intensityUnit || this.effectiveFrame?.intensityUnit) {

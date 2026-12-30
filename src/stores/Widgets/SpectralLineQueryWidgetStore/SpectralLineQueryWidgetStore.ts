@@ -86,7 +86,8 @@ const FREQUENCY_RANGE_LIMIT = 2 * 1e4; // 20000 MHz
 const DEFAULT_HEADER_WIDTH = 150;
 /** The widths of the columns of the table that lists the columns of the result: name, display and description. */
 const DEFAULT_HEADER_TABLE_COLUMN_WIDTHS = [150, 70, 300];
-const LINE_QUERY_VELOCITY_CONVENTION = VelocityConvention.RADIO;
+/** The convention of the velocity that shifts the lines. */
+export const LINE_QUERY_VELOCITY_CONVENTION = VelocityConvention.RADIO;
 
 /** The settings that a spectral line query widget saves in the layout copy of a workspace. A regular layout saves no settings for it. */
 export interface SpectralLineQueryWidgetConfig {

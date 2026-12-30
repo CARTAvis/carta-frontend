@@ -33,6 +33,8 @@ export type ScriptingErrorCode =
     | "catalog_busy"
     | "catalog_changed"
     | "catalog_closed"
+    | "unknown_widget"
+    | "lines_not_shown"
     | "invalid_code"
     | "invalid_result"
     | "code_failed"
