@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import type {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
 rs.mock("components/Shared", () => ({AppToaster: {show: rs.fn()}}));
@@ -40,10 +41,10 @@ function createSession() {
 }
 
 /** The backend sends the histogram with the image. */
-function show(frame: FrameStore, channel: number) {
+function show(frame: FrameStore, channel: number, quartiles?: {median: number; q1: number}) {
     runInAction(() => {
         frame.channel = channel;
-        frame.renderConfig.updateChannelHistogram({...HISTOGRAM});
+        frame.renderConfig.updateChannelHistogram({...HISTOGRAM, ...(quartiles && {quartiles})});
     });
 }
 
@@ -65,6 +66,39 @@ describe("ClipRuleApplier", () => {
         renderConfig.setPercentileRank(90);
         show(frame, 4);
         expect(sent).toHaveLength(2);
+        stop();
+    });
+
+    test("uses the quartiles that come with the histogram at once, and asks for them when they are missing", async () => {
+        const {frame, renderConfig, sent, stop} = createSession();
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        show(frame, 2);
+        show(frame, 3, {median: 200, q1: 200 - 0.6745});
+        expect(sent[0].cancel).toHaveBeenCalled();
+        expect(sent).toHaveLength(1);
+        expect(renderConfig.scaleMinVal).toBeCloseTo(197);
+        expect(renderConfig.isClipRulePending).toBe(false);
+        // The noise of a cube is that of its middle channel.
+        renderConfig.setUseCubeHistogram(true);
+        const quartiles = {median: 300, q1: 299};
+        renderConfig.updateCubeHistogram({...HISTOGRAM, quartiles} as CARTA.Histogram.$Properties, 1);
+        expect(sent).toHaveLength(2);
+        stop();
+    });
+
+    test("waits for the histogram of a new plane, also if the image comes back before it", async () => {
+        const {frame, renderConfig, sent, stop} = createSession();
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        show(frame, 2, {median: 100, q1: 100 - 0.6745});
+        runInAction(() => (frame.channel = 3));
+        expect([renderConfig.isClipRulePending, sent.length]).toEqual([true, 0]);
+        runInAction(() => (frame.channel = 2));
+        expect(renderConfig.isClipRulePending).toBe(false);
+        runInAction(() => (frame.channel = 3));
+        show(frame, 3);
+        expect(sent.map(({request}) => request.channel)).toEqual([3]);
+        await sent[0].answer(200);
+        expect(renderConfig.scaleMinVal).toBeCloseTo(197);
         stop();
     });
 

@@ -1,5 +1,6 @@
 import {type CARTA} from "carta-protobuf";
 import {reaction} from "mobx";
+import type {HistogramWithQuartiles} from "utilities";
 
 import {type AppStore} from "stores";
 import type {FrameStore} from "stores/Frame";
@@ -38,7 +39,7 @@ export class ClipRegionFollower {
     }
 
     /** Returns nothing while the range has to stay as it is. An animation would flicker with another range for each channel. */
-    private histogramOf(frame: FrameStore): CARTA.Histogram.$Properties | undefined {
+    private histogramOf(frame: FrameStore): HistogramWithQuartiles | undefined {
         const {clipRegionId} = frame.renderConfig;
         if (clipRegionId === null || this.appStore.animatorStore.isAnimationActive) {
             return undefined;

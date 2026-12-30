@@ -18,6 +18,7 @@ import {
     basicValuesOf,
     basicValuesOfChannel,
     histogramOf,
+    type HistogramWithQuartiles,
     IsQuantileType,
     ProtobufProcessing,
     QUANTILE_TYPES,
@@ -47,7 +48,7 @@ export interface ShownStatistics {
 export interface ShownHistogram {
     channel: number;
     stokes: number;
-    histogram: CARTA.Histogram.$Properties;
+    histogram: HistogramWithQuartiles;
 }
 
 export type AnalysisKind = "statistics" | "quantiles" | "spectrum" | "quantileSpectrum" | "histogram" | "point";

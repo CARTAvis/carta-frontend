@@ -14,4 +14,9 @@ describe("histogramOf", () => {
         expect(histogramOf({bins: [1], statistics: {validPixelCount: 1, sum: 4, squares: 0}})).toMatchObject({mean: 4, stdDev: NaN});
         expect(histogramOf({bins: [], statistics: {}})).toMatchObject({mean: NaN, stdDev: NaN});
     });
+
+    test("has the quartiles only if the backend sent both", () => {
+        expect(histogramOf({bins: [1], median: 2, q1: 0}).quartiles).toEqual({median: 2, q1: 0});
+        expect(histogramOf({bins: [1], median: 2})).not.toHaveProperty("quartiles");
+    });
 });

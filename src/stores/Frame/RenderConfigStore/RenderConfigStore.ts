@@ -17,6 +17,7 @@ import {
     getCustomColors,
     getPercentiles,
     getSteppedPosition,
+    type HistogramWithQuartiles,
     isClipRule,
     isColormapGamma,
     isNumSteps,
@@ -76,11 +77,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable isInverted: boolean = false;
     /** The number of steps, or 0 for a smooth colormap */
     @observable numSteps: number = 0;
-    @observable channelHistogram: CARTA.Histogram.$Properties | undefined = undefined;
+    @observable channelHistogram: HistogramWithQuartiles | undefined = undefined;
     @observable cubeHistogram: CARTA.Histogram.$Properties | null = null;
     /** The region whose pixels the clip range is chosen from, or null for the image */
     @observable clipRegionId: number | null = null;
-    @observable.ref clipRegionHistogram: CARTA.Histogram.$Properties | null = null;
+    @observable.ref clipRegionHistogram: HistogramWithQuartiles | null = null;
     @observable isUsingCubeHistogram: boolean = false;
     @observable isUsingCubeHistogramContours: boolean = false;
     @observable cubeHistogramProgress: number = 0;
@@ -276,6 +277,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         return !this.isUsingCubeHistogram && (this.clipRule !== null || this.selectedPercentileVal > 0);
     }
 
+    /** Whether the clip rule needs the quartiles of each new channel of the image. */
+    @computed get shouldAskForQuartiles(): boolean {
+        return this.clipRule !== null && !this.isUsingCubeHistogram && this.clipRegionId === null;
+    }
+
     /** What the clip range is chosen from. The histogram of the image is used until that of the region is there. */
     @computed get clipHistogram() {
         return this.clipRegionHistogram ?? this.histogram;
@@ -439,7 +445,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     };
 
-    @action setClipRegionHistogram = (histogram: CARTA.Histogram.$Properties) => {
+    @action setClipRegionHistogram = (histogram: HistogramWithQuartiles) => {
         this.clipRegionHistogram = histogram;
         this.applyPercentile();
     };
@@ -497,7 +503,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     }
 
     /** @param histogram - Leave it out for a channel that could not be read. */
-    @action updateChannelHistogram = (histogram: CARTA.Histogram.$Properties | undefined) => {
+    @action updateChannelHistogram = (histogram: HistogramWithQuartiles | undefined) => {
         this.channelHistogram = histogram;
         if (histogram && !this.isUsingCubeHistogram && this.clipRegionId === null) {
             this.applyPercentile();

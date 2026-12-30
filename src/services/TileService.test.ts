@@ -48,7 +48,8 @@ describe("TileService", () => {
     let decompressions: {coordinate: number; finish: (isFailed?: boolean) => void}[];
 
     let placeKey = "";
-    const imageAt = (channel: number, stokes = 0, id = fileId) => ({channel, stokes, axisPlaces: {placeKey}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
+    let shouldAskForQuartiles = false;
+    const imageAt = (channel: number, stokes = 0, id = fileId) => ({channel, stokes, axisPlaces: {placeKey}, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
     const view = (channel: number, tiles: TileCoordinate[], isNewPlane = false, stokes = 0) => {
         service.requestTiles(imageAt(channel, stokes), {tiles, focusPoint, quality}, isNewPlane);
         return nextRequest - 1;
@@ -88,6 +89,7 @@ describe("TileService", () => {
             send.mockImplementation(() => nextRequest++);
         }
         placeKey = "";
+        shouldAskForQuartiles = false;
         shown = [];
         subscription = service.frameStream.subscribe(({frame, showHeld}) => {
             shown.push(frame);
@@ -116,7 +118,7 @@ describe("TileService", () => {
     describe("views of an image", () => {
         test("names the plane at first and for a new channel, and asks for the nearest tiles first", () => {
             view(0, [right, coarse]);
-            expect(lastView()).toEqual({fileId, newPlane: planeMessage(0), newTiles: codesOf(coarse, right), visibleTiles: codesOf(right, coarse), compression: {type: CARTA.CompressionType.ZFP, quality}});
+            expect(lastView()).toEqual({fileId, newPlane: planeMessage(0), newTiles: codesOf(coarse, right), visibleTiles: codesOf(right, coarse), compression: {type: CARTA.CompressionType.ZFP, quality}, needsQuartiles: false});
             expect(service.remainingTiles).toBe(2);
 
             view(0, [right, fine]);
@@ -144,6 +146,16 @@ describe("TileService", () => {
             expect(drawn(1)).toEqual([coarse, right]);
             expect(contour).toHaveBeenCalledTimes(1);
             expect(service.holdUntilShown({fileId, channel: 1, stokes: 0}, contour)).toBe(false);
+        });
+
+        test("asks for the quartiles of a new plane if the clip rule needs them, and not with more of its tiles", () => {
+            view(0, [coarse]);
+            expect(lastView().needsQuartiles).toBe(false);
+            shouldAskForQuartiles = true;
+            view(1, [coarse], true);
+            expect(lastView().needsQuartiles).toBe(true);
+            view(1, [coarse, right]);
+            expect(lastView().needsQuartiles).toBe(false);
         });
 
         test("drops the contours of a channel that the image leaves before it is shown", () => {

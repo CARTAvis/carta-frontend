@@ -28,7 +28,7 @@ const QUARTILE_TO_SIGMA = 1 / 0.6745;
 const BRIGHT = 10;
 /** The noise below the median that is shown */
 const NOISE_DEPTH = 3;
-/** The upper end of the zscale of an image with normal noise, with its default contrast of 0.25 */
+/** The upper end of the zscale for normal noise, with its default contrast of 0.25. DS9 and Astropy also end it at the highest value of their samples. */
 const ZSCALE_HEIGHT = 6.8;
 /** Up to this ratio, the lowest and the highest value are as far from the median, as in a velocity map or in Stokes Q */
 const MAX_SIGNED_RATIO = 3;

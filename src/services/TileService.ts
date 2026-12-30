@@ -408,7 +408,8 @@ export class TileService {
             newPlane: shouldSendPlane ? {fileId, channel, stokes: stokesSelectionOf(frame, stokes)} : undefined,
             newTiles,
             visibleTiles,
-            compression
+            compression,
+            needsQuartiles: shouldSendPlane && frame.renderConfig.shouldAskForQuartiles
         });
         if (requestId === false) {
             return;
