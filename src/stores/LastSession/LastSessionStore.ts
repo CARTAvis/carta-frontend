@@ -24,6 +24,8 @@ interface PageStart {
     previousId: string | null;
     /** The browser had unloaded the tab by itself, and the user did not ask for a new page. Only some browsers tell. */
     isBrowserReload: boolean;
+    /** The session that the desktop app wants in this window: empty for a window without images, undefined if the app does not know */
+    appSessionId?: string;
 }
 
 function readPageStart(): PageStart {
@@ -33,7 +35,8 @@ function readPageStart(): PageStart {
     } catch (err) {
         console.warn(err);
     }
-    return {previousId, isBrowserReload: !!(document as {wasDiscarded?: boolean}).wasDiscarded};
+    const appSessionId = new URLSearchParams(window.location.search).get("lastSession") ?? undefined;
+    return {previousId, isBrowserReload: !!(document as {wasDiscarded?: boolean}).wasDiscarded, appSessionId};
 }
 
 /** Returns the user of a token, or empty if the server has no sign-in. Undefined if there is a sign-in, but the user is not known. */
@@ -67,7 +70,8 @@ export class LastSessionStore {
     /** The copy that this session came from. It goes when this session has one of its own. */
     private restoredId: string | undefined;
     private hasCopy = false;
-    private isSaving = false;
+    private isKeeping = false;
+    private saving: Promise<void> | undefined;
 
     constructor(
         private readonly appStore: AppStore,
@@ -135,8 +139,31 @@ export class LastSessionStore {
         }
     };
 
+    /**
+     * Saves the session at once. The desktop app calls it before it closes the window, because the page gets no event then.
+     *
+     * @param isWindowClosed - Whether the user closes only this window. Then the session does not come back by itself.
+     * @returns the ID of the session, empty if the window has no images, or undefined if the session cannot be saved now.
+     */
+    saveBeforeClose = async (isWindowClosed: boolean): Promise<string | undefined> => {
+        // The user can open an image while the page still looks for the last session.
+        if (this.owner === undefined || !(this.isKeeping || this.isInUse)) {
+            return undefined;
+        }
+        await this.saving;
+        const copy = this.takeCopy();
+        await this.save(copy);
+        if (this.hasCopy && isWindowClosed) {
+            await this.sessions.update(this.id, session => ((session.isClosed = true), true));
+        }
+        if (this.hasCopy) {
+            return this.id;
+        }
+        return copy === null ? "" : undefined;
+    };
+
     private async chooseSession(hasTarget: boolean): Promise<SavedSession | undefined> {
-        const {previousId, isBrowserReload} = this.page;
+        const {previousId, isBrowserReload, appSessionId} = this.page;
         const [all, open] = await Promise.all([this.sessions.list(this.owner!), this.peers.findOpen()]);
         // An open window also has the copy that it was restored from, until it makes its own.
         const free = all.filter(({id, claimedBy}) => !open.has(id) && !(claimedBy && open.has(claimedBy)));
@@ -160,8 +187,12 @@ export class LastSessionStore {
             return undefined;
         }
         if (mode === LastSessionMode.Always) {
+            if (appSessionId === "") {
+                return undefined;
+            }
             // The windows of the desktop app start at the same time, and each takes another session. One that failed before is not tried again.
-            for (const session of left) {
+            const ofWindow = left.filter(({id}) => id === appSessionId);
+            for (const session of ofWindow.length ? ofWindow : left) {
                 if (!session.claimedBy && (await this.claim(session))) {
                     return session;
                 }
@@ -204,6 +235,7 @@ export class LastSessionStore {
     }
 
     private keepCopies(): void {
+        this.isKeeping = true;
         this.peers.watch(id => this.sessions.update(id, session => ((session.isClosed = true), true)).catch(console.warn));
         // Reading the session here makes the reaction follow every setting that a workspace has.
         reaction(
@@ -236,10 +268,15 @@ export class LastSessionStore {
     }
 
     private async save(copy: SavedSession | null | undefined): Promise<void> {
-        if (copy === undefined || (copy === null && !this.hasCopy) || this.isSaving) {
+        if (copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
             return;
         }
-        this.isSaving = true;
+        this.saving = this.write(copy);
+        await this.saving;
+        this.saving = undefined;
+    }
+
+    private async write(copy: SavedSession | null): Promise<void> {
         try {
             if (copy) {
                 await this.sessions.put(copy);
@@ -255,8 +292,6 @@ export class LastSessionStore {
             this.hasCopy = !!copy;
         } catch (err) {
             console.warn(err);
-        } finally {
-            this.isSaving = false;
         }
     }
 }

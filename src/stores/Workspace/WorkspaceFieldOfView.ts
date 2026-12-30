@@ -65,7 +65,7 @@ export const CHECK_WINDOW_SIZE_PARAM = "checkWindowSize";
  */
 export function workspaceWindowUrl(href: string, workspaceName: string): string {
     const url = new URL(href);
-    for (const name of ["key", "workspace", "file", "files", "folder", CHECK_WINDOW_SIZE_PARAM]) {
+    for (const name of ["key", "workspace", "file", "files", "folder", "lastSession", CHECK_WINDOW_SIZE_PARAM]) {
         url.searchParams.delete(name);
     }
     url.searchParams.set("workspace", workspaceName);

@@ -482,7 +482,8 @@ export const WorkspaceOpenInWindow = observer((props: {preflight: WorkspacePrefl
     ];
     const open = () => {
         const opened = window.open(workspaceWindowUrl(window.location.href, preflight.name), "_blank", `popup,width=${Math.round(width)},height=${Math.round(height)}`);
-        if (!opened) {
+        // The desktop app opens the window itself, with a server of its own. Then the page gets no window back.
+        if (!opened && window.location.protocol !== "file:") {
             AppToaster.show(WarningToast("The browser blocked the new window. Allow pop-ups for CARTA, and try again."));
             return;
         }

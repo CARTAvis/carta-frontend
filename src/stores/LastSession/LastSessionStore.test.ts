@@ -28,7 +28,14 @@ class FakeSessions {
 
 function makeStore(
     sessions: FakeSessions,
-    {mode = LastSessionMode.Ask, open = [], previousId = null, isBrowserReload = false, issues = []}: {mode?: LastSessionMode; open?: string[]; previousId?: string | null; isBrowserReload?: boolean; issues?: any[]} = {}
+    {
+        mode = LastSessionMode.Ask,
+        open = [],
+        previousId = null,
+        isBrowserReload = false,
+        appSessionId,
+        issues = []
+    }: {appSessionId?: string; mode?: LastSessionMode; open?: string[]; previousId?: string | null; isBrowserReload?: boolean; issues?: any[]} = {}
 ) {
     const appStore = {
         apiService: {accessToken: undefined},
@@ -41,7 +48,7 @@ function makeStore(
         scripting: {connection: {isShown: false}}
     };
     const peers = {findOpen: async () => new Set(open), watch: rs.fn()} as unknown as SessionPeers;
-    return {appStore, store: new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId, isBrowserReload})};
+    return {appStore, store: new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId, isBrowserReload, appSessionId})};
 }
 
 describe("LastSessionStore", () => {
@@ -123,6 +130,22 @@ describe("LastSessionStore", () => {
         expect(first.appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
         expect(second.appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
         expect(new Set([...sessions.map.values()].map(({claimedBy}) => claimedBy)).size).toBe(2);
+    });
+
+    test("gives a window of the desktop app the session that it had, and an empty window none", async () => {
+        const sessions = new FakeSessions(SESSION, {...SESSION, id: "older", time: 1});
+        const empty = makeStore(sessions, {mode: LastSessionMode.Always, appSessionId: ""});
+        expect(await empty.store.start(false)).toBe(false);
+        expect(empty.appStore.restoreSavedSession).not.toHaveBeenCalled();
+        await makeStore(sessions, {mode: LastSessionMode.Always, appSessionId: "older"}).store.start(false);
+        expect([...sessions.map.values()].filter(({claimedBy}) => claimedBy).map(({id}) => id)).toEqual(["older"]);
+    });
+
+    test("does not say that a window is empty before it has looked for the last session", async () => {
+        const {store} = makeStore(new FakeSessions());
+        expect(await store.saveBeforeClose(false)).toBeUndefined();
+        await store.start(false);
+        expect(await store.saveBeforeClose(false)).toBe("");
     });
 
     test("asks about a session whose last restore did not finish", async () => {
