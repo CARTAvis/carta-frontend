@@ -33,7 +33,7 @@ export class ContourDialogComponent extends React.Component {
 
     private static readonly DefaultWidth = 600;
     private static readonly DefaultHeight = 700;
-    private static readonly MinWidth = 425;
+    private static readonly MinWidth = 575;
     private static readonly MinHeight = 450;
 
     private readonly widgetStore: RenderConfigWidgetStore;

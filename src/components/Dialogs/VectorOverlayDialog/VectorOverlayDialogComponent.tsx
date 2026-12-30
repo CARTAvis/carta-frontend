@@ -40,7 +40,7 @@ export class VectorOverlayDialogComponent extends React.Component {
 
     private static readonly DefaultWidth = 500;
     private static readonly DefaultHeight = 720;
-    private static readonly MinWidth = 425;
+    private static readonly MinWidth = 450;
     private static readonly MinHeight = 400;
     /**
      * The maximum pixel width for averaging the vector overlay.

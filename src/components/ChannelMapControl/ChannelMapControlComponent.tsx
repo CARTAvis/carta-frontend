@@ -17,7 +17,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
         return {
             id: "channel-map-control",
             type: "channel-map-control",
-            minWidth: 300,
+            minWidth: 375,
             minHeight: 200,
             defaultWidth: 490,
             defaultHeight: 600,
