@@ -10,7 +10,7 @@ import {AppearanceControl, Font, FontStyle} from "enums";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type PointAnnotationStore, REGION_STYLE_RULES as rules, RegionStore, type RulerAnnotationStore, type TextAnnotationStore, type VectorAnnotationStore} from "stores/Frame";
 import {clamp, SWATCH_COLORS} from "utilities";
-import {CROSSHAIR_CORNERS, hasCrosshairCorner, isCrosshair} from "utilities/region/pointShapes";
+import {CROSSHAIR_CORNERS, CROSSHAIR_STEP_SIZE, hasCrosshairCorner, isCrosshair} from "utilities/region/pointShapes";
 import {limitsOf} from "utilities/settings/settingRules";
 
 import "./AppearanceForm.scss";
@@ -110,7 +110,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                         placeholder="Gap"
                         {...limitsOf(rules.point.pointGap)}
                         value={pointGap}
-                        stepSize={1}
+                        stepSize={CROSSHAIR_STEP_SIZE}
                         onValueChange={gap => this.apply(r => (r as PointAnnotationStore).setPointGap(gap))}
                     />
                 </FormGroup>
@@ -212,7 +212,7 @@ export class AppearanceForm extends React.Component<AppearanceFormProps> {
                                 placeholder="Point size"
                                 {...limitsOf(rules.point.pointWidth)}
                                 value={(region as PointAnnotationStore).pointWidth}
-                                stepSize={0.5}
+                                stepSize={isCrosshair((region as PointAnnotationStore).pointShape) ? CROSSHAIR_STEP_SIZE : 0.5}
                                 onValueChange={width => this.apply(r => (r as PointAnnotationStore).setPointWidth(width))}
                             />
                         </FormGroup>

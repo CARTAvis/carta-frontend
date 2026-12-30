@@ -45,7 +45,7 @@ import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, Regi
 import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
 import {RegionStore, RenderConfigStore} from "stores/Frame";
 import {clamp, CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SWATCH_COLORS} from "utilities";
-import {pointWidthFor} from "utilities/region/pointShapes";
+import {CROSSHAIR_STEP_SIZE, isCrosshair, pointWidthFor} from "utilities/region/pointShapes";
 
 import {colormapSessionKeys, otherScalingParameterKeys, splitSessionKeys} from "./sessionValueKeys";
 
@@ -925,7 +925,7 @@ export class PreferenceDialogComponent extends React.Component {
                         min={preference.getMinConstraint(PreferenceKeys.POINT_ANNOTATION_WIDTH) ?? 1}
                         max={preference.getMaxConstraint(PreferenceKeys.POINT_ANNOTATION_WIDTH) ?? 100}
                         value={preference.pointAnnotationWidth}
-                        stepSize={1}
+                        stepSize={isCrosshair(preference.pointAnnotationShape) ? CROSSHAIR_STEP_SIZE : 1}
                         onValueChange={(value: number) =>
                             preference.setPreference(
                                 PreferenceKeys.POINT_ANNOTATION_WIDTH,

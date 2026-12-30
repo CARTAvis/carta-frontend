@@ -4,6 +4,8 @@ import Shape = CARTA.PointAnnotationShape;
 
 /** The space in the middle of a crosshair, in percent of its size */
 export const DEFAULT_CROSSHAIR_GAP = 33;
+/** The change of the size and the gap of a crosshair with one click. A crosshair is much larger than the other points. */
+export const CROSSHAIR_STEP_SIZE = 5;
 const DEFAULT_CROSSHAIR_WIDTH = 80;
 const DEFAULT_POINT_WIDTH = 6;
 
