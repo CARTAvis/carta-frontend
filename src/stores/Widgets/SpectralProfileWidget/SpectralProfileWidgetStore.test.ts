@@ -1488,6 +1488,58 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             expect(widgetStore.selectedMoments).toEqual([CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]);
         });
 
+        test("makes moments from the active region after the chosen region is deleted", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const regions = observable([
+                {regionId: 5, isClosedRegion: true, nameString: "Region 5"},
+                {regionId: 6, isClosedRegion: true, nameString: "Region 6"}
+            ]);
+            frame.getRegion.mockImplementation(((regionId: number) => regions.find(region => region.regionId === regionId)) as any);
+            runInAction(() => widgetStore.selectMomentRegion(5));
+            expect(widgetStore.momentRegionId).toBe(5);
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+
+            // Deleting an unrelated region keeps the selected region
+            runInAction(() => regions.splice(1, 1));
+            expect(widgetStore.momentRegionId).toBe(5);
+
+            // Deleting the selected region falls back to the active region
+            runInAction(() => regions.clear());
+            expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+        });
+
+        test("uses the image region instead of the active region when switching to a frame without the chosen region", () => {
+            const {frame, widgetStore: createdStore} = createFittingWidgetStore();
+            createdStore.dispose();
+            const otherFrame = {...frame, frameInfo: {fileId: 8}, getRegion: rs.fn(() => undefined)};
+            const appStore = observable({
+                activeFrame: frame,
+                preferenceStore: PreferenceStore.Instance,
+                focusedRegion: undefined,
+                frameNames: [],
+                frames: [frame, otherFrame],
+                getFrame: rs.fn((fileId: number) => (fileId === 8 ? otherFrame : frame)),
+                getFrameName: rs.fn(() => "test.fits"),
+                spatialAndSpectalMatchedFileIds: [],
+                spectralProfiles: new Map()
+            });
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+            frame.getRegion.mockImplementation(((regionId: number) => (regionId === 5 ? {regionId: 5, isClosedRegion: true, nameString: "Region 5"} : undefined)) as any);
+            widgetStore = new SpectralProfileWidgetStore();
+            runInAction(() => {
+                widgetStore.setFileId(-1);
+                widgetStore.selectMomentRegion(5);
+            });
+            expect(widgetStore.momentRegionId).toBe(5);
+
+            runInAction(() => {
+                appStore.activeFrame = otherFrame;
+            });
+
+            expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
+        });
+
         test("saves the moment generator settings, with the region by its ID", () => {
             const {widgetStore} = createFittingWidgetStore();
             runInAction(() => {
