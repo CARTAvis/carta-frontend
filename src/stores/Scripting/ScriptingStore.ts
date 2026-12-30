@@ -4,6 +4,7 @@ import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
 import {type AnalysisNeed, type AnalysisNeedHost, RegionStatisticsJob, type RegionStatisticsSettings, SpectralProfileJob, type SpectralProfileSettings} from "./AnalysisJobs";
+import {type CatalogDescription, CatalogFilterJob, CatalogRowsJob, type CatalogRowsSettings, descriptionOf} from "./CatalogDataJobs";
 import {CatalogOverlayJob, type CatalogOverlaySettings} from "./CatalogOverlayJob";
 import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
@@ -216,6 +217,39 @@ export class ScriptingStore implements AnalysisNeedHost {
     };
 
     /**
+     * Returns the columns of an open catalog, how many rows it has, and its filters. It needs no
+     * catalog widget.
+     *
+     * @throws A `ScriptingError` when the catalog is not open.
+     */
+    describeCatalog = (catalogId: number): CatalogDescription => {
+        return descriptionOf(this.appStore, catalogId);
+    };
+
+    /**
+     * Starts a job that filters an open catalog, as the filter row of the Catalog widget does. The
+     * filters replace all earlier ones, so an empty object shows every row again. The table changes
+     * for the user too: it shows the filtered columns, the selection is cleared, and the catalog is
+     * taken off the image until it is drawn again, such as with `startCatalogOverlay`.
+     *
+     * @param filters - the filter text of each column, such as `{"FLUX": "> 0.5", "NAME": "NGC"}`.
+     * @throws A `ScriptingError` when the job cannot start. Then the filters have not changed.
+     */
+    startCatalogFilter = (catalogId: number, filters: Record<string, string>, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogFilterJob.start(this.nextId++, this.appStore, catalogId, filters)), options);
+    };
+
+    /**
+     * Starts a job that reads rows of an open catalog, with the filters and in the order of the
+     * table. The table does not change.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startCatalogRows = (catalogId: number, settings: CatalogRowsSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogRowsJob.start(this.nextId++, this.appStore, catalogId, settings)), options);
+    };
+
+    /**
      * Starts a job that runs JavaScript in the page. The code is the body of an async function, as in
      * the snippet editor, and what it returns is the result of the job. The snippet editor does not
      * change. `cancelJob` drops the result, but it cannot stop the code.
@@ -406,6 +440,9 @@ export class ScriptingStore implements AnalysisNeedHost {
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startContours: {params: ["fileId", "settings", "options"], job: true},
         startCatalogOverlay: {params: ["catalogId", "settings", "options"], job: true},
+        describeCatalog: {params: ["catalogId"], job: false},
+        startCatalogFilter: {params: ["catalogId", "filters", "options"], job: true},
+        startCatalogRows: {params: ["catalogId", "settings", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
