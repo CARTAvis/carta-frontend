@@ -8,7 +8,7 @@ import {Font, FontStyle} from "enums";
 import {type Point2D} from "models";
 import {type FrameStore} from "stores/Frame";
 import {getPixelSizes, isAstBad, isAstBadPoint, MIN_EDITED_REGION_DIMENSION, transformPoint} from "utilities";
-import {DEFAULT_CROSSHAIR_GAP, isCrosshair} from "utilities/region/pointShapes";
+import {DEFAULT_CROSSHAIR_GAP, isCrosshair, pointWidthFor} from "utilities/region/pointShapes";
 
 import {RegionStore} from "./Region/RegionStore";
 
@@ -53,6 +53,18 @@ export class PointAnnotationStore extends RegionStore {
     @action setPointShape = (pointShape: CARTA.PointAnnotationShape) => {
         this.pointShape = pointShape;
         this.modifiedTimestamp = performance.now();
+    };
+
+    /**
+     * Changes the shape, and also the size if only one of the two shapes is a crosshair, because these have other sizes.
+     *
+     * @param preferred - the shape and the size that the user prefers.
+     */
+    @action changePointShape = (shape: CARTA.PointAnnotationShape, {pointAnnotationShape, pointAnnotationWidth}: {pointAnnotationShape: CARTA.PointAnnotationShape; pointAnnotationWidth: number}) => {
+        if (isCrosshair(shape) !== isCrosshair(this.pointShape)) {
+            this.setPointWidth(pointWidthFor(shape, {shape: pointAnnotationShape, width: pointAnnotationWidth}));
+        }
+        this.setPointShape(shape);
     };
 
     @action setPointWidth = (width: number) => {

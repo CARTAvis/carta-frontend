@@ -1,8 +1,9 @@
+import type {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
 import {type WorkspaceWcsOverlayText} from "models";
 import {type AppStore, OVERLAY_SETTING_RULES, OVERLAY_TEXT_RULES, type WcsOverlayConfig} from "stores";
-import {type RegionStore, regionStyleRulesOf, ROTATION_UNSUPPORTED_MESSAGE} from "stores/Frame";
+import {type PointAnnotationStore, type RegionStore, regionStyleRulesOf, ROTATION_UNSUPPORTED_MESSAGE} from "stores/Frame";
 import {describeRule, isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
 import {imageOf} from "./ImageSettings";
@@ -130,6 +131,8 @@ export function setRegionStyle(appStore: AppStore, fileId: number, regionId: num
         for (const [key, value] of Object.entries(settings)) {
             if (rules[key].kind === "offset") {
                 applyOffset(region, key, value as {x?: number; y?: number});
+            } else if (key === "pointShape" && settings.pointWidth === undefined) {
+                (region as PointAnnotationStore).changePointShape(value as CARTA.PointAnnotationShape, appStore.preferenceStore);
             } else if (REGION_SETTERS[key]) {
                 REGION_SETTERS[key](region, value);
             } else {

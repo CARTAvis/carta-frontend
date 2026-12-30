@@ -7,6 +7,7 @@ import {CompassAnnotationStore, type FrameStore, PointAnnotationStore, RegionSto
 import {type SettingRule} from "utilities/settings/settingRules";
 
 import RegionType = CARTA.RegionType;
+import Shape = CARTA.PointAnnotationShape;
 
 function errorOf(call: () => unknown): unknown {
     try {
@@ -90,7 +91,7 @@ describe("setRegionStyle", () => {
         ] as never);
         const region = new (constructors.get(type) ?? RegionStore)(3, frame, points, type, 7);
         const image = {frameInfo: {fileId: 3}, getRegion: (id: number) => (id === 7 ? region : undefined)};
-        return {region: region as unknown as Record<string, unknown>, store: new ScriptingStore({frames: [image]} as unknown as AppStore)};
+        return {region: region as unknown as Record<string, unknown>, store: new ScriptingStore({frames: [image], preferenceStore: {pointAnnotationShape: CARTA.PointAnnotationShape.SQUARE, pointAnnotationWidth: 9}} as unknown as AppStore)};
     }
 
     test.each([RegionType.RECTANGLE, RegionType.ANNPOINT, RegionType.ANNTEXT, RegionType.ANNVECTOR, RegionType.ANNCOMPASS, RegionType.ANNRULER])("sets every style of a region of type %s in one call", type => {
@@ -98,6 +99,17 @@ describe("setRegionStyle", () => {
         const settings = Object.fromEntries(Object.entries(regionStyleRulesOf(type)).map(([key, rule]) => [key, anotherValueOf(rule, region[key])]));
         store.setRegionStyle(3, 7, settings);
         expect(Object.fromEntries(Object.keys(settings).map(key => [key, region[key]]))).toEqual(settings);
+    });
+
+    test("a crosshair gets a size that fits it, and so does the shape after it, unless the script gives a size", () => {
+        const {region, store} = createSession(RegionType.ANNPOINT);
+        const sizeAfter = (settings: object) => (store.setRegionStyle(3, 7, settings), region.pointWidth);
+        expect(sizeAfter({pointShape: Shape.CIRCLE, pointWidth: 12})).toBe(12);
+        expect(sizeAfter({pointShape: Shape.BOX})).toBe(12);
+        expect(sizeAfter({pointShape: Shape.CROSSHAIR, pointGap: 50})).toBe(80);
+        expect(region.pointGap).toBe(50);
+        expect(sizeAfter({pointWidth: 100, pointShape: Shape.CROSSHAIR_LOWER_LEFT})).toBe(100);
+        expect(sizeAfter({pointShape: Shape.CIRCLE})).toBe(9);
     });
 
     test("an offset can have one coordinate", () => {
