@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Alert, AnchorButton, Button, Classes, Icon, Intent, Menu, MenuDivider, MenuItem, PopoverNext, Position, Switch, Tooltip} from "@blueprintjs/core";
+import {Alert, AnchorButton, Button, ButtonGroup, Classes, Icon, Intent, Menu, MenuDivider, MenuItem, PopoverNext, Position, Switch, Tooltip} from "@blueprintjs/core";
 import type {IconName} from "@blueprintjs/icons";
 import classNames from "classnames";
 import {action, computed, makeObservable, observable} from "mobx";
@@ -12,6 +12,7 @@ import {CARTA_INFO, type ImageViewItem, type Snippet} from "models";
 import {ApiService} from "services";
 import {AppStore, SnippetStore, WidgetsStore} from "stores";
 import {describeImages, describeTime} from "stores/LastSession/describeSession";
+import {WHATS_NEW_URL} from "stores/WhatsNew/WhatsNewStore";
 import {toFixed} from "utilities";
 import {pythonConnectionOf, sessionAddressOf} from "utilities/scripting/connectionText";
 
@@ -397,6 +398,7 @@ export class RootMenuComponent extends React.Component {
             <Menu>
                 <MenuItem text="Online Manual" icon={"manual"} onClick={() => this.handleDocumentationClicked(`https://carta.readthedocs.io/en/${CARTA_INFO.docsVersion}`)} />
                 <MenuItem text="Controls and Shortcuts" icon={"key-control"} label={"Shift + ?"} onClick={() => appStore.dialogStore.showDialog(DialogId.Hotkey)} />
+                <MenuItem text="What's New" icon={"lightbulb"} href={WHATS_NEW_URL} target="_blank" rel="noopener noreferrer" onClick={appStore.whatsNewStore.markSeen} />
                 <MenuItem text="About" icon={"info-sign"} onClick={() => appStore.dialogStore.showDialog(DialogId.About)} />
             </Menu>
         );
@@ -563,6 +565,12 @@ export class RootMenuComponent extends React.Component {
                 </Alert>
                 {/* The first of the group at the right, so that it moves nothing when it comes. */}
                 <ScriptConnectionComponent />
+                {appStore.whatsNewStore.isShown && (
+                    <ButtonGroup className="whats-new" data-testid="whats-new">
+                        <AnchorButton size="small" variant="minimal" intent={Intent.PRIMARY} icon="lightbulb" text="What's new" href={WHATS_NEW_URL} target="_blank" rel="noopener noreferrer" onClick={appStore.whatsNewStore.markSeen} />
+                        <Button size="small" variant="minimal" icon="small-cross" aria-label="Close what's new" onClick={appStore.whatsNewStore.markSeen} />
+                    </ButtonGroup>
+                )}
                 {appStore.shouldShowNewRelease && (
                     <PopoverNext content={newReleaseMessage} placement="bottom-end" shouldReturnFocusOnClose={false}>
                         <Tooltip content="New release available!" position={Position.BOTTOM_RIGHT}>

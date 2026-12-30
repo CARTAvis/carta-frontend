@@ -124,6 +124,7 @@ import {ClipRegionFollower} from "stores/RegionAnalysis/ClipRegionFollower";
 import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
 import {histogramKey, RegionAnalysisStore, type ShownHistogram, type ShownStatistics, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {SessionRestoreStore} from "stores/SessionRestore/SessionRestoreStore";
+import {WhatsNewStore} from "stores/WhatsNew/WhatsNewStore";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -467,6 +468,7 @@ export class AppStore {
 
     // Auth
     readonly lastSessionStore = new LastSessionStore(this);
+    readonly whatsNewStore = new WhatsNewStore(PreferenceStore.Instance);
 
     @observable username: string = "";
     @action setUsername = (username: string) => {
@@ -2487,6 +2489,7 @@ export class AppStore {
         if (isAstReady && isZfpReady && isCartaComputeReady && isApiServiceAuthenticated) {
             try {
                 await this.preferenceStore.fetchPreferences();
+                this.whatsNewStore.start();
                 this.telemetryService.checkAndGenerateId(true);
                 await this.connectToServer();
                 await this.fileBrowserStore.restoreStartingDirectory();

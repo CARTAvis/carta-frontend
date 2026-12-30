@@ -156,6 +156,7 @@ describe("ScriptingStore", () => {
     });
 
     test("closes no tab of a browser", () => {
+        const {store} = createSession();
         const close = rs.spyOn(window, "close").mockImplementation(() => {});
         expect(() => store.closeWindow()).toThrow("Only a window of the desktop app can be closed");
         expect(close).not.toHaveBeenCalled();

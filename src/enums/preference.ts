@@ -146,6 +146,7 @@ export enum PreferenceKeys {
 
     CHECK_NEW_RELEASE = "checkNewRelease",
     LATEST_RELEASE = "latestRelease",
+    SEEN_VERSION = "seenVersion",
 
     COMPATIBILITY_AIPS_BEAM_SUPPORT = "compatibilityAipsBeamSupport"
 }

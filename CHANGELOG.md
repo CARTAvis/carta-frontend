@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+* Added a What's New button after an update, and an item in the Help menu.
 * Added a notice when a script changes the stored preferences, with the old and the new values.
 * Added light curves: a widget that shows how the brightness of a point source or of the pixels in a region changes with time, over the images of a time series or the times of a cube, with errors ([#2652](https://github.com/CARTAvis/carta-frontend/issues/2652)).
 * Added the type of Zarr and ASDF images, such as those of the Roman telescope, to the file browser.

@@ -953,6 +953,11 @@ export class PreferenceStore {
         return this.valueInEffect(PreferenceKeys.LATEST_RELEASE) ?? DEFAULTS.SILENT.latestRelease;
     }
 
+    /** The version of CARTA whose new functions the user has seen */
+    @computed get seenVersion(): string | undefined {
+        return this.valueInEffect(PreferenceKeys.SEEN_VERSION);
+    }
+
     @computed get layout(): string {
         return this.valueInEffect(PreferenceKeys.LAYOUT) ?? DEFAULTS.LAYOUT.layout;
     }
