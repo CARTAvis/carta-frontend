@@ -104,8 +104,9 @@ describe("FileBrowserStore.resetExportRegionIndexes", () => {
     let fileBrowserStore: FileBrowserStore;
 
     beforeEach(() => {
-        APP_STORE_MOCK.activeFrame = {regionSet: {regions}};
+        APP_STORE_MOCK.activeFrame = null;
         fileBrowserStore = new FileBrowserStore();
+        APP_STORE_MOCK.activeFrame = {regionSet: {regions}};
     });
 
     test.each([SelectionMode.Annotation, SelectionMode.Region])("keeps the other kind selected when kind %s is deselected and selected again", mode => {
@@ -116,6 +117,15 @@ describe("FileBrowserStore.resetExportRegionIndexes", () => {
         fileBrowserStore.resetExportRegionIndexes(mode);
 
         expect(fileBrowserStore.exportRegionIndexes).toEqual([1, 2, 3, 4]);
+    });
+
+    test.each([
+        [[1], SelectionMode.Region, [1, 2, 4]],
+        [[2], SelectionMode.Annotation, [1, 2, 3]]
+    ])("keeps a partial selection %j when selecting all of kind %s", (initial, mode, expected) => {
+        fileBrowserStore.updateExportRegionIndexes(initial);
+        fileBrowserStore.resetExportRegionIndexes(mode);
+        expect(fileBrowserStore.exportRegionIndexes).toEqual(expected);
     });
 
     test("selects only the kind that is asked for, without the cursor", () => {

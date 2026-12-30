@@ -43,7 +43,7 @@ describe("FileBrowserStore late replies about a file", () => {
         expect(fileBrowserStore.responseErrorMessage).toBe("");
     });
 
-    test("a new file does not keep the HDU of the previous file while its information is on the way", async () => {
+    test("a new file does not keep the HDU of the previous file while its information is on the way", () => {
         runInAction(() => (fileBrowserStore.browserMode = BrowserMode.File));
         fileBrowserStore.selectFile({fileInfo: {name: "two_hdus.fits"}, hdu: "1"});
         expect(fileBrowserStore.selectedHDU).toBe("1");
