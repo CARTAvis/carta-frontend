@@ -76,6 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a ruler made by a click having a P.A. of NaN, which kept the workspace from being saved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed range filters in tables including other limits than the backend does: `1..3` leaves out the limits and `1...3` includes them ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 - Fixed sorting a table column with missing values leaving its numbers out of order ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
+- Fixed the zoom level and the position of regions being wrong after an image export at 200% or 400% ([#3261](https://github.com/CARTAvis/carta-frontend/issues/3261)).
 - Fixed numeric table filters misreading scientific notation, such as `>1e5` ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 - Fixed numeric catalog filters keeping rows with missing values ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
 - Fixed the zoom becoming unusable after selecting catalog sources at the same position ([#3189](https://github.com/CARTAvis/carta-frontend/pull/3189)).
@@ -83,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed saving a layout or snippet that the server refuses: the alert now says why, and a layout that was not saved no longer shows in the list ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed the cursor information in the image view and the Cursor Info widget keeping the old coordinates after the coordinate system or number format changed, until the cursor moved ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 - Fixed a complex image not opening again when a session resumes ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
+- Fixed the view jumping when an image with another pixel size is unmatched, and the cursor value of an image not being updated when it is matched while the cursor is frozen ([#3262](https://github.com/CARTAvis/carta-frontend/issues/3262)).
 - Fixed the vector overlay of the first image no longer updating after a session resumes ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
 - Fixed an image keeping its old channel after the channel changes while the image is out of view ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
 - Fixed an animation starting again when it is stopped before the backend answers ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
@@ -98,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the streaming indicator staying on after a workspace with images on other channels is opened ([#3086](https://github.com/CARTAvis/carta-frontend/issues/3086)).
 - Fixed an image opened after closing an image with a ruler annotation being shown without world coordinates ([#3081](https://github.com/CARTAvis/carta-frontend/issues/3081)).
 - Fixed the reference image shifting or disappearing when loading multiple images with automatic spatial matching ([#2398](https://github.com/CARTAvis/carta-frontend/issues/2398)).
+- Fixed the Spectral Profiler converting to K with a wrong frequency when the spectral axis is in km/s, offering no conversion for Jy/arcsec^2, and showing Jy/beam for a profile in MJy/beam ([#3264](https://github.com/CARTAvis/carta-frontend/issues/3264)).
 - Fixed SIMBAD object links ignoring the selected SIMBAD mirror and breaking on names with "+" ([#3078](https://github.com/CARTAvis/carta-frontend/issues/3078)).
 - Fixed the catalog overlay colormap preview not reflecting the selected inversion direction ([#2030](https://github.com/CARTAvis/carta-frontend/issues/2030)).
 - Fixed regions shifting horizontally when resizing the image viewer for images with non-square pixels ([#2638](https://github.com/CARTAvis/carta-frontend/issues/2638)).
@@ -105,6 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed sliders selecting incorrect values after their widgets are resized ([#2875](https://github.com/CARTAvis/carta-frontend/issues/2875)).
 - Fixed regions shifting or disappearing when resizing the viewer with a position–velocity image open ([#3197](https://github.com/CARTAvis/carta-frontend/issues/3197)).
 - Fixed the image viewer cursor info bar displaying image coordinates as negative zero, e.g. "(-0, -0)" ([#2910](https://github.com/CARTAvis/carta-frontend/issues/2910)).
+- Fixed the Spatial Profiler showing the value of another polarization at a point region when two profilers show different polarizations ([#3265](https://github.com/CARTAvis/carta-frontend/issues/3265)).
 - Fixed zooming the Stokes analysis scatter plot not graying out the out-of-range parts of the profile plots ([#2847](https://github.com/CARTAvis/carta-frontend/issues/2847)).
 - Fixed the coordinate system and number formats being cleared for all images when an image without world coordinates opens ([#3108](https://github.com/CARTAvis/carta-frontend/issues/3108)).
 - Fixed opening an image setting the color, grid, labels and colorbar of the WCS overlay back to the preferences ([#3126](https://github.com/CARTAvis/carta-frontend/issues/3126)).
@@ -120,6 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed incorrect color, size, and orientation mapping of catalog overlay sources after replotting with a new column filter ([#2849](https://github.com/CARTAvis/carta-frontend/issues/2849)).
 - Fixed catalog overlay sources with a latitude beyond a pole being plotted at an arbitrary position instead of being dropped ([#2954](https://github.com/CARTAvis/carta-frontend/issues/2954)).
 - Fixed the colorbar showing "undefined" as the unit when hovering over the colorbar of an image without a unit.
+- Fixed the third click on a catalog column header not restoring the original order, and a new text filter being ignored after a filter without matches ([#3267](https://github.com/CARTAvis/carta-frontend/issues/3267)).
 - Fixed the missing ticks of a histogram with a log scale when it is zoomed in below 1.
 - Fixed the memory of the graphics card growing while a PV preview redraws.
 - Fixed lost telemetry entries when several are added at the same time or during a submission.
@@ -172,6 +177,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a world coordinate outside the image projection or one that cannot be read moving the image view or a region to a wrong position, the catalog query reporting an updated center for an object outside the image projection, and scripts getting `<bad>` or `INF` for a pixel outside the sky or a pixel that overflows ([#3106](https://github.com/CARTAvis/carta-frontend/issues/3106)).
 - Fixed an image staying blurred when it is zoomed in while its first tiles are still arriving, such as when a workspace is opened ([#3210](https://github.com/CARTAvis/carta-frontend/issues/3210)).
 - Fixed workspaces not restoring custom colormap colors, or the image of the Contour dialog when it does not follow the active image ([#3013](https://github.com/CARTAvis/carta-frontend/issues/3013)).
+- Fixed images more than 90° apart on the sky being matched with a wrong position and scale, and regions being distorted or getting a wrong position on such images. A warning now says how many regions matching removes because the reference image cannot show them ([#3106](https://github.com/CARTAvis/carta-frontend/issues/3106)).
 - Fixed solid regions coming back dashed when a workspace is opened ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
 - Fixed a layout that could not be saved being set as the dynamic layout of the data type ([#3213](https://github.com/CARTAvis/carta-frontend/pull/3213)).
 - Fixed opening a workspace changing the last used folder of the file browser ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
@@ -179,6 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed regions having the wrong size and rotation after they move to another reference image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed a stack overflow when the spatial reference changes to an image matched to the old one ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the center of offset coordinates being reset when images are matched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+- Fixed the moment generator showing Keep previous moment image(s) as off when it is on, and keeping Generate disabled after the selected region is deleted ([#3260](https://github.com/CARTAvis/carta-frontend/issues/3260)).
 - Fixed a closed image staying in the shared color scale of the matched images ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the Contour dialog keeping a closed image as its source after all images are closed ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed a spectral matching option, Native, that did not match images. A saved preference of it now falls back to the default ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
@@ -186,6 +193,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the zoom jumping when a matched image is pinched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the field of view for image fitting being wrong for images with unequal zoom on the two axes ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the ellipses of an image fit being misplaced on a spatially matched image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
+- Fixed the PV generator refusing a polyline whose first segment is outside the image or very short, keeping Generate disabled after the image changes, offering Generate for a 2D image, giving too small a preview cube size for a velocity axis, showing a huge negative number for blank pixels of the preview, and not stopping the first preview on Cancel ([#3258](https://github.com/CARTAvis/carta-frontend/issues/3258)).
 - Fixed the right ascension error of an image fit being too small away from the equator ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed images that were saved unmatched coming back matched when a workspace is opened with automatic WCS matching on ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
 - Fixed a workspace saved again after it was opened losing the channel and Stokes of an image that was not shown ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).

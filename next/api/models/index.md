@@ -133,7 +133,7 @@
 type FileId = number;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/TypeDefinition/TypeDefinition.ts#L5)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/TypeDefinition/TypeDefinition.ts#L5)
 
 ***
 
@@ -143,7 +143,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:5](https://github.com/C
 type FlexLayoutDomMarkerTarget = "tab" | "tab-content" | "tabset-toolbar" | "tabset-tabstrip";
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:5](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetButton.ts#L5)
+Defined in: [src/models/Widget/WidgetButton.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetButton.ts#L5)
 
 ***
 
@@ -158,7 +158,7 @@ type ImageItem =
 };
 ```
 
-Defined in: [src/models/ImageType/ImageType.ts:15](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/ImageType/ImageType.ts#L15)
+Defined in: [src/models/ImageType/ImageType.ts:15](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/ImageType/ImageType.ts#L15)
 
 ***
 
@@ -176,7 +176,7 @@ type ImageViewItem =
 };
 ```
 
-Defined in: [src/models/ImageType/ImageType.ts:5](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/ImageType/ImageType.ts#L5)
+Defined in: [src/models/ImageType/ImageType.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/ImageType/ImageType.ts#L5)
 
 ***
 
@@ -186,7 +186,7 @@ Defined in: [src/models/ImageType/ImageType.ts:5](https://github.com/CARTAvis/ca
 type IntensityConfig = object;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 #### Properties
 
@@ -196,7 +196,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 bmaj?: number[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 ##### bmin?
 
@@ -204,7 +204,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 bmin?: number[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 ##### cdelta1?
 
@@ -212,7 +212,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 cdelta1?: number;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 ##### cdelta2?
 
@@ -220,7 +220,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 cdelta2?: number;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 ##### freqGHz?
 
@@ -228,7 +228,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 freqGHz?: number[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 ##### nativeIntensityUnit
 
@@ -236,7 +236,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 nativeIntensityUnit: string;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L240)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L233)
 
 ***
 
@@ -246,7 +246,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:240](https://github.com/C
 type IntensityConversion = (values) => Float32Array | Float64Array;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:324](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L324)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:334](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L334)
 
 #### Parameters
 
@@ -266,7 +266,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:324](https://github.com/C
 type LayoutPersistence = "regular" | "workspace";
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Config/ConfigurableStore.ts#L35)
+Defined in: [src/models/Config/ConfigurableStore.ts:35](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Config/ConfigurableStore.ts#L35)
 
 The kind of layout that is saved or applied.
 
@@ -282,7 +282,7 @@ The kind of layout that is saved or applied.
 type LineKey = string | number;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:9](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/TypeDefinition/TypeDefinition.ts#L9)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/TypeDefinition/TypeDefinition.ts#L9)
 
 ***
 
@@ -292,7 +292,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:9](https://github.com/C
 type Persisted<TConfig> = Partial<Record<keyof TConfig, unknown>>;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:5](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Config/ConfigurableStore.ts#L5)
+Defined in: [src/models/Config/ConfigurableStore.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Config/ConfigurableStore.ts#L5)
 
 A config as it is read back from a saved file. Any field of it can be missing or have the wrong
 type. So the store that applies the config checks each field before it uses the value.
@@ -311,7 +311,7 @@ type. So the store that applies the config checks each field before it uses the 
 type PlaybackDirection = -1 | 1;
 ```
 
-Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:3](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/AnimationPlayback/AnimationPlayback.ts#L3)
+Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AnimationPlayback/AnimationPlayback.ts#L3)
 
 ***
 
@@ -321,7 +321,7 @@ Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:3](https://github
 type RegionId = number;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:6](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/TypeDefinition/TypeDefinition.ts#L6)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:6](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/TypeDefinition/TypeDefinition.ts#L6)
 
 ***
 
@@ -335,7 +335,7 @@ type StatsDisplayType =
   | typeof BEAM_PIXELS_STATS_TYPE;
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:6](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L6)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:6](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L6)
 
 ***
 
@@ -345,7 +345,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:6](https://
 type WidgetWorkspaceConfig<TType> = { [K in TType]: { type: K } & WidgetWorkspaceConfigs[K] }[TType];
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:37](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetWorkspaceConfig.ts#L37)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:37](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetWorkspaceConfig.ts#L37)
 
 The Widget Config of one widget, with the kind of the widget in `type`. A restore needs the kind to create the widget again when the layout does not have it.
 
@@ -363,7 +363,7 @@ The Widget Config of one widget, with the kind of the widget in `type`. A restor
 type WidgetWorkspaceType = keyof WidgetWorkspaceConfigs;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:34](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetWorkspaceConfig.ts#L34)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:34](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetWorkspaceConfig.ts#L34)
 
 ***
 
@@ -375,7 +375,7 @@ type WorkspaceCatalogSource =
   | WorkspaceCatalogQuerySource;
 ```
 
-Defined in: [src/models/Workspace.ts:722](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L722)
+Defined in: [src/models/Workspace.ts:722](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L722)
 
 ***
 
@@ -385,7 +385,7 @@ Defined in: [src/models/Workspace.ts:722](https://github.com/CARTAvis/carta-fron
 type WorkspaceCatalogWidgetConfig = WidgetWorkspaceConfig<"catalog-overlay" | "catalog-plot">;
 ```
 
-Defined in: [src/models/Workspace.ts:1159](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L1159)
+Defined in: [src/models/Workspace.ts:1159](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L1159)
 
 What one catalog table or plot widget shows. This is a Widget Config. It has no meaning for other
 data, so the workspace saves it and the layout does not.
@@ -402,7 +402,7 @@ type WorkspaceGenerationRequest =
   | WorkspaceFittingRequest;
 ```
 
-Defined in: [src/models/Workspace.ts:524](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L524)
+Defined in: [src/models/Workspace.ts:524](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L524)
 
 ***
 
@@ -415,7 +415,7 @@ type WorkspaceImageSource =
   | WorkspaceHypercubeImageSource;
 ```
 
-Defined in: [src/models/Workspace.ts:341](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L341)
+Defined in: [src/models/Workspace.ts:341](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L341)
 
 How an image is brought back. Images differ in how they are opened, not in how they are displayed.
 
@@ -435,7 +435,7 @@ type WorkspacePlotWidgetConfig = WidgetWorkspaceConfig<
 | "pv-generator">;
 ```
 
-Defined in: [src/models/Workspace.ts:1153](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L1153)
+Defined in: [src/models/Workspace.ts:1153](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L1153)
 
 What one profile, analysis or statistics widget shows. This is a Widget Config, so the workspace saves it.
 
@@ -463,7 +463,7 @@ type WorkspaceStokesAnalysisRange =
   | "quScatterEqualYmax";
 ```
 
-Defined in: [src/models/Workspace.ts:813](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L813)
+Defined in: [src/models/Workspace.ts:813](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L813)
 
 The zoom ranges of the plots of a Stokes analysis widget.
 
@@ -475,7 +475,7 @@ The zoom ranges of the plots of a Stokes analysis widget.
 const BEAM_AREA_STATS_TYPE: "BeamArea" = "BeamArea";
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:4](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L4)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:4](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L4)
 
 ***
 
@@ -485,7 +485,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:4](https://
 const BEAM_PIXELS_STATS_TYPE: "BeamAreaPixels" = "BeamAreaPixels";
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L5)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L5)
 
 ***
 
@@ -495,7 +495,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:5](https://
 const CARTA_INFO: object;
 ```
 
-Defined in: [src/models/CARTAInfo/CARTAInfo.ts:14](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/CARTAInfo/CARTAInfo.ts#L14)
+Defined in: [src/models/CARTAInfo/CARTAInfo.ts:14](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/CARTAInfo/CARTAInfo.ts#L14)
 
 #### Type Declaration
 
@@ -543,7 +543,7 @@ year: any;
 const COMPUTED_POLARIZATIONS: Map<number, string>;
 ```
 
-Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:17](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/PolarizationDefinition/PolarizationDefinition.ts#L17)
+Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:17](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/PolarizationDefinition/PolarizationDefinition.ts#L17)
 
 ***
 
@@ -553,7 +553,7 @@ Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:17](htt
 const CTYPE_NAME: Map<string, string>;
 ```
 
-Defined in: [src/models/Ctype/CtypeDefinition.ts:37](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Ctype/CtypeDefinition.ts#L37)
+Defined in: [src/models/Ctype/CtypeDefinition.ts:37](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Ctype/CtypeDefinition.ts#L37)
 
 ***
 
@@ -563,7 +563,7 @@ Defined in: [src/models/Ctype/CtypeDefinition.ts:37](https://github.com/CARTAvis
 const DEFAULT_STATS_DISPLAY_TYPES: any[];
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:51](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L51)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:51](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L51)
 
 ***
 
@@ -573,7 +573,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:51](https:/
 const EXTRA_STATISTICS_GROUPS: object[];
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:25](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L25)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:25](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L25)
 
 The extra statistics that Preferences enables together: the backend computes the quantiles in one pass
 
@@ -599,7 +599,7 @@ types: CARTA.StatsType[];
 const EXTRA_STATISTICS_TYPES: any[];
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:22](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L22)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:22](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L22)
 
 ***
 
@@ -609,7 +609,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:22](https:/
 const FACTOR_TO_ARCSEC: Map<AngularSizeUnit, number>;
 ```
 
-Defined in: [src/models/AngularSize/AngularSize.ts:3](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/AngularSize/AngularSize.ts#L3)
+Defined in: [src/models/AngularSize/AngularSize.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AngularSize/AngularSize.ts#L3)
 
 ***
 
@@ -619,7 +619,7 @@ Defined in: [src/models/AngularSize/AngularSize.ts:3](https://github.com/CARTAvi
 const FULL_POLARIZATIONS: Map<number, string>;
 ```
 
-Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:25](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/PolarizationDefinition/PolarizationDefinition.ts#L25)
+Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:25](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/PolarizationDefinition/PolarizationDefinition.ts#L25)
 
 ***
 
@@ -629,7 +629,7 @@ Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:25](htt
 const IMAGE_NOT_RESTORED: "the image it showed was not restored, so it shows the active image" = "the image it showed was not restored, so it shows the active image";
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:44](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetWorkspaceConfig.ts#L44)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:44](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetWorkspaceConfig.ts#L44)
 
 The problem that a widget reports when its saved image was not restored. The restore report names the image as the cause.
 
@@ -641,7 +641,7 @@ The problem that a widget reports when its saved image was not restored. The res
 const MAX_WORKSPACE_FITTING_COMPONENTS: 100 = 100;
 ```
 
-Defined in: [src/models/Workspace.ts:91](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L91)
+Defined in: [src/models/Workspace.ts:91](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L91)
 
 The largest number of components of a profile fitting or an image fitting that a restore reads. Then a damaged workspace cannot create very many components. The profile fitting panel offers up to 20 components, and auto detect can find more.
 
@@ -656,7 +656,7 @@ const MOMENT_TEXT: Map<Moment, {
 }>;
 ```
 
-Defined in: [src/models/MomentDefinition/MomentDefinition.ts:3](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/MomentDefinition/MomentDefinition.ts#L3)
+Defined in: [src/models/MomentDefinition/MomentDefinition.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/MomentDefinition/MomentDefinition.ts#L3)
 
 ***
 
@@ -666,7 +666,7 @@ Defined in: [src/models/MomentDefinition/MomentDefinition.ts:3](https://github.c
 const NONLINEAR_SPECTRAL_AXIS_MESSAGE: "Not available for nonlinear spectral axes" = "Not available for nonlinear spectral axes";
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:49](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L49)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:49](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L49)
 
 ***
 
@@ -676,7 +676,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:49](https://github.com/CA
 const NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS: CARTA.Moment[];
 ```
 
-Defined in: [src/models/MomentDefinition/MomentDefinition.ts:19](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/MomentDefinition/MomentDefinition.ts#L19)
+Defined in: [src/models/MomentDefinition/MomentDefinition.ts:19](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/MomentDefinition/MomentDefinition.ts#L19)
 
 ***
 
@@ -686,7 +686,7 @@ Defined in: [src/models/MomentDefinition/MomentDefinition.ts:19](https://github.
 const NUM_BEAMS_STATS_TYPE: "NumBeams" = "NumBeams";
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:3](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L3)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L3)
 
 ***
 
@@ -696,7 +696,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:3](https://
 const POLARIZATION_LABELS: Map<string, string>;
 ```
 
-Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:27](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/PolarizationDefinition/PolarizationDefinition.ts#L27)
+Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:27](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/PolarizationDefinition/PolarizationDefinition.ts#L27)
 
 ***
 
@@ -706,7 +706,7 @@ Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:27](htt
 const QUANTILE_STATISTICS_TYPES: any[];
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:20](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L20)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:20](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L20)
 
 ***
 
@@ -716,7 +716,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:20](https:/
 const REGION_NOT_RESTORED: "the region it showed was not restored, so it shows the active region" = "the region it showed was not restored, so it shows the active region";
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:47](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetWorkspaceConfig.ts#L47)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:47](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetWorkspaceConfig.ts#L47)
 
 The problem that a widget reports when its saved region was not restored.
 
@@ -728,7 +728,7 @@ The problem that a widget reports when its saved region was not restored.
 const SOME_IMAGES_NOT_RESTORED: "some of the images whose profiles it showed were not restored" = "some of the images whose profiles it showed were not restored";
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:50](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetWorkspaceConfig.ts#L50)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:50](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetWorkspaceConfig.ts#L50)
 
 The problem that a spectral profiler reports when some of the images whose profiles it showed were not restored.
 
@@ -743,7 +743,7 @@ const SPECTRAL_COORDS_SUPPORTED: Map<string, {
 }>;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:129](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L129)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:129](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L129)
 
 ***
 
@@ -753,7 +753,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:129](https://github.com/C
 const SPECTRAL_DEFAULT_UNIT: Map<SpectralType, SpectralUnit>;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:117](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L117)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:117](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L117)
 
 ***
 
@@ -763,7 +763,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:117](https://github.com/C
 const SPECTRAL_MATCHING_TYPES: SpectralType[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:77](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L77)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:77](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L77)
 
 The coordinates that images can be matched in. "Native" only shows the values of one image, and has no unit that two images share.
 
@@ -775,7 +775,7 @@ The coordinates that images can be matched in. "Native" only shows the values of
 const SPECTRAL_TYPE_STRING: Map<SpectralType, string>;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:107](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L107)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:107](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L107)
 
 ***
 
@@ -785,7 +785,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:107](https://github.com/C
 const STANDARD_POLARIZATIONS: Map<number, string>;
 ```
 
-Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:2](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/PolarizationDefinition/PolarizationDefinition.ts#L2)
+Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:2](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/PolarizationDefinition/PolarizationDefinition.ts#L2)
 
 ***
 
@@ -795,7 +795,7 @@ Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:2](http
 const STANDARD_SPECTRAL_TYPE_SETS: SpectralTypeSet[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:12](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L12)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:12](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L12)
 
 ***
 
@@ -805,7 +805,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:12](https://github.com/CA
 const STATISTICS_NAME_MAP: Map<any, string>;
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:30](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L30)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:30](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L30)
 
 ***
 
@@ -815,7 +815,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:30](https:/
 const SUPPORTED_STATISTICS_TYPES: any[];
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:8](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L8)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:8](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L8)
 
 ***
 
@@ -825,7 +825,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:8](https://
 const VALID_COORDINATES: string[];
 ```
 
-Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:48](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/PolarizationDefinition/PolarizationDefinition.ts#L48)
+Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:48](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/PolarizationDefinition/PolarizationDefinition.ts#L48)
 
 ***
 
@@ -835,7 +835,7 @@ Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:48](htt
 const VALID_XY_COORDINATES: string[];
 ```
 
-Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:49](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/PolarizationDefinition/PolarizationDefinition.ts#L49)
+Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:49](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/PolarizationDefinition/PolarizationDefinition.ts#L49)
 
 ***
 
@@ -845,7 +845,7 @@ Defined in: [src/models/PolarizationDefinition/PolarizationDefinition.ts:49](htt
 const WORKSPACE_VERSION: 2 = 2;
 ```
 
-Defined in: [src/models/Workspace.ts:50](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L50)
+Defined in: [src/models/Workspace.ts:50](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L50)
 
 The version written by this frontend, matching `workspace_schema_2.json`.
 
@@ -857,7 +857,7 @@ The version written by this frontend, matching `workspace_schema_2.json`.
 function canPopoutWidget(widgetType): boolean;
 ```
 
-Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:41](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Layout/FlexLayoutModelFactory.ts#L41)
+Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:41](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Layout/FlexLayoutModelFactory.ts#L41)
 
 #### Parameters
 
@@ -877,7 +877,7 @@ Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:41](https://github.com/
 function createFlexLayoutModel(dockedConfig, persistence): IJsonModel;
 ```
 
-Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:78](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Layout/FlexLayoutModelFactory.ts#L78)
+Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:78](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Layout/FlexLayoutModelFactory.ts#L78)
 
 Converts the app's abstract layout config (rows/columns/stacks/components)
 into a FlexLayout IJsonModel that can be passed to Model.fromJson().
@@ -921,7 +921,7 @@ layout keeps the type of a catalog plot in the config of its tab.
 function CreateWidgetButton(__namedParameters): ReactElement;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:76](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetButton.ts#L76)
+Defined in: [src/models/Widget/WidgetButton.ts:76](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetButton.ts#L76)
 
 #### Parameters
 
@@ -941,7 +941,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:76](https://github.com/CARTAvis/c
 function CtypeAbbrToName(ctypes): string;
 ```
 
-Defined in: [src/models/Ctype/CtypeDefinition.ts:45](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Ctype/CtypeDefinition.ts#L45)
+Defined in: [src/models/Ctype/CtypeDefinition.ts:45](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Ctype/CtypeDefinition.ts#L45)
 
 #### Parameters
 
@@ -961,7 +961,7 @@ Defined in: [src/models/Ctype/CtypeDefinition.ts:45](https://github.com/CARTAvis
 function describeCatalogSource(source): string;
 ```
 
-Defined in: [src/models/Workspace.ts:691](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L691)
+Defined in: [src/models/Workspace.ts:691](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L691)
 
 A short name for a catalog source, for showing to the user.
 
@@ -983,7 +983,7 @@ A short name for a catalog source, for showing to the user.
 function describeImageSource(source): string;
 ```
 
-Defined in: [src/models/Workspace.ts:548](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L548)
+Defined in: [src/models/Workspace.ts:548](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L548)
 
 A short name for an image source, for showing to the user.
 
@@ -1005,7 +1005,7 @@ A short name for an image source, for showing to the user.
 function describeNewerWorkspace(version): string;
 ```
 
-Defined in: [src/models/Workspace.ts:62](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L62)
+Defined in: [src/models/Workspace.ts:62](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L62)
 
 Says that a newer version of CARTA saved a workspace that this version can still read.
 
@@ -1027,7 +1027,7 @@ Says that a newer version of CARTA saved a workspace that this version can still
 function DetermineCtypeAbbr(ctype): object;
 ```
 
-Defined in: [src/models/Ctype/CtypeDefinition.ts:9](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Ctype/CtypeDefinition.ts#L9)
+Defined in: [src/models/Ctype/CtypeDefinition.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Ctype/CtypeDefinition.ts#L9)
 
 #### Parameters
 
@@ -1059,7 +1059,7 @@ rank: number;
 function extractAbstractConfig(modelJson, persistence): object;
 ```
 
-Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:277](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Layout/FlexLayoutModelFactory.ts#L277)
+Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:277](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Layout/FlexLayoutModelFactory.ts#L277)
 
 Walks a FlexLayout model JSON and extracts the abstract config for saving.
 This is the reverse of createFlexLayoutModel().
@@ -1101,7 +1101,7 @@ type: string;
 function FileCtypeInfo(headerEntries): object;
 ```
 
-Defined in: [src/models/Ctype/CtypeDefinition.ts:55](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Ctype/CtypeDefinition.ts#L55)
+Defined in: [src/models/Ctype/CtypeDefinition.ts:55](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Ctype/CtypeDefinition.ts#L55)
 
 #### Parameters
 
@@ -1133,7 +1133,7 @@ rank: number;
 function FindIntensityUnitType(unitStr): IntensityUnitType;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:196](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L196)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:203](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L203)
 
 #### Parameters
 
@@ -1147,13 +1147,37 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:196](https://github.com/C
 
 ***
 
+### FindMatchingIntensityOption()
+
+```ts
+function FindMatchingIntensityOption(options, unit): string | undefined;
+```
+
+Defined in: [src/models/Spectral/SpectralDefinition.ts:295](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L295)
+
+#### Parameters
+
+##### options
+
+`string`\[]
+
+##### unit
+
+`string`
+
+#### Returns
+
+`string` | `undefined`
+
+***
+
 ### FlexLayoutDomMarker()
 
 ```ts
 function FlexLayoutDomMarker(__namedParameters): any;
 ```
 
-Defined in: [src/models/Widget/WidgetButton.ts:12](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetButton.ts#L12)
+Defined in: [src/models/Widget/WidgetButton.ts:12](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetButton.ts#L12)
 
 #### Parameters
 
@@ -1173,7 +1197,7 @@ Defined in: [src/models/Widget/WidgetButton.ts:12](https://github.com/CARTAvis/c
 function GenCoordinateLabel(type, unit): string;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:125](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L125)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:125](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L125)
 
 #### Parameters
 
@@ -1197,7 +1221,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:125](https://github.com/C
 function GetCommonIntensityOptions(intensityConfigs): string[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:293](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L293)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:303](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L303)
 
 #### Parameters
 
@@ -1217,7 +1241,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:293](https://github.com/C
 function getComponentTabJson(widgetType): any;
 ```
 
-Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:49](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Layout/FlexLayoutModelFactory.ts#L49)
+Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:49](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Layout/FlexLayoutModelFactory.ts#L49)
 
 Gets the default FlexLayout tab JSON for a widget type.
 Returns a shallow copy so callers can modify it safely.
@@ -1240,7 +1264,7 @@ Returns a shallow copy so callers can modify it safely.
 function GetComputedEntriesForDisplay(fileInfoExtended, isSpectralAxisNonlinear?): $Properties[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:62](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L62)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:62](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L62)
 
 #### Parameters
 
@@ -1264,7 +1288,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:62](https://github.com/CA
 function getEventList(list, value): number[];
 ```
 
-Defined in: [src/models/Event/Event.ts:17](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Event/Event.ts#L17)
+Defined in: [src/models/Event/Event.ts:17](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Event/Event.ts#L17)
 
 #### Parameters
 
@@ -1296,7 +1320,7 @@ function GetFluxDensityFromSum(
   | undefined;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:419](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L419)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:429](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L429)
 
 #### Parameters
 
@@ -1336,7 +1360,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:419](https://github.com/C
 function GetFreqInGHz(unit, value): number;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:92](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L92)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:92](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L92)
 
 #### Parameters
 
@@ -1360,7 +1384,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:92](https://github.com/CA
 function getImageViewWeight(): number;
 ```
 
-Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:99](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Layout/FlexLayoutModelFactory.ts#L99)
+Defined in: [src/models/Layout/FlexLayoutModelFactory.ts:99](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Layout/FlexLayoutModelFactory.ts#L99)
 
 Get the default image-view height weight based on window dimensions.
 Matches the original GL behavior.
@@ -1377,7 +1401,7 @@ Matches the original GL behavior.
 function GetInitialSpectralUnit(type, headerUnit): SpectralUnit | null;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:167](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L167)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:167](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L167)
 
 Get the initial unit of a spectral coordinate: the header unit if it is a supported unit of the type and not the standard base
 unit of the type (e.g. Angstrom for a wavelength axis), otherwise the default unit of the type (e.g. GHz for a frequency axis in Hz)
@@ -1408,7 +1432,7 @@ CUNIT value of the axis
 function GetIntensityConversion(config, unitTo): IntensityConversion | undefined;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:390](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L390)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:400](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L400)
 
 #### Parameters
 
@@ -1432,7 +1456,9 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:390](https://github.com/C
 function GetIntensityOptions(config): string[];
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:284](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L284)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:283](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L283)
+
+Get the units that the intensity can be shown in. The native unit is always one of them, as it is written in the header.
 
 #### Parameters
 
@@ -1452,7 +1478,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:284](https://github.com/C
 function getLelFileNames(expression): object;
 ```
 
-Defined in: [src/models/Workspace.ts:617](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L617)
+Defined in: [src/models/Workspace.ts:617](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L617)
 
 Returns the images that an image arithmetic (LEL) expression reads, by the rules of the casacore
 lexer (ImageExprGram.ll). For example, `cube_image - "cont 1.fits":mask0` reads `cube_image` and
@@ -1502,7 +1528,7 @@ function getNextPlaybackState(
 ): PlaybackState;
 ```
 
-Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:11](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/AnimationPlayback/AnimationPlayback.ts#L11)
+Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:11](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/AnimationPlayback/AnimationPlayback.ts#L11)
 
 Calculates the next state for frontend-driven playback.
 
@@ -1540,7 +1566,7 @@ Calculates the next state for frontend-driven playback.
 function GetSpectralTypeCode(ctype): string;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:33](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L33)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:33](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L33)
 
 Get the spectral coordinate type code of a CTYPE value, without its non-linear algorithm code (e.g. "WAVE" for "WAVE-LOG")
 
@@ -1564,7 +1590,7 @@ CTYPE value of the spectral axis
 function getWidgetMap(): Map<string, WidgetRegistration>;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:114](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/Widget.ts#L114)
+Defined in: [src/models/Widget/Widget.ts:114](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/Widget.ts#L114)
 
 #### Returns
 
@@ -1578,7 +1604,7 @@ Defined in: [src/models/Widget/Widget.ts:114](https://github.com/CARTAvis/carta-
 function getWorkspaceFilePaths(source): WorkspaceFilePath[];
 ```
 
-Defined in: [src/models/Workspace.ts:679](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L679)
+Defined in: [src/models/Workspace.ts:679](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L679)
 
 The files an image source names, which a hypercube has more than one of and an expression none of.
 
@@ -1594,13 +1620,37 @@ The files an image source names, which a hypercube has more than one of and an e
 
 ***
 
+### HasIntensityOption()
+
+```ts
+function HasIntensityOption(config, unit): boolean;
+```
+
+Defined in: [src/models/Spectral/SpectralDefinition.ts:299](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L299)
+
+#### Parameters
+
+##### config
+
+[`IntensityConfig`](#intensityconfig)
+
+##### unit
+
+`string`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### HasNonlinearSpectralAlgorithm()
 
 ```ts
 function HasNonlinearSpectralAlgorithm(ctype): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:41](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L41)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:41](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L41)
 
 #### Parameters
 
@@ -1620,7 +1670,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:41](https://github.com/CA
 function HasNonlinearSpectralAxis(fileInfoExtended): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:51](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L51)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:51](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L51)
 
 #### Parameters
 
@@ -1640,7 +1690,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:51](https://github.com/CA
 function HyperCubeCtypeTransform(ctypes): object;
 ```
 
-Defined in: [src/models/Ctype/CtypeDefinition.ts:120](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Ctype/CtypeDefinition.ts#L120)
+Defined in: [src/models/Ctype/CtypeDefinition.ts:120](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Ctype/CtypeDefinition.ts#L120)
 
 #### Parameters
 
@@ -1678,7 +1728,7 @@ rank: number[];
 function IsFrequencyDensityUnit(unitStr): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L233)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:226](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L226)
 
 #### Parameters
 
@@ -1698,7 +1748,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:233](https://github.com/C
 function IsIntensitySupported(unitStr): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:229](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L229)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:222](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L222)
 
 #### Parameters
 
@@ -1718,7 +1768,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:229](https://github.com/C
 function IsSpectralMatchingTypeValid(type): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:79](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L79)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:79](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L79)
 
 #### Parameters
 
@@ -1738,7 +1788,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:79](https://github.com/CA
 function IsSpectralSystemSupported(systemStr): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:87](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L87)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:87](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L87)
 
 #### Parameters
 
@@ -1758,7 +1808,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:87](https://github.com/CA
 function IsSpectralTypeSupported(typeStr): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:71](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L71)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:71](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L71)
 
 #### Parameters
 
@@ -1778,7 +1828,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:71](https://github.com/CA
 function IsSpectralUnitSupported(unit): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:83](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L83)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:83](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L83)
 
 #### Parameters
 
@@ -1798,7 +1848,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:83](https://github.com/CA
 function IsValidWcsPoint(point): point is Point2D;
 ```
 
-Defined in: [src/models/Wcs/WCSValidation.ts:3](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Wcs/WCSValidation.ts#L3)
+Defined in: [src/models/Wcs/WCSValidation.ts:3](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Wcs/WCSValidation.ts#L3)
 
 #### Parameters
 
@@ -1818,7 +1868,7 @@ Defined in: [src/models/Wcs/WCSValidation.ts:3](https://github.com/CARTAvis/cart
 function isWidgetWorkspaceConfigOf<TType>(config, type): config is Extract<{ type: "stokes" } & WorkspaceStokesAnalysisWidgetConfig, { type: TType }> | Extract<{ type: "spectral-profiler" } & WorkspaceSpectralProfileWidgetConfig, { type: TType }> | Extract<{ type: "spatial-profiler" } & WorkspaceSpatialProfileWidgetConfig, { type: TType }> | Extract<{ type: "render-config" } & WorkspaceRenderConfigWidgetConfig, { type: TType }> | Extract<{ type: "histogram" } & WorkspaceHistogramWidgetConfig, { type: TType }> | Extract<{ type: "catalog-overlay" } & WorkspaceCatalogOverlayConfig, { type: TType }> | Extract<{ type: "stats" } & WorkspaceStatsWidgetConfig, { type: TType }> | Extract<{ type: "catalog-plot" } & WorkspaceCatalogPlotConfig, { type: TType }> | Extract<{ type: "pv-generator" } & WorkspacePvGeneratorWidgetConfig, { type: TType }> | Extract<{ type: "spectral-line-query" } & WorkspaceSpectralLineQueryWidgetConfig, { type: TType }>;
 ```
 
-Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:39](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Widget/WidgetWorkspaceConfig.ts#L39)
+Defined in: [src/models/Widget/WidgetWorkspaceConfig.ts:39](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Widget/WidgetWorkspaceConfig.ts#L39)
 
 #### Type Parameters
 
@@ -1848,7 +1898,7 @@ config is Extract\<\{ type: "stokes" } & WorkspaceStokesAnalysisWidgetConfig, \{
 function momentsMade(requested, madeCount): Moment[] | undefined;
 ```
 
-Defined in: [src/models/MomentDefinition/MomentDefinition.ts:39](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/MomentDefinition/MomentDefinition.ts#L39)
+Defined in: [src/models/MomentDefinition/MomentDefinition.ts:39](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/MomentDefinition/MomentDefinition.ts#L39)
 
 Returns the moment of each image that a moment request made, in the order that the backend sends
 the images back.
@@ -1884,7 +1934,7 @@ nothing when the images cannot be told apart.
 function newerWorkspaceVersion(workspace): number | undefined;
 ```
 
-Defined in: [src/models/Workspace.ts:56](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Workspace.ts#L56)
+Defined in: [src/models/Workspace.ts:56](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Workspace.ts#L56)
 
 Returns the version of a workspace that a newer version of CARTA saved, such as 3. Returns
 undefined for a workspace of this version or an older one.
@@ -1907,7 +1957,7 @@ undefined for a workspace of this version or an older one.
 function ShouldUseSumForFluxDensity(config, unitTo): boolean;
 ```
 
-Defined in: [src/models/Spectral/SpectralDefinition.ts:413](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Spectral/SpectralDefinition.ts#L413)
+Defined in: [src/models/Spectral/SpectralDefinition.ts:423](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Spectral/SpectralDefinition.ts#L423)
 
 #### Parameters
 
@@ -1931,7 +1981,7 @@ Defined in: [src/models/Spectral/SpectralDefinition.ts:413](https://github.com/C
 function StatsTypeString(statsType): string;
 ```
 
-Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:53](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/StatisticsDefinition/StatisticsDefinition.ts#L53)
+Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:53](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/StatisticsDefinition/StatisticsDefinition.ts#L53)
 
 #### Parameters
 
@@ -1951,7 +2001,7 @@ Defined in: [src/models/StatisticsDefinition/StatisticsDefinition.ts:53](https:/
 function ToFileListFilterMode(mode): FileListFilterMode;
 ```
 
-Defined in: [src/models/FileFilterMode/FileFilterMode.ts:5](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/FileFilterMode/FileFilterMode.ts#L5)
+Defined in: [src/models/FileFilterMode/FileFilterMode.ts:5](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/FileFilterMode/FileFilterMode.ts#L5)
 
 #### Parameters
 

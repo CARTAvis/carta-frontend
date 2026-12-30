@@ -2,7 +2,7 @@
 
 # Class: FileInfoDialogComponent
 
-Defined in: [src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx#L14)
+Defined in: [src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx#L14)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new FileInfoDialogComponent(): FileInfoDialogComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx#L20)
+Defined in: [src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx:20](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Dialogs/FileInfoDialog/FileInfoDialogComponent.tsx#L20)
 
 #### Returns
 

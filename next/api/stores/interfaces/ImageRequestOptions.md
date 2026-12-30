@@ -2,7 +2,7 @@
 
 # Interface: ImageRequestOptions
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:292](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageGeneration/ImageGenerationRequests.ts#L292)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:288](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageGeneration/ImageGenerationRequests.ts#L288)
 
 Options of a request that makes moment images or a PV image.
 
@@ -14,7 +14,7 @@ Options of a request that makes moment images or a PV image.
 isStillWanted?: () => boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:297](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageGeneration/ImageGenerationRequests.ts#L297)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:293](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageGeneration/ImageGenerationRequests.ts#L293)
 
 Called when the images are made. When it returns false, the images are closed on the backend
 and not added to the session.
@@ -33,7 +33,7 @@ plane?:
   | null;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:318](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageGeneration/ImageGenerationRequests.ts#L318)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:314](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageGeneration/ImageGenerationRequests.ts#L314)
 
 The plane that the made images record. When it is left out, the images record the plane that
 the source shows when the request is sent. A workspace restore passes the saved plane, or null
@@ -47,7 +47,7 @@ when the saved request has none.
 regionShape?: WorkspaceRegionShape;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:310](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageGeneration/ImageGenerationRequests.ts#L310)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:306](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageGeneration/ImageGenerationRequests.ts#L306)
 
 The shape of the region of the request, when the session does not know the region. A workspace
 restore makes an image over the shape that its region had when the image was made, with a
@@ -61,7 +61,7 @@ region that only the backend knows.
 regionShapeOwner?: FrameStore;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:312](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageGeneration/ImageGenerationRequests.ts#L312)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:308](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageGeneration/ImageGenerationRequests.ts#L308)
 
 The image that the region of `regionShape` belongs to, in whose pixels the shape is.
 
@@ -73,7 +73,7 @@ The image that the region of `regionShape` belongs to, in whose pixels the shape
 shouldThrow?: boolean;
 ```
 
-Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:304](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageGeneration/ImageGenerationRequests.ts#L304)
+Defined in: [src/stores/ImageGeneration/ImageGenerationRequests.ts:300](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageGeneration/ImageGenerationRequests.ts#L300)
 
 Whether the request throws the error of the backend, and throws an `ImageRequestCancelledError`
 when the request is cancelled. Otherwise the request returns no images. When this option is

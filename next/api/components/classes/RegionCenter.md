@@ -2,7 +2,7 @@
 
 # Class: RegionCenter
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:757](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/RegionList/RegionListComponent.tsx#L757)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:757](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/RegionList/RegionListComponent.tsx#L757)
 
 The center of a region in the Region List. It re-renders by itself when the center or the cursor moves.
 It shows world coordinates when the image has them, and pixel coordinates otherwise.
@@ -38,7 +38,7 @@ new RegionCenter(): RegionCenter;
 render(): any;
 ```
 
-Defined in: [src/components/RegionList/RegionListComponent.tsx:758](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/RegionList/RegionListComponent.tsx#L758)
+Defined in: [src/components/RegionList/RegionListComponent.tsx:758](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/RegionList/RegionListComponent.tsx#L758)
 
 #### Returns
 

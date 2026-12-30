@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogRestoreOptions
 
-Defined in: [src/stores/Catalog/CatalogStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/CatalogStore.ts#L20)
+Defined in: [src/stores/Catalog/CatalogStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogStore.ts#L20)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Catalog/CatalogStore.ts:20](https://github.com/CARTAvis/
 loadedRows?: number;
 ```
 
-Defined in: [src/stores/Catalog/CatalogStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/CatalogStore.ts#L24)
+Defined in: [src/stores/Catalog/CatalogStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogStore.ts#L24)
 
 How many rows of the table's query the catalog had loaded when it was saved.
 
@@ -24,7 +24,7 @@ How many rows of the table's query the catalog had loaded when it was saved.
 overlay?: WorkspaceCatalogImageOverlay;
 ```
 
-Defined in: [src/stores/Catalog/CatalogStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/CatalogStore.ts#L21)
+Defined in: [src/stores/Catalog/CatalogStore.ts:21](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogStore.ts#L21)
 
 ***
 
@@ -34,4 +34,4 @@ Defined in: [src/stores/Catalog/CatalogStore.ts:21](https://github.com/CARTAvis/
 selection?: WorkspaceCatalogSelection;
 ```
 
-Defined in: [src/stores/Catalog/CatalogStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Catalog/CatalogStore.ts#L22)
+Defined in: [src/stores/Catalog/CatalogStore.ts:22](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Catalog/CatalogStore.ts#L22)

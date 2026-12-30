@@ -2,7 +2,7 @@
 
 # Class: BiasContrastSelectComponent
 
-Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L30)
+Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L30)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new BiasContrastSelectComponent(): BiasContrastSelectComponent;
 componentDidUpdate(): void;
 ```
 
-Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:103](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L103)
+Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:103](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L103)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelec
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:107](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L107)
+Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:107](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L107)
 
 #### Returns
 
@@ -60,7 +60,7 @@ Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelec
 render(): any;
 ```
 
-Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:125](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L125)
+Defined in: [src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx:125](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/components/Shared/BiasContrastSelectComponent/BiasContrastSelectComponent.tsx#L125)
 
 #### Returns
 

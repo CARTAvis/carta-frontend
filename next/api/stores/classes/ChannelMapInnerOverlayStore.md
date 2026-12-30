@@ -2,7 +2,7 @@
 
 # Class: ChannelMapInnerOverlayStore
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1948](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1948)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1948](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1948)
 
 The overlay configuration for the bottom-left channel of a frame in channel map mode in the image view widget.
 
@@ -18,7 +18,7 @@ The overlay configuration for the bottom-left channel of a frame in channel map 
 new ChannelMapInnerOverlayStore(): ChannelMapInnerOverlayStore;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1952](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1952)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1952](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1952)
 
 #### Returns
 
@@ -38,7 +38,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1952](https://github.com/CA
 get fullViewHeight(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1835](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1835)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1835](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1835)
 
 The height of the entire widget on which the overlay is displayed.
 
@@ -60,7 +60,7 @@ The height of the entire widget on which the overlay is displayed.
 get fullViewWidth(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1830](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1830)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1830](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1830)
 
 The width of the entire widget on which the overlay is displayed.
 
@@ -82,7 +82,7 @@ The width of the entire widget on which the overlay is displayed.
 get gapX(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:2004](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L2004)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:2004](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L2004)
 
 The horizontal gap between columns. Returns 0 if there's only one column.
 
@@ -100,7 +100,7 @@ The horizontal gap between columns. Returns 0 if there's only one column.
 get gapY(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:2012](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L2012)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:2012](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L2012)
 
 The vertical gap between rows. Returns 0 if there's only one row.
 
@@ -118,7 +118,7 @@ The vertical gap between rows. Returns 0 if there's only one row.
 get minSize(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1862](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1862)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1862](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1862)
 
 The minimum size between the raster tile canvas width and height (render width and height).
 
@@ -140,7 +140,7 @@ The minimum size between the raster tile canvas width and height (render width a
 get padding(): Padding;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1994](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1994)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1994](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1994)
 
 The space between the edges of the overlay canvas and the raster tile canvas (the area outside the border).
 
@@ -162,7 +162,7 @@ The space between the edges of the overlay canvas and the raster tile canvas (th
 get renderHeight(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1985](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1985)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1985](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1985)
 
 The height of the raster tile canvas (the area inside the border).
 
@@ -184,7 +184,7 @@ The height of the raster tile canvas (the area inside the border).
 get renderWidth(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1976](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1976)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1976](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1976)
 
 The width of the raster tile canvas (the area inside the border).
 
@@ -206,7 +206,7 @@ The width of the raster tile canvas (the area inside the border).
 get viewHeight(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1971](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1971)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1971](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1971)
 
 The height of the overlay canvas.
 
@@ -228,7 +228,7 @@ The height of the overlay canvas.
 get viewWidth(): number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1966](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1966)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1966](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1966)
 
 The width of the overlay canvas.
 
@@ -248,7 +248,7 @@ The width of the overlay canvas.
 defaultStyleString(frame?): ASTSettingsString;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1876](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1876)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1876](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1876)
 
 #### Parameters
 
@@ -272,7 +272,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:1876](https://github.com/CA
 setMaxGap(maxGap): void;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:1961](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L1961)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:1961](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L1961)
 
 Sets the maximum allowed gap. Ensures the value is not negative.
 
@@ -296,7 +296,7 @@ The maximum allowed gap.
 styleString(frame?): string;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:2019](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/OverlayStore/OverlayStore.ts#L2019)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:2019](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/OverlayStore/OverlayStore.ts#L2019)
 
 #### Parameters
 

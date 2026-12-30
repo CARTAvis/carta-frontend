@@ -2,7 +2,7 @@
 
 # Interface: SpectralLineResponse
 
-Defined in: [src/services/SplatalogueService.ts:6](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/SplatalogueService.ts#L6)
+Defined in: [src/services/SplatalogueService.ts:6](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/SplatalogueService.ts#L6)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/services/SplatalogueService.ts:6](https://github.com/CARTAvis/c
 dataSize: number;
 ```
 
-Defined in: [src/services/SplatalogueService.ts:9](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/SplatalogueService.ts#L9)
+Defined in: [src/services/SplatalogueService.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/SplatalogueService.ts#L9)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/services/SplatalogueService.ts:9](https://github.com/CARTAvis/c
 headers: $Properties[];
 ```
 
-Defined in: [src/services/SplatalogueService.ts:7](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/SplatalogueService.ts#L7)
+Defined in: [src/services/SplatalogueService.ts:7](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/SplatalogueService.ts#L7)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/services/SplatalogueService.ts:7](https://github.com/CARTAvis/c
 spectralLineData: object;
 ```
 
-Defined in: [src/services/SplatalogueService.ts:8](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/services/SplatalogueService.ts#L8)
+Defined in: [src/services/SplatalogueService.ts:8](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/services/SplatalogueService.ts#L8)
 
 #### Index Signature
 

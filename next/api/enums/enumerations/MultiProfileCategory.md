@@ -2,7 +2,7 @@
 
 # Enumeration: MultiProfileCategory
 
-Defined in: [src/enums/spectral.ts:71](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/spectral.ts#L71)
+Defined in: [src/enums/spectral.ts:71](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L71)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:71](https://github.com/CARTAvis/carta-fronten
 IMAGE: "Image";
 ```
 
-Defined in: [src/enums/spectral.ts:73](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/spectral.ts#L73)
+Defined in: [src/enums/spectral.ts:73](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L73)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:73](https://github.com/CARTAvis/carta-fronten
 NONE: "None";
 ```
 
-Defined in: [src/enums/spectral.ts:72](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/spectral.ts#L72)
+Defined in: [src/enums/spectral.ts:72](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L72)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/spectral.ts:72](https://github.com/CARTAvis/carta-fronten
 REGION: "Region";
 ```
 
-Defined in: [src/enums/spectral.ts:74](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/spectral.ts#L74)
+Defined in: [src/enums/spectral.ts:74](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L74)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/spectral.ts:74](https://github.com/CARTAvis/carta-fronten
 STATISTIC: "Statistic";
 ```
 
-Defined in: [src/enums/spectral.ts:75](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/spectral.ts#L75)
+Defined in: [src/enums/spectral.ts:75](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L75)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/enums/spectral.ts:75](https://github.com/CARTAvis/carta-fronten
 STOKES: "Polarization";
 ```
 
-Defined in: [src/enums/spectral.ts:76](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/enums/spectral.ts#L76)
+Defined in: [src/enums/spectral.ts:76](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/enums/spectral.ts#L76)

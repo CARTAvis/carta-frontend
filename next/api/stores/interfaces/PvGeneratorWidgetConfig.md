@@ -2,7 +2,7 @@
 
 # Interface: PvGeneratorWidgetConfig
 
-Defined in: [src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts#L43)
+Defined in: [src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts#L43)
 
 The settings that a PV generator widget saves in the layout copy of a workspace. A regular layout saves no settings for it.
 
@@ -14,6 +14,6 @@ The settings that a PV generator widget saves in the layout copy of a workspace.
 widgetId: string;
 ```
 
-Defined in: [src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts#L45)
+Defined in: [src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts#L45)
 
 The own ID of the widget. It stays the same in every session that restores the workspace.

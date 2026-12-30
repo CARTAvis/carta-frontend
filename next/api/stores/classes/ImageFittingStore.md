@@ -2,7 +2,7 @@
 
 # Class: ImageFittingStore
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L33)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:33](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L33)
 
 Manages the state and logic for multiple Gaussian image fitting.
 
@@ -14,7 +14,7 @@ Manages the state and logic for multiple Gaussian image fitting.
 new ImageFittingStore(): ImageFittingStore;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L257)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L257)
 
 #### Returns
 
@@ -28,7 +28,7 @@ Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:257](https://gith
 backgroundOffset: number = 0;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L56)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:56](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L56)
 
 Constant background offset.
 
@@ -40,7 +40,7 @@ Constant background offset.
 components: ImageFittingIndividualStore[] = [];
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L48)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:48](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L48)
 
 Stores the initial values and fixed flags for each Gaussian component.
 
@@ -52,7 +52,7 @@ Stores the initial values and fixed flags for each Gaussian component.
 coordinate: CoordinateMode = CoordinateMode.Image;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L54)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:54](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L54)
 
 Whether the Image Fitting dialog shows the values in image or world coordinates.
 
@@ -64,7 +64,7 @@ Whether the Image Fitting dialog shows the values in image or world coordinates.
 isAutoInitVal: boolean = true;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L50)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:50](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L50)
 
 Indicates whether to auto‑generate initial values when requesting for fitting.
 
@@ -76,7 +76,7 @@ Indicates whether to auto‑generate initial values when requesting for fitting.
 isBackgroundOffsetFixed: boolean = true;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L58)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:58](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L58)
 
 Indicates whether to fix the background offset when fitting.
 
@@ -88,7 +88,7 @@ Indicates whether to fix the background offset when fitting.
 isCancelling: boolean = false;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L70)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:70](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L70)
 
 Whether cancel is in progress.
 
@@ -100,7 +100,7 @@ Whether cancel is in progress.
 isFitting: boolean = false;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L66)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:66](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L66)
 
 Whether a fitting request is currently being processed.
 
@@ -112,7 +112,7 @@ Whether a fitting request is currently being processed.
 progress: number;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:68](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L68)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:68](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L68)
 
 Progress of the current fitting request, from 0 to 1 (multiply by 100 for %).
 
@@ -124,7 +124,7 @@ Progress of the current fitting request, from 0 to 1 (multiply by 100 for�
 selectedComponentIndex: number = 0;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L52)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:52](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L52)
 
 Index of the component currently selected in the UI.
 
@@ -136,7 +136,7 @@ Index of the component currently selected in the UI.
 selectedFileId: number = ACTIVE_FILE_ID;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L44)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L44)
 
 ID of the file currently selected for fitting.
 
@@ -148,7 +148,7 @@ ID of the file currently selected for fitting.
 selectedRegionId: number = FOV_REGION_ID;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L46)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L46)
 
 ID of the region currently selected for fitting. Set to 0 for the current field of view, or -1 for the full image.
 
@@ -160,7 +160,7 @@ ID of the region currently selected for fitting. Set to 0 for the current field 
 shouldCreateModelImage: boolean = true;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L62)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:62](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L62)
 
 Indicates whether to generate a model image when requesting for fitting.
 
@@ -172,7 +172,7 @@ Indicates whether to generate a model image when requesting for fitting.
 shouldCreateResidualImage: boolean = true;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L64)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:64](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L64)
 
 Indicates whether to generate a residual image when requesting for fitting.
 
@@ -184,7 +184,7 @@ Indicates whether to generate a residual image when requesting for fitting.
 solverType: FittingSolverType = CARTA.FittingSolverType.Cholesky;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L60)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:60](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L60)
 
 Solver used for fitting.
 
@@ -198,7 +198,7 @@ Solver used for fitting.
 get effectiveFrame(): FrameStore | null;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L231)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:231](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L231)
 
 The frame used for fitting.
 
@@ -216,7 +216,7 @@ The frame used for fitting.
 get fixedParamsNum(): number;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:245](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L245)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:245](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L245)
 
 The total number of fixed parameters across all Gaussian parameters. Returns 0 if automatic initial-value generation is enabled.
 
@@ -234,7 +234,7 @@ The total number of fixed parameters across all Gaussian parameters. Returns 0 i
 get frameOptions(): any[];
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:208](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L208)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:208](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L208)
 
 The available file frame options for selection, including the active file.
 
@@ -252,7 +252,7 @@ The available file frame options for selection, including the active file.
 get hasValidParams(): boolean;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:240](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L240)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:240](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L240)
 
 Whether all input initial values are valid. Returns true if automatic initial-value generation is enabled.
 
@@ -270,7 +270,7 @@ Whether all input initial values are valid. Returns true if automatic initial-va
 get isFitDisabled(): boolean;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L250)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:250](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L250)
 
 Whether fitting is disabled due to an invalid file ID, all parameters being fixed, invalid initial values, or fitting in progress.
 
@@ -288,7 +288,7 @@ Whether fitting is disabled due to an invalid file ID, all parameters being fixe
 get regionOptions(): object[];
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:213](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L213)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:213](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L213)
 
 The available region options including the field of view, entire image, and all closed, non-temporary regions.
 
@@ -306,7 +306,7 @@ The available region options including the field of view, entire image, and all 
 get solverOptions(): object[];
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L222)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:222](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L222)
 
 Available fitting solver options shown in the UI. MCholesky is excluded because it is not supported in all GSL versions.
 
@@ -324,7 +324,7 @@ Available fitting solver options shown in the UI. MCholesky is excluded because 
 get static Instance(): ImageFittingStore;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L36)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:36](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L36)
 
 ##### Returns
 
@@ -342,7 +342,7 @@ applyWorkspaceConfig(
 ): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L317)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:317](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L317)
 
 Applies the settings that a workspace saved. Starts from the defaults, so a value that is
 missing or not valid keeps its default.
@@ -377,7 +377,7 @@ the region to fit, as a region ID of this session.
 cancelFitting(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:399](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L399)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:399](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L399)
 
 Cancels a fitting request if the progress is incomplete and updates the cancelling status.
 
@@ -393,7 +393,7 @@ Cancels a fitting request if the progress is incomplete and updates the cancelli
 clearComponents(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L107)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L107)
 
 Resets settings to defaults.
 
@@ -409,7 +409,7 @@ Resets settings to defaults.
 createRegions(): Promise<void>;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:699](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L699)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:699](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L699)
 
 Creates ellipse regions on the selected image based on the fitting results.
 
@@ -425,7 +425,7 @@ Creates ellipse regions on the selected image based on the fitting results.
 deleteSelectedComponent(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L115)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L115)
 
 Removes the currently selected component (if more than one remains).
 
@@ -441,7 +441,7 @@ Removes the currently selected component (if more than one remains).
 fitImage(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:358](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L358)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:358](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L358)
 
 Sends a fitting request using the current fitting settings.
 If automatic initial-value generation is enabled, `NaN` values and `false` flags are used instead of [components](#components).
@@ -459,7 +459,7 @@ Skips the request if fitting is currently disabled.
 resetBackgroundOffset(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L149)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:149](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L149)
 
 Resets the background offset to 0.
 
@@ -475,7 +475,7 @@ Resets the background offset to 0.
 resetFittingState(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:201](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L201)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:201](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L201)
 
 Resets the fitting states and progress.
 
@@ -491,7 +491,7 @@ Resets the fitting states and progress.
 resetSettings(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L306)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:306](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L306)
 
 Sets every setting back to its default, as for a workspace that saved none.
 
@@ -507,7 +507,7 @@ Sets every setting back to its default, as for a workspace that saved none.
 setBackgroundOffset(offset): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L142)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L142)
 
 Sets the constant background offset.
 
@@ -531,7 +531,7 @@ Offset value (ignored if not finite).
 setComponents(num): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L92)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L92)
 
 Sets the number of components used for fitting.
 
@@ -555,7 +555,7 @@ The number of components.
 setCoordinate(coordinate): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L271)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:271](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L271)
 
 #### Parameters
 
@@ -575,7 +575,7 @@ Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:271](https://gith
 setIsAutoInitVal(isAuto): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L126)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L126)
 
 Enables or disables automatic initial‑value generation.
 
@@ -599,7 +599,7 @@ True to enable, false to disable.
 setIsCancelling(isCancelling): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:196](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L196)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:196](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L196)
 
 Updates whether cancel is in progress.
 
@@ -623,7 +623,7 @@ True if cancellation has been requested.
 setIsFitting(isFitting): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L180)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:180](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L180)
 
 Updates whether a fitting request is currently being processed.
 
@@ -647,7 +647,7 @@ True when fitting is in progress.
 setProgress(progress): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L188)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L188)
 
 Sets the progress of the current fitting request.
 
@@ -683,7 +683,7 @@ setResultString(
 ): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:420](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L420)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:420](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L420)
 
 Processes the fitting results and stores the formatted result string and log messages.
 
@@ -767,7 +767,7 @@ The log message.
 setSelectedComponentIndex(index): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L134)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L134)
 
 Sets the index of the component currently selected in the UI.
 
@@ -791,7 +791,7 @@ The selected component index.
 setSelectedFileId(id): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L76)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:76](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L76)
 
 Sets the ID of the file currently selected for fitting.
 
@@ -815,7 +815,7 @@ The file ID.
 setSelectedRegionId(id): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L84)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:84](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L84)
 
 Sets the ID of the region currently selected for fitting.
 
@@ -839,7 +839,7 @@ The region ID (0 = current FOV, -1 = full image, positive number =
 setSolverType(type): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:162](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L162)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:162](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L162)
 
 Sets the solver used for fitting.
 
@@ -863,7 +863,7 @@ A value from `CARTA.FittingSolverType`.
 toggleBackgroundOffsetFixed(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:154](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L154)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:154](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L154)
 
 Toggles whether the background offset is fixed during fitting.
 
@@ -879,7 +879,7 @@ Toggles whether the background offset is fixed during fitting.
 toggleCreateModelImage(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:167](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L167)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:167](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L167)
 
 Toggles whether to generate a model image when requesting for fitting.
 
@@ -895,7 +895,7 @@ Toggles whether to generate a model image when requesting for fitting.
 toggleCreateResidualImage(): void;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L172)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L172)
 
 Toggles whether to generate a residual image when requesting for fitting.
 
@@ -911,7 +911,7 @@ Toggles whether to generate a residual image when requesting for fitting.
 toWorkspaceConfig(imageId, regionId): WorkspaceImageFitting;
 ```
 
-Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/stores/ImageFittingStore/ImageFittingStore.ts#L282)
+Defined in: [src/stores/ImageFittingStore/ImageFittingStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/stores/ImageFittingStore/ImageFittingStore.ts#L282)
 
 Returns the settings that a workspace saves. JSON cannot write NaN, so an initial value that
 is empty is saved as null.

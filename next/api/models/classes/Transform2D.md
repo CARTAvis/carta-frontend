@@ -2,7 +2,7 @@
 
 # Class: Transform2D
 
-Defined in: [src/models/Transform2D/Transform2D.ts:6](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L6)
+Defined in: [src/models/Transform2D/Transform2D.ts:6](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L6)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Transform2D/Transform2D.ts:6](https://github.com/CARTAvi
 new Transform2D(astTransform, refPixel): Transform2D;
 ```
 
-Defined in: [src/models/Transform2D/Transform2D.ts:12](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L12)
+Defined in: [src/models/Transform2D/Transform2D.ts:14](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L14)
 
 #### Parameters
 
@@ -30,13 +30,25 @@ Defined in: [src/models/Transform2D/Transform2D.ts:12](https://github.com/CARTAv
 
 ## Properties
 
+### isValid
+
+```ts
+isValid: boolean;
+```
+
+Defined in: [src/models/Transform2D/Transform2D.ts:12](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L12)
+
+Whether AST could convert the reference pixel and the points around it. If not, the other values have no meaning.
+
+***
+
 ### origin
 
 ```ts
 origin: Point2D;
 ```
 
-Defined in: [src/models/Transform2D/Transform2D.ts:10](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L10)
+Defined in: [src/models/Transform2D/Transform2D.ts:10](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L10)
 
 ***
 
@@ -46,7 +58,7 @@ Defined in: [src/models/Transform2D/Transform2D.ts:10](https://github.com/CARTAv
 rotation: number;
 ```
 
-Defined in: [src/models/Transform2D/Transform2D.ts:8](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L8)
+Defined in: [src/models/Transform2D/Transform2D.ts:8](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L8)
 
 ***
 
@@ -56,7 +68,7 @@ Defined in: [src/models/Transform2D/Transform2D.ts:8](https://github.com/CARTAvi
 scale: number;
 ```
 
-Defined in: [src/models/Transform2D/Transform2D.ts:9](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L9)
+Defined in: [src/models/Transform2D/Transform2D.ts:9](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L9)
 
 ***
 
@@ -66,7 +78,7 @@ Defined in: [src/models/Transform2D/Transform2D.ts:9](https://github.com/CARTAvi
 translation: Point2D;
 ```
 
-Defined in: [src/models/Transform2D/Transform2D.ts:7](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L7)
+Defined in: [src/models/Transform2D/Transform2D.ts:7](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L7)
 
 ## Methods
 
@@ -76,7 +88,7 @@ Defined in: [src/models/Transform2D/Transform2D.ts:7](https://github.com/CARTAvi
 transformCoordinate(point, isForward?): Point2D;
 ```
 
-Defined in: [src/models/Transform2D/Transform2D.ts:27](https://github.com/CARTAvis/carta-frontend/blob/215474053888e59cf3803fa1d1eeb752e525ec86/src/models/Transform2D/Transform2D.ts#L27)
+Defined in: [src/models/Transform2D/Transform2D.ts:31](https://github.com/CARTAvis/carta-frontend/blob/821a7463af967b68365b596124ceccf7c50f8ee2/src/models/Transform2D/Transform2D.ts#L31)
 
 #### Parameters
 
