@@ -1199,9 +1199,8 @@ describe("AppStore.handleFrameStream", () => {
             stokes: 0,
             requiredChannel: 32,
             requiredStokes: 0,
-            polarizations: [1, 17],
             setChannels: rs.fn((channel: number, stokes: number) => Object.assign(frame, {requiredChannel: channel, requiredStokes: stokes})),
-            renderConfig: {setStokesIndex: rs.fn(), setHistChannel: rs.fn(), updateChannelHistogram: rs.fn()},
+            show: rs.fn(({channel, stokes}: {channel: number; stokes: number}) => Object.assign(frame, {channel, stokes})),
             ...properties
         };
         return frame as any;
@@ -1223,9 +1222,7 @@ describe("AppStore.handleFrameStream", () => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([{channel: 3, histogram}]);
-        expect(frame.renderConfig.updateChannelHistogram.mock.calls).toEqual([[shown]]);
-        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(3);
-        expect(frame.channel).toBe(3);
+        expect(frame.show.mock.calls).toEqual([[{channel: 3, stokes: 0, histogram: shown, hasFailed: false}]]);
         expect(showHeld).toHaveBeenCalledTimes(1);
     });
 
@@ -1239,25 +1236,9 @@ describe("AppStore.handleFrameStream", () => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([plane]);
-        expect(frame.renderConfig.setHistChannel).not.toHaveBeenCalled();
+        expect(frame.show).not.toHaveBeenCalled();
         expect(showHeld).not.toHaveBeenCalled();
         expect([frame.channel, frame.stokes]).toEqual([3, 0]);
-    });
-
-    test("uses the place of a computed polarization in the list of the image", () => {
-        const frame = makeFrame({channel: 32, stokes: 17, requiredStokes: 17});
-        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-        arrive([{channel: 32, stokes: 17, histogram}]);
-        expect(frame.renderConfig.setStokesIndex).toHaveBeenCalledWith(1);
-        expect(frame.stokes).toBe(17);
-    });
-
-    test("keeps the histogram when a frame only has more tiles of the shown plane", () => {
-        const frame = makeFrame();
-        rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-        arrive([{channel: 3}]);
-        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(3);
-        expect(frame.renderConfig.updateChannelHistogram).not.toHaveBeenCalled();
     });
 
     test("moves all images of an animation together, also a hidden one, and not those of a stopped animation", () => {
@@ -1283,8 +1264,7 @@ describe("AppStore.handleFrameStream", () => {
         const failure = {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is cut off"};
 
         arrive([{channel: 32, failure}]);
-        expect(frame.renderConfig.updateChannelHistogram.mock.calls).toEqual([[undefined]]);
-        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(32);
+        expect(frame.show.mock.calls).toEqual([[{channel: 32, stokes: 0, histogram: undefined, hasFailed: true}]]);
         const message = "Channel 32 of a.fits cannot be shown: The file is cut off";
         expect(addError).toHaveBeenCalledWith(message, ["server-sent"]);
         expect(show.mock.calls).toEqual([[expect.objectContaining({message})]]);

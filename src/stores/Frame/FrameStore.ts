@@ -2,7 +2,7 @@ import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
-import type {RegionGeometry} from "utilities";
+import type {HistogramWithQuartiles, RegionGeometry} from "utilities";
 
 import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
@@ -217,6 +217,17 @@ export const PREVIEW_NO_VALUE = Math.fround(-3.402823466e38);
 export type ZoomAxis = "x" | "y";
 type BeamProperties = {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; beamAreaPixels: number; beamArea: number; overlayBeamSettings: OverlayBeamStore};
 
+/** A plane whose picture and histogram are on the screen. */
+export interface ShownPlane {
+    readonly channel: number;
+    /** The index in the file, or the type of a computed polarization */
+    readonly stokes: number;
+    /** The places on the other axes, as in `AxisPlaces.placeKey` */
+    readonly placeKey: string;
+    /** Undefined if the plane could not be read */
+    readonly histogram: HistogramWithQuartiles | undefined;
+}
+
 export class FrameStore {
     private static readonly CursorInfoMaxPrecision = 25;
     private static readonly ZoomInertiaDuration = 250;
@@ -312,6 +323,8 @@ export class FrameStore {
     @observable zoomAxis: ZoomAxis = "x";
     @observable stokes: number = 0;
     @observable channel: number = 0;
+    /** What is on the screen. Undefined until the first plane of the image arrives. Each change makes a new object. */
+    @observable.ref shown: ShownPlane | undefined = undefined;
     @observable requiredStokes: number = 0;
     /** The masks that the backend has for the image, at most one for each Stokes */
     @observable.ref masks: readonly ImageMask[] = [];
@@ -1780,10 +1793,30 @@ export class FrameStore {
     }
 
     @computed get requiredPolarizationIndex(): number {
-        if (COMPUTED_POLARIZATIONS.has(this.requiredStokes) && this.polarizations.includes(this.requiredStokes)) {
-            return this.polarizations.indexOf(this.requiredStokes);
-        } else {
-            return this.requiredStokes;
+        return this.polarizationIndexOf(this.requiredStokes);
+    }
+
+    /** Returns the index of a Stokes in the list of polarizations, where the computed ones come after the stored ones. */
+    private polarizationIndexOf(stokes: number): number {
+        return COMPUTED_POLARIZATIONS.has(stokes) && this.polarizations.includes(stokes) ? this.polarizations.indexOf(stokes) : stokes;
+    }
+
+    /**
+     * Shows a plane that has arrived. Only a plane that the image asked for, or one of its animation, may come here.
+     *
+     * @param plane - The plane. It has no `histogram` if only more tiles of the shown plane have arrived, and if the plane could not be read.
+     */
+    @action show({channel, stokes, histogram, hasFailed}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean}) {
+        const {placeKey} = this.axisPlaces;
+        const {shown, renderConfig} = this;
+        this.channel = channel;
+        this.stokes = stokes;
+        renderConfig.setHistChannel(channel);
+        renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));
+        const isSamePlane = shown?.channel === channel && shown.stokes === stokes && shown.placeKey === placeKey;
+        if (!isSamePlane || histogram || hasFailed) {
+            this.shown = {channel, stokes, placeKey, histogram};
+            renderConfig.updateChannelHistogram(histogram);
         }
     }
 
@@ -4315,7 +4348,7 @@ export class FrameStore {
         if (previewData.histogram) {
             this.renderConfig.setPreviewHistogramMax(null);
             this.renderConfig.setPreviewHistogramMin(null);
-            this.renderConfig.updateChannelHistogram(histogramOf(previewData.histogram));
+            this.show({channel: 0, stokes: 0, histogram: histogramOf(previewData.histogram)});
         } else {
             // While the user moves the line, the image has no histogram. Clip the colors to its values.
             let [min, max] = [Infinity, -Infinity];

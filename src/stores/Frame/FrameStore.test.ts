@@ -2493,6 +2493,64 @@ describe("setFile", () => {
     });
 });
 
+describe("FrameStore.show", () => {
+    const histogram = {numBins: 2, binWidth: 1, firstBinCenter: 0.5, bins: [1, 2], mean: 1, stdDev: 1};
+    const createFrame = () => new FrameStore(STOKES_CUBEFRAME_INFO);
+    /** What the older fields say, in the form of the snapshot */
+    const olderFieldsOf = ({channel, stokes, polarizations, renderConfig: {histChannel, stokesIndex, channelHistogram}}: FrameStore) => {
+        expect(histChannel).toBe(channel);
+        expect(stokesIndex).toBe(stokes < 4 ? stokes : polarizations.indexOf(stokes));
+        return {channel, stokes, histogram: channelHistogram};
+    };
+
+    test("shows a plane, its histogram and the range of its Stokes together", () => {
+        const frame = createFrame();
+        expect(frame.shown).toBeUndefined();
+        const seen: unknown[] = [];
+        const stop = autorun(() => seen.push([frame.shown?.channel, frame.shown?.histogram?.bins, frame.renderConfig.scaleMaxVal > 1.9]));
+        frame.show({channel: 2, stokes: 1, histogram});
+        stop();
+        expect(seen.slice(1)).toEqual([[2, [1, 2], true]]);
+        expect(frame.shown).toEqual({...olderFieldsOf(frame), placeKey: ""});
+        expect(frame.shown).toMatchObject({channel: 2, stokes: 1, histogram});
+    });
+
+    test("uses the place of a computed polarization in the list of the image", () => {
+        const info = structuredClone(STOKES_CUBEFRAME_INFO);
+        Object.assign(info.fileInfoExtended, {stokes: 4});
+        info.fileInfoExtended.description!.stokesTypes = [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V];
+        const frame = new FrameStore(info);
+        expect(frame.polarizations.indexOf(Polarizations.PFlinear)).toBeGreaterThan(3);
+        frame.show({channel: 0, stokes: Polarizations.PFlinear, histogram});
+        expect(frame.shown).toMatchObject(olderFieldsOf(frame));
+    });
+
+    test("keeps the same plane when only more of its tiles arrive, and takes a new histogram of it", () => {
+        const frame = createFrame();
+        frame.show({channel: 1, stokes: 0, histogram});
+        const {shown} = frame;
+        frame.show({channel: 1, stokes: 0});
+        expect(frame.shown).toBe(shown);
+        frame.show({channel: 1, stokes: 0, histogram: {...histogram, bins: [3, 4]}});
+        expect(frame.shown).not.toBe(shown);
+        expect(frame.shown?.histogram?.bins).toEqual([3, 4]);
+        expect(frame.shown).toMatchObject(olderFieldsOf(frame));
+    });
+
+    test("does not keep the histogram of the last plane for one that could not be read, or for another place", () => {
+        const frame = createFrame();
+        frame.show({channel: 1, stokes: 0, histogram});
+        frame.show({channel: 1, stokes: 0, hasFailed: true});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, placeKey: "", histogram: undefined});
+        expect(frame.renderConfig.channelHistogram).toBeUndefined();
+
+        frame.show({channel: 1, stokes: 0, histogram});
+        frame.axisPlaces.confirm(new Map([[3, 1]]));
+        frame.show({channel: 1, stokes: 0});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, placeKey: "3:1", histogram: undefined});
+    });
+});
+
 describe("FrameStore contours and vectors that are on their way", () => {
     const fileId = STOKES_CUBEFRAME_INFO.fileId;
     const {backendService} = AppStore.Instance;

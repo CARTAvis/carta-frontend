@@ -31,7 +31,6 @@ import * as Enums from "enums";
 import {
     CARTA_INFO,
     type CatalogInfo,
-    COMPUTED_POLARIZATIONS,
     describeNewerWorkspace,
     type FileId,
     FloatingObjzIndexManager,
@@ -2915,17 +2914,10 @@ export class AppStore {
                 continue;
             }
             isShown = true;
-            frame.channel = channel;
-            frame.stokes = stokes;
-            frame.renderConfig.setStokesIndex(COMPUTED_POLARIZATIONS.has(stokes) && frame.polarizations.includes(stokes) ? frame.polarizations.indexOf(stokes) : stokes);
-            frame.renderConfig.setHistChannel(channel);
-            // More tiles of the same plane come without a histogram.
-            if (histogram || failure) {
-                const shownHistogram = histogram ? histogramOf(histogram) : undefined;
-                frame.renderConfig.updateChannelHistogram(shownHistogram);
-                if (shownHistogram) {
-                    this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, histogram: shownHistogram});
-                }
+            const shownHistogram = histogram ? histogramOf(histogram) : undefined;
+            frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure});
+            if (shownHistogram) {
+                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, histogram: shownHistogram});
             }
             if (failure) {
                 const message = `Channel ${channel} of ${frame.filename} cannot be shown: ${failure.message || "it could not be read"}`;
