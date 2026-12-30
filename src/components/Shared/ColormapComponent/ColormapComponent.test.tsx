@@ -95,7 +95,7 @@ describe("ColormapComponent groups", () => {
     test("has a title for each group", () => {
         render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} />);
         fireEvent.click(screen.getByTestId("colormap-dropdown"));
-        for (const title of ["Perceptually uniform", "Sequential", "Diverging", "Rainbow and others", "Qualitative", "Cyclic"]) {
+        for (const title of ["Perceptually uniform", "Sequential", "Diverging", "Miscellaneous", "Qualitative", "Cyclic"]) {
             expect(screen.getByRole("heading", {name: title})).toBeInTheDocument();
         }
     });

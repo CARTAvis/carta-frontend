@@ -133,7 +133,7 @@ export const COLOR_MAP_GROUPS: ColormapGroup[] = [
         ]
     },
     {
-        title: "Rainbow and others",
+        title: "Miscellaneous",
         colormaps: [
             ColorMap.Brg,
             ColorMap.CMRmap,
