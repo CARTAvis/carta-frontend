@@ -2526,21 +2526,23 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
 
     /**
      * Restores the regions of the image, and the type of a new region and the region mode of the
-     * image. An image that is matched to another image has no regions of its own.
+     * image. An image that is matched to another one saved only the regions that its reference cannot show.
+     * Keep them aside until the matching stops.
      *
      * Each restored region gets the ID it was saved with, if no region of the session has it, so that a name such as
      * "Region 3" stays the same. Map the saved ID of each region to the ID that it gets.
      */
     private restoreRegions(frame: FrameStore, fileInfo: WorkspaceFile): void {
-        if (frame.spatialReference || !fileInfo.regionsSet) {
+        if (!fileInfo.regionsSet) {
             return;
         }
+        const regionSet = frame.ownRegionSet;
         const {newRegionType, regionMode} = fileInfo.regionsSet;
         if (Object.values(CARTA.RegionType).includes(newRegionType as CARTA.RegionType)) {
-            frame.regionSet.setNewRegionType(newRegionType as CARTA.RegionType);
+            regionSet.setNewRegionType(newRegionType as CARTA.RegionType);
         }
         if (regionMode === RegionMode.MOVING || regionMode === RegionMode.CREATING) {
-            frame.regionSet.setMode(regionMode);
+            regionSet.setMode(regionMode);
         }
         if (!fileInfo.regionsSet.regions) {
             return;
@@ -2563,7 +2565,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         });
         // A style that the workspace did not save is left out. Then the region gets the default of its
         // type from the preferences, such as the annotation color for an annotation.
-        const regions = frame.regionSet.addExistingRegions(
+        const regions = regionSet.addExistingRegions(
             regionInfos.map(regionInfo => ({
                 points: regionInfo.points,
                 rotation: regionInfo.rotation,
@@ -2599,7 +2601,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                     region.setCoordinate(regionInfo.coordinate);
                 }
                 if (selectedRegion === regionInfo.id) {
-                    frame.regionSet.selectSingleRegion(region);
+                    regionSet.selectSingleRegion(region);
                 }
             });
         });
@@ -2607,7 +2609,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const selectedRegions = fileInfo.regionsSet.selectedRegions;
         if (Array.isArray(selectedRegions) && selectedRegions.length > 1) {
             const ids = selectedRegions.flatMap(savedId => (typeof savedId === "number" && regionIds.has(savedId) ? [regionIds.get(savedId) as number] : []));
-            frame.regionSet.setSelectionByIds(ids, selectedRegion === undefined ? undefined : regionIds.get(selectedRegion));
+            regionSet.setSelectionByIds(ids, selectedRegion === undefined ? undefined : regionIds.get(selectedRegion));
+        }
+        if (frame.spatialReference) {
+            regionSet.setRegionsAside(regions);
         }
     }
 
@@ -2616,7 +2621,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      */
     private takeSessionRegionIds() {
         for (const frame of this.appStore.frames) {
-            for (const region of frame.regionSet?.regions ?? []) {
+            for (const region of [...(frame.regionSet?.regions ?? []), ...(frame.setAsideRegions ?? [])]) {
                 if (region.regionId > RegionId.CURSOR) {
                     this.takenRegionIds.add(region.regionId);
                 }

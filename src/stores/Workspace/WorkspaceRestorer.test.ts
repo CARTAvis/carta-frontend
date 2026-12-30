@@ -125,6 +125,9 @@ function createFrame(fileId: number) {
         setFittingResult: rs.fn(),
         setFittingLog: rs.fn(),
         setFittingResultRegionParams: rs.fn(),
+        get ownRegionSet() {
+            return this.regionSet;
+        },
         regionSet: {
             setNewRegionType: rs.fn(),
             setMode: rs.fn(),

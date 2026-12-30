@@ -412,6 +412,11 @@ export class FrameStore {
         return this.isAxisZoomable ? this.axisZoomLevel : {x: this.zoomLevel, y: this.zoomLevel};
     }
 
+    /** The regions that belong to this image, also while it is matched. {@link regionSet} gives the ones that it shows. */
+    get ownRegionSet(): RegionSetStore {
+        return this.frameRegionSet;
+    }
+
     /** The regions of the image that its spatial reference cannot show. */
     get setAsideRegions(): RegionStore[] {
         return this.frameRegionSet.setAsideRegions;
