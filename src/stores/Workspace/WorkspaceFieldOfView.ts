@@ -58,16 +58,20 @@ export function isSameSize(a: ImageViewSize, b: ImageViewSize): boolean {
 export const CHECK_WINDOW_SIZE_PARAM = "checkWindowSize";
 
 /**
- * Returns the address of a new CARTA window that opens the workspace `workspaceName` when it starts,
- * and checks that the window has the saved size. The address keeps the parameters that connect to
- * the server, such as `socketUrl`, and drops the parameters that open other files or another
- * workspace.
+ * Returns the address of a new CARTA window without images. The address keeps the parameters that connect to the server, such as
+ * `socketUrl`, and drops the parameters that open files, a workspace or a session.
  */
-export function workspaceWindowUrl(href: string, workspaceName: string): string {
+export function newWindowUrl(href: string): URL {
     const url = new URL(href);
     for (const name of ["key", "workspace", "file", "files", "folder", "lastSession", CHECK_WINDOW_SIZE_PARAM]) {
         url.searchParams.delete(name);
     }
+    return url;
+}
+
+/** Returns the address of a new CARTA window that opens the workspace `workspaceName` when it starts, and checks that the window has the saved size. */
+export function workspaceWindowUrl(href: string, workspaceName: string): string {
+    const url = newWindowUrl(href);
     url.searchParams.set("workspace", workspaceName);
     url.searchParams.set(CHECK_WINDOW_SIZE_PARAM, "true");
     return url.toString();

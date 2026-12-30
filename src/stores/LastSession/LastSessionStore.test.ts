@@ -33,9 +33,9 @@ function makeStore(
         open = [],
         previousId = null,
         isBrowserReload = false,
-        appSessionId,
+        namedId,
         issues = []
-    }: {appSessionId?: string; mode?: LastSessionMode; open?: string[]; previousId?: string | null; isBrowserReload?: boolean; issues?: any[]} = {}
+    }: {namedId?: string; mode?: LastSessionMode; open?: string[]; previousId?: string | null; isBrowserReload?: boolean; issues?: any[]} = {}
 ) {
     const appStore = {
         apiService: {accessToken: undefined},
@@ -48,7 +48,7 @@ function makeStore(
         scripting: {connection: {isShown: false}}
     };
     const peers = {findOpen: async () => new Set(open), watch: rs.fn()} as unknown as SessionPeers;
-    return {appStore, store: new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId, isBrowserReload, appSessionId})};
+    return {appStore, store: new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId, isBrowserReload, namedId})};
 }
 
 describe("LastSessionStore", () => {
@@ -80,7 +80,8 @@ describe("LastSessionStore", () => {
         expect(await started).toBe(false);
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
         expect(appStore.preferenceStore.setPreference).not.toHaveBeenCalled();
-        expect(store.previousSession?.id).toBe("old");
+        await store.loadRecentSessions();
+        expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
     });
 
     test("closes the question when a script opens an image, and leaves the image", async () => {
@@ -91,7 +92,8 @@ describe("LastSessionStore", () => {
         expect(await started).toBe(false);
         expect(store.offeredSessions).toEqual([]);
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
-        expect(store.previousSession?.id).toBe("old");
+        await store.loadRecentSessions();
+        expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
     });
 
     test("does not replace the image that a script opened during the start", async () => {
@@ -113,7 +115,8 @@ describe("LastSessionStore", () => {
         const {store} = makeStore(new FakeSessions(SESSION), {mode: LastSessionMode.Never, previousId: "old"});
         expect(await store.start(false)).toBe(false);
         expect(showToast).not.toHaveBeenCalled();
-        expect(store.previousSession?.id).toBe("old");
+        await store.loadRecentSessions();
+        expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
     });
 
     test("restores a tab that the browser had unloaded, also if other windows took it for closed", async () => {
@@ -134,11 +137,32 @@ describe("LastSessionStore", () => {
 
     test("gives a window of the desktop app the session that it had, and an empty window none", async () => {
         const sessions = new FakeSessions(SESSION, {...SESSION, id: "older", time: 1});
-        const empty = makeStore(sessions, {mode: LastSessionMode.Always, appSessionId: ""});
+        const empty = makeStore(sessions, {mode: LastSessionMode.Always, namedId: ""});
         expect(await empty.store.start(false)).toBe(false);
         expect(empty.appStore.restoreSavedSession).not.toHaveBeenCalled();
-        await makeStore(sessions, {mode: LastSessionMode.Always, appSessionId: "older"}).store.start(false);
+        await makeStore(sessions, {mode: LastSessionMode.Always, namedId: "older"}).store.start(false);
         expect([...sessions.map.values()].filter(({claimedBy}) => claimedBy).map(({id}) => id)).toEqual(["older"]);
+    });
+
+    test("opens a session of the menu here only if the window is empty", async () => {
+        const openWindow = rs.spyOn(window, "open").mockReturnValue(null);
+        const {appStore, store} = makeStore(new FakeSessions({...SESSION, isClosed: true}), {mode: LastSessionMode.Never});
+        await store.start(false);
+        await store.loadRecentSessions();
+        await store.reopen(store.recentSessions[0]);
+        expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
+
+        runInAction(() => appStore.frames.push({}));
+        await store.reopen(SESSION);
+        expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
+        expect(openWindow).toHaveBeenCalledWith(expect.stringContaining("lastSession=old"), "_blank");
+        expect(showToast).toHaveBeenCalledTimes(1);
+    });
+
+    test("restores the session that the address names, also one that the user closed", async () => {
+        const {appStore, store} = makeStore(new FakeSessions(SESSION, {...SESSION, id: "closed", isClosed: true}), {mode: LastSessionMode.Never, namedId: "closed"});
+        expect(await store.start(false)).toBe(true);
+        expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
     });
 
     test("does not say that a window is empty before it has looked for the last session", async () => {
@@ -175,7 +199,8 @@ describe("LastSessionStore", () => {
         const sessions = new FakeSessions(SESSION);
         const {store} = makeStore(sessions, {mode: LastSessionMode.Always, issues: [{message: "a.fits is missing"}]});
         await store.start(false);
-        expect(store.previousSession?.id).toBe("old");
+        await store.loadRecentSessions();
+        expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
         expect(sessions.map.get("old")?.claimedBy).toBeUndefined();
     });
 });

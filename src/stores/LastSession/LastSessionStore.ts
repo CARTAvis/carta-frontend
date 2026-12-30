@@ -2,11 +2,12 @@ import {jwtDecode} from "jwt-decode";
 import {action, computed, makeObservable, observable, reaction, runInAction, when} from "mobx";
 import {v1 as uuidv1} from "uuid";
 
-import {AppToaster} from "components/Shared";
+import {AppToaster, WarningToast} from "components/Shared";
 import {LastSessionMode, PreferenceKeys} from "enums";
 import {ApiService} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {CURSOR_REGION_ID} from "stores/Frame";
+import {newWindowUrl} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 
 import {type SavedSession, SavedSessions} from "./SavedSessions";
@@ -24,8 +25,8 @@ interface PageStart {
     previousId: string | null;
     /** The browser had unloaded the tab by itself, and the user did not ask for a new page. Only some browsers tell. */
     isBrowserReload: boolean;
-    /** The session that the desktop app wants in this window: empty for a window without images, undefined if the app does not know */
-    appSessionId?: string;
+    /** The session that the address names: from the Recently Closed menu, or from the desktop app, where empty means a window without images */
+    namedId?: string;
 }
 
 function readPageStart(): PageStart {
@@ -35,8 +36,8 @@ function readPageStart(): PageStart {
     } catch (err) {
         console.warn(err);
     }
-    const appSessionId = new URLSearchParams(window.location.search).get("lastSession") ?? undefined;
-    return {previousId, isBrowserReload: !!(document as {wasDiscarded?: boolean}).wasDiscarded, appSessionId};
+    const namedId = new URLSearchParams(window.location.search).get("lastSession") ?? undefined;
+    return {previousId, isBrowserReload: !!(document as {wasDiscarded?: boolean}).wasDiscarded, namedId};
 }
 
 /** Returns the user of a token, or empty if the server has no sign-in. Undefined if there is a sign-in, but the user is not known. */
@@ -60,8 +61,10 @@ function ownerOf(token: string | undefined): string | undefined {
 export class LastSessionStore {
     /** The sessions that the dialog asks about */
     @observable.ref offeredSessions: SavedSession[] = [];
-    /** The session that the menu can bring back */
+    /** The session that the notice can bring back */
     @observable.ref previousSession: SavedSession | undefined = undefined;
+    /** The sessions that no window has open now, the newest first, as the menu showed them last */
+    @observable.ref recentSessions: SavedSession[] = [];
 
     private readonly id = uuidv1();
     private readonly peers: SessionPeers;
@@ -81,11 +84,6 @@ export class LastSessionStore {
     ) {
         this.peers = peers ?? new SessionPeers(this.id);
         makeObservable(this);
-    }
-
-    /** Whether the menu can bring a session back now */
-    @computed get canRestorePrevious(): boolean {
-        return !!this.previousSession && !this.appStore.isOpenFileDisabled;
     }
 
     /** Whether a script works in the page already. Another session must not replace its images. */
@@ -127,8 +125,35 @@ export class LastSessionStore {
     };
 
     restorePrevious = async () => {
-        if (this.previousSession && this.canRestorePrevious) {
+        if (this.previousSession && !this.appStore.isOpenFileDisabled) {
             await this.restore(this.previousSession);
+        }
+    };
+
+    /** Looks up the sessions for the menu. */
+    loadRecentSessions = async () => {
+        if (this.owner === undefined) {
+            return;
+        }
+        try {
+            const sessions = await this.listUnopened();
+            runInAction(() => (this.recentSessions = sessions.filter(({id}) => id !== this.id)));
+        } catch (err) {
+            console.warn(err);
+        }
+    };
+
+    /** Opens a session of the menu: here if this window is empty, and else in a new window, so that the work here stays. */
+    reopen = async (session: SavedSession) => {
+        if (!this.isInUse) {
+            await this.restore(session);
+            return;
+        }
+        const url = newWindowUrl(window.location.href);
+        url.searchParams.set("lastSession", session.id);
+        // The desktop app opens the window itself. Then the page gets no window back.
+        if (!window.open(url.href, "_blank") && window.location.protocol !== "file:") {
+            AppToaster.show(WarningToast("The browser blocked the new window. Allow pop-ups for CARTA, and try again."));
         }
     };
 
@@ -162,15 +187,32 @@ export class LastSessionStore {
         return copy === null ? "" : undefined;
     };
 
-    private async chooseSession(hasTarget: boolean): Promise<SavedSession | undefined> {
-        const {previousId, isBrowserReload, appSessionId} = this.page;
+    private async listUnopened(): Promise<SavedSession[]> {
         const [all, open] = await Promise.all([this.sessions.list(this.owner!), this.peers.findOpen()]);
         // An open window also has the copy that it was restored from, until it makes its own.
-        const free = all.filter(({id, claimedBy}) => !open.has(id) && !(claimedBy && open.has(claimedBy)));
+        return all.filter(({id, claimedBy}) => !open.has(id) && !(claimedBy && open.has(claimedBy)));
+    }
+
+    private showNotice(session: SavedSession): void {
+        runInAction(() => (this.previousSession = session));
+        AppToaster.show({icon: "history", message: "Your previous session is still available.", timeout: NOTICE_TIMEOUT, action: {text: "Restore", onClick: this.restorePrevious}});
+    }
+
+    private async chooseSession(hasTarget: boolean): Promise<SavedSession | undefined> {
+        const {previousId, isBrowserReload, namedId} = this.page;
+        const free = await this.listUnopened();
+        const named = free.find(({id}) => id === namedId);
+        if (named && !this.isInUse) {
+            if (await this.claim(named)) {
+                return named;
+            }
+            // Its last restore did not finish.
+            this.showNotice(named);
+            return undefined;
+        }
         // A copied tab has the ID of a session that is still open in the other tab.
         const ofTab = free.find(({id}) => id === previousId);
         const left = free.filter(({isClosed}) => !isClosed);
-        runInAction(() => (this.previousSession = ofTab ?? left[0]));
 
         const mode = this.appStore.preferenceStore.lastSessionMode;
         if (mode === LastSessionMode.Never) {
@@ -180,19 +222,18 @@ export class LastSessionStore {
             if (isBrowserReload && !ofTab.claimedBy && !hasTarget) {
                 return ofTab;
             }
-            AppToaster.show({icon: "history", message: "Your previous session is still available.", timeout: NOTICE_TIMEOUT, action: {text: "Restore", onClick: this.restorePrevious}});
+            this.showNotice(ofTab);
             return undefined;
         }
         if (hasTarget || this.isInUse || !left.length) {
             return undefined;
         }
         if (mode === LastSessionMode.Always) {
-            if (appSessionId === "") {
+            if (namedId === "") {
                 return undefined;
             }
             // The windows of the desktop app start at the same time, and each takes another session. One that failed before is not tried again.
-            const ofWindow = left.filter(({id}) => id === appSessionId);
-            for (const session of ofWindow.length ? ofWindow : left) {
+            for (const session of left) {
                 if (!session.claimedBy && (await this.claim(session))) {
                     return session;
                 }
@@ -229,7 +270,6 @@ export class LastSessionStore {
         } else {
             // Something is missing, such as a file. Keep the copy for another try.
             await this.sessions.update(session.id, saved => (delete saved.claimedBy, true));
-            runInAction(() => (this.previousSession = session));
         }
         return isRestored;
     }

@@ -11,6 +11,7 @@ import {CustomIcon, type CustomIconName} from "icons/CustomIcons";
 import {CARTA_INFO, type ImageViewItem, type Snippet} from "models";
 import {ApiService} from "services";
 import {AppStore, SnippetStore, WidgetsStore} from "stores";
+import {describeImages, describeTime} from "stores/LastSession/describeSession";
 import {toFixed} from "utilities";
 import {pythonConnectionOf, sessionAddressOf} from "utilities/scripting/connectionText";
 
@@ -300,6 +301,7 @@ export class RootMenuComponent extends React.Component {
             : eligibleTimeSeriesFrameCount < 2
               ? "At least two images with a valid DATE-OBS or MJD-OBS are required."
               : "Add all images with a valid DATE-OBS or MJD-OBS to a time series and open Animator.";
+        const {lastSessionStore} = appStore;
         const fileMenu = (
             <Menu>
                 <MenuItem text="Open Image" label={`${modString}O`} disabled={appStore.isOpenFileDisabled} onClick={() => appStore.fileBrowserStore.showFileBrowser(BrowserMode.File, false)} />
@@ -348,7 +350,13 @@ export class RootMenuComponent extends React.Component {
                         onClick={() => appStore.dialogStore.showDialog(DialogId.Workspace, {mode: WorkspaceDialogMode.Save})}
                     />
                 </Tooltip>
-                <MenuItem text="Restore Previous Session" disabled={!appStore.lastSessionStore.canRestorePrevious} onClick={appStore.lastSessionStore.restorePrevious} />
+                <MenuItem text="Recently Closed" disabled={appStore.isOpenFileDisabled}>
+                    {/* The list comes a moment after the menu opens. A disabled item would not open then, because the mouse is on it already. */}
+                    {!lastSessionStore.recentSessions.length && <MenuItem text="No closed sessions" disabled={true} />}
+                    {lastSessionStore.recentSessions.map(session => (
+                        <MenuItem key={session.id} text={describeImages(session)} label={describeTime(session)} title={session.images.join("\n")} onClick={() => lastSessionStore.reopen(session)} />
+                    ))}
+                </MenuItem>
                 <MenuDivider />
                 <MenuItem text="Preferences" onClick={() => appStore.dialogStore.showDialog(DialogId.Preference)} />
                 {serverSubMenu}
@@ -515,7 +523,7 @@ export class RootMenuComponent extends React.Component {
 
         return (
             <div className="root-menu">
-                <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} content={fileMenu} placement="bottom-start">
+                <PopoverNext autoFocus={false} animation="minimal" arrow={false} shouldReturnFocusOnClose={false} onOpening={lastSessionStore.loadRecentSessions} content={fileMenu} placement="bottom-start">
                     <Menu className="root-menu-entry">
                         <MenuItem text={<WholePixelText text="File" />} />
                     </Menu>

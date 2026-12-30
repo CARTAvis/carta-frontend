@@ -2,21 +2,14 @@ import * as React from "react";
 import {Button, Checkbox, Classes, Dialog, HTMLTable, Intent} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
-import moment from "moment/moment";
 
 import {AppStore} from "stores";
-import type {SavedSession} from "stores/LastSession/SavedSessions";
+import {describeImages, describeTime} from "stores/LastSession/describeSession";
 
 import "./LastSessionDialogComponent.scss";
 
-const MAX_NAMES = 2;
-
 function countOf(count: number, noun: string): string {
     return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-function describeImages({images}: SavedSession): string {
-    return images.length > MAX_NAMES ? `${images.slice(0, MAX_NAMES).join(", ")} and ${images.length - MAX_NAMES} more` : images.join(", ");
 }
 
 /** Asks whether to bring back a session that was open when CARTA was closed. */
@@ -49,7 +42,7 @@ export const LastSessionDialogComponent = observer(() => {
                                         {countOf(session.images.length, "image")}, {countOf(session.numRegions, "region")}
                                     </div>
                                 </td>
-                                <td className="session-time">{moment(session.time).calendar(null, {sameDay: "[Today] HH:mm", lastDay: "[Yesterday] HH:mm", lastWeek: "D MMM HH:mm", sameElse: "D MMM YYYY"})}</td>
+                                <td className="session-time">{describeTime(session)}</td>
                             </tr>
                         ))}
                     </tbody>
