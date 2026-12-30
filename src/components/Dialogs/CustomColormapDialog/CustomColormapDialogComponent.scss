@@ -9,6 +9,11 @@
         display: flex;
         align-items: center;
 
+        // Long enough to see the differences between similar colormaps
+        .colormap-block {
+            width: 160px;
+        }
+
         > :first-child {
             flex: 1;
             min-width: 0;
