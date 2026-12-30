@@ -125,6 +125,9 @@ export interface SpectralProfileWorkspaceLayoutConfig extends Omit<SpectralProfi
     smoothing: ProfileSmoothingConfig;
 }
 
+/** How far the ratio of an applied mask limit to the given limit may be from 1 before the moment generator warns. */
+const MASK_RATIO_TOLERANCE = 0.05;
+
 export class SpectralProfileWidgetStore
     extends RegionWidgetStore
     implements ConfigurableStore<SpectralProfileWidgetConfig, Persisted<SpectralProfileWidgetConfig>>, WorkspaceLayoutConfigurable<SpectralProfileWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceSpectralProfileWidgetConfig>
@@ -429,21 +432,74 @@ export class SpectralProfileWidgetStore
         }
     };
 
+    /** Returns the channels that the moment maps are made from, or nothing when a limit of the range has no channel. */
+    private getMomentChannelIndexRange = (): {min: number; max: number} | undefined => {
+        const index1 = this.effectiveFrame?.findChannelIndexByValue(this.channelValueRange[0]);
+        const index2 = this.effectiveFrame?.findChannelIndexByValue(this.channelValueRange[1]);
+        if (index1 === undefined || index2 === undefined || !isFinite(index1) || !isFinite(index2)) {
+            return undefined;
+        }
+        return {min: Math.min(index1, index2), max: Math.max(index1, index2)};
+    };
+
+    /**
+     * Returns the factors from the unit of the image to the unit that the profile shows, of the channel
+     * in the middle of the range and of each channel of the range. Returns nothing when the units are
+     * the same. An invalid middle factor means the request uses the limits without conversion.
+     */
+    private getMaskFactors = (channelRange: {min: number; max: number}): {middle: number | undefined; channels: Float32Array | Float64Array} | undefined => {
+        const conversion = this.isIntensityConvertible ? GetIntensityConversion(this.intensityConfig, this.displayIntensityUnit) : undefined;
+        if (!conversion) {
+            return undefined;
+        }
+        const first = Math.max(channelRange.min, 0);
+        const last = Math.max(channelRange.max, 0);
+        const factors = conversion(new Float64Array(last + 1).fill(1));
+        const middle = factors[Math.round((first + last) / 2)];
+        return {middle: middle > 0 && isFinite(middle) ? middle : undefined, channels: factors.subarray(first, last + 1)};
+    };
+
     /**
      * Returns the mask range in the unit of the image, which the backend compares the pixels with.
      * The range is kept in the unit that the profile shows. A factor that depends on the beam or on
-     * the frequency differs between channels, so use the channel in the middle of the range.
+     * the frequency differs between channels, but the request holds one range for all channels, so
+     * use the channel in the middle of the range.
      */
-    private getImageMaskRange = (channelRange: CARTA.IntBounds.$Properties): NumberRange => {
+    private getImageMaskRange = (channelRange: {min: number; max: number}): NumberRange => {
         const [min, max] = this.maskRange;
-        const conversion = this.isIntensityConvertible ? GetIntensityConversion(this.intensityConfig, this.displayIntensityUnit) : undefined;
-        if (!conversion) {
-            return [min, max];
-        }
-        const channel = Math.max(Math.round(((channelRange.min ?? 0) + (channelRange.max ?? 0)) / 2), 0);
-        const factor = conversion(new Float64Array(channel + 1).fill(1))[channel];
-        return factor > 0 && isFinite(factor) ? [min / factor, max / factor] : [min, max];
+        const factor = this.getMaskFactors(channelRange)?.middle ?? 1;
+        return [min / factor, max / factor];
     };
+
+    /**
+     * The smallest and the largest ratio, over the selected channels, of the mask limits that the
+     * backend applies to the limits that the user gave. See {@link getImageMaskRange}.
+     * Returns "unavailable" when the middle factor is invalid, and undefined when no mask is used
+     * or the ratios stay within {@link MASK_RATIO_TOLERANCE} of 1.
+     */
+    @computed get maskConversionWarning(): NumberRange | "unavailable" | undefined {
+        if (this.momentMask === CARTA.MomentMask.None || this.maskRange.every(limit => limit === 0)) {
+            return undefined;
+        }
+        const channelRange = this.getMomentChannelIndexRange();
+        const factors = channelRange && this.getMaskFactors(channelRange);
+        if (!factors) {
+            return undefined;
+        }
+        if (factors.middle === undefined) {
+            return "unavailable";
+        }
+        let min = 1;
+        let max = 1;
+        for (const factor of factors.channels) {
+            // A channel without a beam has no factor
+            if (factor > 0 && isFinite(factor)) {
+                min = Math.min(min, factor / factors.middle);
+                max = Math.max(max, factor / factors.middle);
+            }
+        }
+        return min < 1 - MASK_RATIO_TOLERANCE || max > 1 + MASK_RATIO_TOLERANCE ? [min, max] : undefined;
+    }
 
     /**
      * Request the moment maps.
@@ -452,13 +508,8 @@ export class SpectralProfileWidgetStore
         const frame = this.effectiveFrame;
         const moments = this.supportedSelectedMoments;
         if (frame && this.isMomentRegionValid && moments.length) {
-            const channelIndex1 = frame.findChannelIndexByValue(this.channelValueRange[0]);
-            const channelIndex2 = frame.findChannelIndexByValue(this.channelValueRange[1]);
-            if (channelIndex1 !== undefined && channelIndex2 !== undefined && isFinite(channelIndex1) && isFinite(channelIndex2)) {
-                const channelIndexRange: CARTA.IntBounds.$Properties = {
-                    min: channelIndex1 <= channelIndex2 ? channelIndex1 : channelIndex2,
-                    max: channelIndex1 <= channelIndex2 ? channelIndex2 : channelIndex1
-                };
+            const channelIndexRange = this.getMomentChannelIndexRange();
+            if (channelIndexRange) {
                 const [maskMin, maskMax] = this.getImageMaskRange(channelIndexRange);
                 const regionId = this.momentRegionId === RegionId.ACTIVE ? (this.effectiveFrame?.regionSet?.focusedRegion?.regionId ?? RegionId.CURSOR) : this.momentRegionId;
                 const requestMessage: CARTA.MomentRequest.$Properties = {
@@ -479,7 +530,7 @@ export class SpectralProfileWidgetStore
                 const region = frame.regionSet.regionMap.get(regionId);
                 const width = region?.size.x;
                 const height = region?.size.y;
-                const depth = Math.abs(channelIndex1 - channelIndex2) + 1;
+                const depth = channelIndexRange.max - channelIndexRange.min + 1;
                 TelemetryService.Instance.addTelemetryEntry(TelemetryAction.MomentGeneration, {regionId: regionId, regionType: region?.regionType, width, height, depth});
             }
         }

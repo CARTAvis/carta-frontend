@@ -57,6 +57,16 @@
             }
         }
 
+        .mask-warning {
+            display: flex;
+            align-items: flex-start;
+            gap: 5px;
+            // Wrap the text at the width of the inputs, instead of widening the form group
+            width: 0;
+            min-width: 100%;
+            white-space: normal;
+        }
+
         .moment-generate {
             float: right;
         }

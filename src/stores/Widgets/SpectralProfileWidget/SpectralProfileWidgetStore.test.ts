@@ -34,6 +34,7 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
     let widgetStore: SpectralProfileWidgetStore | undefined;
 
     const createWidgetStore = (isSpectralAxisNonlinear: boolean, region?: {isClosedRegion: boolean; nameString: string}) => {
+        widgetStore?.dispose();
         const intensityConfig = {nativeIntensityUnit: "Jy/beam"};
         const frame = observable({
             channelInfo: {},
@@ -263,6 +264,49 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
             const kelvinPerJyBeam = 1.222e6 / (200 * 200 * 2 * 2);
             expect(min).toBeCloseTo(1000 / kelvinPerJyBeam);
             expect(max).toBeCloseTo(1500 / kelvinPerJyBeam);
+        });
+
+        const varyingConfig = {nativeIntensityUnit: "Jy/beam", bmaj: [1, 1, 1], bmin: [1, 1, 1], freqGHz: [100, 200, 400]};
+        const maskWarningInfo = (intensityConfig: object, intensityUnit: string, channels: [number, number] = [0, 2], mask = CARTA.MomentMask.Include, limits: [number, number] = [1000, 1500]) => {
+            const {frame, widgetStore} = createWidgetStore(false);
+            runInAction(() => {
+                Object.assign(frame, {intensityConfig, intensityUnit});
+            });
+            widgetStore.setMomentMask(mask);
+            widgetStore.setSelectedChannelRange(...channels);
+            widgetStore.setSelectedMaskRange(...limits);
+            return widgetStore.maskConversionWarning;
+        };
+
+        test("reports how far its limits are off when the factor varies across the channels", () => {
+            const ratios = maskWarningInfo(varyingConfig, "K")!;
+            expect(ratios[0]).toBeCloseTo(0.25);
+            expect(ratios[1]).toBeCloseTo(4);
+            expect(maskWarningInfo(varyingConfig, "K", [2, 0])).toEqual(ratios);
+            expect(maskWarningInfo(varyingConfig, "K", [0, 2], CARTA.MomentMask.Exclude)).toEqual(ratios);
+        });
+
+        test("warns when the middle factor is invalid and the request uses unconverted limits", () => {
+            const config = {...varyingConfig, freqGHz: [100, 0, 400]};
+            expect(requestMaskRange(config, "K")).toEqual([1000, 1500]);
+            expect(maskWarningInfo(config, "K")).toBe("unavailable");
+            expect(maskWarningInfo(config, "K", [1, 1])).toBe("unavailable");
+            expect(maskWarningInfo(config, "K", [0, 0])).toBeUndefined();
+        });
+
+        test("ignores the channels outside the range and the channels without a beam", () => {
+            expect(maskWarningInfo(varyingConfig, "K", [2, 2])).toBeUndefined();
+            const ratios = maskWarningInfo({...varyingConfig, bmaj: [NaN, 1, 1]}, "K")!;
+            expect(ratios[0]).toBeCloseTo(0.25);
+            expect(ratios[1]).toBe(1);
+        });
+
+        test("reports nothing when its limits are accurate enough or not used", () => {
+            expect(maskWarningInfo({...varyingConfig, freqGHz: [199, 200, 201]}, "K")).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "Jy/beam")).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "mJy/beam")).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "K", [0, 2], CARTA.MomentMask.None)).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "K", [0, 2], CARTA.MomentMask.Include, [0, 0])).toBeUndefined();
         });
     });
 
