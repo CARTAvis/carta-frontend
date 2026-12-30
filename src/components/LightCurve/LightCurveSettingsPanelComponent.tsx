@@ -24,9 +24,9 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         return {
             id: "light-curve-floating-settings",
             type: "floating-settings",
-            minWidth: 320,
+            minWidth: 390,
             minHeight: 225,
-            defaultWidth: 360,
+            defaultWidth: 400,
             defaultHeight: 365,
             title: "light-curve-settings",
             isCloseable: true,

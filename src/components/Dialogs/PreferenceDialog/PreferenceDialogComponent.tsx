@@ -38,8 +38,7 @@ import {
     PasteOffsetUnit,
     PreferenceDialogTabs,
     PreferenceKeys,
-    TelemetryMode,
-    VectorGraphicFormat
+    TelemetryMode
 } from "enums";
 import {CompressionQuality, CursorPosition, Event, EXTRA_STATISTICS_GROUPS, RegionCreationMode, SPECTRAL_MATCHING_TYPES, SPECTRAL_TYPE_STRING, Theme, TileCache, WCSMatching, WCSType, Zoom, ZoomPoint} from "models";
 import {AppStore, MirrorSiteStore, PERCENTILE_CLIP, PreferenceStore, SESSION_PREFERENCES} from "stores";
@@ -468,12 +467,6 @@ export class PreferenceDialogComponent extends React.Component {
                         <option value={ExportBackgroundColor.BLACK}>Black</option>
                         <option value={ExportBackgroundColor.WHITE}>White</option>
                         <option value={ExportBackgroundColor.TRANSPARENT}>Transparent</option>
-                    </HTMLSelect>
-                </FormGroup>
-                <FormGroup inline={true} label="Vector graphic format">
-                    <HTMLSelect value={preference.vectorGraphicFormat} onChange={ev => preference.setPreference(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT, ev.currentTarget.value)}>
-                        <option value={VectorGraphicFormat.SVG}>SVG</option>
-                        <option value={VectorGraphicFormat.PDF}>PDF</option>
                     </HTMLSelect>
                 </FormGroup>
             </React.Fragment>

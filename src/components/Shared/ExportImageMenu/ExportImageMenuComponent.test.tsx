@@ -2,7 +2,6 @@ import {PopoverNext} from "@blueprintjs/core";
 import {type MockInstance, rs} from "@rstest/core";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 
-import {PreferenceKeys, VectorGraphicFormat} from "enums";
 import {AppStore} from "stores";
 
 import {ExportImageMenuComponent} from "./ExportImageMenuComponent";
@@ -23,8 +22,7 @@ describe("ExportImageMenuComponent", () => {
         rs.restoreAllMocks();
     });
 
-    test.each([VectorGraphicFormat.SVG, VectorGraphicFormat.PDF])("disables PNG and %s export buttons while exporting", format => {
-        AppStore.Instance.preferenceStore.preferences.set(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT, format);
+    test("disables the export buttons while exporting", () => {
         render(<ExportImageMenuComponent />);
         act(() => AppStore.Instance.setIsExportingImage(true));
         for (const button of screen.getAllByRole("button")) {
@@ -36,10 +34,9 @@ describe("ExportImageMenuComponent", () => {
         expect(mockExportPdfImage).not.toHaveBeenCalled();
         act(() => AppStore.Instance.setIsExportingImage(false));
         screen.getAllByRole("button").forEach(button => expect(button).toBeEnabled());
-        act(() => AppStore.Instance.preferenceStore.preferences.delete(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT));
     });
 
-    test("renders resolution radios and PNG/PDF buttons by default", () => {
+    test("renders resolution radios and a button for each format", () => {
         render(<ExportImageMenuComponent />);
 
         expect(screen.getByRole("heading", {name: "Resolution"})).toBeInTheDocument();
@@ -47,50 +44,28 @@ describe("ExportImageMenuComponent", () => {
         const radios = screen.getAllByRole("radio");
         expect(radios).toHaveLength(3);
         expect(radios[0]).toBeChecked();
-        expect(screen.getAllByRole("button")).toHaveLength(2);
-        expect(screen.getByRole("button", {name: "PNG"})).toBeInTheDocument();
-        expect(screen.getByRole("button", {name: "PDF"})).toBeInTheDocument();
-        expect(screen.queryByRole("button", {name: "SVG"})).not.toBeInTheDocument();
+        expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["PNG", "SVG", "PDF"]);
     });
 
-    test("calls the selected PDF export method when clicked", () => {
+    test("calls the export of the clicked format with the chosen resolution", () => {
         render(<ExportImageMenuComponent />);
-        const pngButton = screen.getByRole("button", {name: "PNG"});
-        const pdfButton = screen.getByRole("button", {name: "PDF"});
-
-        fireEvent.click(pngButton);
-        expect(mockExportImage).toHaveBeenCalledWith(1);
-        fireEvent.click(pdfButton);
-        expect(mockExportPdfImage).toHaveBeenCalledWith(1);
-
+        const exports = [
+            ["PNG", mockExportImage],
+            ["SVG", mockExportSvgImage],
+            ["PDF", mockExportPdfImage]
+        ] as const;
+        for (const [name, mockExport] of exports) {
+            fireEvent.click(screen.getByRole("button", {name}));
+            expect(mockExport.mock.calls).toEqual([[1]]);
+        }
         fireEvent.click(screen.getByRole("radio", {name: "400%"}));
-        fireEvent.click(pngButton);
-        fireEvent.click(pdfButton);
-        expect(mockExportImage).toHaveBeenCalledWith(4);
-        expect(mockExportPdfImage).toHaveBeenCalledWith(4);
+        for (const [name, mockExport] of exports) {
+            fireEvent.click(screen.getByRole("button", {name}));
+            expect(mockExport.mock.calls).toEqual([[1], [4]]);
+        }
     });
 
-    test("renders and calls the selected SVG export method", () => {
-        AppStore.Instance.preferenceStore.preferences.set(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT, VectorGraphicFormat.SVG);
-        render(<ExportImageMenuComponent />);
-
-        expect(screen.getByRole("button", {name: "PNG"})).toBeInTheDocument();
-        expect(screen.getByRole("button", {name: "SVG"})).toBeInTheDocument();
-        expect(screen.queryByRole("button", {name: "PDF"})).not.toBeInTheDocument();
-
-        fireEvent.click(screen.getByRole("button", {name: "SVG"}));
-        expect(mockExportSvgImage).toHaveBeenCalledWith(1);
-        act(() => {
-            AppStore.Instance.preferenceStore.preferences.delete(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT);
-        });
-    });
-
-    test.each([
-        ["PNG", VectorGraphicFormat.PDF],
-        ["SVG", VectorGraphicFormat.SVG],
-        ["PDF", VectorGraphicFormat.PDF]
-    ])("closes the popover when %s export is clicked, but not when a resolution is chosen", (name, format) => {
-        AppStore.Instance.preferenceStore.preferences.set(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT, format);
+    test.each(["PNG", "SVG", "PDF"])("closes the popover when %s export is clicked, but not when a resolution is chosen", name => {
         const onInteraction = rs.fn();
         render(
             <PopoverNext content={<ExportImageMenuComponent />} isOpen={true} onInteraction={onInteraction} usePortal={false}>
@@ -103,6 +78,5 @@ describe("ExportImageMenuComponent", () => {
 
         fireEvent.click(screen.getByRole("button", {name}));
         expect(onInteraction).toHaveBeenCalledWith(false, expect.anything());
-        act(() => AppStore.Instance.preferenceStore.preferences.delete(PreferenceKeys.RENDER_CONFIG_VECTOR_GRAPHIC_FORMAT));
     });
 });
