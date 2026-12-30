@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {action, observable, runInAction} from "mobx";
+import {action, autorun, observable, runInAction} from "mobx";
 import type {AppStore} from "stores";
 
 import type {FrameStore} from "stores/Frame";
@@ -178,6 +178,24 @@ describe("PlaneRequests", () => {
         choose(0, 3);
         requests.sendNow(frames);
         expect([taken(), frames[0].isPlaneDue]).toEqual([[], false]);
+    });
+
+    test("a store that follows the requested planes, such as the channel map, comes after the requests", () => {
+        const {frames, requests, choose, taken} = createSession(2);
+        const seen: unknown[] = [];
+        const stop = autorun(() => seen.push([frames.map(({requested}) => requested.channel), taken()]));
+        runInAction(() => [0, 1].forEach(index => choose(index, 3, 1)));
+        requests.sendNow(frames);
+        stop();
+        expect(seen.slice(1)).toEqual([
+            [
+                [3, 3],
+                [
+                    [0, 3, 1],
+                    [1, 3, 1]
+                ]
+            ]
+        ]);
     });
 
     test("tells the backend the channel map before the new channel, but after a new Stokes", () => {

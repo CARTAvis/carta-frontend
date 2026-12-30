@@ -1,4 +1,4 @@
-import {action, autorun} from "mobx";
+import {action, autorun, makeObservable} from "mobx";
 import type {AppStore} from "stores";
 
 import type {FrameStore} from "stores/Frame";
@@ -14,7 +14,9 @@ export class PlaneRequests {
     private readonly others = new Set<FrameStore>();
     private readonly sendAtIntervals = limitRate(() => this.sendWaiting(), PlaneRequests.INTERVAL);
 
-    constructor(private readonly appStore: AppStore) {}
+    constructor(private readonly appStore: AppStore) {
+        makeObservable(this);
+    }
 
     /** Asks for the planes of the images in view and of their matched images, whenever the user chooses others. Returns a function that stops it. */
     follow(): () => void {
