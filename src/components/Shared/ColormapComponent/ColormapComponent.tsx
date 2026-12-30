@@ -199,10 +199,14 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
         const handleRemove = (ev: React.MouseEvent) => {
             ev.stopPropagation();
             ev.preventDefault();
+            // Without this, the menu scrolls to the group that the colormap goes back to.
+            setActiveItem(items[items.indexOf(key) + 1] ?? items[0]);
             if (style) {
                 setFavoriteColormap(style, false);
             } else if (custom) {
                 PreferenceStore.Instance.replaceCustomColormap(custom.name, {...custom, favorite: false});
+            } else {
+                setFavoriteColormap({colormap: key}, false);
             }
             if (props.styles) {
                 props.styles.onHover(props.styles.current);
@@ -218,7 +222,7 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
                 labelElement={
                     <span className="colormap-label">
                         <span title={nameOf(key)}>{nameOf(key)}</span>
-                        {(style || custom?.favorite) && <Button icon="small-cross" variant="minimal" size="small" aria-label="Remove from favorites" onClick={handleRemove} />}
+                        {(style || custom?.favorite || favoriteColormaps.includes(key)) && <Button icon="small-cross" variant="minimal" size="small" aria-label="Remove from favorites" onClick={handleRemove} />}
                     </span>
                 }
                 key={key}

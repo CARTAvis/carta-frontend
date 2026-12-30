@@ -179,7 +179,7 @@ describe("favorites with settings", () => {
         const item = screen.getByText("gray, inverted, 8 steps");
         fireEvent.mouseEnter(item.closest("a")!);
         expect(styles.onHover).toHaveBeenLastCalledWith(gray);
-        fireEvent.click(screen.getByRole("button", {name: "Remove from favorites"}));
+        fireEvent.click(screen.getAllByRole("button", {name: "Remove from favorites"})[1]);
         expect(saved()).toEqual(["viridis"]);
         expect(styles.onSelect).not.toHaveBeenCalled();
 
@@ -206,6 +206,21 @@ describe("favorites with settings", () => {
         fireEvent.click(screen.getByRole("menuitemcheckbox", {name: /gray, inverted, 8 steps$/}));
         expect(saved()).toEqual(["cividis", "viridis"]);
     });
+});
+
+test("a favorite without settings also leaves the favorites with the cross", () => {
+    const {preferences} = PreferenceStore.Instance;
+    rs.spyOn(ApiService.Instance, "setPreference").mockResolvedValue(true);
+    runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, ["inferno"]));
+    render(<ColormapComponent selectedColormap="inferno" inverted={false} onColormapSelect={rs.fn()} />);
+    fireEvent.click(screen.getByTestId("colormap-dropdown"));
+    expect(screen.getAllByRole("menuitem")[0]).toHaveTextContent("inferno");
+    fireEvent.click(screen.getByRole("button", {name: "Remove from favorites"}));
+    expect(PreferenceStore.Instance.favoriteColormaps).toEqual([]);
+    expect(screen.queryByText("Favorites")).not.toBeInTheDocument();
+    expect(screen.getAllByText("inferno")).toHaveLength(1);
+    runInAction(() => preferences.delete(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS));
+    rs.restoreAllMocks();
 });
 
 describe("custom colormaps of the user", () => {

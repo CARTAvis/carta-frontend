@@ -85,6 +85,7 @@ export const CustomColormapDialogComponent = observer(() => {
             />
             <Button
                 variant="minimal"
+                className={classNames({"custom-colormap-favorite": custom.favorite})}
                 icon={custom.favorite ? "star" : "star-empty"}
                 aria-label={`Favorite ${custom.name}`}
                 aria-pressed={!!custom.favorite}

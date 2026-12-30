@@ -1,4 +1,10 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
 .custom-colormap-dialog {
+    .custom-colormap-row .custom-colormap-favorite.#{$ns}-button.#{$ns}-minimal .#{$ns}-icon {
+        color: $gold4;
+    }
+
     .custom-colormap-body {
         flex: 1;
         overflow: auto;
