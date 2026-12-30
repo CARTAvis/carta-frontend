@@ -567,7 +567,8 @@ export abstract class AbstractCatalogProfileStore {
     }
 
     @computed get hasFilter(): boolean {
-        return getHasFilter(this.catalogControlHeader, this.rows.data);
+        // The headers have the data types even if no row passes the filters
+        return getHasFilter(this.catalogControlHeader, new Map(this.catalogHeader.map((header, index) => [index, header])));
     }
 
     /** Whether rows are on their way, for the table or to be drawn. */

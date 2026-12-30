@@ -545,3 +545,15 @@ describe("CatalogProfileStore selected rows in the image", () => {
         expect(setCenter).not.toHaveBeenCalled();
     });
 });
+
+describe("CatalogProfileStore filters after a filter without matches", () => {
+    test.each([
+        ["string", CARTA.ColumnType.String, "Source 1"],
+        ["boolean", CARTA.ColumnType.Bool, "true"]
+    ])("applies a new filter on a %s column", (_type, dataType, filter) => {
+        // No row passed the last filter, so the table has no data
+        const store = CreateProfileStore([{name: "name", dataType}], undefined, 5);
+        store.setColumnFilter(filter, "name");
+        expect(store.hasFilter).toBe(true);
+    });
+});

@@ -684,6 +684,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             ctx.moveTo(meanRMS.mean.x1, meanRMS.mean.y1);
             ctx.lineTo(meanRMS.mean.x2, meanRMS.mean.y2);
             ctx.stroke();
+            ctx.setLineDash([]);
         }
         if (meanRMS?.RMS) {
             // plot RMS

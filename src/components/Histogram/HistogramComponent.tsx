@@ -9,7 +9,7 @@ import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, Profi
 import {HelpType, Polarizations, TickType} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {HistogramWidgetStore} from "stores/Widgets";
-import {binarySearchByX, closeTo, getColorForTheme, getHistogramPlotData, type HistogramPlotData, toExponential, toFixed} from "utilities";
+import {binarySearchByX, getColorForTheme, getHistogramPlotData, type HistogramPlotData, toExponential, toFixed} from "utilities";
 
 import {HistogramToolbarComponent} from "./HistogramToolbarComponent/HistogramToolbarComponent";
 
@@ -42,23 +42,9 @@ export class HistogramComponent extends React.Component<WidgetProps> {
         return this.cachedWidgetStore;
     }
 
+    /** Whether the histogram that the widget asks for has arrived. */
     @computed get isTargetData(): boolean {
-        const regionHistogramData = this.getRegionHistogramData();
-        if (!regionHistogramData || !regionHistogramData.config) {
-            return false;
-        }
-
-        // Check whether the histogram data matches the widget's configuration
-        if (regionHistogramData.config.fixedNumBins !== this.widgetStore.isFixedNumBins || regionHistogramData.config.fixedBounds !== this.widgetStore.isFixedBounds) {
-            return false;
-        }
-        if (regionHistogramData.config.fixedNumBins && regionHistogramData.config.numBins !== this.widgetStore.numBins) {
-            return false;
-        }
-        return (
-            !(regionHistogramData.config.fixedBounds ?? false) ||
-            (regionHistogramData.config.bounds ? closeTo(regionHistogramData.config.bounds.min ?? 0, this.widgetStore.minPix ?? 0) && closeTo(regionHistogramData.config.bounds.max ?? 0, this.widgetStore.maxPix ?? 0) : false)
-        );
+        return this.getRegionHistogramData() !== null;
     }
 
     @computed get histogramData(): CARTA.Histogram.$Properties | null {
@@ -76,7 +62,9 @@ export class HistogramComponent extends React.Component<WidgetProps> {
 
         // Cache automatic settings for histogram min and max values
         if (this.widgetStore.isCurrentAutoBounds) {
-            this.widgetStore.cacheBounds(plotData.xMin, plotData.xMax);
+            // Use the range of the whole histogram. The plot data covers only the range that the widget is zoomed to.
+            const xMin = histogram.firstBinCenter ?? 0;
+            this.widgetStore.cacheBounds(xMin, xMin + (histogram.binWidth ?? 0) * (histogram.bins.length - 1));
             this.widgetStore.resetBounds();
         }
 
@@ -206,7 +194,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
 
         const stokesIndex = this.widgetStore.effectiveFrame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
         const stokes = stokesIndex >= this.widgetStore.effectiveFrame.frameInfo.fileInfoExtended.stokes ? this.widgetStore.effectiveFrame.polarizations[stokesIndex] : stokesIndex;
-        const regionHistogramData = regionMap.get(stokes === -1 ? this.widgetStore.effectiveFrame.requiredStokes : stokes);
+        const regionHistogramData = regionMap.get(stokes === -1 ? this.widgetStore.effectiveFrame.requiredStokes : stokes)?.get(this.widgetStore.configKey);
 
         return regionHistogramData ?? null;
     };

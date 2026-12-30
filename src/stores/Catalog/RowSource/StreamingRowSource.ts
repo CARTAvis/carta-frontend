@@ -114,7 +114,7 @@ export class StreamingRowSource implements CatalogRowSource {
     }
 
     @action sortBy(columnName: string | null, sortingType: CARTA.SortingType | null): CARTA.CatalogFilterRequest {
-        this.activeQuery = {...this.activeQuery, sortColumn: columnName, sortingType};
+        this.activeQuery = {...this.activeQuery, sortColumn: sortingType == null ? null : columnName, sortingType};
         this.dropRows();
         return this.buildRequest(this.nextRange());
     }
@@ -249,7 +249,8 @@ export class StreamingRowSource implements CatalogRowSource {
             subsetStartIndex: start,
             subsetDataSize: size,
             imageBounds: new CARTA.CatalogImageBounds(overlayAxes),
-            sortColumn,
+            // The backend sorts by any column it gets. No sorting type means ascending there.
+            sortColumn: sortingType == null ? null : sortColumn,
             sortingType
         });
     }

@@ -67,4 +67,13 @@ describe("MomentGeneratorComponent mask range unit", () => {
 
         expect(screen.getByTestId("moment-generator-mask-range-info").textContent).toBe("(K)");
     });
+
+    test("warns only when the mask is inaccurate at some channels", () => {
+        const widgetStore = makeWidgetStore(true, "mK");
+        const {rerender} = render(<MomentGeneratorComponent widgetStore={widgetStore} />);
+        expect(screen.queryByTestId("moment-generator-mask-warning")).toBeNull();
+
+        rerender(<MomentGeneratorComponent widgetStore={{...widgetStore, maskConversionWarning: [0.35, 2.86]} as unknown as SpectralProfileWidgetStore} />);
+        expect(screen.getByTestId("moment-generator-mask-warning").textContent).toContain("35% to 286%");
+    });
 });

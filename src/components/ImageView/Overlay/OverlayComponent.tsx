@@ -8,7 +8,7 @@ import {ImageType, SkyRefIs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, OverlaySettings, type OverlayStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {isAstBad, setAstSystem} from "utilities";
+import {isAstBad, requestElementFrame, setAstSystem} from "utilities";
 
 import "./OverlayComponent.scss";
 
@@ -51,7 +51,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
         if (PreferenceStore.Instance.shouldLimitOverlayRedraw) {
             this.throttledRenderCanvas();
         } else {
-            requestAnimationFrame(this.renderCanvas);
+            requestElementFrame(this.canvas, this.renderCanvas);
         }
     }
 
@@ -272,7 +272,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
         const h = this.props.overlayStore.viewHeight;
         // Dummy variables for triggering re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const styleString = this.props.overlayStore.styleString;
+        const styleString = this.props.overlayStore.styleString(frame);
         const frameView = refFrame.requiredFrameView;
         const framePadding = this.props.overlayStore.padding;
         const isMoving = frame.isMoving;
