@@ -2803,7 +2803,7 @@ export class AppStore {
             if (!frame || failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
                 continue;
             }
-            const isCurrent = channel === frame.channel && stokes === frame.stokes;
+            const isCurrent = channel === frame.requested.channel && stokes === frame.requested.stokes;
             if (isAnimation) {
                 frame.setChannels(channel, stokes, false);
             } else if (!isCurrent) {

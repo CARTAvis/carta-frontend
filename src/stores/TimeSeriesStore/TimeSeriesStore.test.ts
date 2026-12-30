@@ -41,7 +41,6 @@ const MakeTimeCube = (id: number, start: number | undefined, {length = 3, isChan
         get spectralGroup(): unknown[] {
             return [frame];
         },
-        channel: 0,
         requiredChannel: 0,
         isChosenPlaneShown: true,
         timeAxis: {axis: 4, isChannelAxis, unit, times: Array.from({length}, (_, i) => ({value: hasValues ? i * 0.1 * 3 : undefined, mjdUtc: start === undefined ? undefined : start + i}))},
@@ -186,7 +185,6 @@ describe("TimeSeriesStore", () => {
         test("are the channels of a member that has time as its channel axis", () => {
             const [cube, image] = [MakeTimeCube(1, 59000, {isChannelAxis: true}), MakeMockFrame(2, 58000)];
             mockMembers([image, cube], image);
-            MOCK_APP_STORE.planeRequests.sendNow.mockImplementation(() => (cube.channel = cube.requiredChannel));
             store.setIndex(2);
             expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
             expect(MOCK_APP_STORE.planeRequests.sendNow).toHaveBeenCalledWith([cube]);

@@ -24,8 +24,6 @@ function createFrame(fileId: number, overrides: Record<string, any> = {}) {
         effectiveZoomLevel: {x: 2, y: 2},
         zoomAxis: "both",
         // An image that is not shown keeps the channel and Stokes of its last tiles until it is shown.
-        channel: 0,
-        stokes: 0,
         requiredChannel: 3,
         requiredStokes: 1,
         spectralCoordsSupported: new Map([["Radio velocity (km/s)", {}]]),
@@ -195,8 +193,6 @@ describe("WorkspaceSnapshotter", () => {
             source: {type: "file", directory: "/data", filename: "image0.fits"},
             center: {x: 10, y: 20},
             zoomLevel: 2,
-            channel: 3,
-            stokes: 1,
             renderConfig: {colorMap: "inferno"}
         });
         // The image was opened with the HDU "", as the file browser opens it. The workspace leaves it out.

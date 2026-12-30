@@ -45,7 +45,7 @@ function show(frame: FrameStore, channel: number, quartiles?: {median: number; q
     runInAction(() => {
         const histogram = {...HISTOGRAM, ...(quartiles && {quartiles})};
         frame.shown = {channel, stokes: 0, placeKey: "", histogram};
-        frame.renderConfig.updateChannelHistogram(histogram);
+        frame.renderConfig.applyChannelHistogram();
     });
 }
 

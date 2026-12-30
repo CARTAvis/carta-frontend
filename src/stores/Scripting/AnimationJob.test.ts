@@ -21,8 +21,7 @@ describe("animation jobs", () => {
                 frameInfo: {fileId: 3, fileInfoExtended: {stokes}},
                 numChannels: 10,
                 polarizations: [Polarizations.I, Polarizations.Q].slice(0, stokes),
-                channel: 5,
-                stokes: 0,
+                requested: {channel: 5, stokes: 0},
                 shownChannel: 5,
                 shownStokes: 0,
                 requiredChannel: 5,
@@ -74,12 +73,12 @@ describe("animation jobs", () => {
                 isImageAvailable: () => true,
                 backendService: observable({connectionStatus: ConnectionStatus.ACTIVE}),
                 setActiveImageByIndex: action((index: number) => (appStore.activeImageIndex = index)),
-                planeRequests: {sendNow: action((frames: (typeof frame)[]) => frames.forEach(image => Object.assign(image, {channel: image.requiredChannel, stokes: image.requiredStokes})))}
+                planeRequests: {sendNow: action((frames: (typeof frame)[]) => frames.forEach(image => Object.assign(image, {requested: {channel: image.requiredChannel, stokes: image.requiredStokes}})))}
             },
             {},
             {deep: false}
         );
-        const show = (...channels: number[]) => channels.forEach(channel => runInAction(() => (frame.channel = frame.shownChannel = channel)));
+        const show = (...channels: number[]) => channels.forEach(channel => runInAction(() => Object.assign(frame, {requested: {channel, stokes: 0}, shownChannel: channel})));
         return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, animator, frame, show};
     }
 
@@ -87,7 +86,7 @@ describe("animation jobs", () => {
         const {store, animator, frame, show} = createSession();
         const {id, settings} = await store.startAnimation({channels: [2, 8], step: 4, frameRate: 10});
         expect(settings).toEqual({mode: "channel", axis: null, playMode: "forward", channels: [2, 8], step: 4, frameRate: 10, loop: false});
-        expect([frame.channel, frame.animationChannelRange, animator.isAnimationActive]).toEqual([2, [2, 8], true]);
+        expect([frame.requested.channel, frame.animationChannelRange, animator.isAnimationActive]).toEqual([2, [2, 8], true]);
         // The backend has not sent the first channel yet.
         expect(store.getAnimation()).toMatchObject({isPlaying: true, channel: 5});
         show(2);
@@ -114,7 +113,7 @@ describe("animation jobs", () => {
     ])("play mode %s starts at %i, passes %j and ends at %i", async (playMode, start, between, end) => {
         const {store, frame, show} = createSession();
         const {id} = await store.startAnimation({channels: [2, 8], step: 2, playMode});
-        expect(frame.channel).toBe(start);
+        expect(frame.requested.channel).toBe(start);
         show(...between);
         expect(store.getJob(id).status).toBe("running");
         show(end);
@@ -125,10 +124,10 @@ describe("animation jobs", () => {
         const {store, frame} = createSession();
         frame.setChannels(7, 0);
         await store.startAnimation({loop: true, channels: [2, 8]});
-        expect(frame.channel).toBe(7);
+        expect(frame.requested.channel).toBe(7);
         store.stopAnimation();
         await store.startAnimation({loop: true, channels: [0, 3], playMode: "backward"});
-        expect(frame.channel).toBe(3);
+        expect(frame.requested.channel).toBe(3);
     });
 
     test("a loop goes on until something stops it", async () => {

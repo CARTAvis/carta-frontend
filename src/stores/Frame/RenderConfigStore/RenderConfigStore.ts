@@ -77,7 +77,6 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @observable isInverted: boolean = false;
     /** The number of steps, or 0 for a smooth colormap */
     @observable numSteps: number = 0;
-    @observable channelHistogram: HistogramWithQuartiles | undefined = undefined;
     @observable cubeHistogram: CARTA.Histogram.$Properties | null = null;
     /** The region whose pixels the clip range is chosen from, or null for the image */
     @observable clipRegionId: number | null = null;
@@ -90,7 +89,6 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     /** Whether the last request for the cube histogram failed */
     @observable hasCubeHistogramFailed: boolean = false;
     @observable selectedPercentile: number[];
-    @observable histChannel: number = 0;
     @observable stokesIndex: number = 0;
     @observable scaleMin: number[];
     @observable scaleMax: number[];
@@ -268,7 +266,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         if (this.isUsingCubeHistogram && this.cubeHistogram) {
             return this.cubeHistogram;
         } else {
-            return this.channelHistogram;
+            return this.frame.shown?.histogram;
         }
     }
 
@@ -291,7 +289,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         if (this.isUsingCubeHistogramContours && this.cubeHistogram) {
             return this.cubeHistogram;
         } else {
-            return this.channelHistogram;
+            return this.frame.shown?.histogram;
         }
     }
 
@@ -369,15 +367,6 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             this.clipToPercentile(rank);
         }
     }
-
-    /**
-     * Set the channel number for the histogram.
-     *
-     * @param val - The channel number.
-     */
-    @action setHistChannel = (val: number) => {
-        this.histChannel = val;
-    };
 
     /**
      * Set the polarization index for the histogram.
@@ -502,13 +491,12 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     }
 
-    /** @param histogram - Leave it out for a channel that could not be read. */
-    @action updateChannelHistogram = (histogram: HistogramWithQuartiles | undefined) => {
-        this.channelHistogram = histogram;
-        if (histogram && !this.isUsingCubeHistogram && this.clipRegionId === null) {
+    /** Moves the clip range to the histogram of a new plane, if the range belongs to it. */
+    @action applyChannelHistogram() {
+        if (this.frame.shown?.histogram && !this.isUsingCubeHistogram && this.clipRegionId === null) {
             this.applyPercentile();
         }
-    };
+    }
 
     @action updateCubeHistogram = (histogram: CARTA.Histogram.$Properties | null, progress: number) => {
         this.cubeHistogram = histogram;

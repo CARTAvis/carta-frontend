@@ -20,7 +20,7 @@ function createPagedMap() {
     const channelsSet: number[][] = [[], []];
     const createFrame = (index: number) => {
         const frame = observable({
-            channel: 0,
+            requested: {channel: 0, stokes: 0},
             requiredChannel: 0,
             frameInfo: {fileInfoExtended: {depth: 12}},
             shown: {channel: 0},
@@ -114,7 +114,7 @@ test("waits for the clip range of a new page, but not for a range that stays", (
 
 test("an earlier channel that is shown late does not move the map, and the channel that the user asks for does", () => {
     rs.useFakeTimers();
-    const frame = observable({channel: 0, requiredChannel: 0, frameInfo: {fileInfoExtended: {depth: 12}}, setChannel: (channel: number) => runInAction(() => (frame.requiredChannel = channel))});
+    const frame = observable({requested: {channel: 0, stokes: 0}, requiredChannel: 0, frameInfo: {fileInfoExtended: {depth: 12}}, setChannel: (channel: number) => runInAction(() => (frame.requiredChannel = channel))});
     const imageViewConfigStore = observable({visibleImages: [{type: ImageType.FRAME, store: frame}]}, {}, {deep: false});
     Object.assign(AppStore.Instance, {imageViewConfigStore});
     const store = new ChannelMapStore();
@@ -124,7 +124,7 @@ test("an earlier channel that is shown late does not move the map, and the chann
     store.setStartChannel(6);
     rs.advanceTimersByTime(200);
     expect(frame.requiredChannel).toBe(6);
-    runInAction(() => (frame.channel = 3));
+    runInAction(() => (frame.requested = {channel: 3, stokes: 0}));
     expect(store.startChannel).toBe(6);
 
     frame.setChannel(1);
@@ -133,7 +133,7 @@ test("an earlier channel that is shown late does not move the map, and the chann
 });
 
 test("asks for the channel of each panel, and ends the map of any other image first", () => {
-    const frame = {frameInfo: {fileId: 7, fileInfoExtended: {depth: 12}}, channel: 0, requiredChannel: 0, requiredTiles: [[], {x: 0, y: 0}], stokes: 0, mapLines: {show: () => NO_LINES}};
+    const frame = {frameInfo: {fileId: 7, fileInfoExtended: {depth: 12}}, requested: {channel: 0, stokes: 0}, requiredChannel: 0, requiredTiles: [[], {x: 0, y: 0}], mapLines: {show: () => NO_LINES}};
     Object.assign(AppStore.Instance, {imageViewConfigStore: {visibleImages: [{type: ImageType.FRAME, store: frame}]}, preferenceStore: {imageCompressionQuality: 11}});
     const store = new ChannelMapStore();
     const {hideChannelMap, requestChannelMapTiles} = TileService.Instance;
@@ -155,12 +155,11 @@ test("shows the visible layers of a color blending, each with its own channels",
     const createLayer = (fileId: number, depth: number, requiredChannel = 0) =>
         ({
             frameInfo: {fileId, fileInfoExtended: {depth}},
-            channel: requiredChannel,
+            requested: {channel: requiredChannel, stokes: 0},
             requiredChannel,
             requiredTiles: [[], {x: 0, y: 0}],
             renderConfig: {isVisible: true},
             wcsInfo3D: fileId,
-            stokes: 0,
             mapLines: {show: () => NO_LINES}
         }) as unknown as FrameStore & {
             renderConfig: {isVisible: boolean};
@@ -223,7 +222,7 @@ test("asks for the lines of the image and of matched ones, which need no tiles, 
         frameInfo: {fileId, fileInfoExtended: {depth: 12}},
         requiredChannel,
         requiredTiles: [[fileId], {x: 0, y: 0}],
-        stokes: 2,
+        requested: {channel: requiredChannel, stokes: 2},
         mapLines: {show: rs.fn((_stokes: number, contours: number[], vectors: number[]) => ({contours, vectors})), clear: rs.fn()}
     });
     const [shown, continuum, closed] = [createImage(1, 0), createImage(2, 5), createImage(3, 0)];

@@ -49,7 +49,8 @@ describe("TileService", () => {
 
     let placeKey = "";
     let shouldAskForQuartiles = false;
-    const imageAt = (channel: number, stokes = 0, id = fileId) => ({channel, stokes, axisPlaces: {placeKey}, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
+    const imageAt = (channel: number, stokes = 0, id = fileId) =>
+        ({requested: {channel, stokes}, axisPlaces: {placeKey}, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
     const view = (channel: number, tiles: TileCoordinate[], isNewPlane = false, stokes = 0) => {
         service.requestTiles(imageAt(channel, stokes), {tiles, focusPoint, quality}, isNewPlane);
         return nextRequest - 1;

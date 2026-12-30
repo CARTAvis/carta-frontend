@@ -296,9 +296,9 @@ export class AnimationJob extends ScriptingJob {
             // The first plane of the range was asked for, but the old one can still be on the screen. It can be the end of the range.
             switch (mode) {
                 case AnimationMode.CHANNEL:
-                    return frame.channel;
+                    return frame.requested.channel;
                 case AnimationMode.STOKES:
-                    return polarizationIndexOf(frame, frame.stokes);
+                    return polarizationIndexOf(frame, frame.requested.stokes);
                 case AnimationMode.FRAME:
                     return appStore.activeImageIndex;
                 case AnimationMode.AXIS:

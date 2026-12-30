@@ -48,7 +48,7 @@ function createSession() {
         runInAction(() => {
             const histogram = histogramOf(0, 1000);
             frame.shown = {channel, stokes: 0, placeKey: "", histogram};
-            renderConfig.updateChannelHistogram(histogram);
+            renderConfig.applyChannelHistogram();
         });
     const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: histogramOf(min, max)}));
     const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));

@@ -292,8 +292,7 @@ export class AnimatorStore {
             }
         } else {
             const endFrame: CARTA.AnimationFrame.$Properties = {
-                channel: frame.channel,
-                stokes: frame.stokes
+                ...frame.requested
             };
 
             const stopMessage: CARTA.StopAnimation.$Properties = {
@@ -302,7 +301,7 @@ export class AnimatorStore {
             };
             appStore.backendService.stopAnimation(stopMessage);
 
-            frame.setChannels(frame.channel, frame.stokes, true);
+            frame.setChannels(frame.requested.channel, frame.requested.stokes, true);
             appStore.planeRequests.sendNow(frame.spectralGroup);
         }
     };
@@ -398,7 +397,7 @@ export class AnimatorStore {
 
     private genAnimationFrames = (frame: FrameStore): AnimationFrames | undefined => {
         const startFrame: CARTA.AnimationFrame.$Properties = {
-            channel: frame.channel,
+            channel: frame.requested.channel,
             stokes: frame.requiredPolarizationIndex
         };
         let firstFrame: CARTA.AnimationFrame.$Properties;
@@ -423,11 +422,11 @@ export class AnimatorStore {
         } else if (this.animationMode === AnimationMode.STOKES) {
             valueKey = "stokes";
             firstFrame = {
-                channel: frame.channel,
+                channel: frame.requested.channel,
                 stokes: 0
             };
             lastFrame = {
-                channel: frame.channel,
+                channel: frame.requested.channel,
                 stokes: frame.polarizations.length - 1
             };
             deltaFrame = {

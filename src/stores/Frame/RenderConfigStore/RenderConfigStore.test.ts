@@ -170,11 +170,17 @@ describe("RenderConfigStore workspace round trip", () => {
 });
 
 /** A histogram with four bins of one count each, from 0 to 4. */
+/** Does what `FrameStore.show` does with a new histogram. */
+function showHistogram(renderConfig: RenderConfigStore, histogram: object) {
+    Object.assign((renderConfig as unknown as {frame: object}).frame, {shown: {channel: 0, stokes: 0, placeKey: "", histogram}});
+    renderConfig.applyChannelHistogram();
+}
+
 const HISTOGRAM = {numBins: 4, binWidth: 1, firstBinCenter: 0.5, bins: [1, 1, 1, 1], mean: 2, stdDev: 1};
 
 test("the 100% limits are the outer edges of the first and the last bin", () => {
     const renderConfig = createRenderConfig();
-    renderConfig.updateChannelHistogram(HISTOGRAM);
+    showHistogram(renderConfig, HISTOGRAM);
     renderConfig.setPercentileRank(100);
 
     expect([renderConfig.histogramMin, renderConfig.histogramMax]).toEqual([0, 4]);
@@ -247,7 +253,7 @@ describe("RenderConfigStore workspace restore", () => {
         const renderConfig = createRenderConfig();
 
         renderConfig.applyConfig({useCubeHistogram: true, useCubeHistogramContours: true, selectedPercentile: [100], scaleMin: [-1], scaleMax: [9]});
-        renderConfig.updateChannelHistogram(HISTOGRAM);
+        showHistogram(renderConfig, HISTOGRAM);
 
         expect(renderConfig.isUsingCubeHistogram).toBe(true);
         expect(renderConfig.isUsingCubeHistogramContours).toBe(true);
@@ -281,7 +287,7 @@ describe("RenderConfigStore workspace restore", () => {
         renderConfig.awaitCompleteCubeHistogram();
 
         renderConfig.keepRangeWithoutCubeHistogram();
-        renderConfig.updateChannelHistogram(HISTOGRAM);
+        showHistogram(renderConfig, HISTOGRAM);
 
         expect(renderConfig.isUsingCubeHistogram).toBe(false);
         expect(renderConfig.selectedPercentileVal).toBe(-1);
@@ -313,7 +319,7 @@ describe("RenderConfigStore workspace restore", () => {
         const renderConfig = createRenderConfig();
 
         renderConfig.applyConfig({selectedPercentile: [-1], scaleMin: [2], scaleMax: [3]});
-        renderConfig.updateChannelHistogram(HISTOGRAM);
+        showHistogram(renderConfig, HISTOGRAM);
 
         expect(renderConfig.selectedPercentileVal).toBe(-1);
         expect([renderConfig.scaleMinVal, renderConfig.scaleMaxVal]).toEqual([2, 3]);
@@ -328,7 +334,7 @@ describe("the rule for the clip range", () => {
 
     function createClipped(rule = ClipRule.ZSCALE) {
         const renderConfig = createRenderConfig();
-        renderConfig.updateChannelHistogram(wideHistogram);
+        showHistogram(renderConfig, wideHistogram);
         renderConfig.setClipRule(rule);
         renderConfig.applyClipRule(quantiles);
         return renderConfig;
@@ -346,7 +352,7 @@ describe("the rule for the clip range", () => {
     test("keeps the range of the last plane until the rule is applied to the next one", () => {
         const renderConfig = createClipped();
         const before = rangeOf(renderConfig);
-        renderConfig.updateChannelHistogram({...wideHistogram, firstBinCenter: 1050});
+        showHistogram(renderConfig, {...wideHistogram, firstBinCenter: 1050});
         expect(rangeOf(renderConfig)).toEqual(before);
         expect(renderConfig.clipRule).toBe(ClipRule.ZSCALE);
     });
@@ -367,12 +373,12 @@ describe("the rule for the clip range", () => {
         const preference = {percentile: 100, clipRule: ClipRule.AUTO, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
         const renderConfig = new RenderConfigStore(preference, {polarizations: [1, 2]} as unknown as FrameStore);
         expect([renderConfig.clipRule, renderConfig.isClipRulePending]).toEqual([ClipRule.AUTO, true]);
-        renderConfig.updateChannelHistogram(wideHistogram);
+        showHistogram(renderConfig, wideHistogram);
         expect(rangeOf(renderConfig)).toEqual([0, 400]);
         renderConfig.applyClipRule(quantiles);
         expect(renderConfig.scaleMinVal).toBeCloseTo(97);
         renderConfig.setStokesIndex(1);
-        renderConfig.updateChannelHistogram(wideHistogram);
+        showHistogram(renderConfig, wideHistogram);
         expect(rangeOf(renderConfig)).toEqual([0, 400]);
     });
 
@@ -394,7 +400,7 @@ describe("the rule for the clip range", () => {
         change(renderConfig);
         const range = rangeOf(renderConfig);
         expect([renderConfig.clipRule, renderConfig.isClipRulePending, renderConfig.selectedPercentileVal]).toEqual([null, false, -1]);
-        renderConfig.updateChannelHistogram({...wideHistogram, firstBinCenter: 1050});
+        showHistogram(renderConfig, {...wideHistogram, firstBinCenter: 1050});
         renderConfig.applyClipRule(quantiles);
         expect(rangeOf(renderConfig)).toEqual(range);
     });
@@ -422,7 +428,7 @@ describe("the rule for the clip range", () => {
         const config = createClipped().toConfig();
         const restored = createRenderConfig();
         restored.applyConfig(JSON.parse(JSON.stringify(config)));
-        restored.updateChannelHistogram(wideHistogram);
+        showHistogram(restored, wideHistogram);
         expect(restored.clipRule).toBe(ClipRule.ZSCALE);
         expect(restored.scaleMaxVal).toBeCloseTo(106.8);
         restored.applyConfig({selectedPercentile: [90], scaleMin: [0], scaleMax: [1]});

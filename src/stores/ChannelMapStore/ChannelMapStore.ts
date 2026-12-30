@@ -29,13 +29,13 @@ export class ChannelMapStore {
         autorun(() => {
             if (this.displayedFrame?.requiredFrameView && this.isChannelMapEnabled) {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
-                const views = this.mappedFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles, frame.stokes]);
+                const views = this.mappedFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles, frame.requested.stokes]);
                 const lines = [this.streamedFrames, this.contourFrames, this.vectorOverlayFrames];
                 const center = this.displayedFrame.center;
                 const requiredFrameView = this.displayedFrame.requiredFrameView;
                 const zoomLevel = this.displayedFrame.zoomLevel;
                 const spatialReference = this.displayedFrame.spatialReference;
-                const channel = this.displayedFrame.channel;
+                const channel = this.displayedFrame.requested.channel;
 
                 this.throttledRequestChannels();
             }
@@ -125,7 +125,7 @@ export class ChannelMapStore {
             const [tiles, focusPoint] = frame.requiredTiles;
             const channels = this.channelsOf(frame);
             const channelsWith = (frameList: FrameStore[]) => (frameList.includes(frame) ? channels.filter(channel => channel !== NO_CHANNEL) : []);
-            const newLines = frame.mapLines.show(frame.stokes, channelsWith(this.contourFrames), channelsWith(this.vectorOverlayFrames));
+            const newLines = frame.mapLines.show(frame.requested.stokes, channelsWith(this.contourFrames), channelsWith(this.vectorOverlayFrames));
             const view = {tiles: this.streamedFrames.includes(frame) ? tiles : [], focusPoint, quality: AppStore.Instance.preferenceStore.imageCompressionQuality};
             tileService.requestChannelMapTiles(frame, view, channels, newLines);
         }

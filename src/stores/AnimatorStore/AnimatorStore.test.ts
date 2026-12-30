@@ -294,6 +294,7 @@ describe("AnimatorStore channel playback", () => {
             frameInfo: {fileId: 0, fileInfoExtended: {depth: 10, stokes: 1, width: 10, height: 10}},
             requiredFrameView: {},
             spectralSiblings: [],
+            requested: {channel: 0, stokes: 0},
             polarizations: [],
             setChannels: rs.fn()
         } as any;

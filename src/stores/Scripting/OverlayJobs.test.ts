@@ -45,8 +45,7 @@ describe("overlay jobs", () => {
     function createSession() {
         const frame = new FrameStore(FRAME_INFO);
         runInAction(() => {
-            frame.channel = 0;
-            frame.stokes = 0;
+            frame.requested = {channel: 0, stokes: 0};
         });
         const state = observable({isOpen: true, isAnimationActive: false});
         const appStore = {
@@ -57,9 +56,9 @@ describe("overlay jobs", () => {
             isImageAvailable: () => true,
             backendService: {connectionStatus: ConnectionStatus.ACTIVE},
             animatorStore: state,
-            planeRequests: {sendNow: rs.fn((frames: FrameStore[]) => runInAction(() => frames.forEach(image => (image.channel = image.requiredChannel))))}
+            planeRequests: {sendNow: rs.fn((frames: FrameStore[]) => runInAction(() => frames.forEach(image => image.request({channel: image.requiredChannel, stokes: 0}))))}
         };
-        const partOf = (more: CARTA.PartOfResult.$Properties = {}): CARTA.PartOfResult.$Properties => ({plane: {fileId: 7, channel: frame.channel, stokes: {index: 0}}, part: 0, isLast: true, outcome: {}, ...more});
+        const partOf = (more: CARTA.PartOfResult.$Properties = {}): CARTA.PartOfResult.$Properties => ({plane: {fileId: 7, channel: frame.requested.channel, stokes: {index: 0}}, part: 0, isLast: true, outcome: {}, ...more});
         return {
             store: new ScriptingStore(appStore as unknown as AppStore),
             appStore,

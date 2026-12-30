@@ -381,7 +381,7 @@ export class TileService {
      * the histogram, also when no tile is missing. The first view of an image always has a new plane.
      */
     requestTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, isNewPlane: boolean = false) {
-        const {channel, stokes} = frame;
+        const {channel, stokes} = frame.requested;
         const {fileId} = frame.frameInfo;
         const plane = {fileId, channel, stokes};
         const hasMoved = this.followPlace(frame);
@@ -457,7 +457,7 @@ export class TileService {
      */
     requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: number[], newLines: {contours: number[]; vectors: number[]} = {contours: [], vectors: []}) {
         const {fileId} = frame.frameInfo;
-        const {stokes} = frame;
+        const {stokes} = frame.requested;
         this.followPlace(frame);
         // The backend opens an image with its first Stokes. A map of another one has to come after the plane, or its tiles are dropped.
         if (!this.hasPlane(fileId)) {

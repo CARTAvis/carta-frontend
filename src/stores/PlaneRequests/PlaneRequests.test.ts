@@ -15,14 +15,14 @@ function createSession(numImages: number, numVisible = numImages) {
         const frame = observable(
             {
                 frameInfo: {fileId},
-                channel: 0,
-                stokes: 0,
+                requested: {channel: 0, stokes: 0},
+                request: action((plane: {channel: number; stokes: number}) => (frame.requested = plane)),
                 requiredChannel: 0,
                 requiredStokes: 0,
                 spectralSiblings: [] as unknown[],
                 requiredTiles: [VIEW.tiles, VIEW.focusPoint],
                 get isPlaneDue() {
-                    return frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes;
+                    return frame.requiredChannel !== frame.requested.channel || frame.requiredStokes !== frame.requested.stokes;
                 }
             },
             {},
@@ -35,7 +35,7 @@ function createSession(numImages: number, numVisible = numImages) {
     const tileService = {
         hasPlane: rs.fn(() => true),
         isChannelMapShown: rs.fn(() => false),
-        requestTiles: rs.fn(({frameInfo: {fileId}, channel, stokes}: FrameStore) => calls.push([fileId, channel, stokes]))
+        requestTiles: rs.fn(({frameInfo: {fileId}, requested: {channel, stokes}}: FrameStore) => calls.push([fileId, channel, stokes]))
     };
     const animatorStore = observable({isAnimationActive: false});
     const imageViewConfigStore = observable({visibleFrames: frames.slice(0, numVisible)}, {}, {deep: false});
@@ -114,14 +114,18 @@ describe("PlaneRequests", () => {
             stop();
         });
 
-        test("leaves the images in view to an animation", () => {
-            const {animatorStore, requests, choose, wait} = createSession(1);
+        test("leaves the images in view to an animation, but not a matched image out of view", () => {
+            const {images, animatorStore, requests, choose, wait} = createSession(3, 2);
+            images[0].spectralSiblings = [images[1], images[2]];
             const stop = requests.follow();
             runInAction(() => (animatorStore.isAnimationActive = true));
-            choose(0, 5);
-            expect(wait(1000)).toEqual([]);
+            runInAction(() => [0, 1, 2].forEach(index => choose(index, 5)));
+            expect(wait(1000)).toEqual([[2, 5, 0]]);
             runInAction(() => (animatorStore.isAnimationActive = false));
-            expect(wait(0)).toEqual([[0, 5, 0]]);
+            expect(wait(500)).toEqual([
+                [0, 5, 0],
+                [1, 5, 0]
+            ]);
             stop();
         });
 

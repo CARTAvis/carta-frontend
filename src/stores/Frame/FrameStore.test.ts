@@ -877,7 +877,7 @@ describe("FrameStore", () => {
 
             frame.updatePreviewData({histogram: {bins: [1, 2], binWidth: 1, firstBinCenter: 0.5, statistics: {validPixelCount: 3, sum: 3, squares: 2}}}, new Float32Array([0, 1, 2]));
             expect(frame.renderConfig.previewHistogramMin).toBeNull();
-            expect(frame.renderConfig.channelHistogram).toMatchObject({numBins: 2, mean: 1, stdDev: 1});
+            expect(frame.renderConfig.histogram).toMatchObject({numBins: 2, mean: 1, stdDev: 1});
         });
 
         test("uses independent zoom levels for rotated spectral cubes", () => {
@@ -2496,13 +2496,6 @@ describe("setFile", () => {
 describe("FrameStore.show", () => {
     const histogram = {numBins: 2, binWidth: 1, firstBinCenter: 0.5, bins: [1, 2], mean: 1, stdDev: 1};
     const createFrame = () => new FrameStore(STOKES_CUBEFRAME_INFO);
-    /** What the older fields say, in the form of the snapshot */
-    const olderFieldsOf = ({channel, stokes, polarizations, renderConfig: {histChannel, stokesIndex, channelHistogram}}: FrameStore) => {
-        expect(histChannel).toBe(channel);
-        expect(stokesIndex).toBe(stokes < 4 ? stokes : polarizations.indexOf(stokes));
-        return {channel, stokes, histogram: channelHistogram};
-    };
-
     test("shows a plane, its histogram and the range of its Stokes together", () => {
         const frame = createFrame();
         expect(frame.shown).toBeUndefined();
@@ -2511,8 +2504,8 @@ describe("FrameStore.show", () => {
         frame.show({channel: 2, stokes: 1, histogram});
         stop();
         expect(seen.slice(1)).toEqual([[2, [1, 2], true]]);
-        expect(frame.shown).toEqual({...olderFieldsOf(frame), placeKey: ""});
-        expect(frame.shown).toMatchObject({channel: 2, stokes: 1, histogram});
+        expect(frame.shown).toEqual({channel: 2, stokes: 1, placeKey: "", histogram});
+        expect([frame.requested, frame.renderConfig.stokesIndex, frame.renderConfig.histogram]).toEqual([{channel: 2, stokes: 1}, 1, histogram]);
     });
 
     test("uses the place of a computed polarization in the list of the image", () => {
@@ -2522,7 +2515,7 @@ describe("FrameStore.show", () => {
         const frame = new FrameStore(info);
         expect(frame.polarizations.indexOf(Polarizations.PFlinear)).toBeGreaterThan(3);
         frame.show({channel: 0, stokes: Polarizations.PFlinear, histogram});
-        expect(frame.shown).toMatchObject(olderFieldsOf(frame));
+        expect(frame.renderConfig.stokesIndex).toBe(frame.polarizations.indexOf(Polarizations.PFlinear));
     });
 
     test("keeps the same plane when only more of its tiles arrive, and takes a new histogram of it", () => {
@@ -2534,7 +2527,6 @@ describe("FrameStore.show", () => {
         frame.show({channel: 1, stokes: 0, histogram: {...histogram, bins: [3, 4]}});
         expect(frame.shown).not.toBe(shown);
         expect(frame.shown?.histogram?.bins).toEqual([3, 4]);
-        expect(frame.shown).toMatchObject(olderFieldsOf(frame));
     });
 
     test("does not keep the histogram of the last plane for one that could not be read, or for another place", () => {
@@ -2542,7 +2534,7 @@ describe("FrameStore.show", () => {
         frame.show({channel: 1, stokes: 0, histogram});
         frame.show({channel: 1, stokes: 0, hasFailed: true});
         expect(frame.shown).toEqual({channel: 1, stokes: 0, placeKey: "", histogram: undefined});
-        expect(frame.renderConfig.channelHistogram).toBeUndefined();
+        expect(frame.renderConfig.histogram).toBeUndefined();
 
         frame.show({channel: 1, stokes: 0, histogram});
         frame.axisPlaces.confirm(new Map([[3, 1]]));
@@ -2576,6 +2568,18 @@ describe("FrameStore.show", () => {
         expect(frame.isChosenPlaneShown).toBe(true);
     });
 
+    test("knows the range of the chosen plane when the quantiles of its clip rule are there too", () => {
+        const frame = createFrame();
+        frame.show({channel: 0, stokes: 0, histogram});
+        frame.setChannels(1, 0, false);
+        expect(frame.isRangeKnown).toBe(false);
+        runInAction(() => (frame.renderConfig.isClipRulePending = true));
+        frame.show({channel: 1, stokes: 0, histogram});
+        expect(frame.isRangeKnown).toBe(false);
+        runInAction(() => (frame.renderConfig.isClipRulePending = false));
+        expect(frame.isRangeKnown).toBe(true);
+    });
+
     test("waits for the same plane again when the file can have changed", () => {
         const frame = createFrame();
         frame.show({channel: 0, stokes: 0, histogram});
@@ -2597,10 +2601,6 @@ describe("FrameStore contours and vectors that are on their way", () => {
         frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         rs.spyOn(backendService, "setContourParameters").mockReturnValue(true);
         rs.spyOn(backendService, "setVectorOverlayParameters").mockReturnValue(true);
-        runInAction(() => {
-            frame.channel = 0;
-            frame.stokes = 0;
-        });
     });
 
     afterEach(() => rs.restoreAllMocks());
@@ -2628,7 +2628,7 @@ describe("FrameStore contours and vectors that are on their way", () => {
         sendContours(partOf(0));
         expect(frame.isWaitingForContours).toBe(false);
 
-        runInAction(() => (frame.channel = 1));
+        runInAction(() => (frame.requested = {channel: 1, stokes: 0}));
         expect(frame.isWaitingForContours).toBe(true);
         sendContours(partOf(1, {outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY}}));
         expect(frame.isWaitingForContours).toBe(false);

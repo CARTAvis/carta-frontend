@@ -1168,12 +1168,11 @@ describe("AppStore.handleFrameStream", () => {
         const frame = {
             frameInfo: {fileId: 7},
             filename: "a.fits",
-            channel: 3,
-            stokes: 0,
+            requested: {channel: 3, stokes: 0},
             requiredChannel: 32,
             requiredStokes: 0,
             setChannels: rs.fn((channel: number, stokes: number) => Object.assign(frame, {requiredChannel: channel, requiredStokes: stokes})),
-            show: rs.fn(({channel, stokes}: {channel: number; stokes: number}) => Object.assign(frame, {channel, stokes})),
+            show: rs.fn(({channel, stokes}: {channel: number; stokes: number}) => Object.assign(frame, {requested: {channel, stokes}})),
             ...properties
         };
         return frame as any;
@@ -1211,7 +1210,7 @@ describe("AppStore.handleFrameStream", () => {
         arrive([plane]);
         expect(frame.show).not.toHaveBeenCalled();
         expect(showHeld).not.toHaveBeenCalled();
-        expect([frame.channel, frame.stokes]).toEqual([3, 0]);
+        expect(frame.requested).toEqual({channel: 3, stokes: 0});
     });
 
     test("moves all images of an animation together, also a hidden one, and not those of a stopped animation", () => {
@@ -1222,16 +1221,16 @@ describe("AppStore.handleFrameStream", () => {
             {fileId: 8, channel: 41, histogram}
         ];
         arrive(planes, animationRequest - 1);
-        expect(frames.map(({channel}) => channel)).toEqual([3, 3]);
+        expect(frames.map(({requested}) => requested.channel)).toEqual([3, 3]);
         arrive(planes, animationRequest);
-        expect(frames.map(({channel, requiredChannel}) => [channel, requiredChannel])).toEqual([
+        expect(frames.map(({requested, requiredChannel}) => [requested.channel, requiredChannel])).toEqual([
             [40, 40],
             [41, 41]
         ]);
     });
 
     test("says why a plane has no pixels, and does not keep the old histogram", () => {
-        const frame = makeFrame({channel: 32});
+        const frame = makeFrame({requested: {channel: 32, stokes: 0}});
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         const addError = rs.spyOn(appStore.logStore, "addError").mockImplementation(() => {});
         const failure = {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is cut off"};
@@ -1252,7 +1251,7 @@ describe("AppStore.handleFrameStream", () => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([{channel: 40, failure: {code: CARTA.ErrorCode.ERROR_CANCELLED}}], animationRequest);
-        expect(frame.channel).toBe(3);
+        expect(frame.requested.channel).toBe(3);
         expect(show).not.toHaveBeenCalled();
     });
 });
@@ -1758,8 +1757,7 @@ describe("AppStore after a reconnect", () => {
     const createFrame = (fileId: number, properties: object = {}) =>
         Object.assign(Object.create(FrameStore.prototype), {
             frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", generated: false, fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}},
-            channel: 1,
-            stokes: 0,
+            requested: {channel: 1, stokes: 0},
             requiredChannel: 4,
             requiredStokes: 0,
             contourConfig: {isEnabled: false},
@@ -1816,7 +1814,7 @@ describe("AppStore after a reconnect", () => {
             [plain, true],
             [drawn, true]
         ]);
-        expect(plain.channel).toBe(4);
+        expect(plain.requested.channel).toBe(4);
         expect([plain, drawn].map(({applyContours, applyVectorOverlay}) => [applyContours, applyVectorOverlay].map(apply => (apply as unknown as MockInstance).mock.calls.length))).toEqual([
             [0, 0],
             [1, 1]
@@ -1980,7 +1978,7 @@ describe("AppStore after a reconnect", () => {
         appStore.planeRequests.sendNow([frame]);
         expect(requestTiles).toHaveBeenCalledTimes(1);
         // The restored image takes the last channel.
-        expect(frame.channel).toBe(3);
+        expect(frame.requested.channel).toBe(3);
     });
 
     test.each([

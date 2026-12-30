@@ -217,11 +217,15 @@ export const PREVIEW_NO_VALUE = Math.fround(-3.402823466e38);
 export type ZoomAxis = "x" | "y";
 type BeamProperties = {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; beamAreaPixels: number; beamArea: number; overlayBeamSettings: OverlayBeamStore};
 
-/** A plane whose picture and histogram are on the screen. */
-export interface ShownPlane {
+/** A plane by its channel and its Stokes */
+export interface PlaneNumbers {
     readonly channel: number;
     /** The index in the file, or the type of a computed polarization */
     readonly stokes: number;
+}
+
+/** A plane whose picture and histogram are on the screen. */
+export interface ShownPlane extends PlaneNumbers {
     /** The places on the other axes, as in `AxisPlaces.placeKey` */
     readonly placeKey: string;
     /** Undefined if the plane could not be read */
@@ -323,8 +327,8 @@ export class FrameStore {
     @observable zoomLevel: number = 1;
     @observable axisZoomLevel: Point2D = {x: 1, y: 1};
     @observable zoomAxis: ZoomAxis = "x";
-    @observable stokes: number = 0;
-    @observable channel: number = 0;
+    /** The plane that the backend was asked for last. It is on the screen when `shown` has it too. */
+    @observable.ref requested: PlaneNumbers = {channel: 0, stokes: 0};
     /** What is on the screen. Undefined until the first plane of the image arrives. Each change makes a new object. */
     @observable.ref shown: ShownPlane | undefined = undefined;
     @observable requiredStokes: number = 0;
@@ -1645,8 +1649,8 @@ export class FrameStore {
     }
 
     /** The plane that the image shows */
-    private get shownPlane() {
-        return {fileId: this.frameInfo.fileId, channel: this.channel, stokes: this.stokes};
+    private get requestedPlane() {
+        return {fileId: this.frameInfo.fileId, ...this.requested};
     }
 
     /** Whether the channel map draws the contours of this image, in all of its channels. */
@@ -1667,7 +1671,7 @@ export class FrameStore {
         if (this.hasMapContours) {
             return levels.map(level => this.mapLines.contourProgressOf(level));
         }
-        return isEnabled ? (levels ?? []).map(level => this.contourStores.get(level)?.progressFor(this.shownPlane) ?? 0) : [];
+        return isEnabled ? (levels ?? []).map(level => this.contourStores.get(level)?.progressFor(this.requestedPlane) ?? 0) : [];
     }
 
     /** Whether contours of the shown plane are still on their way. */
@@ -1677,7 +1681,7 @@ export class FrameStore {
 
     /** The progress of the vector overlay of the shown plane, after new settings or another channel too. */
     @computed get vectorOverlayProgress(): number {
-        return this.hasMapVectors ? this.mapLines.vectorProgress : this.vectorOverlayStore.progressFor(this.shownPlane);
+        return this.hasMapVectors ? this.mapLines.vectorProgress : this.vectorOverlayStore.progressFor(this.requestedPlane);
     }
 
     /** The intensities of the shortest and the longest vector */
@@ -1816,14 +1820,19 @@ export class FrameStore {
     @action show({channel, stokes, histogram, hasFailed}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean}) {
         const {placeKey} = this.axisPlaces;
         const {shown, renderConfig} = this;
-        this.channel = channel;
-        this.stokes = stokes;
-        renderConfig.setHistChannel(channel);
+        this.request({channel, stokes});
         renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));
         const isSamePlane = shown?.channel === channel && shown.stokes === stokes && shown.placeKey === placeKey && !shown.isOutdated;
         if (!isSamePlane || histogram || hasFailed) {
             this.shown = {channel, stokes, placeKey, histogram};
-            renderConfig.updateChannelHistogram(histogram);
+            renderConfig.applyChannelHistogram();
+        }
+    }
+
+    /** Notes the plane that the backend is asked for. */
+    @action request({channel, stokes}: PlaneNumbers) {
+        if (channel !== this.requested.channel || stokes !== this.requested.stokes) {
+            this.requested = {channel, stokes};
         }
     }
 
@@ -1850,7 +1859,7 @@ export class FrameStore {
 
     /** Whether the plane that was chosen last still has to be asked for. `PlaneRequests` does it. */
     get isPlaneDue(): boolean {
-        return this.requiredChannel !== this.channel || this.requiredStokes !== this.stokes;
+        return this.requiredChannel !== this.requested.channel || this.requiredStokes !== this.requested.stokes;
     }
 
     /** The pixels of the file can be others now, so the shown plane has to arrive again. */
@@ -2202,7 +2211,7 @@ export class FrameStore {
         // Update the image view raster tiles in channel map mode
         this.disposers.push(
             reaction(
-                () => this.stokes,
+                () => this.requested.stokes,
                 () => {
                     const channelMapStore = AppStore.Instance.channelMapStore;
                     if (this.requiredFrameView && channelMapStore.isChannelMapEnabled) {
@@ -3875,7 +3884,7 @@ export class FrameStore {
             this.contourStores.forEach(contourStore => contourStore.expectNew());
             // The backend calculates the contours of a channel map again without a new view.
             if (this.isInChannelMap) {
-                this.mapLines.expectContours(this.stokes, this.channelsInMap);
+                this.mapLines.expectContours(this.requested.stokes, this.channelsInMap);
             }
         }
     };
@@ -3929,7 +3938,7 @@ export class FrameStore {
         if (this.backendService.setVectorOverlayParameters(parameters)) {
             this.vectorOverlayStore.expectNew();
             if (this.isInChannelMap) {
-                this.mapLines.expectVectors(this.stokes, this.channelsInMap);
+                this.mapLines.expectVectors(this.requested.stokes, this.channelsInMap);
             }
         }
     };
