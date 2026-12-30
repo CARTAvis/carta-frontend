@@ -5,7 +5,7 @@ import type Konva from "konva";
 import {observer} from "mobx-react";
 
 import {SafeNumericInput} from "components/Shared";
-import {clamp} from "utilities";
+import {clamp, PendingFrame} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
 const DOUBLE_CLICK_THRESHOLD = 300;
@@ -29,7 +29,7 @@ interface BiasContrastSelectComponentProps {
 @observer
 export class BiasContrastSelectComponent extends React.Component<BiasContrastSelectComponentProps> {
     private updateValuesTimer: ReturnType<typeof setTimeout> | undefined;
-    private updateValuesFrame: number | undefined;
+    private readonly pendingFrame = new PendingFrame();
     private pendingValuesPoint: {x: number; y: number} | undefined;
     private stageRef: Konva.Stage | null = null;
     private popoutDragCleanup: (() => void) | null = null;
@@ -46,10 +46,7 @@ export class BiasContrastSelectComponent extends React.Component<BiasContrastSel
     };
 
     private cancelDragUpdate = (): void => {
-        if (this.updateValuesFrame !== undefined) {
-            cancelAnimationFrame(this.updateValuesFrame);
-            this.updateValuesFrame = undefined;
-        }
+        this.pendingFrame.cancel();
         this.pendingValuesPoint = undefined;
     };
 
@@ -63,11 +60,7 @@ export class BiasContrastSelectComponent extends React.Component<BiasContrastSel
 
     private scheduleDragValues = (x: number, y: number): void => {
         this.pendingValuesPoint = {x, y};
-        if (this.updateValuesFrame !== undefined) {
-            return;
-        }
-        this.updateValuesFrame = requestAnimationFrame(() => {
-            this.updateValuesFrame = undefined;
+        this.pendingFrame.request(this.stageRef?.container(), () => {
             const point = this.pendingValuesPoint;
             this.pendingValuesPoint = undefined;
             if (point) {
