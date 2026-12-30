@@ -139,7 +139,8 @@ export class RegionWidgetStore {
                 return null;
             } else {
                 const selectedRegion = this.effectiveFrame.regionSet?.focusedRegion;
-                if (selectedRegion) {
+                // An annotation has no values
+                if (selectedRegion && !selectedRegion.isAnnotation) {
                     switch (this.type) {
                         case RegionsType.CLOSED:
                             return selectedRegion.isClosedRegion ? selectedRegion.regionId : this.defaultRegionId();

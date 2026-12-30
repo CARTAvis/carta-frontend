@@ -32,4 +32,15 @@ describe("RegionWidgetStore.effectiveRegionId", () => {
     test("is no region when none was selected on the active image", () => {
         expect(createWidgetOn(1).effectiveRegionId).toBeNull();
     });
+
+    test.each([
+        [RegionsType.CLOSED, RegionId.IMAGE],
+        [RegionsType.CLOSED_AND_POINT, RegionId.CURSOR],
+        [RegionsType.POINT_AND_LINES, RegionId.CURSOR],
+        [RegionsType.LINE, null]
+    ])("is not a selected annotation in a widget for %s", (type, expected) => {
+        const frame = {frameInfo: {fileId: 0}, regionSet: {regions: [], focusedRegion: {regionId: 5, isAnnotation: true, isClosedRegion: false}}} as unknown as FrameStore;
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [frame], activeFrame: frame, getFrame: () => frame} as unknown as AppStore);
+        expect(new RegionWidgetStore(type).effectiveRegionId).toBe(expected);
+    });
 });

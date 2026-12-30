@@ -351,7 +351,6 @@ export class RegionStore {
             case CARTA.RegionType.ELLIPSE:
             case CARTA.RegionType.POLYGON:
             case CARTA.RegionType.ANNULUS:
-            case CARTA.RegionType.ANNTEXT:
                 return true;
             default:
                 return false;
