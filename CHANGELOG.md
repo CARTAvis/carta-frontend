@@ -89,6 +89,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed regions being removed when matching to a reference image that cannot show them. They are kept, with a message, and come back when the matching stops.
+* Fixed the results of an image fit pairing sizes in arcsec with the wrong ones in pixels. For images with non-square pixels, the values in the image are listed apart.
+* Fixed the page freezing on wide-field images when the tolerance of the WCS overlay is below 0.5%, and changes of the tolerance not being drawn at once ([#451](https://github.com/CARTAvis/carta-frontend/issues/451)).
+* Fixed images more than 90° apart on the sky being matched with a wrong position and scale, and regions being distorted or getting a wrong position on such images ([#3106](https://github.com/CARTAvis/carta-frontend/issues/3106)).
 * Fixed the value under the cursor staying that of the previous channel while a region with an area is selected.
 * Fixed paths of Windows, such as `C:\data\a.fits`, that are typed into the file browser or given in the address of the page.
 * Fixed wrong values: the conversion to K with a velocity axis in km/s and other intensity units ([#3264](https://github.com/CARTAvis/carta-frontend/issues/3264)), a velocity without a rest frequency and other spectral texts ([#3263](https://github.com/CARTAvis/carta-frontend/issues/3263)), Savitzky-Golay smoothing of higher orders ([#3272](https://github.com/CARTAvis/carta-frontend/issues/3272)), and the value under a frozen cursor after matching ([#3262](https://github.com/CARTAvis/carta-frontend/issues/3262)).
