@@ -92,7 +92,15 @@ describe("SpatialProfilerComponent", () => {
         // The backend sends a message for each polarization, in no fixed order
         const makeProfile = (coordinate: string) => ({coordinate, start: 0, end: 100, mip: 1, rawValuesFp32: new Uint8Array(400)});
         profile.updateFromStream({x: 2, y: 50, channel: 0, stokes: 2, value: 200, profiles: [makeProfile("Uy")]});
-        profile.updateFromStream({x: 2, y: 50, channel: 0, stokes: 1, value: 100, profiles: [makeProfile("Qx")]});
+        profile.updateFromStream({x: 2, y: 50, channel: 0, stokes: 1, value: 100, profiles: [makeProfile("Qy")]});
         expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 2.0e+2)");
+
+        // Switching to Stokes Q reads its own value from the same store
+        widgetStore.setSelectedStokes("Q");
+        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 1.0e+2)");
+
+        // A pixel value of 0 is displayed rather than omitted
+        profile.updateFromStream({x: 2, y: 50, channel: 0, stokes: 1, value: 0, profiles: [makeProfile("Qy")]});
+        expect((component as any).genProfilerInfo()[0]).toBe("Data: (Image: 50 px, 0.0)");
     });
 });
