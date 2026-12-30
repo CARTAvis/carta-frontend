@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the file browser losing a filter that is typed while it opens ([#3187](https://github.com/CARTAvis/carta-frontend/pull/3187)).
 * Fixed a workspace being saved without a moment, PV or fitting image that was still being made ([#3073](https://github.com/CARTAvis/carta-frontend/issues/3073)).
 * Fixed vector overlay lines keeping one length after the overlay changes from angle only to angle and intensity, and the automatic intensity range no longer following new data, also after clicking into its Min or Max without editing it ([#2930](https://github.com/CARTAvis/carta-frontend/issues/2930)).
+* Fixed the Histogram widget making the page blank after a workspace with Auto bins off is opened, taking the zoomed range as pixel bounds when Auto pixel bounds is turned off, not updating a histogram with its own number of bins, and ignoring the pixel bounds of faint images ([#3257](https://github.com/CARTAvis/carta-frontend/issues/3257)).
 * Fixed Enter confirming a prompt when its Cancel button has the focus ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed the Share Workspace dialog not letting the user try again after a link request fails ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
 * Fixed cancelling the overwrite of a snippet changing which snippet is the current one ([#3188](https://github.com/CARTAvis/carta-frontend/pull/3188)).
