@@ -160,7 +160,8 @@ void main() {
         if (uIsAngularSizeMode && isNaN(sizeMinor.x)) {
             hideSource = true;
         } else {
-            v_minorSize = minorSize;
+            // The fragment shader compares it, and browsers do not agree on comparisons with NaN.
+            v_minorSize = isNaN(sizeMinor.x) ? -1.0 : minorSize;
             if (uAreaModeMinor) {
                 v_minorSize = getSquareSideByArea(v_pointSize, v_minorSize);
             }

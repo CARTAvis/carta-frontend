@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the histogram, the clip range and the profiles of the previous channel staying in the channel map, when the tiles of the new channel come before it is asked for.
+* Fixed catalog sources that disappear in Firefox and Safari when their minor size has no value.
 * Fixed the ends of some contours fading out.
 * Fixed the errors of integrated intensities of absorption lines being negative in spectral line fits.
 * Fixed the image changing at an uneven rate while the channel slider is dragged, sometimes twice in a short time.

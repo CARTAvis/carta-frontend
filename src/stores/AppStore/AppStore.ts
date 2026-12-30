@@ -2898,7 +2898,7 @@ export class AppStore {
     // region Subscription handlers
     /**
      * Shows the planes of a frame, when all of its tiles are here. A frame of an animation moves its images. Any other plane is shown
-     * only if its image still is, or goes, there.
+     * only if its image is there. A channel that waits to be asked for can come early, as a panel of the channel map, but without its histogram.
      */
     @action handleFrameStream = ({frame: {requestId, planes}, showHeld}: {frame: CompleteFrame; showHeld: () => void}) => {
         const isAnimation = requestId === this.backendService.animationRequestId;
@@ -2909,10 +2909,9 @@ export class AppStore {
                 continue;
             }
             const isCurrent = channel === frame.channel && stokes === frame.stokes;
-            const isRequired = channel === frame.requiredChannel && stokes === frame.requiredStokes;
             if (isAnimation) {
                 frame.setChannels(channel, stokes, false);
-            } else if (!isCurrent && !isRequired) {
+            } else if (!isCurrent) {
                 continue;
             }
             isShown = true;

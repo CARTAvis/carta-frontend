@@ -1219,34 +1219,33 @@ describe("AppStore.handleFrameStream", () => {
         rs.restoreAllMocks();
     });
 
-    test.each([
-        ["shows", 3],
-        ["is set to", 32]
-    ])("shows the channel that the image %s", (_name, channel) => {
+    test("shows the histogram of the channel of the image", () => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-        arrive([{channel, histogram}]);
+        arrive([{channel: 3, histogram}]);
         expect(frame.renderConfig.updateChannelHistogram.mock.calls).toEqual([[shown]]);
-        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(channel);
-        expect(frame.channel).toBe(channel);
+        expect(frame.renderConfig.setHistChannel).toHaveBeenCalledWith(3);
+        expect(frame.channel).toBe(3);
         expect(showHeld).toHaveBeenCalledTimes(1);
     });
 
+    // The image would keep the histogram of the last channel, because it does not ask for a channel that it already has.
     test.each([
-        ["a channel", {channel: 0}],
-        ["a Stokes", {channel: 32, stokes: 1}],
-        ["the shown channel with another Stokes", {channel: 3, stokes: 1}]
-    ])("skips the frame of %s that the image has left", (_name, plane) => {
+        ["a channel that the image has left", {channel: 0}],
+        ["a Stokes that the image has left", {channel: 32, stokes: 1}],
+        ["the shown channel with another Stokes", {channel: 3, stokes: 1}],
+        ["a panel of the channel map with the channel that the image has not asked for yet", {channel: 32}]
+    ])("skips the frame of %s", (_name, plane) => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
-        arrive([{...plane, histogram}]);
+        arrive([plane]);
         expect(frame.renderConfig.setHistChannel).not.toHaveBeenCalled();
         expect(showHeld).not.toHaveBeenCalled();
         expect([frame.channel, frame.stokes]).toEqual([3, 0]);
     });
 
     test("uses the place of a computed polarization in the list of the image", () => {
-        const frame = makeFrame({requiredStokes: 17});
+        const frame = makeFrame({channel: 32, stokes: 17, requiredStokes: 17});
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([{channel: 32, stokes: 17, histogram}]);
         expect(frame.renderConfig.setStokesIndex).toHaveBeenCalledWith(1);
@@ -1278,7 +1277,7 @@ describe("AppStore.handleFrameStream", () => {
     });
 
     test("says why a plane has no pixels, and does not keep the old histogram", () => {
-        const frame = makeFrame();
+        const frame = makeFrame({channel: 32});
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         const addError = rs.spyOn(appStore.logStore, "addError").mockImplementation(() => {});
         const failure = {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is cut off"};
