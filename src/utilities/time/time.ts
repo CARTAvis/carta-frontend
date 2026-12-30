@@ -112,7 +112,10 @@ export function parseIsoInScaleToMjdUtc(iso: string, scale: TimeScale): number {
     if (scale !== TimeScale.UTC && /Z$/i.test(trimmed)) {
         return NaN;
     }
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?$/.test(trimmed)) {
+    const [, year, month, day, hours, minutes, seconds] = (trimmed.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)Z?$/) ?? []).map(Number);
+    // A month has no more days than the calendar gives it. A leap second has the number 60.
+    const isDate = month >= 1 && month <= 12 && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
+    if (!isDate || hours > 23 || minutes > 59 || seconds >= 61) {
         return NaN;
     }
     return parseObsDateToMjdUtc(trimmed.replace(/Z$/i, ""), scale);

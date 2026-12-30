@@ -99,3 +99,21 @@ test("smoothing filters reject non-positive kernels, non-finite order/alpha, and
     expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, -5, NaN))).toEqual([0]);
     expect(Array.from(GSL.savitzkyGolaySmooth(x, samples, 3.5, 3))).toEqual([0]);
 });
+
+test("Savitzky-Golay smoothing of order 4 is exact with a frequency in GHz", () => {
+    // A polynomial of the order stays as it is.
+    const steps = Array.from({length: 40}, (_, i) => i - 20);
+    const x = Float64Array.from(steps, step => 100 + step * 1e-3);
+    const y = Float64Array.from(steps, step => 3 + 0.2 * step - 0.05 * step ** 2 + 0.002 * step ** 3 + 0.0004 * step ** 4);
+    const smooth = GSL.savitzkyGolaySmooth(x, y, 9, 4);
+    for (let i = 4; i < 36; i++) {
+        expect(smooth[i]).toBeCloseTo(y[i], 6);
+    }
+    const line = GSL.savitzkyGolaySmooth(
+        x,
+        Float64Array.from(steps, step => 10 * Math.exp(-(step ** 2) / 18)),
+        9,
+        4
+    );
+    expect(line[20]).toBeCloseTo(9.978, 3);
+});

@@ -41,6 +41,9 @@ function runAndSyncText(input: HTMLInputElement, handler: () => void): void {
 export class SafeNumericInput extends React.Component<SafeNumericInputProps, SafeNumericInputState> {
     private static toValueString = (value: SafeNumericInputProps["value"]): string => value?.toString() ?? "";
     private inputElement: HTMLInputElement | null = null;
+    /** The shown text is a value that is not used, because it is outside of the limits or no number. */
+    private isTextRefused = false;
+    private isRestoringText = false;
 
     private setInputRef = (element: HTMLInputElement | null) => {
         this.inputElement = element;
@@ -102,11 +105,22 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         this.setState({isFocused: true});
     };
 
-    handleOnBlur = () => {
+    handleOnBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
         this.setState({isFocused: false});
+        if (this.isTextRefused) {
+            // Show the value that is used.
+            this.isTextRefused = false;
+            this.isRestoringText = true;
+            const input = ev.currentTarget;
+            runAndSyncText(input, () => (input.value = this.state.valueString));
+            this.isRestoringText = false;
+        }
     };
 
     safeHandleValueChanged = (valueAsNumber: number, valueAsString: string, inputElement: HTMLInputElement) => {
+        if (this.isRestoringText) {
+            return;
+        }
         if (this.props.intOnly) {
             const roundValue = Math.ceil(valueAsNumber);
             if (isFinite(roundValue)) {
@@ -123,6 +137,9 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         ) {
             this.props.onValueChange(valueAsNumber, valueAsString, inputElement);
             this.setState({valueString: valueAsString});
+            this.isTextRefused = false;
+        } else {
+            this.isTextRefused = !!this.props.onValueChange && this.props.value !== undefined && !Number.isNaN(this.props.value);
         }
     };
 

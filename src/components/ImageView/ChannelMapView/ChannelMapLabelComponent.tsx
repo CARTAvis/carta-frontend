@@ -5,6 +5,7 @@ import {observer} from "mobx-react";
 import type {ImageItem} from "models";
 
 import {Font} from "components/Shared";
+import {SpectralType} from "enums";
 import {AppStore, ChannelMapStore, type OverlaySettings} from "stores";
 import {getColorForTheme} from "utilities";
 
@@ -33,7 +34,11 @@ export class ChannelMapLabelComponent extends React.Component<ChannelMapLabelCom
         let spectralString = "";
         let velocityString = "";
         if ((channelMapStore.shouldShowFrequencyString || channelMapStore.shouldShowVelocityString) && frame) {
-            ({spectralString, velocityString} = frame.getFreqWithChannel(this.props.channel));
+            let freqString: string;
+            ({spectralString, velocityString, freqString} = frame.getFreqWithChannel(this.props.channel));
+            if (frame.spectralAxis?.type?.code === SpectralType.VRAD) {
+                [spectralString, velocityString] = [freqString, spectralString];
+            }
         }
 
         if (channelMapStore.shouldShowFrequencyString) {

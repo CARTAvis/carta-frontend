@@ -262,7 +262,7 @@ export class ImageFittingStore {
     @computed get isFitDisabled() {
         const fileId = this.effectiveFrame?.frameInfo?.fileId;
         const isValidFileId = fileId !== undefined && isFinite(fileId) && fileId >= 0;
-        const isAllFixed = this.components.every(c => c.isAllFixed === true);
+        const isAllFixed = !this.isAutoInitVal && this.components.every(c => c.isAllFixed === true);
         return !isValidFileId || isAllFixed || !this.hasValidParams || this.isFitting;
     }
 

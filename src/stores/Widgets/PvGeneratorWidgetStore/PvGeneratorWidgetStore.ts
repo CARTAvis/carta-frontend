@@ -151,7 +151,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
 
         // Find percentage of selected channel range
         const imageDepth = frame.frameInfo.fileInfoExtended.depth;
-        const channelRangePercentage = Math.abs(channelIndexMax - channelIndexMin + 1) / imageDepth;
+        const channelRangePercentage = (Math.abs(channelIndexMax - channelIndexMin) + 1) / imageDepth;
 
         // Find byte per image pixel
         const bytePix = frame.frameInfo.fileInfoExtended.description?.bytesPerPixel;

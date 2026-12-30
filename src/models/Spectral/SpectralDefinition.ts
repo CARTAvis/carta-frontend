@@ -215,7 +215,7 @@ export const FindIntensityUnitType = (unitStr: string): IntensityUnitType => {
         return unit.toLowerCase();
     });
     const lowercaseJy = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.Jy)?.map(unit => unit.toLowerCase());
-    const lowercaseUnitStr = unitStr?.toLowerCase();
+    const lowercaseUnitStr = unitStr?.toLowerCase().replace(/\/arcsec\s*(?:\*\*)?2$/, "/arcsec^2");
 
     if (lowercaseJy?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.Jy;
@@ -392,7 +392,13 @@ export const GetIntensityOptions = (config: IntensityConfig): string[] => {
     convertibleTypes?.forEach(type => {
         supportedOptions.push(...(INTENSITY_OPTIONS_MAP.get(type) ?? []));
     });
-    return supportedOptions;
+    const {nativeIntensityUnit: nativeUnit} = config;
+    if (!supportedOptions.length || supportedOptions.includes(nativeUnit)) {
+        return supportedOptions;
+    }
+    // The unit of the image is not one of the usual ones, such as MJy/beam, or is written in another way, such as Jy/arcsec2.
+    const isSameUnit = (unit: string) => FindIntensityUnitType(unit) === FindIntensityUnitType(nativeUnit) && GetUnitScale(unit) === GetUnitScale(nativeUnit);
+    return [nativeUnit, ...supportedOptions.filter(unit => !isSameUnit(unit))];
 };
 
 /**

@@ -1155,6 +1155,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             Object.assign(created.frame, {spectralCoordinate: "Frequency (GHz)", spectralSystem: "LSRK", channelValueBounds: {min: 100, max: 110}});
             return created;
         };
+        const closedRegion = {isClosedRegion: true, nameString: "Region"};
         const savesTheImage = {imageIdOf: (): number | undefined => 1};
 
         const savedFitting = {
@@ -1487,8 +1488,20 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             expect(widgetStore.selectedMoments).toEqual([CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]);
         });
 
+        test("uses the active region for moment images after the chosen one was deleted", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            frame.getRegion.mockReturnValue(closedRegion as never);
+            widgetStore.selectMomentRegion(5);
+            expect(widgetStore.momentRegionId).toBe(5);
+
+            frame.getRegion.mockReturnValue(undefined as never);
+            widgetStore.selectMomentRegion(6);
+            expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+        });
+
         test("saves the moment generator settings, with the region by its ID", () => {
-            const {widgetStore} = createFittingWidgetStore();
+            const {widgetStore, frame} = createFittingWidgetStore();
+            frame.getRegion.mockReturnValue(closedRegion as never);
             runInAction(() => {
                 widgetStore.selectMoment(CARTA.Moment.MAX_OF_THE_SPECTRUM);
                 widgetStore.selectMomentRegion(5);
@@ -1522,7 +1535,8 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         });
 
         test("restores the moments, the region they are made from, the mask and the ranges", () => {
-            const {widgetStore} = createFittingWidgetStore();
+            const {widgetStore, frame} = createFittingWidgetStore();
+            frame.getRegion.mockReturnValue(closedRegion as never);
             const regionIdOf = rs.fn((_imageId: number | undefined, regionId: number): number | undefined => regionId + 10);
             const ids = {...WORKSPACE_IDS, regionIdOf};
 

@@ -254,7 +254,8 @@ export class StreamingRowSource implements CatalogRowSource {
             columnIndices: this.columnIndices,
             subsetStartIndex: start,
             subsetDataSize: size,
-            sortColumn,
+            // Without a type, the backend would sort upward.
+            sortColumn: sortingType === null ? undefined : sortColumn,
             sortingType
         });
     }

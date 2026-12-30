@@ -256,4 +256,10 @@ describe("StreamingRowSource", () => {
         expect(rowsOf(0)).toEqual([1, NaN, 2, 2, 2, 2, NaN, 2, 2, 2, 2]);
         expect(rowsOf(1)).toEqual([true, undefined, false, false, false, false, undefined, false, false, false, false]);
     });
+
+    test("asks for the order of the file after the sorting is turned off", () => {
+        const source = openSource();
+        respond(source, source.sortBy("RA", CARTA.SortingType.Ascending));
+        expect(wire(source.sortBy("RA", null))).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetDataSize: 50});
+    });
 });

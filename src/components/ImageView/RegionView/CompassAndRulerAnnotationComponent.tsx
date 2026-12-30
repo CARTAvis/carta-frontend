@@ -4,7 +4,7 @@ import type * as AST from "ast_wrapper";
 import Konva from "konva";
 import {observer} from "mobx-react";
 
-import {SelectionType} from "enums";
+import {RegionMode, SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type FrameStore, type RegionStore, type RulerAnnotationStore} from "stores/Frame";
@@ -281,7 +281,17 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
 
     return (
         <>
-            <Group ref={shapeRef} visible={hasArrows} listening={!region.isLocked} draggable onClick={handleClick} onDblClick={handleDoubleClick} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragMove={handleDrag}>
+            <Group
+                ref={shapeRef}
+                visible={hasArrows}
+                listening={!region.isLocked && frame.regionSet.mode !== RegionMode.CREATING}
+                draggable
+                onClick={handleClick}
+                onDblClick={handleDoubleClick}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+                onDragMove={handleDrag}
+            >
                 {region.hasEastArrowhead ? <Arrow {...generateProps(false)} /> : <Line {...generateProps(false)} />}
                 {region.hasNorthArrowhead ? <Arrow {...generateProps(true)} /> : <Line {...generateProps(true)} />}
                 <Text
@@ -523,7 +533,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
             <Group
                 ref={shapeRef}
                 visible={hasRuler}
-                listening={!region.isLocked}
+                listening={!region.isLocked && frame.regionSet.mode !== RegionMode.CREATING}
                 draggable
                 onClick={handleClick}
                 onDblClick={handleDoubleClick}

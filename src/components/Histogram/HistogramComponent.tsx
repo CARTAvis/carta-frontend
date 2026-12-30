@@ -63,7 +63,9 @@ export class HistogramComponent extends React.Component<WidgetProps> {
 
         // Cache automatic settings for histogram min and max values
         if (this.widgetStore.isCurrentAutoBounds) {
-            this.widgetStore.cacheBounds(plotData.xMin, plotData.xMax);
+            // A zoomed plot has only a part of the histogram.
+            const wholeData = isAutoScaledX ? plotData : (getHistogramPlotData(histogram, undefined, this.widgetStore.axisX) ?? plotData);
+            this.widgetStore.cacheBounds(wholeData.xMin, wholeData.xMax);
             this.widgetStore.resetBounds();
         }
 

@@ -179,7 +179,7 @@ export class SpectralProfileWidgetStore
     public static readonly PRIMARY_LINE_KEY = "Primary";
 
     // moment settings
-    @observable momentRegionId: number = RegionId.ACTIVE;
+    @observable private chosenMomentRegionId: number = RegionId.ACTIVE;
     @observable selectingMode: MomentSelectingMode = MomentSelectingMode.NONE;
     @observable channelValueRange: NumberRange = [0, 0];
     @observable momentMask: CARTA.MomentMask = CARTA.MomentMask.None;
@@ -313,8 +313,14 @@ export class SpectralProfileWidgetStore
      * @param regionId -  Region ID number.
      */
     @action selectMomentRegion = (regionId: number) => {
-        this.momentRegionId = regionId;
+        this.chosenMomentRegionId = regionId;
     };
+
+    /** The region for the moment images. It is the active one after the chosen region was deleted. */
+    @computed get momentRegionId(): number {
+        const id = this.chosenMomentRegionId;
+        return id > RegionId.CURSOR && this.effectiveFrame && !this.effectiveFrame.getRegion(id) ? RegionId.ACTIVE : id;
+    }
 
     @action setMomentRangeSelectingMode = (mode: MomentSelectingMode) => {
         if (mode) {

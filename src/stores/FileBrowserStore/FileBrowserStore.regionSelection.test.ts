@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {BrowserMode} from "enums";
+import {BrowserMode, SelectionMode} from "enums";
 
 const APP_STORE_MOCK = rs.hoisted(() => ({
     activeFrame: null as any,
@@ -95,5 +95,15 @@ describe("FileBrowserStore.showExportSelectedRegions", () => {
 
         expect(fileBrowserStore.browserMode).toBe(BrowserMode.File);
         expect(fileBrowserStore.exportRegionIndexes).toEqual([]);
+    });
+
+    test("selecting all annotations or all regions keeps the others selected", () => {
+        const region = (regionId: number, isAnnotation = false) => ({regionId, isAnnotation});
+        setActiveRegionFrame([region(0), region(1), region(2, true), region(3), region(4, true)], []);
+        fileBrowserStore.updateExportRegionIndexes([1, 2]);
+        fileBrowserStore.resetExportRegionIndexes(SelectionMode.Annotation);
+        expect(fileBrowserStore.exportRegionIndexes).toEqual([1, 2, 4]);
+        fileBrowserStore.resetExportRegionIndexes(SelectionMode.Region);
+        expect(fileBrowserStore.exportRegionIndexes).toEqual([1, 2, 3, 4]);
     });
 });

@@ -172,7 +172,7 @@ export function stringFiltering(columnData: Array<string>, dataIndexes: number[]
     return filteredDataIndexes;
 }
 
-export function getHasFilter(controlHeader: Map<string, ControlHeader>, queryResult: Map<number, ProcessedColumnData>): boolean {
+export function getHasFilter(controlHeader: Map<string, ControlHeader>, queryResult: Map<number, Pick<ProcessedColumnData, "dataType">>): boolean {
     const trueRegex = /^[tTyY].*$/;
     const falseRegex = /^[fFnN].*$/;
 

@@ -1,7 +1,7 @@
 import * as React from "react";
 import {AnchorButton, FormGroup, HTMLSelect, Position, Switch, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {action, computed, makeObservable, observable} from "mobx";
+import {computed, makeObservable} from "mobx";
 import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
@@ -17,7 +17,6 @@ import "./PvGeneratorComponent.scss";
 @observer
 export class PvGeneratorComponent extends React.Component<WidgetProps> {
     axesOrder = {};
-    @observable isValidSpectralRange: boolean = true;
     private widgetId: string;
     private readonly cachedWidgetStore: PvGeneratorWidgetStore;
 
@@ -58,6 +57,14 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         return this.linePoints ? isLineInOnePixel({controlPoints: this.linePoints}) : false;
     }
 
+    /** Whether the range has at least two channels of the image. */
+    @computed get isValidSpectralRange(): boolean {
+        const {effectiveFrame: frame, range} = this.widgetStore;
+        const channels = [range?.min, range?.max].map(value => (typeof value === "number" && isFinite(value) ? frame?.findChannelIndexByValue(value) : undefined));
+        const [first, last] = channels;
+        return !!frame && first !== undefined && last !== undefined && first !== last && Math.max(first, last) < frame.numChannels;
+    }
+
     @computed get estimatedCubeSize(): number | undefined {
         return this.widgetStore?.estimatedCubeSize;
     }
@@ -88,10 +95,6 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
         this.cachedWidgetStore = appStore.widgetsStore.pvGeneratorWidgets.get(this.widgetId) ?? new PvGeneratorWidgetStore();
         makeObservable(this);
     }
-
-    @action setisValidSpectralRange = (isValid: boolean) => {
-        this.isValidSpectralRange = isValid;
-    };
 
     private handleFrameChanged = (changeEvent: React.ChangeEvent<HTMLSelectElement>) => {
         if (this.widgetStore.effectiveFrame) {
@@ -165,38 +168,6 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
             this.widgetStore.setSpectralRange({min: this.widgetStore.range?.min, max: value ?? null});
         } else {
             this.widgetStore.setSpectralRange({min: value ?? null, max: this.widgetStore.range?.max});
-        }
-
-        const frame = this.widgetStore.effectiveFrame;
-        if (!frame) {
-            this.setisValidSpectralRange(false);
-            return;
-        }
-
-        const channelIndexMin = frame.findChannelIndexByValue(this.widgetStore.range?.min);
-        const channelIndexMax = frame.findChannelIndexByValue(this.widgetStore.range?.max);
-
-        if (channelIndexMin === undefined || channelIndexMax === undefined) {
-            this.setisValidSpectralRange(false);
-            return;
-        }
-
-        let adjustedMin = channelIndexMin;
-        let adjustedMax = channelIndexMax;
-
-        if (adjustedMin > adjustedMax) {
-            const holder = adjustedMax;
-            adjustedMax = adjustedMin;
-            adjustedMin = holder;
-        }
-
-        const minValue = this.widgetStore.range?.min;
-        const maxValue = this.widgetStore.range?.max;
-
-        if (typeof minValue === "number" && typeof maxValue === "number" && isFinite(minValue) && isFinite(maxValue) && adjustedMin < adjustedMax && adjustedMax < frame.numChannels) {
-            this.setisValidSpectralRange(true);
-        } else {
-            this.setisValidSpectralRange(false);
         }
     };
 
@@ -281,17 +252,15 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                     <HTMLSelect value={selectedValue} options={this.widgetStore.regionOptions} onChange={this.handleRegionChanged} data-testid="pv-generator-pv-cut-region-dropdown" />
                 </FormGroup>
                 <FormGroup inline={true} label="Average width">
-                    <SafeNumericInput min={1} max={20} stepSize={1} value={this.widgetStore.width} onValueChange={value => this.widgetStore.setWidth(value)} />
+                    <SafeNumericInput intOnly={true} min={1} max={20} stepSize={1} value={this.widgetStore.width} onValueChange={value => this.widgetStore.setWidth(value)} />
                 </FormGroup>
                 {frame && (
                     <SpectralSettingsComponent
                         frame={frame}
                         onSpectralCoordinateChange={coord => {
-                            this.setisValidSpectralRange(true);
                             this.widgetStore.setSpectralCoordinate(coord);
                         }}
                         onSpectralSystemChange={sys => {
-                            this.setisValidSpectralRange(true);
                             this.widgetStore.setSpectralSystem(sys as SpectralSystem);
                         }}
                         disable={frame.isPVImage || !frame.isSpectralChannel}

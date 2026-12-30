@@ -943,7 +943,10 @@ export class FrameStore {
             const channelInfo = this.channelInfo;
             const restFreq = this.restFreqStore.restFreqInHz;
 
-            const {spectralString, velocityString, freqString} = this.getFreqWithChannel(spectralInfo.channel);
+            // The channels are along another axis if the spectral axis is that of x or y.
+            const spectralAxis = this.isSwappedZ ? this.getImageAxis(this.spectralNumber) : undefined;
+            const value = spectralAxis ? otherChannelAxisOf(spectralAxis).values[Math.round(spectralInfo.channel)] : undefined;
+            const {spectralString, velocityString, freqString} = this.getFreqWithChannel(spectralInfo.channel, value);
             spectralInfo.spectralString = spectralString;
             spectralInfo.velocityString = velocityString;
             spectralInfo.freqString = freqString;
@@ -1022,7 +1025,8 @@ export class FrameStore {
                 config["freqGHz"] = this.nativeSpectralValues?.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
             } else if (this.spectralAxis?.type?.code === "VRAD") {
                 config["freqGHz"] = this.nativeSpectralValues?.map(x => {
-                    const frequency = frequencyFromVelocity(x, this.restFreqStore?.customRestFreq?.value);
+                    const velocityMS = this.spectralAxis?.type.unit === SpectralUnit.KMS ? x * 1e3 : x;
+                    const frequency = frequencyFromVelocity(velocityMS, this.restFreqStore?.customRestFreq?.value);
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });
             } else if (this.frequencyOfPlaceInGHz !== undefined) {
@@ -1053,21 +1057,22 @@ export class FrameStore {
         return this.otherChannelAxis ? formatChannelAxisValue(this.otherChannelAxis, value) : "";
     }
 
-    getFreqWithChannel(channel: number) {
+    /** Returns the texts of a channel. `spectralValue`: in the unit of the axis, that of the channel by default */
+    getFreqWithChannel(channel: number, spectralValue: number | undefined = this.channelInfo?.values[channel]) {
         if (this.otherChannelAxis) {
             const {name, values, isDate} = this.otherChannelAxis;
             return {spectralString: values[channel] === undefined ? "" : `${name}${isDate ? " (UTC)" : ""}: ${this.formatOtherChannelValue(values[channel])}`, velocityString: "", freqString: ""};
         }
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
-        if (!spectralType?.name || !this.channelInfo) {
+        if (!spectralType?.name || !this.channelInfo || spectralValue === undefined) {
             return {spectralString: "", velocityString: "", freqString: ""};
         }
         const specsys = this.spectralAxis?.specsys;
         const spectralSystemSuffix = this.spectralSystem ? ` (${this.spectralSystem})` : "";
-        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${toFixed(this.channelInfo.values[channel], 4)} ${spectralType.unit ?? ""}`;
+        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${toFixed(spectralValue, 4)} ${spectralType.unit ?? ""}`;
         if (spectralType.code === "FREQ") {
-            const freqVal = this.channelInfo.values[channel];
+            const freqVal = spectralValue;
             // convert frequency value to unit in GHz
             if (this.isSpectralCoordinateConvertible && this.spectralAxis?.type.unit !== SPECTRAL_DEFAULT_UNIT.get(SpectralType.FREQ)) {
                 const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, freqVal);
@@ -1075,13 +1080,13 @@ export class FrameStore {
                     result.spectralString = `Frequency${spectralSystemSuffix}: ${formattedFrequency(freqGHz)}`;
                 }
             }
-            // convert frequency to velocity
-            const velocityVal = this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, freqVal);
+            // convert frequency to velocity, which needs the rest frequency
+            const velocityVal = !this.restFreqStore.restFreqInHz ? undefined : this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, freqVal);
             if (velocityVal !== undefined && isFinite(velocityVal)) {
                 result.velocityString = `Velocity: ${toFixed(velocityVal, 4)} km/s`;
             }
         } else if (spectralType.code === "VRAD") {
-            const velocityVal = this.channelInfo.values[channel];
+            const velocityVal = spectralValue;
             // convert velocity value to unit in km/s
             if (this.isSpectralCoordinateConvertible && this.spectralAxis?.type.unit !== SPECTRAL_DEFAULT_UNIT.get(SpectralType.VRAD)) {
                 const velocityKMS = this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, velocityVal);
@@ -1090,13 +1095,13 @@ export class FrameStore {
                 }
             }
             // convert velocity to frequency
-            const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal);
+            const freqGHz = !this.restFreqStore.restFreqInHz ? undefined : this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal);
             if (freqGHz !== undefined && isFinite(freqGHz)) {
                 result.freqString = `Frequency: ${formattedFrequency(freqGHz)}`;
             }
         } else if (this.isSpectralCoordinateConvertible && (spectralType.code === "WAVE" || spectralType.code === "AWAV")) {
             const unit = this.initialSpectralUnit;
-            const value = this.channelInfo.values[channel];
+            const value = spectralValue;
             const wavelength = unit && unit !== spectralType.unit ? this.astSpectralTransform(spectralType.code as SpectralType, unit, null, value) : value;
             if (unit && wavelength !== undefined && isFinite(wavelength)) {
                 const shownUnit = unit === SpectralUnit.ANGSTROM ? "Å" : unit === SpectralUnit.UM ? "µm" : unit;
@@ -1790,8 +1795,9 @@ export class FrameStore {
             return null;
         }
         const cursorPosImage = this.cursorInfo.posImageSpace;
-        const cursorValue = {position: cursorPosImage, channel: 0, value: this.previewPVRasterData ? this.previewPVRasterData[Math.round(cursorPosImage.y) * this.frameInfo.fileInfoExtended.width + Math.round(cursorPosImage.x)] : NaN};
-        return cursorValue;
+        const value = this.previewPVRasterData?.[Math.round(cursorPosImage.y) * this.frameInfo.fileInfoExtended.width + Math.round(cursorPosImage.x)] ?? NaN;
+        // The decoder puts the lowest number of 32 bits in the place of NaN, for the shaders.
+        return {position: cursorPosImage, channel: 0, value: value < -3.4e38 ? NaN : value};
     }
 
     @computed get dynamicLayout(): {ctype: string; layoutName: string} {
@@ -3934,6 +3940,11 @@ export class FrameStore {
         if (spatialRefCursorPos) {
             const cursorPosImage = transformPoint(this.spatialTransformAST, spatialRefCursorPos, false);
             this.cursorInfo = this.getCursorInfo(cursorPosImage);
+            // Ask for the value there. A frozen cursor does not move, so nothing else would ask.
+            const {width, height} = this.frameInfo.fileInfoExtended;
+            if (cursorPosImage.x >= -0.5 && cursorPosImage.x <= width - 0.5 && cursorPosImage.y >= -0.5 && cursorPosImage.y <= height - 0.5) {
+                this.frameRegionSet.updateCursorRegionPosition(cursorPosImage);
+            }
         }
 
         // udpate center position for setting inputs
@@ -3968,8 +3979,11 @@ export class FrameStore {
                 this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
             }
             this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
-            this.zoomLevel = this.spatialReference.zoomLevel;
-            this.axisZoomLevel = {...this.spatialReference.axisZoomLevel};
+            // The pixels of the reference can have another size on the sky.
+            const {scale} = this.spatialTransform;
+            const {zoomLevel, axisZoomLevel} = this.spatialReference;
+            this.zoomLevel = zoomLevel * scale;
+            this.axisZoomLevel = {x: axisZoomLevel.x * scale, y: axisZoomLevel.y * scale};
             this.zoomAxis = this.spatialReference.zoomAxis;
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;

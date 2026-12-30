@@ -79,4 +79,28 @@ describe("SafeNumericInput", () => {
         rerender(<SafeNumericInput {...props} placeholder="X" />);
         expect(input).toHaveValue("12:30:00");
     });
+
+    it.each(["40", ""])("shows the value that is used after a text that is refused (%s)", text => {
+        const onValueChange = rs.fn();
+        render(<SafeNumericInput value={4} min={1} max={20} onValueChange={onValueChange} />);
+        const input = screen.getByRole("spinbutton");
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value: text}});
+        expect(input).toHaveValue(text);
+        fireEvent.blur(input);
+        expect(input).toHaveValue("4");
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("shows the last value that was accepted while typing", () => {
+        const onValueChange = rs.fn();
+        render(<SafeNumericInput value={4} min={1} max={20} onValueChange={onValueChange} />);
+        const input = screen.getByRole("spinbutton");
+        fireEvent.focus(input);
+        fireEvent.change(input, {target: {value: "5"}});
+        fireEvent.change(input, {target: {value: "50"}});
+        fireEvent.blur(input);
+        expect(input).toHaveValue("5");
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+    });
 });

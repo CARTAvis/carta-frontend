@@ -134,6 +134,15 @@ describe("parseIsoInScaleToMjdUtc", () => {
         expect(AST.convertMJD).toHaveBeenCalledWith(59000.0004, TimeScale.TT, TimeScale.UTC);
     });
 
+    test.each(["2026-02-30T00:00:00", "2026-13-01T00:00:00", "2026-00-10T00:00:00", "2026-01-01T24:00:00", "2026-01-01T00:60:00", "2026-01-01T00:00:61", "abc"])("rejects %s, which is no time", text => {
+        expect(parseIsoInScaleToMjdUtc(text, TimeScale.UTC)).toBeNaN();
+        expect(AST.parseDateToMJD).not.toHaveBeenCalled();
+    });
+
+    test.each(["2024-02-29T00:00:00", "2016-12-31T23:59:60"])("accepts %s, in a leap year or a leap second", text => {
+        expect(parseIsoInScaleToMjdUtc(text, TimeScale.UTC)).toBe(59000);
+    });
+
     test("rejects a UTC designator for a non-UTC scale", () => {
         expect(parseIsoInScaleToMjdUtc("2020-05-31T00:00:32.184000Z", TimeScale.TT)).toBeNaN();
         expect(AST.parseDateToMJD).not.toHaveBeenCalled();

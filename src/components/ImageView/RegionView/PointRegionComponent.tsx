@@ -2,7 +2,7 @@ import * as React from "react";
 import type Konva from "konva";
 import {observer} from "mobx-react";
 
-import {SelectionType} from "enums";
+import {RegionMode, SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, type PointAnnotationStore, type RegionStore} from "stores/Frame";
@@ -92,7 +92,7 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
                 color={region.color}
                 opacity={region.visualOpacity}
                 selectionOpacity={region.isLocked ? 0 : this.props.selected ? region.visualOpacity : 0}
-                listening={!region.isLocked}
+                listening={!region.isLocked && frame.regionSet.mode !== RegionMode.CREATING}
                 onDragStart={this.handleDragStart}
                 onDragEnd={this.handleDragEnd}
                 onDragMove={this.handleDrag}

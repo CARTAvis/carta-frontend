@@ -5,6 +5,8 @@ import {
     GetComputedEntriesForDisplay,
     GetFluxDensityFromSum,
     GetInitialSpectralUnit,
+    GetIntensityConversion,
+    GetIntensityOptions,
     GetSpectralTypeCode,
     HasNonlinearSpectralAxis,
     IsFrequencyDensityUnit,
@@ -151,5 +153,23 @@ describe("spectral intensity units", () => {
     test("does not classify unrelated units as frequency density", () => {
         expect(FindIntensityUnitType("erg")).toBe(IntensityUnitType.Unsupported);
         expect(IsFrequencyDensityUnit("erg")).toBe(false);
+    });
+});
+
+describe("intensity options", () => {
+    const config = {bmaj: [4], bmin: [2], freqGHz: [100]};
+
+    test("begin with a unit of the image that is not one of the usual ones", () => {
+        const options = GetIntensityOptions({...config, nativeIntensityUnit: "MJy/beam"});
+        expect(options.slice(0, 2)).toEqual(["MJy/beam", "Jy/beam"]);
+        expect(GetIntensityOptions({...config, nativeIntensityUnit: "Jy/beam"})[0]).toBe("Jy/beam");
+        expect(GetIntensityOptions({...config, nativeIntensityUnit: "unknown"})).toEqual([]);
+    });
+
+    test.each(["Jy/arcsec2", "Jy/arcsec**2"])("know %s, and do not list it twice", unit => {
+        const options = GetIntensityOptions({...config, nativeIntensityUnit: unit});
+        expect(options).toContain("Jy/beam");
+        expect(options.filter(option => option.startsWith("Jy/arcsec"))).toEqual([unit]);
+        expect(GetIntensityConversion({...config, nativeIntensityUnit: unit}, "mJy/arcsec^2")?.(new Float64Array([2]))[0]).toBeCloseTo(2000);
     });
 });

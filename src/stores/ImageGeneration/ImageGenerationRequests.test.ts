@@ -279,6 +279,14 @@ describe("line checks", () => {
         expect(isLineOnImage(lineOf(-20, 50, -10, 50), frame)).toBe(false);
     });
 
+    test("look at all segments of a polyline", () => {
+        const polyline = (...xs: number[]) => ({controlPoints: xs.map(x => ({x, y: 50}))});
+        expect(isLineOnImage(polyline(-30, -20, 50), frame)).toBe(true);
+        expect(isLineOnImage(polyline(-30, -20, -10), frame)).toBe(false);
+        expect(isLineInOnePixel(polyline(10, 10.2, 50))).toBe(false);
+        expect(isLineInOnePixel(polyline(10, 10.2, 9.8))).toBe(true);
+    });
+
     test("find no crossing without a region or without the size of the image", () => {
         expect(isLineOnImage(undefined, frame)).toBe(false);
         expect(isLineOnImage(lineOf(10, 10, 90, 90), {frameInfo: {}} as unknown as FrameStore)).toBe(false);

@@ -402,6 +402,8 @@ export class ContourDialogComponent extends React.Component {
         }
 
         const linePlotProps: LinePlotComponentProps = {
+            imageName: dataSource.filename,
+            plotName: `channel ${dataSource.renderConfig.histChannel} histogram`,
             xLabel: unitString,
             isDarkMode: appStore.isDarkTheme,
             isLogY: this.widgetStore.isLogScaleY,

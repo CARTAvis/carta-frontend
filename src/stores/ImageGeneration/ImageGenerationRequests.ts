@@ -87,9 +87,11 @@ function isNumber(value: unknown): value is number {
  * when both ends are not beyond the same edge of the image.
  */
 export function isLineOnImage(region: Pick<RegionStore, "controlPoints"> | null | undefined, frame: Pick<FrameStore, "frameInfo"> | null | undefined): boolean {
-    if (region && frame?.frameInfo?.fileInfoExtended) {
-        const startPoint = region.controlPoints[0];
-        const endPoint = region.controlPoints[1];
+    return !!region?.controlPoints.slice(1).some((endPoint, i) => isSegmentOnImage(region.controlPoints[i], endPoint, frame));
+}
+
+function isSegmentOnImage(startPoint: Point2D, endPoint: Point2D, frame: Pick<FrameStore, "frameInfo"> | null | undefined): boolean {
+    if (frame?.frameInfo?.fileInfoExtended) {
         const width = frame.frameInfo.fileInfoExtended.width;
         const height = frame.frameInfo.fileInfoExtended.height;
         const imageCorners: Point2D[] = [
@@ -117,16 +119,10 @@ export function isLineOnImage(region: Pick<RegionStore, "controlPoints"> | null 
     return false;
 }
 
-/** Returns whether the first two control points of a line region round to the same pixel. */
+/** Returns whether all control points of a line or polyline region round to the same pixel. */
 export function isLineInOnePixel(region: Pick<RegionStore, "controlPoints"> | null | undefined): boolean {
-    if (region) {
-        const startPoint = region.controlPoints[0];
-        const endPoint = region.controlPoints[1];
-        if (Math.round(startPoint.x) === Math.round(endPoint.x) && Math.round(startPoint.y) === Math.round(endPoint.y)) {
-            return true;
-        }
-    }
-    return false;
+    const [first, ...others] = region?.controlPoints ?? [];
+    return others.length > 0 && others.every(point => Math.round(point.x) === Math.round(first.x) && Math.round(point.y) === Math.round(first.y));
 }
 
 /**

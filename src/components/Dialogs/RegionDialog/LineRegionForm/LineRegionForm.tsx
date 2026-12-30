@@ -93,11 +93,16 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
         return false;
     };
 
+    /** Whether the point is not the center. In a rotated image, one world coordinate can change both pixel coordinates. */
+    private isAnotherCenter(point: Point2D | null | undefined): point is Point2D {
+        const {center} = this.props.region;
+        return !!point && isFinite(point.x) && isFinite(point.y) && !(closeTo(point.x, center.x, LineRegionForm.RegionPixelEps) && closeTo(point.y, center.y, LineRegionForm.RegionPixelEps));
+    }
+
     private handleCenterWCSXChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
-            const existingValue = this.props.region.center.x;
-            if (newPoint && isFinite(newPoint.x) && !closeTo(newPoint.x, existingValue, LineRegionForm.RegionPixelEps)) {
+            if (this.isAnotherCenter(newPoint)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -108,8 +113,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     private handleCenterWCSYChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
-            const existingValue = this.props.region.center.y;
-            if (newPoint && isFinite(newPoint.y) && !closeTo(newPoint.y, existingValue, LineRegionForm.RegionPixelEps)) {
+            if (this.isAnotherCenter(newPoint)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }

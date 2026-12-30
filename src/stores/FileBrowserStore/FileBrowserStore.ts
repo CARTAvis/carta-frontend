@@ -608,9 +608,8 @@ export class FileBrowserStore {
         const fileList = this.getfileListByMode;
         this.selectedFile = file.fileInfo;
 
-        if (file.hdu) {
-            this.selectedHDU = file.hdu;
-        }
+        // The HDU of the last file does not belong to this one.
+        this.selectedHDU = file.hdu ?? null;
 
         if (this.browserMode === BrowserMode.File) {
             this.getFileInfo(fileList?.directory, file.fileInfo?.name, file.hdu);
@@ -718,10 +717,10 @@ export class FileBrowserStore {
                     this.exportRegionIndexes = Array.from(regions.keys()).slice(1);
                     break;
                 case SelectionMode.Annotation:
-                    this.exportRegionIndexes = Array.from(regions.flatMap((region, index) => (region.isAnnotation ? index : [])));
+                    this.exportRegionIndexes = regions.flatMap((region, index) => (region.isAnnotation || this.exportRegionIndexes.includes(index) ? index : []));
                     break;
                 case SelectionMode.Region:
-                    this.exportRegionIndexes = Array.from(regions.flatMap((region, index) => (!region.isAnnotation ? index : []))).slice(1);
+                    this.exportRegionIndexes = regions.flatMap((region, index) => (index > 0 && (!region.isAnnotation || this.exportRegionIndexes.includes(index)) ? index : []));
                     break;
             }
         } else {

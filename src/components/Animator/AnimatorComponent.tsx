@@ -551,10 +551,10 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
 
         const playbackButtons = (
             <ButtonGroup fill={true} className="playback-buttons">
-                <Button icon={"chevron-backward"} onClick={this.onFirstClicked} disabled={!hasAnimationControls} data-testid="animator-first-button">
+                <Button icon={"chevron-backward"} onClick={this.onFirstClicked} disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive} data-testid="animator-first-button">
                     {!isIconOnly && "First"}
                 </Button>
-                <Button icon={"step-backward"} onClick={this.onPrevClicked} disabled={!hasAnimationControls} data-testid="animator-previous-button">
+                <Button icon={"step-backward"} onClick={this.onPrevClicked} disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive} data-testid="animator-previous-button">
                     {!isIconOnly && "Prev"}
                 </Button>
                 {appStore.animatorStore.isAnimationActive && (
@@ -572,10 +572,10 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                         {!isIconOnly && "Play"}
                     </Button>
                 )}
-                <Button icon={"step-forward"} onClick={this.onNextClicked} disabled={!hasAnimationControls} data-testid="animator-next-button">
+                <Button icon={"step-forward"} onClick={this.onNextClicked} disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive} data-testid="animator-next-button">
                     {!isIconOnly && "Next"}
                 </Button>
-                <Button icon={"chevron-forward"} onClick={this.onLastClicked} disabled={!hasAnimationControls} data-testid="animator-last-button">
+                <Button icon={"chevron-forward"} onClick={this.onLastClicked} disabled={!hasAnimationControls || appStore.animatorStore.isAnimationActive} data-testid="animator-last-button">
                     {!isIconOnly && "Last"}
                 </Button>
             </ButtonGroup>

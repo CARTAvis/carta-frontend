@@ -2,6 +2,8 @@ import type React from "react";
 import {rs} from "@rstest/core";
 import {render} from "@testing-library/react";
 
+import {RegionMode} from "enums";
+
 const RECORDED_LINE_POINTS: Array<Array<number | undefined>> = [];
 
 rs.mock("react-konva", () => ({
@@ -68,7 +70,8 @@ describe("RulerAnnotation outside-sky line points", () => {
             wcsInfo: 1,
             wcsInfoOffset: 1,
             wcsInfoForTransformation: 1,
-            titleCustomText: ""
+            titleCustomText: "",
+            regionSet: {mode: RegionMode.MOVING}
         };
         const region = {
             isLocked: false,

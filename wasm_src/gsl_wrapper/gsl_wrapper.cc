@@ -184,6 +184,9 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             continue;
         }
 
+        // Count x from the middle of the window. The powers of a large x with small steps, such as a frequency in GHz, lose the digits
+        // that tell the samples apart.
+        const double x0 = xInArray[i];
         if (order != 1 ) {
             double chisq;
             gsl_matrix *X, *cov;
@@ -196,9 +199,11 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             c = gsl_vector_alloc (cNum);
             cov = gsl_matrix_alloc (cNum, cNum);
 
+            const double halfWidth = fmax(fabs(xInArray[i + H] - x0), fabs(xInArray[i - H] - x0));
+            const double scale = halfWidth > 0 ? halfWidth : 1;
             for (size_t j = 0; j < wsize; j++) {
                 for (size_t k = 0; k<cNum; k++) {
-                    const double val = xInArray[(i - H) + j];
+                    const double val = (xInArray[(i - H) + j] - x0) / scale;
                     gsl_matrix_set (X, j, k, pow(val,k));
                 }
                 gsl_vector_set(w, j, 0.2);
@@ -207,12 +212,8 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             gsl_multifit_linear_workspace * work = gsl_multifit_linear_alloc (wsize, cNum);
             gsl_multifit_wlinear (X, w, &y.vector, c, cov, &chisq, work);
 
-            double sum = 0;
-            for (size_t t = 0; t < cNum ; t++) {
-                const double val = gsl_vector_get(c,t) * pow(xInArray[i], t);
-                sum = sum + val;
-            }
-            yOutArray[i] = sum;
+            // The polynomial at x0
+            yOutArray[i] = gsl_vector_get(c, 0);
 
             gsl_multifit_linear_free (work);
 
@@ -225,12 +226,12 @@ int EMSCRIPTEN_KEEPALIVE filterSavitzkyGolay(double* xInArray, double* yInArray,
             double* x = new double[wsize];
             double* w = new double[wsize];;
             for (size_t s = 0; s < wsize; s++) {
-                x[s] = xInArray[(i - H) + s];
+                x[s] = xInArray[(i - H) + s] - x0;
                 w[s] = 0.2;
             }
 
             gsl_fit_wlinear (x, 1, w, 1, window, 1, wsize, &c0, &c1, &cov00, &cov01, &cov11, &chisq);
-            yOutArray[i] = c0 + c1 * xInArray[i]; // best fit Y = c0 + c1 * X;
+            yOutArray[i] = c0; // the best fit Y = c0 + c1 * X at x0
 
             delete[] x;
             delete[] w;
