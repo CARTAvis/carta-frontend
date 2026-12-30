@@ -4,8 +4,7 @@ node_modules
 src
 public
 protobuf
-wasm_src
-wasm_libs
+vendor
 config
 tsconfig*.json
 tslint.json

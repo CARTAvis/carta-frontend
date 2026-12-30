@@ -74,8 +74,7 @@
         "stats-js": "^1.0.1",
         "tinycolor2": "^1.6.0",
         "typescript": "^6.0.3",
-        "uuid": "^14.0.3",
-        "worker-rspack-loader": "^3.1.5"
+        "uuid": "^14.0.3"
     },
     "engines": {
         "node": "^24.15.0 || >=26.0.0"
@@ -85,17 +84,9 @@
         "analyze": "source-map-explorer build/static/js/main.*",
         "prepare": "husky",
         "start": "npm run git-info; rsbuild dev --config-loader jiti",
-        "build": "npm run git-info; npm-run-all build-wrappers build-protobuf link-schemas build-ts",
-        "build-docker": "npm run git-info; npm-run-all build-wrappers-docker build-protobuf link-schemas build-ts",
-        "build-singularity": "npm run git-info; npm-run-all build-wrappers-singularity build-protobuf link-schemas build-ts",
+        "build": "npm run git-info; npm-run-all build-protobuf link-schemas build-ts",
         "build-ts": "rsbuild build --config-loader jiti",
         "preview": "rsbuild preview --config-loader jiti",
-        "build-libs": "./wasm_libs/build_libs.sh",
-        "build-libs-docker": "./build_wasm_libs_docker.sh",
-        "build-libs-singularity": "./build_wasm_libs_singularity.sh",
-        "build-wrappers": "./wasm_src/build_wrappers.sh",
-        "build-wrappers-docker": "./build_wasm_wrappers_docker.sh",
-        "build-wrappers-singularity": "./build_wasm_wrappers_singularity.sh",
         "build-protobuf": "./protobuf/build_proto.sh",
         "link-schemas": "./schemas/link_schemas.sh",
         "typecheck": "tsc --noEmit",
@@ -107,7 +98,7 @@
         "check-python-enum": "node scripts/check_python_enum.js",
         "reformat": "npx prettier --write ./src",
         "checkformat": "npx prettier --check ./src",
-        "prepack": "npm run build-libs-docker; npm run build-docker",
+        "prepack": "npm run build",
         "fix-lint": "rslint --fix ./src",
         "check-lint": "rslint ./src"
     },

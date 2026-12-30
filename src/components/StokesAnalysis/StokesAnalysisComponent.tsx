@@ -412,8 +412,8 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
                 if (this.widgetStore.smoothingStore.type !== SmoothingType.NONE) {
                     qProfileSmoothed = Array.prototype.slice.call(qProfileSmoothedValues.y);
                     uProfileSmoothed = Array.prototype.slice.call(uProfileSmoothedValues.y);
-                    qSmoothedX = qProfileSmoothedValues.x;
-                    uSmoothedX = uProfileSmoothedValues.x;
+                    qSmoothedX = Array.from(qProfileSmoothedValues.x);
+                    uSmoothedX = Array.from(uProfileSmoothedValues.x);
                     if (qProfileSmoothedValues.y && uProfileSmoothedValues.y) {
                         piProfileSmoothed = StokesAnalysisComponent.calculatePI(qProfileSmoothedValues.y, uProfileSmoothedValues.y);
                         paProfileSmoothed = StokesAnalysisComponent.calculatePA(qProfileSmoothedValues.y, uProfileSmoothedValues.y);

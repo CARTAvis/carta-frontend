@@ -1,3 +1,7 @@
+import {rs} from "@rstest/core";
+import * as GSL from "gsl_wrapper";
+
+import {AppToaster} from "components/Shared";
 import type {SpectralProfileWidgetStore} from "stores/Widgets";
 
 import "stores";
@@ -45,5 +49,19 @@ describe("ProfileFittingStore samples", () => {
 
         store.setLockedYIntercept(true);
         expect(store.isReadyToFit).toBe(true);
+    });
+
+    test("says that a fit failed, and keeps no result", () => {
+        const fittingData = {x: [10, 11, 12, 13], y: Float64Array.of(1, 2, 3, 4)};
+        const store = new ProfileFittingStore({plotData: {fittingData}, effectiveFrame: {}} as unknown as SpectralProfileWidgetStore);
+        store.setHasResult(true);
+        const show = rs.spyOn(AppToaster, "show").mockReturnValue("");
+        rs.spyOn(GSL, "fitting").mockImplementation(() => {
+            throw new Error("The data allow no fit");
+        });
+        store.fitData();
+        expect(store.hasResult).toBe(false);
+        expect(show).toHaveBeenCalledWith(expect.objectContaining({message: "The fit failed: The data allow no fit."}));
+        rs.restoreAllMocks();
     });
 });

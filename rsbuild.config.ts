@@ -86,20 +86,11 @@ export default defineConfig({
                     html2canvas$: false,
                 },
             },
-            resolveLoader: {
-                alias: {
-                    "worker-loader": "worker-rspack-loader",
-                },
-            },
             module: {
                 rules: [
                     {
                         test: /\.glsl$/,
                         type: "asset/source",
-                    },
-                    {
-                        test: /\.worker\.js$/,
-                        loader: "worker-rspack-loader",
                     },
                 ],
             },

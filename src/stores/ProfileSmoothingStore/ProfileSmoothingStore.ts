@@ -249,9 +249,9 @@ export class ProfileSmoothingStore implements ConfigurableStore<ProfileSmoothing
         return {firstIndex: firstGroupStartIndex, lastIndex: lastGroupEndIndex};
     }
 
-    getSmoothingValues(x: number[], y: Float32Array | Float64Array, xMinIndex?: number, xMaxIndex?: number): {x: number[]; y: Float32Array | Float64Array | undefined} {
+    getSmoothingValues(x: number[], y: Float32Array | Float64Array, xMinIndex?: number, xMaxIndex?: number): {x: number[] | Float64Array; y: Float32Array | Float64Array | undefined} {
         let smoothingYs: Float32Array | Float64Array | undefined;
-        let smoothingXs = x;
+        let smoothingXs: number[] | Float64Array = x;
         const hasValidLocalRangeIndexes = xMinIndex !== undefined && xMaxIndex !== undefined && xMinIndex >= 0 && xMaxIndex >= xMinIndex && xMaxIndex < x.length;
         if (this.type === SmoothingType.BOXCAR) {
             if (hasValidLocalRangeIndexes) {

@@ -5,6 +5,15 @@
       "ast_wrapper": [
         "./src/ast_wrapper/index"
       ],
+      "carta_computation": [
+        "./src/carta_wasm/carta_computation"
+      ],
+      "gsl_wrapper": [
+        "./src/carta_wasm/gsl_wrapper"
+      ],
+      "zfp_wrapper": [
+        "./src/carta_wasm/zfp_wrapper"
+      ],
       "components": [
         "./src/components/index"
       ],
@@ -87,15 +96,12 @@
   "exclude": [
     "node_modules",
     "build",
-    "wasm_src",
-    "wasm_libs",
     "protobuf",
     "scripts",
     "acceptance-tests",
     "webpack",
     "src/setupTests.ts",
     "src/**/*.test.ts",
-    "src/**/*.test.tsx",
-    "emscripten.simg"
+    "src/**/*.test.tsx"
   ]
 }

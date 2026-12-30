@@ -4,7 +4,7 @@ import tsdocPlugin from "eslint-plugin-tsdoc";
 import bpEslintPlugin from "@blueprintjs/eslint-plugin";
 
 export default defineConfig([
-    globalIgnores(["node_modules/**", "wasm_src/**", "docs_website/**", "protobuf/**"]),
+    globalIgnores(["node_modules/**", "docs_website/**", "protobuf/**"]),
     // Rslint's built-in plugins and third-party ESLint plugins cannot share one `plugins` field:
     // the array form enables built-in plugins, the object form loads JS plugins.
     {

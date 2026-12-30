@@ -1,38 +1,8 @@
 import {rs} from "@rstest/core";
 
 rs.mock("carta_computation", () => {
-    const fs = require("fs");
-    const path = require("path");
-    const wasmDir = path.resolve(__dirname, "../../../wasm_src/carta_computation/build");
-    const code = fs.readFileSync(path.resolve(wasmDir, "index.js"), "utf8");
-    const mockModule = {exports: {} as any};
-
-    const customFs = {
-        ...fs,
-        readFileSync: (filename: any, options: any) => {
-            if (typeof filename === "string" && filename.endsWith("carta_computation.wasm")) {
-                return fs.readFileSync(path.resolve(wasmDir, "carta_computation.wasm"));
-            }
-            return fs.readFileSync(filename, options);
-        }
-    };
-
-    const customRequire = (name: string) => {
-        if (name === "fs") {
-            return customFs;
-        }
-        return require(name);
-    };
-
-    const fn = new Function("module", "exports", "require", "__dirname", "__filename", code);
-    fn(mockModule, mockModule.exports, customRequire, wasmDir, path.resolve(wasmDir, "index.js"));
-
-    return {
-        onReady: mockModule.exports.onReady,
-        Decode: (data: Uint8Array, size: number, decimationFactor: number) => mockModule.exports.Decode(data, size, decimationFactor),
-        ConvertInt64Array: (data: Uint8Array, isSigned: boolean) => mockModule.exports.ConvertInt64Array(data, isSigned),
-        default: mockModule.exports
-    };
+    require("../../carta_wasm/loadForTests.testUtils").serveWasmFromDisk();
+    return require("../../carta_wasm/carta_computation");
 });
 
 import * as CARTACompute from "carta_computation";
@@ -205,6 +175,14 @@ describe("ProtobufProcessing", () => {
             indexBacking[1] = 1;
             expect(result.coordinates![0]).toBe(1);
             expect(result.indexOffsets[0]).toBe(0);
+        });
+
+        test("gives the other fields of contours that cannot be read", () => {
+            const error = rs.spyOn(console, "error").mockImplementation(() => {});
+            const result = ProtobufProcessing.processContourSet({level: 3, rawCoordinates: new Uint8Array([1, 2, 3]), uncompressedCoordinatesSize: 16, decimationFactor: 4});
+            expect(result).toEqual({level: 3, coordinates: undefined, indexOffsets: undefined});
+            expect(error).toHaveBeenCalledTimes(1);
+            error.mockRestore();
         });
 
         test("should correctly decode Case 1 rawCoordinates using WebAssembly", () => {
