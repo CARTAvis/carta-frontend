@@ -172,9 +172,9 @@ describe("favorites with settings", () => {
     test("are added from the image, chosen and removed in the menu", () => {
         runInAction(() => preferences.set(PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS, ["viridis"]));
         open();
-        fireEvent.click(screen.getByText("Add current to favorites"));
+        fireEvent.click(screen.getByText("Add to favorites"));
         expect(saved()).toEqual(["viridis", gray]);
-        expect(screen.queryByText("Add current to favorites")).not.toBeInTheDocument();
+        expect(screen.queryByText("Add to favorites")).not.toBeInTheDocument();
 
         const item = screen.getByText("gray, inverted, 8 steps");
         fireEvent.mouseEnter(item.closest("a")!);
@@ -183,7 +183,7 @@ describe("favorites with settings", () => {
         expect(saved()).toEqual(["viridis"]);
         expect(styles.onSelect).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByText("Add current to favorites"));
+        fireEvent.click(screen.getByText("Add to favorites"));
         fireEvent.click(screen.getByText("gray, inverted, 8 steps"));
         expect(styles.onSelect).toHaveBeenCalledWith(gray);
     });

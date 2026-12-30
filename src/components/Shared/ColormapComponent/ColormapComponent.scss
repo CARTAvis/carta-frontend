@@ -31,6 +31,8 @@
 .colormap-label {
     display: inline-flex;
     align-items: center;
+    height: 20px;
+    vertical-align: top;
     gap: 4px;
 
     > span {

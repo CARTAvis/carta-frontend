@@ -251,8 +251,12 @@ export const ColormapComponent: React.FC<ColormapComponentProps> = observer(prop
     const addFavoriteItem = current && currentKey && !isSavedCustom && !query.trim() && !favoriteColormaps.includes(currentKey) && !styles.has(currentKey) && (
         <MenuItem
             icon="plus"
-            text="Add current to favorites"
-            labelElement={<ColormapBlock colormap={current.colormap} inverted={!!current.inverted} numSteps={current.numSteps} custom={current.custom} />}
+            text="Add to favorites"
+            labelElement={
+                <span className="colormap-label">
+                    <ColormapBlock colormap={current.colormap} inverted={!!current.inverted} numSteps={current.numSteps} custom={current.custom} />
+                </span>
+            }
             shouldDismissPopover={false}
             onMouseEnter={() => props.styles?.onHover(current)}
             onClick={() => setFavoriteColormap(current, true)}
