@@ -9,6 +9,7 @@ import {type FrameStore, type RegionStore} from "stores/Frame";
 
 import {
     calculationOf,
+    canFitPosition,
     DEFAULT_FIT_RADIUS,
     type ImageOfRequest,
     isMeasurable,
@@ -16,6 +17,7 @@ import {
     LIGHT_CURVE_STATISTICS,
     type LightCurveImageInfo,
     LightCurveMethod,
+    type LightCurvePosition,
     LightCurveReceiver,
     type LightCurveSample,
     type Measurement,
@@ -38,6 +40,8 @@ interface Wish {
     message: CARTA.LightCurveCalculation.$Properties;
 }
 
+type LightCurveChange = Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "isBackgroundFitted" | "isPositionFitted">>;
+
 /** One curve: a region, a way to measure it, and a polarization, over the times that the time slider goes through. */
 export class LightCurve {
     @observable regionId: number = RegionId.ACTIVE;
@@ -47,6 +51,10 @@ export class LightCurve {
     @observable coordinate: string = "z";
     @observable fitRadius: number = DEFAULT_FIT_RADIUS;
     @observable isBackgroundFitted: boolean = false;
+    /** Whether the position of a point source is looked for in the region. If not, it is the center of the region. */
+    @observable isPositionFitted: boolean = true;
+    /** The position that the backend found. Undefined if it did not look for one */
+    @observable.ref position: LightCurvePosition | undefined = undefined;
     /** Undefined while no calculation runs */
     @observable progress: number | undefined = undefined;
     /** Why there is no curve, for the user */
@@ -65,14 +73,14 @@ export class LightCurve {
     constructor(
         readonly id: number,
         readonly color: string,
-        settings?: Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "isBackgroundFitted">>
+        settings?: LightCurveChange
     ) {
         this.hasChosenCoordinate = settings?.coordinate !== undefined;
         Object.assign(this, settings);
         makeObservable(this);
     }
 
-    @action set(settings: Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "isBackgroundFitted">>) {
+    @action set(settings: LightCurveChange) {
         this.hasChosenCoordinate ||= settings.coordinate !== undefined;
         Object.assign(this, settings);
     }
@@ -104,6 +112,11 @@ export class LightCurve {
         const {lastActive} = this;
         const isElsewhere = lastActive && lastActive.owner.regionSet !== activeFrame.regionSet && frames.includes(lastActive.owner);
         return isElsewhere && lastActive.owner.regionSet.regions.includes(lastActive.region) ? lastActive : undefined;
+    }
+
+    /** Whether the user can choose how the position is found */
+    get hasPositionChoice(): boolean {
+        return this.method === LightCurveMethod.PointSource && (!this.region || canFitPosition(this.region.region));
     }
 
     get regionName(): string {
@@ -149,7 +162,15 @@ export class LightCurve {
         if (!region.isValid || region.isCreating) {
             return "The region is not finished.";
         }
-        const {images, message, key} = calculationOf(elements, {region, owner, coordinate: this.effectiveCoordinate, method: this.method, fitRadius: this.fitRadius, isBackgroundFitted: this.isBackgroundFitted});
+        const {images, message, key} = calculationOf(elements, {
+            region,
+            owner,
+            coordinate: this.effectiveCoordinate,
+            method: this.method,
+            fitRadius: this.fitRadius,
+            isBackgroundFitted: this.isBackgroundFitted,
+            isPositionFitted: this.isPositionFitted
+        });
         if (!images.length) {
             return "No image has this polarization.";
         }
@@ -185,6 +206,7 @@ export class LightCurve {
         if (typeof wish === "string") {
             this.cancel();
             this.measured.clear();
+            this.position = undefined;
             this.measuredKey = undefined;
             this.error = wish;
             return;
@@ -199,6 +221,7 @@ export class LightCurve {
         if (this.subject !== wish.subject) {
             this.subject = wish.subject;
             this.measured.clear();
+            this.position = undefined;
         }
         this.error = undefined;
         this.measuredKey = wish.key;
@@ -216,6 +239,9 @@ export class LightCurve {
         });
         const request = {id: sent.requestId, received, receiver};
         this.request = request;
+        if (!wish.message.pointSource?.isPositionFitted) {
+            this.position = undefined;
+        }
         this.progress = 0;
         sent.answer.then(
             () => this.request === request && this.finish(request.received),
@@ -231,6 +257,12 @@ export class LightCurve {
             this.measuredKey = undefined;
         }
         this.progress = undefined;
+    }
+
+    @action handlePosition(requestId: number, position: LightCurvePosition) {
+        if (this.request?.id === requestId) {
+            this.position = position;
+        }
     }
 
     @action handleInfo(requestId: number, info: LightCurveImageInfo) {

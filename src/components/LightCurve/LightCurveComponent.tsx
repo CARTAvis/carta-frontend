@@ -81,9 +81,10 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     }
 
     componentDidMount() {
-        const {lightCurveInfoStream, lightCurvePointsStream, progressStream} = BackendService.Instance;
+        const {lightCurvePositionStream, lightCurveInfoStream, lightCurvePointsStream, progressStream} = BackendService.Instance;
         const each = (handle: (curve: LightCurve) => void) => action(() => this.widgetStore.curves.forEach(handle))();
         this.subscriptions.push(
+            lightCurvePositionStream.subscribe(({requestId, message}) => each(curve => curve.handlePosition(requestId, message))),
             lightCurveInfoStream.subscribe(({requestId, message}) => each(curve => curve.handleInfo(requestId, message))),
             lightCurvePointsStream.subscribe(({requestId, message}) => each(curve => curve.handlePoints(requestId, message))),
             progressStream.subscribe(({requestId, progress}) => each(curve => curve.handleProgress(requestId, progress.progress)))

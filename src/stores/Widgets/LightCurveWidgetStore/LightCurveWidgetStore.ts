@@ -113,8 +113,8 @@ export class LightCurveWidgetStore
         if (this.curves.length >= MAX_LIGHT_CURVES) {
             return;
         }
-        const {regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted} = this.selectedCurve;
-        const curve = this.newCurve({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted});
+        const {regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted, isPositionFitted} = this.selectedCurve;
+        const curve = this.newCurve({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted, isPositionFitted});
         this.curves.push(curve);
         this.selectedCurveId = curve.id;
     };
@@ -205,12 +205,13 @@ export class LightCurveWidgetStore
     };
 
     toWorkspaceConfig = (ids: WorkspaceIdWriter): WorkspaceLightCurveWidgetConfig => {
-        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted}) => ({
+        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted, isPositionFitted}) => ({
             ...(regionId > 0 ? {regionId} : {}),
             method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
             coordinate,
             fitRadius,
-            backgroundFitted: isBackgroundFitted
+            backgroundFitted: isBackgroundFitted,
+            positionFitted: isPositionFitted
         }));
         const hiddenTimes = Array.from(this.hiddenKeys).flatMap(key => {
             const [frameId, timeIndex] = key.split(":").map(Number);
@@ -235,7 +236,7 @@ export class LightCurveWidgetStore
         const problems = new Set<string>();
         this.curves.forEach(curve => curve.cancel());
         this.curves = [];
-        for (const {regionId, method, coordinate, fitRadius, backgroundFitted: isBackgroundFitted} of curves.slice(0, MAX_LIGHT_CURVES)) {
+        for (const {regionId, method, coordinate, fitRadius, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted} of curves.slice(0, MAX_LIGHT_CURVES)) {
             const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
             if (regionId !== undefined && restoredId === undefined) {
                 problems.add(REGION_NOT_RESTORED);
@@ -248,7 +249,8 @@ export class LightCurveWidgetStore
                     ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
                     ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
                     ...(IsWithin(fitRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? {fitRadius} : {}),
-                    isBackgroundFitted: isBackgroundFitted === true
+                    isBackgroundFitted: isBackgroundFitted === true,
+                    isPositionFitted: isPositionFitted !== false
                 })
             );
         }
@@ -380,7 +382,7 @@ export class LightCurveWidgetStore
 
     /** How the selected curve is measured, in one line. So a picture of the widget says it too. */
     @computed get summary(): string {
-        const {method, samples, fitRadius, isBackgroundFitted, region, regionName, polarizationName} = this.selectedCurve;
+        const {method, samples, fitRadius, isBackgroundFitted, position, region, regionName, polarizationName} = this.selectedCurve;
         if (!region) {
             return "";
         }
@@ -390,7 +392,13 @@ export class LightCurveWidgetStore
         const frequency = !frequencies.length ? "" : high - low > 1e-4 * low ? `${toFixed(low, 3)} to ${toFixed(high, 3)} GHz` : `${toFixed(low, 3)} GHz`;
         const how =
             method === LightCurveMethod.PointSource
-                ? [`Point source at the center of ${regionName}`, "beam of each image", `fit within ${fitRadius} beams`, isBackgroundFitted ? "background fitted" : "background 0", "errors from the noise nearby, without the calibration"]
+                ? [
+                      position?.usedCount ? `Point source in ${regionName}, position from ${timesText(position.usedCount)}${offsetText(position.offset)}` : `Point source at the center of ${regionName}`,
+                      "beam of each image",
+                      `fit within ${fitRadius} beams`,
+                      isBackgroundFitted ? "background fitted" : "background 0",
+                      "errors from the noise nearby, without the calibration"
+                  ]
                 : [`Pixels of ${regionName}`];
         const pale = this.pointsOf(this.selectedCurve).some(({isDetected}) => !isDetected) ? `pale: below ${DETECTION_LIMIT} sigma` : "";
         return [...how, polarizationName, frequency, `${measured.length} of ${samples.length} times`, pale].filter(part => part).join(" · ");
@@ -398,7 +406,7 @@ export class LightCurveWidgetStore
 
     /** What can make the selected curve wrong or misleading */
     @computed get warnings(): string[] {
-        const {method, samples} = this.selectedCurve;
+        const {method, samples, position} = this.selectedCurve;
         const measured = samples.filter(({value}) => value !== undefined);
         const count = (isMeant: (sample: LightCurveSample) => boolean) => measured.filter(isMeant).length;
         const warnings: string[] = [];
@@ -413,7 +421,7 @@ export class LightCurveWidgetStore
             count(({unit}) => unit !== this.unit),
             times => `${times} not shown, because the unit is another one.`
         );
-        warnings.push(...measurementWarningsOf(method, samples));
+        warnings.push(...measurementWarningsOf(method, samples, position));
 
         const problems = new Map<string, number>();
         samples.forEach(({problem}) => problem && problems.set(problem, (problems.get(problem) ?? 0) + 1));
@@ -469,6 +477,11 @@ export class LightCurveWidgetStore
         const comments = [curve.name, this.summary, ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
+}
+
+/** Such as ", 0.47″ from the center". Empty without coordinates of the sky */
+function offsetText(arcsec: number | null | undefined): string {
+    return arcsec == null ? "" : `, ${arcsec < 60 ? `${Number(arcsec.toPrecision(2))}″` : `${Number((arcsec / 60).toPrecision(2))}′`} from the center`;
 }
 
 /** Whether a polarization can be negative, such as Stokes V. Then a negative value can be a detection. */

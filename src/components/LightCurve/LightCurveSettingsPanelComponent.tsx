@@ -27,7 +27,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
             minWidth: 320,
             minHeight: 225,
             defaultWidth: 360,
-            defaultHeight: 330,
+            defaultHeight: 365,
             title: "light-curve-settings",
             isCloseable: true,
             parentId: "light-curve",
@@ -52,6 +52,18 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                         disabled={!widgetStore.hasDates}
                         onChange={ev => widgetStore.setTimeFormat(ev.currentTarget.value as LightCurveTimeFormat)}
                         data-testid="light-curve-time-format"
+                    />
+                </FormGroup>
+                <FormGroup label="Position" inline={true} disabled={!selectedCurve.hasPositionChoice}>
+                    <HTMLSelect
+                        value={selectedCurve.isPositionFitted && selectedCurve.hasPositionChoice ? "automatic" : "center"}
+                        options={[
+                            {value: "automatic", label: "Automatic"},
+                            {value: "center", label: "Region center"}
+                        ]}
+                        disabled={!selectedCurve.hasPositionChoice}
+                        onChange={ev => selectedCurve.set({isPositionFitted: ev.currentTarget.value === "automatic"})}
+                        data-testid="light-curve-position"
                     />
                 </FormGroup>
                 <FormGroup label="Fit radius" labelInfo="(beams)" inline={true} disabled={!isPointSource}>

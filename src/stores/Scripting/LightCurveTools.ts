@@ -1,5 +1,6 @@
 import {CARTA} from "carta-protobuf";
 import {makeObservable, observable, runInAction} from "mobx";
+import type {Point2D} from "models";
 import {type Subscription} from "rxjs";
 
 import {ImageType} from "enums";
@@ -7,7 +8,20 @@ import {IsCancelledRequest} from "services";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
-import {calculationOf, DEFAULT_FIT_RADIUS, isMeasurable, keyOfElement, LightCurveMethod, LightCurveReceiver, type LightCurveSettings, type Measurement, measurementWarningsOf, sampleOf} from "stores/LightCurve/measurement";
+import {
+    calculationOf,
+    canFitPosition,
+    DEFAULT_FIT_RADIUS,
+    isMeasurable,
+    keyOfElement,
+    LightCurveMethod,
+    type LightCurvePosition,
+    LightCurveReceiver,
+    type LightCurveSettings,
+    type Measurement,
+    measurementWarningsOf,
+    sampleOf
+} from "stores/LightCurve/measurement";
 import {elementsOf, seriesOf, type TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
 import {clamp} from "utilities/math/math";
 import {getTransformedChannel} from "utilities/wcs/wcs";
@@ -26,7 +40,7 @@ const STATISTICS: Record<string, CARTA.StatsType> = {
 };
 
 interface CurveSettings {
-    /** How the brightness is measured: "pointSource" fits a source with the shape of the beam at the center of the region, and "statistics" uses the pixels in the region. There is no default. */
+    /** How the brightness is measured: "pointSource" fits a source with the shape of the beam in the region, and "statistics" uses the pixels in the region. There is no default. */
     method: string;
     /** Only for "statistics": "FluxDensity", "Sum", "Mean" or "Max". The default is the flux density. */
     statistic?: string;
@@ -36,6 +50,8 @@ interface CurveSettings {
     stokes?: string;
     /** Only for "pointSource": fits a constant background too. The default is false. */
     isBackgroundFitted?: boolean;
+    /** Only for "pointSource": finds the position of the source in the region, from all images together. If false, it is the center of the region. The default is true. A point region is the position itself. */
+    isPositionFitted?: boolean;
 }
 
 export interface LightCurveJobSettings extends CurveSettings {
@@ -74,8 +90,10 @@ export interface LightCurveResult {
     /** Null for images without polarizations */
     stokes: string | null;
     isBackgroundFitted: boolean;
-    /** The center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
+    /** Where a point source was measured, or the center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
     position: {x: number; y: number} | null;
+    /** How many times the position was found from. 0 if no source was bright enough, so that it is the center of the region. Null if it was not looked for */
+    numPositionTimes: number | null;
     notes: string[];
     /** In the order of time */
     points: LightCurveJobPoint[];
@@ -131,7 +149,7 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
     if (!region || !isMeasurable(region)) {
         throw new ScriptingError("unsupported_region", `Image ${fileId} has no point or closed region with the ID ${regionId}`, region ? "regionId" : undefined);
     }
-    const {method: methodName, isBackgroundFitted = false} = settings;
+    const {method: methodName, isBackgroundFitted = false, isPositionFitted} = settings;
     if (typeof methodName !== "string" || !Object.hasOwn(METHODS, methodName)) {
         throw new ScriptingError("invalid_settings", `Give the method, one of: ${Object.keys(METHODS).join(", ")}`, "settings.method");
     }
@@ -142,6 +160,9 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
     }
     if (typeof isBackgroundFitted !== "boolean" || (!isPointSource && isBackgroundFitted)) {
         throw new ScriptingError("invalid_settings", "Only the method pointSource can fit a background. Give true or false", "settings.isBackgroundFitted");
+    }
+    if (isPositionFitted != null && (typeof isPositionFitted !== "boolean" || !isPointSource)) {
+        throw new ScriptingError("invalid_settings", "Only the method pointSource has a position. Give true or false", "settings.isPositionFitted");
     }
     const statisticName = settings.statistic ?? "FluxDensity";
     if (!Object.hasOwn(STATISTICS, statisticName)) {
@@ -160,6 +181,7 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
         coordinate: stokes === null ? "z" : `${stokes}z`,
         fitRadius: DEFAULT_FIT_RADIUS,
         isBackgroundFitted,
+        isPositionFitted: isPointSource && (isPositionFitted ?? true) && canFitPosition(region),
         region,
         owner: frame.spatialReference ?? frame,
         elements: elementsToMeasure(appStore, frame, settings.fileIds)
@@ -184,7 +206,9 @@ export class LightCurveJob extends ScriptingJob {
     private resultValue: LightCurveResult | null = null;
     private readonly measurements = new Map<string, Measurement>();
     private readonly channels = new Map<FrameStore, number>();
-    private readonly position: LightCurveResult["position"];
+    /** Of the region when the job began, in the pixels of `owner` */
+    private readonly center: Point2D;
+    private foundPosition: LightCurvePosition | undefined;
     private subscriptions: Subscription[] = [];
     private disposeWatch: (() => void) | undefined;
     /** Undefined when no request runs */
@@ -198,9 +222,15 @@ export class LightCurveJob extends ScriptingJob {
     ) {
         super(id, "lightCurve");
         makeObservable(this);
-        const {frame, owner, regionId} = curve;
-        const [position] = pointsInImage([frame.getRegion(regionId)!.center], owner, frame) ?? [];
-        this.position = position ? {x: position.x, y: position.y} : null;
+        this.center = curve.frame.getRegion(curve.regionId)!.center;
+    }
+
+    /** Where the source was measured, in the pixels of the image of the region */
+    private get position(): LightCurveResult["position"] {
+        const {frame, owner} = this.curve;
+        const {x, y} = this.foundPosition?.position ?? this.center;
+        const [position] = pointsInImage([{x: x ?? 0, y: y ?? 0}], owner, frame) ?? [];
+        return position ? {x: position.x, y: position.y} : null;
     }
 
     /**
@@ -235,6 +265,7 @@ export class LightCurveJob extends ScriptingJob {
         this.requestId = requestId;
         const isMeant = (streamed: {requestId: number}) => streamed.requestId === requestId;
         this.subscriptions = [
+            backendService.lightCurvePositionStream.subscribe(streamed => isMeant(streamed) && (this.foundPosition = streamed.message)),
             backendService.lightCurveInfoStream.subscribe(streamed => isMeant(streamed) && receiver.handleInfo(streamed.message)),
             backendService.lightCurvePointsStream.subscribe(streamed => isMeant(streamed) && receiver.handlePoints(streamed.message)),
             backendService.progressStream.subscribe(streamed => isMeant(streamed) && runInAction(() => (this.measuringProgress = clamp(streamed.progress.progress ?? 0, 0, 1))))
@@ -265,7 +296,7 @@ export class LightCurveJob extends ScriptingJob {
     private makeResult(): LightCurveResult {
         const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, elements} = this.curve;
         const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.curve));
-        this.notes = measurementWarningsOf(method, samples);
+        this.notes = measurementWarningsOf(method, samples, this.foundPosition);
         return {
             fileId: frame.frameInfo.fileId,
             regionId,
@@ -274,6 +305,7 @@ export class LightCurveJob extends ScriptingJob {
             stokes,
             isBackgroundFitted,
             position: this.position,
+            numPositionTimes: this.foundPosition ? (this.foundPosition.usedCount ?? 0) : null,
             notes: this.notes,
             points: samples.map(({element, info, value, error, unit, problem}) => ({
                 fileId: element.frame.frameInfo.fileId,
@@ -310,7 +342,7 @@ export class LightCurveJob extends ScriptingJob {
     }
 
     get settings() {
-        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, elements} = this.curve;
+        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, isPositionFitted, elements} = this.curve;
         return {
             fileId: frame.frameInfo.fileId,
             regionId,
@@ -318,6 +350,7 @@ export class LightCurveJob extends ScriptingJob {
             statistic: statisticName,
             stokes,
             isBackgroundFitted,
+            isPositionFitted,
             channel: this.channel ?? null,
             fileIds: Array.from(new Set(elements.map(element => element.frame.frameInfo.fileId)))
         };
@@ -354,6 +387,6 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
     if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
         appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
     }
-    store.changeCurve({regionId, method, statistic, coordinate, isBackgroundFitted});
+    store.changeCurve({regionId, method, statistic, coordinate, isBackgroundFitted, isPositionFitted: settings.isPositionFitted ?? true});
     return widget;
 }

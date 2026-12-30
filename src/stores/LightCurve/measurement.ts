@@ -31,8 +31,11 @@ const MAX_FREQUENCY_DIFFERENCE = 0.01;
 /** What is left after the fit is more than the noise, and more than a small part of the source. The last one is for bright sources, where the errors of the beam are always more than the noise. */
 const MAX_RESIDUAL_RATIO = 1.5;
 const MAX_RESIDUAL_PART = 0.02;
+/** The backend takes the position from times with this S/N or more. */
+const LEAST_POSITION_SNR = 5;
 
 export type LightCurveImageInfo = CARTA.LightCurveImageInfo.$Properties;
+export type LightCurvePosition = CARTA.LightCurvePosition.$Properties;
 
 /** The measurement of one image at one time */
 export interface LightCurveSample {
@@ -85,6 +88,8 @@ export interface LightCurveSettings {
     method: LightCurveMethod;
     fitRadius: number;
     isBackgroundFitted: boolean;
+    /** Whether the backend finds the position of a point source in the region. If not, it is the center of the region. */
+    isPositionFitted: boolean;
 }
 
 /**
@@ -95,7 +100,7 @@ export interface LightCurveSettings {
  */
 export function calculationOf(
     elements: readonly TimeSeriesElement[],
-    {region, owner, coordinate, method: chosenMethod, fitRadius, isBackgroundFitted}: LightCurveSettings,
+    {region, owner, coordinate, method: chosenMethod, fitRadius, isBackgroundFitted, isPositionFitted}: LightCurveSettings,
     channelOf: (frame: FrameStore) => number = frame => frame.requiredChannel
 ): {images: ImageOfRequest[]; message: CARTA.LightCurveCalculation.$Properties; key: string} {
     const images: ImageOfRequest[] = [];
@@ -114,8 +119,13 @@ export function calculationOf(
         keys.push(JSON.stringify([frame.id, channel, stokes, positions, times, frame.masks]));
     }
     const shape = regionShapeMessageOf(region, owner);
-    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, isBackgroundFitted}} : {statistics: {}};
+    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, isBackgroundFitted, isPositionFitted: isPositionFitted && canFitPosition(region)}} : {statistics: {}};
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
+}
+
+/** Whether a source can be looked for in a region. A point is the position itself. */
+export function canFitPosition({regionType}: Pick<RegionStore, "regionType">): boolean {
+    return regionType !== CARTA.RegionType.POINT;
 }
 
 /** Takes the messages of one request, and gives a measurement for each time by its `keyOfElement`. */
@@ -193,8 +203,12 @@ export function sampleOf(element: TimeSeriesElement, measurement: Measurement | 
     return {...sample, statistics, ...withoutJanskyPrefix(value, unit)};
 }
 
-/** Returns what can make the measured values wrong or misleading, for the user. */
-export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[]): string[] {
+/**
+ * Returns what can make the measured values wrong or misleading, for the user.
+ *
+ * @param position - of a point source, if the backend looked for it
+ */
+export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition): string[] {
     const measured = samples.filter(({value}) => value !== undefined);
     const warnings: string[] = [];
     const warn = (number: number, text: (times: string) => string) => number && warnings.push(text(timesText(number)));
@@ -214,6 +228,10 @@ export function measurementWarningsOf(method: LightCurveMethod, samples: readonl
         times => `${times} without coordinates of the sky. The same pixels are measured.`
     );
     if (method === LightCurveMethod.PointSource) {
+        if (position && !position.usedCount) {
+            warnings.push(`No source in the region is bright enough to find its position, with S/N of ${LEAST_POSITION_SNR} at one time or more. The center of the region is used.`);
+        }
+        warn(position?.otherCount ?? 0, times => `${times} with the brightest source at another place in the region. The curve is that of the common position.`);
         warn(count(hasMuchLeft), times => `${times} with more left after the fit than noise: another source nearby, a wrong position, or an extended source.`);
         warn(
             count(({error}) => error === undefined),

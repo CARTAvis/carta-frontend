@@ -77,6 +77,7 @@ describe("light curves of scripts", () => {
             get connectionStatus() {
                 return state.connectionStatus;
             },
+            lightCurvePositionStream: new Subject(),
             lightCurveInfoStream: new Subject(),
             lightCurvePointsStream: new Subject(),
             progressStream: new Subject(),
@@ -133,7 +134,9 @@ describe("light curves of scripts", () => {
         expect([kind, status]).toEqual(["lightCurve", "running"]);
         const [message] = backendService.requestLightCurve.mock.calls[0];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
-        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: true});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: true, isPositionFitted: true});
+        backendService.lightCurvePositionStream.next({requestId: 9, message: {position: {x: 1, y: 1}, usedCount: 1}});
+        backendService.lightCurvePositionStream.next({requestId: 1, message: {position: {x: 11, y: 22}, usedCount: 3}});
         expect(message.images.map(({plane}: any) => plane.fileId)).toEqual([3, 2, 1]);
 
         backendService.progressStream.next({requestId: 1, progress: {progress: 0.5}});
@@ -153,7 +156,7 @@ describe("light curves of scripts", () => {
         const job = scripting.getJob(id);
         expect(job.status).toBe("done");
         const result = job.result as LightCurveResult;
-        expect(result).toMatchObject({fileId: 1, regionId: 1, method: "pointSource", statistic: null, stokes: null, isBackgroundFitted: true, position: {x: 10, y: 20}});
+        expect(result).toMatchObject({fileId: 1, regionId: 1, method: "pointSource", statistic: null, stokes: null, isBackgroundFitted: true, position: {x: 11, y: 22}, numPositionTimes: 3});
         expect(result.points).toEqual([
             {fileId: 3, fileName: "image3.fits", timeIndex: null, mjdUtc: 10, channel: 5, frequencyHz: 1e11, value: 1, error: 0.1, unit: "Jy", problem: null},
             {fileId: 2, fileName: "image2.fits", timeIndex: 0, mjdUtc: 11, channel: 5, frequencyHz: 2e11, value: 2, error: 0.1, unit: "Jy", problem: null},
@@ -257,6 +260,8 @@ describe("light curves of scripts", () => {
         [{method: "pointSource", statistic: "Mean"}, 1, 1, "invalid_settings", "settings.statistic"],
         [{method: "statistics", statistic: "RMS"}, 1, 1, "invalid_settings", "settings.statistic"],
         [{method: "statistics", isBackgroundFitted: true}, 1, 1, "invalid_settings", "settings.isBackgroundFitted"],
+        [{method: "statistics", isPositionFitted: true}, 1, 1, "invalid_settings", "settings.isPositionFitted"],
+        [{method: "pointSource", isPositionFitted: "yes"}, 1, 1, "invalid_settings", "settings.isPositionFitted"],
         [{method: "pointSource", channel: 10, fileIds: [1]}, 1, 1, "invalid_settings", "settings.channel"],
         [{method: "pointSource", fileIds: []}, 1, 1, "invalid_settings", "settings.fileIds"],
         [{method: "pointSource", fileIds: [1, 4]}, 1, 1, "invalid_settings", "settings.fileIds"],

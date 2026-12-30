@@ -118,7 +118,7 @@ describe("LightCurve", () => {
         expect(request).toHaveBeenCalledTimes(1);
         const [message] = request.mock.calls[0] as any[];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
-        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: false});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: false, isPositionFitted: true});
         // In the order of time. The place on the time axis is not sent as a fixed one.
         expect(message.images).toEqual([
             {plane: {fileId: 2, channel: 5, stokes: {index: 0}}, positions: [{axis: 4, index: 2}], times: {axis: 3, bounds: {min: 0, max: 1}}},
@@ -435,6 +435,29 @@ describe("LightCurve", () => {
             expect(widget.zoom).toEqual({xMin: 1, xMax: 2, yMin: undefined, yMax: undefined});
         });
 
+        test("says where the source was found, or that the center of the region is used", () => {
+            const {widget, curve} = open([source(1), source(2)]);
+            expect(widget.summary).toMatch(/^Point source at the center of /);
+            curve.handlePosition(1, {position: {x: 12, y: 20}, usedCount: 2, otherCount: 0, offset: 0.4669});
+            expect(widget.summary).toMatch(/^Point source in .*, position from 2 times, 0\.47″ from the center · /);
+            expect(widget.warnings).toEqual([]);
+            curve.handlePosition(1, {position: {x: 12, y: 20}, usedCount: 1, otherCount: 1, offset: 90});
+            expect(widget.summary).toMatch(/position from 1 time, 1\.5′ from the center/);
+            expect(widget.warnings).toEqual([expect.stringMatching(/^1 time with the brightest source at another place/)]);
+            // Of another request
+            curve.handlePosition(7, {usedCount: 9});
+            expect(curve.position?.usedCount).toBe(1);
+            curve.handlePosition(1, {position: {x: 10, y: 20}, usedCount: 0, otherCount: 0, offset: 0});
+            expect(widget.summary).toMatch(/^Point source at the center of /);
+            expect(widget.warnings).toEqual([expect.stringMatching(/^No source in the region is bright enough/)]);
+
+            curve.set({isPositionFitted: false});
+            curve.update();
+            expect((request.mock.calls.at(-1) as any[])[0].pointSource.isPositionFitted).toBe(false);
+            expect(curve.position).toBeUndefined();
+            expect(widget.warnings.join()).not.toMatch(/bright enough/);
+        });
+
         test("says in the summary what a pale point is", () => {
             expect(open([source(1), source(0.2)]).widget.summary).toMatch(/pale: below 3 sigma/);
             expect(open([source(1)]).widget.summary).not.toMatch(/pale/);
@@ -467,7 +490,7 @@ describe("LightCurve", () => {
             const {widget, curve} = open([source(1), source(2)]);
             curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
             widget.addCurve();
-            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, isBackgroundFitted: true});
+            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, isBackgroundFitted: true, isPositionFitted: false});
             widget.toggleHidden(curve.samples[1]);
             widget.setZoom({xMin: 1, xMax: 2});
             widget.setTimeFormat(LightCurveTimeFormat.Mjd);
@@ -475,8 +498,8 @@ describe("LightCurve", () => {
             const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId + 10});
             expect(saved).toEqual({
                 curves: [
-                    {regionId: 1, method: "mean", coordinate: "Iz", fitRadius: 1.5, backgroundFitted: false},
-                    {method: "point-source", coordinate: "Iz", fitRadius: 2, backgroundFitted: true}
+                    {regionId: 1, method: "mean", coordinate: "Iz", fitRadius: 1.5, backgroundFitted: false, positionFitted: true},
+                    {method: "point-source", coordinate: "Iz", fitRadius: 2, backgroundFitted: true, positionFitted: false}
                 ],
                 selectedCurve: 1,
                 hiddenTimes: [{imageId: 12, timeIndex: 0}],

@@ -141,6 +141,7 @@ export class BackendService {
     /** What the user should know about requests that worked. */
     readonly noteStream: Subject<string[]>;
     readonly progressStream: Subject<ProgressOfRequest>;
+    readonly lightCurvePositionStream: Subject<StreamedMessage<CARTA.LightCurvePosition>>;
     readonly lightCurveInfoStream: Subject<StreamedMessage<CARTA.LightCurveImageInfo>>;
     readonly lightCurvePointsStream: Subject<StreamedMessage<CARTA.LightCurvePoints>>;
     readonly scriptingStream: Subject<CARTA.ScriptingRequest>;
@@ -162,6 +163,7 @@ export class BackendService {
         this.contourStream = new Subject<CARTA.ContourImageData>();
         this.noteStream = new Subject<string[]>();
         this.progressStream = new Subject<ProgressOfRequest>();
+        this.lightCurvePositionStream = new Subject<StreamedMessage<CARTA.LightCurvePosition>>();
         this.lightCurveInfoStream = new Subject<StreamedMessage<CARTA.LightCurveImageInfo>>();
         this.lightCurvePointsStream = new Subject<StreamedMessage<CARTA.LightCurvePoints>>();
         this.scriptingStream = new Subject<CARTA.ScriptingRequest>();
@@ -201,6 +203,7 @@ export class BackendService {
             [CARTA.EventType.PV_CALCULATION_ACK, {messageClass: CARTA.PvCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.FITTING_CALCULATION_ACK, {messageClass: CARTA.FittingCalculationAck, handler: this.onDeferredResponse}],
             [CARTA.EventType.LIGHT_CURVE_CALCULATION_ACK, {messageClass: CARTA.LightCurveCalculationAck, handler: this.onDeferredResponse}],
+            [CARTA.EventType.LIGHT_CURVE_POSITION, {messageClass: CARTA.LightCurvePosition, handler: this.onStreamedLightCurvePosition}],
             [CARTA.EventType.LIGHT_CURVE_IMAGE_INFO, {messageClass: CARTA.LightCurveImageInfo, handler: this.onStreamedLightCurveInfo}],
             [CARTA.EventType.LIGHT_CURVE_POINTS, {messageClass: CARTA.LightCurvePoints, handler: this.onStreamedLightCurvePoints}],
             [CARTA.EventType.VECTOR_OVERLAY_TILE_DATA, {messageClass: CARTA.VectorOverlayTileData, handler: this.onStreamedVectorOverlayData}],
@@ -618,7 +621,7 @@ export class BackendService {
         return this.request<CARTA.FittingCalculationAck.$Properties>(CARTA.EventType.FITTING_CALCULATION, CARTA.FittingCalculation, message);
     }
 
-    /** Asks for the points of a light curve. They come in `lightCurveInfoStream` and `lightCurvePointsStream`, and the answer comes after the last one. */
+    /** Asks for the points of a light curve. They come in `lightCurvePositionStream`, `lightCurveInfoStream` and `lightCurvePointsStream`, and the answer comes after the last one. */
     requestLightCurve(message: CARTA.LightCurveCalculation.$Properties): {requestId: number; answer: Promise<CARTA.LightCurveCalculationAck.$Properties>} {
         const requestId = this.eventCounter;
         return {requestId, answer: this.request<CARTA.LightCurveCalculationAck.$Properties>(CARTA.EventType.LIGHT_CURVE_CALCULATION, CARTA.LightCurveCalculation, message)};
@@ -810,6 +813,10 @@ export class BackendService {
 
     private onStreamedRegionAnalysisData(requestId: number, message: CARTA.RegionAnalysisData) {
         this.regionAnalysisStream.next({requestId, message});
+    }
+
+    private onStreamedLightCurvePosition(requestId: number, message: CARTA.LightCurvePosition) {
+        this.lightCurvePositionStream.next({requestId, message});
     }
 
     private onStreamedLightCurveInfo(requestId: number, message: CARTA.LightCurveImageInfo) {

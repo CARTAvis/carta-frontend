@@ -952,6 +952,8 @@ export interface WorkspaceLightCurve {
     /** In FWHM of the beam */
     fitRadius?: number;
     backgroundFitted?: boolean;
+    /** Whether the position of the source is found from the images. If not, it is the center of the region. The default is true. */
+    positionFitted?: boolean;
 }
 
 export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
