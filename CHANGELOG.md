@@ -81,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the progress dialog staying open when a session cannot resume. The app now offers to try again ([#3193](https://github.com/CARTAvis/carta-frontend/pull/3193)).
 * Fixed workspace saving and deleting, and region exports, being offered in read-only mode ([#3084](https://github.com/CARTAvis/carta-frontend/issues/3084)).
 * Fixed preferences, layouts, snippets and workspaces not being loaded or saved when the server does not store them, such as a backend run with `no_database`. They are now kept in the browser ([#3099](https://github.com/CARTAvis/carta-frontend/issues/3099)).
+* Fixed the cursor information and the channel map showing a velocity without a rest frequency, wavelengths in m as 0, "undefined" when the spectral axis is the x axis of the image, and wrong frequency and velocity labels for a velocity axis ([#3263](https://github.com/CARTAvis/carta-frontend/issues/3263)).
 * Fixed Gaussian and Hanning smoothing writing outside the memory of the profile when the window is wider than the profile ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).
 * Fixed Savitzky-Golay smoothing writing outside its window memory with an even kernel size ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).
 * Fixed memory use growing each time the transformation of a matched image is made ([#3194](https://github.com/CARTAvis/carta-frontend/pull/3194)).

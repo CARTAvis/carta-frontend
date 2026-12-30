@@ -57,6 +57,7 @@ import {
     displayVelocityFromRedshift,
     formattedArcsec,
     formattedFrequency,
+    formattedSpectralValue,
     frequencyFromVelocity,
     getAngleInRad,
     getDefaultWcsFormats,
@@ -855,14 +856,20 @@ export class FrameStore {
     getFreqWithChannel(channel: number) {
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
-        if (!spectralType || !this.channelInfo) {
+        if (!spectralType || !this.channelInfo || !isFinite(channel)) {
             return {spectralString: "", velocityString: "", freqString: ""};
         }
+        // On a swapped cube the channel is a pixel along the rendered spectral axis, not an index into the planes
+        const spectralValue = this.isSwappedZ ? (this.channelInfo.fromWCS ? this.getSpectralValuesInNativeWcs([channel])[0] : channel) : this.channelInfo.values[channel];
+        // AST converts between frequency and velocity with a made-up rest frequency when the image has none
+        const hasRestFreq = this.restFreqStore?.restFreqInHz !== undefined;
         const specsys = this.spectralAxis?.specsys;
         const spectralSystemSuffix = this.spectralSystem ? ` (${this.spectralSystem})` : "";
-        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${toFixed(this.channelInfo.values[channel], 4)} ${spectralType.unit ?? ""}`;
+        const values = this.channelInfo.values;
+        const axisScale = this.isSwappedZ || !values.length ? undefined : Math.max(...[values[0], values[Math.floor(values.length / 2)], values[values.length - 1]].filter(isFinite).map(Math.abs));
+        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${formattedSpectralValue(spectralValue, axisScale)} ${spectralType.unit ?? ""}`;
         if (spectralType.code === "FREQ") {
-            const freqVal = this.channelInfo.values[channel];
+            const freqVal = spectralValue;
             // convert frequency value to unit in GHz
             if (this.isSpectralCoordinateConvertible && this.spectralAxis?.type.unit !== SPECTRAL_DEFAULT_UNIT.get(SpectralType.FREQ)) {
                 const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, freqVal);
@@ -871,12 +878,12 @@ export class FrameStore {
                 }
             }
             // convert frequency to velocity
-            const velocityVal = this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, freqVal);
+            const velocityVal = hasRestFreq ? this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, freqVal) : undefined;
             if (velocityVal !== undefined && isFinite(velocityVal)) {
                 result.velocityString = `Velocity: ${toFixed(velocityVal, 4)} km/s`;
             }
         } else if (spectralType.code === "VRAD") {
-            const velocityVal = this.channelInfo.values[channel];
+            const velocityVal = spectralValue;
             // convert velocity value to unit in km/s
             if (this.isSpectralCoordinateConvertible && this.spectralAxis?.type.unit !== SPECTRAL_DEFAULT_UNIT.get(SpectralType.VRAD)) {
                 const velocityKMS = this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, velocityVal);
@@ -885,7 +892,7 @@ export class FrameStore {
                 }
             }
             // convert velocity to frequency
-            const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal);
+            const freqGHz = hasRestFreq ? this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal) : undefined;
             if (freqGHz !== undefined && isFinite(freqGHz)) {
                 result.freqString = `Frequency: ${formattedFrequency(freqGHz)}`;
             }
