@@ -1,7 +1,8 @@
 import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
+import * as _ from "lodash";
+import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
 
 import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
@@ -40,7 +41,7 @@ import {
     ZoomPoint
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, TILE_SIZE, TileService} from "services";
-import {AnimatorStore, AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
+import {AnimatorStore, AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, HookStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
@@ -236,6 +237,9 @@ export class FrameStore {
     public spatialTransformAST: AST.Mapping | null = null;
     private cursorMovementHandle: ReturnType<typeof setTimeout> | undefined = undefined;
     private readonly disposers: IReactionDisposer[] = [];
+    /** The contour levels of the latest plane that are complete */
+    private loadedContours: {plane: string; levels: Set<number>} = {plane: "", levels: new Set()};
+    private sentContourParameters: CARTA.SetContourParameters.$Properties | undefined;
     @observable public isDisposed = false;
 
     public restFreqStore: RestFreqStore;
@@ -1839,6 +1843,76 @@ export class FrameStore {
         );
 
         makeObservable(this);
+
+        // Triggers only on a change, or a hook that links the views of images would call itself forever.
+        // A matched image follows its reference, which reports for all of them.
+        this.disposers.push(
+            reaction(
+                () => {
+                    // An image export scales the zoom together with the image ratio
+                    const {imageRatio} = AppStore.Instance;
+                    return [this.zoomLevel, this.axisZoomLevel.x, this.axisZoomLevel.y].map(zoom => zoom / imageRatio);
+                },
+                () => {
+                    if (!this.spatialReference) {
+                        HookStore.Instance.trigger("zoomChanged", {fileId: this.frameInfo.fileId, zoom: this.zoomLevel});
+                    }
+                },
+                {equals: (zooms, nextZooms) => zooms.every((zoom, i) => Object.is(zoom, nextZooms[i]) || Math.abs(zoom - nextZooms[i]) <= 1e-9 * Math.abs(zoom))}
+            ),
+            reaction(
+                () => ({x: this.center.x, y: this.center.y}),
+                center => {
+                    if (!this.spatialReference) {
+                        HookStore.Instance.trigger("panChanged", {fileId: this.frameInfo.fileId, center});
+                    }
+                },
+                {equals: comparer.structural}
+            )
+        );
+
+        // The backend sends the value after the cursor has moved, or when the channel or polarization changes
+        this.disposers.push(
+            reaction(
+                () => {
+                    if (!this.cursorInfo?.isInsideImage || !(this.isPreview || this.isCursorValueCurrent)) {
+                        return undefined;
+                    }
+                    return {pixel: round2D(this.cursorInfo.posImageSpace), channel: this.channel, value: (this.previewCursorValue ?? this.cursorValue)?.value};
+                },
+                current => {
+                    if (current) {
+                        HookStore.Instance.trigger("cursorValueChanged", {fileId: this.frameInfo.fileId, posImage: this.cursorInfo?.posImageSpace, posWCS: this.cursorInfo?.infoWCS, value: current.value});
+                    }
+                },
+                {equals: comparer.structural}
+            )
+        );
+
+        // An animation sets the channel and polarization without setChannels
+        this.disposers.push(
+            reaction(
+                () => this.requiredChannel,
+                channel => HookStore.Instance.trigger("channelChanged", {fileId: this.frameInfo.fileId, channel, stokes: this.requiredStokes})
+            ),
+            reaction(
+                () => this.requiredStokes,
+                stokes => HookStore.Instance.trigger("stokesChanged", {fileId: this.frameInfo.fileId, stokes})
+            ),
+            reaction(
+                () => {
+                    const {color, thickness, dashMode, isVisible, isColormapEnabled, colormap, isColormapInverted, colormapBias, colormapContrast} = this.contourConfig;
+                    return {color, thickness, dashMode, isVisible, isColormapEnabled, colormap, isColormapInverted, colormapBias, colormapContrast};
+                },
+                style => HookStore.Instance.trigger("contourStyleChanged", {fileId: this.frameInfo.fileId, ...style}),
+                {equals: comparer.structural}
+            ),
+            reaction(
+                () => [this.spectralCoordinate, this.spectralSystem, this.isRestFrameEnabled ? this.restFrameRedshift : null],
+                ([coordinate, system, restFrameRedshift]) => HookStore.Instance.trigger("spectralAxisChanged", {fileId: this.frameInfo.fileId, coordinate, system, restFrameRedshift}),
+                {equals: comparer.shallow}
+            )
+        );
     }
 
     @action public dispose = () => {
@@ -3271,6 +3345,31 @@ export class FrameStore {
                 this.contourStores.delete(level);
             }
         });
+
+        this.noteLoadedContours(processedData);
+    }
+
+    /** The levels of one plane come one by one, and the levels of the plane before are still held then, so the contour progress can't tell when all are new. */
+    private noteLoadedContours({channel, stokes, progress, contourSets}: ReturnType<typeof ProtobufProcessing.processContourData>) {
+        const plane = `${channel}/${stokes}`;
+        if (this.loadedContours.plane !== plane) {
+            this.loadedContours = {plane, levels: new Set()};
+        }
+        const hasAllContoursAlready = this.hasContoursOfPlane;
+        if (progress === 1) {
+            contourSets?.forEach(({level}) => level != null && this.loadedContours.levels.add(level));
+        }
+        if (!hasAllContoursAlready && this.hasContoursOfPlane) {
+            HookStore.Instance.trigger("contoursLoaded", {fileId: this.frameInfo.fileId, channel, stokes, levels: this.contourConfig.levels.slice()});
+            // The last level may have nothing to draw
+            AppStore.Instance.setCanvasUpdated();
+        }
+    }
+
+    /** Whether every contour level of the plane that is shown has arrived. */
+    get hasContoursOfPlane(): boolean {
+        const {plane, levels} = this.loadedContours;
+        return plane === `${this.channel}/${this.stokes}` && this.contourConfig.levels.every(level => levels.has(level));
     }
 
     @action updateFromVectorOverlayData(vectorOverlayData: CARTA.VectorOverlayTileData.$Properties) {
@@ -3553,6 +3652,7 @@ export class FrameStore {
                 const posSecondaryImage = transformPoint(frame.spatialTransformAST, posImageSpace, false);
                 frame.cursorInfo = frame.getCursorInfo(posSecondaryImage);
             }
+            HookStore.Instance.trigger("cursorMoved", {fileId: this.frameInfo.fileId, posImage: this.cursorInfo?.posImageSpace, posWCS: this.cursorInfo?.infoWCS});
         }
         this.isCursorMoving = true;
         clearTimeout(this.cursorMovementHandle);
@@ -3718,7 +3818,13 @@ export class FrameStore {
             compressionLevel: preferenceStore.contourCompressionLevel,
             contourChunkSize: preferenceStore.contourChunkSize
         };
+        // The backend sends no contours for the settings that it already has
+        if (!_.isEqual(contourParameters, this.sentContourParameters)) {
+            this.loadedContours.levels.clear();
+        }
+        this.sentContourParameters = _.cloneDeep(contourParameters);
         this.backendService.setContourParameters(contourParameters);
+        HookStore.Instance.trigger("contourConfigApplied", {fileId: this.frameInfo.fileId, levels: this.contourConfig.levels});
     };
 
     @action clearContours = (shouldUpdateBackend: boolean = true) => {
@@ -3733,7 +3839,14 @@ export class FrameStore {
             };
             this.backendService.setContourParameters(contourParameters);
         }
+        this.sentContourParameters = undefined;
+        const isShown = this.contourConfig.isEnabled;
         this.contourConfig.setEnabled(false);
+        this.loadedContours.levels.clear();
+        // Closing an image clears its contours without telling the backend
+        if (shouldUpdateBackend && isShown) {
+            HookStore.Instance.trigger("contoursCleared", {fileId: this.frameInfo.fileId});
+        }
     };
 
     @action applyVectorOverlay = () => {
@@ -3768,6 +3881,7 @@ export class FrameStore {
         if (this.backendService.setVectorOverlayParameters(parameters)) {
             this.vectorOverlayStore.setRequested(parameters);
         }
+        HookStore.Instance.trigger("vectorOverlayApplied", {fileId: this.frameInfo.fileId});
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
@@ -4188,6 +4302,7 @@ export class FrameStore {
         if (!shouldSkipUpdatePreviewData) {
             this.updatePreviewDataGenerator.next();
         }
+        HookStore.Instance.trigger("pvPreviewUpdated", {fileId: this.frameInfo.previewSourceFileId});
     };
 
     @action setIntensityUnit = (intensityUnitStr: string) => {

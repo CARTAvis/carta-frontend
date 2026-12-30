@@ -2,7 +2,7 @@ import {type MockInstance, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, PreferenceKeys} from "enums";
-import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, PreferenceStore} from "stores";
+import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, HookStore, PreferenceStore} from "stores";
 import {type ProcessedColumnData} from "utilities";
 
 /*
@@ -420,5 +420,56 @@ describe("online catalog rows", () => {
 
         expect(CatalogStore.Instance.plotImageOverlay(CATALOG_FILE_ID)).toBe(true);
         expect(sent).toEqual([]);
+    });
+});
+
+describe("catalog hooks", () => {
+    afterEach(() => HookStore.Instance.clear());
+
+    test("catalogFilterChanged fires once the filtered rows are here, and not for more rows", () => {
+        openFileCatalog();
+        const changed = rs.fn();
+        HookStore.Instance.set("filter", "catalogFilterChanged", changed);
+        CatalogStore.Instance.requestSortedRows(CATALOG_FILE_ID, "FLUX", CARTA.SortingType.Ascending);
+        expect(changed).not.toHaveBeenCalled();
+        respond();
+        expect(changed.mock.calls).toEqual([[{catalogId: CATALOG_FILE_ID}]]);
+
+        CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
+        respond();
+        expect(changed).toHaveBeenCalledTimes(1);
+    });
+
+    test("catalogFilterChanged fires for a catalog that is sorted without the backend", () => {
+        openOnlineCatalog();
+        const changed = rs.fn();
+        HookStore.Instance.set("filter", "catalogFilterChanged", changed);
+        CatalogStore.Instance.requestSortedRows(CATALOG_FILE_ID, "FLUX", CARTA.SortingType.Ascending);
+        expect(changed).toHaveBeenCalledTimes(1);
+    });
+
+    test("catalogOverlayChanged fires when the overlay is drawn and removed, not when it is drawn again", () => {
+        openFileCatalog();
+        const shown: unknown[] = [];
+        HookStore.Instance.set("overlay", "catalogOverlayChanged", ({catalogId, isShown, xAxis}) => shown.push([catalogId, isShown, xAxis]));
+        const overlay = {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.ICRS};
+        CatalogStore.Instance.plotImageOverlay(CATALOG_FILE_ID, overlay);
+        CatalogStore.Instance.plotImageOverlay(CATALOG_FILE_ID, overlay);
+        CatalogStore.Instance["removeImageOverlay"](CATALOG_FILE_ID);
+        expect(shown).toEqual([
+            [CATALOG_FILE_ID, true, "RA"],
+            [CATALOG_FILE_ID, false, CatalogOverlay.NONE]
+        ]);
+    });
+
+    test("catalogSelectionChanged fires only when other points are selected", () => {
+        const profileStore = openFileCatalog();
+        CatalogStore.Instance["addLoadedCatalog"](CATALOG_FILE_ID, IMAGE as any, profileStore);
+        const selected: number[][] = [];
+        HookStore.Instance.set("selection", "catalogSelectionChanged", ({selectedIndices}) => selected.push(selectedIndices));
+        profileStore.setSelectedPointIndices([1, 2], false);
+        profileStore.setSelectedPointIndices([1, 2], false);
+        profileStore.setSelectedPointIndices([], false);
+        expect(selected).toEqual([[1, 2], []]);
     });
 });

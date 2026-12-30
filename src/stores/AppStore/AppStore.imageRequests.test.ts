@@ -129,6 +129,34 @@ describe("AppStore requests that make moment and PV images", () => {
         );
     });
 
+    test("report the images when the source can make the next ones", async () => {
+        const isIdle = {moment: false, pv: false};
+        const source = Object.assign({}, frame, {
+            addMomentImage: rs.fn(),
+            addPvImage: rs.fn(),
+            resetMomentRequestState: () => (isIdle.moment = true),
+            resetPvRequestState: () => (isIdle.pv = true)
+        }) as unknown as FrameStore;
+        rs.spyOn(appStore, "addFrame").mockReturnValue(true);
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([{frameInfo: {fileId: 9}} as unknown as FrameStore]);
+        rs.spyOn(appStore.backendService, "requestMoment").mockResolvedValue({success: true, openFileAcks: [{fileId: 9}]} as CARTA.MomentResponse.$Properties);
+        rs.spyOn(appStore.backendService, "requestPV").mockResolvedValue({success: true, openFileAck: {fileId: 9}} as CARTA.PvResponse.$Properties);
+        // The events of the tests before this one
+        await new Promise(resolve => setTimeout(resolve));
+        const seen: unknown[] = [];
+        rs.spyOn(appStore.hooks, "trigger").mockImplementation((event, payload) => void seen.push([event, payload, {...isIdle}]));
+
+        await appStore.requestMoment(momentMessage, source);
+        await new Promise(resolve => setTimeout(resolve));
+        await appStore.requestPV(pvMessage, source, true);
+        await new Promise(resolve => setTimeout(resolve));
+
+        expect(seen).toEqual([
+            ["momentGenerated", {fileId: 5, momentImageIds: [9]}, {moment: true, pv: false}],
+            ["pvGenerated", {fileId: 5, pvImageId: 9}, {moment: true, pv: true}]
+        ]);
+    });
+
     describe("record the plane of the source", () => {
         /** A source on channel 2 and Stokes 1, which shows channel 0 and Stokes 0 once the request is sent. */
         const movingSource = () => Object.assign({}, frame, {requiredChannel: 2, requiredStokes: 1, addMomentImage: rs.fn(), addPvImage: rs.fn(), resetFitting: rs.fn(), addFittingModelImage: rs.fn()}) as unknown as FrameStore;

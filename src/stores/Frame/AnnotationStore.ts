@@ -47,6 +47,7 @@ export class PointAnnotationStore extends RegionStore {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = getUniqueTimestamp();
         makeObservable(this);
+        this.watchStyle(this.getAnnotationStyles);
     }
 
     @action setPointShape = (pointShape: CARTA.PointAnnotationShape) => {
@@ -102,6 +103,7 @@ export class TextAnnotationStore extends RegionStore {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = getUniqueTimestamp();
         makeObservable(this);
+        this.watchStyle(this.getAnnotationStyles);
     }
 
     @action setText = (text: string) => {
@@ -190,6 +192,7 @@ export class VectorAnnotationStore extends RegionStore {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         makeObservable(this);
         this.modifiedTimestamp = getUniqueTimestamp();
+        this.watchStyle(this.getAnnotationStyles);
     }
 
     @action setPointerWidth = (pointerWidth: number) => {
@@ -262,6 +265,8 @@ export class CompassAnnotationStore extends RegionStore {
         this.modifiedTimestamp = getUniqueTimestamp();
         this.setLength(controlPoints[1].x, true);
         makeObservable(this);
+        // The length is the shape of a compass, which regionChanged reports
+        this.watchStyle(() => _.omit(this.getAnnotationStyles(), "length"));
     }
 
     @action setLabel = (label: string, isNorth: boolean) => {
@@ -475,6 +480,7 @@ export class RulerAnnotationStore extends RegionStore {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         this.modifiedTimestamp = getUniqueTimestamp();
         makeObservable(this);
+        this.watchStyle(this.getAnnotationStyles);
     }
 
     @action setFontSize = (fontSize: number) => {

@@ -2,13 +2,13 @@ import {Colors, type IconName} from "@blueprintjs/core";
 import type * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {throttle} from "lodash";
-import {action, computed, flow, makeObservable, observable} from "mobx";
+import {action, comparer, computed, flow, makeObservable, observable, reaction} from "mobx";
 
 import {CoordinateMode, PreferenceKeys, RegionOpacity} from "enums";
 import type {CustomIconName} from "icons/CustomIcons";
 import {IsValidWcsPoint, type Point2D} from "models";
 import {type BackendService} from "services";
-import {AppStore, PreferenceStore, WidgetsStore} from "stores";
+import {AppStore, HookStore, PreferenceStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {
     add2D,
@@ -540,12 +540,32 @@ export class RegionStore {
             this.rotation = this.controlPoints.length === 2 ? this.getLineAngle(this.controlPoints[0], this.controlPoints[1]) : 0;
         }
         this.modifiedTimestamp = getUniqueTimestamp();
+
+        this.watchStyle(() => [this.name, this.color, this.lineWidth, this.dashLength, this.isLocked, this.opacity]);
+    }
+
+    /** An annotation watches its own style too, at the end of its constructor, because it has no such style before that. */
+    protected watchStyle(getStyle: () => unknown) {
+        reaction(
+            getStyle,
+            () => {
+                // A region that is still being drawn has a negative ID
+                if (this.regionId > CURSOR_REGION_ID) {
+                    HookStore.Instance.trigger("regionStyleChanged", {fileId: this.fileId, region: this});
+                }
+            },
+            {equals: comparer.structural}
+        );
     }
 
     @action setRegionId = (id: number) => {
         const previousRegionId = this.regionId;
         this.regionId = id;
         this.activeFrame?.frameRegionSet?.replaceRegionId(previousRegionId, id);
+        // A new region has a temporary negative ID until the backend gives it one
+        if (previousRegionId < 0 && id > 0) {
+            HookStore.Instance.trigger("regionCreated", {fileId: this.fileId, region: this});
+        }
     };
 
     @action setCenter = (p: Point2D, shouldSkipUpdate = false) => {
@@ -957,6 +977,9 @@ export class RegionStore {
                     AppStore.Instance.resetRegionSpectralProfileProgress(this.regionId);
                     await this.backendService.setRegion(this.fileId, this.regionId, this, isRequestingPreview);
                     console.log("Region updated");
+                    if (!isRequestingPreview) {
+                        HookStore.Instance.trigger("regionChanged", {fileId: this.fileId, region: this});
+                    }
                 } catch (err) {
                     console.error(err);
                 }

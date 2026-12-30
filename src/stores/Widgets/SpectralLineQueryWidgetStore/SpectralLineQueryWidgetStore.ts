@@ -7,6 +7,7 @@ import {RedshiftType, SpectralLineHeaders, SpectralLineQueryRangeType, SpectralL
 import {type Persisted, type WorkspaceConfigurableWidget, type WorkspaceLayoutConfigurable, type WorkspaceSpectralLineQueryResult, type WorkspaceSpectralLineQueryWidgetConfig} from "models";
 import {SplatalogueService} from "services";
 import {AppStore, type ControlHeader} from "stores";
+import {HookStore} from "stores/Hook/HookStore";
 import {
     booleanFiltering,
     fromRowRanges,
@@ -368,6 +369,7 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
                 this.filterNum = 0;
                 this.appliedFilters.clear();
                 this.shownQuery = {frequencyRange: [freqMHzFrom, freqMHzTo], intensityLimit};
+                HookStore.Instance.trigger("spectralLineQueryCompleted", {results: ack});
             } else {
                 this.resetQueryContents();
             }

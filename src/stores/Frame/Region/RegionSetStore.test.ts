@@ -20,6 +20,11 @@ rs.mock("stores", () => ({
             updateExportRegionIndexes: rs.fn()
         }
     },
+    HookStore: {
+        Instance: {
+            trigger: rs.fn()
+        }
+    },
     PreferenceStore: {
         Instance: {
             lowBandwidthMode: false
@@ -54,6 +59,7 @@ rs.mock("models", () => ({
 }));
 
 import {Transform2D} from "models";
+import {HookStore} from "stores";
 
 import {RegionSetStore} from "./RegionSetStore";
 import {CURSOR_REGION_ID} from "./RegionStore";
@@ -464,6 +470,64 @@ describe("RegionSetStore restoring an existing region", () => {
         expect(region).toBeUndefined();
         expect(regionSet.regions.length).toBe(before);
         expect(BACKEND_SERVICE.removeRegion).not.toHaveBeenCalled();
+    });
+});
+
+describe("RegionSetStore hooks", () => {
+    const getRegionEvents = () => (HookStore.Instance.trigger as Mock).mock.calls.filter(([event]) => event === "regionCreated" || event === "regionRemoved").map(([event, payload]) => [event, payload.region?.regionId ?? payload.regionId]);
+
+    beforeEach(() => {
+        rs.clearAllMocks();
+        rs.spyOn(console, "log").mockImplementation(rs.fn());
+    });
+
+    test("a drawn region is reported once it is finished and has its ID", async () => {
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+        const region = regionSet.addRectangularRegion({x: 1, y: 1}, 0, 0, true);
+        region.beginCreating();
+        expect(getRegionEvents()).toEqual([]);
+
+        await region.endCreating();
+        expect(getRegionEvents()).toEqual([["regionCreated", 100]]);
+
+        regionSet.deleteRegion(region);
+        expect(getRegionEvents()).toEqual([
+            ["regionCreated", 100],
+            ["regionRemoved", 100]
+        ]);
+    });
+
+    test("regionSelected fires for each change of the selection, however it is made", () => {
+        const {regionSet, first, second} = MakeRegionSet();
+        const getSelections = () => (HookStore.Instance.trigger as Mock).mock.calls.filter(([event]) => event === "regionSelected").map(([, {region, regionIds}]) => [region.regionId, regionIds]);
+        regionSet.selectSingleRegion(first);
+        regionSet.selectSingleRegion(first);
+        regionSet.toggleRegionSelection(second);
+        regionSet.setFocusedRegion(first);
+        regionSet.clearSelection();
+        regionSet.setSelectionByIds([1, 2], 2);
+        expect(getSelections()).toEqual([
+            [1, [1]],
+            [2, [1, 2]],
+            [1, [1, 2]],
+            [2, [1, 2]]
+        ]);
+    });
+
+    test("a drawing that is dropped is not reported", () => {
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+        regionSet.deleteRegion(regionSet.addRectangularRegion({x: 1, y: 1}, 0, 0, true));
+        expect(getRegionEvents()).toEqual([]);
+    });
+
+    test("a region from addRegionAsync and an imported region are reported once", async () => {
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any, BACKEND_SERVICE as any);
+        await regionSet.addRegionAsync(CARTA.RegionType.POINT, [{x: 1, y: 1}]);
+        regionSet.addExistingRegion([{x: 1, y: 1}], 0, CARTA.RegionType.POINT, 7, "", "#123456", 2, [0], true);
+        expect(getRegionEvents()).toEqual([
+            ["regionCreated", 100],
+            ["regionCreated", 7]
+        ]);
     });
 });
 

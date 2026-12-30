@@ -5,6 +5,7 @@ import {AppToaster, ErrorToast, WarningToast} from "components/Shared";
 import {CatalogDatabase, type CatalogSystemType, CatalogType, DialogId, RadiusUnits, SystemType, TelemetryAction} from "enums";
 import {type CatalogInfo, type WCSPoint2D, type WorkspaceCatalogQuerySource} from "models";
 import {AppStore, CatalogOnlineQueryConfigStore, CatalogOnlineQueryProfileStore, CatalogStore, MirrorSiteStore} from "stores";
+import {HookStore} from "stores/Hook/HookStore";
 import {CatalogApiProcessing, convertRadius, type VizierResource} from "utilities";
 import {CATALOG_MIRROR_URLS, CATALOG_MIRRORS_BY_DATABASE} from "utilities/catalog/constants";
 
@@ -449,6 +450,7 @@ export class CatalogApiService {
         const profileStore = CatalogStore.Instance.catalogProfileStores.get(fileId);
         TelemetryService.Instance.addTelemetryEntry(TelemetryAction.CatalogLoading, {column: profileStore?.catalogHeader.length, row: profileStore?.catalogInfo.dataSize, remote: true});
         AppStore.Instance.dialogStore.hideDialog(DialogId.OnlineDataQuery);
+        HookStore.Instance.trigger("onlineCatalogQueryCompleted", {results: profileStore});
     }
 
     public resetCancelTokenSource(type: CatalogDatabase) {
