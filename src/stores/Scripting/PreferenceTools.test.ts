@@ -26,13 +26,15 @@ describe("preferences for scripts", () => {
 
     test("read the values in effect, and what a script can do with each", () => {
         expect(store.getPreferences(["theme", "astColor", "codeSnippetsEnabled"])).toEqual({
-            theme: {value: "auto", isSessionOnly: false, scope: "user"},
-            astColor: {value: "auto-blue", isSessionOnly: false, scope: "session"},
-            codeSnippetsEnabled: {value: false, isSessionOnly: false, scope: "none"}
+            theme: {label: "Global: theme", accepts: "one of: auto, light, dark", value: "auto", isSessionOnly: false, scope: "user"},
+            astColor: {label: "WCS overlay: color", accepts: "a color, such as #808080 or auto-blue, which fits the theme", value: "auto-blue", isSessionOnly: false, scope: "session"},
+            codeSnippetsEnabled: {label: undefined, accepts: "true or false", value: false, isSessionOnly: false, scope: "none"}
         });
         const all = store.getPreferences();
         expect(Object.keys(all).length).toBeGreaterThan(90);
         expect(Object.values(all).every(({value}) => value !== null)).toBe(true);
+        const unclear = Object.keys(all).filter(name => all[name].accepts.includes("a value that"));
+        expect(unclear).toEqual([]);
         expect(() => store.getPreferences(["theme", "lastUsedFolder"])).toThrow(expect.objectContaining({reason: "unknown_preference", parameter: "names[1]"}));
         expect(() => store.getPreferences(["toString"])).toThrow(expect.objectContaining({reason: "unknown_preference"}));
     });
@@ -43,7 +45,7 @@ describe("preferences for scripts", () => {
         stored.mockClear();
         await store.setPreference("regionLineWidth", 6, {isSessionOnly: true});
         expect(stored).not.toHaveBeenCalled();
-        expect(valueOf("regionLineWidth")).toEqual({value: 6, isSessionOnly: true, scope: "session"});
+        expect(valueOf("regionLineWidth")).toMatchObject({value: 6, isSessionOnly: true, scope: "session"});
         await store.resetPreferences(["regionLineWidth"], {isSessionOnly: true});
         expect(valueOf("regionLineWidth")).toMatchObject({value: 4, isSessionOnly: false});
 
@@ -103,7 +105,7 @@ describe("preferences for scripts", () => {
         ["GPUTileCache", 300, "must be a whole number of at least 256, a multiple of 256"],
         ["scalingGamma", 5000, "must be a number of at least 0.01, of at most 10"],
         ["astGridVisible", "yes", "must be true or false"],
-        ["colormap", "rainbows", "a value that the Preferences dialog offers"],
+        ["colormap", "rainbows", "must be the name of a color map, such as viridis"],
         ["layout", "Other", "There is no layout"],
         ["percentile", null, "of at most 100"]
     ])("refuse %s = %j", async (name, value, message) => {

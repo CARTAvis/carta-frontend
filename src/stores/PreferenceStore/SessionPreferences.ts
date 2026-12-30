@@ -16,7 +16,7 @@ interface SessionPreference {
     /** Returns the value in effect, as the getter of the preference gives it. */
     valueOf: (preferences: PreferenceStore) => unknown;
     /** Returns whether a saved value can be applied. A value must also pass the preferences schema when the schema has the key. */
-    isValid?: (value: unknown) => boolean;
+    isValid?: ((value: unknown) => boolean) & {choices?: readonly unknown[]};
 }
 
 /** The name of the custom colormap, as RenderConfigStore.COLOR_MAPS_CUSTOM. That store imports the stores, which import this module. */
@@ -28,6 +28,7 @@ export const PERCENTILE_CLIP = "percentile";
 function isBoolean(value: unknown): boolean {
     return typeof value === "boolean";
 }
+isBoolean.choices = [true, false];
 
 function isColor(value: unknown): boolean {
     return typeof value === "string" && tinycolor(value).isValid();
@@ -41,8 +42,8 @@ function isColormap(value: unknown): boolean {
     return typeof value === "string" && COLOR_MAPS_ALL.includes(value);
 }
 
-function isOneOf(values: readonly unknown[]): (value: unknown) => boolean {
-    return value => values.includes(value);
+function isOneOf(choices: readonly unknown[]): ((value: unknown) => boolean) & {choices: readonly unknown[]} {
+    return Object.assign((value: unknown) => choices.includes(value), {choices});
 }
 
 /**

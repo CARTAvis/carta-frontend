@@ -1,4 +1,5 @@
 import Ajv from "ajv";
+import {CARTA} from "carta-protobuf";
 import {comparer, flowResult} from "mobx";
 
 import {AppToaster} from "components/Shared/toaster";
@@ -22,6 +23,16 @@ interface SchemaProperty {
     exclusiveMinimum?: number;
     multipleOf?: number;
 }
+
+/** What a preference can be, where the schema does not say it. */
+const DESCRIPTIONS: Partial<Record<PreferenceKeys, string>> = {
+    [PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING]: "the sum of 1 for the sky, 2 for the spectral axis and 4 for the color scale, or 0 for no matching",
+    [PreferenceKeys.SILENT_FILE_SORTING_STRING]: "+ or - and one of date, filename, type and size, such as -date",
+    [PreferenceKeys.LAYOUT]: "the name of a layout",
+    [PreferenceKeys.REGION_TYPE]: `one of: ${[CARTA.RegionType.POINT, CARTA.RegionType.LINE, CARTA.RegionType.POLYLINE, CARTA.RegionType.RECTANGLE, CARTA.RegionType.ELLIPSE, CARTA.RegionType.ANNULUS, CARTA.RegionType.POLYGON].map(type => `${type} (${CARTA.RegionType[type].toLowerCase()})`).join(", ")}`,
+    [PreferenceKeys.STATISTICS]: "a list of the numbers of extra statistics: 19 (median), 20 (median absolute deviation), 21 (interquartile range), 22 (first quartile), 23 (third quartile)",
+    [PreferenceKeys.CATALOG_TABLE_SEPARATOR_POSITION]: "a percentage of the height, such as 60%"
+};
 
 const MAX_SHOWN_CHANGES = 5;
 const NOTICE_MS = 10_000;
@@ -72,6 +83,10 @@ const PERMISSIONS: Partial<Record<PreferenceKeys, (preferences: PreferenceStore)
 };
 
 export interface ScriptingPreference {
+    /** The name as the user knows it, such as "Render: NaN color". */
+    label?: string;
+    /** What the preference can be, such as "a number of at least 0.5, of at most 10". */
+    accepts: string;
     /** The value in effect. */
     value: unknown;
     /** Whether the value is for this session only, in place of the value that the user has stored. */
@@ -93,6 +108,10 @@ function readerOf(name: string): ((preferences: PreferenceStore) => unknown) | u
     return Object.hasOwn(PERMISSIONS, name) ? PERMISSIONS[name as PreferenceKeys] : undefined;
 }
 
+function labelOf(key: PreferenceKeys): string | undefined {
+    return (SESSION_PREFERENCES[key] ?? USER_PREFERENCES[key])?.label;
+}
+
 function textOf(value: unknown): string | undefined {
     if (typeof value === "boolean") {
         return value ? "on" : "off";
@@ -107,7 +126,7 @@ function showChanges(preferenceStore: PreferenceStore, keys: PreferenceKeys[], b
         if (comparer.structural(before[i], after)) {
             return [];
         }
-        const label = (SESSION_PREFERENCES[key] ?? USER_PREFERENCES[key])?.label ?? key;
+        const label = labelOf(key) ?? key;
         // The number of a WCS matching means nothing to the user.
         const [from, to] = key === PreferenceKeys.GLOBAL_AUTO_WCS_MATCHING ? [] : [textOf(before[i]), textOf(after)];
         return [from && to ? `${label}, from ${from} to ${to}` : label];
@@ -145,15 +164,30 @@ function checkSession(key: PreferenceKeys, parameter: string) {
 function describe(key: PreferenceKeys): string {
     const scaling = getScalingForParameterPreference(key);
     const config = scaling === undefined ? undefined : getScalingParameterConfig(scaling as FrameScaling);
-    const {type, enum: choices, minimum, maximum, exclusiveMinimum, multipleOf} = {...SCHEMA.properties[key], ...(config && {minimum: config.min, maximum: config.max, exclusiveMinimum: undefined})};
+    const {
+        type,
+        enum: choices = SESSION_PREFERENCES[key]?.isValid?.choices,
+        minimum,
+        maximum,
+        exclusiveMinimum,
+        multipleOf
+    } = {...SCHEMA.properties[key], ...(config && {minimum: config.min, maximum: config.max, exclusiveMinimum: undefined})};
+    const special = DESCRIPTIONS[key];
+    if (special) {
+        return special;
+    }
+    if (type === "boolean" || choices?.every(choice => typeof choice === "boolean")) {
+        return "true or false";
+    }
     if (choices) {
         return `one of: ${choices.join(", ")}`;
     }
-    if (type === "boolean") {
-        return "true or false";
-    }
     if (type !== "integer" && type !== "number") {
-        return "a value that the Preferences dialog offers";
+        const isAllowed = SESSION_PREFERENCES[key]?.isValid;
+        if (isAllowed?.("#808080")) {
+            return `a color, such as #808080${isAllowed("auto-blue") ? " or auto-blue, which fits the theme" : ""}`;
+        }
+        return isAllowed?.("viridis") ? "the name of a color map, such as viridis" : "a value that the Preferences dialog offers";
     }
     const limits = [
         minimum === undefined ? "" : `of at least ${minimum}`,
@@ -186,6 +220,8 @@ export function getPreferences({preferenceStore}: AppStore, names?: string[] | n
         keys.map(key => [
             key,
             {
+                label: labelOf(key),
+                accepts: describe(key),
                 value: readerOf(key)?.(preferenceStore) ?? null,
                 isSessionOnly: preferenceStore.sessionPreferences.has(key),
                 scope: Object.hasOwn(PERMISSIONS, key) ? "none" : Object.hasOwn(SESSION_PREFERENCES, key) ? "session" : "user"

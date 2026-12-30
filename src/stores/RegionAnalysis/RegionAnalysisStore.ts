@@ -172,7 +172,7 @@ export class RegionAnalysisStore {
     private readonly cubeRequests = new Map<FrameStore, number>();
     /** The cube histograms that a lost connection interrupted, until their images are there again */
     private lostCubeWishes: AnalysisWish[] = [];
-    /** The images whose cursor has moved. Their value under the cursor is shown, also without a widget. */
+    /** The images that show a value under the cursor, or whose cursor has moved. They need the value also without a widget. */
     private readonly cursorImages = new Set<FrameStore>();
     /** The basic statistics and the quantiles that make the shown statistics together */
     private readonly shownParts = new Map<string, {basic?: ShownPart<BasicValues>; quantiles?: ShownPart<QuantileValues>}>();
@@ -887,6 +887,7 @@ export class RegionAnalysisStore {
         const {animatorStore} = this.appStore;
         const isAnimatingStokes = animatorStore.isServerAnimationActive && animatorStore.animationMode === AnimationMode.STOKES;
         if (regionId === RegionId.CURSOR && ((isAnimatingStokes && wish.isFollowingStokes) || stokes === frame.requiredStokes)) {
+            this.cursorImages.add(frame);
             frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, channel, point.value ?? 0);
         }
     }

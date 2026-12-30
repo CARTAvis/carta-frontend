@@ -630,6 +630,16 @@ describe("RegionAnalysisStore", () => {
             expect(frame.setCursorValue).toHaveBeenCalledWith({x: 1, y: 2}, 0, 1.5);
         });
 
+        test("the cursor keeps a value of the shown channel when no widget shows its profile any more", () => {
+            profiles = want(RegionId.CURSOR, profile("x"));
+            store.refresh();
+            answer(1, {point: {x: 1, y: 2, value: 4}});
+            profiles = new Map();
+            frame.requiredChannel = 1;
+            store.refresh();
+            expect(sent().at(-1)).toMatchObject({plane: {channel: 1}, point: {profiles: []}});
+        });
+
         test("profiles of one polarization come together, and the value is that of the shown polarization", () => {
             profiles = want(RegionId.CURSOR, profile("Qx"), profile("Qy", {mip: 4, start: 100, end: 601}));
             store.refresh();
