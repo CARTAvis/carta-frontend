@@ -46,3 +46,8 @@
 .custom-colormap-middle {
     display: flex;
 }
+
+// Keep the title of the first group away from the search field.
+.colormap-select-popover .#{$ns}-menu > .#{$ns}-menu-header:first-child > h6 {
+    padding-top: 8px;
+}
