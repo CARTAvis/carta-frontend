@@ -14,7 +14,7 @@ import {type HistogramAxis} from "stores/RegionAnalysis/HistogramAxes";
 import {histogramKey} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {RenderConfigWidgetStore} from "stores/Widgets";
-import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, withUnit} from "utilities";
+import {CLIP_RULE_TEXTS, formatNumber, getColorForTheme, getHistogramEnds, getHistogramPlotData, type HistogramPlotData, isClipRule, scaleValue, withUnit} from "utilities";
 
 import {type MultiPlotProps} from "../Shared/LinePlot/PlotContainer/PlotContainerComponent";
 
@@ -353,7 +353,8 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             }
         }
 
-        const setSelectedRange = appStore.maskEditor.receiverOf(frame, frame.requiredStokes, this.plotData);
+        const ends = getHistogramEnds(logPlot?.histogram ?? histogram, {min: linePlotProps.xMin, max: linePlotProps.xMax}, axisX);
+        const setSelectedRange = appStore.maskEditor.receiverOf(frame, frame.requiredStokes, ends);
         if (setSelectedRange) {
             Object.assign(linePlotProps, {selectingMode: LinePlotSelectingMode.HORIZONTAL, setSelectedRange, graphClicked: undefined, graphRightClicked: undefined});
         }

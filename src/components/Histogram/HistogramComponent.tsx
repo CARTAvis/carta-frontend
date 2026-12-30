@@ -11,7 +11,7 @@ import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {histogramKey, type ShownHistogram, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {HistogramWidgetStore} from "stores/Widgets";
-import {binarySearchByX, formatNumber, getColorForTheme, getHistogramPlotData, type HistogramPlotData, withUnit} from "utilities";
+import {binarySearchByX, formatNumber, getColorForTheme, getHistogramEnds, getHistogramPlotData, type HistogramPlotData, withUnit} from "utilities";
 
 import {HistogramToolbarComponent} from "./HistogramToolbarComponent/HistogramToolbarComponent";
 
@@ -272,7 +272,8 @@ export class HistogramComponent extends React.Component<WidgetProps> {
             this.currentLinePlotProps = linePlotProps;
         }
 
-        const setSelectedRange = appStore.maskEditor.receiverOf(frame, stokesOfCoordinate(frame, this.widgetStore.coordinate), this.plotData);
+        const ends = getHistogramEnds(this.histogramData, {min: this.currentLinePlotProps.xMin, max: this.currentLinePlotProps.xMax}, this.widgetStore.axisX);
+        const setSelectedRange = appStore.maskEditor.receiverOf(frame, stokesOfCoordinate(frame, this.widgetStore.coordinate), ends);
         const selectingProps = setSelectedRange && {selectingMode: LinePlotSelectingMode.HORIZONTAL, setSelectedRange};
         const markers = this.widgetStore.isMeanRmsVisible ? genMeanRmsMarkers(this.currentHistogram, appStore.isDarkTheme) : [];
 

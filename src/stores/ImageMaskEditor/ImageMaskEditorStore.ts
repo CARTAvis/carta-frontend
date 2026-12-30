@@ -5,9 +5,6 @@ import {AppToaster, ErrorToast} from "components/Shared";
 import {ImageViewSettingsPanelTabs} from "enums";
 import {type FrameStore, type ImageMask, maskProblemOf} from "stores/Frame";
 
-/** A drag that ends so close to the first or the last value of a histogram means no limit there, as a part of the range of the histogram. */
-const EDGE_FRACTION = 0.01;
-
 /** What the user enters in the Mask tab of the image view settings. The image changes only when it is applied. */
 export class ImageMaskEditorStore {
     @observable private selectedFileId: number | undefined = undefined;
@@ -116,17 +113,16 @@ export class ImageMaskEditorStore {
     /**
      * Returns what takes the range of a drag in a histogram, or undefined when the histogram is not of the chosen image and polarization.
      *
-     * @param extent - the first and the last value of the histogram
+     * @param ends - the values where the plot has the ends of the histogram
      */
-    receiverOf(frame: FrameStore, stokes: number | undefined, extent: {xMin: number; xMax: number} | null | undefined): ((min: number, max: number) => void) | undefined {
-        if (!this.isSelecting || frame !== this.frame || stokes !== this.stokes || !extent) {
+    receiverOf(frame: FrameStore, stokes: number | undefined, ends: {min: number; max: number} | undefined): ((min: number, max: number) => void) | undefined {
+        if (!this.isSelecting || frame !== this.frame || stokes !== this.stokes || !ends) {
             return undefined;
         }
-        const {xMin, xMax} = extent;
-        const margin = (xMax - xMin) * EDGE_FRACTION;
         return action((min: number, max: number) => {
-            this.min = min <= xMin + margin ? "" : shorten(min, xMax - xMin);
-            this.max = max >= xMax - margin ? "" : shorten(max, xMax - xMin);
+            // A drag to the edge of the plot ends just outside of it.
+            this.min = min <= ends.min ? "" : shorten(min, max - min);
+            this.max = max >= ends.max ? "" : shorten(max, max - min);
             this.isSelecting = false;
         });
     }
@@ -181,8 +177,8 @@ export class ImageMaskEditorStore {
     }
 }
 
-/** Writes a value with the digits that a drag can choose, about a thousandth of the range of the histogram. */
+/** Writes a limit with the digits that a drag over this range can choose, and at least three of its own on a logarithmic axis. */
 function shorten(value: number, range: number): string {
-    const decimals = 3 - Math.floor(Math.log10(range || 1));
+    const decimals = 2 - Math.floor(Math.log10(Math.min(Math.abs(value) || range, range)));
     return Number(decimals >= 0 && decimals <= 100 ? value.toFixed(decimals) : value.toPrecision(4)).toString();
 }

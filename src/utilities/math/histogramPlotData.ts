@@ -54,3 +54,22 @@ export function getHistogramPlotData(histogram: CARTA.Histogram.$Properties | nu
 
     return {values, xMin: values[0].x, xMax: values[values.length - 1].x, yMin, yMax};
 }
+
+/**
+ * Returns the values where a plot has the ends of a histogram, in the unit of the image. A plot of the whole histogram ends at the middle of its
+ * first and last bin. A plot that shows more has the ends of these bins, and one that is zoomed in does not show the ends.
+ *
+ * @param shown - The range of the plot
+ * @param axis - The axis that the bins of the histogram have the same width on. Left out for the usual bins
+ */
+export function getHistogramEnds(histogram: CARTA.Histogram.$Properties | null | undefined, shown: {min?: number; max?: number}, axis?: Pick<NonlinearAxis, "toPosition" | "toValue">): {min: number; max: number} | undefined {
+    const {bins, firstBinCenter, binWidth} = histogram ?? {};
+    if (!bins?.length || firstBinCenter == null || binWidth == null) {
+        return undefined;
+    }
+    const at = (bin: number) => (axis ? axis.toValue(firstBinCenter + binWidth * bin) : firstBinCenter + binWidth * bin);
+    const last = bins.length - 1;
+    const [start, end] = [at(-0.5), at(last + 0.5)];
+    const {min = at(0), max = at(last)} = shown;
+    return {min: min <= at(0) ? Math.max(min, start) : start, max: max >= at(last) ? Math.min(max, end) : end};
+}

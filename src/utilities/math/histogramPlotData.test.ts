@@ -1,4 +1,4 @@
-import {getHistogramPlotData} from "./histogramPlotData";
+import {getHistogramEnds, getHistogramPlotData} from "./histogramPlotData";
 
 describe("getHistogramPlotData", () => {
     const histogram = {firstBinCenter: 0.5, binWidth: 1, bins: [4, 2, 7, 1, 3]};
@@ -73,5 +73,26 @@ describe("getHistogramPlotData", () => {
         const axis = {toPosition: (value: number) => value / 10, toValue: (position: number) => position * 10};
         expect(getHistogramPlotData(histogram, undefined, axis)?.values.map(({x}) => x)).toEqual([5, 15, 25, 35, 45]);
         expect(getHistogramPlotData(histogram, {min: 15, max: 25}, axis)).toMatchObject({xMin: 15, xMax: 25});
+    });
+});
+
+describe("getHistogramEnds", () => {
+    // The first bin is from 0 to 1, and the last one from 4 to 5.
+    const histogram = {firstBinCenter: 0.5, binWidth: 1, bins: [1, 2, 3, 4, 5]};
+
+    test.each([
+        ["the whole histogram", {min: 0.5, max: 4.5}, {min: 0.5, max: 4.5}],
+        ["no range", {}, {min: 0.5, max: 4.5}],
+        ["more than the histogram", {min: -3, max: 9}, {min: 0, max: 5}],
+        ["a part of it", {min: 1, max: 2}, {min: 0, max: 5}],
+        ["a part of the first bin", {min: 0.2, max: 0.4}, {min: 0.2, max: 5}]
+    ])("a plot of %s", (_name, shown, ends) => {
+        expect(getHistogramEnds(histogram, shown)).toEqual(ends);
+    });
+
+    test("bins on another axis, and no bins", () => {
+        const axis = {toPosition: (value: number) => value / 10, toValue: (position: number) => position * 10};
+        expect(getHistogramEnds(histogram, {min: 12, max: 60}, axis)).toEqual({min: 0, max: 50});
+        expect(getHistogramEnds({bins: []}, {})).toBeUndefined();
     });
 });

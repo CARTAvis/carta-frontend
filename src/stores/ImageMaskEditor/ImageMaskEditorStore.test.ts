@@ -32,7 +32,7 @@ describe("ImageMaskEditorStore", () => {
     let editor: ImageMaskEditorStore;
     const selectDockedWidgetTab = rs.fn();
     const store = (frame: ReturnType<typeof createFrame>) => frame as unknown as FrameStore;
-    const extent = {xMin: 0, xMax: 10};
+    const ends = {min: 0, max: 10};
 
     beforeEach(() => {
         frames = [createFrame(0), createFrame(1)];
@@ -99,19 +99,33 @@ describe("ImageMaskEditorStore", () => {
     });
 
     test("takes the range from the histogram of the chosen image and polarization, once", () => {
-        expect(editor.receiverOf(store(frames[0]), 0, extent)).toBeUndefined();
+        expect(editor.receiverOf(store(frames[0]), 0, ends)).toBeUndefined();
         editor.selectImage(1);
         editor.selectStokes(14);
         editor.toggleSelecting();
         // Render Configuration shows this histogram now.
         expect(selectDockedWidgetTab).toHaveBeenCalledWith("render-config");
         expect([session.activeFrame, frames[1].requiredStokes]).toEqual([frames[1], 14]);
-        expect(editor.receiverOf(store(frames[0]), 14, extent)).toBeUndefined();
-        expect(editor.receiverOf(store(frames[1]), 0, extent)).toBeUndefined();
+        expect(editor.receiverOf(store(frames[0]), 14, ends)).toBeUndefined();
+        expect(editor.receiverOf(store(frames[1]), 0, ends)).toBeUndefined();
 
-        editor.receiverOf(store(frames[1]), 14, extent)?.(1.23456, 9.99);
+        editor.receiverOf(store(frames[1]), 14, ends)?.(1.23456, 10.01);
         expect([editor.min, editor.max, editor.isSelecting]).toEqual(["1.23", "", false]);
         expect(applyMasks).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        // The lowest values of an image with a few bright ones
+        [5.206, 711.15, 5.9, 712, ["5.9", ""]],
+        [5.206, 711.15, 10.034, 40.26, ["10", "40.3"]],
+        [5.206, 711.15, 9.8712, 12.3456, ["9.87", "12.35"]],
+        // A logarithmic axis
+        [1e-5, 1, 2.3456e-5, 0.9, ["0.0000235", "0.9"]],
+        [-3, 3, 0, 4, ["0", ""]]
+    ])("a histogram from %s to %s, and a drag from %s to %s", (first, last, min, max, limits) => {
+        editor.toggleSelecting();
+        editor.receiverOf(store(frames[0]), 0, {min: first, max: last})?.(min, max);
+        expect([editor.min, editor.max]).toEqual(limits);
     });
 
     test("stops the selection for another image", () => {
