@@ -243,7 +243,7 @@ export class AnimatorStore {
         };
 
         this.isAnimationActive = true;
-        this.serverAnimatedFrames = [activeFrame, ...activeFrame.spectralSiblings];
+        this.serverAnimatedFrames = activeFrame.spectralGroup;
         const playbackId = ++this.lastPlaybackId;
         // The user can stop the animation, and start another one, before the backend answers.
         const isStale = () => !this.isAnimationActive || playbackId !== this.lastPlaybackId;
@@ -303,13 +303,7 @@ export class AnimatorStore {
             appStore.backendService.stopAnimation(stopMessage);
 
             frame.setChannels(frame.channel, frame.stokes, true);
-
-            const updates = [{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}];
-            // Update any sibling channels
-            frame.spectralSiblings.forEach(siblingFrame => {
-                updates.push({frame: siblingFrame, channel: siblingFrame.requiredChannel, stokes: siblingFrame.requiredStokes});
-            });
-            appStore.updateChannels(updates);
+            appStore.planeRequests.sendNow(frame.spectralGroup);
         }
     };
 
@@ -335,7 +329,7 @@ export class AnimatorStore {
             const appStore = AppStore.Instance;
             const frame = appStore.activeFrame;
             const {axis, length} = this.animatedSlider;
-            if (!frame || !appStore.isChosenPlaneShown(frame)) {
+            if (!frame || !frame.isChosenPlaneShown) {
                 return;
             }
             const nextState = getNextPlaybackState(frame.axisPlaces.required.get(axis) ?? 0, length, this.step, this.playMode, this.animationDirection);

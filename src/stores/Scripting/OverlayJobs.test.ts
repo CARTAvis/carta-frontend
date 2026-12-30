@@ -57,7 +57,7 @@ describe("overlay jobs", () => {
             isImageAvailable: () => true,
             backendService: {connectionStatus: ConnectionStatus.ACTIVE},
             animatorStore: state,
-            updateChannels: rs.fn((updates: {frame: FrameStore; channel: number}[]) => runInAction(() => updates.forEach(update => (update.frame.channel = update.channel))))
+            planeRequests: {sendNow: rs.fn((frames: FrameStore[]) => runInAction(() => frames.forEach(image => (image.channel = image.requiredChannel))))}
         };
         const partOf = (more: CARTA.PartOfResult.$Properties = {}): CARTA.PartOfResult.$Properties => ({plane: {fileId: 7, channel: frame.channel, stokes: {index: 0}}, part: 0, isLast: true, outcome: {}, ...more});
         return {
@@ -142,7 +142,7 @@ describe("overlay jobs", () => {
         const {store, appStore, frame} = createSession();
         runInAction(() => (frame.requiredChannel = 2));
         const {id} = await store.startContours(7, {levels: [1]});
-        expect(appStore.updateChannels).toHaveBeenCalledWith([{frame, channel: 2, stokes: 0}]);
+        expect(appStore.planeRequests.sendNow).toHaveBeenCalledWith([frame]);
         store.cancelJob(id);
         expect(store.getJob(id).status).toBe("cancelled");
         expect(frame.contourConfig.isEnabled).toBe(false);

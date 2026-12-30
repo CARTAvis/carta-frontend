@@ -372,7 +372,7 @@ export class AnimationJob extends ScriptingJob {
             const [channel, stokes] = mode === AnimationMode.CHANNEL ? [position, frame.requiredStokes] : [frame.requiredChannel, isStored ? position : frame.polarizations[position]];
             frame.setChannels(channel, stokes, true);
             // The animation starts at the shown channel, so do not wait for the throttled update.
-            appStore.updateChannels([frame, ...frame.spectralSiblings].map(image => ({frame: image, channel: image.requiredChannel, stokes: image.requiredStokes})));
+            appStore.planeRequests.sendNow(frame.spectralGroup);
         }
     }
 

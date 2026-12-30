@@ -131,7 +131,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
         if (frame && nearestIndex !== undefined && isFinite(nearestIndex) && nearestIndex >= 0 && nearestIndex < frame.numChannels) {
             frame.setChannel(nearestIndex);
             if (!_.isEqual(frame, appStore.activeFrame)) {
-                appStore.setChannelsByFrame(frame);
+                appStore.planeRequests.sendSoon(frame);
             }
         }
     };

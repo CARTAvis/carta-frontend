@@ -194,7 +194,7 @@ export async function setClip(appStore: AppStore, fileId: number, settings: Clip
             await applyClipRegion(appStore, frame, regionId);
         }
     }
-    await when(() => (!renderConfig.isClipRulePending && frame.isChosenPlaneShown) || !canWait());
+    await when(() => frame.isRangeKnown || !canWait());
     if (percentile !== undefined && !RenderConfigStore.isPercentileValid(percentile) && renderConfig.clipRule === null) {
         // The GUI shows it as a custom range.
         renderConfig.setPercentileRank(-1);

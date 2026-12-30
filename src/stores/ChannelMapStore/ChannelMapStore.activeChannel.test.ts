@@ -25,6 +25,9 @@ function createPagedMap() {
             frameInfo: {fileInfoExtended: {depth: 12}},
             shown: {channel: 0},
             renderConfig: {isRangeOfChannel: true, isClipRulePending: false},
+            get isRangeKnown() {
+                return frame.shown.channel === frame.requiredChannel && !frame.renderConfig.isClipRulePending;
+            },
             setChannel: (channel: number) => {
                 channelsSet[index].push(channel);
                 runInAction(() => (frame.requiredChannel = channel));

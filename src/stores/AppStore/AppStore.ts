@@ -120,6 +120,7 @@ import {
 import {maskRangeMessageOf, regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {ImageMaskEditorStore} from "stores/ImageMaskEditor/ImageMaskEditorStore";
 import {LastSessionStore} from "stores/LastSession/LastSessionStore";
+import {PlaneRequests} from "stores/PlaneRequests/PlaneRequests";
 import {ClipRegionFollower} from "stores/RegionAnalysis/ClipRegionFollower";
 import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
 import {histogramKey, RegionAnalysisStore, type ShownHistogram, type ShownStatistics, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
@@ -142,7 +143,6 @@ import {
     getExportFileName,
     getPasteRegionOffset,
     hasDrive,
-    limitRate,
     markAsScriptingMap,
     type NewReleases,
     offsetPointsToAvoidCollision,
@@ -178,12 +178,6 @@ interface ViewUpdate {
     frame: FrameStore;
     tiles: TileCoordinate[];
     focusPoint: Point2D;
-}
-
-interface ChannelUpdate {
-    frame: FrameStore;
-    channel: number;
-    stokes: number;
 }
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
@@ -396,6 +390,7 @@ export class AppStore {
     @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<string, ShownHistogram>>> = new Map();
     readonly regionAnalyses = new RegionAnalysisStore(this);
     readonly sessionRestore = new SessionRestoreStore(this);
+    readonly planeRequests = new PlaneRequests(this);
     readonly maskEditor = new ImageMaskEditorStore(this);
     readonly axesDialog = new AxesDialogStore(this);
     /** Why lines of an image are missing, as the user was told */
@@ -2425,74 +2420,7 @@ export class AppStore {
     private static readonly CursorThrottleTime = 200;
     private static readonly CursorThrottleTimeRotated = 100;
     private static readonly ImageThrottleTime = 50;
-    private static readonly ImageChannelThrottleTime = 500;
     private static readonly RequirementsCheckInterval = 200;
-
-    @action updateChannels = (updates: ChannelUpdate[]) => {
-        if (!updates || !updates.length) {
-            return;
-        }
-
-        for (const update of updates) {
-            const frame = update.frame;
-            if (!frame) {
-                return;
-            }
-
-            const isSameStokes = frame.stokes === update.stokes;
-            frame.channel = update.channel;
-            frame.stokes = update.stokes;
-
-            if (!this.isImageAvailable(frame)) {
-                continue;
-            }
-
-            const quality = this.preferenceStore.imageCompressionQuality;
-            if (this.channelMapStore.isChannelMapEnabled) {
-                // The backend must know the map before the new channel. Otherwise it drops the tiles that it still owes. A map of an
-                // image without a plane, such as after a reconnect, sends the plane first. A map of another Stokes has to come after its plane.
-                const {fileId} = frame.frameInfo;
-                const isPlaneKnown = this.tileService.hasPlane(fileId);
-                if (this.channelMapStore.streamedFrames.includes(frame) && (isSameStokes || !this.tileService.isChannelMapShown(fileId))) {
-                    this.channelMapStore.requestChannels();
-                }
-                if (isPlaneKnown || !this.tileService.hasPlane(fileId)) {
-                    this.tileService.requestTiles(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality}, true);
-                }
-            } else if (this.imageViewConfigStore.visibleFrames.includes(frame)) {
-                const [tiles, focusPoint] = frame.requiredTiles;
-                this.tileService.requestTiles(frame, {tiles, focusPoint, quality}, true);
-            } else {
-                this.tileService.requestTiles(frame, {tiles: [], focusPoint: {x: 0, y: 0}, quality}, true);
-            }
-        }
-    };
-
-    private throttledSetChannels = limitRate(this.updateChannels, AppStore.ImageChannelThrottleTime);
-
-    @action setChannelsByFrame = (frame: FrameStore) => {
-        if (frame) {
-            const updates: ChannelUpdate[] = [];
-            // Calculate if new data is required for the active channel
-            const isChannelUpdateRequired = frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes;
-            // Don't auto-update when animation is playing
-            if (!this.animatorStore.isAnimationActive && isChannelUpdateRequired) {
-                updates.push({frame: frame, channel: frame.requiredChannel, stokes: frame.requiredStokes});
-            }
-
-            // Update any sibling channels
-            frame.spectralSiblings.forEach(frame => {
-                const isSiblingUpdateRequired = frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes;
-                if (isSiblingUpdateRequired) {
-                    updates.push({frame, channel: frame.requiredChannel, stokes: frame.requiredStokes});
-                }
-            });
-
-            if (updates.length) {
-                this.throttledSetChannels(updates);
-            }
-        }
-    };
 
     private updateViews = (updates: ViewUpdate[]) => {
         for (const {frame, tiles, focusPoint} of updates) {
@@ -2712,7 +2640,6 @@ export class AppStore {
 
         // Throttled functions for use in autoruns
         const throttledSetViews = _.throttle(this.updateViews, AppStore.ImageThrottleTime);
-        const throttledSetChannels = limitRate(this.updateChannels, AppStore.ImageChannelThrottleTime);
         const throttledSetCursorRotated = _.throttle(this.setCursor, AppStore.CursorThrottleTimeRotated);
         const throttledSetCursor = _.throttle(this.setCursor, AppStore.CursorThrottleTime);
         // Low-bandwidth mode
@@ -2748,38 +2675,7 @@ export class AppStore {
             }
         });
 
-        // TODO: Move setChannels actions to AppStore and remove this autorun
-        // Update channels when manually changed
-        autorun(() => {
-            const updates: ChannelUpdate[] = [];
-
-            for (const visibleFrame of this.imageViewConfigStore.visibleFrames) {
-                if (visibleFrame) {
-                    // Calculate if new data is required for the active channel
-                    const isChannelUpdateRequired = visibleFrame.requiredChannel !== visibleFrame?.channel || visibleFrame.requiredStokes !== visibleFrame.stokes;
-                    // Don't auto-update when animation is playing
-                    if (!this.animatorStore.isAnimationActive && isChannelUpdateRequired) {
-                        updates.push({frame: visibleFrame, channel: visibleFrame.requiredChannel, stokes: visibleFrame.requiredStokes});
-                    }
-
-                    // Update any sibling channels
-                    visibleFrame.spectralSiblings.forEach(frame => {
-                        const isVisible = this.imageViewConfigStore.visibleFrames.includes(frame);
-                        const isSiblingUpdateRequired = frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes;
-                        if (!isVisible && isSiblingUpdateRequired) {
-                            updates.push({frame, channel: frame.requiredChannel, stokes: frame.requiredStokes});
-                        }
-                    });
-                }
-            }
-
-            if (updates.length) {
-                throttledSetChannels(updates);
-            } else {
-                // The images are back at the channels that they show.
-                throttledSetChannels.cancel();
-            }
-        });
+        this.planeRequests.follow();
 
         // Update cursor profiles
         autorun(() => {
@@ -3132,7 +3028,7 @@ export class AppStore {
             // Chosen while the image was opened
             this.setAxisPositions(frame, new Map()).catch(error => this.alertStore.showAlert(`Could not go to the selected place of ${frame.filename}: ${error.message}`));
         }
-        this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+        this.planeRequests.sendNow([frame]);
         if (frame.contourConfig?.isEnabled) {
             frame.applyContours();
         }
@@ -3195,11 +3091,6 @@ export class AppStore {
         return (await Promise.all([answer, isSet, isBack]))[0];
     }
 
-    /** Whether the backend has sent the plane that was chosen last for an image: its channel, Stokes and places on other axes. */
-    isChosenPlaneShown(frame: FrameStore): boolean {
-        return !frame.axisPlaces.isMoving && frame.channel === frame.requiredChannel && this.tileService.isPlaneShown(frame.frameInfo.fileId);
-    }
-
     /** Goes to another place on one axis for the user, who sees an error. Returns whether the image has the place. */
     async goToAxisPosition(frame: FrameStore, axis: number, index: number): Promise<boolean> {
         try {
@@ -3249,7 +3140,7 @@ export class AppStore {
                 this.warnAboutCoordinates(frame);
                 this.expectNewResults(frame);
                 // The old place stays on the screen until the tiles and the histogram of the new one are here.
-                this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+                this.planeRequests.sendNow([frame]);
                 this.channelMapStore.requestChannels();
                 this.updateCubeHistogram(frame);
             })
@@ -3263,7 +3154,7 @@ export class AppStore {
         this.expectNewResults(frame);
         if (!this.tileService.isPlaneShown(fileId)) {
             // The backend has cancelled the frame of the new plane.
-            this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+            this.planeRequests.sendNow([frame]);
         } else if (!this.channelMapStore.isChannelMapEnabled && this.imageViewConfigStore.visibleFrames.includes(frame)) {
             const [tiles, focusPoint] = frame.requiredTiles;
             this.updateViews([{frame, tiles, focusPoint}]);
@@ -4554,7 +4445,8 @@ export class AppStore {
     }
 
     /**
-     * Returns what the image view still waits for: "tiles", "channel", "axisPositions", "contours", "vectorOverlay", "catalogs" or "pvPreview".
+     * Returns what the image view still waits for. It has drawn everything when the list is empty and the canvas is still, which
+     * `waitForImageData` waits for. This is the last of three steps, after `isChosenPlaneShown` and `isRangeKnown` of an image. The list has "tiles", "channel", "axisPositions", "contours", "vectorOverlay", "catalogs" or "pvPreview".
      * "channel" means that an image does not show the plane that it is set to. Its tiles may not have been asked for yet.
      * For a channel map, it means that the clip range of the new page is not known yet.
      */

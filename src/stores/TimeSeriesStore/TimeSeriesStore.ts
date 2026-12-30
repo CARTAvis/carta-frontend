@@ -181,7 +181,7 @@ export class TimeSeriesStore {
             return false;
         }
         const {currentElement} = this;
-        return currentElement?.timeIndex === undefined || AppStore.Instance.isChosenPlaneShown(currentElement.frame);
+        return currentElement?.timeIndex === undefined || currentElement.frame.isChosenPlaneShown;
     }
 
     /** Switches the active image, and its time, to the given element of the series. */
@@ -228,7 +228,7 @@ export class TimeSeriesStore {
         this.coming = coming;
         const {tileService} = AppStore.Instance;
         const activate = action(() => {
-            if (this.coming === coming && coming.from === this.activeFrame && !AppStore.Instance.isChosenPlaneShown(element.frame)) {
+            if (this.coming === coming && coming.from === this.activeFrame && !element.frame.isChosenPlaneShown) {
                 return false;
             }
             if (this.coming === coming) {
@@ -250,7 +250,7 @@ export class TimeSeriesStore {
         if (isChannelAxis) {
             frame.setChannel(timeIndex);
             // Without the delay of the channel slider, so that a playback has its frame rate
-            appStore.updateChannels([frame, ...frame.spectralSiblings].map(image => ({frame: image, channel: image.requiredChannel, stokes: image.requiredStokes})));
+            appStore.planeRequests.sendNow(frame.spectralGroup);
             return;
         }
         void appStore.goToAxisPosition(frame, axis, timeIndex).then(isThere => {

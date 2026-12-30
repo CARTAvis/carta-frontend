@@ -4,10 +4,9 @@ const MOCK_APP_STORE = rs.hoisted(() => ({
     activeImage: null as any,
     setActiveImageById: rs.fn(),
     goToAxisPosition: rs.fn(),
-    updateChannels: rs.fn(),
+    planeRequests: {sendNow: rs.fn()},
     animatorStore: {stopAnimation: rs.fn()},
     logStore: {addError: rs.fn()},
-    isChosenPlaneShown: rs.fn((frame: {axisPlaces: {isMoving: boolean}}) => !frame.axisPlaces.isMoving),
     tileService: {frameStream: {subscribe: rs.fn()}}
 }));
 
@@ -39,10 +38,12 @@ const MakeTimeCube = (id: number, start: number | undefined, {length = 3, isChan
         ...MakeMockFrame(id, 1),
         filename: `cube${id}.fits`,
         frameInfo: {fileId: id},
-        spectralSiblings: [],
+        get spectralGroup(): unknown[] {
+            return [frame];
+        },
         channel: 0,
         requiredChannel: 0,
-        axisPlaces: {isMoving: false},
+        isChosenPlaneShown: true,
         timeAxis: {axis: 4, isChannelAxis, unit, times: Array.from({length}, (_, i) => ({value: hasValues ? i * 0.1 * 3 : undefined, mjdUtc: start === undefined ? undefined : start + i}))},
         requiredTimeIndex: 0
     };
@@ -63,7 +64,7 @@ describe("TimeSeriesStore", () => {
         store.clearMembers();
         MOCK_APP_STORE.activeImage = null;
         MOCK_APP_STORE.setActiveImageById.mockClear();
-        for (const mock of [MOCK_APP_STORE.goToAxisPosition, MOCK_APP_STORE.updateChannels, MOCK_APP_STORE.animatorStore.stopAnimation]) {
+        for (const mock of [MOCK_APP_STORE.goToAxisPosition, MOCK_APP_STORE.planeRequests.sendNow, MOCK_APP_STORE.animatorStore.stopAnimation]) {
             mock.mockReset();
         }
     });
@@ -185,10 +186,10 @@ describe("TimeSeriesStore", () => {
         test("are the channels of a member that has time as its channel axis", () => {
             const [cube, image] = [MakeTimeCube(1, 59000, {isChannelAxis: true}), MakeMockFrame(2, 58000)];
             mockMembers([image, cube], image);
-            MOCK_APP_STORE.updateChannels.mockImplementation(() => (cube.channel = cube.requiredChannel));
+            MOCK_APP_STORE.planeRequests.sendNow.mockImplementation(() => (cube.channel = cube.requiredChannel));
             store.setIndex(2);
             expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
-            expect(MOCK_APP_STORE.updateChannels).toHaveBeenCalledWith([expect.objectContaining({frame: cube, channel: 1})]);
+            expect(MOCK_APP_STORE.planeRequests.sendNow).toHaveBeenCalledWith([cube]);
             expect(MOCK_APP_STORE.goToAxisPosition).not.toHaveBeenCalled();
         });
 
@@ -203,7 +204,7 @@ describe("TimeSeriesStore", () => {
             });
             MOCK_APP_STORE.goToAxisPosition.mockImplementation(async () => {
                 cube.requiredTimeIndex = 2;
-                cube.axisPlaces.isMoving = true;
+                cube.isChosenPlaneShown = false;
                 return true;
             });
             store.setIndex(3);
@@ -214,17 +215,17 @@ describe("TimeSeriesStore", () => {
             store.setIndex(3);
             complete();
             expect(MOCK_APP_STORE.setActiveImageById).not.toHaveBeenCalled();
-            cube.axisPlaces.isMoving = false;
+            cube.isChosenPlaneShown = true;
             complete();
             expect(MOCK_APP_STORE.setActiveImageById.mock.calls).toEqual([[ImageType.FRAME, 1]]);
             expect(unsubscribe).toHaveBeenCalledTimes(1);
 
             // The user goes to another image in the meantime.
-            cube.axisPlaces.isMoving = true;
+            cube.isChosenPlaneShown = false;
             store.setIndex(2);
             MOCK_APP_STORE.activeImage = {type: ImageType.FRAME, store: MakeMockFrame(7, 58500)};
             expect(store.currentIndex).toBe(-1);
-            cube.axisPlaces.isMoving = false;
+            cube.isChosenPlaneShown = true;
             complete();
             expect(MOCK_APP_STORE.setActiveImageById).toHaveBeenCalledTimes(1);
         });
@@ -232,7 +233,7 @@ describe("TimeSeriesStore", () => {
         test("of another image are given up when the backend refuses one", async () => {
             const [cube, image] = [MakeTimeCube(1, 59000), MakeMockFrame(2, 58000)];
             mockMembers([image, cube], image);
-            cube.axisPlaces.isMoving = true;
+            cube.isChosenPlaneShown = false;
             MOCK_APP_STORE.tileService.frameStream.subscribe.mockReturnValue({unsubscribe: rs.fn()});
             MOCK_APP_STORE.goToAxisPosition.mockResolvedValue(false);
             store.setIndex(2);

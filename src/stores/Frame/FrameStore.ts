@@ -1576,6 +1576,11 @@ export class FrameStore {
         }
     }
 
+    /** The image and all that are spectrally matched to it. They change their channels together. */
+    get spectralGroup(): FrameStore[] {
+        return [this, ...this.spectralSiblings];
+    }
+
     @computed get spatialSiblings(): FrameStore[] {
         if (this.spatialReference) {
             const siblings: FrameStore[] = [];
@@ -1836,6 +1841,16 @@ export class FrameStore {
     @computed get isChosenPlaneShown(): boolean {
         const {shown, axisPlaces} = this;
         return this.isPreview || (!!shown && !shown.isOutdated && shown.channel === this.requiredChannel && shown.stokes === this.requiredStokes && !axisPlaces.isMoving && shown.placeKey === axisPlaces.placeKey);
+    }
+
+    /** Whether the clip range of the chosen plane is there too. The quantiles of a clip rule can come after the plane. */
+    @computed get isRangeKnown(): boolean {
+        return this.isChosenPlaneShown && !this.renderConfig.isClipRulePending;
+    }
+
+    /** Whether the plane that was chosen last still has to be asked for. `PlaneRequests` does it. */
+    get isPlaneDue(): boolean {
+        return this.requiredChannel !== this.channel || this.requiredStokes !== this.stokes;
     }
 
     /** The pixels of the file can be others now, so the shown plane has to arrive again. */

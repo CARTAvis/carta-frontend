@@ -209,9 +209,8 @@ function overlayFrameOf(appStore: AppStore, fileId: number, settings: unknown): 
 }
 
 function sendChannel(appStore: AppStore, frame: FrameStore) {
-    const {requiredChannel: channel, requiredStokes: stokes} = frame;
-    if (frame.channel !== channel || frame.stokes !== stokes) {
-        appStore.updateChannels([{frame, channel, stokes}]);
+    if (frame.isPlaneDue) {
+        appStore.planeRequests.sendNow([frame]);
     }
 }
 

@@ -6,7 +6,6 @@ import * as AnimationPlayback from "models/AnimationPlayback/AnimationPlayback" 
 const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
     MOCK_APP_STORE: {
         activeFrame: null as Record<string, unknown> | null,
-        isChosenPlaneShown: rs.fn(() => true),
         goToAxisPosition: rs.fn(async () => true),
         activeImageIndex: 3,
         imageViewConfigStore: {imageNum: 5},
@@ -148,12 +147,12 @@ describe("AnimatorStore animation mode", () => {
         const makeImage = (names: string[], energy = 0) => ({
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}},
             sliderAxes: names.map((name, i) => ({axis: 4 + i, name, length: 5})),
-            axisPlaces: {required: new Map(names.map((_, i) => [4 + i, energy]))}
+            axisPlaces: {required: new Map(names.map((_, i) => [4 + i, energy]))},
+            isChosenPlaneShown: true
         });
 
         beforeEach(() => {
             MOCK_APP_STORE.goToAxisPosition.mockClear();
-            MOCK_APP_STORE.isChosenPlaneShown.mockReturnValue(true);
         });
 
         test("goes on to the next place when the last one is shown, and stops with another image", () => {
@@ -161,10 +160,10 @@ describe("AnimatorStore animation mode", () => {
             MOCK_APP_STORE.activeFrame = image;
             store.setAnimationMode(AnimationMode.AXIS, "ENERGY");
             expect([store.animationMode, store.animatedAxis, store.isFrontendAnimationMode, store.shouldStartAnimationDisable]).toEqual([AnimationMode.AXIS, 4, true, false]);
-            MOCK_APP_STORE.isChosenPlaneShown.mockReturnValue(false);
+            image.isChosenPlaneShown = false;
             void store.startAnimation();
             expect(MOCK_APP_STORE.goToAxisPosition).not.toHaveBeenCalled();
-            MOCK_APP_STORE.isChosenPlaneShown.mockReturnValue(true);
+            image.isChosenPlaneShown = true;
             store.animate();
             expect(MOCK_APP_STORE.goToAxisPosition).toHaveBeenCalledWith(image, 4, 0);
 
@@ -275,12 +274,12 @@ describe("AnimatorStore channel playback", () => {
     let store: AnimatorStore;
     let replies: {resolve: () => void; reject: (error: Error) => void}[];
     const startAnimation = rs.fn(() => new Promise<void>((resolve, reject) => replies.push({resolve, reject})));
-    const updateChannels = rs.fn();
+    const sendNow = rs.fn();
 
     beforeEach(() => {
         replies = [];
         startAnimation.mockClear();
-        updateChannels.mockClear();
+        sendNow.mockClear();
         store = new AnimatorStore();
         rs.spyOn(store as any, "genAnimationFrames").mockReturnValue({firstFrame: {}, lastFrame: {}});
         rs.spyOn(console, "error").mockImplementation(() => {});
@@ -289,7 +288,7 @@ describe("AnimatorStore channel playback", () => {
                 startAnimation,
                 stopAnimation: rs.fn()
             },
-            updateChannels
+            planeRequests: {sendNow}
         });
         MOCK_APP_STORE.activeFrame = {
             frameInfo: {fileId: 0, fileInfoExtended: {depth: 10, stokes: 1, width: 10, height: 10}},
@@ -325,7 +324,7 @@ describe("AnimatorStore channel playback", () => {
         await start;
         expect(store.isAnimationActive).toBe(false);
         // The images go back to their own planes.
-        expect(updateChannels).toHaveBeenCalledTimes(1);
+        expect(sendNow.mock.calls).toEqual([[MOCK_APP_STORE.activeFrame.spectralGroup]]);
     });
 
     test("ignores the answer to an animation that the user stopped after another one started", async () => {

@@ -94,7 +94,22 @@ describe("setClip", () => {
         const animatorStore = observable({isAnimationActive: false});
         const region = {regionId: 5, isClosedRegion: true, regionType: 3, controlPoints: [], rotation: 0};
         const getRegion = (id: number) => [region, {...region, regionId: 6, isClosedRegion: false}].find(({regionId}) => regionId === id);
-        const frame = observable({frameInfo: {fileId: 3}, renderConfig, getRegion, regionSet: {regions: [region]}, shownChannel: 0, shownStokes: 0, isChosenPlaneShown: true}, {}, {deep: false});
+        const frame = observable(
+            {
+                frameInfo: {fileId: 3},
+                renderConfig,
+                getRegion,
+                regionSet: {regions: [region]},
+                shownChannel: 0,
+                shownStokes: 0,
+                isChosenPlaneShown: true,
+                get isRangeKnown(): boolean {
+                    return frame.isChosenPlaneShown && !renderConfig.isClipRulePending;
+                }
+            },
+            {},
+            {deep: false}
+        );
         const calculate = rs.fn(() => ({result: Promise.resolve({result: histogram})}));
         const store = new ScriptingStore({
             frames: [frame],

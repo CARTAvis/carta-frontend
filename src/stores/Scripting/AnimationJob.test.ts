@@ -27,7 +27,9 @@ describe("animation jobs", () => {
                 shownStokes: 0,
                 requiredChannel: 5,
                 requiredStokes: 0,
-                spectralSiblings: [],
+                get spectralGroup(): unknown[] {
+                    return [frame];
+                },
                 animationChannelRange: [0, 9],
                 setAnimationRange: action((range: number[]) => (frame.animationChannelRange = range)),
                 setChannels: action((channel: number, polarization: number) => Object.assign(frame, {requiredChannel: channel, requiredStokes: polarization}))
@@ -72,7 +74,7 @@ describe("animation jobs", () => {
                 isImageAvailable: () => true,
                 backendService: observable({connectionStatus: ConnectionStatus.ACTIVE}),
                 setActiveImageByIndex: action((index: number) => (appStore.activeImageIndex = index)),
-                updateChannels: action((updates: {frame: typeof frame; channel: number; stokes: number}[]) => updates.forEach(update => Object.assign(update.frame, {channel: update.channel, stokes: update.stokes})))
+                planeRequests: {sendNow: action((frames: (typeof frame)[]) => frames.forEach(image => Object.assign(image, {channel: image.requiredChannel, stokes: image.requiredStokes})))}
             },
             {},
             {deep: false}

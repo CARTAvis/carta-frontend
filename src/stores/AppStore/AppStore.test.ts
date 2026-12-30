@@ -1113,33 +1113,6 @@ describe("AppStore.updateViews", () => {
     });
 });
 
-describe("AppStore.updateChannels in a channel map", () => {
-    test("tells the backend the map before the new channel", () => {
-        const appStore = AppStore.Instance;
-        const frame = {frameInfo: {fileId: 3}, channel: 0, stokes: 0} as any;
-        const calls: string[] = [];
-        rs.spyOn(appStore.tileService, "requestTiles").mockImplementation(() => calls.push("plane"));
-        rs.spyOn(appStore.channelMapStore, "displayedFrame", "get").mockReturnValue(frame);
-        rs.spyOn(appStore.channelMapStore, "requestChannels").mockImplementation(() => calls.push("map"));
-        rs.spyOn(appStore.tileService, "hasPlane").mockReturnValue(true);
-        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = true));
-
-        appStore.updateChannels([{frame, channel: 5, stokes: 0}]);
-        appStore.updateChannels([{frame, channel: 6, stokes: 0}]);
-
-        expect(calls).toEqual(["map", "plane", "map", "plane"]);
-
-        // The backend would drop the tiles of another Stokes that it does not know yet.
-        calls.length = 0;
-        rs.spyOn(appStore.tileService, "isChannelMapShown").mockReturnValue(true);
-        appStore.updateChannels([{frame, channel: 6, stokes: 1}]);
-        expect(calls).toEqual(["plane"]);
-        expect(frame.channel).toBe(6);
-        runInAction(() => (appStore.channelMapStore.isChannelMapEnabled = false));
-        rs.restoreAllMocks();
-    });
-});
-
 describe("AppStore.showAdjacentChannel", () => {
     test.each([
         ["goes to the next panel of a channel map with a step", true, 5, [["setChannel", 9]]],
@@ -1961,24 +1934,6 @@ describe("AppStore after a reconnect", () => {
             expect(texts.filter(text => `${text}`.includes("coordinates"))).toEqual([expect.stringContaining("The coordinates of image0.fits change along an axis that is not shown")]);
         });
 
-        test("shows the chosen plane when it has the place, the channel and the tiles", async () => {
-            const frame = createTimeCube();
-            openImages(frame);
-            const isPlaneShown = rs.spyOn(tileService, "isPlaneShown").mockReturnValue(true);
-            const isShown = () => appStore.isChosenPlaneShown(frame);
-            runInAction(() => (frame.requiredChannel = frame.channel));
-            expect(isShown()).toBe(true);
-            runInAction(() => frame.requiredChannel++);
-            expect(isShown()).toBe(false);
-            runInAction(() => frame.requiredChannel--);
-            isPlaneShown.mockReturnValueOnce(false);
-            expect(isShown()).toBe(false);
-            const moved = appStore.setAxisPositions(frame, new Map([[3, 2]]));
-            expect(isShown()).toBe(false);
-            await moved;
-            expect(isShown()).toBe(true);
-        });
-
         test("stops the playback and tells the user when the backend refuses a place", async () => {
             const frame = createTimeCube();
             openImages(frame);
@@ -2015,12 +1970,14 @@ describe("AppStore after a reconnect", () => {
         const frame = createFrame(0);
         openImages(frame);
         setStatus(ConnectionStatus.ACTIVE);
-        appStore.updateChannels([{frame, channel: 2, stokes: 0}]);
+        runInAction(() => (frame.requiredChannel = 2));
+        appStore.planeRequests.sendNow([frame]);
         expect(requestTiles).toHaveBeenCalledTimes(1);
 
         setStatus(ConnectionStatus.CLOSED);
         expect(appStore.isImageAvailable(frame)).toBe(false);
-        appStore.updateChannels([{frame, channel: 3, stokes: 0}]);
+        runInAction(() => (frame.requiredChannel = 3));
+        appStore.planeRequests.sendNow([frame]);
         expect(requestTiles).toHaveBeenCalledTimes(1);
         // The restored image takes the last channel.
         expect(frame.channel).toBe(3);
