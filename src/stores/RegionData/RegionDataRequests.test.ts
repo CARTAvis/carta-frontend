@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
-import {RegionId} from "enums";
+import {Polarizations, RegionId} from "enums";
 import {BackendService} from "services";
 import {type FrameStore} from "stores/Frame";
 import {SpectralProfileStore} from "stores/SpectralProfileStore/SpectralProfileStore";
@@ -44,8 +44,8 @@ describe("RegionDataRequests", () => {
         return requirements.get(FILE_ID);
     };
     const sendStats = (values: CARTA.RegionStatsData.$Properties) => BackendService.Instance.statsStream.next(new CARTA.RegionStatsData({fileId: FILE_ID, regionId: REGION_ID, channel: 1, stokes: 0, ...values}));
-    const setProfile = (statsType: CARTA.StatsType, values: number[], progress: number) =>
-        runInAction(() => profiles.setProfile({coordinate: "z", statsType, values: new Float32Array(values), progress} as Parameters<SpectralProfileStore["setProfile"]>[0]));
+    const setProfile = (statsType: CARTA.StatsType, values: number[], progress: number, coordinate = "z") =>
+        runInAction(() => profiles.setProfile({coordinate, statsType, values: new Float32Array(values), progress} as Parameters<SpectralProfileStore["setProfile"]>[0]));
 
     beforeEach(() => {
         runInAction(() => {
@@ -101,6 +101,16 @@ describe("RegionDataRequests", () => {
 
         expect([...(await profile)]).toEqual([1, 2, 3]);
         expect(getSpectral()).toBeUndefined();
+    });
+
+    test("a profile of the polarization before is not given for the current one", async () => {
+        // A widget still has the complete profile of "z" from before the change
+        setProfile(MEAN, [9, 9, 9], 1);
+        const frameOfQ = {...frame, requiredPolarization: Polarizations.Q} as unknown as FrameStore;
+        const profile = requests.requestSpectralProfile(frameOfQ, REGION_ID, MEAN, "z");
+        expect(sentSpectral?.spectralProfiles).toEqual([{coordinate: "Qz", statsTypes: [MEAN]}]);
+        setProfile(MEAN, [1, 2, 3], 1, "Qz");
+        expect([...(await profile)]).toEqual([1, 2, 3]);
     });
 
     test("the profile of a point is its values", async () => {

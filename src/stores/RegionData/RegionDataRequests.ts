@@ -2,6 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {runInAction, when} from "mobx";
 
 import {RegionId} from "enums";
+import {FULL_POLARIZATIONS} from "models";
 import {BackendService} from "services";
 import {type FrameStore} from "stores/Frame";
 import {type SpectralProfileStore} from "stores/SpectralProfileStore/SpectralProfileStore";
@@ -77,7 +78,7 @@ export class RegionDataRequests {
     }
 
     /** @throws an error when the region has no spectral profile, or when it or the image is closed before the answer. */
-    async requestSpectralProfile(frame: FrameStore, regionId: number, statsType: CARTA.StatsType, coordinate: string): Promise<Float32Array | Float64Array> {
+    async requestSpectralProfile(frame: FrameStore, regionId: number, statsType: CARTA.StatsType, requestedCoordinate: string): Promise<Float32Array | Float64Array> {
         const fileId = frame.frameInfo.fileId;
         const region = frame.getRegion(regionId);
         const isPoint = region?.regionType === CARTA.RegionType.POINT;
@@ -87,6 +88,9 @@ export class RegionDataRequests {
         if (!isPoint && !region?.isClosedRegion) {
             throw new Error(`Region ${regionId} does not exist, or is not a point or a closed shape`);
         }
+        // Profiles of "z" stay marked as complete when the polarization changes, so ask for the polarization by name.
+        const polarization = FULL_POLARIZATIONS.get(frame.requiredPolarization);
+        const coordinate = requestedCoordinate === "z" && polarization ? `${polarization}z` : requestedCoordinate;
         // The backend gives the values at a point as their sum.
         const type = isPoint ? CARTA.StatsType.Sum : statsType;
         const getProfile = () => this.host.spectralProfilesOf(fileId, regionId)?.getProfile(coordinate, type);
