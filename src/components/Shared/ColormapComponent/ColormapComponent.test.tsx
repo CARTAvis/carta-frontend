@@ -247,26 +247,28 @@ describe("custom colormaps of the user", () => {
         const onCustomSelect = rs.fn();
         open({onCustomSelect});
         expect(names()[0]).toBe("paper");
-        expect(names().slice(-2)).toEqual(["velocity", "Add custom..."]);
+        expect(names().slice(-3)).toEqual(["velocity", "paper", "Add custom..."]);
         fireEvent.click(screen.getByText("velocity"));
         expect(onCustomSelect).toHaveBeenCalledWith(velocity);
     });
 
     test("leave the favorites with the cross", () => {
         open();
+        // Only the item in the favorites has the cross.
         fireEvent.click(screen.getByRole("button", {name: "Remove from favorites"}));
+        expect(names()[0]).not.toBe("paper");
         expect(names().slice(-3)).toEqual(["velocity", "paper", "Add custom..."]);
         expect(PreferenceStore.Instance.customColormaps[1].favorite).toBeUndefined();
     });
 
     test("have an item for colors that are not in the list", () => {
         open({selectedColormap: "custom", custom: {start: "#000000", end: "#00ff00"}});
-        expect(names().slice(-3)).toEqual(["custom", "velocity", "Add custom..."]);
+        expect(names().slice(-4)).toEqual(["custom", "velocity", "paper", "Add custom..."]);
     });
 
     test("have no such item for the colors of the list", () => {
         open({selectedColormap: "custom", custom: {start: "#0000FF", middle: "#ffffff", end: "#ff0000", gamma: 1}});
-        expect(names().slice(-2)).toEqual(["velocity", "Add custom..."]);
+        expect(names().slice(-3)).toEqual(["velocity", "paper", "Add custom..."]);
         expect(names()).not.toContain("custom");
     });
 
