@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the ends of some contours fading out.
+* Fixed the errors of integrated intensities of absorption lines being negative in spectral line fits.
 * Fixed the image changing at an uneven rate while the channel slider is dragged, sometimes twice in a short time.
 * Fixed the colors of a channel map changing shortly after a new page is shown.
 * Fixed the Image View Settings scrolling the tabs and the settings together. The window is also high enough now to show all tabs.
@@ -298,6 +300,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the image of a popped-out image viewer not following zooming, panning and resizing while the main window is hidden, such as on another macOS desktop ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 ### Changed
+* Changed the build: Emscripten, Docker and Singularity are not needed any more. The WebAssembly module, now written in Rust, is part of the repository.
 * Changed the question of the browser before leaving CARTA: it comes only if an image is open, and not at a sign-out.
 * Shown values have no exponent any more between 0.001 and 100000: `0.159476` instead of `1.59476e-1`. This is in the cursor information, the profiles and their axes, the statistics and the other widgets. Whole numbers are shown with all digits. The preference "Notation of values" brings the exponent back with "Scientific". Exported files are as before ([#3176](https://github.com/CARTAvis/carta-frontend/issues/3176)).
 * Images that are matched in raster scaling have their clip range converted between units, such as from Jy/beam to K. Before, they shared the bare numbers. Images whose units have no conversion can no longer be matched in raster scaling ([carta#261](https://github.com/CARTAvis/carta/issues/261)).
