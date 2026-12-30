@@ -90,8 +90,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the image changing at an uneven rate while the channel slider is dragged, sometimes twice in a short time.
 * Fixed the Image View Settings scrolling the tabs and the settings together. The window is also high enough now to show all tabs.
-* Fixed the state of the connection and the notices at the top right leaving a narrow window.
+* Fixed the state of the connection and the notices at the top right leaving a narrow window. The toolbar scrolls sideways instead, and fades out where more tools are hidden.
 * Fixed regions being removed when matching to a reference image that cannot show them. They are kept, with a message, and come back when the matching stops.
 * Fixed the results of an image fit pairing sizes in arcsec with the wrong ones in pixels. For images with non-square pixels, the values in the image are listed apart.
 * Fixed the page freezing on wide-field images when the tolerance of the WCS overlay is below 0.5%, and changes of the tolerance not being drawn at once ([#451](https://github.com/CARTAvis/carta-frontend/issues/451)).

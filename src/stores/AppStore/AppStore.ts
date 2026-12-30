@@ -141,6 +141,7 @@ import {
     getExportFileName,
     getPasteRegionOffset,
     hasDrive,
+    limitRate,
     markAsScriptingMap,
     type NewReleases,
     offsetPointsToAvoidCollision,
@@ -2442,7 +2443,7 @@ export class AppStore {
         }
     };
 
-    private throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
+    private throttledSetChannels = limitRate(this.updateChannels, AppStore.ImageChannelThrottleTime);
 
     @action setChannelsByFrame = (frame: FrameStore) => {
         if (frame) {
@@ -2681,7 +2682,7 @@ export class AppStore {
 
         // Throttled functions for use in autoruns
         const throttledSetViews = _.throttle(this.updateViews, AppStore.ImageThrottleTime);
-        const throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
+        const throttledSetChannels = limitRate(this.updateChannels, AppStore.ImageChannelThrottleTime);
         const throttledSetCursorRotated = _.throttle(this.setCursor, AppStore.CursorThrottleTimeRotated);
         const throttledSetCursor = _.throttle(this.setCursor, AppStore.CursorThrottleTime);
         // Low-bandwidth mode
@@ -2744,6 +2745,9 @@ export class AppStore {
 
             if (updates.length) {
                 throttledSetChannels(updates);
+            } else {
+                // The images are back at the channels that they show.
+                throttledSetChannels.cancel();
             }
         });
 

@@ -29,6 +29,7 @@ export * from "./math2d/math2d";
 export * from "./parsing/parsing";
 export * from "./path/path";
 export * from "./Processed/Processed";
+export * from "./rate_limit/rate_limit";
 export * from "./region/region";
 export * from "./region/simpleShapePointEdit";
 export * from "./releases/releases";
