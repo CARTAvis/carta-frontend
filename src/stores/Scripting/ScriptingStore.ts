@@ -9,6 +9,7 @@ import {CatalogOverlayJob, type CatalogOverlaySettings} from "./CatalogOverlayJo
 import {CodeJob} from "./CodeJob";
 import {ContourJob, type ContourJobSettings} from "./ContourJob";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {type SimbadQuery, SimbadQueryJob, type VizierQuery, VizierQueryJob, type VizierSearch, VizierSearchJob} from "./OnlineCatalogJobs";
 import {type AnimationSettings, type AnimationState, ScriptingAnimation} from "./ScriptingAnimation";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {type RegionInfo, type RegionSettings, ScriptingRegions} from "./ScriptingRegions";
@@ -250,6 +251,36 @@ export class ScriptingStore implements AnalysisNeedHost {
     };
 
     /**
+     * Starts a job that loads the objects of SIMBAD in a part of the sky as a catalog on an open
+     * image. The result has the ID and the columns of the catalog, or no catalog when SIMBAD has no
+     * object there. The Online Data Query dialog does not change.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startSimbadQuery = (fileId: number, query: SimbadQuery, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(SimbadQueryJob.start(this.nextId++, this.appStore, fileId, query)), options);
+    };
+
+    /**
+     * Starts a job that lists the VizieR tables with sources in a part of the sky.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startVizierSearch = (query: VizierSearch, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(VizierSearchJob.start(this.nextId++, query)), options);
+    };
+
+    /**
+     * Starts a job that loads the sources of VizieR tables in a part of the sky, as a catalog for
+     * each table with sources there. The Online Data Query dialog does not change.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startVizierQuery = (fileId: number, query: VizierQuery, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(VizierQueryJob.start(this.nextId++, this.appStore, fileId, query)), options);
+    };
+
+    /**
      * Starts a job that runs JavaScript in the page. The code is the body of an async function, as in
      * the snippet editor, and what it returns is the result of the job. The snippet editor does not
      * change. `cancelJob` drops the result, but it cannot stop the code.
@@ -443,6 +474,9 @@ export class ScriptingStore implements AnalysisNeedHost {
         describeCatalog: {params: ["catalogId"], job: false},
         startCatalogFilter: {params: ["catalogId", "filters", "options"], job: true},
         startCatalogRows: {params: ["catalogId", "settings", "options"], job: true},
+        startSimbadQuery: {params: ["fileId", "query", "options"], job: true},
+        startVizierSearch: {params: ["query", "options"], job: true},
+        startVizierQuery: {params: ["fileId", "query", "options"], job: true},
         startCode: {params: ["code", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},

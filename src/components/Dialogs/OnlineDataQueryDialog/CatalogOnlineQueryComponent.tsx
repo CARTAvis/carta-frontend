@@ -10,7 +10,7 @@ import {CatalogDatabase, RadiusUnits, SystemType} from "enums";
 import {type Point2D} from "models";
 import {CatalogApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, CatalogOnlineQueryStore, MirrorSiteStore, type VizierItem} from "stores";
-import {clamp, getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid, NUMBER_FORMAT_LABEL} from "utilities";
+import {clamp, getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid, NUMBER_FORMAT_LABEL, simbadObjectPosition, simbadObjectQuery} from "utilities";
 
 import "./CatalogOnlineQueryComponent.scss";
 
@@ -398,20 +398,17 @@ export class CatalogQueryComponent extends React.Component {
 
     private handleObjectUpdate = () => {
         const configStore = CatalogOnlineQueryConfigStore.Instance;
-        const objectName = configStore.objectName.replace(/'/g, "''");
-        const query = `SELECT basic.* FROM ident JOIN basic ON ident.oidref = basic.oid WHERE id = '${objectName}'`;
         configStore.setObjectQueryStatus(true);
         // The result of an earlier query would hide the result of this lookup
         this.initTextInfo();
-        CatalogApiService.Instance.getSimbadCatalog(query)
+        CatalogApiService.Instance.getSimbadCatalog(simbadObjectQuery(configStore.objectName))
             .then(response => {
                 configStore.setObjectQueryStatus(false);
                 const size = response.data?.data?.length;
                 if (response.status === 200 && size) {
-                    const i = this.getDataIndex("ra", response.data?.metadata);
-                    const j = this.getDataIndex("dec", response.data?.metadata);
-                    if (i && j) {
-                        const pixelCoord = configStore.convertToPixel({x: response.data?.data[0][i], y: response.data?.data[0][j]});
+                    const position = simbadObjectPosition(response.data);
+                    if (position) {
+                        const pixelCoord = configStore.convertToPixel(position);
                         // Report a match only after the center is updated
                         if (pixelCoord && pixelCoord.x !== undefined && pixelCoord.y !== undefined) {
                             configStore.updateCenterPixelCoord(pixelCoord as Point2D);
@@ -433,16 +430,6 @@ export class CatalogQueryComponent extends React.Component {
                     console.log(`Object search error ${error}`);
                 }
             });
-    };
-
-    private getDataIndex = (column: string, metaData: []): number | undefined => {
-        for (let index = 0; index < metaData.length; index++) {
-            const element = metaData[index];
-            if (element["name"] === column) {
-                return index;
-            }
-        }
-        return undefined;
     };
 
     private updateObjectName(val: string) {
