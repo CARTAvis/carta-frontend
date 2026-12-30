@@ -3,6 +3,7 @@ import tinycolor from "tinycolor2";
 
 import {CatalogOverlay, CatalogOverlayShape, CatalogPlotType} from "enums";
 import {type AppStore, type CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type CatalogProfileStore} from "stores";
+import {type FrameStore} from "stores/Frame";
 import {CatalogAxisEligibility} from "utilities";
 
 import {watchJobImage} from "./JobWatch";
@@ -38,7 +39,27 @@ export interface CatalogOverlayResult extends CatalogOverlayRequest {
     sources: number;
 }
 
-type ProfileStore = CatalogProfileStore | CatalogOnlineQueryProfileStore;
+export type ProfileStore = CatalogProfileStore | CatalogOnlineQueryProfileStore;
+
+/** Returns the open catalog with the ID `catalogId` and its image, or throws a `ScriptingError`. */
+export function openCatalogOf(appStore: AppStore, catalogId: number): {profileStore: ProfileStore; frame: FrameStore} {
+    if (appStore.isLoadingWorkspace) {
+        throw new ScriptingError("workspace_loading", "A workspace is loading");
+    }
+    const profileStore = appStore.catalogStore.catalogProfileStores.get(catalogId);
+    const frame = appStore.catalogStore.frameOf(catalogId);
+    if (!profileStore || !frame) {
+        throw new ScriptingError("catalog_not_open", `No catalog with the ID ${catalogId} is open`);
+    }
+    return {profileStore, frame};
+}
+
+/** Throws a `ScriptingError` when the rows of a catalog are still loading. */
+export function checkRowsLoaded(profileStore: ProfileStore) {
+    if (profileStore.isLoadingOntoImage) {
+        throw new ScriptingError("catalog_busy", `The rows of catalog ${profileStore.catalogFileId} are still loading. Try again when they have arrived`);
+    }
+}
 
 /** Returns the coordinate columns of a catalog, or throws a `ScriptingError` when one cannot be used. */
 function columnsOf(profileStore: ProfileStore, displayStore: CatalogDisplayStore, settings: CatalogOverlaySettings): {xColumn: string; yColumn: string} {
@@ -95,18 +116,9 @@ export class CatalogOverlayJob extends ScriptingJob {
      *         when the settings are not valid. Then the display of the catalog has not changed.
      */
     static start(id: number, appStore: AppStore, catalogId: number, settings: CatalogOverlaySettings = {}): CatalogOverlayJob {
-        if (appStore.isLoadingWorkspace) {
-            throw new ScriptingError("workspace_loading", "A workspace is loading");
-        }
         const catalogStore = appStore.catalogStore;
-        const profileStore = catalogStore.catalogProfileStores.get(catalogId);
-        const frame = catalogStore.frameOf(catalogId);
-        if (!profileStore || !frame) {
-            throw new ScriptingError("catalog_not_open", `No catalog with the ID ${catalogId} is open`);
-        }
-        if (profileStore.isLoadingOntoImage) {
-            throw new ScriptingError("catalog_busy", `The rows of catalog ${catalogId} are still loading. Try again when they have arrived`);
-        }
+        const {profileStore, frame} = openCatalogOf(appStore, catalogId);
+        checkRowsLoaded(profileStore);
         const displayStore = catalogStore.getOrCreateCatalogDisplayStore(catalogId);
         const columns = columnsOf(profileStore, displayStore, settings ?? {});
         checkStyle(displayStore, settings ?? {});

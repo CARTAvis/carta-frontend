@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for creating, listing and removing regions from scripts ([#3243](https://github.com/CARTAvis/carta-frontend/issues/3243)).
 * Added support for starting and stopping the animation from scripts ([#3249](https://github.com/CARTAvis/carta-frontend/issues/3249)).
 * Added support for labelling spectral lines in the Spectral Profiler from scripts ([#3244](https://github.com/CARTAvis/carta-frontend/issues/3244)).
+* Added support for filtering a catalog and reading its columns and rows from scripts ([#3248](https://github.com/CARTAvis/carta-frontend/issues/3248)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).

@@ -390,44 +390,47 @@ export abstract class AbstractCatalogProfileStore {
      */
     public getUserFilters(texts?: ReadonlyMap<string, string>): CARTA.FilterConfig[] {
         const userFilters: CARTA.FilterConfig[] = [];
-        this.catalogControlHeader.forEach((header, key) => {
-            const value = texts ? {...header, filter: texts.get(key)} : header;
-            if (value.filter !== undefined && value.display && value.dataIndex !== undefined) {
-                const filter = new CARTA.FilterConfig();
-                const dataType = this.catalogHeader[value.dataIndex].dataType;
-                filter.columnName = key;
-                if (dataType === CARTA.ColumnType.String) {
-                    if (value.filter !== "") {
-                        filter.subString = value.filter;
-                        userFilters.push(filter);
-                    }
-                } else if (dataType === CARTA.ColumnType.Bool) {
-                    if (value.filter) {
-                        filter.comparisonOperator = CARTA.ComparisonOperator.Equal;
-                        if (value.filter.match(AbstractCatalogProfileStore.TrueRegex)) {
-                            filter.value = 1;
-                            userFilters.push(filter);
-                        } else if (value.filter.match(AbstractCatalogProfileStore.FalseRegex)) {
-                            filter.value = 0;
-                            userFilters.push(filter);
-                        }
-                    }
-                } else {
-                    const result = getComparisonOperatorAndValue(value.filter);
-                    if (result.operator !== undefined && result.values.length > 0) {
-                        filter.comparisonOperator = result.operator;
-                        if (result.values.length > 1) {
-                            filter.value = Math.min(result.values[0], result.values[1]);
-                            filter.secondaryValue = Math.max(result.values[0], result.values[1]);
-                        } else {
-                            filter.value = result.values[0];
-                        }
-                        userFilters.push(filter);
-                    }
-                }
+        this.catalogControlHeader.forEach((header, columnName) => {
+            const text = texts ? texts.get(columnName) : header.filter;
+            const filter = header.display && text !== undefined ? this.getFilterConfig(columnName, text) : undefined;
+            if (filter) {
+                userFilters.push(filter);
             }
         });
         return userFilters;
+    }
+
+    /** Returns the filter that a filter text means for a column, or undefined when the text is empty or not valid for the type of the column. */
+    public getFilterConfig(columnName: string, text: string): CARTA.FilterConfig | undefined {
+        const header = this.getColumnHeader(columnName);
+        if (!header || !text) {
+            return undefined;
+        }
+        const filter = new CARTA.FilterConfig();
+        filter.columnName = columnName;
+        if (header.dataType === CARTA.ColumnType.String) {
+            filter.subString = text;
+            return filter;
+        }
+        if (header.dataType === CARTA.ColumnType.Bool) {
+            const isTrue = AbstractCatalogProfileStore.TrueRegex.test(text);
+            if (!isTrue && !AbstractCatalogProfileStore.FalseRegex.test(text)) {
+                return undefined;
+            }
+            filter.comparisonOperator = CARTA.ComparisonOperator.Equal;
+            filter.value = isTrue ? 1 : 0;
+            return filter;
+        }
+        const {operator, values} = getComparisonOperatorAndValue(text);
+        if (operator === undefined || !values.length) {
+            return undefined;
+        }
+        filter.comparisonOperator = operator;
+        filter.value = Math.min(...values);
+        if (values.length > 1) {
+            filter.secondaryValue = Math.max(...values);
+        }
+        return filter;
     }
 
     @computed get catalogFileId(): number {
