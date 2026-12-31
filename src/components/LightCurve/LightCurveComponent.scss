@@ -21,6 +21,9 @@
         display: flex;
         flex-wrap: wrap;
         flex-shrink: 0;
+        // Many labels scroll, so that the plot keeps its place. Two rows fit in the smallest widget.
+        max-height: max(62px, 25%);
+        overflow-y: auto;
         gap: 4px;
         padding: 3px 5px;
 

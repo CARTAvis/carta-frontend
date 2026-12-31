@@ -9,7 +9,7 @@ import {BackendService, RequestError} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
 
-import {BandMode} from "./bands";
+import {BandMode, MAX_BANDS} from "./bands";
 import {LightCurve} from "./LightCurve";
 import {LightCurveMethod, withoutJanskyPrefix} from "./measurement";
 
@@ -541,6 +541,26 @@ describe("LightCurve", () => {
             expect([widget.hiddenBands.size, widget.pointsOf(curve).length, detail(widget, "Bands")]).toEqual([0, 3, undefined]);
             widget.toggleBand(widget.bands[0]);
             expect(widget.pointsOf(curve)).toHaveLength(3);
+        });
+
+        test("a keyword that differs in too many images does not divide the curve, and the widget says why", () => {
+            const divide = (count: number) => {
+                const {widget, curve} = open(Array.from({length: count}, () => source(1)));
+                curve.samples.forEach(({element}, i) => Object.assign(element.frame.frameInfo.fileInfoExtended, {headerEntries: [{name: "DATE-OBS", value: `day ${i}`}]}));
+                widget.setBandMode(BandMode.Keyword);
+                widget.setBandKeyword("DATE-OBS");
+                return widget;
+            };
+            const few = divide(MAX_BANDS);
+            expect([few.bands.length, few.bandProblem]).toEqual([MAX_BANDS, undefined]);
+            const many = divide(MAX_BANDS + 1);
+            const problem = "DATE-OBS has 25 different values, so the curve is not divided. The limit is 24 bands.";
+            expect([many.bands.map(({key}) => key), many.bandProblem]).toEqual([["all"], problem]);
+            expect(many.warnings).toContain(problem);
+            expect(many.pointsOf(many.selectedCurve)).toHaveLength(MAX_BANDS + 1);
+            expect(many.variabilityOf(many.selectedCurve, many.bands[0])!.count).toBe(MAX_BANDS + 1);
+            // The mode of the user stays, for when images are closed.
+            expect(many.bandMode).toBe(BandMode.Keyword);
         });
 
         test("warns of different frequencies in one band, and not between bands", () => {

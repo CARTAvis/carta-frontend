@@ -1,6 +1,6 @@
 import {PointShape} from "enums";
 
-import {bandKeyOf, BandMode, bandsOf, frequencyOf} from "./bands";
+import {bandKeyOf, BandMode, bandsOf, frequencyOf, MAX_BANDS} from "./bands";
 import type {LightCurveSample} from "./measurement";
 
 type Measured = Pick<LightCurveSample, "element" | "info">;
@@ -43,6 +43,19 @@ describe("bands", () => {
         // Both begin with the style of a circle.
         const bands = bandsOf([MakeSample(1.4), MakeSample(97)], BandMode.Automatic, "FILTER");
         expect(new Set(bands.map(({shape}) => shape)).size).toBe(2);
+    });
+
+    test("all look different up to the limit, and keep their own styles first", () => {
+        const samples = Array.from({length: MAX_BANDS}, (_, i) => MakeSample(undefined, {FILTER: `F${i}`}));
+        const bands = bandsOf(samples, BandMode.Automatic, "FILTER");
+        expect(new Set(bands.map(({color, shape}) => `${color} ${shape}`)).size).toBe(MAX_BANDS);
+        const pairsOf = (some: typeof bands) => new Set(some.map(({color, shape}) => `${color} ${shape}`));
+        const cow = bandsOf(
+            [97, 145, 233, 343, 405, 671].map(frequency => MakeSample(frequency)),
+            BandMode.Automatic,
+            "FILTER"
+        );
+        expect(pairsOf(bands.slice(0, 6))).toEqual(pairsOf(cow));
     });
 
     test("use the filter of images without a frequency, beside those with one", () => {
