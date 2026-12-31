@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added support for site-wide code snippets that a server shares with all users ([#3252](https://github.com/CARTAvis/carta-frontend/pull/3252)).
 * Added a skill that helps AI agents to write code snippets ([#3256](https://github.com/CARTAvis/carta-frontend/pull/3256)).
 * Added functions for code snippets to read pixels, statistics and spectral profiles, to trace contours, and to open a catalog from arrays ([#3298](https://github.com/CARTAvis/carta-frontend/pull/3298)).
+* Added functions for code snippets to measure the noise of an image and to fit 2D Gaussians ([#3324](https://github.com/CARTAvis/carta-frontend/pull/3324)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
