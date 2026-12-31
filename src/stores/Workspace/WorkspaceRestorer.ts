@@ -543,7 +543,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             return this.issues;
         }
         this.closeClosedImages();
-        this.restoreAutoSystem();
+        this.restoreDefaultSystem();
         this.restoreOffsetCoordinates();
         this.chooseFrontImage();
         const cubeHistograms = this.restoreCubeHistograms();
@@ -665,11 +665,12 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Shows the system that AUTO showed when the workspace was saved, once all images are open. AUTO
-     * takes the system of the image loaded last, and the restore can load another image last. The
-     * offset coordinates and the cursor that are restored next use the system.
+     * Takes the default system, equinox and epoch that the workspace saved, once all images are open.
+     * They are those of the image loaded last, and the restore can load another image last. A chosen
+     * system can take its equinox from them, and the offset coordinates and the cursor that are
+     * restored next use it. In AUTO, each image shows the system of its own file.
      */
-    private restoreAutoSystem(): void {
+    private restoreDefaultSystem(): void {
         this.appStore.overlaySettings.applySavedDefaults?.(this.savedWcsOverlay()?.global);
     }
 

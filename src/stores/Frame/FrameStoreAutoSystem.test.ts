@@ -148,6 +148,22 @@ describe("the coordinate system AUTO", () => {
         expect(icrs.shownFormats).toEqual(SEXAGESIMAL);
     });
 
+    test.each([
+        ["a galactic", GALACTIC, ICRS],
+        ["an ICRS", ICRS, GALACTIC]
+    ])("shows %s image as before when a workspace is restored without the file of the image that was opened last", (_name, sky, lastSky) => {
+        const [frame] = open(sky, lastSky);
+        const before = shownBy(frame);
+        const config = overlaySettings.toConfig();
+        runInAction(() => imageViewConfigStore.removeAllImages());
+        overlaySettings.clearDefaults();
+
+        const [restored] = open(sky);
+        overlaySettings.applyConfig(config);
+        expect(numbers.hasCustomFormat).toBe(false);
+        expect(shownBy(restored)).toEqual(before);
+    });
+
     test("ignores the default system that a workspace saved for all images", () => {
         const [galactic, icrs] = open(GALACTIC, ICRS);
         const before = [galactic, icrs].map(shownBy);
