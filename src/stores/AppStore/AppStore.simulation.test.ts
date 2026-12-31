@@ -40,9 +40,11 @@ const TIME_AXIS = 4;
 const ROUND_COUNT = 8;
 const MAX_STEPS = 6;
 const REFRESH_INTERVAL = 200;
-/** `SIMULATION_SEEDS=1-500` tries others. These find each of the problems that the test was written for. */
-const [FIRST_SEED, LAST_SEED] = (process.env.SIMULATION_SEEDS ?? "1-24").split("-").map(Number);
-const SEEDS = Array.from({length: (LAST_SEED ?? FIRST_SEED) - FIRST_SEED + 1}, (_, i) => FIRST_SEED + i);
+/** `SIMULATION_SEEDS=1-500` tries others. The last ones have each found a problem that the first ones do not find. */
+const SEEDS = (process.env.SIMULATION_SEEDS ?? "1-12,22,23,24,32,35,36,59,128,130,606,867,1233").split(",").flatMap(range => {
+    const [first, last = first] = range.split("-").map(Number);
+    return Array.from({length: last - first + 1}, (_, i) => first + i);
+});
 
 /** What the user has chosen, without anything about how the session came to it */
 interface FinalState {
