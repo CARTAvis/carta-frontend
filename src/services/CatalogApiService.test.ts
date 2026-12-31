@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 
 // These tests build real axios errors, so they use axios itself, not the mock that every test gets.
 rs.unmock("axios");
-import {AxiosError, type AxiosInstance} from "axios";
+import {AxiosError, type AxiosInstance, CanceledError} from "axios";
 
 import {AppToaster, WarningToast} from "components/Shared";
 import {CatalogDatabase, CatalogSystemType, CatalogType, RadiusUnits} from "enums";
@@ -38,7 +38,7 @@ rs.mock("./TelemetryService", () => ({TelemetryService: {Instance: {addTelemetry
 
 interface TestableCatalogApiService {
     axiosInstanceSimbad: AxiosInstance;
-    getSimbadCatalog: (query: string) => Promise<unknown>;
+    getSimbadCatalog: (query: string, signal?: AbortSignal) => Promise<unknown>;
     getSimbadObjectBaseUrl: () => string;
     rememberTimedOutMirrors: () => () => void;
     normalizeMirrorUrl: (database: CatalogDatabase, url?: string) => string | null;
@@ -74,7 +74,6 @@ describe("CatalogApiService active mirror", () => {
             get.mockRejectedValueOnce(error).mockResolvedValueOnce({data: 1});
             await expect(service.getSimbadCatalog("test")).resolves.toEqual({data: 1});
             expect(hosts()).toEqual(["active.example", "a.example"]);
-            expect(get.mock.calls[0][1].timeout).toBe(CatalogApiService.FIRST_TIMEOUT_MS);
             expect(MirrorSiteStore.Instance.setActiveMirror).toHaveBeenCalledWith(CatalogDatabase.SIMBAD, expect.stringContaining("https://a.example/"));
             expect(AppToaster.show).toHaveBeenCalledTimes(1);
             expect(WarningToast).toHaveBeenLastCalledWith("The SIMBAD mirror active.example did not work, so CARTA uses a.example until it is closed.");
@@ -85,8 +84,66 @@ describe("CatalogApiService active mirror", () => {
             get.mockRejectedValue(timeout);
             await expect(service.getSimbadCatalog("test")).rejects.toThrow("None of the mirrors active.example, a.example, b.example worked.");
             expect(hosts()).toEqual(["active.example", "a.example", "b.example"]);
-            expect(get.mock.calls[2][1].timeout).toBe(CatalogApiService.QUERY_TIMEOUT_MS);
             expect(MirrorSiteStore.Instance.setActiveMirror).not.toHaveBeenCalled();
+        });
+
+        describe("over time", () => {
+            /** A request that a test answers, and that ends when it is aborted, as axios does. */
+            const hold = (get: ReturnType<typeof rs.fn>) => {
+                const requests: {answer: (response: unknown) => void; progress: () => void}[] = [];
+                get.mockImplementation(
+                    (_url: string, {signal, onDownloadProgress}: {signal: AbortSignal; onDownloadProgress: () => void}) =>
+                        new Promise((resolve, reject) => {
+                            requests.push({answer: resolve, progress: onDownloadProgress});
+                            signal.addEventListener("abort", () => reject(new CanceledError()));
+                        })
+                );
+                return requests;
+            };
+            beforeEach(() => void rs.useFakeTimers());
+            afterEach(() => void rs.useRealTimers());
+
+            test("lets a download go on for longer than the limit, and waits only for a mirror that sends nothing", async () => {
+                const {service, get, hosts} = setUp();
+                const requests = hold(get);
+                const answer = service.getSimbadCatalog("test");
+                for (let i = 0; i < 5; i++) {
+                    await rs.advanceTimersByTimeAsync(CatalogApiService.FIRST_TIMEOUT_MS - 1000);
+                    requests[0].progress();
+                }
+                requests[0].answer({data: "large"});
+                await expect(answer).resolves.toEqual({data: "large"});
+                expect([hosts(), rs.getTimerCount()]).toEqual([["active.example"], 0]);
+            });
+
+            test("goes on to the next mirror when a download stops, and waits longer for the last one", async () => {
+                const {service, get, hosts} = setUp();
+                const requests = hold(get);
+                const answer = service.getSimbadCatalog("test");
+                void answer.catch(() => {});
+                requests[0].progress();
+                await rs.advanceTimersByTimeAsync(CatalogApiService.FIRST_TIMEOUT_MS);
+                expect(hosts()).toEqual(["active.example", "a.example"]);
+                await rs.advanceTimersByTimeAsync(CatalogApiService.FIRST_TIMEOUT_MS);
+                expect(hosts()).toHaveLength(3);
+                await rs.advanceTimersByTimeAsync(CatalogApiService.QUERY_TIMEOUT_MS - 1000);
+                const isSettled = rs.fn();
+                void answer.catch(isSettled);
+                await rs.advanceTimersByTimeAsync(0);
+                expect(isSettled).not.toHaveBeenCalled();
+                await rs.advanceTimersByTimeAsync(1000);
+                await expect(answer).rejects.toThrow("None of the mirrors");
+            });
+
+            test("does not take a cancel for a mirror that is silent", async () => {
+                const {service, get} = setUp();
+                hold(get);
+                const controller = new AbortController();
+                const answer = service.getSimbadCatalog("test", controller.signal);
+                controller.abort();
+                await expect(answer).rejects.toBeInstanceOf(CanceledError);
+                expect([get.mock.calls.length, rs.getTimerCount()]).toEqual([1, 0]);
+            });
         });
 
         test("does not repeat a wrong query or a cancelled one", async () => {
@@ -117,15 +174,11 @@ describe("CatalogApiService active mirror", () => {
         await expect(service.getSimbadCatalog("test")).rejects.toThrow("Request to mirror active.example failed. The mirror may be unavailable. Select another mirror site and retry. Details: Network Error");
 
         expect(get).toHaveBeenCalledTimes(1);
-        expect(get).toHaveBeenCalledWith(
-            "https://active.example/simbad/sim-tap/sync?request=doQuery&lang=adql&format=json&query=test",
-            expect.objectContaining({timeout: CatalogApiService.QUERY_TIMEOUT_MS, transitional: expect.objectContaining({clarifyTimeoutError: true})})
-        );
+        expect(get).toHaveBeenCalledWith("https://active.example/simbad/sim-tap/sync?request=doQuery&lang=adql&format=json&query=test", expect.objectContaining({signal: expect.any(AbortSignal)}));
     });
 
     test("does not take an aborted request for a mirror that timed out", async () => {
         const service = new CatalogApiService() as unknown as TestableCatalogApiService;
-        // Without `clarifyTimeoutError`, axios gives a timeout this code too.
         const get = rs.fn().mockRejectedValue(new AxiosError("Request aborted", AxiosError.ECONNABORTED));
         service.axiosInstanceSimbad = {get} as unknown as AxiosInstance;
 
