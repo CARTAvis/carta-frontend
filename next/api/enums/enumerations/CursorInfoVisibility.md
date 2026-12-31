@@ -2,7 +2,7 @@
 
 # Enumeration: CursorInfoVisibility
 
-Defined in: [src/enums/preference.ts:141](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/preference.ts#L141)
+Defined in: [src/enums/preference.ts:141](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/preference.ts#L141)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/preference.ts:141](https://github.com/CARTAvis/carta-fron
 ActiveImage: "activeImage";
 ```
 
-Defined in: [src/enums/preference.ts:144](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/preference.ts#L144)
+Defined in: [src/enums/preference.ts:144](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/preference.ts#L144)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/preference.ts:144](https://github.com/CARTAvis/carta-fron
 Always: "always";
 ```
 
-Defined in: [src/enums/preference.ts:142](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/preference.ts#L142)
+Defined in: [src/enums/preference.ts:142](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/preference.ts#L142)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/preference.ts:142](https://github.com/CARTAvis/carta-fron
 HideTiled: "hideTiled";
 ```
 
-Defined in: [src/enums/preference.ts:145](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/preference.ts#L145)
+Defined in: [src/enums/preference.ts:145](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/preference.ts#L145)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/preference.ts:145](https://github.com/CARTAvis/carta-fron
 Never: "never";
 ```
 
-Defined in: [src/enums/preference.ts:143](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/preference.ts#L143)
+Defined in: [src/enums/preference.ts:143](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/preference.ts#L143)

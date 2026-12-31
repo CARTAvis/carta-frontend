@@ -2,7 +2,7 @@
 
 # Enumeration: FrequencyUnit
 
-Defined in: [src/enums/spectral.ts:55](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/spectral.ts#L55)
+Defined in: [src/enums/spectral.ts:55](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/spectral.ts#L55)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/spectral.ts:55](https://github.com/CARTAvis/carta-fronten
 GHZ: "GHz";
 ```
 
-Defined in: [src/enums/spectral.ts:56](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/spectral.ts#L56)
+Defined in: [src/enums/spectral.ts:56](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/spectral.ts#L56)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/spectral.ts:56](https://github.com/CARTAvis/carta-fronten
 HZ: "Hz";
 ```
 
-Defined in: [src/enums/spectral.ts:59](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/spectral.ts#L59)
+Defined in: [src/enums/spectral.ts:59](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/spectral.ts#L59)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/spectral.ts:59](https://github.com/CARTAvis/carta-fronten
 KHZ: "kHz";
 ```
 
-Defined in: [src/enums/spectral.ts:58](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/spectral.ts#L58)
+Defined in: [src/enums/spectral.ts:58](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/spectral.ts#L58)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/spectral.ts:58](https://github.com/CARTAvis/carta-fronten
 MHZ: "MHz";
 ```
 
-Defined in: [src/enums/spectral.ts:57](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/spectral.ts#L57)
+Defined in: [src/enums/spectral.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/spectral.ts#L57)

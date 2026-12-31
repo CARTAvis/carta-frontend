@@ -2,7 +2,7 @@
 
 # Class: TelemetryDialogComponent
 
-Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L14)
+Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L14)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx
 new TelemetryDialogComponent(props): TelemetryDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L17)
+Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:17](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L17)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx
 isUsageStatsAllowed: boolean = true;
 ```
 
-Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L15)
+Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L15)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx
 optInClicked(): Promise<void>;
 ```
 
-Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L22)
+Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L22)
 
 #### Returns
 
@@ -64,7 +64,7 @@ Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx
 optOutClicked(): Promise<void>;
 ```
 
-Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L26)
+Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L26)
 
 #### Returns
 
@@ -78,7 +78,7 @@ Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/TelemetryDialog/TelemetryDialogComponent.tsx#L30)
 
 #### Returns
 

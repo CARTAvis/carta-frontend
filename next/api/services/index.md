@@ -12,7 +12,6 @@
 - [Deferred](https://cartavis.org/carta-frontend/next/api/services/classes/Deferred.md)
 - [ExecutionEntry](https://cartavis.org/carta-frontend/next/api/services/classes/ExecutionEntry.md)
 - [MirrorTimeoutError](https://cartavis.org/carta-frontend/next/api/services/classes/MirrorTimeoutError.md)
-- [PreviewWebGLService](https://cartavis.org/carta-frontend/next/api/services/classes/PreviewWebGLService.md)
 - [ScriptingService](https://cartavis.org/carta-frontend/next/api/services/classes/ScriptingService.md)
 - [SplatalogueService](https://cartavis.org/carta-frontend/next/api/services/classes/SplatalogueService.md)
 - [TelemetryService](https://cartavis.org/carta-frontend/next/api/services/classes/TelemetryService.md)
@@ -38,7 +37,7 @@
 const APP_STORE_MACRO: "@app" = "@app";
 ```
 
-Defined in: [src/services/ScriptingService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/services/ScriptingService.ts#L13)
+Defined in: [src/services/ScriptingService.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/ScriptingService.ts#L13)
 
 A macro with this variable and an empty target gives the AppStore itself. It has no "$", because
 "$" in the parameters starts a macro in the string form. Only fetchParameter with a list or dict
@@ -52,7 +51,7 @@ return path may use it, so that a response never holds the whole AppStore.
 const INVALID_ANIMATION_ID: -1 = -1;
 ```
 
-Defined in: [src/services/BackendService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/services/BackendService.ts#L20)
+Defined in: [src/services/BackendService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/BackendService.ts#L20)
 
 ***
 
@@ -62,7 +61,7 @@ Defined in: [src/services/BackendService.ts:20](https://github.com/CARTAvis/cart
 const MAX_TEXTURES: 8 = 8;
 ```
 
-Defined in: [src/services/TileService.ts:36](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/services/TileService.ts#L36)
+Defined in: [src/services/TileService.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/TileService.ts#L36)
 
 ***
 
@@ -72,7 +71,7 @@ Defined in: [src/services/TileService.ts:36](https://github.com/CARTAvis/carta-f
 const TEXTURE_SIZE: 4096 = 4096;
 ```
 
-Defined in: [src/services/TileService.ts:34](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/services/TileService.ts#L34)
+Defined in: [src/services/TileService.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/TileService.ts#L34)
 
 ***
 
@@ -82,4 +81,4 @@ Defined in: [src/services/TileService.ts:34](https://github.com/CARTAvis/carta-f
 const TILE_SIZE: 256 = 256;
 ```
 
-Defined in: [src/services/TileService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/services/TileService.ts#L35)
+Defined in: [src/services/TileService.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/TileService.ts#L35)

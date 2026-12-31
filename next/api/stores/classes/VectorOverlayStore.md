@@ -2,7 +2,7 @@
 
 # Class: VectorOverlayStore
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L13)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L13)
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:13](https
 new VectorOverlayStore(frame): VectorOverlayStore;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L26)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L26)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:26](https
 intensityMax: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L17)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:17](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L17)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:17](https
 intensityMin: number | undefined = undefined;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L16)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L16)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:16](https
 isAwaitingData: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L20)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L20)
 
 Whether the overlay was asked for, and none of its data has come yet. `progress` is then that of the overlay before, if any.
 
@@ -64,7 +64,7 @@ Whether the overlay was asked for, and none of its data has come yet. `progress`
 progress: number;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L14)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L14)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:14](https
 tiles: VectorOverlayTile[] = [];
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L15)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L15)
 
 ## Accessors
 
@@ -86,7 +86,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:15](https
 get intensityRange(): object;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L73)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:73](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L73)
 
 The intensity range that maps intensities to line lengths. A limit that the user set wins. A limit
 that the user left empty follows the streamed data, so it changes when new data arrives.
@@ -117,7 +117,7 @@ min: number | undefined;
 get isComplete(): boolean;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L32)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L32)
 
 ##### Returns
 
@@ -133,7 +133,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:32](https
 get isLoading(): boolean;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L37)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L37)
 
 Whether data of the overlay is still to come.
 
@@ -153,7 +153,7 @@ addData(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L100)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:100](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L100)
 
 #### Parameters
 
@@ -181,7 +181,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:100](http
 clearData(): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L81)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:81](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L81)
 
 #### Returns
 
@@ -195,7 +195,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:81](https
 clearRequest(): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L57)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L57)
 
 Forgets the request, when the overlay is cleared.
 
@@ -215,7 +215,7 @@ setData(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L95)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:95](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L95)
 
 #### Parameters
 
@@ -243,7 +243,7 @@ Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:95](https
 setDataReceived(__namedParameters): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L63)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:63](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L63)
 
 Marks that data of the overlay came. The backend answers a cleared overlay with empty data without sources, which can come after a new request.
 
@@ -265,7 +265,7 @@ Marks that data of the overlay came. The backend answers a cleared overlay with 
 setRequested(parameters): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L42)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L42)
 
 Marks the overlay as asked for. The backend can send no data for a request that is the same as the one it has.
 
@@ -287,7 +287,7 @@ Marks the overlay as asked for. The backend can send no data for a request that 
 stopLoading(): void;
 ```
 
-Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L51)
+Defined in: [src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts:51](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/VectorOverlayStore/VectorOverlayStore.ts#L51)
 
 Stops waiting for data that the backend cannot send. Data that comes later still counts.
 
