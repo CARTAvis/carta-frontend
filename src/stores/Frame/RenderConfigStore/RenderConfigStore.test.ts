@@ -4,11 +4,13 @@ rs.mock("components/Shared", () => ({
     AppToaster: {show: rs.fn()}
 }));
 
+import {isComputedProp, isObservableProp} from "mobx";
+
 import {ClipRule, FrameScaling} from "enums";
 import {type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
-import {RenderConfigStore} from "./RenderConfigStore";
+import {COLORMAP_SETTINGS, RenderConfigStore} from "./RenderConfigStore";
 
 const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
@@ -444,6 +446,69 @@ describe("the rule for the clip range", () => {
         matched.updateFrom(renderConfig);
         expect(matched.clipRule).toBeNull();
         expect(rangeOf(matched)).toEqual(rangeOf(renderConfig));
+    });
+});
+
+describe("the table of the colormap settings", () => {
+    const schemaOf = (name: string) => WORKSPACE_SCHEMA.definitions["render-config"].properties[name];
+    const examples: Record<keyof typeof COLORMAP_SETTINGS, unknown> = {
+        isInverted: true,
+        numSteps: 8,
+        customColormapHexStart: "#112233",
+        customColormapHexMiddle: "#445566",
+        customColormapHexEnd: "#778899",
+        customColormapGamma: 2.2
+    };
+    // Settings with code of their own, and values that belong to the shown plane or the view. If you add an observable to the store, add it to
+    // the table or here. Then check whether a workspace saves it and matched images share it.
+    const observablesWithOwnCode = [
+        ["scaling", "alphaLog", "alphaPower", "alphaSinh", "alphaAsinh", "gamma", "bias", "contrast", "isVisible"],
+        ["colorMapIndex", "customColormapName"],
+        ["clipRule", "isClipRulePending", "clipRegionId", "clipRegionHistogram", "selectedPercentile", "scaleMin", "scaleMax", "stokesIndex"],
+        ["cubeHistogram", "isUsingCubeHistogram", "isUsingCubeHistogramContours", "cubeHistogramProgress", "isCubeHistogramRequested", "hasCubeHistogramFailed"],
+        ["previewHistogramMax", "previewHistogramMin"]
+    ].flat();
+
+    test("has every observable that has no code of its own", () => {
+        const renderConfig = createRenderConfig();
+        const observables = Object.getOwnPropertyNames(renderConfig).filter(name => isObservableProp(renderConfig, name) && !isComputedProp(renderConfig, name));
+
+        expect(observables.sort()).toEqual([...Object.keys(COLORMAP_SETTINGS), ...observablesWithOwnCode].sort());
+    });
+
+    test.each(Object.entries(COLORMAP_SETTINGS))("accepts for %s what the workspace schema accepts", (name, {savedAs, isValid}) => {
+        const {type, minimum, maximum} = schemaOf(savedAs);
+        const example = examples[name as keyof typeof examples];
+
+        expect(typeof example).toBe(type === "integer" ? "number" : type);
+        expect(isValid(example)).toBe(true);
+        if (type === "integer" || type === "number") {
+            const step = type === "integer" ? 1 : 0.01;
+            expect([minimum - step, minimum, maximum, maximum + step].map(isValid)).toEqual([false, true, true, false]);
+        }
+    });
+
+    test("saves, restores and shares every setting", () => {
+        const renderConfig = createRenderConfig();
+        Object.assign(renderConfig, examples);
+        const saved = JSON.parse(JSON.stringify(renderConfig.toConfig()));
+        expect(saved).toMatchObject(Object.fromEntries(Object.entries(COLORMAP_SETTINGS).map(([name, {savedAs}]) => [savedAs, examples[name as keyof typeof examples]])));
+
+        const restored = createRenderConfig();
+        restored.applyConfig(saved);
+        expect(restored).toMatchObject(examples);
+        const matched = createRenderConfig();
+        matched.updateFrom(renderConfig);
+        expect(matched).toMatchObject(examples);
+    });
+
+    test("a workspace with wrong colors keeps the ends of the image, and has no middle", () => {
+        const renderConfig = createRenderConfig();
+        renderConfig.setCustomColormap({start: "#112233", middle: "#445566", end: "#778899"});
+
+        renderConfig.applyConfig({customColormapHexStart: "nonsense", customColormapHexMiddle: "nonsense", customColormapHexEnd: "nonsense"});
+
+        expect(renderConfig.customColormap).toEqual({name: undefined, start: "#112233", middle: "", end: "#778899", gamma: 1});
     });
 });
 

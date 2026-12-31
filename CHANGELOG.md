@@ -148,6 +148,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the message when images cannot be matched spatially, which did not say that the pixels of an image are not square ([carta#160](https://github.com/CARTAvis/carta/issues/160), [carta#170](https://github.com/CARTAvis/carta/issues/170) and [carta#212](https://github.com/CARTAvis/carta/issues/212)).
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
+* Fixed a custom color of a workspace that is not a color becoming black. It is left out now.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).

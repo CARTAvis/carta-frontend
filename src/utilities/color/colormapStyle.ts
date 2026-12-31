@@ -47,6 +47,10 @@ export const MIDTONES: ReadonlyMap<number, string> = new Map([
     [2.2, "Brighter"]
 ]);
 
+export function isColor(value: unknown): value is string {
+    return typeof value === "string" && tinycolor(value).isValid();
+}
+
 export function isColormapGamma(value: unknown): value is number {
     return typeof value === "number" && value >= 0.1 && value <= 10;
 }
@@ -107,7 +111,6 @@ export function getColormapStyleName({colormap, inverted: isInverted, numSteps, 
 
 function isCustomColormap(value: unknown): value is CustomColormap {
     const {name, start, middle, end, gamma} = (value ?? {}) as CustomColormap;
-    const isColor = (color: unknown) => typeof color === "string" && tinycolor(color).isValid();
     return (name === undefined || typeof name === "string") && isColor(start) && isColor(end) && (!middle || isColor(middle)) && (gamma === undefined || isColormapGamma(gamma));
 }
 
