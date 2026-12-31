@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 import {Chart, LineElement, ScatterController} from "chart.js";
 
-import {PlotType} from "enums";
+import {PlotType, PointShape} from "enums";
 import {type Point2D} from "models";
 
 rs.mock("utilities", () => ({
@@ -10,7 +10,7 @@ rs.mock("utilities", () => ({
     toFixed: (value: number) => `${value}`
 }));
 
-import {type MultiPlotProps, PlotContainerComponent, type PlotContainerProps} from "./PlotContainerComponent";
+import {type MultiPlotProps, PlotContainerComponent, type PlotContainerProps, UPPER_LIMIT_LENGTH} from "./PlotContainerComponent";
 
 test("[unit] PlotContainerComponent shouldComponentUpdate handles sparse spatial profile arrays", () => {
     const sparseSpatialProfile = new Array<Point2D | undefined>(3);
@@ -223,14 +223,14 @@ test("[unit] PlotContainerComponent leaves WCS top axis labels to its own skippi
     expect(topAxisTicks({data: [], shouldShowTopAxis: true}).autoSkip).toBe(true);
 });
 
-test("[unit] PlotContainerComponent draws empty bins on a log scale without changing the data", () => {
+test("[unit] PlotContainerComponent draws empty bins of a histogram on a log scale without changing the data", () => {
     const data = [
         {x: 0, y: 0},
         {x: 1, y: 3}
     ];
     const multiPlotPropsMap = new Map<string, MultiPlotProps>([["line", {data: [{x: 0, y: 0}], type: PlotType.STEPS} as MultiPlotProps]]);
 
-    const {datasets} = new PlotContainerComponent({data, multiPlotPropsMap, isLogY: true}).render().props.data;
+    const {datasets} = new PlotContainerComponent({data, multiPlotPropsMap, isLogY: true, isHistogram: true}).render().props.data;
 
     expect(datasets.map(dataset => dataset.data)).toEqual([
         [
@@ -252,12 +252,13 @@ test.each([
     ["above 10, excluding non-multiples of 10", [10, 12.5, 15, 15.1, 20, 30], [10, 20, 30]],
     ["above 100, excluding fractional values", [100, 100.01, 150, 200], [100, 200]],
     ["below and above 1, with many ticks", [0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20], [1, 2, 10, 20]]
-])("[unit] PlotContainerComponent keeps the round ticks of a log axis %s", (_name, values, expected) => {
+])("[unit] PlotContainerComponent keeps the round ticks of the log axis of a histogram %s", (_name, values, expected) => {
     const component = new PlotContainerComponent({
         data: [
             {x: 0, y: 1},
             {x: 1, y: 2}
-        ]
+        ],
+        isHistogram: true
     }) as any;
     const axis = {ticks: values.map(value => ({value}))};
 
@@ -370,4 +371,116 @@ test("[unit] a plot with errors gives them and the colors of the points to the c
     ]);
     const chart = new PlotContainerComponent({width: 120, height: 80, multiPlotPropsMap: plots}).render() as any;
     expect(chart.props.data.datasets.at(-1)).toMatchObject({errorRanges: [[1.5, 2.5], undefined], pointBackgroundColor: ["red", "pink"]});
+});
+
+test("[unit] a log scale that is not of a histogram leaves out values of 0 and below, and does not change the data", () => {
+    const data = [0, -2, 0.3].map((y, x) => ({x, y}));
+    const {datasets} = new PlotContainerComponent({data, isLogY: true}).render().props.data;
+    expect(datasets[0].data.map(({y}) => y)).toEqual([NaN, NaN, 0.3]);
+    expect(data.map(({y}) => y)).toEqual([0, -2, 0.3]);
+});
+
+test("[unit] only the log scale of a histogram has no ticks below 1", () => {
+    const ticksOf = (isHistogram: boolean) => {
+        const axis = {ticks: [0.01, 0.1, 0.5, 1, 10, 100].map(value => ({value}))};
+        new PlotContainerComponent({data: [], isLogY: true, isHistogram}).render().props.options.scales.y.afterBuildTicks(axis);
+        return axis.ticks.map(({value}) => value);
+    };
+    expect(ticksOf(true)).toEqual([1, 10, 100]);
+    expect(ticksOf(false)).toEqual([0.01, 0.1, 0.5, 1, 10, 100]);
+});
+
+test("[unit] the zero line has its own color for each axis, and is only drawn if asked for", () => {
+    const gridOf = (props: PlotContainerProps, axis: "x" | "y", value: number) => {
+        const {grid} = new PlotContainerComponent({data: [], zeroLineWidth: 3, ...props}).render().props.options.scales[axis];
+        return [grid.color({tick: {value}}), grid.lineWidth({tick: {value}})];
+    };
+    const [gridColor] = gridOf({}, "y", 0);
+    expect(gridOf({yZeroLineColor: "red"}, "y", 0)).toEqual([gridColor, 1]);
+    expect(gridOf({yZeroLineColor: "red", shouldShowZeroLine: true}, "y", 0)).toEqual(["red", 3]);
+    expect(gridOf({yZeroLineColor: "red", shouldShowZeroLine: true}, "y", 1)).toEqual([gridColor, 1]);
+    // A plot with a zero line for y only has none for x. One with a color for x has it on both axes.
+    expect(gridOf({yZeroLineColor: "red", shouldShowZeroLine: true}, "x", 0)).toEqual([gridColor, 1]);
+    expect(gridOf({xZeroLineColor: "blue", shouldShowZeroLine: true}, "x", 0)).toEqual(["blue", 3]);
+    expect(gridOf({xZeroLineColor: "blue", shouldShowZeroLine: true}, "y", 0)).toEqual(["blue", 3]);
+});
+
+/** Runs a plugin on a curve, with axes that have one pixel for each unit. The y axis is 100 pixels high. */
+function drawWith(pluginId: string, curve: Partial<MultiPlotProps>, isLogY = false) {
+    const plots = new Map([["1", {imageName: "", plotName: "curve", data: [], type: PlotType.POINTS, borderColor: "red", pointRadius: 2, ...curve}]]);
+    const {data, plugins} = new PlotContainerComponent({multiPlotPropsMap: plots, isLogY}).render().props;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const spies = {moveTo: rs.spyOn(ctx, "moveTo"), lineTo: rs.spyOn(ctx, "lineTo"), rect: rs.spyOn(ctx, "rect")};
+    const meta = {
+        xScale: {getPixelForValue: (value: number) => value},
+        // As in Chart.js, 0 and below have no position on a logarithmic axis.
+        yScale: {type: isLogY ? "logarithmic" : "linear", getPixelForValue: (value: number) => (isLogY && value <= 0 ? NaN : 100 - value)}
+    };
+    const plugin = plugins.find(({id}) => id === pluginId)!;
+    (plugin.beforeDatasetDraw ?? plugin.afterDatasetDraw)!({ctx, data, chartArea: {left: 0, top: 0, right: 200, bottom: 100}} as unknown as Chart, {meta, index: 0} as any, {}, false as never);
+    return {...spies, dataset: data.datasets[0]};
+}
+
+test("[unit] an error bar that goes to 0 or below ends at the lower edge of a log scale", () => {
+    const curve = {
+        data: [
+            {x: 10, y: 5},
+            {x: 20, y: -5}
+        ],
+        errorRanges: [
+            [-1, 11],
+            [-8, -2]
+        ] as [number, number][]
+    };
+    const log = drawWith("errorBars", curve, true);
+    expect(log.moveTo.mock.calls[0]).toEqual([10, 100]);
+    expect(log.lineTo.mock.calls[0]).toEqual([10, 89]);
+    expect([...log.moveTo.mock.calls, ...log.lineTo.mock.calls].every(([x]) => x < 15)).toBe(true);
+    expect(drawWith("errorBars", curve).moveTo.mock.calls[0]).toEqual([10, 101]);
+});
+
+test("[unit] the errors of many points are a band, down to the lower edge of a log scale", () => {
+    const errorColumns = [
+        {x: [1, 2] as [number, number], y: [-4, 30] as [number, number], color: "red"},
+        {x: [2, 3] as [number, number], y: [10, 20] as [number, number], color: "red"},
+        {x: [3, 4] as [number, number], y: [-4, -1] as [number, number], color: "red"}
+    ];
+    // The first rectangle is the clip.
+    expect(drawWith("errorBars", {errorColumns}, true).rect.mock.calls.slice(1)).toEqual([
+        [1, 70, 1, 30],
+        [2, 80, 1, 10]
+    ]);
+    expect(drawWith("errorBars", {errorColumns}).rect.mock.calls.slice(1)).toHaveLength(3);
+});
+
+test("[unit] an upper limit is an arrow that points down, and has no circle", () => {
+    const data = [
+        {x: 10, y: 50},
+        {x: 20, y: 60}
+    ];
+    const {moveTo, lineTo, dataset} = drawWith("symbols", {data, upperLimits: [false, true]});
+    expect(dataset.pointRadius).toEqual([2, 0]);
+    expect(moveTo.mock.calls).toContainEqual([20, 40]);
+    expect(lineTo.mock.calls).toContainEqual([20, 40 + UPPER_LIMIT_LENGTH]);
+    expect(moveTo.mock.calls.every(([x]) => x > 15)).toBe(true);
+});
+
+test.each([
+    [PointShape.Square, 4],
+    [PointShape.Triangle, 3],
+    [PointShape.Diamond, 4],
+    [PointShape.Plus, 12],
+    [PointShape.Star, 10]
+])("[unit] draws the shape %s in place of the circles", (pointShape, cornerCount) => {
+    const {lineTo, dataset} = drawWith("symbols", {data: [{x: 10, y: 50}], pointShape});
+    expect(dataset.pointRadius).toBe(0);
+    expect(lineTo).toHaveBeenCalledTimes(cornerCount);
+    expect(lineTo.mock.calls.every(([x, y]) => Math.hypot(x - 10, y - 50) < 4)).toBe(true);
+});
+
+test("[unit] circles without upper limits are left to the chart", () => {
+    const {moveTo, lineTo, dataset} = drawWith("symbols", {data: [{x: 10, y: 50}], upperLimits: [false]});
+    expect(dataset.pointRadius).toBe(2);
+    expect(moveTo).not.toHaveBeenCalled();
+    expect(lineTo).not.toHaveBeenCalled();
 });

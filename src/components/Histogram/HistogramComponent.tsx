@@ -217,6 +217,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
                 imageName: imageName,
                 plotName: plotName,
                 isLogY: this.widgetStore.isLogScaleY,
+                isHistogram: true,
                 plotType: this.widgetStore.plotType,
                 tickTypeY: TickType.Scientific,
                 graphZoomedX: this.widgetStore.setXBounds,

@@ -7,7 +7,7 @@ import Annotation from "chartjs-plugin-annotation";
 import * as _ from "lodash";
 import tinycolor from "tinycolor2";
 
-import {PlotType, TickType} from "enums";
+import {PlotType, PointShape, TickType} from "enums";
 import {clamp, formatTicks, type NumberFormat, toFixed} from "utilities";
 
 Chart.register(Legend, LinearScale, LineElement, LogarithmicScale, PointElement, Annotation);
@@ -23,6 +23,8 @@ export class PlotContainerProps {
     xLabel?: string;
     yLabel?: string;
     isLogY?: boolean;
+    /** Whether the values are counts. Then a logarithmic axis draws a count of 0 at 0.5, and has no ticks below 1. */
+    isHistogram?: boolean;
     lineColor?: string;
     opacity?: number;
     isDarkMode?: boolean;
@@ -59,6 +61,13 @@ export class PlotContainerProps {
     extraPluginOptions?: ChartOptions<"scatter">["plugins"];
 }
 
+/** The errors of all points of one column of pixels */
+export interface ErrorColumn {
+    x: [number, number];
+    y: [number, number];
+    color: string;
+}
+
 export class MultiPlotProps {
     imageName: string;
     plotName: string;
@@ -78,9 +87,58 @@ export class MultiPlotProps {
     errorRanges?: ([number, number] | undefined)[];
     /** The color of each point. Left out for that of the line */
     pointColors?: string[];
+    /** The errors of points that are too many for error bars. They are drawn as a band. */
+    errorColumns?: ErrorColumn[];
+    /** Left out for circles */
+    pointShape?: PointShape;
+    /** Which points are upper limits. Each one is drawn as an arrow that points down from its value. */
+    upperLimits?: boolean[];
 }
 
-type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errorRanges">;
+type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errorRanges" | "errorColumns" | "upperLimits"> & {pointShape?: PointShape; symbolRadius?: number};
+
+/** The corners of each shape, for a radius of 1. All shapes look about as large as the circle. */
+const SHAPE_CORNERS: Record<Exclude<PointShape, PointShape.Circle>, [number, number][]> = {
+    [PointShape.Square]: [
+        [-0.88, -0.88],
+        [0.88, -0.88],
+        [0.88, 0.88],
+        [-0.88, 0.88]
+    ],
+    [PointShape.Triangle]: [
+        [0, -1.25],
+        [1.15, 0.85],
+        [-1.15, 0.85]
+    ],
+    [PointShape.Diamond]: [
+        [0, -1.35],
+        [1.35, 0],
+        [0, 1.35],
+        [-1.35, 0]
+    ],
+    [PointShape.Plus]: [
+        [-0.4, -1.2],
+        [0.4, -1.2],
+        [0.4, -0.4],
+        [1.2, -0.4],
+        [1.2, 0.4],
+        [0.4, 0.4],
+        [0.4, 1.2],
+        [-0.4, 1.2],
+        [-0.4, 0.4],
+        [-1.2, 0.4],
+        [-1.2, -0.4],
+        [-0.4, -0.4]
+    ],
+    [PointShape.Star]: Array.from({length: 10}, (_, i) => {
+        const radius = i % 2 ? 0.62 : 1.45;
+        const angle = (i * Math.PI) / 5;
+        return [radius * Math.sin(angle), -radius * Math.cos(angle)];
+    })
+};
+
+/** The length of the arrow of an upper limit, in pixels */
+export const UPPER_LIMIT_LENGTH = 12;
 
 function* isolatedSampleIndices(line: LineElement) {
     if (!line.options.segment) {
@@ -165,27 +223,52 @@ const ISOLATED_SAMPLES: Plugin = {
     }
 };
 
-/** Draws the error bars of the datasets that have them. They are under the points. */
+const ERROR_BAND_OPACITY = 0.3;
+
+/** Draws the error bars and the error bands of the datasets that have them. They are under the points. */
 const ERROR_BARS: Plugin = {
     id: "errorBars",
     beforeDatasetDraw({ctx, chartArea, data}, {meta, index}) {
-        const {errorRanges, data: values} = data.datasets[index] as DatasetWithErrors;
+        const {errorRanges, errorColumns, data: values, pointBackgroundColor: colors} = data.datasets[index] as DatasetWithErrors;
         const {xScale, yScale} = meta;
-        if (!errorRanges || !xScale || !yScale) {
+        if ((!errorRanges && !errorColumns) || !xScale || !yScale) {
             return;
         }
-        const colors = (data.datasets[index] as DatasetWithErrors).pointBackgroundColor;
+        // A logarithmic axis has no place for 0 and below. Such an end is at the lower edge.
+        const isBelowAxis = (value: number) => yScale.type === "logarithmic" && value <= 0;
+        const getPixelY = (value: number) => (isBelowAxis(value) ? chartArea.bottom : yScale.getPixelForValue(value));
         const spacing = (chartArea.right - chartArea.left) / Math.max(1, values.length);
         // The caps of many points would only make a band.
         const cap = spacing < 8 ? 0 : 3;
         clipArea(ctx, chartArea);
+        // One path for each color, so that there are no seams between the columns.
+        const bands = new Map<string, ErrorColumn[]>();
+        for (const column of errorColumns ?? []) {
+            if (!isBelowAxis(column.y[1])) {
+                const columns = bands.get(column.color) ?? [];
+                columns.push(column);
+                bands.set(column.color, columns);
+            }
+        }
+        bands.forEach((columns, color) => {
+            ctx.fillStyle = tinycolor(color)
+                .setAlpha(ERROR_BAND_OPACITY * tinycolor(color).getAlpha())
+                .toRgbString();
+            ctx.beginPath();
+            columns.forEach(({x, y}) => {
+                const [left, right] = x.map(end => xScale.getPixelForValue(end));
+                const [bottom, top] = y.map(getPixelY);
+                ctx.rect(left, top, right - left, bottom - top);
+            });
+            ctx.fill();
+        });
         ctx.lineWidth = 1;
-        errorRanges.forEach((range, i) => {
-            if (!range?.every(isFinite)) {
+        errorRanges?.forEach((range, i) => {
+            if (!range?.every(isFinite) || isBelowAxis(range[1])) {
                 return;
             }
             const pixelX = xScale.getPixelForValue((values[i] as {x: number}).x);
-            const [bottom, top] = range.map(end => yScale.getPixelForValue(end));
+            const [bottom, top] = range.map(getPixelY);
             ctx.strokeStyle = Array.isArray(colors) ? colors[i] : (colors as string);
             ctx.beginPath();
             ctx.moveTo(pixelX, bottom);
@@ -197,6 +280,50 @@ const ERROR_BARS: Plugin = {
                 }
             }
             ctx.stroke();
+        });
+        unclipArea(ctx);
+    }
+};
+
+/** Draws the points that are no circles, and the arrows of the upper limits. */
+const SYMBOLS: Plugin = {
+    id: "symbols",
+    afterDatasetDraw({ctx, chartArea, data}, {meta, index}) {
+        const {upperLimits, pointShape, symbolRadius: radius, data: values, pointBackgroundColor: colors} = data.datasets[index] as DatasetWithErrors;
+        const {xScale, yScale} = meta;
+        if (!radius || !xScale || !yScale) {
+            return;
+        }
+        const corners = pointShape && pointShape !== PointShape.Circle ? SHAPE_CORNERS[pointShape] : undefined;
+        clipArea(ctx, chartArea);
+        (values as {x: number; y: number}[]).forEach((value, i) => {
+            const isLimit = !!upperLimits?.[i];
+            const x = xScale.getPixelForValue(value.x);
+            const y = yScale.getPixelForValue(value.y);
+            // The chart draws the circles.
+            if ((!isLimit && !corners) || !isFinite(value.y) || !isFinite(x) || !isFinite(y)) {
+                return;
+            }
+            const color = Array.isArray(colors) ? colors[i] : (colors as string);
+            ctx.beginPath();
+            if (isLimit) {
+                const end = y + UPPER_LIMIT_LENGTH;
+                ctx.moveTo(x - 4, y);
+                ctx.lineTo(x + 4, y);
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, end);
+                ctx.moveTo(x - 3, end - 4);
+                ctx.lineTo(x, end);
+                ctx.lineTo(x + 3, end - 4);
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = color;
+                ctx.stroke();
+            } else {
+                corners?.forEach(([cornerX, cornerY]) => ctx.lineTo(x + radius * cornerX, y + radius * cornerY));
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
         });
         unclipArea(ctx);
     }
@@ -268,8 +395,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
     private filterLogTicks = (axis: Scale) => {
         const ticks = this.shouldRemoveAdditionalTicks(axis.ticks);
         if (ticks && ticks.length) {
-            // The log axes show counts. An axis starts at 0.5 to show a count of zero, so leave out the ticks below 1 when there are others.
-            const hasTicksFromOne = ticks.some(v => v.value >= 1);
+            // The axis of a histogram starts at 0.5 to show a count of zero, so leave out the ticks below 1 when there are others.
+            const hasTicksFromOne = !!this.props.isHistogram && ticks.some(v => v.value >= 1);
             // Limit log axis ticks to integer multiples of power of 10 (i.e 1, 2, 3, 0.8, 0.5)
             let filteredTicks = ticks.filter(v => {
                 const power = Math.floor(Math.log10(v.value));
@@ -451,14 +578,16 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         }
     }
 
-    // replace log(0) with log(0.5) in a copy, because the exports use the same data
-    private static convertLogData(data: {x: number; y: number; z?: number}[]) {
+    /** Returns the points for a logarithmic axis, in a copy, because the exports use the same data. A count of 0 is at 0.5. Other values of 0 and below have no place. */
+    private convertLogData(data: {x: number; y: number; z?: number}[]) {
         // Skip undefined or empty arrays
         if (!data?.length) {
             return data;
         }
-
-        return data.map(point => (point.y === 0 ? {...point, y: 0.5} : point));
+        if (this.props.isHistogram) {
+            return data.map(point => (point.y === 0 ? {...point, y: 0.5} : point));
+        }
+        return data.map(point => (point.y <= 0 ? {...point, y: NaN} : point));
     }
 
     shouldComponentUpdate(nextProps: PlotContainerProps) {
@@ -485,6 +614,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             return true;
         } else if (props.isLogY !== nextProps.isLogY) {
             return true;
+        } else if (props.isHistogram !== nextProps.isHistogram) {
+            return true;
         } else if (props.xLabel !== nextProps.xLabel) {
             return true;
         } else if (props.xMin !== nextProps.xMin) {
@@ -508,6 +639,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
         } else if (props.xZeroLineColor !== nextProps.xZeroLineColor) {
             return true;
         } else if (props.yZeroLineColor !== nextProps.yZeroLineColor) {
+            return true;
+        } else if (props.shouldShowZeroLine !== nextProps.shouldShowZeroLine) {
             return true;
         } else if (props.shouldShowLegend !== nextProps.shouldShowLegend) {
             return true;
@@ -579,6 +712,9 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             lineColor = tinycolor(lineColor).setAlpha(opacity).toRgbString();
         }
 
+        const yZeroLineColor = this.props.yZeroLineColor ?? this.props.xZeroLineColor;
+        const isZeroLine = (grid: {tick: Tick}, color: string | undefined) => grid.tick.value === 0 && !!this.props.shouldShowZeroLine && !!color;
+
         // ChartJS plot
         const plotOptions: ChartOptions<"scatter"> = {
             maintainAspectRatio: false,
@@ -615,8 +751,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     },
                     grid: {
                         z: -1,
-                        color: grid => (grid.tick.value === 0 && this.props.shouldShowZeroLine ? this.props.xZeroLineColor : gridColor),
-                        lineWidth: grid => (grid.tick.value === 0 && this.props.shouldShowZeroLine ? this.props.zeroLineWidth : 1),
+                        color: grid => (isZeroLine(grid, this.props.xZeroLineColor) ? this.props.xZeroLineColor : gridColor),
+                        lineWidth: grid => (isZeroLine(grid, this.props.xZeroLineColor) ? this.props.zeroLineWidth : 1),
                         tickLength: this.props.xTickMarkLength === 0 ? this.props.xTickMarkLength : 10
                     },
                     border: {
@@ -656,8 +792,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     },
                     grid: {
                         z: -1,
-                        color: grid => (grid.tick.value === 0 && this.props.shouldShowZeroLine ? this.props.xZeroLineColor : gridColor),
-                        lineWidth: grid => (grid.tick.value === 0 && this.props.shouldShowZeroLine ? this.props.zeroLineWidth : 1)
+                        color: grid => (isZeroLine(grid, yZeroLineColor) ? yZeroLineColor : gridColor),
+                        lineWidth: grid => (isZeroLine(grid, yZeroLineColor) ? this.props.zeroLineWidth : 1)
                     },
                     border: {
                         display: false
@@ -683,7 +819,7 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             const datasetConfig: ChartDataset<"scatter"> = {
                 label: "LineGraph",
                 type: "scatter",
-                data: this.props.isLogY ? PlotContainerComponent.convertLogData(this.props.data) : this.props.data,
+                data: this.props.isLogY ? this.convertLogData(this.props.data) : this.props.data,
                 fill: false,
                 tension: 0,
                 order: this.props.order ? this.props.order : 0
@@ -740,7 +876,7 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 const multiPlotDatasetConfig: ChartDataset<"scatter"> = {
                     type: "scatter",
                     label: key,
-                    data: this.props.isLogY ? PlotContainerComponent.convertLogData(props.data) : props.data,
+                    data: this.props.isLogY ? this.convertLogData(props.data) : props.data,
                     fill: false,
                     tension: 0,
                     backgroundColor: currentLineColor,
@@ -792,6 +928,17 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                     (multiPlotDatasetConfig as DatasetWithErrors).errorRanges = props.errorRanges;
                     multiPlotDatasetConfig.pointBackgroundColor ??= currentLineColor;
                 }
+                if (props.errorColumns) {
+                    (multiPlotDatasetConfig as DatasetWithErrors).errorColumns = props.errorColumns;
+                }
+                const {pointShape = PointShape.Circle, upperLimits} = props;
+                if (props.type === PlotType.POINTS && (pointShape !== PointShape.Circle || upperLimits?.some(isLimit => isLimit))) {
+                    const symbolRadius = currentPointRadius || 1;
+                    Object.assign(multiPlotDatasetConfig, {pointShape, upperLimits, symbolRadius});
+                    multiPlotDatasetConfig.pointBackgroundColor ??= currentLineColor;
+                    // The chart itself draws only the circles.
+                    multiPlotDatasetConfig.pointRadius = pointShape === PointShape.Circle ? props.data.map((_point, i) => (upperLimits?.[i] ? 0 : symbolRadius)) : 0;
+                }
 
                 plotData.push(multiPlotDatasetConfig);
             });
@@ -803,7 +950,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 afterLayout: this.afterChartLayout
             },
             ISOLATED_SAMPLES,
-            ERROR_BARS
+            ERROR_BARS,
+            SYMBOLS
         ];
 
         // https://github.com/reactchartjs/react-chartjs-2/issues/734 fixed in v3.1.1

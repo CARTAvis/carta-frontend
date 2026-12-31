@@ -77,6 +77,8 @@ export class LinePlotComponentProps {
     xLabel?: string;
     yLabel?: string;
     isLogY?: boolean;
+    /** Whether the values are counts. Then a logarithmic axis draws a count of 0 at 0.5, and has no ticks below 1. */
+    isHistogram?: boolean;
     lineColor?: string;
     opacity?: number;
     isDarkMode?: boolean;
@@ -92,19 +94,23 @@ export class LinePlotComponentProps {
     markers?: LineMarker[];
     shouldShowTopAxis?: boolean;
     topAxisTickFormatter?: (value: number, index: number, values: Tick[]) => string | number;
-    graphClicked?: (x: number) => void;
+    /** The place is in the values of the axes. `chartArea` is the area between the axes, in pixels. */
+    graphClicked?: (x: number, y?: number, chartArea?: ChartArea) => void;
     graphRightClicked?: (x: number) => void;
     graphZoomedX?: (xMin: number, xMax: number) => void;
     graphZoomedY?: (yMin: number, yMax: number) => void;
     graphZoomedXY?: (xMin: number, xMax: number, yMin: number, yMax: number) => void;
     graphZoomReset?: () => void;
-    graphCursorMoved?: (x: number) => void;
+    /** Like `graphClicked` */
+    graphCursorMoved?: (x: number, y?: number, chartArea?: ChartArea) => void;
     shouldScrollZoom?: boolean;
     shouldShowXAxisTicks?: boolean;
     shouldShowXAxisLabel?: boolean;
     shouldShowYAxisTicks?: boolean;
     shouldShowYAxisLabel?: boolean;
+    /** The line at y = 0 is only drawn with its color. */
     yZeroLineColor?: string;
+    shouldShowZeroLine?: boolean;
     shouldShowLegend?: boolean;
     xTickMarkLength?: number;
     plotType?: PlotType;
@@ -262,7 +268,14 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             xMin: xMin === undefined ? undefined : axisX.toPosition(xMin),
             xMax: xMax === undefined ? undefined : axisX.toPosition(xMax),
             data: data && convert(data),
-            multiPlotPropsMap: multiPlotPropsMap && new Map(Array.from(multiPlotPropsMap, ([key, plot]) => [key, {...plot, data: convert(plot.data)}])),
+            multiPlotPropsMap:
+                multiPlotPropsMap &&
+                new Map(
+                    Array.from(multiPlotPropsMap, ([key, plot]) => [
+                        key,
+                        {...plot, data: convert(plot.data), errorColumns: plot.errorColumns?.map(column => ({...column, x: [axisX.toPosition(column.x[0]), axisX.toPosition(column.x[1])] as [number, number]}))}
+                    ])
+                ),
             getTicksX: axisX.getTicks
         };
     }
@@ -540,7 +553,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             if (this.interactionMode === InteractionMode.NONE && this.props.graphCursorMoved) {
                 const cursorPosGraphSpace = this.getValueForPixelX(mousePosX);
                 if (cursorPosGraphSpace !== undefined) {
-                    this.props.graphCursorMoved(cursorPosGraphSpace);
+                    this.props.graphCursorMoved(cursorPosGraphSpace, this.getValueForPixelY(mousePosY, this.props.isLogY), chartArea);
                 }
             }
         }
@@ -573,7 +586,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                     const xCanvasSpace = mousePoint.x;
                     const xGraphSpace = this.getValueForPixelX(xCanvasSpace);
                     if (xGraphSpace !== undefined) {
-                        this.props.graphClicked(xGraphSpace);
+                        this.props.graphClicked(xGraphSpace, this.getValueForPixelY(mousePoint.y, this.props.isLogY), this.chartArea);
                     }
                 }
                 // Do right-click callback if it exists

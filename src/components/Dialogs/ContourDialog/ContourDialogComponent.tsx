@@ -407,6 +407,7 @@ export class ContourDialogComponent extends React.Component {
             xLabel: unitString,
             isDarkMode: appStore.isDarkTheme,
             isLogY: this.widgetStore.isLogScaleY,
+            isHistogram: true,
             plotType: this.widgetStore.plotType,
             shouldShowYAxisTicks: false,
             shouldShowYAxisLabel: false,

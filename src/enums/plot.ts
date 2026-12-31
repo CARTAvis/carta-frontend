@@ -49,6 +49,15 @@ export enum ScatterSettings {
     TRANSPARENCY_STEP_SIZE = 0.1
 }
 
+export enum PointShape {
+    Circle = "circle",
+    Square = "square",
+    Triangle = "triangle",
+    Diamond = "diamond",
+    Plus = "plus",
+    Star = "star"
+}
+
 export enum PlotType {
     STEPS = "Steps",
     LINES = "Lines",

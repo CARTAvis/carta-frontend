@@ -291,6 +291,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             imageName: imageName,
             plotName: plotName,
             isLogY: this.widgetStore.isLogScaleY,
+            isHistogram: true,
             plotType: this.widgetStore.plotType,
             shouldShowYAxisTicks: false,
             shouldShowYAxisLabel: false,
