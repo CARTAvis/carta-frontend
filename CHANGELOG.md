@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 * Fixed images that are opened while the overlay shows image coordinates having wrong sizes on the sky: the beam, the scale bar, the sizes of regions and the units per beam and per pixel.
+* Fixed PV and UV images, and cubes with a sky axis as their channels, showing world coordinates on their axes and under the cursor while the overlay shows image coordinates. It works also without a sky image, and the numbers of images whose pixels are not square are now pixels.
 * Fixed the compass annotation disappearing while the overlay shows image coordinates, and its east arrow being too short at high declinations.
 * Fixed the search for an object in the online catalog query giving a wrong center while the overlay shows image coordinates.
 * Fixed ruler annotations showing a number without a unit when the first axis has the format D:M:S.
@@ -338,6 +339,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the image of a popped-out image viewer not following zooming, panning and resizing while the main window is hidden, such as on another macOS desktop ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 ### Changed
+* For images that the sky systems do not change, such as PV and UV images, the lists of coordinate systems offer only the coordinates of the image and pixels. The system chosen for the sky images is kept.
 * Widgets, settings windows and dialogs that are too narrow for their content fade out at the side where more can be scrolled to. The lists above a plot keep their width and scroll in the same way.
 * The Image List shortens long file names in the middle, and keeps the parts that differ between the images, such as the band. Its column for the name is wider.
 * The lists that choose an image, such as in the widgets and the dialogs, shorten long file names in the same way.
