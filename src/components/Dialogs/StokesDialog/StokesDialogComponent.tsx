@@ -1,10 +1,10 @@
 import * as React from "react";
-import {AnchorButton, Button, Classes, type DialogProps, Intent, MenuItem, PopoverPosition} from "@blueprintjs/core";
+import {AnchorButton, Button, Callout, Classes, type DialogProps, Intent, MenuItem, PopoverPosition} from "@blueprintjs/core";
 import {type ItemRendererProps, Select} from "@blueprintjs/select";
 import {Cell, Column, SelectionModes, Table} from "@blueprintjs/table";
 import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
-import {action, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
+import {action, computed, type IReactionDisposer, makeObservable, observable, reaction, runInAction} from "mobx";
 import {observer} from "mobx-react";
 
 import {DraggableDialogComponent} from "components/Dialogs";
@@ -24,6 +24,12 @@ export class StokesDialogComponent extends React.Component {
     /** The files to merge, by file name and HDU. A file can have a polarization in each of its HDUs. */
     @observable stokes: Map<string, CARTA.StokesFile.$Properties> = new Map();
     @observable stokesHeader: Map<string, CARTA.FileInfoExtended.$Properties> = new Map();
+    /** The number of selected files whose information has not come yet. */
+    @observable pendingFileNum: number = 0;
+    /** The names of the selected files whose information cannot be read. */
+    @observable failedFileNames: string[] = [];
+    /** Counts the selections, to tell the replies for an earlier selection. */
+    private selectionId: number = 0;
     private readonly disposers: IReactionDisposer[] = [];
 
     private static getKey(file: string | null | undefined, hdu: string | null | undefined): string {
@@ -70,7 +76,7 @@ export class StokesDialogComponent extends React.Component {
     }
 
     @computed get canLoad(): boolean {
-        return this.stokes.size > 0 && Array.from(this.stokes.values()).every(file => file.polarizationType !== CARTA.PolarizationType.POLARIZATION_TYPE_NONE);
+        return this.pendingFileNum === 0 && this.failedFileNames.length === 0 && this.stokes.size > 0 && Array.from(this.stokes.values()).every(file => file.polarizationType !== CARTA.PolarizationType.POLARIZATION_TYPE_NONE);
     }
 
     constructor(props) {
@@ -81,21 +87,43 @@ export class StokesDialogComponent extends React.Component {
             reaction(
                 () => this.isStokesDialogVisible,
                 isStokesDialogVisible => {
+                    // Drop the replies for the selection before, also after the dialog is closed.
+                    this.selectionId++;
                     if (isStokesDialogVisible) {
-                        const fileBrowserStore = AppStore.Instance.fileBrowserStore;
-                        this.stokes = new Map();
-                        fileBrowserStore.selectedFiles.forEach(async file => {
-                            if (fileBrowserStore.fileList?.directory != null && file.fileInfo?.name && file.hdu !== undefined) {
-                                const stokes = await fileBrowserStore.getStokesFile(fileBrowserStore.fileList.directory, file.fileInfo.name, file.hdu);
-                                if (stokes) {
-                                    this.setStokes(stokes);
-                                }
-                            }
-                        });
+                        this.readSelectedFiles();
                     }
                 }
             )
         );
+    }
+
+    /** Reads the polarization of each selected file. The files can be loaded once all of them are read. */
+    @action private readSelectedFiles() {
+        const {fileList, selectedFiles, getStokesFile} = AppStore.Instance.fileBrowserStore;
+        const directory = fileList?.directory;
+        const selectionId = this.selectionId;
+        this.stokes = new Map();
+        this.failedFileNames = [];
+        this.pendingFileNum = selectedFiles.length;
+        const keys = selectedFiles.map(file => StokesDialogComponent.getKey(file.fileInfo?.name, file.hdu));
+
+        selectedFiles.forEach(async file => {
+            const name = file.fileInfo?.name;
+            const stokes = directory != null && name && file.hdu !== undefined ? await getStokesFile(directory, name, file.hdu) : undefined;
+            if (selectionId !== this.selectionId) {
+                return;
+            }
+            runInAction(() => {
+                this.pendingFileNum--;
+                if (stokes) {
+                    this.setStokes(stokes);
+                    // Keep the order of the selection, whichever reply comes first.
+                    this.stokes = new Map(Array.from(this.stokes).sort(([a], [b]) => keys.indexOf(a) - keys.indexOf(b)));
+                } else {
+                    this.failedFileNames.push(name ?? "unknown file");
+                }
+            });
+        });
     }
 
     componentWillUnmount() {
@@ -198,6 +226,11 @@ export class StokesDialogComponent extends React.Component {
                     >
                         {[fileName, stokesDropDown]}
                     </Table>
+                    {this.failedFileNames.length > 0 && (
+                        <Callout className="failed-files" intent={Intent.DANGER} data-testid="stokes-failed-files">
+                            Cannot read {this.failedFileNames.join(", ")}. Close this dialog and select the files again.
+                        </Callout>
+                    )}
                 </div>
                 <div className={Classes.DIALOG_FOOTER}>
                     <div className={Classes.DIALOG_FOOTER_ACTIONS}>
