@@ -80,7 +80,7 @@ test("the report has each number with its unit, and says which ones have no erro
 
 test("the change of a line is for a year, or for a day if it is fast", () => {
     const textOf = (rate: number) => {
-        const [{info, number}] = derivedRows("line", MakeResult({derived: [MakeNumber(rate, rate / 10)]}));
+        const [{info, number}] = derivedRows("line", 1, MakeResult({derived: [MakeNumber(rate, rate / 10)]}));
         return `${numberText(info, number, MJY)} ${info.kind}`;
     };
     expect(textOf(0.0004)).toBe("14.6 ± 1.5 yearly-change");
@@ -125,4 +125,24 @@ test("each model has different names, which a workspace can hold", () => {
         expect(new Set(names).size).toBe(names.length);
         expect(names.every(name => name.length <= 40)).toBe(true);
     }
+});
+
+test("a sine is told by its period, and its coefficients are hidden", () => {
+    const parameters = [1, 0.3, 0.4, 0.1, 0, 12].map(value => MakeNumber(value, value / 100));
+    const sine = MakeResult({parameters, derived: [MakeNumber(0.0011, 0.0001), MakeNumber(58603.25, 0.01), MakeNumber(0.0005, 0.0001), MakeNumber(0.25, 0.01), MakeNumber(0.0001, 0.00001), MakeNumber(0.5, 0.02)]});
+    expect(shortResult("sine", 2, sine, MJY)).toBe("period 12.00 ± 0.12 d · range 1.10 ± 0.10 mJy");
+    expect(trialName("sine", 1, Array(4).fill({isFixed: false}), MJY)).toBe("Sine, 1 term");
+    expect(reportOf("sine", 2, sine, MJY)).toEqual([
+        "Sine, 2 terms",
+        "Mean (mJy): 1000 ± 10",
+        "Period (d): 12.00 ± 0.12",
+        "Range (mJy): 1.10 ± 0.10",
+        "Time of maximum (MJD): 58603.250 ± 0.010",
+        "Amplitude of term 1 (mJy): 0.50 ± 0.10",
+        "Phase of term 1: 0.250 ± 0.010",
+        "Amplitude of term 2 (mJy): 0.100 ± 0.010",
+        "Phase of term 2: 0.500 ± 0.020",
+        "Reference time (MJD): 58600.00000",
+        expect.stringMatching(/^χ²/)
+    ]);
 });

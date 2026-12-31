@@ -3,7 +3,7 @@ import type {CurveModel} from "analysis_wrapper";
 import {observer} from "mobx-react";
 
 import {copyToClipboardWithToast, ScrollShadow} from "components/Shared";
-import {derivedRows, MAX_DEGREE, MIN_DEGREE, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
+import {derivedRows, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
 import {LightCurveMethod} from "stores/LightCurve/measurement";
 import {formatEta} from "stores/LightCurve/valueText";
 import {type LightCurveWidgetStore, NO_ERRORS_TEXT, START_TEXT} from "stores/Widgets";
@@ -16,7 +16,6 @@ import {parseOptionalNumber, parseTime} from "./samplesTable";
 import "./LightCurveFitComponent.scss";
 
 const NONE = "none";
-const DEGREES = Array.from({length: MAX_DEGREE - MIN_DEGREE + 1}, (_, i) => MIN_DEGREE + i);
 
 /** The digits of a value that the user gave are kept, up to this many. */
 const TYPED_DIGITS = 12;
@@ -29,6 +28,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const bands = widgetStore.bands.filter(band => !widgetStore.isBandHidden(band));
     const band = bands.find(({key}) => key === widgetStore.fitBandKey) ?? bands.at(0);
     const hasErrors = curve.method === LightCurveMethod.PointSource;
+    const order = model && MODELS[model].order;
 
     const choices = (
         <div className="light-curve-settings-form">
@@ -37,13 +37,18 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                 <HTMLSelect
                     value={model ?? NONE}
                     options={[{value: NONE, label: "None"}, ...Object.entries(MODELS).map(([value, {label}]) => ({value, label}))]}
-                    onChange={ev => fit.setModel(ev.currentTarget.value === NONE ? undefined : (ev.currentTarget.value as CurveModel))}
+                    onChange={ev => widgetStore.setModel(curve, ev.currentTarget.value === NONE ? undefined : (ev.currentTarget.value as CurveModel))}
                     data-testid="light-curve-fit-model"
                 />
             </FormGroup>
-            {model === "polynomial" && (
-                <FormGroup label="Degree" inline={true}>
-                    <HTMLSelect value={degree} options={DEGREES} onChange={ev => fit.setModel(model, Number(ev.currentTarget.value))} data-testid="light-curve-fit-degree" />
+            {order && (
+                <FormGroup label={order.name} inline={true}>
+                    <HTMLSelect
+                        value={degree}
+                        options={Array.from({length: order.max - order.min + 1}, (_, i) => order.min + i)}
+                        onChange={ev => widgetStore.setModel(curve, model, Number(ev.currentTarget.value))}
+                        data-testid="light-curve-fit-degree"
+                    />
                 </FormGroup>
             )}
             {model && MODELS[model].needsStart && (
@@ -102,6 +107,9 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const textsOf = (info: NumberInfo, number: {value: number; error?: number}) => numberText(info, number, displayUnit).split(" ± ");
 
     const rows = MODELS[model].parameters(degree).map((info, i) => {
+        if (info.isHidden) {
+            return null;
+        }
         const {value, isFixed} = parameters[i];
         const {factor} = unitOf(info, displayUnit);
         const found = result?.parameters[i];
@@ -133,9 +141,12 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
             </tr>
         );
     });
-    const derived = result ? derivedRows(model, result) : [];
+    const derived = result ? derivedRows(model, degree, result) : [];
     const {startMjdUtc} = fit;
     const canShowPowerLaws = !!MODELS[model].needsStart && startMjdUtc !== undefined && !widgetStore.showsPowerLaws(startMjdUtc);
+
+    // The period and the time of the maximum of a sine
+    const [period, maximum] = model === "sine" && result ? [result.parameters.at(-1)!.value, result.derived[1].value] : [NaN, NaN];
 
     const trials = fit.trialsOf(band.key, input);
     const present = trials.find(trial => trial.result === result);
@@ -233,6 +244,17 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         data-testid="light-curve-fit-axes"
                     />
                 )}
+                {period > 0 && maximum > 0 && !widgetStore.isFoldedAt(period, maximum) && (
+                    <Button
+                        className="light-curve-fit-axes"
+                        size="small"
+                        icon="timeline-line-chart"
+                        text="Fold at this period, with the maximum at phase 0"
+                        onClick={() => widgetStore.foldAt(period, maximum)}
+                        data-testid="light-curve-fit-fold"
+                    />
+                )}
+                {result && !widgetStore.canDraw(curve, result) && <p data-testid="light-curve-fit-not-drawn">The model is not drawn, because it does not repeat with the period of the time axis.</p>}
                 <div className="light-curve-fit-buttons">
                     <Button
                         size="small"

@@ -14,6 +14,8 @@ export interface NumberInfo {
     power?: number;
     /** The parameter keeps this value until the user lets the fit change it. */
     fixedValue?: number;
+    /** The table leaves it out, because other numbers tell it better. */
+    isHidden?: boolean;
 }
 
 interface ModelInfo {
@@ -21,7 +23,9 @@ interface ModelInfo {
     /** For a narrow widget. Left out if the label is short */
     shortLabel?: string;
     parameters: (degree: number) => NumberInfo[];
-    derived: NumberInfo[];
+    derived: (degree: number) => NumberInfo[];
+    /** The name and the limits of the number that the user chooses, such as the degree of a polynomial */
+    order?: {name: "Degree" | "Terms"; min: number; max: number};
     /** Whether the parameters count from a reference time */
     hasReference?: boolean;
     /** Whether the user has to say when the time is 0 */
@@ -46,32 +50,40 @@ const TRANSIENT_DERIVED: NumberInfo[] = [
     {label: "Peak to half", kind: "duration"}
 ];
 
+const MEAN: NumberInfo = {label: "Mean", kind: "value"};
+export const PERIOD: NumberInfo = {label: "Period", kind: "duration"};
+
+function termInfos<T>(terms: number, infosOf: (term: number) => T[]): T[] {
+    return Array.from({length: terms}, (_, i) => infosOf(i + 1)).flat();
+}
+
 /** In the order of the menu */
 export const MODELS: Record<CurveModel, ModelInfo> = {
-    constant: {label: "Constant", parameters: () => [CONSTANT], derived: []},
-    line: {label: "Line", parameters: () => [REFERENCE_VALUE, {label: "Slope", kind: "rate", power: 1}], derived: [{label: "Change", kind: "yearly-change"}], hasReference: true},
+    constant: {label: "Constant", parameters: () => [CONSTANT], derived: () => []},
+    line: {label: "Line", parameters: () => [REFERENCE_VALUE, {label: "Slope", kind: "rate", power: 1}], derived: () => [{label: "Change", kind: "yearly-change"}], hasReference: true},
     polynomial: {
         label: "Polynomial",
         parameters: degree => [REFERENCE_VALUE, ...Array.from({length: degree}, (_, i): NumberInfo => ({label: `Coefficient ${i + 1}`, kind: "rate", power: i + 1}))],
-        derived: [
+        derived: () => [
             {label: "Time of maximum", kind: "time"},
             {label: "Maximum", kind: "value"},
             {label: "Time of minimum", kind: "time"},
             {label: "Minimum", kind: "value"}
         ],
-        hasReference: true
+        hasReference: true,
+        order: {name: "Degree", min: 2, max: 6}
     },
-    gaussian: {label: "Gaussian", parameters: () => [CONSTANT, AMPLITUDE, {label: "Center", kind: "time"}, {label: "FWHM", kind: "duration"}], derived: []},
+    gaussian: {label: "Gaussian", parameters: () => [CONSTANT, AMPLITUDE, {label: "Center", kind: "time"}, {label: "FWHM", kind: "duration"}], derived: () => []},
     flare: {
         label: "Flare",
         parameters: () => [CONSTANT, AMPLITUDE, {label: "Time of peak", kind: "time"}, {label: "Rise time", kind: "duration"}, {label: "Decay time", kind: "duration"}],
-        derived: [
+        derived: () => [
             {label: "Width at half height", kind: "duration"},
             {label: "Area", kind: "area"}
         ]
     },
-    exponential: {label: "Exponential", parameters: () => [CONSTANT, {label: "Amplitude at the reference time", kind: "value"}, {label: "Time scale", kind: "duration"}], derived: [], hasReference: true},
-    "power-law": {label: "Power law", parameters: () => [NO_CONSTANT, {label: "Value at the reference time", kind: "value"}, {label: "Slope", kind: "plain"}], derived: [], hasReference: true, needsStart: true},
+    exponential: {label: "Exponential", parameters: () => [CONSTANT, {label: "Amplitude at the reference time", kind: "value"}, {label: "Time scale", kind: "duration"}], derived: () => [], hasReference: true},
+    "power-law": {label: "Power law", parameters: () => [NO_CONSTANT, {label: "Value at the reference time", kind: "value"}, {label: "Slope", kind: "plain"}], derived: () => [], hasReference: true, needsStart: true},
     "broken-power-law": {
         label: "Broken power law",
         shortLabel: "Broken law",
@@ -83,20 +95,33 @@ export const MODELS: Record<CurveModel, ModelInfo> = {
             {label: "Slope after", kind: "plain"},
             {label: "Sharpness", kind: "plain", fixedValue: 5}
         ],
-        derived: [],
+        derived: () => [],
         needsStart: true
     },
-    bazin: {label: "Transient (Bazin)", shortLabel: "Bazin", parameters: () => [CONSTANT, AMPLITUDE, ...TRANSIENT_TIMES], derived: TRANSIENT_DERIVED},
+    bazin: {label: "Transient (Bazin)", shortLabel: "Bazin", parameters: () => [CONSTANT, AMPLITUDE, ...TRANSIENT_TIMES], derived: () => TRANSIENT_DERIVED},
     villar: {
         label: "Transient (Villar)",
         shortLabel: "Villar",
         parameters: () => [CONSTANT, AMPLITUDE, {label: "Plateau slope", kind: "rate", power: 1}, ...TRANSIENT_TIMES, {label: "Plateau length", kind: "duration"}],
-        derived: TRANSIENT_DERIVED
+        derived: () => TRANSIENT_DERIVED
+    },
+    sine: {
+        label: "Sine",
+        parameters: terms => [MEAN, ...termInfos(terms, term => [`Sine ${term}`, `Cosine ${term}`]).map((label): NumberInfo => ({label, kind: "value", isHidden: true})), PERIOD],
+        derived: terms => [
+            {label: "Range", kind: "value"},
+            {label: "Time of maximum", kind: "time"},
+            ...termInfos(terms, term => [term, term]).map((term, i): NumberInfo => (i % 2 ? {label: `Phase of term ${term}`, kind: "plain"} : {label: `Amplitude of term ${term}`, kind: "value"}))
+        ],
+        hasReference: true,
+        order: {name: "Terms", min: 1, max: 6}
     }
 };
 
-export const MIN_DEGREE = 2;
-export const MAX_DEGREE = 6;
+/** The number that a model starts with, such as the degree of a polynomial */
+export function leastOrderOf(model: CurveModel | undefined): number {
+    return (model && MODELS[model].order?.min) ?? 1;
+}
 
 const DAYS_PER_YEAR = 365.25;
 const TIME_DIGITS = 5;
@@ -152,7 +177,7 @@ export function ratioText({chiSquared, count, freeCount}: CurveFitResult): strin
 /** What the fit found, in a few words. A short one has no errors. */
 export function shortResult(model: CurveModel, degree: number, result: CurveFitResult, displayUnit: DisplayUnit, isShort = false): string {
     const {parameters, derived} = result;
-    const infos = [...MODELS[model].parameters(degree), ...MODELS[model].derived];
+    const infos = [...MODELS[model].parameters(degree), ...MODELS[model].derived(degree)];
     const numbers = [...parameters, ...derived];
     const textOf = (label: string) => {
         const i = infos.findIndex(info => info.label === label);
@@ -170,7 +195,8 @@ export function shortResult(model: CurveModel, degree: number, result: CurveFitR
         "power-law": () => `slope ${textOf("Slope")}`,
         "broken-power-law": () => `break after ${textOf("Break")}${isShort ? "" : ` · slopes ${textOf("Slope before")} and ${textOf("Slope after")}`}`,
         bazin: transient,
-        villar: transient
+        villar: transient,
+        sine: () => `period ${textOf("Period")}${isShort ? "" : ` · range ${textOf("Range")}`}`
     };
     return texts[model]();
 }
@@ -194,7 +220,7 @@ export function warningsOfFit(answer: CurveFitAnswer, count: number, isZoomed: b
                 return ["The fit cannot start from these values. Change them, or use automatic start values."];
         }
     }
-    const {chance, errorScale, hasConverged, isNarrow, isNearlyStraight, isRiseUnresolved, hasNoPeak, isRiseUncertain, isPlateauUncertain, isBreakUncertain} = answer;
+    const {chance, errorScale, hasConverged, isNarrow, isNearlyStraight, isRiseUnresolved, hasNoPeak, isRiseUncertain, isPlateauUncertain, isBreakUncertain, hasFewCycles, hasGapInPhase} = answer;
     return [
         hasConverged ? "" : "The fit did not converge. Change a start value or fix a parameter.",
         chance !== undefined && chance < 0.001
@@ -207,7 +233,9 @@ export function warningsOfFit(answer: CurveFitAnswer, count: number, isZoomed: b
         hasNoPeak ? "The model has no peak inside the data." : "",
         isRiseUncertain ? "Few times are before the peak. The rise time and the time of the peak are uncertain." : "",
         isPlateauUncertain ? "The points do not tell the length of the plateau. The Bazin model may be enough." : "",
-        isBreakUncertain ? "Few times are on one side of the break. The slope there is uncertain." : ""
+        isBreakUncertain ? "Few times are on one side of the break. The slope there is uncertain." : "",
+        hasFewCycles ? "The data cover fewer than 2 cycles. The period is uncertain." : "",
+        hasGapInPhase ? "More than 0.3 of a cycle has no times. The shape there is not known." : ""
     ].filter(warning => warning);
 }
 
@@ -223,15 +251,18 @@ function originRow(label: string, value: number): NumberRow {
 }
 
 /** The numbers that follow from the parameters, and the reference time. Those that the model does not have are left out. */
-export function derivedRows(model: CurveModel, {derived, reference}: CurveFitResult): NumberRow[] {
+export function derivedRows(model: CurveModel, degree: number, {derived, reference}: CurveFitResult): NumberRow[] {
     // More than all of the brightness in a year says little.
     const infoOf = (info: NumberInfo, {value}: FittedNumber): NumberInfo => (info.kind === "yearly-change" && Math.abs(value) * DAYS_PER_YEAR > 1 ? {...info, kind: "daily-change"} : info);
-    const rows: NumberRow[] = MODELS[model].derived.map((info, i) => ({info: infoOf(info, derived[i]), number: derived[i]})).filter(({number}) => !isNaN(number.value));
+    const rows: NumberRow[] = MODELS[model]
+        .derived(degree)
+        .map((info, i) => ({info: infoOf(info, derived[i]), number: derived[i]}))
+        .filter(({number}) => !isNaN(number.value));
     return MODELS[model].hasReference ? [...rows, originRow("Reference time", reference)] : rows;
 }
 
 function nameOf(model: CurveModel, degree: number): string {
-    return `${MODELS[model].label}${model === "polynomial" ? `, degree ${degree}` : ""}`;
+    return `${MODELS[model].label}${model === "polynomial" ? `, degree ${degree}` : model === "sine" ? `, ${degree} ${degree === 1 ? "term" : "terms"}` : ""}`;
 }
 
 /** Such as "Broken power law, sharpness free". It says which parameters are kept or free if that is not as usual. */
@@ -239,6 +270,9 @@ export function trialName(model: CurveModel, degree: number, starts: readonly {v
     const changes = MODELS[model].parameters(degree).flatMap((info, i) => {
         const {value, isFixed} = starts[i];
         const name = info.label.toLowerCase();
+        if (info.isHidden) {
+            return [];
+        }
         if (!isFixed) {
             return info.fixedValue === undefined ? [] : [`${name} free`];
         }
@@ -254,6 +288,9 @@ export function reportOf(model: CurveModel, degree: number, result: CurveFitResu
         const note = number.state === "limit" ? " (at limit)" : number.state === "fixed" && !isOrigin ? " (fixed)" : "";
         return `${info.label}${unit && ` (${unit})`}: ${numberText(info, number, displayUnit)}${note}`;
     };
-    const parameters = MODELS[model].parameters(degree).map((info, i) => ({info, number: result.parameters[i]}));
-    return [nameOf(model, degree), ...[...parameters, ...derivedRows(model, result), ...(result.start === undefined ? [] : [originRow("Start time", result.start)])].map(line), statisticsText(result)];
+    const parameters = MODELS[model]
+        .parameters(degree)
+        .map((info, i) => ({info, number: result.parameters[i]}))
+        .filter(({info}) => !info.isHidden);
+    return [nameOf(model, degree), ...[...parameters, ...derivedRows(model, degree, result), ...(result.start === undefined ? [] : [originRow("Start time", result.start)])].map(line), statisticsText(result)];
 }

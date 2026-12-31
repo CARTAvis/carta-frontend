@@ -1,0 +1,26 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.light-curve-periodogram {
+    // The marks are in a layer over the plot.
+    position: relative;
+    height: 190px;
+    margin: 6px 0;
+}
+
+.light-curve-period {
+    .#{$ns}-html-table .present {
+        font-weight: 600;
+    }
+
+    .light-curve-fit-buttons .light-curve-number {
+        width: 100px;
+        margin-left: 0;
+    }
+}
+
+.light-curve-period-progress {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 8px;
+}

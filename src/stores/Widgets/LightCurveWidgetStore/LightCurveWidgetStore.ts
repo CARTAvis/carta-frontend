@@ -1,4 +1,4 @@
-import {type CurveFitResult, curveValues, NUMBERS_PER_TIME} from "analysis_wrapper";
+import {type CurveFitResult, type CurveModel, curveValues, NUMBERS_PER_TIME} from "analysis_wrapper";
 import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
@@ -21,7 +21,7 @@ import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} fr
 import type {FrameStore} from "stores/Frame";
 import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, MAX_BANDS, UNKNOWN_BAND} from "stores/LightCurve/bands";
 import type {FitInput} from "stores/LightCurve/CurveFit";
-import {MODELS, reportOf, warningsOfFit} from "stores/LightCurve/fitText";
+import {leastOrderOf, MODELS, reportOf, warningsOfFit} from "stores/LightCurve/fitText";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {getLogTicks} from "stores/LightCurve/logTicks";
 import {
@@ -40,6 +40,7 @@ import {
     timesText,
     timeTextOf
 } from "stores/LightCurve/measurement";
+import {periodText} from "stores/LightCurve/periodText";
 import {type DisplayUnit, displayUnitOf, formatEta} from "stores/LightCurve/valueText";
 import {type MeasuredValue, type Variability, variabilityOf} from "stores/LightCurve/variability";
 import {
@@ -69,8 +70,15 @@ export enum LightCurveTimeFormat {
     Mjd = "mjd",
     Jd = "jd",
     Relative = "relative",
+    /** The part of a period since a time, from 0 to 1 */
+    Phase = "phase",
     Index = "index"
 }
+
+export type PeriodUnit = Exclude<RelativeTimeUnit, RelativeTimeUnit.AUTO | RelativeTimeUnit.YEAR>;
+export const PERIOD_UNITS: readonly PeriodUnit[] = [RelativeTimeUnit.SECOND, RelativeTimeUnit.MINUTE, RelativeTimeUnit.HOUR, RelativeTimeUnit.DAY];
+
+export type SettingsTab = "measurement" | "plot" | "time-axis" | "times" | "fit" | "period";
 
 export const MAX_LIGHT_CURVES = 10;
 
@@ -98,6 +106,9 @@ export const START_TEXT = "Enter the start time, for example the time of the exp
 
 /** How many pieces the line of a model has */
 const MODEL_STEPS = 1000;
+
+/** How much a model can be out of step with the folded curve at the ends of the data, in cycles, and is still drawn */
+const MAX_DRIFT = 0.1;
 
 export interface ModelPoint {
     mjdUtc: number;
@@ -155,6 +166,7 @@ export interface LightCurveWidgetConfig extends TimeDisplayConfig {
     detectionLimit: number;
     belowLimitStyle: BelowLimitStyle;
     upperLimitLevel: number;
+    phaseCycles: number;
 }
 
 export interface LightCurveWorkspaceLayoutConfig extends LightCurveWidgetConfig {
@@ -178,6 +190,15 @@ export class LightCurveWidgetStore
     @observable valueScale: LightCurveScale = LightCurveScale.Linear;
     /** Logarithmic counts only for relative times. */
     @observable timeAxisScale: LightCurveScale = LightCurveScale.Linear;
+    /** How many times a folded curve is drawn after itself */
+    @observable phaseCycles: 1 | 2 = 2;
+    /** The period of the time format "phase", in days. Undefined if the user did not choose one */
+    @observable foldPeriod: number | undefined = undefined;
+    @observable foldPeriodUnit: PeriodUnit = RelativeTimeUnit.DAY;
+    /** When the phase is 0. Undefined for the first time */
+    @observable foldEpochMjdUtc: number | undefined = undefined;
+    /** The tab that the settings show */
+    @observable settingsTab: SettingsTab = "measurement";
     @observable detectionLimit: number = DEFAULT_SIGMA_LEVEL;
     @observable belowLimitStyle: BelowLimitStyle = BelowLimitStyle.PalePoints;
     @observable upperLimitLevel: number = DEFAULT_SIGMA_LEVEL;
@@ -236,6 +257,7 @@ export class LightCurveWidgetStore
         }
         curve.cancel();
         curve.fit.cancel();
+        curve.periods.cancel();
         this.curves.splice(index, 1);
         if (this.selectedCurveId === curve.id) {
             this.selectedCurveId = this.curves[Math.max(0, index - 1)].id;
@@ -247,6 +269,7 @@ export class LightCurveWidgetStore
         this.curves.forEach(curve => {
             curve.cancel();
             curve.fit.cancel();
+            curve.periods.cancel();
         });
     }
 
@@ -275,6 +298,64 @@ export class LightCurveWidgetStore
         this.setTimeAxisScale(LightCurveScale.Logarithmic);
         this.setValueScale(LightCurveScale.Logarithmic);
         this.setTimeFormat(LightCurveTimeFormat.Relative);
+    };
+
+    @action setSettingsTab = (tab: SettingsTab) => {
+        this.settingsTab = tab;
+    };
+
+    @action setPhaseCycles = (cycles: 1 | 2) => {
+        this.phaseCycles = cycles;
+        this.resetZoomX();
+    };
+
+    @action setFoldPeriod = (days: number | undefined) => {
+        this.foldPeriod = days;
+    };
+
+    @action setFoldPeriodUnit = (unit: PeriodUnit) => {
+        this.foldPeriodUnit = unit;
+    };
+
+    @action setFoldEpoch = (mjdUtc: number | undefined) => {
+        this.foldEpochMjdUtc = mjdUtc;
+    };
+
+    /** Folds the curves at a period in days. Without a time of phase 0, the present one stays. */
+    @action foldAt = (days: number, epochMjdUtc = this.foldEpochMjdUtc) => {
+        this.foldPeriod = days;
+        this.foldEpochMjdUtc = epochMjdUtc;
+        if (this.timeFormat !== LightCurveTimeFormat.Phase) {
+            this.setTimeFormat(LightCurveTimeFormat.Phase);
+        }
+    };
+
+    /** Fits a sine to all bands of a curve, from a period in days. */
+    @action fitSineTo = ({fit}: LightCurve, period: number, terms: number) => {
+        fit.fitSine(terms, this.unit, new Map(this.bands.map(({key}) => [key, period])));
+    };
+
+    /** Whether the curves are folded at a period, with a phase of 0 at a time of any cycle */
+    isFoldedAt(days: number, epochMjdUtc: number): boolean {
+        const cycles = (epochMjdUtc - this.foldEpoch) / days;
+        return this.isFolded && Math.abs(this.foldPeriod! / days - 1) < 1e-9 && Math.abs(cycles - Math.round(cycles)) < 1e-6;
+    }
+
+    /** Fits another model to a curve. A sine starts from the period that is known already. */
+    @action setModel = (curve: LightCurve, model: CurveModel | undefined, degree?: number) => {
+        const {fit, periods} = curve;
+        if (model !== "sine") {
+            fit.setModel(model, degree);
+            return;
+        }
+        const isSine = fit.model === "sine";
+        const chosen = periods.periodOf(this.searchInputOf(curve));
+        const known = this.bands.flatMap((band): [string, number][] => {
+            const parameters = isSine ? this.fitOf(curve, band)?.parameters : undefined;
+            const period = parameters?.at(-1)?.value ?? chosen;
+            return period === undefined ? [] : [[band.key, period]];
+        });
+        fit.fitSine(degree ?? leastOrderOf(model), this.unit, new Map(known));
     };
 
     /** The time axis follows the start time if it counted from the old one. */
@@ -421,12 +502,13 @@ export class LightCurveWidgetStore
         timeAxisScale: this.timeAxisScale,
         detectionLimit: this.detectionLimit,
         belowLimitStyle: this.belowLimitStyle,
-        upperLimitLevel: this.upperLimitLevel
+        upperLimitLevel: this.upperLimitLevel,
+        phaseCycles: this.phaseCycles
     });
 
     @action applyConfig = (config: Persisted<LightCurveWidgetConfig>) => {
         this.applyTimeDisplayConfig(config ?? {});
-        const {timeFormat, plotType, linePlotPointSize, lineWidth, valueScale, timeAxisScale, detectionLimit, belowLimitStyle, upperLimitLevel} = config ?? {};
+        const {timeFormat, plotType, linePlotPointSize, lineWidth, valueScale, timeAxisScale, detectionLimit, belowLimitStyle, upperLimitLevel, phaseCycles} = config ?? {};
         if (Object.values(LightCurveTimeFormat).includes(timeFormat as LightCurveTimeFormat)) {
             this.timeFormat = timeFormat as LightCurveTimeFormat;
         }
@@ -454,6 +536,9 @@ export class LightCurveWidgetStore
         if (IsWithin(upperLimitLevel, MIN_SIGMA_LEVEL, MAX_SIGMA_LEVEL)) {
             this.upperLimitLevel = upperLimitLevel;
         }
+        if (phaseCycles === 1 || phaseCycles === 2) {
+            this.phaseCycles = phaseCycles;
+        }
     };
 
     toWorkspaceLayoutConfig = (): LightCurveWorkspaceLayoutConfig => ({...this.toConfig(), widgetId: this.widgetId});
@@ -466,7 +551,7 @@ export class LightCurveWidgetStore
     };
 
     toWorkspaceConfig = (ids: WorkspaceIdWriter): WorkspaceLightCurveWidgetConfig => {
-        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted, fit}) => ({
+        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted, fit, periods}) => ({
             ...(regionId > 0 ? {regionId} : {}),
             method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
             coordinate,
@@ -475,7 +560,8 @@ export class LightCurveWidgetStore
             ...(nearbyRegionIds.length ? {nearbyRegionIds: Array.from(nearbyRegionIds)} : {}),
             backgroundFitted: isBackgroundFitted,
             positionFitted: isPositionFitted,
-            ...(fit.model ? {fit: fit.toWorkspace()} : {})
+            ...(fit.model ? {fit: fit.toWorkspace()} : {}),
+            ...(periods.toWorkspace() ? {periodSearch: periods.toWorkspace()} : {})
         }));
         const hiddenTimes = Array.from(this.hiddenKeys).flatMap(key => {
             const [frameId, timeIndex] = key.split(":").map(Number);
@@ -493,6 +579,9 @@ export class LightCurveWidgetStore
             curves,
             selectedCurve: this.curves.indexOf(this.selectedCurve),
             ...(hiddenTimes.length ? {hiddenTimes} : {}),
+            ...(this.foldPeriod === undefined ? {} : {foldPeriodDays: this.foldPeriod}),
+            ...(this.foldPeriodUnit === RelativeTimeUnit.DAY ? {} : {foldPeriodUnit: this.foldPeriodUnit}),
+            ...(this.foldEpochMjdUtc === undefined ? {} : {foldEpochMjdUtc: this.foldEpochMjdUtc}),
             ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
             ...(imageCalibrations.length ? {imageCalibrations} : {}),
             ...(this.typedLimits ? {valueLimits: this.typedLimits} : {}),
@@ -512,7 +601,7 @@ export class LightCurveWidgetStore
         const problems = new Set<string>();
         this.cancel();
         this.curves = [];
-        for (const {regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted, fit} of curves.slice(0, MAX_LIGHT_CURVES)) {
+        for (const {regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted, fit, periodSearch} of curves.slice(0, MAX_LIGHT_CURVES)) {
             const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
             if (regionId !== undefined && restoredId === undefined) {
                 problems.add(REGION_NOT_RESTORED);
@@ -535,13 +624,14 @@ export class LightCurveWidgetStore
                 isPositionFitted: isPositionFitted !== false
             });
             curve.fit.applyWorkspace(fit);
+            curve.periods.applyWorkspace(periodSearch);
             this.curves.push(curve);
         }
         return Array.from(problems);
     };
 
     @action applyWorkspaceConfig = (
-        {selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits, residualsVisible: hasResiduals, bandMode, bandKeyword, hiddenBands}: WorkspaceLightCurveWidgetConfig,
+        {selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits, residualsVisible: hasResiduals, bandMode, bandKeyword, hiddenBands, foldPeriodDays, foldPeriodUnit, foldEpochMjdUtc}: WorkspaceLightCurveWidgetConfig,
         ids: WorkspaceIdReader
     ): string[] => {
         this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
@@ -553,6 +643,9 @@ export class LightCurveWidgetStore
                 this.hiddenKeys.add(keyOfElement({frame, timeIndex}));
             }
         }
+        this.foldPeriod = IsWithin(foldPeriodDays, Number.MIN_VALUE, Number.MAX_VALUE) ? foldPeriodDays : undefined;
+        this.foldPeriodUnit = PERIOD_UNITS.find(unit => unit === foldPeriodUnit) ?? RelativeTimeUnit.DAY;
+        this.foldEpochMjdUtc = typeof foldEpochMjdUtc === "number" && isFinite(foldEpochMjdUtc) ? foldEpochMjdUtc : undefined;
         this.calibrationPercent = IsWithin(calibrationPercent, 0, 100) ? calibrationPercent : undefined;
         this.hasResiduals = hasResiduals !== false;
         this.bandMode = Object.values(BandMode).find(mode => mode === bandMode) ?? BandMode.Automatic;
@@ -609,12 +702,40 @@ export class LightCurveWidgetStore
     @computed get axisKey(): string {
         const {effectiveTimeFormat: format, timeScale} = this;
         const isRelative = format === LightCurveTimeFormat.Relative;
-        return [format, timeScale, ...(isRelative ? [this.referenceDate, this.relativeUnit.suffix, this.timeAxisScale] : [])].join();
+        const cycles = format === LightCurveTimeFormat.Phase ? [this.phaseCycles] : [];
+        return [format, timeScale, ...cycles, ...(isRelative ? [this.referenceDate, this.relativeUnit.suffix, this.timeAxisScale] : [])].join();
     }
 
     /** Where the times are on the X axis, also those without a value */
     @computed get timePositions(): number[] {
-        return TimeSeriesStore.Instance.measurableElements.map(({mjdUtc}, index) => this.positionOf(mjdUtc, index));
+        return TimeSeriesStore.Instance.measurableElements.flatMap(({mjdUtc}, index) => this.cyclesOf(this.positionOf(mjdUtc, index)));
+    }
+
+    /** Whether the time axis is the phase of a period */
+    get isFolded(): boolean {
+        return this.effectiveTimeFormat === LightCurveTimeFormat.Phase && this.foldPeriod !== undefined;
+    }
+
+    /** When the phase is 0, as MJD in UTC */
+    get foldEpoch(): number {
+        return this.foldEpochMjdUtc ?? this.firstDate;
+    }
+
+    /** The places of a position on the X axis. A folded curve can be drawn twice. */
+    cyclesOf(x: number): number[] {
+        return this.isFolded && this.phaseCycles === 2 ? [x, x + 1] : [x];
+    }
+
+    private phaseOf(mjdUtc: number): number {
+        const cycles = (mjdUtc - this.foldEpoch) / (this.foldPeriod ?? NaN);
+        const phase = cycles - Math.floor(cycles);
+        // A time just before a cycle can be rounded to the next one.
+        return phase === 1 ? 0 : phase;
+    }
+
+    /** Such as "phase 0.753". Empty for another axis */
+    phaseTextOf(mjdUtc: number | undefined): string {
+        return this.isFolded && mjdUtc !== undefined ? `phase ${this.phaseOf(mjdUtc).toFixed(3)}` : "";
     }
 
     /** Shows all times again if none is in the zoomed range any more, such as after the images of the series are others. */
@@ -646,6 +767,8 @@ export class LightCurveWidgetStore
         switch (this.effectiveTimeFormat) {
             case LightCurveTimeFormat.Index:
                 return index;
+            case LightCurveTimeFormat.Phase:
+                return this.phaseOf(mjdUtc!);
             case LightCurveTimeFormat.Jd:
                 return convertMjdUtcToScale(mjdUtc!, this.timeScale) + JD_MJD_OFFSET;
             case LightCurveTimeFormat.Mjd:
@@ -663,9 +786,18 @@ export class LightCurveWidgetStore
                 return "Index";
             case LightCurveTimeFormat.Relative:
                 return `Time since ${formatMjdUtcAsIsoInScale(this.referenceDate, this.timeScale, 0).replace("T", " ")} ${this.timeScale} (${this.relativeUnit.suffix})`;
+            case LightCurveTimeFormat.Phase:
+                return `Phase (period ${this.foldPeriodText}, phase 0 at MJD ${this.foldEpoch.toFixed(4)})`;
             default:
                 return this.timeName;
         }
+    }
+
+    /** Such as "0.481246 d". More digits would change no phase that can be seen. */
+    get foldPeriodText(): string {
+        const {seconds, suffix} = getRelativeUnitInfo(this.foldPeriodUnit);
+        const [period, span] = [this.foldPeriod ?? NaN, this.foldSpan].map(days => (days * SECONDS_PER_DAY) / seconds);
+        return `${Number(periodText(period, span))} ${suffix}`;
     }
 
     /** The name of what `timeTextOf` writes, for a narrow column */
@@ -720,7 +852,7 @@ export class LightCurveWidgetStore
     /** As `timeTextOf`, for any time */
     dateTextOf(mjdUtc: number, isoUtc: string): string {
         const {effectiveTimeFormat: format} = this;
-        if (format === LightCurveTimeFormat.Auto || format === LightCurveTimeFormat.Index) {
+        if (format === LightCurveTimeFormat.Auto || format === LightCurveTimeFormat.Index || format === LightCurveTimeFormat.Phase) {
             return cutSeconds(isoUtc, this.secondDigits).replace("T", " ");
         }
         if (format === LightCurveTimeFormat.Date) {
@@ -883,6 +1015,12 @@ export class LightCurveWidgetStore
         return this.points.get(curve) ?? [];
     }
 
+    /** As `pointsOf`, with the second cycle of a folded curve */
+    drawnPointsOf(curve: LightCurve): LightCurvePlotPoint[] {
+        const points = this.pointsOf(curve);
+        return this.isFolded && this.phaseCycles === 2 ? points.flatMap(point => this.cyclesOf(point.x).map(x => ({...point, x}))) : points;
+    }
+
     /** The calibration cannot make a source that is there vanish, so only the noise counts for a detection. */
     private isDetected({value, error}: LightCurveSample, curve: LightCurve): boolean {
         return error === undefined || value === undefined || value >= this.detectionLimit * error || isSigned(curve);
@@ -914,51 +1052,72 @@ export class LightCurveWidgetStore
         return this.curves.some(({fit}) => fit.model);
     }
 
-    /** What the fits get: the drawn measurements inside the horizontal zoom, also those below the detection limit with what was measured. There is nothing while a curve is measured. */
     @computed get fitInputs(): Map<LightCurve, Map<string, FitInput>> {
-        const {xMin = -Infinity, xMax = Infinity} = this.zoom;
-        const inputs = new Map<LightCurve, Map<string, FitInput>>();
-        for (const curve of this.curves) {
-            const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number; earlyCount: number}>();
-            const {model, isStartMissing, startMjdUtc = NaN} = curve.fit;
-            const start = model && MODELS[model].needsStart ? startMjdUtc : -Infinity;
-            const samples = model && !isStartMissing && curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
-            // A value without an error among others with one cannot be weighted, and a warning tells about it.
-            const withErrors = samples.filter(({error}) => !!error);
-            const hasErrors = withErrors.length > 0;
-            const used = samples.some(({isOutdated}) => isOutdated) ? [] : hasErrors ? withErrors : samples;
-            for (const sample of used) {
-                const {value, error, element, index} = sample;
-                const key = this.bandKeyOf(sample);
-                const input = byBand.get(key) ?? {numbers: [], indices: [], total: 0, earlyCount: 0};
-                byBand.set(key, input);
-                if (!(element.mjdUtc! > start)) {
-                    input.earlyCount++;
-                    continue;
-                }
-                input.total++;
-                const x = this.positionOf(element.mjdUtc, index);
-                if (x >= xMin && x <= xMax) {
-                    input.numbers.push(element.mjdUtc!, value, hasErrors ? error! : 0, (this.calibrationOf(element) ?? 0) / 100, element.frame.id);
-                    input.indices.push(index);
-                }
+        return new Map(
+            this.curves.map(curve => {
+                const {model, isStartMissing, startMjdUtc = NaN} = curve.fit;
+                const start = model && MODELS[model].needsStart ? startMjdUtc : -Infinity;
+                return [curve, model && !isStartMissing ? this.inputsOf(curve, start, this.knownInputs) : new Map()];
+            })
+        );
+    }
+
+    /** What the search for periods gets, for each band of the selected curve */
+    @computed private get searchInputs(): Map<string, FitInput> {
+        return this.inputsOf(this.selectedCurve, -Infinity, this.knownSearchInputs);
+    }
+
+    /** The band whose periods are searched: that of the user, or else the first one that is shown */
+    searchBandOf({periods}: LightCurve): Band | undefined {
+        const bands = this.bands.filter(band => !this.isBandHidden(band));
+        return bands.find(({key}) => key === periods.band) ?? bands.at(0);
+    }
+
+    searchInputOf(curve: LightCurve): FitInput | undefined {
+        const band = this.searchBandOf(curve);
+        return band && curve === this.selectedCurve ? this.searchInputs.get(band.key) : undefined;
+    }
+
+    /** The drawn measurements inside the horizontal zoom, also those below the detection limit with what was measured. A part of a folded curve has times of all cycles, so all of them count. There is nothing while a curve is measured. */
+    private inputsOf(curve: LightCurve, start: number, knownInputs: WeakMap<LightCurve, Map<string, FitInput>>): Map<string, FitInput> {
+        const {xMin = -Infinity, xMax = Infinity} = this.effectiveTimeFormat === LightCurveTimeFormat.Phase ? {} : this.zoom;
+        const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number; earlyCount: number}>();
+        const samples = curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
+        // A value without an error among others with one cannot be weighted, and a warning tells about it.
+        const withErrors = samples.filter(({error}) => !!error);
+        const hasErrors = withErrors.length > 0;
+        const used = samples.some(({isOutdated}) => isOutdated) ? [] : hasErrors ? withErrors : samples;
+        for (const sample of used) {
+            const {value, error, element, index} = sample;
+            const key = this.bandKeyOf(sample);
+            const input = byBand.get(key) ?? {numbers: [], indices: [], total: 0, earlyCount: 0};
+            byBand.set(key, input);
+            if (!(element.mjdUtc! > start)) {
+                input.earlyCount++;
+                continue;
             }
-            const known = this.knownInputs.get(curve);
-            const ofCurve = new Map(
-                Array.from(byBand, ([key, {numbers, indices, total, earlyCount}]) => {
-                    const input: FitInput = {measured: Float64Array.from(numbers), unit: this.unit, indices, total, earlyCount};
-                    const last = known?.get(key);
-                    return [key, last && isEqual(last, input) ? last : input];
-                })
-            );
-            this.knownInputs.set(curve, ofCurve);
-            inputs.set(curve, ofCurve);
+            input.total++;
+            const x = this.positionOf(element.mjdUtc, index);
+            if (this.effectiveTimeFormat === LightCurveTimeFormat.Phase || (x >= xMin && x <= xMax)) {
+                input.numbers.push(element.mjdUtc!, value, hasErrors ? error! : 0, (this.calibrationOf(element) ?? 0) / 100, element.frame.id);
+                input.indices.push(index);
+            }
         }
-        return inputs;
+        const known = knownInputs.get(curve);
+        const ofCurve = new Map(
+            Array.from(byBand, ([key, {numbers, indices, total, earlyCount}]) => {
+                const input: FitInput = {measured: Float64Array.from(numbers), unit: this.unit, indices, total, earlyCount};
+                const last = known?.get(key);
+                return [key, last && isEqual(last, input) ? last : input];
+            })
+        );
+        knownInputs.set(curve, ofCurve);
+        return ofCurve;
     }
 
     /** The same points stay the same object, so that they are not fitted again. */
     private readonly knownInputs = new WeakMap<LightCurve, Map<string, FitInput>>();
+    private readonly knownSearchInputs = new WeakMap<LightCurve, Map<string, FitInput>>();
 
     fitInputOf(curve: LightCurve, {key}: Band): FitInput | undefined {
         return this.fitInputs.get(curve)?.get(key);
@@ -1033,10 +1192,33 @@ export class LightCurveWidgetStore
             curve.fit.isShown
                 ? this.bands.flatMap(band => {
                       const result = this.fitOf(curve, band);
-                      return result ? [{curve, band, isPale: !result.hasConverged, points: this.modelPointsOf(curve, band, result)}] : [];
+                      return result && this.canDraw(curve, result) ? [{curve, band, isPale: !result.hasConverged, points: this.modelPointsOf(curve, band, result)}] : [];
                   })
                 : []
         );
+    }
+
+    /** A folded curve has one value of a model at each phase only if the model repeats with the period, or with a part of it. */
+    canDraw({fit}: LightCurve, {parameters}: CurveFitResult): boolean {
+        if (this.effectiveTimeFormat !== LightCurveTimeFormat.Phase) {
+            return true;
+        }
+        const {foldPeriod, foldSpan} = this;
+        if (fit.model !== "sine" || foldPeriod === undefined) {
+            return false;
+        }
+        const ratio = foldPeriod / parameters.at(-1)!.value;
+        return Math.round(ratio) > 0 && (Math.abs(ratio - Math.round(ratio)) * foldSpan) / foldPeriod < MAX_DRIFT;
+    }
+
+    get isFoldPeriodLong(): boolean {
+        return this.foldPeriod !== undefined && this.foldPeriod > this.foldSpan;
+    }
+
+    /** How long the series is, in days */
+    @computed private get foldSpan(): number {
+        const [first, last] = rangeOf(TimeSeriesStore.Instance.measurableElements.map(({mjdUtc}) => mjdUtc ?? NaN));
+        return last - first;
     }
 
     private modelPointsOf(curve: LightCurve, band: Band, result: CurveFitResult): ModelPoint[] {
@@ -1052,6 +1234,12 @@ export class LightCurveWidgetStore
                 const [before, after] = [Math.floor(x), Math.ceil(x)].map(index => measurableElements[index].mjdUtc!);
                 return {mjdUtc: before + (x % 1) * (after - before), x};
             });
+        } else if (this.effectiveTimeFormat === LightCurveTimeFormat.Phase) {
+            // The cycle in the middle of the data, where a small difference of the periods counts least
+            const {foldEpoch, phaseCycles} = this;
+            const period = this.foldPeriod!;
+            const start = foldEpoch + period * Math.round((result.reference - foldEpoch) / period);
+            places = steps.map(step => ({mjdUtc: start + step * phaseCycles * period, x: step * phaseCycles}));
         } else {
             const [first, last] = rangeOf(indices.map((_, i) => measured[NUMBERS_PER_TIME * i]));
             // A narrow peak can be between two steps.
@@ -1075,10 +1263,11 @@ export class LightCurveWidgetStore
         return this.modelLines.map(({curve, band}) => ({
             curve,
             band,
-            points: this.fittedValuesOf(curve, band).map(({index, model}) => {
+            points: this.fittedValuesOf(curve, band).flatMap(({index, model}) => {
                 const sample = curve.samples[index];
                 const value = sample.value!;
-                return {x: this.positionOf(sample.element.mjdUtc, index), y: this.isLogarithmic ? value / model : value - model, isDetected: this.isDetected(sample, curve)};
+                const y = this.isLogarithmic ? value / model : value - model;
+                return this.cyclesOf(this.positionOf(sample.element.mjdUtc, index)).map(x => ({x, y, isDetected: this.isDetected(sample, curve)}));
             })
         }));
     }
@@ -1160,7 +1349,7 @@ export class LightCurveWidgetStore
                 undetectedCount ? `${isOrAre(undetectedCount)} below ${detectionLimit} sigma (${hasArrows ? `${undetectedCount === 1 ? "arrow" : "arrows"} from ${this.upperLimitLevel} sigma` : "pale"}).` : "",
                 hiddenCount ? `${isOrAre(hiddenCount)} hidden, and not in the mean, the scatter and η.` : "",
                 missingCount ? `${isOrAre(missingCount)} 0 or below, which a logarithmic axis cannot show.` : "",
-                earlyCount ? `${isOrAre(earlyCount)} not after the reference time, which a logarithmic time axis cannot show.` : ""
+                earlyCount && this.isTimeLogarithmic ? `${isOrAre(earlyCount)} not after the reference time, which a logarithmic time axis cannot show.` : ""
             ]
                 .filter(part => part)
                 .join(" ")
@@ -1241,6 +1430,7 @@ export class LightCurveWidgetStore
             ["time_utc", ({element}) => element.isoUtc],
             ...((this.hasDates ? [] : [["time_in_file", ({element}) => element.label]]) as [string, (sample: LightCurveSample) => string | undefined][]),
             ["mjd_utc", ({element}) => element.mjdUtc],
+            ...((this.isFolded ? [["phase", ({element}) => (element.mjdUtc === undefined ? undefined : this.phaseOf(element.mjdUtc))]] : []) as [string, (sample: LightCurveSample) => number | undefined][]),
             ["value", ({value}) => value],
             ...((isPointSource
                 ? [

@@ -959,6 +959,21 @@ export interface WorkspaceLightCurve {
     /** Whether the position of the source is found from the images. If not, it is the center of the region. The default is true. */
     positionFitted?: boolean;
     fit?: WorkspaceLightCurveFit;
+    periodSearch?: WorkspaceLightCurvePeriodSearch;
+}
+
+/** How periods are searched, in days. The results are not saved. What is left out is automatic. */
+export interface WorkspaceLightCurvePeriodSearch {
+    /** The default is "lomb-scargle". */
+    method?: string;
+    /** By its key as in `hiddenBands`, or `"all"` */
+    band?: string;
+    shortestDays?: number;
+    longestDays?: number;
+    /** The default is 1. */
+    terms?: number;
+    /** The period that the user chose */
+    periodDays?: number;
 }
 
 /** The model that is fitted to a curve. The results are not saved, because the fit runs again from these values. */
@@ -966,6 +981,8 @@ export interface WorkspaceLightCurveFit {
     model: string;
     /** Of a polynomial */
     degree?: number;
+    /** Of a sine: that of the period, and its harmonics */
+    terms?: number;
     /** When the time of a power law is 0 */
     startMjdUtc?: number;
     /** The default is true. */
@@ -996,6 +1013,12 @@ export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     selectedCurve?: number;
     /** The times that are not drawn, by the place on the time axis of the image */
     hiddenTimes?: {imageId: number; timeIndex: number}[];
+    /** The period of the time format "phase" */
+    foldPeriodDays?: number;
+    /** The unit in which the period is written. The default is "day". */
+    foldPeriodUnit?: string;
+    /** When the phase is 0. Left out for the first time */
+    foldEpochMjdUtc?: number;
     /** The error of the calibration of the images without an own one, in percent of the value */
     calibrationPercent?: number;
     /** The errors of the calibration of single images, in percent of the value */

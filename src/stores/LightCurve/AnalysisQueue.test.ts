@@ -37,6 +37,22 @@ describe("AnalysisQueue", () => {
         expect(workers).toHaveLength(1);
     });
 
+    test("tells how far a search is, and stops its worker when another one replaces it", async () => {
+        const queue = new AnalysisQueue();
+        const parts: number[] = [];
+        const request = {measured: new Float64Array(50), terms: 1};
+        const first = queue.run("a", request, part => parts.push(part));
+        workers[0].onmessage({data: {id: 1, progress: 0.5}});
+        const second = queue.run("a", request, part => parts.push(part));
+        await expect(first).resolves.toBeUndefined();
+        expect(workers[0].terminate).toHaveBeenCalled();
+        workers[0].onmessage({data: {id: 1, progress: 0.7}});
+        workers[1].onmessage({data: {id: 2, progress: 0.1}});
+        expect(parts).toEqual([0.5, 0.1]);
+        workers[1].onmessage({data: {id: 2, answer: {refusal: "range"}}});
+        await expect(second).resolves.toEqual({refusal: "range"});
+    });
+
     test("stops the worker of a cancelled fit, and goes on with a new one", async () => {
         const queue = new AnalysisQueue();
         const [first, second] = [queue.run("a", MakeRequest()), queue.run("b", MakeRequest())];

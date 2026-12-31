@@ -1,23 +1,33 @@
-import {type CurveFitAnswer, type CurveFitRequest, onReady, startAnalysisWorker} from "analysis_wrapper";
+import {type CurveFitAnswer, type CurveFitRequest, onReady, type PeriodAnswer, type PeriodRequest, startAnalysisWorker} from "analysis_wrapper";
+
+type Answer = CurveFitAnswer | PeriodAnswer;
 
 interface Job {
     id: number;
     key: string;
-    request: CurveFitRequest;
-    resolve: (answer: CurveFitAnswer | undefined) => void;
+    request: CurveFitRequest | PeriodRequest;
+    resolve: (answer: Answer | undefined) => void;
     reject: (error: Error) => void;
+    onProgress?: (part: number) => void;
 }
 
 /** A fit of more times can take long, so it is stopped when nobody waits for it any more. */
 const LONG_JOB = 5000;
 
-/** Runs the fits one after the other in a worker, so that they never block the page. */
+/** Runs fits or searches of periods one after the other in a worker, so that they never block the page. */
 export class AnalysisQueue {
-    private static staticInstance: AnalysisQueue;
+    private static fitQueue: AnalysisQueue;
+    private static periodQueue: AnalysisQueue;
 
-    static get Instance() {
-        AnalysisQueue.staticInstance ||= new AnalysisQueue();
-        return AnalysisQueue.staticInstance;
+    static get Fits() {
+        AnalysisQueue.fitQueue ||= new AnalysisQueue();
+        return AnalysisQueue.fitQueue;
+    }
+
+    /** A search can be long, so the fits do not wait for it. */
+    static get Periods() {
+        AnalysisQueue.periodQueue ||= new AnalysisQueue();
+        return AnalysisQueue.periodQueue;
     }
 
     private worker: Worker | undefined;
@@ -25,11 +35,13 @@ export class AnalysisQueue {
     private waiting: Job[] = [];
     private count = 0;
 
-    /** Returns the answer, or undefined if the fit was cancelled. A new fit with the same key cancels the last one. */
-    run(key: string, request: CurveFitRequest): Promise<CurveFitAnswer | undefined> {
-        this.drop(key, request.measured.length < LONG_JOB);
+    /** Returns the answer, or undefined if the job was cancelled. A new job with the same key cancels the last one. */
+    run(key: string, request: CurveFitRequest): Promise<CurveFitAnswer | undefined>;
+    run(key: string, request: PeriodRequest, onProgress: (part: number) => void): Promise<PeriodAnswer | undefined>;
+    run(key: string, request: CurveFitRequest | PeriodRequest, onProgress?: (part: number) => void): Promise<any> {
+        this.drop(key, "model" in request && request.measured.length < LONG_JOB);
         return new Promise((resolve, reject) => {
-            this.waiting.push({id: ++this.count, key, request, resolve, reject});
+            this.waiting.push({id: ++this.count, key, request, resolve, reject, onProgress});
             this.next();
         });
     }
@@ -59,9 +71,13 @@ export class AnalysisQueue {
 
     private start(): Worker {
         const worker = startAnalysisWorker();
-        worker.onmessage = ({data: {id, answer, error}}) => {
+        worker.onmessage = ({data: {id, answer, error, progress}}) => {
             const {running} = this;
             if (!running || running.id !== id) {
+                return;
+            }
+            if (progress !== undefined) {
+                running.onProgress?.(progress);
                 return;
             }
             this.running = undefined;
@@ -76,7 +92,7 @@ export class AnalysisQueue {
         worker.onerror = () => {
             const {running} = this;
             this.stopWorker();
-            running?.reject(new Error("The worker for the fits failed"));
+            running?.reject(new Error("The worker for the analysis failed"));
             this.next();
         };
         return worker;

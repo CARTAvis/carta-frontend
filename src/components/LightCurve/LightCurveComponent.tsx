@@ -23,7 +23,7 @@ import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCu
 import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {formatEta, formatMean, formatMeasured, formatScatter} from "stores/LightCurve/valueText";
-import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetStore, MAX_LIGHT_CURVES, type ModelLine, type ModelPoint, SCATTER_TEXT} from "stores/Widgets";
+import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore, MAX_LIGHT_CURVES, type ModelLine, type ModelPoint, SCATTER_TEXT} from "stores/Widgets";
 import {exportTsvFile, formatMjdUtcAsIso, getColorForTheme, toFixed} from "utilities";
 
 import {LightCurveDetailsComponent} from "./LightCurveDetailsComponent";
@@ -43,6 +43,8 @@ const MODEL_REACH = 12;
 /** The model can make the vertical axis longer by this part, at each end. */
 const MODEL_PADDING = 0.25;
 const MODEL_WIDTH = 1.5;
+/** The space at both ends of a folded curve, in cycles */
+const PHASE_PADDING = 0.03;
 /** The height of the residuals, in pixels, also in a narrow widget */
 const RESIDUAL_HEIGHT = 62;
 const RESIDUAL_HEIGHT_NARROW = 44;
@@ -194,7 +196,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const isInPlot = ({x, y}: LightCurvePlotPoint) => x >= range.xMin && x <= range.xMax && y >= range.yMin && y <= range.yMax;
         const points = widgetStore.curves.flatMap(curve =>
             widgetStore
-                .pointsOf(curve)
+                .drawnPointsOf(curve)
                 .filter(isInPlot)
                 .map(point => ({...point, curve}))
         );
@@ -256,7 +258,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         }
         const {bands} = this.widgetStore;
         for (const curve of curves) {
-            const pointsOfCurve = this.widgetStore.pointsOf(curve);
+            const pointsOfCurve = this.widgetStore.drawnPointsOf(curve);
             for (const band of bands) {
                 const allPoints = pointsOfCurve
                     .filter(({bandKey}) => bandKey === band.key)
@@ -277,7 +279,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 const data = points.map(({x, y}) => ({x, y}));
                 const id = `${curve.id}-${band.key}`;
                 const common = {imageName: "", plotName: curve.name, data, order: curve === selectedCurve ? 0 : 1};
-                if (plotType !== PlotType.POINTS) {
+                // In a folded curve, the next point is one of another cycle.
+                if (plotType !== PlotType.POINTS && !this.widgetStore.isFolded) {
                     // An arrow says only that the brightness is lower, so the line leaves it out.
                     plots.set(`${id}-line`, {...common, data: data.filter((_, i) => !points[i].isUpperLimit), type: plotType, borderColor: color, borderWidth: lineWidth, order: curve === selectedCurve ? 2 : 3});
                 }
@@ -316,7 +319,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             curves.flatMap(curve => this.widgetStore.pointsOf(curve)),
             isLogarithmic
         );
-        return range && withLimits(withModel(range, this.widgetStore.modelLines, isLogarithmic), limits, isLogarithmic);
+        const {isFolded, phaseCycles} = this.widgetStore;
+        const whole = range && isFolded ? {...range, xMin: -PHASE_PADDING, xMax: phaseCycles + PHASE_PADDING} : range;
+        return whole && withLimits(withModel(whole, this.widgetStore.modelLines, isLogarithmic), limits, isLogarithmic);
     }
 
     /** The residuals of all models, for the strip below the plot */
@@ -510,7 +515,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             const {curve, band, point} = modelReading;
             const {unit, factor} = widgetStore.displayUnit;
             const value = `model ${formatMean(point.y * factor)} ${FormatIntensityUnit(unit)}`.trim();
-            const parts = [widgetStore.dateTextOf(point.mjdUtc, formatMjdUtcAsIso(point.mjdUtc, 6)), this.nameOf(curve, band), value];
+            // A folded curve has times of all cycles at each phase.
+            const parts = [widgetStore.phaseTextOf(point.mjdUtc) || widgetStore.dateTextOf(point.mjdUtc, formatMjdUtcAsIso(point.mjdUtc, 6)), this.nameOf(curve, band), value];
             return <span>{parts.filter(part => part).join(" · ")}</span>;
         }
         if (!reading) {
@@ -527,6 +533,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 : `${formatMeasured(value * factor, totalError === undefined ? undefined : totalError * factor)} ${FormatIntensityUnit(shownUnit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
         const parts = [
             widgetStore.timeTextOf(element),
+            widgetStore.phaseTextOf(element.mjdUtc),
             this.nameOf(curve, value === undefined ? undefined : band),
             measured,
             reading.point?.isDetected === false ? `below ${widgetStore.detectionLimit} sigma` : "",
@@ -625,6 +632,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             if (!isRunning && widgetStore.curves.some(curve => widgetStore.pointsOf(curve).length)) {
                 return <NonIdealState icon="timeline-line-chart" title="No value above 0" description="A logarithmic axis cannot show values of 0 and below." />;
             }
+            if (!isRunning && widgetStore.effectiveTimeFormat === LightCurveTimeFormat.Phase && widgetStore.foldPeriod === undefined) {
+                return <NonIdealState icon="repeat" title="No period" description="Enter a period in the settings, or find one in the tab Period." />;
+            }
             if (!isRunning && widgetStore.isTimeLogarithmic && widgetStore.unit) {
                 return <NonIdealState icon="timeline-line-chart" title="No time after the reference time" description="A logarithmic time axis cannot show the reference time and what is before it." />;
             }
@@ -637,7 +647,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const label = this.isNarrow ? widgetStore.valueLabel.replace(" density", "") : widgetStore.valueLabel;
         const point = this.modelReading ? undefined : this.reading?.point;
         const props: LinePlotComponentProps = {
-            xLabel: widgetStore.timeLabel,
+            xLabel: this.isNarrow && widgetStore.isFolded ? `Phase (period ${widgetStore.foldPeriodText})` : widgetStore.timeLabel,
             yLabel: unit ? `${label} (${FormatIntensityUnit(unit)})` : label,
             isDarkMode: isDarkTheme,
             imageName: AppStore.Instance.activeFrame?.filename,
@@ -663,7 +673,10 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             shouldShowZeroLine: true,
             yZeroLineColor: isDarkTheme ? Colors.LIGHT_GRAY4 : Colors.GRAY1,
             zeroLineWidth: 1,
-            markers: isFinite(currentPosition) ? [{value: currentPosition, id: "marker-current-time", draggable: false, horizontal: false, color: isDarkTheme ? Colors.RED4 : Colors.RED2, opacity: 0.6}] : [],
+            markers: widgetStore
+                .cyclesOf(currentPosition)
+                .filter(isFinite)
+                .map((value, i) => ({value, id: `marker-current-time${i || ""}`, draggable: false, horizontal: false, color: isDarkTheme ? Colors.RED4 : Colors.RED2, opacity: 0.6})),
             testId: this.widgetId
         };
         return <LinePlotComponent {...props} />;

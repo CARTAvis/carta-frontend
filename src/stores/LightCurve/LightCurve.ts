@@ -27,6 +27,7 @@ import {
     type RegionOfImage,
     sampleOf
 } from "./measurement";
+import {PeriodSearch} from "./PeriodSearch";
 
 interface Measured extends Measurement {
     /** The key of the wish that it answers */
@@ -67,6 +68,7 @@ export class LightCurve {
     /** Why there is no curve, for the user */
     @observable error: string | undefined = undefined;
     readonly fit = new CurveFit();
+    readonly periods = new PeriodSearch();
 
     /** By `keyOfElement`. The points of the last request stay until those of the new one come. */
     @observable private readonly measured = observable.map<string, Measured>({}, {deep: false});

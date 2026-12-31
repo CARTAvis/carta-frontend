@@ -4,7 +4,7 @@ import {action, makeObservable, observable, runInAction} from "mobx";
 import type {WorkspaceLightCurveFit} from "models";
 
 import {AnalysisQueue} from "./AnalysisQueue";
-import {MAX_DEGREE, MIN_DEGREE, MODELS} from "./fitText";
+import {leastOrderOf, MODELS, PERIOD} from "./fitText";
 
 /** The value of a parameter before a fit. Undefined for an automatic one */
 export interface Start {
@@ -68,7 +68,8 @@ function isSamePoints(a: FitInput, b: FitInput): boolean {
 /** The model of a curve. Each band has a fit of its own. */
 export class CurveFit {
     @observable model: CurveModel | undefined = undefined;
-    @observable degree: number = MIN_DEGREE;
+    /** Or the number of terms of a sine */
+    @observable degree: number = 1;
     @observable isShown: boolean = true;
     /** When the time of a power law is 0. It stays for the next model. */
     @observable startMjdUtc: number | undefined = undefined;
@@ -85,13 +86,21 @@ export class CurveFit {
         makeObservable(this);
     }
 
-    @action setModel(model: CurveModel | undefined, degree = this.degree) {
+    @action setModel(model: CurveModel | undefined, degree = model === this.model ? this.degree : leastOrderOf(model)) {
         this.cancel();
         this.model = model;
         this.degree = degree;
         this.isShown = true;
         this.starts.clear();
         this.edits.clear();
+    }
+
+    /** Fits a sine to each band, from the periods in days that are known. */
+    @action fitSine(terms: number, unit: string, periods: ReadonlyMap<string, number>) {
+        this.setModel("sine", terms);
+        for (const [band, period] of Array.from(periods)) {
+            this.starts.set(band, {unit, parameters: MODELS.sine.parameters(terms).map(({label}) => ({value: label === PERIOD.label ? period : undefined, isFixed: false}))});
+        }
     }
 
     /** Whether the model waits for the start time */
@@ -153,7 +162,7 @@ export class CurveFit {
             this.outcomes.set(band, running);
             const settle = (outcome: Partial<Outcome>) => runInAction(() => this.outcomes.get(band) === running && this.outcomes.set(band, {...running, ...outcome}));
             const parameters = starts?.parameters ?? usualStarts;
-            AnalysisQueue.Instance.run(this.keyOf(band), {model: model!, degree, measured: input.measured, start: startMjdUtc, reference: starts?.reference, starts: parameters}).then(
+            AnalysisQueue.Fits.run(this.keyOf(band), {model: model!, degree, measured: input.measured, start: startMjdUtc, reference: starts?.reference, starts: parameters}).then(
                 answer => {
                     settle(answer ? {answer} : {isStopped: true});
                     if (answer && !("refusal" in answer) && this.outcomes.get(band)?.answer === answer) {
@@ -206,7 +215,7 @@ export class CurveFit {
 
     /** Stops the fit of a band that takes too long. */
     stop(band: string) {
-        AnalysisQueue.Instance.cancel(this.keyOf(band));
+        AnalysisQueue.Fits.cancel(this.keyOf(band));
     }
 
     @action private forget(band: string) {
@@ -288,14 +297,22 @@ export class CurveFit {
                 : [{band, referenceMjdUtc, parameters: parameters.flatMap(({value, isFixed}, i) => (value === undefined ? [] : [{name: infos[i].label.toLowerCase(), value, ...(isFixed ? {fixed: true} : {})}]))}];
         });
         const unit = this.starts.values().next().value?.unit;
-        return {model, ...(model === "polynomial" ? {degree} : {}), ...(startMjdUtc === undefined ? {} : {startMjdUtc}), ...(isShown ? {} : {visible: false}), ...(bandFits.length ? {unit, bandFits} : {})};
+        return {
+            model,
+            ...(model === "polynomial" ? {degree} : model === "sine" ? {terms: degree} : {}),
+            ...(startMjdUtc === undefined ? {} : {startMjdUtc}),
+            ...(isShown ? {} : {visible: false}),
+            ...(bandFits.length ? {unit, bandFits} : {})
+        };
     }
 
     /** A model that this version does not have is left out. */
     @action applyWorkspace(saved: WorkspaceLightCurveFit | undefined) {
         const model = saved && Object.hasOwn(MODELS, saved.model) ? (saved.model as CurveModel) : undefined;
-        const {degree, startMjdUtc, visible: isVisible, unit, bandFits} = saved ?? {};
-        this.setModel(model, Number.isInteger(degree) && degree! >= MIN_DEGREE && degree! <= MAX_DEGREE ? degree : MIN_DEGREE);
+        const {degree, terms, startMjdUtc, visible: isVisible, unit, bandFits} = saved ?? {};
+        const {min = 1, max = 1} = (model && MODELS[model].order) ?? {};
+        const order = (model === "sine" ? terms : degree) ?? min;
+        this.setModel(model, Number.isInteger(order) && order >= min && order <= max ? order : min);
         this.isShown = isVisible !== false;
         this.startMjdUtc = isFinite(startMjdUtc ?? NaN) ? startMjdUtc : undefined;
         if (!model || !Array.isArray(bandFits)) {

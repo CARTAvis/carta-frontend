@@ -796,7 +796,8 @@ describe("LightCurve", () => {
                 timeAxisScale: "linear",
                 detectionLimit: 5,
                 belowLimitStyle: "arrows",
-                upperLimitLevel: 2
+                upperLimitLevel: 2,
+                phaseCycles: 2
             });
             expect(validate("layout_schema_2", "light-curve", {type: "component", id: "light-curve", widgetSettings: layout})).toBeNull();
             expect(validate("workspace_schema_100", "layout-light-curve", {type: "component", id: "light-curve", widgetSettings: {...widget.toWorkspaceLayoutConfig(), widgetId: "a"}})).toBeNull();
@@ -890,6 +891,119 @@ describe("LightCurve", () => {
                 curve.set({fitRadius: 2});
                 curve.update();
                 expect([widget.fitOf(curve, band), widget.isFitNeeded]).toEqual([undefined, false]);
+            });
+
+            describe("periods", () => {
+                /** The images are 100 days apart. */
+                const period = 370;
+                const valueAt = (day: number) => 0.01 + 0.004 * Math.cos((2 * Math.PI * (day - 150)) / period);
+                const openPeriodic = () => openFit(Array.from({length: 24}, (_, i) => valueAt(100 * i)));
+                const found = async (widget: LightCurveWidgetStore, curve: LightCurve) => {
+                    const input = widget.searchInputOf(curve)!;
+                    curve.periods.find(input);
+                    await rs.waitFor(() => expect(curve.periods.outcomeOf(input)?.answer).toBeDefined());
+                    return curve.periods.resultOf(input);
+                };
+
+                test("finds the period, and forgets it with the points", async () => {
+                    const {widget, curve} = await openPeriodic();
+                    const {periods} = curve;
+                    const result = await found(widget, curve);
+                    expect(result!.peaks[0].period).toBeCloseTo(period, 1);
+                    expect(result!.peaks[0].power).toBeCloseTo(1, 5);
+                    expect(result!.grid.automatic).toEqual([200, 2300]);
+                    const input = widget.searchInputOf(curve);
+                    expect(periods.periodOf(input)).toBe(result!.peaks[0].period);
+                    // Another range searches again by itself, because there was a search.
+                    periods.change({shortest: 500}, input);
+                    expect(periods.resultOf(input)).toBeUndefined();
+                    await rs.waitFor(() => expect(periods.resultOf(input)).toBeDefined());
+                    expect(periods.resultOf(input)!.grid.count).toBeLessThan(result!.grid.count);
+                    widget.toggleHidden(curve.samples[3]);
+                    expect(periods.resultOf(widget.searchInputOf(curve))).toBeUndefined();
+                    expect(periods.isOutdated(widget.searchInputOf(curve))).toBe(true);
+                    periods.change({shortest: undefined, terms: 6}, widget.searchInputOf(curve));
+                    expect(periods.outcomeOf(widget.searchInputOf(curve))).toBeUndefined();
+                });
+
+                test("folds the curve, and takes the maximum of a sine as phase 0", async () => {
+                    const {widget, curve} = await openPeriodic();
+                    const start = curve.samples[0].element.mjdUtc!;
+                    widget.setTimeFormat(LightCurveTimeFormat.Phase);
+                    expect([widget.isFolded, widget.positionOf(start, 0)]).toEqual([false, NaN]);
+                    widget.foldAt(period);
+                    // Day 700 is in the second cycle.
+                    expect(widget.positionOf(start + 700, 7)).toBeCloseTo(330 / 370, 6);
+                    expect(widget.phaseTextOf(start + 700)).toBe("phase 0.892");
+                    const points = widget.drawnPointsOf(curve);
+                    expect([points.length, points[1].x - points[0].x, widget.timePositions.length]).toEqual([48, 1, 48]);
+                    widget.setPhaseCycles(1);
+                    expect(widget.drawnPointsOf(curve)).toHaveLength(24);
+                    // A part of the phases does not choose times.
+                    widget.setZoom({xMin: 0.2, xMax: 0.3});
+                    expect(widget.searchInputOf(curve)!.indices).toHaveLength(24);
+
+                    widget.fitSineTo(curve, 372, 1);
+                    const result = await fitted(widget);
+                    const [mean, , , fittedPeriod] = result.parameters;
+                    expect(fittedPeriod.value).toBeCloseTo(period, 3);
+                    expect(mean.value).toBeCloseTo(0.01, 6);
+                    const maximum = result.derived[1].value;
+                    const cycles = (maximum - start - 150) / period;
+                    expect(cycles).toBeCloseTo(Math.round(cycles), 4);
+                    expect(widget.isFoldedAt(fittedPeriod.value, maximum)).toBe(false);
+                    widget.foldAt(fittedPeriod.value, maximum);
+                    expect(widget.isFoldedAt(fittedPeriod.value, maximum + 3 * fittedPeriod.value)).toBe(true);
+                    const [{points: line}] = widget.modelLines;
+                    expect([line[0].x, line.at(-1)!.x, line[0].y]).toEqual([0, 1, expect.closeTo(0.014, 6)]);
+                    expect(Math.min(...line.map(({y}) => y))).toBeCloseTo(0.006, 5);
+                    const rows = rowsOf(widget);
+                    expect(Number(rows[2][rows[0].indexOf("phase")])).toBeCloseTo(1 - 50 / 370, 4);
+
+                    // A model that does not repeat with the period has no line, but it stays at half of the cycles.
+                    widget.foldAt(2 * fittedPeriod.value);
+                    expect(widget.canDraw(curve, result)).toBe(true);
+                    widget.foldAt(500);
+                    expect([widget.canDraw(curve, result), widget.modelLines]).toEqual([false, []]);
+                });
+
+                test("another number of terms starts from the fitted period", async () => {
+                    const {widget, curve} = await openPeriodic();
+                    widget.fitSineTo(curve, 365, 1);
+                    await fitted(widget);
+                    widget.setModel(curve, "sine", 3);
+                    const {parameters} = await fitted(widget);
+                    expect(parameters).toHaveLength(8);
+                    expect(parameters.at(-1)!.value).toBeCloseTo(period, 1);
+                    widget.setModel(curve, "polynomial");
+                    expect(curve.fit.degree).toBe(2);
+                });
+
+                test("a workspace saves the search, the sine and the period of the axis", async () => {
+                    const {widget, curve} = await openPeriodic();
+                    curve.periods.change({shortest: 250, longest: 1000, terms: 2}, undefined);
+                    curve.periods.choosePeriod(period);
+                    widget.fitSineTo(curve, period, 2);
+                    widget.foldAt(period, 59000);
+                    widget.setFoldPeriodUnit(RelativeTimeUnit.HOUR);
+                    const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId});
+                    expect(saved).toMatchObject({
+                        curves: [{fit: {model: "sine", terms: 2}, periodSearch: {shortestDays: 250, longestDays: 1000, terms: 2, periodDays: period}}],
+                        foldPeriodDays: period,
+                        foldPeriodUnit: "hour",
+                        foldEpochMjdUtc: 59000
+                    });
+                    expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
+                    expect(validate("layout_schema_2", "light-curve", {type: "component", id: "light-curve", widgetSettings: widget.toConfig()})).toBeNull();
+                    const other = new LightCurveWidgetStore();
+                    other.applyConfig(widget.toConfig());
+                    const ids = {fileIdOf: (imageId: number) => imageId};
+                    other.applyWorkspaceBinding(saved, ids);
+                    other.applyWorkspaceConfig(saved, ids);
+                    expect([other.isFolded, other.toWorkspaceConfig({imageIdOf: fileId => fileId})]).toEqual([true, saved]);
+                    curve.periods.applyWorkspace({shortestDays: 20, longestDays: 10, terms: 9, periodDays: -1});
+                    expect(curve.periods.toWorkspace()).toBeUndefined();
+                });
             });
 
             test("a late answer for old points is dropped", async () => {

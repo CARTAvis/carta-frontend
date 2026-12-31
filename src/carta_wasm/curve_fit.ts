@@ -1,7 +1,7 @@
 import {copyOf, withArrays} from "./module";
 
 /** The places are the numbers of the models in the module. */
-const MODELS = ["constant", "line", "polynomial", "gaussian", "exponential", "flare", "power-law", "broken-power-law", "bazin", "villar"] as const;
+const MODELS = ["constant", "line", "polynomial", "gaussian", "exponential", "flare", "power-law", "broken-power-law", "bazin", "villar", "sine"] as const;
 
 export type CurveModel = (typeof MODELS)[number];
 
@@ -10,7 +10,7 @@ export const NUMBERS_PER_TIME = 5;
 
 export interface CurveFitRequest {
     model: CurveModel;
-    /** Of a polynomial */
+    /** Of a polynomial, or the number of terms of a sine */
     degree: number;
     /**
      * For each time: the time in days, the value, its error or 0 for a method without errors, the error of the calibration as a part of the
@@ -19,7 +19,7 @@ export interface CurveFitRequest {
     measured: Float64Array;
     /** When the time of a power law is 0, in days. Other models have none. */
     start?: number;
-    /** The time that a line, a polynomial or an exponential counts from, and when a power law has its amplitude. Undefined for an automatic one */
+    /** The time that a line, a polynomial, an exponential or a sine counts from, and when a power law has its amplitude. Undefined for an automatic one */
     reference?: number;
     /** One for each parameter. Without a value, the fit finds where to start. */
     starts: readonly {value?: number; isFixed: boolean}[];
@@ -58,6 +58,10 @@ export interface CurveFitResult {
     isPlateauUncertain: boolean;
     /** Few times are on one side of the break of a power law. */
     isBreakUncertain: boolean;
+    /** The data cover fewer than two cycles of a sine. */
+    hasFewCycles: boolean;
+    /** More than 0.3 of the cycle of a sine has no times. */
+    hasGapInPhase: boolean;
 }
 
 /** Why there is no fit */
@@ -104,7 +108,9 @@ export function fitCurve({model, degree, measured, start, reference, starts}: Cu
         hasNoPeak: hasNote(3),
         isRiseUncertain: hasNote(4),
         isPlateauUncertain: hasNote(5),
-        isBreakUncertain: hasNote(6)
+        isBreakUncertain: hasNote(6),
+        hasFewCycles: hasNote(7),
+        hasGapInPhase: hasNote(8)
     };
 }
 

@@ -36,6 +36,12 @@ export function parseOptionalNumber(text: string): {value: number | undefined} |
     return value === undefined || isFinite(value) ? {value} : undefined;
 }
 
+/** Reads a number above 0. Empty text means no value. Returns undefined for other text. */
+export function parsePeriod(text: string): {value: number | undefined} | undefined {
+    const typed = parseOptionalNumber(text);
+    return typed?.value !== undefined && typed.value <= 0 ? undefined : typed;
+}
+
 /** An earlier modified Julian date is more likely a year or a mistake. */
 const LEAST_MJD = 10_000;
 

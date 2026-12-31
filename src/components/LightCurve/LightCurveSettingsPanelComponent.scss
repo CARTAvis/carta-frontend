@@ -132,3 +132,17 @@ $choice-width: 210px;
     max-height: 300px;
     overflow: auto;
 }
+
+// The number and its unit are as wide as the other choices.
+.light-curve-settings .light-curve-settings-form .light-curve-fold-period {
+    gap: 8px;
+
+    .light-curve-number {
+        flex: 1 1 0;
+        width: auto;
+    }
+
+    .#{$ns}-html-select {
+        width: 70px;
+    }
+}

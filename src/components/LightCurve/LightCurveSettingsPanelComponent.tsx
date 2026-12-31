@@ -3,19 +3,21 @@ import {FormGroup, H6, HTMLSelect, InputGroup, Switch, Tab, Tabs, Tooltip} from 
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow, TimeSettingsComponent} from "components/Shared";
-import {HelpType, LineSettings, PlotType} from "enums";
+import {HelpType, LineSettings, PlotType, RelativeTimeUnit, TimeScale} from "enums";
 import {FormatIntensityUnit} from "models";
 import {type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps, WidgetsStore} from "stores";
 import {BandMode} from "stores/LightCurve/bands";
 import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing} from "stores/LightCurve/measurement";
-import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL} from "stores/Widgets";
+import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL, PERIOD_UNITS, type PeriodUnit, type SettingsTab} from "stores/Widgets";
+import {getRelativeUnitInfo, SECONDS_PER_DAY} from "utilities";
 
 import {CurveChoiceComponent} from "./CurveChoiceComponent";
 import {LightCurveFitComponent} from "./LightCurveFitComponent";
+import {LightCurvePeriodComponent} from "./LightCurvePeriodComponent";
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
 import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
-import {parseOptionalNumber, parsePercent} from "./samplesTable";
+import {parseOptionalNumber, parsePercent, parsePeriod, parseTime} from "./samplesTable";
 
 import "./LightCurveSettingsPanelComponent.scss";
 
@@ -25,8 +27,16 @@ const TIME_FORMATS: {value: LightCurveTimeFormat; label: string}[] = [
     {value: LightCurveTimeFormat.Mjd, label: "Modified Julian Date (MJD)"},
     {value: LightCurveTimeFormat.Jd, label: "Julian Date (JD)"},
     {value: LightCurveTimeFormat.Relative, label: "Relative"},
+    {value: LightCurveTimeFormat.Phase, label: "Phase of a period"},
     {value: LightCurveTimeFormat.Index, label: "Index"}
 ];
+
+const PERIOD_UNIT_NAMES: Record<PeriodUnit, string> = {
+    [RelativeTimeUnit.SECOND]: "s",
+    [RelativeTimeUnit.MINUTE]: "min",
+    [RelativeTimeUnit.HOUR]: "h",
+    [RelativeTimeUnit.DAY]: "d"
+};
 
 const AXIS_SCALES = [
     {value: LightCurveScale.Linear, label: "Linear"},
@@ -175,6 +185,55 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                 </div>
             </ScrollShadow>
         );
+        const {foldPeriod, foldPeriodUnit, foldEpochMjdUtc} = widgetStore;
+        const daysPerUnit = getRelativeUnitInfo(foldPeriodUnit).seconds / SECONDS_PER_DAY;
+        const phaseSettings = (
+            <>
+                <FormGroup label="Period" inline={true}>
+                    <div className="light-curve-range light-curve-fold-period">
+                        <OptionalNumberInputComponent
+                            value={foldPeriod === undefined ? undefined : Number((foldPeriod / daysPerUnit).toPrecision(10))}
+                            placeholder="None"
+                            isDisabled={false}
+                            label="Period"
+                            testId="light-curve-fold-period"
+                            parse={parsePeriod}
+                            onChange={value => widgetStore.setFoldPeriod(value === undefined ? undefined : value * daysPerUnit)}
+                        />
+                        <HTMLSelect
+                            value={foldPeriodUnit}
+                            options={PERIOD_UNITS.map(unit => ({value: unit, label: PERIOD_UNIT_NAMES[unit]}))}
+                            onChange={ev => widgetStore.setFoldPeriodUnit(ev.currentTarget.value as PeriodUnit)}
+                            aria-label="Unit of the period"
+                            data-testid="light-curve-fold-unit"
+                        />
+                    </div>
+                </FormGroup>
+                <FormGroup label="Phase 0 at" labelInfo="(UTC)" inline={true} className="light-curve-fit-start">
+                    <OptionalNumberInputComponent
+                        value={foldEpochMjdUtc}
+                        shownText={foldEpochMjdUtc === undefined ? undefined : `${Number(foldEpochMjdUtc.toFixed(6))}`}
+                        placeholder="The first time"
+                        isDisabled={false}
+                        label="Time of phase 0"
+                        testId="light-curve-fold-epoch"
+                        parse={text => parseTime(text, TimeScale.UTC)}
+                        onChange={widgetStore.setFoldEpoch}
+                    />
+                </FormGroup>
+                <FormGroup label="Cycles" inline={true}>
+                    <HTMLSelect value={widgetStore.phaseCycles} options={[1, 2]} onChange={ev => widgetStore.setPhaseCycles(ev.currentTarget.value === "1" ? 1 : 2)} data-testid="light-curve-fold-cycles" />
+                </FormGroup>
+                {widgetStore.isFoldPeriodLong && (
+                    <p className="light-curve-settings-note" data-testid="light-curve-fold-long">
+                        The period is longer than the data, so no part of the curve is seen twice.
+                    </p>
+                )}
+                <p className="light-curve-settings-note">
+                    The tab Period can find the period. The times are those in the headers, without a correction to the barycenter of the solar system, which can matter for periods shorter than some hours.
+                </p>
+            </>
+        );
         const timeAxis = (
             <ScrollShadow>
                 <div className="light-curve-settings-form">
@@ -187,7 +246,8 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                             data-testid="light-curve-time-format"
                         />
                     </FormGroup>
-                    {timeFormat !== LightCurveTimeFormat.Index && (
+                    {timeFormat === LightCurveTimeFormat.Phase && phaseSettings}
+                    {timeFormat !== LightCurveTimeFormat.Index && timeFormat !== LightCurveTimeFormat.Phase && (
                         <TimeSettingsComponent
                             store={widgetStore}
                             kind={SETTINGS_KINDS[timeFormat]}
@@ -320,12 +380,13 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         );
         return (
             <div className="light-curve-settings">
-                <Tabs id="light-curve-settings-tabs" renderActiveTabPanelOnly={true}>
+                <Tabs id="light-curve-settings-tabs" renderActiveTabPanelOnly={true} selectedTabId={widgetStore.settingsTab} onChange={id => widgetStore.setSettingsTab(id as SettingsTab)}>
                     <Tab id="measurement" title="Measurement" panel={measurement} />
                     <Tab id="plot" title="Plot" panel={plot} data-testid="light-curve-plot-tab" />
                     <Tab id="time-axis" title="Time axis" panel={timeAxis} data-testid="light-curve-time-axis-tab" />
                     <Tab id="times" title="Times" panel={<LightCurveTimesComponent widgetStore={widgetStore} />} data-testid="light-curve-times-tab" />
                     <Tab id="fit" title="Fit" panel={<LightCurveFitComponent widgetStore={widgetStore} />} data-testid="light-curve-fit-tab" />
+                    <Tab id="period" title="Period" panel={<LightCurvePeriodComponent widgetStore={widgetStore} />} data-testid="light-curve-period-tab" />
                 </Tabs>
             </div>
         );
