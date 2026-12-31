@@ -92,6 +92,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed images that stayed in part empty, or with coarse pixels, until the view was moved: after a new mask, after the stop of an animation, in the channel map, and when some tiles of a channel cannot be read.
+* Fixed results of old pixels being shown as those of a new mask, polarization or time: the value under the cursor, the median, the histogram and the clip range.
+* Fixed the clip range staying unfinished when the clip region has no pixels, when a channel cannot be read, or when the same rule is chosen again.
+* Fixed images that are matched by channel standing still while the other image is played.
+* Fixed the clip range of matched images changing when one of them goes to another polarization.
+* Fixed the channel map being slow to open on matched images with many channels.
+* Fixed the session after a lost connection: a mask that is chosen while the images are restored is kept, moment images are made with the same mask as before, images get the beam of their time, and an animation starts only when its images are there.
+* Fixed the question before a file is overwritten. It names the file, and the answer is for this file, also if the name in the field has changed since.
+* Fixed a workspace being replaced without a question when another window has saved one with the same name.
+* Fixed the last session closing an image that a script has just opened. CARTA also tells when a session is gone, and when the browser has no room to keep a copy of it.
+* Fixed large online catalogs being given up after 30 seconds while they were still loading.
+* Fixed images staying blank without a message when the browser stops the graphics of the page. CARTA asks to load the page again.
 * Fixed the region of the moment generator changing to Active when the image is matched or unmatched.
 * Fixed the fit of a zoomed and smoothed spectral profile, which used other samples than the plotted ones. The fit columns of an exported profile with Binning or Decimation were empty.
 * Fixed polarization files that could be merged before all of them were read. They keep the order of the selection, and the dialog names the files that cannot be read.
