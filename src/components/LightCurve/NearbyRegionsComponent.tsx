@@ -21,7 +21,7 @@ export const NearbyRegionsComponent = observer(({curve, isDisabled}: {curve: Lig
 
     const hint = (
         <>
-            A point region marks another point source, which is fitted too.
+            A point region marks another point source. It is fitted too, and found near the point if the position is automatic.
             <br />
             The pixels of a closed region are left out.
         </>

@@ -41,7 +41,7 @@ export function ellipseOfBeam(wcs: AST.FrameSet, center: Point2D, {majorAxis, mi
     });
 }
 
-/** Shows where a light curve widget fits a point source, and the ring around it whose noise gives the error. It is no region, and pictures do not have it. */
+/** Shows where a light curve widget fits a point source and those near it, and the ring around it whose noise gives the error. It is no region, and pictures do not have it. */
 @observer
 export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponentProps> {
     render() {
@@ -75,23 +75,18 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
             }
             const center = {x: position.x ?? 0, y: position.y ?? 0};
             const color = getColorForTheme(selectedCurve.color);
-            return [selectedCurve.fitRadius, ...selectedCurve.noiseRing].map((radius, i) => {
-                const points = ellipseOfBeam(wcs, center, beam, radius).map(point => transformedImageToCanvasPos(point, frame, width, height, stageRef.current));
+            const {fitRadius, noiseRing} = selectedCurve;
+            const others = sample.info?.nearbyPositions ?? [];
+            const areas = [
+                {at: center, radius: fitRadius, width: 2},
+                ...noiseRing.map(radius => ({at: center, radius, width: 1, dash: [4, 4]})),
+                ...others.map(({x, y}) => ({at: {x: x ?? 0, y: y ?? 0}, radius: fitRadius, width: 1, dash: undefined}))
+            ];
+            return areas.map(({at, radius, width: strokeWidth, ...rest}, i) => {
+                const points = ellipseOfBeam(wcs, at, beam, radius).map(point => transformedImageToCanvasPos(point, frame, width, height, stageRef.current));
                 const isShown = points.every(({x, y}) => isFinite(x) && isFinite(y));
                 return (
-                    isShown && (
-                        <Line
-                            key={`${id}-${i}`}
-                            points={points.flatMap(({x, y}) => [x, y])}
-                            closed={true}
-                            stroke={color}
-                            strokeWidth={i ? 1 : 2}
-                            strokeScaleEnabled={false}
-                            dash={i ? [4, 4] : undefined}
-                            listening={false}
-                            perfectDrawEnabled={false}
-                        />
-                    )
+                    isShown && <Line key={`${id}-${i}`} points={points.flatMap(({x, y}) => [x, y])} closed={true} stroke={color} strokeWidth={strokeWidth} strokeScaleEnabled={false} {...rest} listening={false} perfectDrawEnabled={false} />
                 );
             });
         });

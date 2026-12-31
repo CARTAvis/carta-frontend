@@ -145,9 +145,10 @@ export function calculationOf(
     }
     const shape = regionShapeMessageOf(region, owner);
     const [min, max] = noiseRing;
+    // The nearby points are found too, also if the source is at a known point.
+    const isSearched = isPositionFitted && (canFitPosition(region) || nearbyRegions.some(nearby => !canFitPosition(nearby.region)));
     const nearby = nearbyRegions.map(({region, owner}) => regionShapeMessageOf(region, owner));
-    const method =
-        chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isPositionFitted && canFitPosition(region), nearbyRegions: nearby}} : {statistics: {}};
+    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isSearched, nearbyRegions: nearby}} : {statistics: {}};
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
 }
 
@@ -264,8 +265,13 @@ export function measurementWarningsOf(method: LightCurveMethod, samples: readonl
         times => `${times} without coordinates of the sky. The same pixels are measured.`
     );
     if (method === LightCurveMethod.PointSource) {
-        if (position && !position.usedCount) {
+        // It has no position if the region is a point.
+        if (position?.position && !position.usedCount) {
             warnings.push(`No source in the region is bright enough to find its position, with S/N of ${LEAST_POSITION_SNR} at one time or more. The center of the region is used.`);
+        }
+        const faintCount = position?.nearbySources?.filter(({usedCount}) => !usedCount).length;
+        if (faintCount) {
+            warnings.push(`${faintCount === 1 ? "A nearby source is" : `${faintCount} nearby sources are`} too faint to be found. ${faintCount === 1 ? "Its point is" : "Their points are"} used.`);
         }
         // The backend gives only their number.
         if (position?.otherCount) {

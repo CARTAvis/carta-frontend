@@ -10,7 +10,6 @@ import {type FrameStore} from "stores/Frame";
 import {pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
 import {
     calculationOf,
-    canFitPosition,
     DEFAULT_FIT_RADIUS,
     DEFAULT_NOISE_RING,
     isMeasurable,
@@ -54,7 +53,7 @@ interface CurveSettings {
     isBackgroundFitted?: boolean;
     /** Only for "pointSource": finds the position of the source in the region, from all images together. If false, it is the center of the region. The default is true. A point region is the position itself. */
     isPositionFitted?: boolean;
-    /** Only for "pointSource": the regions of what is near the source, in the image of the region. A point is another point source, which is fitted too. The pixels of the others are left out. */
+    /** Only for "pointSource": the regions of what is near the source, in the image of the region. A point is another point source, which is fitted too, and found near the point if `isPositionFitted` is true. The pixels of the others are left out. */
     nearbyRegionIds?: number[];
 }
 
@@ -94,6 +93,8 @@ export interface LightCurveResult {
     /** Null for images without polarizations */
     stokes: string | null;
     isBackgroundFitted: boolean;
+    /** As the setting */
+    isPositionFitted: boolean;
     /** The regions of what is near a point source */
     nearbyRegionIds: number[];
     /** Where a point source was measured, or the center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
@@ -200,7 +201,7 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
         noiseRing: DEFAULT_NOISE_RING,
         nearbyRegions,
         isBackgroundFitted,
-        isPositionFitted: isPointSource && (isPositionFitted ?? true) && canFitPosition(region),
+        isPositionFitted: isPointSource && (isPositionFitted ?? true),
         region,
         owner,
         elements: elementsToMeasure(appStore, frame, settings.fileIds)
@@ -313,7 +314,7 @@ export class LightCurveJob extends ScriptingJob {
     }
 
     private makeResult(): LightCurveResult {
-        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, nearbyRegions, elements} = this.curve;
+        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, isPositionFitted, nearbyRegions, elements} = this.curve;
         const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.curve));
         this.notes = measurementWarningsOf(method, samples, this.foundPosition);
         return {
@@ -323,9 +324,10 @@ export class LightCurveJob extends ScriptingJob {
             statistic: statisticName,
             stokes,
             isBackgroundFitted,
+            isPositionFitted,
             nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId),
             position: this.position,
-            numPositionTimes: this.foundPosition ? (this.foundPosition.usedCount ?? 0) : null,
+            numPositionTimes: this.foundPosition?.position ? (this.foundPosition.usedCount ?? 0) : null,
             notes: this.notes,
             points: samples.map(({element, info, value, error, unit, problem}) => ({
                 fileId: element.frame.frameInfo.fileId,

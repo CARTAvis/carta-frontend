@@ -542,6 +542,18 @@ describe("LightCurve", () => {
             const {pointSource} = request.mock.lastCall![0] as CARTA.LightCurveCalculation.$Properties;
             expect(pointSource?.nearbyRegions?.map(({regionType}) => regionType)).toEqual([CARTA.RegionType.POINT, CARTA.RegionType.ELLIPSE]);
             expect(widget.summary).toContain("with 1 nearby source · 1 region left out");
+            curve.handlePosition(answers.length, {position: {x: 1, y: 2}, usedCount: 1, nearbySources: [{usedCount: 0}]});
+            expect(widget.warnings.join()).toContain("A nearby source is too faint to be found. Its point is used.");
+            // Those near a known point are found too.
+            curve.set({regionId: 2, nearbyRegionIds: [3]});
+            curve.update();
+            expect((request.mock.lastCall![0] as CARTA.LightCurveCalculation.$Properties).pointSource?.isPositionFitted).toBe(false);
+            regions.push(MakeRegion(4, CARTA.RegionType.POINT));
+            curve.set({nearbyRegionIds: [4]});
+            curve.update();
+            expect((request.mock.lastCall![0] as CARTA.LightCurveCalculation.$Properties).pointSource?.isPositionFitted).toBe(true);
+            curve.handlePosition(answers.length, {nearbySources: [{usedCount: 1}]});
+            expect(widget.warnings.join()).not.toContain("bright enough");
         });
 
         test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
