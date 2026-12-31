@@ -52,6 +52,17 @@ export function plotRangeOf(points: Iterable<PlottedPoint>, isLogY = false): Plo
     };
 }
 
+/** Returns the range with the ends of the Y axis that the user typed. If all values are outside of them, the other end moves too, so that the axis keeps its length. */
+export function withLimits(range: PlotRange, {min, max}: {min?: number; max?: number}, isLogY = false): PlotRange {
+    const yMin = min ?? range.yMin;
+    const yMax = max ?? range.yMax;
+    if (yMin < yMax) {
+        return {...range, yMin, yMax};
+    }
+    const far = (end: number, sign: 1 | -1) => (isLogY ? end * (range.yMax / range.yMin) ** sign : end + sign * (range.yMax - range.yMin));
+    return min === undefined ? {...range, yMin: far(yMax, -1), yMax} : {...range, yMin, yMax: far(yMin, 1)};
+}
+
 /** Returns the point that is nearest to a place in a plot of `width` by `height` pixels, on the screen. Without `y`, only the horizontal distance counts. */
 export function nearestPoint<T extends {x: number; y: number}>(points: readonly T[], x: number, y: number | undefined, range: PlotRange, width: number, height: number, isLogY = false): T | undefined {
     const toPosition = (value: number) => (isLogY ? Math.log10(value) : value);

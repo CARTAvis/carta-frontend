@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Arrow, Group, Layer, Line, Rect, Stage, Text} from "react-konva";
+import {Arrow, Circle, Group, Layer, Line, Rect, Stage, Text} from "react-konva";
 import {Colors} from "@blueprintjs/core";
 import {type Chart, type ChartArea, type Tick} from "chart.js";
 import type Konva from "konva";
@@ -129,6 +129,8 @@ export class LinePlotComponentProps {
     setSelectedLine?: (startX: number, endX: number, startY: number, endY: number) => void;
     insideBoxes?: LinePlotInsideBoxMarker[];
     insideTexts?: LinePlotInsideTextMarker[];
+    /** A point with a ring around it, in the values of the axes. It is not in the exported picture. */
+    ringedPoint?: Point2D;
     order?: number;
     multiPlotPropsMap?: Map<string, MultiPlotProps>;
     fullResolutionData?: Point2D[];
@@ -1027,6 +1029,17 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
         return lines;
     };
 
+    private genRing = () => {
+        const {ringedPoint, isDarkMode, isLogY} = this.props;
+        const {chartArea} = this;
+        const x = ringedPoint && this.getPixelForValueX(ringedPoint.x);
+        const y = ringedPoint && this.getPixelForValueY(ringedPoint.y, isLogY);
+        if (!chartArea || x === undefined || y === undefined || !(x >= chartArea.left && x <= chartArea.right && y >= chartArea.top && y <= chartArea.bottom)) {
+            return null;
+        }
+        return <Circle x={x} y={y} radius={7} stroke={isDarkMode ? Colors.LIGHT_GRAY5 : Colors.DARK_GRAY1} strokeWidth={1.2} listening={false} />;
+    };
+
     private genSelectionRect = () => {
         let selectionRect: React.JSX.Element[] | null = null;
         const chartArea = this.chartArea;
@@ -1302,6 +1315,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                                 {this.genSelectionRect()}
                                 {this.genInsideBoxes()}
                                 {this.genInsideTexts()}
+                                {this.genRing()}
                                 {this.genBorderRect()}
                             </Layer>
                         </Stage>

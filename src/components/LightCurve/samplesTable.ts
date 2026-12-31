@@ -1,14 +1,4 @@
 import type {LightCurveSample} from "stores/LightCurve/measurement";
-import {clamp} from "utilities/math/math";
-
-/** Returns a value with its error. The error has two digits, and the value ends at the same place. */
-export function formatMeasured(value: number, error: number | undefined): string {
-    if (error === undefined || !(error > 0)) {
-        return `${Number(value.toPrecision(4))}`;
-    }
-    const digits = clamp(1 - Math.floor(Math.log10(error)), 0, 12);
-    return `${value.toFixed(digits)} ± ${error.toFixed(digits)}`;
-}
 
 export function signalOf({value, error}: LightCurveSample): number | undefined {
     return value !== undefined && error ? value / error : undefined;
@@ -34,4 +24,11 @@ export function parsePercent(text: string): {value: number | undefined} | undefi
     }
     const value = /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN;
     return value >= 0 && value <= 100 ? {value} : undefined;
+}
+
+/** Reads a number. Empty text means no value. Returns undefined for other text. */
+export function parseOptionalNumber(text: string): {value: number | undefined} | undefined {
+    const plain = text.trim();
+    const value = plain ? Number(plain) : undefined;
+    return value === undefined || isFinite(value) ? {value} : undefined;
 }

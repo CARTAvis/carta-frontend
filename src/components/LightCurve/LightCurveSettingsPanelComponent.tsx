@@ -1,16 +1,19 @@
 import * as React from "react";
-import {FormGroup, HTMLSelect, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
+import {FormGroup, H6, HTMLSelect, Icon, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow, TimeSettingsComponent} from "components/Shared";
 import {HelpType, LineSettings, PlotType} from "enums";
+import {FormatIntensityUnit} from "models";
 import {type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps, WidgetsStore} from "stores";
 import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing} from "stores/LightCurve/measurement";
-import {LightCurveTimeFormat} from "stores/Widgets";
+import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, type LightCurveWidgetStore, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL} from "stores/Widgets";
+import {getColorForTheme} from "utilities";
 
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
-import {PercentInputComponent} from "./PercentInputComponent";
+import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
+import {parseOptionalNumber, parsePercent} from "./samplesTable";
 
 import "./LightCurveSettingsPanelComponent.scss";
 
@@ -31,6 +34,28 @@ const SETTINGS_KINDS = {
     [LightCurveTimeFormat.Relative]: "relative"
 } as const;
 
+/** Chooses the curve whose settings are shown. With one curve, it only tells its name. */
+export const CurveChoiceComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
+    const {curves, selectedCurve} = widgetStore;
+    if (curves.length > 1) {
+        return (
+            <FormGroup label="Curve" inline={true}>
+                <HTMLSelect
+                    value={selectedCurve.id}
+                    options={curves.map(({id, name}) => ({value: id, label: name}))}
+                    onChange={ev => widgetStore.selectCurve(curves.find(({id}) => id === Number(ev.currentTarget.value)) ?? selectedCurve)}
+                    data-testid="light-curve-chosen"
+                />
+            </FormGroup>
+        );
+    }
+    return (
+        <p className="light-curve-settings-curve">
+            Settings of the curve <Icon icon="full-circle" size={8} color={getColorForTheme(selectedCurve.color)} /> <b>{selectedCurve.name}</b>
+        </p>
+    );
+});
+
 @observer
 export class LightCurveSettingsPanelComponent extends React.Component<WidgetProps> {
     public static get WidgetConfig(): DefaultWidgetConfig {
@@ -40,7 +65,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
             minWidth: 400,
             minHeight: 225,
             defaultWidth: 560,
-            defaultHeight: 365,
+            defaultHeight: 480,
             title: "light-curve-settings",
             isCloseable: true,
             parentId: "light-curve",
@@ -69,75 +94,82 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         const measurement = (
             <ScrollShadow>
                 <div className="light-curve-settings-form">
-                    <FormGroup label="Position" inline={true} disabled={!selectedCurve.hasPositionChoice}>
-                        <HTMLSelect
-                            value={selectedCurve.isPositionFitted && selectedCurve.hasPositionChoice ? "automatic" : "center"}
-                            options={[
-                                {value: "automatic", label: "Automatic"},
-                                {value: "center", label: "Region center"}
-                            ]}
-                            disabled={!selectedCurve.hasPositionChoice}
-                            onChange={ev => selectedCurve.set({isPositionFitted: ev.currentTarget.value === "automatic"})}
-                            data-testid="light-curve-position"
-                        />
-                    </FormGroup>
-                    <FormGroup label="Fit radius" labelInfo="(beams)" inline={true} disabled={!isPointSource}>
-                        <SafeNumericInput
-                            value={selectedCurve.fitRadius}
-                            min={MIN_FIT_RADIUS}
-                            max={Math.min(MAX_FIT_RADIUS, innerRadius)}
-                            stepSize={0.5}
-                            minorStepSize={0.1}
-                            disabled={!isPointSource}
-                            onValueChange={value => value >= MIN_FIT_RADIUS && value <= Math.min(MAX_FIT_RADIUS, innerRadius) && selectedCurve.set({fitRadius: value})}
-                            data-testid="light-curve-fit-radius"
-                        />
-                    </FormGroup>
-                    <FormGroup label="Noise ring" labelInfo="(beams)" inline={true} disabled={!isPointSource}>
-                        <div className="light-curve-noise-ring">
-                            <SafeNumericInput
-                                value={innerRadius}
-                                min={selectedCurve.fitRadius}
-                                max={outerRadius}
-                                stepSize={0.5}
-                                minorStepSize={0.1}
-                                disabled={!isPointSource}
-                                onValueChange={value => setNoiseRing([value, outerRadius])}
-                                aria-label="Inner radius of the noise ring"
-                                data-testid="light-curve-noise-inner"
+                    <CurveChoiceComponent widgetStore={widgetStore} />
+                    {selectedCurve.hasPositionChoice && (
+                        <FormGroup label="Position" inline={true}>
+                            <HTMLSelect
+                                value={selectedCurve.isPositionFitted ? "automatic" : "center"}
+                                options={[
+                                    {value: "automatic", label: "Automatic"},
+                                    {value: "center", label: "Region center"}
+                                ]}
+                                onChange={ev => selectedCurve.set({isPositionFitted: ev.currentTarget.value === "automatic"})}
+                                data-testid="light-curve-position"
                             />
-                            <span>to</span>
-                            <SafeNumericInput
-                                value={outerRadius}
-                                min={innerRadius}
-                                max={MAX_NOISE_RADIUS}
-                                stepSize={0.5}
-                                minorStepSize={0.1}
-                                disabled={!isPointSource}
-                                onValueChange={value => setNoiseRing([innerRadius, value])}
-                                aria-label="Outer radius of the noise ring"
-                                data-testid="light-curve-noise-outer"
-                            />
-                        </div>
-                    </FormGroup>
-                    <FormGroup label="Nearby sources" inline={true} disabled={!isPointSource}>
-                        <NearbyRegionsComponent curve={selectedCurve} isDisabled={!isPointSource} />
-                    </FormGroup>
-                    <FormGroup label="Calibration error" labelInfo="(%)" inline={true} disabled={!isPointSource}>
-                        <Tooltip content={calibrationHint} placement="top" disabled={!isPointSource}>
-                            <PercentInputComponent
-                                value={widgetStore.calibrationPercent}
-                                placeholder="None"
-                                isDisabled={!isPointSource}
-                                label="Calibration error"
-                                testId="light-curve-calibration"
-                                onChange={widgetStore.setCalibrationPercent}
-                            />
-                        </Tooltip>
-                    </FormGroup>
-                    <FormGroup label="Fit a background" inline={true} disabled={!isPointSource}>
-                        <Switch checked={selectedCurve.isBackgroundFitted} disabled={!isPointSource} onChange={ev => selectedCurve.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />
-                    </FormGroup>
+                        </FormGroup>
+                    )}
+                    {isPointSource ? (
+                        <>
+                            <FormGroup label="Fit radius" labelInfo="(beams)" inline={true}>
+                                <SafeNumericInput
+                                    value={selectedCurve.fitRadius}
+                                    min={MIN_FIT_RADIUS}
+                                    max={Math.min(MAX_FIT_RADIUS, innerRadius)}
+                                    stepSize={0.5}
+                                    minorStepSize={0.1}
+                                    onValueChange={value => value >= MIN_FIT_RADIUS && value <= Math.min(MAX_FIT_RADIUS, innerRadius) && selectedCurve.set({fitRadius: value})}
+                                    data-testid="light-curve-fit-radius"
+                                />
+                            </FormGroup>
+                            <FormGroup label="Noise ring" labelInfo="(beams)" inline={true}>
+                                <div className="light-curve-range">
+                                    <SafeNumericInput
+                                        value={innerRadius}
+                                        min={selectedCurve.fitRadius}
+                                        max={outerRadius}
+                                        stepSize={0.5}
+                                        minorStepSize={0.1}
+                                        onValueChange={value => setNoiseRing([value, outerRadius])}
+                                        aria-label="Inner radius of the noise ring"
+                                        data-testid="light-curve-noise-inner"
+                                    />
+                                    <span>to</span>
+                                    <SafeNumericInput
+                                        value={outerRadius}
+                                        min={innerRadius}
+                                        max={MAX_NOISE_RADIUS}
+                                        stepSize={0.5}
+                                        minorStepSize={0.1}
+                                        onValueChange={value => setNoiseRing([innerRadius, value])}
+                                        aria-label="Outer radius of the noise ring"
+                                        data-testid="light-curve-noise-outer"
+                                    />
+                                </div>
+                            </FormGroup>
+                            <FormGroup label="Nearby sources" inline={true}>
+                                <NearbyRegionsComponent curve={selectedCurve} isDisabled={false} />
+                            </FormGroup>
+                            <FormGroup label="Fit a background" inline={true}>
+                                <Switch checked={selectedCurve.isBackgroundFitted} onChange={ev => selectedCurve.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />
+                            </FormGroup>
+                            <H6 className="light-curve-settings-section">All curves</H6>
+                            <FormGroup label="Calibration error" labelInfo="(%)" inline={true}>
+                                <Tooltip content={calibrationHint} placement="top">
+                                    <OptionalNumberInputComponent
+                                        value={widgetStore.calibrationPercent}
+                                        placeholder="None"
+                                        isDisabled={false}
+                                        label="Calibration error"
+                                        testId="light-curve-calibration"
+                                        parse={parsePercent}
+                                        onChange={widgetStore.setCalibrationPercent}
+                                    />
+                                </Tooltip>
+                            </FormGroup>
+                        </>
+                    ) : (
+                        <p className="light-curve-settings-note">This method has no errors, so there is no S/N and no η.</p>
+                    )}
                 </div>
             </ScrollShadow>
         );
@@ -167,25 +199,98 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                 </div>
             </ScrollShadow>
         );
-        const styling = (
+        const {isLogarithmic, hasArrows, limits, displayUnit} = widgetStore;
+        /** The text is in the unit of the plot. */
+        const limitOf = (end: "min" | "max") => {
+            const value = limits[end];
+            const parse = (text: string) => {
+                const typed = parseOptionalNumber(text);
+                const next = {...limits, [end]: typed?.value === undefined ? undefined : typed.value / displayUnit.factor};
+                const isPossible = !(isLogarithmic && next[end] !== undefined && next[end] <= 0) && !(next.min !== undefined && next.max !== undefined && next.min >= next.max);
+                return typed && isPossible ? typed : undefined;
+            };
+            return (
+                <OptionalNumberInputComponent
+                    value={value === undefined ? undefined : Number((value * displayUnit.factor).toPrecision(12))}
+                    placeholder="Auto"
+                    isDisabled={false}
+                    label={end === "min" ? "Lower limit" : "Upper limit"}
+                    testId={`light-curve-limit-${end}`}
+                    parse={parse}
+                    onChange={typed => widgetStore.setLimits({...limits, [end]: typed === undefined ? undefined : typed / displayUnit.factor})}
+                />
+            );
+        };
+        const sigmaInput = (value: number, onChange: (value: number) => void, testId: string) => (
+            <SafeNumericInput
+                value={value}
+                min={MIN_SIGMA_LEVEL}
+                max={MAX_SIGMA_LEVEL}
+                stepSize={1}
+                minorStepSize={0.1}
+                onValueChange={sigmas => sigmas >= MIN_SIGMA_LEVEL && sigmas <= MAX_SIGMA_LEVEL && onChange(sigmas)}
+                data-testid={testId}
+            />
+        );
+        const plot = (
             <ScrollShadow>
                 <div className="light-curve-settings-form">
+                    <FormGroup label="Vertical axis" inline={true}>
+                        <HTMLSelect
+                            value={widgetStore.valueScale}
+                            options={[
+                                {value: LightCurveScale.Linear, label: "Linear"},
+                                {value: LightCurveScale.Logarithmic, label: "Logarithmic"}
+                            ]}
+                            onChange={ev => widgetStore.setValueScale(ev.currentTarget.value as LightCurveScale)}
+                            data-testid="light-curve-value-scale"
+                        />
+                    </FormGroup>
+                    <FormGroup label="Limits" labelInfo={displayUnit.unit && `(${FormatIntensityUnit(displayUnit.unit)})`} inline={true}>
+                        <div className="light-curve-range">
+                            {limitOf("min")}
+                            <span>to</span>
+                            {limitOf("max")}
+                        </div>
+                    </FormGroup>
+                    {widgetStore.hasErrors && (
+                        <>
+                            <H6 className="light-curve-settings-section">Below the detection limit</H6>
+                            <FormGroup label="Detection limit" labelInfo="(sigma)" inline={true}>
+                                {sigmaInput(widgetStore.detectionLimit, widgetStore.setDetectionLimit, "light-curve-detection-limit")}
+                            </FormGroup>
+                            <FormGroup label="Draw as" inline={true} disabled={isLogarithmic}>
+                                <HTMLSelect
+                                    value={hasArrows ? BelowLimitStyle.Arrows : BelowLimitStyle.PalePoints}
+                                    options={[
+                                        {value: BelowLimitStyle.PalePoints, label: "Pale points"},
+                                        {value: BelowLimitStyle.Arrows, label: "Arrows"}
+                                    ]}
+                                    disabled={isLogarithmic}
+                                    onChange={ev => widgetStore.setBelowLimitStyle(ev.currentTarget.value as BelowLimitStyle)}
+                                    data-testid="light-curve-below-limit"
+                                />
+                            </FormGroup>
+                            {hasArrows && (
+                                <FormGroup label="Arrow starts at" labelInfo="(sigma)" inline={true}>
+                                    {sigmaInput(widgetStore.upperLimitLevel, widgetStore.setUpperLimitLevel, "light-curve-arrow-start")}
+                                </FormGroup>
+                            )}
+                            {isLogarithmic && <p className="light-curve-settings-note">A logarithmic axis always has arrows.</p>}
+                        </>
+                    )}
+                    <H6 className="light-curve-settings-section">Points and lines</H6>
                     <FormGroup label="Line style" inline={true}>
                         <PlotTypeSelectorComponent value={plotType} onValueChanged={widgetStore.setPlotType} />
                     </FormGroup>
                     <FormGroup label="Point size" labelInfo="(px)" inline={true}>
                         <SafeNumericInput value={widgetStore.pointSize} min={LineSettings.MIN_POINT_SIZE} max={LineSettings.MAX_POINT_SIZE} stepSize={LineSettings.POINT_SIZE_STEP_SIZE} onValueChange={widgetStore.setPointSize} />
                     </FormGroup>
-                    <FormGroup label="Line width" labelInfo="(px)" inline={true} disabled={plotType === PlotType.POINTS}>
-                        <SafeNumericInput
-                            value={widgetStore.lineWidth}
-                            min={LineSettings.MIN_WIDTH}
-                            max={LineSettings.MAX_WIDTH}
-                            stepSize={LineSettings.LINE_WIDTH_STEP_SIZE}
-                            disabled={plotType === PlotType.POINTS}
-                            onValueChange={widgetStore.setLineWidth}
-                        />
-                    </FormGroup>
+                    {plotType !== PlotType.POINTS && (
+                        <FormGroup label="Line width" labelInfo="(px)" inline={true}>
+                            <SafeNumericInput value={widgetStore.lineWidth} min={LineSettings.MIN_WIDTH} max={LineSettings.MAX_WIDTH} stepSize={LineSettings.LINE_WIDTH_STEP_SIZE} onValueChange={widgetStore.setLineWidth} />
+                        </FormGroup>
+                    )}
                 </div>
             </ScrollShadow>
         );
@@ -193,8 +298,8 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
             <div className="light-curve-settings">
                 <Tabs id="light-curve-settings-tabs" renderActiveTabPanelOnly={true}>
                     <Tab id="measurement" title="Measurement" panel={measurement} />
+                    <Tab id="plot" title="Plot" panel={plot} data-testid="light-curve-plot-tab" />
                     <Tab id="time-axis" title="Time axis" panel={timeAxis} data-testid="light-curve-time-axis-tab" />
-                    <Tab id="styling" title="Styling" panel={styling} />
                     <Tab id="times" title="Times" panel={<LightCurveTimesComponent widgetStore={widgetStore} />} data-testid="light-curve-times-tab" />
                 </Tabs>
             </div>

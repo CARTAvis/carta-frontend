@@ -12,6 +12,7 @@ import {
     type WorkspaceIdWriter,
     type WorkspaceLayoutConfigurable,
     type WorkspaceLightCurve,
+    type WorkspaceLightCurveLimits,
     type WorkspaceLightCurveWidgetConfig
 } from "models";
 import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
@@ -33,6 +34,8 @@ import {
     timesText,
     timeTextOf
 } from "stores/LightCurve/measurement";
+import {type DisplayUnit, displayUnitOf} from "stores/LightCurve/valueText";
+import {type Variability, variabilityOf} from "stores/LightCurve/variability";
 import {
     convertMjdUtcToScale,
     formatMjdUtcAsIsoInScale,
@@ -65,17 +68,32 @@ export enum LightCurveTimeFormat {
 
 export const MAX_LIGHT_CURVES = 10;
 
-/** A measured value below this many standard deviations is no detection. */
-export const DETECTION_LIMIT = 3;
+/** What a value has to be to count as a detection, and where the arrow of another one starts, in standard deviations */
+export const DEFAULT_SIGMA_LEVEL = 3;
+export const MIN_SIGMA_LEVEL = 1;
+export const MAX_SIGMA_LEVEL = 10;
+
+export enum LightCurveScale {
+    Linear = "linear",
+    Logarithmic = "logarithmic"
+}
+
+/** How a value below the detection limit is drawn */
+export enum BelowLimitStyle {
+    PalePoints = "pale-points",
+    Arrows = "arrows"
+}
 
 const CURVE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
 
 export interface LightCurvePlotPoint {
     x: number;
+    /** The value, or the start of the arrow of an upper limit */
     y: number;
     error?: number;
     /** Whether the value is above the noise. True without an error */
     isDetected: boolean;
+    isUpperLimit: boolean;
     sample: LightCurveSample;
 }
 
@@ -86,6 +104,9 @@ const METHOD_NAMES: readonly {name: WorkspaceLightCurve["method"]; method: Light
     {name: "mean", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean},
     {name: "maximum", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Max}
 ];
+
+export const SCATTER_TEXT = "The standard deviation divided by the mean";
+export const ETA_TEXT = "Changes compared with the errors. About 1 if the source does not change.";
 
 const SECOND_PRECISIONS = {0: IsoTimePrecision.SECOND, 3: IsoTimePrecision.MILLISECOND, 6: IsoTimePrecision.MICROSECOND} as const;
 
@@ -101,6 +122,10 @@ export interface LightCurveWidgetConfig extends TimeDisplayConfig {
     plotType: PlotType;
     linePlotPointSize: number;
     lineWidth: number;
+    valueScale: LightCurveScale;
+    detectionLimit: number;
+    belowLimitStyle: BelowLimitStyle;
+    upperLimitLevel: number;
 }
 
 export interface LightCurveWorkspaceLayoutConfig extends LightCurveWidgetConfig {
@@ -121,6 +146,12 @@ export class LightCurveWidgetStore
     @observable plotType: PlotType = PlotType.POINTS;
     @observable pointSize: number = 3;
     @observable lineWidth: number = 1;
+    @observable valueScale: LightCurveScale = LightCurveScale.Linear;
+    @observable detectionLimit: number = DEFAULT_SIGMA_LEVEL;
+    @observable belowLimitStyle: BelowLimitStyle = BelowLimitStyle.PalePoints;
+    @observable upperLimitLevel: number = DEFAULT_SIGMA_LEVEL;
+    /** The ends of the Y axis that the user typed, in a unit without a prefix. They do not count for another unit. */
+    @observable.ref typedLimits: WorkspaceLightCurveLimits | undefined = undefined;
     /** The points that the user hid, by `keyOfElement`. The table still has them. */
     @observable readonly hiddenKeys = observable.set<string>();
     /** The error of the calibration of each image without an own one, in percent of the value. Undefined if it is not known */
@@ -191,6 +222,47 @@ export class LightCurveWidgetStore
         this.lineWidth = width;
     };
 
+    @action setValueScale = (scale: LightCurveScale) => {
+        this.valueScale = scale;
+        if (this.isLogarithmic && !((this.zoom.yMin ?? 1) > 0)) {
+            this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
+        }
+    };
+
+    @action setDetectionLimit = (sigmas: number) => {
+        this.detectionLimit = sigmas;
+    };
+
+    @action setBelowLimitStyle = (style: BelowLimitStyle) => {
+        this.belowLimitStyle = style;
+    };
+
+    @action setUpperLimitLevel = (sigmas: number) => {
+        this.upperLimitLevel = sigmas;
+    };
+
+    get isLogarithmic(): boolean {
+        return this.valueScale === LightCurveScale.Logarithmic;
+    }
+
+    /** Whether values below the detection limit are arrows. A logarithmic axis cannot show those of 0 and below, so it always has arrows. */
+    get hasArrows(): boolean {
+        return this.isLogarithmic || this.belowLimitStyle === BelowLimitStyle.Arrows;
+    }
+
+    /** The ends of the Y axis that the user typed, in `unit`. An end that the axis cannot have is left out. */
+    @computed get limits(): {min?: number; max?: number} {
+        const {typedLimits, unit, isLogarithmic} = this;
+        const usable = (end: number | undefined) => (typedLimits?.unit === unit && !(isLogarithmic && end !== undefined && end <= 0) ? end : undefined);
+        return {min: usable(typedLimits?.min), max: usable(typedLimits?.max)};
+    }
+
+    /** Sets the ends of the Y axis, in `unit`. Undefined is automatic. */
+    @action setLimits = ({min, max}: {min?: number; max?: number}) => {
+        this.typedLimits = min === undefined && max === undefined ? undefined : {...(min === undefined ? {} : {min}), ...(max === undefined ? {} : {max}), unit: this.unit};
+        this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
+    };
+
     /** Changes the settings of the selected curve. The values are others then, so the range that the user zoomed to means nothing any more. */
     @action changeCurve = (settings: Parameters<LightCurve["set"]>[0]) => {
         const {method, statistic, coordinate} = this.selectedCurve;
@@ -239,11 +311,21 @@ export class LightCurveWidgetStore
         this.hiddenKeys.clear();
     };
 
-    toConfig = (): LightCurveWidgetConfig => ({...this.toTimeDisplayConfig(), timeFormat: this.timeFormat, plotType: this.plotType, linePlotPointSize: this.pointSize, lineWidth: this.lineWidth});
+    toConfig = (): LightCurveWidgetConfig => ({
+        ...this.toTimeDisplayConfig(),
+        timeFormat: this.timeFormat,
+        plotType: this.plotType,
+        linePlotPointSize: this.pointSize,
+        lineWidth: this.lineWidth,
+        valueScale: this.valueScale,
+        detectionLimit: this.detectionLimit,
+        belowLimitStyle: this.belowLimitStyle,
+        upperLimitLevel: this.upperLimitLevel
+    });
 
     @action applyConfig = (config: Persisted<LightCurveWidgetConfig>) => {
         this.applyTimeDisplayConfig(config ?? {});
-        const {timeFormat, plotType, linePlotPointSize, lineWidth} = config ?? {};
+        const {timeFormat, plotType, linePlotPointSize, lineWidth, valueScale, detectionLimit, belowLimitStyle, upperLimitLevel} = config ?? {};
         if (Object.values(LightCurveTimeFormat).includes(timeFormat as LightCurveTimeFormat)) {
             this.timeFormat = timeFormat as LightCurveTimeFormat;
         }
@@ -255,6 +337,18 @@ export class LightCurveWidgetStore
         }
         if (IsWithin(lineWidth, LineSettings.MIN_WIDTH, LineSettings.MAX_WIDTH)) {
             this.lineWidth = lineWidth;
+        }
+        if (Object.values(LightCurveScale).includes(valueScale as LightCurveScale)) {
+            this.valueScale = valueScale as LightCurveScale;
+        }
+        if (IsWithin(detectionLimit, MIN_SIGMA_LEVEL, MAX_SIGMA_LEVEL)) {
+            this.detectionLimit = detectionLimit;
+        }
+        if (Object.values(BelowLimitStyle).includes(belowLimitStyle as BelowLimitStyle)) {
+            this.belowLimitStyle = belowLimitStyle as BelowLimitStyle;
+        }
+        if (IsWithin(upperLimitLevel, MIN_SIGMA_LEVEL, MAX_SIGMA_LEVEL)) {
+            this.upperLimitLevel = upperLimitLevel;
         }
     };
 
@@ -296,6 +390,7 @@ export class LightCurveWidgetStore
             ...(hiddenTimes.length ? {hiddenTimes} : {}),
             ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
             ...(imageCalibrations.length ? {imageCalibrations} : {}),
+            ...(this.typedLimits ? {valueLimits: this.typedLimits} : {}),
             ...(isWorkspaceRange(xMin, xMax) ? {minX: xMin, maxX: xMax} : {}),
             ...(isWorkspaceRange(yMin, yMax) ? {minY: yMin, maxY: yMax} : {})
         };
@@ -336,7 +431,7 @@ export class LightCurveWidgetStore
         return Array.from(problems);
     };
 
-    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
+    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
         this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
         this.hiddenKeys.clear();
         for (const {imageId, timeIndex} of hiddenTimes ?? []) {
@@ -347,6 +442,9 @@ export class LightCurveWidgetStore
             }
         }
         this.calibrationPercent = IsWithin(calibrationPercent, 0, 100) ? calibrationPercent : undefined;
+        const {min, max, unit} = valueLimits ?? {};
+        const isInOrder = min === undefined || max === undefined || min < max;
+        this.typedLimits = valueLimits && typeof unit === "string" && isInOrder ? valueLimits : undefined;
         this.imageCalibrations.clear();
         for (const {imageId, percent} of imageCalibrations ?? []) {
             const fileId = ids.fileIdOf(imageId);
@@ -528,6 +626,43 @@ export class LightCurveWidgetStore
         return LIGHT_CURVE_STATISTICS.find(({value}) => value === statistic)?.label ?? "";
     }
 
+    /** The region of a curve, with the other parts of its name in which the curves differ */
+    shortNameOf(curve: LightCurve): string {
+        const isNeeded = (_: string, i: number) => i === 0 || new Set(this.curves.map(({nameParts}) => nameParts[i])).size > 1;
+        return curve.nameParts
+            .filter(isNeeded)
+            .filter(part => part)
+            .join(", ");
+    }
+
+    /** Whether a curve has a method that gives errors */
+    get hasErrors(): boolean {
+        return this.curves.some(({method}) => method === LightCurveMethod.PointSource);
+    }
+
+    /** The unit of the plot and of the texts. The table that is saved has `unit`. */
+    @computed get displayUnit(): DisplayUnit {
+        const {unit} = this;
+        return displayUnitOf(
+            unit,
+            this.curves.flatMap(curve => this.shownSamplesOf(curve).map(({value}) => value))
+        );
+    }
+
+    /** Returns the measurements with a value that the user did not hide, with their places in the time axis. Those in another unit are left out. */
+    shownSamplesOf(curve: LightCurve): (LightCurveSample & {value: number; index: number})[] {
+        return curve.samples.flatMap((sample, index) => {
+            const {value, unit, element} = sample;
+            return value === undefined || !isFinite(value) || unit !== this.unit || this.hiddenKeys.has(keyOfElement(element)) ? [] : [{...sample, value, index}];
+        });
+    }
+
+    /** The mean of a curve, and how much it changes. Undefined without a value */
+    variabilityOf(curve: LightCurve): Variability | undefined {
+        const values = this.shownSamplesOf(curve).map(({value, error, element}) => ({value, error, calibration: (this.calibrationOf(element) ?? 0) / 100, calibratedWith: element.frame}));
+        return variabilityOf(values, isSigned(curve));
+    }
+
     @computed private get points(): Map<LightCurve, LightCurvePlotPoint[]> {
         return new Map(this.curves.map(curve => [curve, this.findPoints(curve)]));
     }
@@ -539,48 +674,85 @@ export class LightCurveWidgetStore
 
     private findPoints(curve: LightCurve): LightCurvePlotPoint[] {
         const isCurveSigned = isSigned(curve);
-        return curve.samples.flatMap((sample, index) => {
-            const {value, error, unit, element} = sample;
-            if (value === undefined || !isFinite(value) || unit !== this.unit || this.hiddenKeys.has(keyOfElement(element))) {
-                return [];
-            }
+        return this.shownSamplesOf(curve).map(({index, ...sample}) => {
+            const {value, error, element} = sample;
             // The calibration cannot make a source that is there vanish, so only the noise counts for a detection.
-            return [{x: this.positionOf(element.mjdUtc, index), y: value, error: this.totalErrorOf(sample), isDetected: error === undefined || value >= DETECTION_LIMIT * error || isCurveSigned, sample}];
+            const isDetected = error === undefined || value >= this.detectionLimit * error || isCurveSigned;
+            const isUpperLimit = !isDetected && this.hasArrows;
+            return {
+                x: this.positionOf(element.mjdUtc, index),
+                y: isUpperLimit ? this.upperLimitLevel * error! : value,
+                error: isUpperLimit ? undefined : this.totalErrorOf(sample),
+                isDetected,
+                isUpperLimit,
+                sample
+            };
         });
     }
 
     /** How much of the errors comes from the calibration of the images with a value */
     private get calibrationText(): string {
         const [low, high] = rangeOf(this.selectedCurve.samples.filter(({value}) => value !== undefined).map(({element}) => this.calibrationOf(element) ?? 0));
-        return high > 0 ? `and ${low < high ? `${low} to ${high}` : high}% for the calibration` : "without the calibration";
+        return high > 0 ? `, and ${low < high ? `${low} to ${high}` : high}% for the calibration` : ". The calibration error is not included.";
     }
 
-    /** How the selected curve is measured, in one line. So a picture of the widget says it too. */
-    @computed get summary(): string {
-        const {method, samples, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, position, region, regionName, polarizationName} = this.selectedCurve;
+    /** How the selected curve is measured: names with their texts */
+    @computed get details(): [name: string, text: string][] {
+        const {selectedCurve: curve, detectionLimit, isLogarithmic, hasArrows} = this;
+        const {method, samples, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, hasPositionChoice, position, region, regionName, polarizationName} = curve;
         if (!region) {
-            return "";
+            return [];
         }
         const measured = samples.filter(({value}) => value !== undefined);
+        const isPointSource = method === LightCurveMethod.PointSource;
+        const statistic = LIGHT_CURVE_STATISTICS.find(({value}) => value === curve.statistic)?.label;
+        const rows: [string, string][] = [["Measured", [isPointSource ? `Point source in ${regionName}` : `${statistic} of the pixels in ${regionName}`, polarizationName].filter(part => part).join(", ")]];
+
+        if (isPointSource) {
+            const sourceCount = nearbyRegions.filter(({region: {regionType}}) => regionType === CARTA.RegionType.POINT).length;
+            const leftOutCount = nearbyRegions.length - sourceCount;
+            const isFound = !!position?.usedCount;
+            rows.push(["Position", isFound ? `Automatic: one position for all times, from ${timesText(position.usedCount!)}` : hasPositionChoice ? `The center of ${regionName}` : regionName]);
+            if (nearbyRegions.length) {
+                rows.push([
+                    "Nearby",
+                    [sourceCount ? `${sourceCount} ${sourceCount === 1 ? "source" : "sources"} fitted too` : "", leftOutCount ? `${leftOutCount} ${leftOutCount === 1 ? "region" : "regions"} left out` : ""].filter(part => part).join(", ")
+                ]);
+            }
+            rows.push(["Beam", "The beam of each image"]);
+            rows.push(["Fit", `Within ${fitRadius} beams, ${isBackgroundFitted ? "with a constant background" : "background 0"}`]);
+            rows.push(["Errors", `From the noise at ${noiseRing.join(" to ")} beams${this.calibrationText}`]);
+        } else {
+            rows.push(["Errors", "This method has none."]);
+        }
+
         const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz / 1e9]));
         const [low, high] = rangeOf(frequencies);
-        const frequency = !frequencies.length ? "" : high - low > 1e-4 * low ? `${toFixed(low, 3)} to ${toFixed(high, 3)} GHz` : `${toFixed(low, 3)} GHz`;
-        const sourceCount = nearbyRegions.filter(({region: {regionType}}) => regionType === CARTA.RegionType.POINT).length;
-        const leftOutCount = nearbyRegions.length - sourceCount;
-        const how =
-            method === LightCurveMethod.PointSource
-                ? [
-                      position?.usedCount ? `Point source found in ${regionName}, position from ${timesText(position.usedCount)}` : `Point source at the center of ${regionName}`,
-                      "beam of each image",
-                      `fit within ${fitRadius} beams`,
-                      isBackgroundFitted ? "background fitted" : "background 0",
-                      sourceCount ? `with ${sourceCount} nearby ${sourceCount === 1 ? "source" : "sources"}` : "",
-                      leftOutCount ? `${leftOutCount} ${leftOutCount === 1 ? "region" : "regions"} left out` : "",
-                      `errors from the noise at ${noiseRing.join(" to ")} beams, ${this.calibrationText}`
-                  ]
-                : [`Pixels of ${regionName}`];
-        const pale = this.pointsOf(this.selectedCurve).some(({isDetected}) => !isDetected) ? `pale: below ${DETECTION_LIMIT} sigma` : "";
-        return [...how, polarizationName, frequency, `${measured.length} of ${samples.length} times`, pale].filter(part => part).join(" · ");
+        if (frequencies.length) {
+            rows.push(["Frequency", high - low > 1e-4 * low ? `${toFixed(low, 3)} to ${toFixed(high, 3)} GHz` : `${toFixed(low, 3)} GHz`]);
+        }
+
+        const points = this.pointsOf(curve);
+        const undetectedCount = points.filter(({isDetected}) => !isDetected).length;
+        const hiddenCount = measured.filter(({element}) => this.hiddenKeys.has(keyOfElement(element))).length;
+        const missingCount = isLogarithmic ? points.filter(({y}) => y <= 0).length : 0;
+        const isOrAre = (count: number) => `${count} ${count === 1 ? "is" : "are"}`;
+        rows.push([
+            "Times",
+            [
+                `${measured.length} of ${samples.length} have a value.`,
+                undetectedCount ? `${isOrAre(undetectedCount)} below ${detectionLimit} sigma (${hasArrows ? `${undetectedCount === 1 ? "arrow" : "arrows"} from ${this.upperLimitLevel} sigma` : "pale"}).` : "",
+                hiddenCount ? `${isOrAre(hiddenCount)} hidden, and not in the mean, the scatter and η.` : "",
+                missingCount ? `${isOrAre(missingCount)} 0 or below, which a logarithmic axis cannot show.` : ""
+            ]
+                .filter(part => part)
+                .join(" ")
+        ]);
+        rows.push(["Scatter (V)", SCATTER_TEXT]);
+        if (isPointSource) {
+            rows.push(["η", ETA_TEXT]);
+        }
+        return rows;
     }
 
     /** What can make the selected curve wrong or misleading */
@@ -658,7 +830,7 @@ export class LightCurveWidgetStore
         ];
         const cell = (value: string | number | null | undefined) => (value == null || value === "" ? "N/A" : `${value}`.replace(/[\t\n]/g, " "));
         const region = curve.region?.owner.getRegionProperties(curve.region.region.regionId) ?? [];
-        const comments = [curve.name, this.summary, ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
+        const comments = [curve.name, ...this.details.map(([name, text]) => `${name}: ${text}`), ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
 }

@@ -62,7 +62,7 @@ $choice-width: 210px;
             }
         }
 
-        .light-curve-percent {
+        .light-curve-number {
             width: 90px;
 
             .#{$ns}-input {
@@ -74,7 +74,42 @@ $choice-width: 210px;
         }
     }
 
-    .light-curve-noise-ring {
+    .light-curve-settings-section,
+    .light-curve-settings-note {
+        margin: 0 0 6px;
+        padding-left: calc(11em + 12px);
+        font-size: 14px;
+    }
+
+    .light-curve-settings-section {
+        margin-top: 10px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    .light-curve-settings-note {
+        opacity: 0.75;
+
+        // The indent is that of the inputs, whose labels have a larger font.
+        padding-left: 166px;
+        font-size: 12px;
+        line-height: 17px;
+    }
+
+    .light-curve-settings-curve {
+        margin: 0 0 8px;
+        overflow: hidden;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        .#{$ns}-icon {
+            margin: 0 2px;
+            vertical-align: 1px;
+        }
+    }
+
+    .light-curve-range {
         display: flex;
         align-items: center;
         // It ends where the choices end.

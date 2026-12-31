@@ -403,7 +403,12 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
                 const mantissa = v.value * Math.pow(10, -power);
                 return (v.value >= 1 || !hasTicksFromOne) && Math.abs(mantissa - Math.round(mantissa)) < 1e-6;
             });
-            if (filteredTicks.length > 8) {
+            if (filteredTicks.length > 8 && !this.props.isHistogram) {
+                // The marks 1, 2 and 5 are about as far from each other. A long axis has only the powers of 10.
+                const withMantissa = (mantissas: number[]) => filteredTicks.filter(({value}) => mantissas.includes(Math.round(value / 10 ** Math.floor(Math.log10(value) + 1e-9))));
+                const evenTicks = withMantissa([1, 2, 5]);
+                filteredTicks = evenTicks.length > 8 ? withMantissa([1]) : evenTicks;
+            } else if (filteredTicks.length > 8) {
                 // Limit log axis ticks to power of 10 values or multiples of 2 of powers of 10 (i.e. 1, 2, 10, 0.1, 0.2)
                 filteredTicks = filteredTicks.filter(v => Math.abs(Math.log10(v.value) % 1.0) < 0.001 || Math.abs(Math.log10(v.value / 2.0) % 1.0) < 0.001);
                 if (filteredTicks.length > 8) {

@@ -7,7 +7,7 @@ import {runInAction} from "mobx";
 import {ConnectionStatus, ImageType, IsoTimePrecision, Polarizations, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
 import {BackendService, RequestError} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
-import {LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
+import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
 
 import {LightCurve} from "./LightCurve";
 import {LightCurveMethod, withoutJanskyPrefix} from "./measurement";
@@ -364,6 +364,9 @@ describe("LightCurve", () => {
     });
 
     describe("in the widget", () => {
+        /** A text of the description of the measurement */
+        const detail = (widget: LightCurveWidgetStore, name: string) => widget.details.find(row => row[0] === name)?.[1];
+
         const open = (values: ReturnType<typeof source>[], infos: CARTA.LightCurveImageInfo.$Properties[] = []) => {
             show(values.map((_, i) => MakeFrame(i + 1, 59000 + 100 * i)));
             const widget = new LightCurveWidgetStore();
@@ -447,18 +450,18 @@ describe("LightCurve", () => {
 
         test("says where the source was found, or that the center of the region is used", () => {
             const {widget, curve} = open([source(1), source(2)]);
-            expect(widget.summary).toMatch(/^Point source at the center of /);
+            expect(detail(widget, "Position")).toMatch(/^The center of /);
             curve.handlePosition(1, {position: {x: 12, y: 20}, usedCount: 2, otherCount: 0, offset: 0.4669});
-            expect(widget.summary).toMatch(/^Point source found in .*, position from 2 times · /);
+            expect(detail(widget, "Position")).toBe("Automatic: one position for all times, from 2 times");
             expect(widget.warnings).toEqual([]);
             curve.handlePosition(1, {position: {x: 12, y: 20}, usedCount: 1, otherCount: 1, offset: 90});
-            expect(widget.summary).toMatch(/position from 1 time · /);
+            expect(detail(widget, "Position")).toMatch(/from 1 time$/);
             expect(widget.warnings).toEqual([expect.stringMatching(/^1 time with the brightest source at another place/)]);
             // Of another request
             curve.handlePosition(7, {usedCount: 9});
             expect(curve.position?.usedCount).toBe(1);
             curve.handlePosition(1, {position: {x: 10, y: 20}, usedCount: 0, otherCount: 0, offset: 0});
-            expect(widget.summary).toMatch(/^Point source at the center of /);
+            expect(detail(widget, "Position")).toMatch(/^The center of /);
             expect(widget.warnings).toEqual([expect.stringMatching(/^No source in the region is bright enough/)]);
 
             curve.set({isPositionFitted: false});
@@ -468,9 +471,81 @@ describe("LightCurve", () => {
             expect(widget.warnings.join()).not.toMatch(/bright enough/);
         });
 
-        test("says in the summary what a pale point is", () => {
-            expect(open([source(1), source(0.2)]).widget.summary).toMatch(/pale: below 3 sigma/);
-            expect(open([source(1)]).widget.summary).not.toMatch(/pale/);
+        test("says how many times are below the detection limit, and how they are drawn", () => {
+            const {widget} = open([source(1), source(0.2)]);
+            expect(detail(widget, "Times")).toBe("2 of 2 have a value. 1 is below 3 sigma (pale).");
+            widget.setBelowLimitStyle(BelowLimitStyle.Arrows);
+            expect(detail(widget, "Times")).toBe("2 of 2 have a value. 1 is below 3 sigma (arrow from 3 sigma).");
+            widget.toggleHidden(widget.selectedCurve.samples[1]);
+            expect(detail(widget, "Times")).toBe("2 of 2 have a value. 1 is hidden, and not in the mean, the scatter and η.");
+            expect(detail(open([source(1)]).widget, "Times")).toBe("1 of 1 have a value.");
+        });
+
+        test("a value below the detection limit is a pale point, or an arrow from a level above 0", () => {
+            const {widget, curve} = open([source(1), source(-0.2), source(0.35)]);
+            const drawn = () => widget.pointsOf(curve).map(({y, error, isDetected, isUpperLimit}) => [Number(y.toFixed(3)), error, isDetected, isUpperLimit]);
+            expect(drawn()).toEqual([
+                [1, 0.1, true, false],
+                [-0.2, 0.1, false, false],
+                [0.35, 0.1, true, false]
+            ]);
+            widget.setDetectionLimit(5);
+            widget.setUpperLimitLevel(4);
+            widget.setBelowLimitStyle(BelowLimitStyle.Arrows);
+            const arrows = [
+                [1, 0.1, true, false],
+                [0.4, undefined, false, true],
+                [0.4, undefined, false, true]
+            ];
+            expect(drawn()).toEqual(arrows);
+            // A logarithmic axis has no place for negative values, so it has arrows with each choice.
+            widget.setBelowLimitStyle(BelowLimitStyle.PalePoints);
+            widget.setValueScale(LightCurveScale.Logarithmic);
+            expect(drawn()).toEqual(arrows);
+        });
+
+        test("the mean, the scatter and η leave out hidden times, and keep the measured value of an arrow", () => {
+            const {widget, curve} = open([source(1), source(3), source(-0.2), source(50)]);
+            widget.toggleHidden(curve.samples[3]);
+            widget.setValueScale(LightCurveScale.Logarithmic);
+            const {count, mean} = widget.variabilityOf(curve)!;
+            expect([count, mean]).toEqual([3, 3.8 / 3]);
+            const before = widget.variabilityOf(curve)!.eta!;
+            widget.setCalibrationPercent(50);
+            expect(widget.variabilityOf(curve)!.eta).toBeLessThan(before);
+        });
+
+        test("small values are drawn in mJy, and saved in Jy", () => {
+            const {widget, curve} = open([source(0.0123, 0.001), source(0.05, 0.001)]);
+            expect([widget.unit, widget.displayUnit]).toEqual(["Jy", {unit: "mJy", factor: 1000}]);
+            expect(widget.tableOf(curve)).toContain("\t0.0123\t");
+        });
+
+        test("typed limits count for their unit, and only if the axis can have them", () => {
+            const {widget, curve} = open([source(1)]);
+            widget.setZoom({xMin: 1, xMax: 2, yMin: 3, yMax: 4});
+            widget.setLimits({min: -1, max: 5});
+            expect(widget.zoom).toEqual({xMin: 1, xMax: 2, yMin: undefined, yMax: undefined});
+            expect(widget.limits).toEqual({min: -1, max: 5});
+            widget.setValueScale(LightCurveScale.Logarithmic);
+            expect(widget.limits).toEqual({min: undefined, max: 5});
+            widget.setValueScale(LightCurveScale.Linear);
+            curve.handleInfo(answers.length, {image: 0, outcome: {}, imageUnit: "K"});
+            curve.handlePoints(answers.length, {image: 0, points: [{timeIndex: 0, ...source(null as any, undefined, {peak: 3, peakError: 0.1})}]});
+            expect([widget.unit, widget.limits]).toEqual(["K", {min: undefined, max: undefined}]);
+            widget.setLimits({});
+            expect(widget.typedLimits).toBeUndefined();
+        });
+
+        test("a logarithmic axis forgets a zoom that goes to 0 or below", () => {
+            const {widget} = open([source(1)]);
+            widget.setZoom({yMin: 0.5, yMax: 4});
+            widget.setValueScale(LightCurveScale.Logarithmic);
+            expect(widget.zoom).toEqual({yMin: 0.5, yMax: 4});
+            widget.setValueScale(LightCurveScale.Linear);
+            widget.setZoom({yMin: -1, yMax: 4});
+            widget.setValueScale(LightCurveScale.Logarithmic);
+            expect(widget.zoom.yMax).toBeUndefined();
         });
 
         test("shows all times again if none is left in the zoomed range", () => {
@@ -575,7 +650,7 @@ describe("LightCurve", () => {
             expect(curve.region?.region.regionId).toBe(1);
             const {pointSource} = request.mock.lastCall![0] as CARTA.LightCurveCalculation.$Properties;
             expect(pointSource?.nearbyRegions?.map(({regionType}) => regionType)).toEqual([CARTA.RegionType.POINT, CARTA.RegionType.ELLIPSE]);
-            expect(widget.summary).toContain("with 1 nearby source · 1 region left out");
+            expect(detail(widget, "Nearby")).toBe("1 source fitted too, 1 region left out");
             curve.handlePosition(answers.length, {position: {x: 1, y: 2}, usedCount: 1, nearbySources: [{usedCount: 0}]});
             expect(widget.warnings.join()).toContain("A nearby source is too faint to be found. Its point is used.");
             // Those near a known point are found too.
@@ -594,14 +669,14 @@ describe("LightCurve", () => {
             const {widget, curve} = open([source(10), source(10), source(0.5)]);
             const errors = () => widget.pointsOf(curve).map(({error}) => Number(error?.toFixed(4)));
             expect(errors()).toEqual([0.1, 0.1, 0.1]);
-            expect(widget.summary).toContain("without the calibration");
+            expect(detail(widget, "Errors")).toContain("The calibration error is not included.");
             widget.setCalibrationPercent(5);
             expect(errors()).toEqual([0.5099, 0.5099, 0.1031]);
-            expect(widget.summary).toContain("and 5% for the calibration");
+            expect(detail(widget, "Errors")).toContain("and 5% for the calibration");
             const [, {element}] = curve.samples;
             widget.setImageCalibration(element.frame, 50);
             expect(errors()[1]).toBe(5.001);
-            expect(widget.summary).toContain("and 5 to 50% for the calibration");
+            expect(detail(widget, "Errors")).toContain("and 5 to 50% for the calibration");
             expect(widget.pointsOf(curve).every(({isDetected}) => isDetected)).toBe(true);
             const names = widget
                 .tableOf(curve)
@@ -620,6 +695,7 @@ describe("LightCurve", () => {
 
         test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
             const {widget, curve} = open([source(1), source(2)]);
+            widget.setLimits({max: 7});
             curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
             widget.addCurve();
             widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], isBackgroundFitted: true, isPositionFitted: false});
@@ -630,6 +706,10 @@ describe("LightCurve", () => {
             widget.setTimeFormat(LightCurveTimeFormat.Mjd);
             widget.setTimeScale(TimeScale.TAI);
             widget.setZoom({yMin: 1, yMax: 2});
+            widget.setValueScale(LightCurveScale.Logarithmic);
+            widget.setDetectionLimit(5);
+            widget.setBelowLimitStyle(BelowLimitStyle.Arrows);
+            widget.setUpperLimitLevel(2);
             const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId + 10});
             expect(saved).toEqual({
                 curves: [
@@ -640,6 +720,7 @@ describe("LightCurve", () => {
                 hiddenTimes: [{imageId: 12, timeIndex: 0}],
                 calibrationPercent: 5,
                 imageCalibrations: [{imageId: 12, percent: 10}],
+                valueLimits: {max: 7, unit: "Jy"},
                 minY: 1,
                 maxY: 2
             });
@@ -656,20 +737,34 @@ describe("LightCurve", () => {
                 timeFormat: "mjd",
                 plotType: "Points",
                 linePlotPointSize: 3,
-                lineWidth: 1
+                lineWidth: 1,
+                valueScale: "logarithmic",
+                detectionLimit: 5,
+                belowLimitStyle: "arrows",
+                upperLimitLevel: 2
             });
             expect(validate("layout_schema_2", "light-curve", {type: "component", id: "light-curve", widgetSettings: layout})).toBeNull();
             expect(validate("workspace_schema_100", "layout-light-curve", {type: "component", id: "light-curve", widgetSettings: {...widget.toWorkspaceLayoutConfig(), widgetId: "a"}})).toBeNull();
             expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
 
             const restored = new LightCurveWidgetStore();
-            restored.applyConfig({...layout, linePlotPointSize: 1000});
-            expect([restored.timeFormat, restored.timeScale, restored.pointSize]).toEqual(["mjd", "TAI", 3]);
+            restored.applyConfig({...layout, linePlotPointSize: 1000, detectionLimit: 0});
+            expect([restored.timeFormat, restored.timeScale, restored.pointSize, restored.detectionLimit]).toEqual(["mjd", "TAI", 3, 3]);
+            expect([restored.valueScale, restored.belowLimitStyle, restored.upperLimitLevel]).toEqual(["logarithmic", "arrows", 2]);
             const ids = {fileIdOf: (imageId: number) => imageId - 10, regionIdOf: (_: unknown, regionId: number) => regionId, wasActiveImageRestored: () => true};
             expect([restored.applyWorkspaceBinding(saved, ids), restored.applyWorkspaceConfig(saved, ids)]).toEqual([[], []]);
             restored.applyWorkspaceView(saved);
             expect(restored.toWorkspaceConfig({imageIdOf: fileId => fileId + 10})).toEqual(saved);
             expect(new LightCurveWidgetStore().applyWorkspaceBinding(saved, {...ids, regionIdOf: () => undefined})).toHaveLength(1);
+        });
+
+        test("a short name of a curve has the region, and what differs from the other curves", () => {
+            const {widget, curve} = open([source(1)]);
+            widget.addCurve();
+            expect(curve.name).toMatch(/, Point source$/);
+            expect(widget.shortNameOf(curve)).toBe(curve.regionName);
+            widget.selectedCurve.set({method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Max});
+            expect(widget.curves.map(each => widget.shortNameOf(each))).toEqual([`${curve.regionName}, Point source`, `${curve.regionName}, Maximum`]);
         });
 
         test("has one to ten curves, and a new one has the settings of the selected one", () => {

@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, Colors, FormGroup, HTMLSelect, Icon, NonIdealState, ProgressBar, Tag, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, Icon, NonIdealState, ProgressBar, Tag, Tooltip} from "@blueprintjs/core";
 import type {ChartArea} from "chart.js";
 import {action, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
@@ -16,12 +16,13 @@ import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
 import type {LightCurve} from "stores/LightCurve/LightCurve";
 import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/measurement";
-import {nearestPoint, type PlotRange, plotRangeOf} from "stores/LightCurve/plotRange";
+import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
 import {reducePoints} from "stores/LightCurve/plotReduction";
-import {LightCurveWidgetStore, MAX_LIGHT_CURVES} from "stores/Widgets";
+import {formatEta, formatMean, formatMeasured, formatScatter} from "stores/LightCurve/valueText";
+import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetStore, MAX_LIGHT_CURVES, SCATTER_TEXT} from "stores/Widgets";
 import {exportTsvFile, getColorForTheme, toFixed} from "utilities";
 
-import {formatMeasured} from "./samplesTable";
+import {LightCurveDetailsComponent} from "./LightCurveDetailsComponent";
 
 import "./LightCurveComponent.scss";
 
@@ -30,12 +31,21 @@ const UPDATE_DELAY = 300;
 
 /** The opacity of a point that is not above the noise */
 const FAINT_OPACITY = 0.35;
+/** In a narrower widget, in pixels, the texts leave out what is not needed. */
+const LEAST_WIDE = 560;
 
-/** Where the pointer is in the plot, in the values of its axes. `chartArea` has the size of the plot. */
+/** Where the pointer is in the plot, in the values of the curves. `chartArea` has the size of the plot. */
 interface Place {
     x: number;
     y?: number;
     chartArea?: ChartArea;
+}
+
+/** A measurement of a curve, with its point if it is drawn */
+interface Reading {
+    curve: LightCurve;
+    sample: LightCurveSample;
+    point?: LightCurvePlotPoint;
 }
 
 /** How the brightness in a region changes with time, over the images of a time series or the times of a cube */
@@ -120,20 +130,46 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     };
 
     @action private handleCursorMoved = (x: number, y?: number, chartArea?: ChartArea) => {
-        this.cursor = {x, y, chartArea};
+        this.cursor = this.placeOf(x, y, chartArea);
     };
 
-    /** The sample that is nearest to a place in the plot, of the selected curve if it has a value */
-    private nearestSample({x, y, chartArea}: Place): LightCurveSample | undefined {
-        const {range} = this;
-        const points = this.widgetStore.pointsOf(this.widgetStore.selectedCurve);
+    /** The plot can have another unit than the curves, such as mJy. */
+    private placeOf(x: number, y: number | undefined, chartArea: ChartArea | undefined): Place {
+        return {x, y: y === undefined ? undefined : y / this.widgetStore.displayUnit.factor, chartArea};
+    }
+
+    /** The drawn point of any curve that is nearest to a place in the plot */
+    private nearest({x, y, chartArea}: Place): Reading | undefined {
+        const {range, widgetStore} = this;
+        if (!range) {
+            return undefined;
+        }
+        const isInPlot = ({x, y}: LightCurvePlotPoint) => x >= range.xMin && x <= range.xMax && y >= range.yMin && y <= range.yMax;
+        const points = widgetStore.curves.flatMap(curve =>
+            widgetStore
+                .pointsOf(curve)
+                .filter(isInPlot)
+                .map(point => ({...point, curve}))
+        );
         // Without the size of the plot, only the time counts.
         const [width, height] = chartArea ? [chartArea.right - chartArea.left, chartArea.bottom - chartArea.top] : [1, 1];
-        return range && nearestPoint(points, x, chartArea && y, range, width, height)?.sample;
+        const point = nearestPoint(points, x, chartArea && y, range, width, height, widgetStore.isLogarithmic);
+        return point && {curve: point.curve, sample: point.sample, point};
+    }
+
+    /** What the lines below the plot tell: the point under the pointer, or else the selected curve at the current time */
+    @computed private get reading(): Reading | undefined {
+        const pointed = this.cursor && this.nearest(this.cursor);
+        if (pointed) {
+            return pointed;
+        }
+        const {selectedCurve: curve} = this.widgetStore;
+        const sample = curve.samples[TimeSeriesStore.Instance.currentMeasurableIndex];
+        return sample && {curve, sample, point: this.widgetStore.pointsOf(curve).find(point => keyOfElement(point.sample.element) === keyOfElement(sample.element))};
     }
 
     private handleClicked = (x: number, y?: number, chartArea?: ChartArea) => {
-        const sample = this.nearestSample({x, y, chartArea});
+        const sample = this.nearest(this.placeOf(x, y, chartArea))?.sample;
         if (sample) {
             TimeSeriesStore.Instance.goToElement(sample.element);
         }
@@ -148,11 +184,18 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const {curves, plotType, pointSize, lineWidth, selectedCurve} = this.widgetStore;
         const plots = new Map<string, MultiPlotProps>();
         const {range} = this;
+        const {factor} = this.widgetStore.displayUnit;
         if (!range) {
             return plots;
         }
         for (const curve of curves) {
-            const allPoints = this.widgetStore.pointsOf(curve).map(({x, y, error, isDetected}) => ({x, y, isDetected, errorRange: error === undefined ? undefined : ([y - error, y + error] as [number, number])}));
+            const allPoints = this.widgetStore.pointsOf(curve).map(({x, y, error, isDetected, isUpperLimit}) => ({
+                x,
+                y: y * factor,
+                isDetected,
+                isUpperLimit,
+                errorRange: error === undefined ? undefined : ([(y - error) * factor, (y + error) * factor] as [number, number])
+            }));
             if (!allPoints.length) {
                 continue;
             }
@@ -162,14 +205,16 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             const data = points.map(({x, y}) => ({x, y}));
             const common = {imageName: "", plotName: curve.name, data, order: curve === selectedCurve ? 0 : 1};
             if (plotType !== PlotType.POINTS) {
-                plots.set(`${curve.id}-line`, {...common, type: plotType, borderColor: color, borderWidth: lineWidth, order: 2});
+                // An arrow says only that the brightness is lower, so the line leaves it out.
+                plots.set(`${curve.id}-line`, {...common, data: data.filter((_, i) => !points[i].isUpperLimit), type: plotType, borderColor: color, borderWidth: lineWidth, order: 2});
             }
             plots.set(`${curve.id}`, {
                 ...common,
                 type: PlotType.POINTS,
                 borderColor: color,
                 pointRadius: pointSize,
-                pointColors: points.map(({isDetected}) => (isDetected ? color : faint)),
+                pointColors: points.map(({isDetected, isUpperLimit}) => (isDetected || isUpperLimit ? color : faint)),
+                upperLimits: points.map(({isUpperLimit}) => isUpperLimit),
                 errorRanges: points.map(({errorRange}) => errorRange),
                 errorColumns: errors.map(({x, y, isDetected}) => ({x, y, color: isDetected ? color : faint}))
             });
@@ -178,7 +223,12 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     }
 
     @computed private get fullRange(): PlotRange | undefined {
-        return plotRangeOf(this.widgetStore.curves.flatMap(curve => this.widgetStore.pointsOf(curve)));
+        const {curves, isLogarithmic, limits} = this.widgetStore;
+        const range = plotRangeOf(
+            curves.flatMap(curve => this.widgetStore.pointsOf(curve)),
+            isLogarithmic
+        );
+        return range && withLimits(range, limits, isLogarithmic);
     }
 
     /** The limits of the axes as they are shown */
@@ -235,13 +285,17 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                     </FormGroup>
                 )}
                 {currentSample && (
-                    <Tooltip content={isHidden ? "Show the current time in the plot" : "Hide the current time from the plot. The table keeps it."}>
+                    <Tooltip content={isHidden ? "Use the current time again" : "Leave out the current time from the plot, the mean, the scatter and η. The table keeps it."}>
                         <Button icon={isHidden ? "eye-open" : "eye-off"} variant="minimal" onClick={() => widgetStore.toggleHidden(currentSample)} data-testid="light-curve-hide" />
                     </Tooltip>
                 )}
                 <Tooltip content={widgetStore.curves.length < MAX_LIGHT_CURVES ? "Add a curve" : `There can be ${MAX_LIGHT_CURVES} curves`}>
                     <Button icon="plus" variant="minimal" onClick={widgetStore.addCurve} disabled={widgetStore.curves.length >= MAX_LIGHT_CURVES} data-testid="light-curve-add" />
                 </Tooltip>
+                <ButtonGroup className="light-curve-scale">
+                    <Button size="small" text="Linear" active={!widgetStore.isLogarithmic} onClick={() => widgetStore.setValueScale(LightCurveScale.Linear)} data-testid="light-curve-linear" />
+                    <Button size="small" text="Log" active={widgetStore.isLogarithmic} onClick={() => widgetStore.setValueScale(LightCurveScale.Logarithmic)} data-testid="light-curve-log" />
+                </ButtonGroup>
             </ScrollingRow>
         );
     }
@@ -253,7 +307,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 <div className="light-curve-list">
                     {curves.map(curve => (
                         <Tag key={curve.id} minimal={curve !== selectedCurve} interactive={true} onClick={() => selectCurve(curve)} onRemove={() => removeCurve(curve)} data-testid="light-curve-tag">
-                            <Icon icon="full-circle" size={10} color={getColorForTheme(curve.color)} /> {curve.name}
+                            <Icon icon="full-circle" size={10} color={getColorForTheme(curve.color)} /> {this.isNarrow ? this.widgetStore.shortNameOf(curve) : curve.name}
                         </Tag>
                     ))}
                 </div>
@@ -261,22 +315,76 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         );
     }
 
-    /** The measurement under the pointer, or else that of the current time */
-    private renderSample() {
-        const {samples} = this.widgetStore.selectedCurve;
-        const sample = this.cursor ? this.nearestSample(this.cursor) : samples[TimeSeriesStore.Instance.currentMeasurableIndex];
-        if (!sample) {
-            return null;
-        }
-        const {element, value, error, unit, problem} = sample;
-        const isHidden = this.widgetStore.hiddenKeys.has(keyOfElement(element));
-        const measured = value === undefined ? (problem ?? "Not calculated yet") : `${formatMeasured(value, this.widgetStore.totalErrorOf(sample))} ${FormatIntensityUnit(unit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
-        const isDoubtful = value !== undefined && hasMuchLeft(sample);
-        return [this.widgetStore.timeTextOf(element), measured, ...(isDoubtful ? ["does not look like a single point"] : []), element.frame.filename, ...(isHidden ? ["hidden"] : [])].join(" · ");
+    /** The width of the widget is not known before it is drawn. */
+    private get isNarrow(): boolean {
+        return this.plotWidth > 0 && this.plotWidth < LEAST_WIDE;
     }
 
+    /** Which curve the lines below the plot are for. Empty if there is only one */
+    private nameOf(curve: LightCurve): string {
+        return this.widgetStore.curves.length > 1 ? this.widgetStore.shortNameOf(curve) : "";
+    }
+
+    /** The first line below the plot */
+    private renderSample() {
+        const {widgetStore, reading} = this;
+        if (!reading) {
+            return null;
+        }
+        const {curve, sample} = reading;
+        const {element, value, error, unit, problem} = sample;
+        const {unit: shownUnit, factor} = unit === widgetStore.unit ? widgetStore.displayUnit : {unit, factor: 1};
+        const totalError = widgetStore.totalErrorOf(sample);
+        const measured =
+            value === undefined
+                ? (problem ?? "Not calculated yet")
+                : `${formatMeasured(value * factor, totalError === undefined ? undefined : totalError * factor)} ${FormatIntensityUnit(shownUnit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
+        const parts = [
+            widgetStore.timeTextOf(element),
+            this.nameOf(curve),
+            measured,
+            reading.point?.isDetected === false ? `below ${widgetStore.detectionLimit} sigma` : "",
+            value !== undefined && hasMuchLeft(sample) ? "does not look like a single point" : "",
+            widgetStore.hiddenKeys.has(keyOfElement(element)) ? "hidden" : "",
+            this.isNarrow ? "" : element.frame.filename
+        ];
+        return <span>{parts.filter(part => part).join(" · ")}</span>;
+    }
+
+    /** The mean of the curve of the first line, and how much it changes */
+    private renderVariability() {
+        const {widgetStore} = this;
+        const curve = this.reading?.curve ?? widgetStore.selectedCurve;
+        const variability = widgetStore.variabilityOf(curve);
+        if (!variability) {
+            return null;
+        }
+        const {count, mean, scatter, eta} = variability;
+        const {unit, factor} = widgetStore.displayUnit;
+        const name = this.isNarrow ? "" : this.nameOf(curve);
+        return (
+            <span className="light-curve-variability" data-testid="light-curve-variability">
+                {name && `${name}: `}
+                {count > 1 ? `mean ${formatMean(mean * factor)} ${FormatIntensityUnit(unit)}` : "one time only"}
+                {scatter !== undefined && (
+                    <>
+                        {" · "}
+                        <abbr title={`V: ${SCATTER_TEXT.toLowerCase()}`}>scatter {formatScatter(scatter)} (V)</abbr>
+                    </>
+                )}
+                {eta !== undefined && (
+                    <>
+                        {" · "}
+                        <abbr title={`η: ${ETA_TEXT.charAt(0).toLowerCase()}${ETA_TEXT.slice(1)}`}>η {formatEta(eta)}</abbr>
+                    </>
+                )}
+            </span>
+        );
+    }
+
+    /** The second line below the plot */
     private renderStatus() {
-        const {summary, warnings} = this.widgetStore;
+        const {warnings} = this.widgetStore;
         return (
             <div className="light-curve-status">
                 {warnings.length > 0 && (
@@ -294,9 +402,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                         </Tag>
                     </Tooltip>
                 )}
-                <span className="light-curve-summary" title={summary} data-testid="light-curve-summary">
-                    {summary}
-                </span>
+                {this.renderVariability()}
+                <LightCurveDetailsComponent widgetStore={this.widgetStore} />
             </div>
         );
     }
@@ -304,14 +411,20 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     private renderPlot() {
         const {widgetStore, plots, range} = this;
         const {isDarkTheme} = AppStore.Instance;
-        const {selectedCurve, unit} = widgetStore;
+        const {selectedCurve, isLogarithmic, displayUnit} = widgetStore;
+        const {unit, factor} = displayUnit;
         if (!range) {
             const isRunning = selectedCurve.progress !== undefined;
+            if (!isRunning && widgetStore.curves.some(curve => widgetStore.pointsOf(curve).length)) {
+                return <NonIdealState icon="timeline-line-chart" title="No value above 0" description="A logarithmic axis cannot show values of 0 and below." />;
+            }
             return <NonIdealState icon={isRunning ? "time" : "timeline-line-chart"} title={isRunning ? "Measuring" : "No light curve"} description={isRunning ? undefined : (selectedCurve.error ?? widgetStore.warnings[0])} />;
         }
         const {measurableElements, currentMeasurableIndex: currentIndex} = TimeSeriesStore.Instance;
         const current = measurableElements[currentIndex];
-        const label = widgetStore.valueLabel;
+        // A narrow widget is also low, and has no place for more.
+        const label = this.isNarrow ? widgetStore.valueLabel.replace(" density", "") : widgetStore.valueLabel;
+        const point = this.reading?.point;
         const props: LinePlotComponentProps = {
             xLabel: widgetStore.timeLabel,
             yLabel: unit ? `${label} (${FormatIntensityUnit(unit)})` : label,
@@ -323,9 +436,13 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             getTicksX: widgetStore.getTimeTicks,
             multiPlotPropsMap: plots,
             ...range,
+            yMin: range.yMin * factor,
+            yMax: range.yMax * factor,
+            isLogY: isLogarithmic,
+            ringedPoint: point && {x: point.x, y: point.y * factor},
             graphZoomedX: (xMin, xMax) => widgetStore.setZoom({...widgetStore.zoom, xMin, xMax}),
-            graphZoomedY: (yMin, yMax) => widgetStore.setZoom({...widgetStore.zoom, yMin, yMax}),
-            graphZoomedXY: (xMin, xMax, yMin, yMax) => widgetStore.setZoom({xMin, xMax, yMin, yMax}),
+            graphZoomedY: (yMin, yMax) => widgetStore.setZoom({...widgetStore.zoom, yMin: yMin / factor, yMax: yMax / factor}),
+            graphZoomedXY: (xMin, xMax, yMin, yMax) => widgetStore.setZoom({xMin, xMax, yMin: yMin / factor, yMax: yMax / factor}),
             graphZoomReset: () => widgetStore.setZoom({}),
             graphClicked: this.handleClicked,
             graphCursorMoved: this.handleCursorMoved,

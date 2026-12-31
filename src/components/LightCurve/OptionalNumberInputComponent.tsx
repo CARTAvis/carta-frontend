@@ -1,9 +1,7 @@
 import * as React from "react";
 import {InputGroup} from "@blueprintjs/core";
 
-import {parsePercent} from "./samplesTable";
-
-interface PercentInputProps {
+interface OptionalNumberInputProps {
     /** Undefined for an empty field */
     value: number | undefined;
     /** What an empty field shows */
@@ -11,19 +9,21 @@ interface PercentInputProps {
     isDisabled: boolean;
     label: string;
     testId: string;
+    /** Reads the text. Undefined for text that does not count */
+    parse: (text: string) => {value: number | undefined} | undefined;
     onChange: (value: number | undefined) => void;
 }
 
-/** A percentage from 0 to 100, or nothing. It counts after Enter or when the field loses the focus. Escape and other text bring the old one back. */
-export const PercentInputComponent = ({value, placeholder, isDisabled, label, testId, onChange}: PercentInputProps) => {
+/** A number, or nothing. It counts after Enter or when the field loses the focus. Escape and other text bring the old one back. */
+export const OptionalNumberInputComponent = ({value, placeholder, isDisabled, label, testId, parse, onChange}: OptionalNumberInputProps) => {
     const saved = value === undefined ? "" : `${value}`;
     // Undefined while the user does not type
     const [typed, setTyped] = React.useState<string>();
 
     const commit = () => {
-        const percent = typed === undefined ? undefined : parsePercent(typed);
-        if (percent && percent.value !== value) {
-            onChange(percent.value);
+        const read = typed === undefined ? undefined : parse(typed);
+        if (read && read.value !== value) {
+            onChange(read.value);
         }
         setTyped(undefined);
     };
@@ -40,13 +40,13 @@ export const PercentInputComponent = ({value, placeholder, isDisabled, label, te
 
     return (
         <InputGroup
-            className="light-curve-percent"
+            className="light-curve-number"
             size="small"
             inputMode="decimal"
             value={typed ?? saved}
             placeholder={placeholder}
             disabled={isDisabled}
-            intent={typed !== undefined && !parsePercent(typed) ? "danger" : "none"}
+            intent={typed !== undefined && !parse(typed) ? "danger" : "none"}
             aria-label={label}
             onValueChange={setTyped}
             onBlur={commit}

@@ -484,3 +484,13 @@ test("[unit] circles without upper limits are left to the chart", () => {
     expect(moveTo).not.toHaveBeenCalled();
     expect(lineTo).not.toHaveBeenCalled();
 });
+
+test("[unit] the marks of a log scale that is not of a histogram are 1, 2 and 5, or only the powers of 10 on a long axis", () => {
+    const marksOf = (decades: number[]) => {
+        const axis = {ticks: decades.flatMap(decade => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit => ({value: digit * 10 ** decade})))};
+        new PlotContainerComponent({data: [], isLogY: true}).render().props.options.scales.y.afterBuildTicks(axis);
+        return axis.ticks.map(({value}) => Number(value.toPrecision(3)));
+    };
+    expect(marksOf([-2, -1])).toEqual([0.01, 0.02, 0.05, 0.1, 0.2, 0.5]);
+    expect(marksOf([-3, -2, -1, 0])).toEqual([0.001, 0.01, 0.1, 1]);
+});

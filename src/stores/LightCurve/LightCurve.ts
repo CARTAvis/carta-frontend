@@ -176,9 +176,14 @@ export class LightCurve {
         return this.coordinate !== "z" || polarization === undefined ? this.coordinate : `${FULL_POLARIZATIONS.get(polarization) ?? ""}z`;
     }
 
-    get name(): string {
+    /** The region, the method and the polarization. The last one is empty for images without polarizations. */
+    get nameParts(): string[] {
         const method = this.method === LightCurveMethod.PointSource ? "Point source" : LIGHT_CURVE_STATISTICS.find(({value}) => value === this.statistic)?.label;
-        return [this.regionName, method, this.polarizationName].filter(part => part).join(", ");
+        return [this.regionName, method ?? "", this.polarizationName];
+    }
+
+    get name(): string {
+        return this.nameParts.filter(part => part).join(", ");
     }
 
     /** What the backend has to calculate, or why it cannot */

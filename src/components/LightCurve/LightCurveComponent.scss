@@ -23,6 +23,10 @@
         flex-shrink: 0;
         gap: 4px;
         padding: 3px 5px;
+
+        .#{$ns}-icon-full-circle {
+            vertical-align: 1px;
+        }
     }
 
     .light-curve-progress {
@@ -51,10 +55,78 @@
         user-select: text;
     }
 
-    .light-curve-summary {
+    .light-curve-sample > span,
+    .light-curve-variability {
         overflow: hidden;
         text-overflow: ellipsis;
-        opacity: 0.8;
+    }
+
+    .light-curve-status {
+        min-height: 24px;
+
+        abbr {
+            text-decoration: none;
+            cursor: help;
+        }
+    }
+
+    .light-curve-details-target {
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    .light-curve-details-button {
+        min-height: 20px;
+        padding: 0 4px;
+        font-size: 12px;
+    }
+
+    .light-curve-scale {
+        flex-shrink: 0;
+        align-self: center;
+        margin: 5px 8px 1px 6px;
+    }
+}
+
+// The popover is outside of the widget.
+.light-curve-details {
+    box-sizing: border-box;
+    width: 500px;
+    max-width: 90vw;
+    max-height: 60vh;
+    padding: 12px 14px;
+    overflow: auto;
+    font-size: 12px;
+    line-height: 17px;
+    user-select: text;
+
+    dl {
+        margin: 0;
+
+        > div {
+            display: flex;
+            gap: 12px;
+            padding: 1.5px 0;
+        }
+    }
+
+    dt {
+        flex: 0 0 72px;
+        text-align: right;
+        opacity: 0.75;
+    }
+
+    dd {
+        flex: 1 1 0;
+        margin: 0;
+    }
+
+    .warning {
+        display: flex;
+        gap: 7px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba($gray3, 0.4);
     }
 }
 

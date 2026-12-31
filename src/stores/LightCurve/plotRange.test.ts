@@ -1,4 +1,4 @@
-import {nearestPoint, plotRangeOf} from "./plotRange";
+import {nearestPoint, plotRangeOf, withLimits} from "./plotRange";
 
 describe("plotRangeOf", () => {
     test("fits the values and their errors, and does not add 0", () => {
@@ -47,6 +47,23 @@ describe("plotRangeOf", () => {
         expect(zero.yMin < 0 && zero.yMax > 0).toBe(true);
         expect(plotRangeOf([])).toBeUndefined();
         expect(plotRangeOf([{x: 3, y: -1}], true)).toBeUndefined();
+    });
+});
+
+describe("withLimits", () => {
+    const range = {xMin: 0, xMax: 1, yMin: 1, yMax: 100};
+
+    test("has the typed ends, and those of the values for the others", () => {
+        expect(withLimits(range, {})).toEqual(range);
+        expect(withLimits(range, {min: 0})).toEqual({...range, yMin: 0});
+        expect(withLimits(range, {min: 5, max: 6})).toEqual({...range, yMin: 5, yMax: 6});
+    });
+
+    test("keeps the length of the axis if all values are outside of a typed end", () => {
+        expect(withLimits(range, {min: 200})).toEqual({...range, yMin: 200, yMax: 299});
+        expect(withLimits(range, {max: -1})).toEqual({...range, yMin: -100, yMax: -1});
+        expect(withLimits(range, {min: 200}, true)).toEqual({...range, yMin: 200, yMax: 20000});
+        expect(withLimits(range, {max: 0.5}, true)).toEqual({...range, yMin: 0.005, yMax: 0.5});
     });
 });
 

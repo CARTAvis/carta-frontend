@@ -7,12 +7,13 @@ import {observer} from "mobx-react";
 import {FormatIntensityUnit} from "models";
 import {AppStore} from "stores";
 import {keyOfElement, LightCurveMethod, type LightCurveSample, noteOf} from "stores/LightCurve/measurement";
+import {type DisplayUnit, formatMeasured} from "stores/LightCurve/valueText";
 import {TimeSeriesStore} from "stores/TimeSeriesStore/TimeSeriesStore";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {toFixed} from "utilities";
 
-import {PercentInputComponent} from "./PercentInputComponent";
-import {formatMeasured, signalOf, sortSamples} from "./samplesTable";
+import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
+import {parsePercent, signalOf, sortSamples} from "./samplesTable";
 
 import "./LightCurveTimesComponent.scss";
 
@@ -38,9 +39,19 @@ interface Order {
 
 type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean};
 
+/** The unit of the plot, such as mJy, if the values are in its unit */
+function shownUnitOf(unit: string, widgetStore: LightCurveWidgetStore): DisplayUnit {
+    return unit === widgetStore.unit ? widgetStore.displayUnit : {unit, factor: 1};
+}
+
 function valueTextOf(sample: LightCurveSample, widgetStore: LightCurveWidgetStore, hasErrors: boolean, unit: string | undefined): string {
     const {value} = sample;
-    return value === undefined ? "" : `${formatMeasured(value, hasErrors ? widgetStore.totalErrorOf(sample) : undefined)}${unit === undefined ? ` ${FormatIntensityUnit(sample.unit)}` : ""}`;
+    if (value === undefined) {
+        return "";
+    }
+    const {unit: shownUnit, factor} = shownUnitOf(sample.unit, widgetStore);
+    const error = hasErrors ? widgetStore.totalErrorOf(sample) : undefined;
+    return `${formatMeasured(value * factor, error === undefined ? undefined : error * factor)}${unit === undefined ? ` ${FormatIntensityUnit(shownUnit)}` : ""}`;
 }
 
 /** The width of a column with its longest text, and some more pixels */
@@ -79,12 +90,13 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
             <div className="cell signal">{signal === undefined ? "" : toFixed(signal, 1)}</div>
             {hasErrors && (
                 <div className="cell calibration" title={element.frame.filename} onClick={ev => ev.stopPropagation()}>
-                    <PercentInputComponent
+                    <OptionalNumberInputComponent
                         value={widgetStore.imageCalibrations.get(element.frame.id)}
                         placeholder={`${widgetStore.calibrationPercent ?? ""}`}
                         isDisabled={false}
                         label={`Calibration error of ${element.frame.filename}`}
                         testId="light-curve-image-calibration"
+                        parse={parsePercent}
                         onChange={percent => widgetStore.setImageCalibration(element.frame, percent)}
                     />
                 </div>
@@ -110,7 +122,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
     const hasErrors = selectedCurve.method === LightCurveMethod.PointSource;
     const hasImages = new Set(samples.map(({element}) => element.frame)).size > 1;
 
-    const headerOf = (name: string) => (name === "Time" ? widgetStore.timeName : name === "Value" && unit ? `${name} (${FormatIntensityUnit(unit)})` : name);
+    const headerOf = (name: string) => (name === "Time" ? widgetStore.timeName : name === "Value" && unit ? `${name} (${FormatIntensityUnit(shownUnitOf(unit, widgetStore).unit)})` : name);
     const widths = {
         "--time-width": widthOf([headerOf("Time"), ...samples.map(({element}) => widgetStore.timeTextOf(element))], ICON_WIDTH),
         "--value-width": widthOf([headerOf("Value"), ...samples.map(sample => valueTextOf(sample, widgetStore, hasErrors, unit))], ICON_WIDTH),

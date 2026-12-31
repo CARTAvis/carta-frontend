@@ -287,7 +287,7 @@ const FindOtherFluxUnit = (unitStr: string | undefined): OtherFluxUnit | undefin
 export const IsWavelengthDensityUnit = (unitStr: string | undefined): boolean => FindOtherFluxUnit(unitStr)?.isPerWavelength ?? false;
 
 const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const ToSuperscript = (power: string): string =>
+export const ToSuperscript = (power: string): string =>
     power
         .replace(/[()+]/g, "")
         .replace(/-/g, "⁻")

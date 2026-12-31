@@ -960,6 +960,14 @@ export interface WorkspaceLightCurve {
     positionFitted?: boolean;
 }
 
+/** The ends of the Y axis that the user typed. One that is left out is automatic. */
+export interface WorkspaceLightCurveLimits {
+    min?: number;
+    max?: number;
+    /** Without a prefix, such as `"Jy"` */
+    unit: string;
+}
+
 export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     curves?: WorkspaceLightCurve[];
     /** The place in `curves`, from 0 */
@@ -970,6 +978,7 @@ export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     calibrationPercent?: number;
     /** The errors of the calibration of single images, in percent of the value */
     imageCalibrations?: {imageId: number; percent: number}[];
+    valueLimits?: WorkspaceLightCurveLimits;
 }
 
 /** The zoom ranges of the plots of a Stokes analysis widget. */
