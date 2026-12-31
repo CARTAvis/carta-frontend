@@ -123,7 +123,8 @@ describe("AnimatorComponent", () => {
         let selectedChannel = 5;
         const frame = {
             frameInfo: {fileInfoExtended: {depth: 100, stokes: 1}},
-            requested: {channel: 5, stokes: 0},
+            requiredChannel: 5,
+            requiredStokes: 0,
             polarizations: [0],
             setChannel: rs.fn((channel: number) => {
                 selectedChannel = channel;
