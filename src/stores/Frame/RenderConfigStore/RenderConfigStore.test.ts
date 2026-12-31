@@ -426,6 +426,46 @@ describe("the rule for the clip range", () => {
         expect([renderConfig.clipRule, renderConfig.selectedPercentileVal]).toEqual([ClipRule.AUTO, 99.9]);
     });
 
+    test("undoing it brings back the scaling and the percentile from before the first rule", () => {
+        const renderConfig = createRenderConfig();
+        showHistogram(renderConfig, wideHistogram);
+        renderConfig.setScaling(FrameScaling.ASINH);
+        renderConfig.setAlpha(0.5);
+        renderConfig.setPercentileRank(100);
+        for (const rule of [ClipRule.AUTO, ClipRule.ZSCALE]) {
+            renderConfig.setClipRule(rule);
+            renderConfig.applyClipRule(quantiles);
+        }
+        renderConfig.undoClipRule();
+        expect([renderConfig.clipRule, renderConfig.isClipRulePending, renderConfig.scaling, renderConfig.alphaAsinh]).toEqual([null, false, FrameScaling.ASINH, 0.5]);
+        expect([renderConfig.selectedPercentileVal, ...rangeOf(renderConfig)]).toEqual([100, 0, 400]);
+        showHistogram(renderConfig, {...wideHistogram, firstBinCenter: 1050});
+        expect(rangeOf(renderConfig)).toEqual([1000, 1400]);
+    });
+
+    test("undoing it brings back a custom range, and does nothing without a rule", () => {
+        const renderConfig = createRenderConfig();
+        showHistogram(renderConfig, wideHistogram);
+        renderConfig.setCustomScale(5, 50);
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        renderConfig.applyClipRule(quantiles);
+        renderConfig.undoClipRule();
+        expect([renderConfig.selectedPercentileVal, ...rangeOf(renderConfig)]).toEqual([-1, 5, 50]);
+        renderConfig.setCustomScale(6, 60);
+        renderConfig.undoClipRule();
+        expect(rangeOf(renderConfig)).toEqual([6, 60]);
+    });
+
+    test("an image that was opened with a rule goes to the scaling of the preferences and the percentile", () => {
+        const preference = {percentile: 100, clipRule: ClipRule.AUTO, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
+        const renderConfig = new RenderConfigStore(preference, {polarizations: [1]} as unknown as FrameStore);
+        showHistogram(renderConfig, wideHistogram);
+        renderConfig.applyClipRule(quantiles);
+        expect(renderConfig.scaling).toBe(FrameScaling.ASINH);
+        renderConfig.undoClipRule();
+        expect([renderConfig.scaling, ...rangeOf(renderConfig)]).toEqual([FrameScaling.LINEAR, 0, 400]);
+    });
+
     test("a workspace brings back the rule with its range, or no rule", () => {
         const config = createClipped().toConfig();
         const restored = createRenderConfig();

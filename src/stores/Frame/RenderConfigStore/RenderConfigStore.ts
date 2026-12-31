@@ -107,6 +107,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     private isAwaitingCompleteCubeHistogram = false;
     /** The polarizations whose range comes from the rule. The others show the percentile until the rule is applied. */
     private readonly clippedByRule = new Set<number>();
+    /** What the user had before the rule. Undefined if the image was opened with a rule. */
+    private beforeClipRule: Pick<RenderConfigStore, "scaling" | "alphaAsinh" | "selectedPercentile" | "scaleMin" | "scaleMax"> | undefined;
 
     private frame: FrameStore;
 
@@ -316,8 +318,25 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
 
     /** Chooses the scaling and the clip range by a rule, also for the next planes, until the user changes one of them. `ClipRuleApplier` asks for the quantiles. */
     @action setClipRule = (rule: ClipRule) => {
+        if (!this.clipRule) {
+            const {scaling, alphaAsinh, selectedPercentile, scaleMin, scaleMax} = this;
+            this.beforeClipRule = {scaling, alphaAsinh, selectedPercentile: selectedPercentile.slice(), scaleMin: scaleMin.slice(), scaleMax: scaleMax.slice()};
+        }
         this.clipRule = rule;
         this.isClipRulePending = true;
+    };
+
+    /** Goes back to the scaling and the clip range from before the rule. An image that was opened with a rule gets the scaling of the preferences and its percentile. */
+    @action undoClipRule = () => {
+        if (!this.clipRule) {
+            return;
+        }
+        this.clipRule = null;
+        this.isClipRulePending = false;
+        const {scaling, scalingAlphaAsinh} = this.preference;
+        Object.assign(this, this.beforeClipRule ?? {scaling, alphaAsinh: sanitizeScalingParameter(FrameScaling.ASINH, scalingAlphaAsinh, this.alphaAsinh)});
+        this.applyPercentile();
+        this.updateSiblings();
     };
 
     /** The rule must be applied again, because the image shows another plane or histogram. */
@@ -832,6 +851,7 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.selectedPercentile = config.selectedPercentile ?? this.selectedPercentile;
         this.clipRule = isClipRule(config.clipRule) && !this.frame.frameInfo?.preview ? config.clipRule : null;
         this.isClipRulePending = !!this.clipRule;
+        this.beforeClipRule = undefined;
         this.clippedByRule.clear();
         if (this.clipRule) {
             // Keep the saved ranges until the rule is applied again.

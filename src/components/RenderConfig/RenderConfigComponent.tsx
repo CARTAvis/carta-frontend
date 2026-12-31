@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, type OptionProps, Tooltip} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import * as _ from "lodash";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
@@ -433,12 +433,21 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
                 </Button>
             ));
             percentileRankButtons.push(
-                <Button size="small" key={-1} onClick={this.setCustomPercentileRank} active={!frame.renderConfig.clipRule && frame.renderConfig.selectedPercentileVal === -1}>
-                    Custom
-                </Button>
+                <Tooltip key={-1} content="Keep the current range for all channels">
+                    <Button size="small" onClick={this.setCustomPercentileRank} active={!frame.renderConfig.clipRule && frame.renderConfig.selectedPercentileVal === -1} data-testid="clip-button-custom">
+                        Custom
+                    </Button>
+                </Tooltip>
             );
             const clipRuleButtons = [...CLIP_RULE_TEXTS].map(([rule, name]) => (
-                <Button key={rule} size="small" active={frame.renderConfig.clipRule === rule} onClick={() => frame.renderConfig.setClipRule(rule)} text={name} data-testid={`clip-button-${rule}`} />
+                <Button
+                    key={rule}
+                    size="small"
+                    active={frame.renderConfig.clipRule === rule}
+                    onClick={() => (frame.renderConfig.clipRule === rule ? frame.renderConfig.undoClipRule() : frame.renderConfig.setClipRule(rule))}
+                    text={name}
+                    data-testid={`clip-button-${rule}`}
+                />
             ));
             percentileButtonsDiv = (
                 <ScrollingRow className="percentile-buttons" isDraggable={true}>
