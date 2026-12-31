@@ -2998,18 +2998,17 @@ export class AppStore {
         const images: CARTA.ImageProperties.$Properties[] = this.frames.map(frame => {
             const info = frame.frameInfo;
 
-            let regions = new Map<string, CARTA.RegionInfo.$Properties>();
-            // Spatially matched images don't have their own regions
-            if (!frame.spatialReference) {
-                regions = new Map<string, CARTA.RegionInfo.$Properties>();
-
-                for (const region of frame.regionSet.regions) {
-                    regions.set(region.regionId.toFixed(), {
-                        regionType: region.regionType,
-                        controlPoints: region.controlPoints,
-                        rotation: region.rotation
-                    });
+            // A matched image keeps its hidden regions. Its visible regions resume on the reference.
+            const regions = new Map<string, CARTA.RegionInfo.$Properties>();
+            for (const region of frame.frameRegionSet.regions) {
+                if (frame.spatialReference && region.regionId <= RegionIdType.CURSOR) {
+                    continue;
                 }
+                regions.set(region.regionId.toFixed(), {
+                    regionType: region.regionType,
+                    controlPoints: region.controlPoints,
+                    rotation: region.rotation
+                });
             }
 
             let contourSettings: CARTA.SetContourParameters.$Properties = {};

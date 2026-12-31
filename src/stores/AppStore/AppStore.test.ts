@@ -1554,6 +1554,15 @@ describe("AppStore.resumeSession", () => {
         expect(resumeSession.mock.calls[0][0].images?.[0]).toMatchObject({file: "vis.image", directory: "data", lelExpr: false});
     });
 
+    test("resumes hidden regions on the matched image without repeating the reference regions", async () => {
+        const point = (regionId: number) => ({regionId, regionType: CARTA.RegionType.POINT, controlPoints: [{x: 10, y: 32}], rotation: 0});
+        const reference = createFrame(0, {frameRegionSet: {regions: [point(1)]}});
+        const matched = createFrame(1, {spatialReference: reference, frameRegionSet: {regions: [point(0), point(2)]}});
+        const resumeSession = await resume([reference, matched], Promise.resolve());
+
+        expect(resumeSession.mock.calls[0][0].images?.map(image => Object.keys(image.regions ?? {}))).toEqual([["1"], ["2"]]);
+    });
+
     test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {
         const resumeSession = await resume([createFrame(0), createFrame(3)], Promise.resolve());
 

@@ -261,6 +261,20 @@ describe("WorkspaceSnapshotter", () => {
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 
+    test("saves hidden regions on the matched image separately from the reference", () => {
+        const point = (regionId: number) => ({regionId, regionType: CARTA.RegionType.POINT, rotation: 0, controlPoints: [{x: 10, y: 32}], name: "", color: "#ffffff", lineWidth: 2, isLocked: false});
+        const reference = createFrame(0, {regionSet: {regions: [point(1)]}});
+        const matched = createFrame(1, {spatialReference: reference, regionSet: reference.regionSet, frameRegionSet: {regions: [point(0), point(2)]}});
+        WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
+        createSession({frames: [reference, matched], activeFrame: reference, getFrame: (fileId: number) => [reference, matched][fileId]});
+        WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 1);
+
+        const {workspace} = new WorkspaceSnapshotter().capture();
+
+        expect(workspace.files?.map(file => file.regionsSet?.regions?.map(region => region.id))).toEqual([[1], [2]]);
+        expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+    });
+
     test("captures the type of a new region and the region mode of each image that is not matched to another", () => {
         const reference = createFrame(0, {regionSet: {regions: [], focusedRegion: undefined, newRegionType: CARTA.RegionType.ELLIPSE, mode: 1}});
         const matched = createFrame(1, {spatialReference: reference, regionSet: reference.regionSet});

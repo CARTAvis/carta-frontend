@@ -791,7 +791,10 @@ export class RegionStore {
     };
 
     @action setLineRegionSampleWidth = (width: number) => {
-        this.lineRegionSampleWidth = width;
+        if (this.lineRegionSampleWidth !== width) {
+            this.lineRegionSampleWidth = width;
+            this.modifiedTimestamp = getUniqueTimestamp();
+        }
     };
 
     @action setLocked = (isLocked: boolean) => {

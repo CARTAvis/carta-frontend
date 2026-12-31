@@ -248,7 +248,8 @@ export class FrameStore {
     public pointShapeCache: CARTA.PointAnnotationShape;
 
     // Region set for the current frame. Accessed via regionSet, to take into account region sharing
-    @observable private readonly frameRegionSet: RegionSetStore;
+    /** Regions owned by this image, including those hidden while spatially matched. */
+    @observable readonly frameRegionSet: RegionSetStore;
 
     @observable spectralType: SpectralType | null = null;
     @observable spectralUnit: SpectralUnit | null = null;

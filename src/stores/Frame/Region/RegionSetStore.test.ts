@@ -557,6 +557,12 @@ describe("RegionSetStore migration to a matched image", () => {
 
         const widthOf = (type: CARTA.RegionType) => target.regions.find(region => region.regionType === type)?.lineRegionSampleWidth;
         expect([widthOf(CARTA.RegionType.LINE), widthOf(CARTA.RegionType.POLYLINE)]).toEqual([7, 5]);
+
+        line.setLineRegionSampleWidth(9);
+        polyline.setLineRegionSampleWidth(5);
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions.filter(r => r.regionType === CARTA.RegionType.LINE).map(r => r.lineRegionSampleWidth)).toEqual([7, 9]);
+        expect(target.regions.filter(r => r.regionType === CARTA.RegionType.POLYLINE)).toHaveLength(1);
     });
 
     test("copies regions that are made on the same clock tick", () => {
