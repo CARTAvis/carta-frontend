@@ -93,6 +93,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed images that are opened while the overlay shows image coordinates having wrong sizes on the sky: the beam, the scale bar, the sizes of regions and the units per beam and per pixel.
+* Fixed the compass annotation disappearing while the overlay shows image coordinates, and its east arrow being too short at high declinations.
+* Fixed the search for an object in the online catalog query giving a wrong center while the overlay shows image coordinates.
+* Fixed ruler annotations showing a number without a unit when the first axis has the format D:M:S.
+* Fixed the page freezing when the clip range is so small that it has only a few numbers in it.
 * Fixed images that stayed in part empty, or with coarse pixels, until the view was moved: after a new mask, after the stop of an animation, in the channel map, and when some tiles of a channel cannot be read.
 * Fixed results of old pixels being shown as those of a new mask, polarization or time: the value under the cursor, the median, the histogram and the clip range.
 * Fixed the clip range staying unfinished when the clip region has no pixels, when a channel cannot be read, or when the same rule is chosen again.
