@@ -1,5 +1,6 @@
-import {SHAPE_CORNERS} from "components/Shared/LinePlot/PlotContainer/pointShapes";
 import {PointShape} from "enums";
+
+import {SHAPE_CORNERS} from "./PlotContainer/pointShapes";
 
 /** A point as the plot draws it */
 export const PointShapeIcon = ({shape, color}: {shape: PointShape; color: string}) => (

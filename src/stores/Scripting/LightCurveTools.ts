@@ -401,10 +401,11 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
         throw new ScriptingError("invalid_settings", "The light curve widget shows the time series, or the times of one image that is not in it. Make these images the time series first", "settings.fileIds");
     }
     const photometry = PhotometryStore.Instance;
-    // The first widget starts with one source. Later ones get their own, so that the curves of the others stay.
-    const isFirst = !appStore.widgetsStore.lightCurveWidgets.size;
-    if (!isFirst && photometry.sources.length >= MAX_SOURCES) {
-        throw new ScriptingError("request_failed", `There can be ${MAX_SOURCES} curves. Close a light curve widget, or remove a curve`);
+    // A source that the user or another script set stays as it is.
+    const {lightCurveWidgets, photometryWidgets} = appStore.widgetsStore;
+    const isUnused = photometry.isUntouched && !lightCurveWidgets.size && !photometryWidgets.size;
+    if (!isUnused && photometry.sources.length >= MAX_SOURCES) {
+        throw new ScriptingError("request_failed", `There can be ${MAX_SOURCES} sources. Remove one in the photometry widget`);
     }
     const widget = showWidget(appStore, "light-curve", {isNew: true, isFloating: settings.isFloating});
     const store = appStore.widgetsStore.lightCurveWidgets.get(widget.id);
@@ -416,7 +417,7 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
     if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
         appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
     }
-    const source = isFirst ? photometry.selectedSource : photometry.addSource({})!;
+    const source = isUnused ? photometry.selectedSource : photometry.addSource({})!;
     source.set({regionId, method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
     store.showSources([source]);
     return widget;

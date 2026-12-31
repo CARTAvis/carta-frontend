@@ -24,6 +24,7 @@ const COMPONENT_CONFIG = new Map<string, IJsonTabNode>([
     ["spatial-profiler", {type: "tab", component: "spatial-profiler", id: "spatial-profiler", name: "X Profile: Cursor"}],
     ["spectral-profiler", {type: "tab", component: "spectral-profiler", id: "spectral-profiler", name: "Z Profile: Cursor"}],
     ["light-curve", {type: "tab", component: "light-curve", name: "Light Curve", id: "light-curve"}],
+    ["photometry", {type: "tab", component: "photometry", name: "Photometry", id: "photometry"}],
     ["stokes", {type: "tab", component: "stokes", id: "stokes", name: "Stokes Analysis"}],
     ["histogram", {type: "tab", component: "histogram", name: "Histogram", id: "histogram"}],
     ["stats", {type: "tab", component: "stats", name: "Statistics", id: "stats"}],

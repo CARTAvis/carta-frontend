@@ -17,6 +17,7 @@ import {
     LayerListComponent,
     LightCurveComponent,
     LogComponent,
+    PhotometryComponent,
     PlaceholderComponent,
     PvGeneratorComponent,
     PvPreviewComponent,
@@ -63,6 +64,7 @@ import {
     type HistogramWidgetStore,
     type LayerListWidgetStore,
     type LightCurveWidgetStore,
+    type PhotometryWidgetStore,
     type PvGeneratorWidgetStore,
     RegionWidgetStore,
     type RenderConfigWidgetStore,
@@ -182,6 +184,7 @@ export class WidgetsStore {
     @observable statsWidgets: Map<string, StatsWidgetStore> = new Map<string, StatsWidgetStore>();
     @observable histogramWidgets: Map<string, HistogramWidgetStore> = new Map<string, HistogramWidgetStore>();
     @observable layerListWidgets: Map<string, LayerListWidgetStore> = new Map<string, LayerListWidgetStore>();
+    @observable photometryWidgets: Map<string, PhotometryWidgetStore> = new Map<string, PhotometryWidgetStore>();
     @observable lightCurveWidgets: Map<string, LightCurveWidgetStore> = new Map<string, LightCurveWidgetStore>();
     @observable logWidgets: Map<string, EmptyWidgetStore> = new Map<string, EmptyWidgetStore>();
     @observable regionListWidgets: Map<string, EmptyWidgetStore> = new Map<string, EmptyWidgetStore>();
@@ -210,7 +213,7 @@ export class WidgetsStore {
     private popoutPositions: Map<string, PopoutPositionInfo> = new Map();
     private floatingOriginPopouts: Map<string, WidgetConfig> = new Map();
 
-    private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "light-curve", "animator"];
+    private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "light-curve", "photometry", "animator"];
     private static readonly ImageViewerRestoredHeightPercent = smoothStepOffset(window.innerHeight, 720, 1080, 65, 75); // modify layoutConfig.ts as well if changing this
     private static readonly HideHelpButtonWidgets = ["pv-preview"];
 
@@ -250,6 +253,15 @@ export class WidgetsStore {
                 icon: "timeline-line-chart",
                 onClick: () => WidgetsStore.Instance.createFloatingWidgetOfType(LightCurveComponent.WidgetConfig.type),
                 widgetConfig: LightCurveComponent.WidgetConfig
+            }
+        ],
+        [
+            WidgetType.Photometry,
+            {
+                isCustomIcon: false,
+                icon: "selection",
+                onClick: () => WidgetsStore.Instance.createFloatingWidgetOfType(PhotometryComponent.WidgetConfig.type),
+                widgetConfig: PhotometryComponent.WidgetConfig
             }
         ],
         [
@@ -422,6 +434,7 @@ export class WidgetsStore {
             [ChannelMapControlComponent.WidgetConfig.type, this.channelMapControlWidgets],
             [LayerListComponent.WidgetConfig.type, this.layerListWidgets],
             [LightCurveComponent.WidgetConfig.type, this.lightCurveWidgets],
+            [PhotometryComponent.WidgetConfig.type, this.photometryWidgets],
             [LogComponent.WidgetConfig.type, this.logWidgets],
             [RegionListComponent.WidgetConfig.type, this.regionListWidgets],
             [StokesAnalysisComponent.WidgetConfig.type, this.stokesAnalysisWidgets],
@@ -1522,6 +1535,7 @@ export class WidgetsStore {
             CatalogOverlayComponent.WidgetConfig.type,
             LayerListComponent.WidgetConfig.type,
             LightCurveComponent.WidgetConfig.type,
+            PhotometryComponent.WidgetConfig.type,
             AnimatorComponent.WidgetConfig.type
         ];
         if (floatingSettingsAppliedWidgets.indexOf(parentType) === -1) {

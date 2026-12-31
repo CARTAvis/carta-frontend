@@ -17,6 +17,15 @@
         }
     }
 
+    .light-curve-sources {
+        width: 200px;
+    }
+
+    .light-curve-photometry {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
     .light-curve-list {
         display: flex;
         flex-wrap: wrap;
@@ -96,17 +105,6 @@
         }
     }
 
-    .light-curve-details-target {
-        flex-shrink: 0;
-        margin-left: auto;
-    }
-
-    .light-curve-details-button {
-        min-height: 20px;
-        padding: 0 4px;
-        font-size: 12px;
-    }
-
     .light-curve-scale {
         flex-shrink: 0;
         align-self: center;
@@ -118,50 +116,14 @@
     }
 }
 
-// The popover is outside of the widget.
-.light-curve-details {
-    box-sizing: border-box;
-    width: 500px;
-    max-width: 90vw;
-    max-height: 60vh;
-    padding: 12px 14px;
-    overflow: auto;
-    font-size: 12px;
-    line-height: 17px;
-    user-select: text;
-
-    dl {
-        margin: 0;
-
-        > div {
-            display: flex;
-            gap: 12px;
-            padding: 1.5px 0;
-        }
-    }
-
-    dt {
-        flex: 0 0 72px;
-        text-align: right;
-        opacity: 0.75;
-    }
-
-    dd {
-        flex: 1 1 0;
-        margin: 0;
-    }
-
-    .warning {
-        display: flex;
-        gap: 7px;
-        margin-top: 8px;
-        padding-top: 8px;
-        border-top: 1px solid rgba($gray3, 0.4);
-    }
-}
-
-.light-curve-warnings {
+// The menu is in a popover, outside of the widget.
+.light-curve-sources-menu {
+    min-width: 200px;
     max-width: 420px;
-    margin: 0;
-    padding-left: 16px;
+    max-height: 300px;
+    overflow: auto;
+
+    .point-shape-icon {
+        vertical-align: -1px;
+    }
 }

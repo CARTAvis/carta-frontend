@@ -41,7 +41,7 @@ export function ellipseOfBeam(wcs: AST.FrameSet, center: Point2D, {majorAxis, mi
     });
 }
 
-/** Shows where a light curve widget fits a point source and those near it, and the ring around it whose noise gives the error. It is no region, and pictures do not have it. */
+/** Shows where a photometry or light curve widget fits a point source and those near it, and the ring around it whose noise gives the error. It is no region, and pictures do not have it. */
 @observer
 export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponentProps> {
     render() {
@@ -63,8 +63,10 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
 
     private renderAreas(wcs: AST.FrameSet) {
         const {frame, width, height, stageRef} = this.props;
-        return Array.from(AppStore.Instance.widgetsStore?.lightCurveWidgets?.entries() ?? [], ([id, {selectedCurve}]) => {
-            const {source} = selectedCurve;
+        const {lightCurveWidgets, photometryWidgets} = AppStore.Instance.widgetsStore ?? {};
+        // Several widgets can show the same source.
+        const sources = new Set([...Array.from(photometryWidgets?.values() ?? [], ({source}) => source), ...Array.from(lightCurveWidgets?.values() ?? [], ({selectedCurve}) => selectedCurve.source)]);
+        return Array.from(sources, source => {
             if (source.method !== PhotometryMethod.PointSource) {
                 return null;
             }
@@ -87,7 +89,9 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
                 const points = ellipseOfBeam(wcs, at, beam, radius).map(point => transformedImageToCanvasPos(point, frame, width, height, stageRef.current));
                 const isShown = points.every(({x, y}) => isFinite(x) && isFinite(y));
                 return (
-                    isShown && <Line key={`${id}-${i}`} points={points.flatMap(({x, y}) => [x, y])} closed={true} stroke={color} strokeWidth={strokeWidth} strokeScaleEnabled={false} {...rest} listening={false} perfectDrawEnabled={false} />
+                    isShown && (
+                        <Line key={`${source.id}-${i}`} points={points.flatMap(({x, y}) => [x, y])} closed={true} stroke={color} strokeWidth={strokeWidth} strokeScaleEnabled={false} {...rest} listening={false} perfectDrawEnabled={false} />
+                    )
                 );
             });
         });

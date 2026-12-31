@@ -1,24 +1,22 @@
 import * as React from "react";
-import {FormGroup, H6, HTMLSelect, InputGroup, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
+import {FormGroup, H6, HTMLSelect, InputGroup, Tab, Tabs} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow, TimeSettingsComponent} from "components/Shared";
+import {OptionalNumberInputComponent} from "components/Shared/OptionalNumberInput/OptionalNumberInputComponent";
 import {HelpType, LineSettings, PlotType, RelativeTimeUnit, TimeScale} from "enums";
 import {FormatIntensityUnit} from "models";
 import {type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps, WidgetsStore} from "stores";
 import {BandMode} from "stores/LightCurve/bands";
-import {isNoiseRing, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing, PhotometryMethod} from "stores/Photometry/measurement";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL, PERIOD_UNITS, type PeriodUnit, type SettingsTab} from "stores/Widgets";
 import {getRelativeUnitInfo, SECONDS_PER_DAY} from "utilities";
 
-import {CurveChoiceComponent} from "./CurveChoiceComponent";
+import {LightCurveBandsComponent} from "./LightCurveBandsComponent";
 import {LightCurveFitComponent} from "./LightCurveFitComponent";
 import {LightCurvePeriodComponent} from "./LightCurvePeriodComponent";
-import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
-import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
-import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
-import {parseOptionalNumber, parsePercent, parsePeriod, parseTime} from "./samplesTable";
+import {parseOptionalNumber, parsePeriod, parseTime} from "./typedNumbers";
 
+import "components/Shared/SettingsForm/SettingsForm.scss";
 import "./LightCurveSettingsPanelComponent.scss";
 
 const TIME_FORMATS: {value: LightCurveTimeFormat; label: string}[] = [
@@ -91,108 +89,15 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         if (!widgetStore) {
             return null;
         }
-        const {plotType, photometry} = widgetStore;
-        const {source} = widgetStore.selectedCurve;
-        const isPointSource = source.method === PhotometryMethod.PointSource;
-        const [innerRadius, outerRadius] = source.noiseRing;
-        const setNoiseRing = (noiseRing: NoiseRing) => isNoiseRing(noiseRing, source.fitRadius) && source.set({noiseRing});
+        const {plotType} = widgetStore;
         // The format can wait for a period.
         const timeFormat = widgetStore.hasDates ? widgetStore.timeFormat : LightCurveTimeFormat.Index;
-        const calibrationHint = (
-            <>
-                Added to the error from the noise, as if it were independent in each image.
-                <br />
-                Single images can have another one in the tab Times.
-            </>
-        );
-        const measurement = (
-            <ScrollShadow>
-                <div className="light-curve-settings-form">
-                    <CurveChoiceComponent widgetStore={widgetStore} />
-                    {source.hasPositionChoice && (
-                        <FormGroup label="Position" inline={true}>
-                            <HTMLSelect
-                                value={source.isPositionFitted ? "automatic" : "center"}
-                                options={[
-                                    {value: "automatic", label: "Automatic"},
-                                    {value: "center", label: "Region center"}
-                                ]}
-                                onChange={ev => source.set({isPositionFitted: ev.currentTarget.value === "automatic"})}
-                                data-testid="light-curve-position"
-                            />
-                        </FormGroup>
-                    )}
-                    {isPointSource ? (
-                        <>
-                            <FormGroup label="Fit radius" labelInfo="(beams)" inline={true}>
-                                <SafeNumericInput
-                                    value={source.fitRadius}
-                                    min={MIN_FIT_RADIUS}
-                                    max={Math.min(MAX_FIT_RADIUS, innerRadius)}
-                                    stepSize={0.5}
-                                    minorStepSize={0.1}
-                                    onValueChange={value => value >= MIN_FIT_RADIUS && value <= Math.min(MAX_FIT_RADIUS, innerRadius) && source.set({fitRadius: value})}
-                                    data-testid="light-curve-fit-radius"
-                                />
-                            </FormGroup>
-                            <FormGroup label="Noise ring" labelInfo="(beams)" inline={true}>
-                                <div className="light-curve-range">
-                                    <SafeNumericInput
-                                        value={innerRadius}
-                                        min={source.fitRadius}
-                                        max={outerRadius}
-                                        stepSize={0.5}
-                                        minorStepSize={0.1}
-                                        onValueChange={value => setNoiseRing([value, outerRadius])}
-                                        aria-label="Inner radius of the noise ring"
-                                        data-testid="light-curve-noise-inner"
-                                    />
-                                    <span>to</span>
-                                    <SafeNumericInput
-                                        value={outerRadius}
-                                        min={innerRadius}
-                                        max={MAX_NOISE_RADIUS}
-                                        stepSize={0.5}
-                                        minorStepSize={0.1}
-                                        onValueChange={value => setNoiseRing([innerRadius, value])}
-                                        aria-label="Outer radius of the noise ring"
-                                        data-testid="light-curve-noise-outer"
-                                    />
-                                </div>
-                            </FormGroup>
-                            <FormGroup label="Nearby sources" inline={true}>
-                                <NearbyRegionsComponent source={source} isDisabled={false} />
-                            </FormGroup>
-                            <FormGroup label="Fit a background" inline={true}>
-                                <Switch checked={source.isBackgroundFitted} onChange={ev => source.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />
-                            </FormGroup>
-                            <H6 className="light-curve-settings-section">All curves</H6>
-                            <FormGroup label="Calibration error" labelInfo="(%)" inline={true}>
-                                <Tooltip content={calibrationHint} placement="top">
-                                    <OptionalNumberInputComponent
-                                        value={photometry.calibrationPercent}
-                                        placeholder="None"
-                                        isDisabled={false}
-                                        label="Calibration error"
-                                        testId="light-curve-calibration"
-                                        parse={parsePercent}
-                                        onChange={photometry.setCalibrationPercent}
-                                    />
-                                </Tooltip>
-                            </FormGroup>
-                        </>
-                    ) : (
-                        <p className="light-curve-settings-note">This method has no errors, so there is no S/N and no η.</p>
-                    )}
-                </div>
-            </ScrollShadow>
-        );
         const {foldPeriod, foldPeriodUnit, foldEpochMjdUtc} = widgetStore;
         const daysPerUnit = getRelativeUnitInfo(foldPeriodUnit).seconds / SECONDS_PER_DAY;
         const phaseSettings = (
             <>
                 <FormGroup label="Period" inline={true}>
-                    <div className="light-curve-range light-curve-fold-period">
+                    <div className="settings-form-range light-curve-fold-period">
                         <OptionalNumberInputComponent
                             value={foldPeriod === undefined ? undefined : Number((foldPeriod / daysPerUnit).toPrecision(10))}
                             placeholder="None"
@@ -227,23 +132,21 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                     <HTMLSelect value={widgetStore.phaseCycles} options={[1, 2]} onChange={ev => widgetStore.setPhaseCycles(ev.currentTarget.value === "1" ? 1 : 2)} data-testid="light-curve-fold-cycles" />
                 </FormGroup>
                 {foldPeriod === undefined && (
-                    <p className="light-curve-settings-note" data-testid="light-curve-fold-missing">
+                    <p className="settings-form-note" data-testid="light-curve-fold-missing">
                         Without a period, the axis shows the dates.
                     </p>
                 )}
                 {widgetStore.isFoldPeriodLong && (
-                    <p className="light-curve-settings-note" data-testid="light-curve-fold-long">
+                    <p className="settings-form-note" data-testid="light-curve-fold-long">
                         The period is longer than the data, so no part of the curve is seen twice.
                     </p>
                 )}
-                <p className="light-curve-settings-note">
-                    The tab Period can find the period. The times are those in the headers, without a correction to the barycenter of the solar system, which can matter for periods shorter than some hours.
-                </p>
+                <p className="settings-form-note">The tab Period can find the period. The times are those in the headers, without a correction to the barycenter of the solar system, which can matter for periods shorter than some hours.</p>
             </>
         );
         const timeAxis = (
             <ScrollShadow>
-                <div className="light-curve-settings-form">
+                <div className="settings-form">
                     <FormGroup label="Format" inline={true}>
                         <HTMLSelect
                             value={timeFormat}
@@ -270,7 +173,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                             <HTMLSelect value={widgetStore.timeAxisScale} options={AXIS_SCALES} onChange={ev => widgetStore.setTimeAxisScale(ev.currentTarget.value as LightCurveScale)} data-testid="light-curve-time-axis-scale" />
                         </FormGroup>
                     )}
-                    {widgetStore.isTimeLogarithmic && <p className="light-curve-settings-note">A logarithmic axis cannot show the reference time and what is before it.</p>}
+                    {widgetStore.isTimeLogarithmic && <p className="settings-form-note">A logarithmic axis cannot show the reference time and what is before it.</p>}
                 </div>
             </ScrollShadow>
         );
@@ -309,12 +212,12 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         );
         const plot = (
             <ScrollShadow>
-                <div className="light-curve-settings-form">
+                <div className="settings-form">
                     <FormGroup label="Vertical axis" inline={true}>
                         <HTMLSelect value={widgetStore.valueScale} options={AXIS_SCALES} onChange={ev => widgetStore.setValueScale(ev.currentTarget.value as LightCurveScale)} data-testid="light-curve-value-scale" />
                     </FormGroup>
                     <FormGroup label="Limits" labelInfo={displayUnit.unit && `(${FormatIntensityUnit(displayUnit.unit)})`} inline={true}>
-                        <div className="light-curve-range">
+                        <div className="settings-form-range">
                             {limitOf("min")}
                             <span>to</span>
                             {limitOf("max")}
@@ -322,7 +225,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                     </FormGroup>
                     {widgetStore.hasErrors && (
                         <>
-                            <H6 className="light-curve-settings-section">Below the detection limit</H6>
+                            <H6 className="settings-form-section">Below the detection limit</H6>
                             <FormGroup label="Detection limit" labelInfo="(sigma)" inline={true}>
                                 {sigmaInput(widgetStore.detectionLimit, widgetStore.setDetectionLimit, "light-curve-detection-limit")}
                             </FormGroup>
@@ -343,10 +246,10 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                                     {sigmaInput(widgetStore.upperLimitLevel, widgetStore.setUpperLimitLevel, "light-curve-arrow-start")}
                                 </FormGroup>
                             )}
-                            {isLogarithmic && <p className="light-curve-settings-note">A logarithmic axis always has arrows.</p>}
+                            {isLogarithmic && <p className="settings-form-note">A logarithmic axis always has arrows.</p>}
                         </>
                     )}
-                    <H6 className="light-curve-settings-section">Bands</H6>
+                    <H6 className="settings-form-section">Bands</H6>
                     <FormGroup label="Divide into bands" inline={true}>
                         <HTMLSelect
                             value={widgetStore.bandMode}
@@ -366,11 +269,12 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                         </FormGroup>
                     )}
                     {widgetStore.bandProblem && (
-                        <p className="light-curve-settings-note" data-testid="light-curve-band-problem">
+                        <p className="settings-form-note" data-testid="light-curve-band-problem">
                             {widgetStore.bandProblem}
                         </p>
                     )}
-                    <H6 className="light-curve-settings-section">Points and lines</H6>
+                    <LightCurveBandsComponent widgetStore={widgetStore} />
+                    <H6 className="settings-form-section">Points and lines</H6>
                     <FormGroup label="Line style" inline={true}>
                         <PlotTypeSelectorComponent value={plotType} onValueChanged={widgetStore.setPlotType} />
                     </FormGroup>
@@ -386,12 +290,10 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
             </ScrollShadow>
         );
         return (
-            <div className="light-curve-settings">
+            <div className="light-curve-settings settings-form-panel">
                 <Tabs id="light-curve-settings-tabs" renderActiveTabPanelOnly={true} selectedTabId={widgetStore.settingsTab} onChange={id => widgetStore.setSettingsTab(id as SettingsTab)}>
-                    <Tab id="measurement" title="Measurement" panel={measurement} />
                     <Tab id="plot" title="Plot" panel={plot} data-testid="light-curve-plot-tab" />
                     <Tab id="time-axis" title="Time axis" panel={timeAxis} data-testid="light-curve-time-axis-tab" />
-                    <Tab id="times" title="Times" panel={<LightCurveTimesComponent widgetStore={widgetStore} />} data-testid="light-curve-times-tab" />
                     <Tab id="fit" title="Fit" panel={<LightCurveFitComponent widgetStore={widgetStore} />} data-testid="light-curve-fit-tab" />
                     <Tab id="period" title="Period" panel={<LightCurvePeriodComponent widgetStore={widgetStore} />} data-testid="light-curve-period-tab" />
                 </Tabs>

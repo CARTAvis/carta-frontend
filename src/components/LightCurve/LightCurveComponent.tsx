@@ -1,17 +1,19 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, ProgressBar, Tag, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, NonIdealState, ProgressBar, Tag, Tooltip} from "@blueprintjs/core";
 import type {ChartArea} from "chart.js";
 import classNames from "classnames";
 import {action, computed, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
+import {MeasurementDetailsComponent, MeasurementWarningsComponent} from "components/Photometry/MeasurementDetailsComponent";
 import {LinePlotComponent, type LinePlotComponentProps} from "components/Shared/LinePlot/LinePlotComponent";
 import type {MultiPlotProps} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
 import type {PlotStrip} from "components/Shared/LinePlot/PlotContainer/plotStrip";
+import {PointShapeIcon} from "components/Shared/LinePlot/PointShapeIcon";
 import {ResizeDetector} from "components/Shared/ResizeDetector/ResizeDetector";
 import {ScrollingRow} from "components/Shared/ScrollingRow/ScrollingRow";
-import {HelpType, PlotType, PointShape, RegionId, TickType} from "enums";
+import {HelpType, PlotType, PointShape, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, PhotometryStore, TimeSeriesStore, type WidgetProps} from "stores";
 import type {Band} from "stores/LightCurve/bands";
@@ -20,13 +22,12 @@ import type {LightCurve} from "stores/LightCurve/LightCurve";
 import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {formatEta, formatMean, formatMeasured, formatScatter} from "stores/LightCurve/valueText";
-import {hasMuchLeft, isMeasurable, keyOfElement, PhotometryMethod, type PhotometrySample, REGION_STATISTICS} from "stores/Photometry/measurement";
-import {MAX_SOURCES} from "stores/Photometry/PhotometryStore";
+import {hasMuchLeft, keyOfElement, type PhotometrySample} from "stores/Photometry/measurement";
+import {showWidget} from "stores/Scripting/WidgetTools";
 import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetStore, type ModelLine, type ModelPoint, SCATTER_TEXT} from "stores/Widgets";
 import {exportTsvFile, formatMjdUtcAsIso, getColorForTheme, toFixed} from "utilities";
 
-import {LightCurveDetailsComponent} from "./LightCurveDetailsComponent";
-import {PointShapeIcon} from "./PointShapeIcon";
+import {ShownSourcesComponent} from "./ShownSourcesComponent";
 
 import "./LightCurveComponent.scss";
 
@@ -149,7 +150,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             reaction(
                 () => this.widgetStore.timePositions,
                 () => this.widgetStore.dropEmptyZoom()
-            )
+            ),
+            this.widgetStore.followSources()
         );
     }
 
@@ -217,7 +219,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             return pointed;
         }
         const {selectedCurve: curve} = this.widgetStore;
-        const sample = curve.source.samples[TimeSeriesStore.Instance.currentMeasurableIndex];
+        const sample = curve.samples[TimeSeriesStore.Instance.currentMeasuredIndex];
         return sample && {curve, sample, point: this.widgetStore.pointsOf(curve).find(point => keyOfElement(point.sample.element) === keyOfElement(sample.element))};
     }
 
@@ -228,9 +230,11 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         }
     };
 
+    private openPhotometry = () => showWidget(AppStore.Instance, "photometry", {isFloating: true});
+
     private exportData = () => {
         const {curves} = this.widgetStore;
-        curves.forEach((curve, i) => curve.source.samples.length && exportTsvFile(AppStore.Instance.activeFrame?.filename ?? "images", `light-curve${curves.length > 1 ? `-${i + 1}` : ""}`, this.widgetStore.tableOf(curve)));
+        curves.forEach((curve, i) => curve.samples.length && exportTsvFile(AppStore.Instance.activeFrame?.filename ?? "images", `light-curve${curves.length > 1 ? `-${i + 1}` : ""}`, this.widgetStore.tableOf(curve)));
     };
 
     @computed private get plots(): Map<string, MultiPlotProps> {
@@ -340,59 +344,22 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
 
     private renderToolbar() {
         const {widgetStore} = this;
-        const {source} = widgetStore.selectedCurve;
-        const {photometry} = widgetStore;
-        const frame = AppStore.Instance.activeFrame;
-        const regions = frame?.regionSet?.regions.filter(isMeasurable) ?? [];
-        const currentSample = source.samples[TimeSeriesStore.Instance.currentMeasurableIndex];
-        const isHidden = !!currentSample && !photometry.isUsed(currentSample);
-        const change = widgetStore.changeCurve;
-        // The region can be one of an image that is not active now.
-        const regionOptions = source.region && source.regionId !== RegionId.ACTIVE && !regions.includes(source.region.region) ? [...regions, source.region.region] : regions;
+        const {photometry, selectedCurve} = widgetStore;
+        const currentSample = selectedCurve.samples[TimeSeriesStore.Instance.currentMeasuredIndex];
+        const isUnused = !!currentSample && !photometry.isUsed(currentSample);
         return (
             <ScrollingRow className="light-curve-toolbar" isDraggable={true}>
-                <FormGroup label="Region" inline={true}>
-                    <HTMLSelect value={source.regionId} onChange={ev => change({regionId: parseInt(ev.currentTarget.value)})} data-testid="light-curve-region">
-                        <option value={RegionId.ACTIVE}>Active</option>
-                        {regionOptions.map(({regionId, nameString}) => (
-                            <option key={regionId} value={regionId}>
-                                {nameString}
-                            </option>
-                        ))}
-                    </HTMLSelect>
+                <FormGroup label="Sources" inline={true}>
+                    <ShownSourcesComponent widgetStore={widgetStore} />
                 </FormGroup>
-                <FormGroup label="Method" inline={true}>
-                    <HTMLSelect
-                        value={source.method === PhotometryMethod.PointSource ? source.method : source.statistic}
-                        onChange={ev => {
-                            const {value} = ev.currentTarget;
-                            change(value === PhotometryMethod.PointSource ? {method: PhotometryMethod.PointSource} : {method: PhotometryMethod.Statistics, statistic: parseInt(value)});
-                        }}
-                        data-testid="light-curve-method"
-                    >
-                        <option value={PhotometryMethod.PointSource}>Point source</option>
-                        <optgroup label="Pixels of the region">
-                            {REGION_STATISTICS.map(({value, label}) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </optgroup>
-                    </HTMLSelect>
-                </FormGroup>
-                {source.polarizationOptions && (
-                    <FormGroup label="Polarization" inline={true}>
-                        <HTMLSelect value={source.coordinate} onChange={ev => change({coordinate: ev.currentTarget.value})} options={[{value: "z", label: "Current"}, ...source.polarizationOptions]} data-testid="light-curve-polarization" />
-                    </FormGroup>
-                )}
+                <Tooltip content="Choose the region and the method, and add sources">
+                    <Button className="light-curve-photometry" text="Photometry" icon="selection" variant="minimal" onClick={this.openPhotometry} data-testid="light-curve-photometry" />
+                </Tooltip>
                 {currentSample && (
-                    <Tooltip content={isHidden ? "Use the current time again" : "Leave out the current time from the plot, the mean, the scatter and η. The table keeps it."}>
-                        <Button icon={isHidden ? "eye-open" : "eye-off"} variant="minimal" onClick={() => photometry.toggleUsed(currentSample)} data-testid="light-curve-hide" />
+                    <Tooltip content={isUnused ? "Use the current time again" : "Leave out the current time from the plot, the mean, the scatter and η. The table keeps it."}>
+                        <Button icon={isUnused ? "eye-open" : "eye-off"} variant="minimal" onClick={() => photometry.toggleUsed(currentSample)} data-testid="light-curve-hide" />
                     </Tooltip>
                 )}
-                <Tooltip content={photometry.sources.length < MAX_SOURCES ? "Add a curve" : `There can be ${MAX_SOURCES} curves`}>
-                    <Button icon="plus" variant="minimal" onClick={widgetStore.addCurve} disabled={photometry.sources.length >= MAX_SOURCES} data-testid="light-curve-add" />
-                </Tooltip>
                 <ButtonGroup className="light-curve-scale">
                     <Button size="small" text="Linear" active={!widgetStore.isLogarithmic} onClick={() => widgetStore.setValueScale(LightCurveScale.Linear)} data-testid="light-curve-linear" />
                     <Button size="small" text="Log" active={widgetStore.isLogarithmic} onClick={() => widgetStore.setValueScale(LightCurveScale.Logarithmic)} data-testid="light-curve-log" />
@@ -404,7 +371,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     /** The labels of the curves and of the bands, in one row */
     private renderLabels() {
         const {widgetStore, isNarrow} = this;
-        const {curves, selectedCurve, selectCurve, removeCurve, bands} = widgetStore;
+        const {curves, selectedCurve, selectCurve, bands} = widgetStore;
         const [hasCurves, hasBands] = [curves.length > 1, bands.length > 1];
         const {hasModel} = widgetStore;
         if (!hasCurves && !hasBands && !hasModel) {
@@ -421,9 +388,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                             key={curve.id}
                             minimal={curve !== selectedCurve}
                             interactive={true}
-                            title={`${curve.name}. Click to choose this curve for the toolbar and the settings`}
+                            title={`${curve.name}. Click to choose this curve for the settings`}
                             onClick={() => selectCurve(curve)}
-                            onRemove={() => removeCurve(curve)}
+                            onRemove={() => widgetStore.toggleSource(curve.source)}
                             data-testid="light-curve-tag"
                         >
                             <PointShapeIcon shape={PointShape.Circle} color={getColorForTheme(curve.color)} /> {isNarrow ? widgetStore.shortNameOf(curve) : curve.name}
@@ -524,7 +491,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             measured,
             reading.point?.isDetected === false ? `below ${widgetStore.detectionLimit} sigma` : "",
             value !== undefined && hasMuchLeft(sample) ? "does not look like a single point" : "",
-            !widgetStore.photometry.isUsed(sample) || (band && widgetStore.isBandHidden(band)) ? "hidden" : "",
+            widgetStore.photometry.isUsed(sample) ? "" : "not used",
+            band && widgetStore.isBandHidden(band) ? "hidden" : "",
             this.isNarrow ? "" : element.frame.filename
         ];
         return <span>{parts.filter(part => part).join(" · ")}</span>;
@@ -580,27 +548,13 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
 
     /** The second line below the plot */
     private renderStatus() {
-        const {warnings} = this.widgetStore;
+        const {warnings, details} = this.widgetStore;
         const name = this.nameOf(this.widgetStore.selectedCurve);
         return (
             <div className="light-curve-status">
-                {warnings.length > 0 && (
-                    <Tooltip
-                        content={
-                            <ul className="light-curve-warnings">
-                                {warnings.map(warning => (
-                                    <li key={warning}>{name ? `${name}: ${warning}` : warning}</li>
-                                ))}
-                            </ul>
-                        }
-                    >
-                        <Tag intent="warning" icon="warning-sign" minimal={true} data-testid="light-curve-warnings">
-                            {warnings.length}
-                        </Tag>
-                    </Tooltip>
-                )}
+                <MeasurementWarningsComponent warnings={warnings} name={name} testId="light-curve" />
                 {this.renderSummary()}
-                <LightCurveDetailsComponent widgetStore={this.widgetStore} />
+                <MeasurementDetailsComponent details={details} warnings={warnings} name={name} testId="light-curve" />
             </div>
         );
     }
@@ -621,9 +575,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             if (!isRunning && widgetStore.isTimeLogarithmic && widgetStore.unit) {
                 return <NonIdealState icon="timeline-line-chart" title="No time after the reference time" description="A logarithmic time axis cannot show the reference time and what is before it." />;
             }
-            return <NonIdealState icon={isRunning ? "time" : "timeline-line-chart"} title={isRunning ? "Measuring" : "No light curve"} description={isRunning ? undefined : (selectedCurve.source.error ?? widgetStore.warnings[0])} />;
+            return <NonIdealState icon={isRunning ? "time" : "timeline-line-chart"} title={isRunning ? "Measuring" : "No light curve"} description={isRunning ? undefined : (selectedCurve.error ?? widgetStore.warnings[0])} />;
         }
-        const {measurableElements, currentMeasurableIndex: currentIndex} = TimeSeriesStore.Instance;
+        const {measurableElements, currentMeasuredIndex: currentIndex} = TimeSeriesStore.Instance;
         const current = measurableElements[currentIndex];
         const currentPosition = current ? widgetStore.positionOf(current.mjdUtc, currentIndex) : NaN;
         // A narrow widget is also low, and has no place for more.

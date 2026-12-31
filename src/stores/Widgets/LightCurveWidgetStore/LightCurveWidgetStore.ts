@@ -1,11 +1,10 @@
 import {type CurveFitResult, type CurveModel, curveValues, NUMBERS_PER_TIME, REFERENCE_GHZ} from "analysis_wrapper";
-import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, comparer, computed, makeObservable, observable, reaction} from "mobx";
 
 import {IsoTimePrecision, LineSettings, PlotType, PointShape, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat} from "enums";
-import {type ConfigurableStore, type Persisted, REGION_NOT_RESTORED, type WorkspaceConfigurableWidget, type WorkspaceLayoutConfigurable, type WorkspaceLightCurveLimits, type WorkspaceLightCurveWidgetConfig} from "models";
-import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
+import {type ConfigurableStore, type Persisted, type WorkspaceConfigurableWidget, type WorkspaceLayoutConfigurable, type WorkspaceLightCurveLimits, type WorkspaceLightCurveWidgetConfig} from "models";
+import {type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
 import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, MAX_BANDS, UNKNOWN_BAND} from "stores/LightCurve/bands";
 import type {FitInput, JointInput} from "stores/LightCurve/CurveFit";
 import {hasPeriod, leastOrderOf, MODELS, reportOf, transitCorners, warningsOfFit} from "stores/LightCurve/fitText";
@@ -14,9 +13,12 @@ import {getLogTicks} from "stores/LightCurve/logTicks";
 import {periodText} from "stores/LightCurve/periodText";
 import {type DisplayUnit, displayUnitOf, formatEta} from "stores/LightCurve/valueText";
 import {type MeasuredValue, type Variability, variabilityOf} from "stores/LightCurve/variability";
+import {frequencyTextOf, measurementDetailsOf, outdatedWarningsOf, problemWarningsOf} from "stores/Photometry/description";
 import {listTimes, measurementWarningsOf, PhotometryMethod, type PhotometrySample, rangeOf, REGION_STATISTICS, timesText, timeTextOf} from "stores/Photometry/measurement";
-import type {PhotometrySource, SourceSettings} from "stores/Photometry/PhotometrySource";
+import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {PhotometryStore} from "stores/Photometry/PhotometryStore";
+import {type Column, columnsOf, insertAfter, regionTextOf, tableTextOf} from "stores/Photometry/table";
+import {cutSeconds, secondDigitsOf} from "stores/Photometry/timeText";
 import {
     convertMjdUtcToScale,
     formatMjdUtcAsIsoInScale,
@@ -28,8 +30,7 @@ import {
     resolveRelativeTimeUnit,
     SECONDS_PER_DAY,
     timeZoneNameOf,
-    timeZoneOffset,
-    toFixed
+    timeZoneOffset
 } from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
 
@@ -52,7 +53,7 @@ export enum LightCurveTimeFormat {
 export type PeriodUnit = Exclude<RelativeTimeUnit, RelativeTimeUnit.AUTO | RelativeTimeUnit.YEAR>;
 export const PERIOD_UNITS: readonly PeriodUnit[] = [RelativeTimeUnit.SECOND, RelativeTimeUnit.MINUTE, RelativeTimeUnit.HOUR, RelativeTimeUnit.DAY];
 
-export type SettingsTab = "measurement" | "plot" | "time-axis" | "times" | "fit" | "period";
+export type SettingsTab = "plot" | "time-axis" | "fit" | "period";
 
 /** What a value has to be to count as a detection, and where the arrow of another one starts, in standard deviations */
 export const DEFAULT_SIGMA_LEVEL = 3;
@@ -106,16 +107,11 @@ export interface LightCurvePlotPoint {
     sample: PhotometrySample;
 }
 
+export const MEAN_TEXT = "The mean over the times";
 export const SCATTER_TEXT = "The standard deviation divided by the mean";
 export const ETA_TEXT = "Changes compared with the errors. About 1 if the source does not change.";
 
 const SECOND_PRECISIONS = {0: IsoTimePrecision.SECOND, 3: IsoTimePrecision.MILLISECOND, 6: IsoTimePrecision.MICROSECOND} as const;
-
-/** Leaves some decimal places of the seconds of a date with a time. */
-function cutSeconds(iso: string, digits: number): string {
-    const [whole, fraction = ""] = iso.split(".");
-    return digits ? `${whole}.${fraction.slice(0, digits).padEnd(digits, "0")}` : whole;
-}
 
 /** What a regular layout saves of a light curve widget */
 export interface LightCurveWidgetConfig extends TimeDisplayConfig {
@@ -161,7 +157,7 @@ export class LightCurveWidgetStore
     /** When the phase is 0. Undefined for the first time */
     @observable foldEpochMjdUtc: number | undefined = undefined;
     /** The tab that the settings show */
-    @observable settingsTab: SettingsTab = "measurement";
+    @observable settingsTab: SettingsTab = "plot";
     @observable detectionLimit: number = DEFAULT_SIGMA_LEVEL;
     @observable belowLimitStyle: BelowLimitStyle = BelowLimitStyle.PalePoints;
     @observable upperLimitLevel: number = DEFAULT_SIGMA_LEVEL;
@@ -182,10 +178,6 @@ export class LightCurveWidgetStore
     constructor() {
         super();
         makeObservable(this);
-        // Without a widget, nothing shows the sources that were measured before.
-        if (!AppStore.Instance.widgetsStore?.lightCurveWidgets?.size) {
-            this.photometry.reset();
-        }
     }
 
     /** Never empty */
@@ -208,20 +200,42 @@ export class LightCurveWidgetStore
         this.sourceIds = sources.map(({id}) => id);
     };
 
-    /** Adds a curve with the settings of the selected one, and selects it. */
-    @action addCurve = () => {
-        const source = this.photometry.addSource(this.selectedCurve.source.settings);
-        if (source && this.sourceIds) {
-            this.sourceIds = [...this.sourceIds, source.id];
+    isShown(source: PhotometrySource): boolean {
+        return this.curves.some(curve => curve.source === source);
+    }
+
+    /** Shows a source, or no longer. The last one stays. With all sources, the widget also shows those that are added later. */
+    @action toggleSource = (source: PhotometrySource) => {
+        const {sources} = this.photometry;
+        const shown = sources.filter(other => this.isShown(other) !== (other === source));
+        if (shown.length) {
+            this.sourceIds = shown.length === sources.length ? undefined : shown.map(({id}) => id);
         }
     };
 
-    @action removeCurve = (curve: LightCurve) => {
-        if (this.curves.length > 1) {
-            curve.cancel();
-            this.photometry.removeSource(curve.source);
-        }
-    };
+    /**
+     * Shows all values again when those of a shown source become others, and stops the fits of the sources that the widget no longer shows.
+     *
+     * @returns what the widget calls when it closes
+     */
+    followSources(): () => void {
+        const disposers = [
+            reaction(
+                () => this.curves,
+                (curves, previous) => previous.filter(curve => !curves.includes(curve)).forEach(curve => curve.cancel())
+            ),
+            reaction(
+                () => new Map(this.curves.map(({id, source: {method, statistic, coordinate}}) => [id, [method, statistic, coordinate].join()])),
+                (meanings, previous) => {
+                    if (Array.from(meanings).some(([id, meaning]) => (previous.get(id) ?? meaning) !== meaning)) {
+                        this.resetZoomY();
+                    }
+                },
+                {equals: comparer.structural}
+            )
+        ];
+        return () => disposers.forEach(dispose => dispose());
+    }
 
     /** Stops all that is calculated from the measurements. */
     cancel() {
@@ -409,14 +423,9 @@ export class LightCurveWidgetStore
         this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
     };
 
-    /** Changes the settings of the selected curve. The values are others then, so the range that the user zoomed to means nothing any more. */
-    @action changeCurve = (settings: Partial<SourceSettings>) => {
-        const {source} = this.selectedCurve;
-        const {method, statistic, coordinate} = source;
-        source.set(settings);
-        if (source.method !== method || source.statistic !== statistic || source.coordinate !== coordinate) {
-            this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
-        }
+    /** Shows all values after they got another meaning. */
+    @action resetZoomY = () => {
+        this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
     };
 
     @action setZoom = (zoom: LightCurveWidgetStore["zoom"]) => {
@@ -513,7 +522,7 @@ export class LightCurveWidgetStore
             fit.applyWorkspace(saved.get(id)?.fit);
             periods.applyWorkspace(saved.get(id)?.periodSearch);
         }
-        return shown.some(({id}) => this.photometry.isRegionMissing(id)) ? [REGION_NOT_RESTORED] : [];
+        return [];
     };
 
     @action applyWorkspaceConfig = ({valueLimits, residualsVisible: hasResiduals, bandMode, bandKeyword, hiddenBands, foldPeriodDays, foldPeriodUnit, foldEpochMjdUtc}: WorkspaceLightCurveWidgetConfig): string[] => {
@@ -690,11 +699,8 @@ export class LightCurveWidgetStore
         }
     }
 
-    /** The decimal places of the seconds that tell the dates apart */
     @computed private get secondDigits(): 0 | 3 | 6 {
-        const dates = new Set(TimeSeriesStore.Instance.measurableElements.map(({isoUtc}) => isoUtc));
-        const isEnough = (digits: number) => new Set(Array.from(dates, date => cutSeconds(date, digits))).size === dates.size;
-        return isEnough(0) ? 0 : isEnough(3) ? 3 : 6;
+        return secondDigitsOf(TimeSeriesStore.Instance.measurableElements);
     }
 
     /** Whether different times are written in the same way */
@@ -753,8 +759,8 @@ export class LightCurveWidgetStore
 
     /** The unit that the curves are drawn in. Curves with another one are not drawn. */
     @computed get unit(): string {
-        for (const {source} of [this.selectedCurve, ...this.curves]) {
-            const measured = source.samples.find(({value}) => value !== undefined);
+        for (const {samples} of [this.selectedCurve, ...this.curves]) {
+            const measured = samples.find(({value}) => value !== undefined);
             if (measured) {
                 return measured.unit;
             }
@@ -797,7 +803,7 @@ export class LightCurveWidgetStore
     /** The bands of all curves together, and what divides them. There are none if there are too many of them. */
     @computed private get division(): {bands: Band[]; mode: BandMode; problem?: string} {
         const {bandMode, bandKeyword} = this;
-        const measured = this.curves.flatMap(({source}) => source.samples.filter(({value}) => value !== undefined));
+        const measured = this.curves.flatMap(({samples}) => samples.filter(({value}) => value !== undefined));
         const bands = bandsOf(measured, bandMode, bandKeyword);
         if (bands.length <= MAX_BANDS) {
             return {bands, mode: bandMode};
@@ -850,9 +856,9 @@ export class LightCurveWidgetStore
         return hidden.size ? samples.filter(sample => !hidden.has(this.bandKeyOf(sample))) : samples;
     }
 
-    /** Returns the measurements with a value that the user did not hide, with their places in the time axis. Those in another unit are left out. */
+    /** Returns the measurements with a value that are used, with their places in the time axis. Those in another unit are left out. */
     private usedSamplesOf(curve: LightCurve): (PhotometrySample & {value: number; index: number})[] {
-        return curve.source.samples.flatMap((sample, index) => {
+        return curve.samples.flatMap((sample, index) => {
             const {value, unit, element} = sample;
             return value === undefined || !isFinite(value) || unit !== this.unit || !this.photometry.isUsed({element}) ? [] : [{...sample, value, index}];
         });
@@ -962,7 +968,7 @@ export class LightCurveWidgetStore
     }
 
     /** In GHz */
-    private readonly frequencies = (curve: LightCurve, index: number) => frequencyOf(curve.source.samples[index]);
+    private readonly frequencies = (curve: LightCurve, index: number) => frequencyOf(curve.samples[index]);
 
     /** The frequencies of the points of a band, if the model has a spectral index */
     private spectrumOf(curve: LightCurve, {indices, joint}: FitInput): number[] | undefined {
@@ -1188,18 +1194,12 @@ export class LightCurveWidgetStore
             curve,
             band,
             points: this.fittedValuesOf(curve, band).flatMap(({index, model}) => {
-                const sample = curve.source.samples[index];
+                const sample = curve.samples[index];
                 const value = sample.value!;
                 const y = this.isLogarithmic ? value / model : value - model;
                 return this.cyclesOf(this.positionOf(sample.element.mjdUtc, index)).map(x => ({x, y, isDetected: this.isDetected(sample, curve)}));
             })
         }));
-    }
-
-    /** The error of the calibration of the images with a value, such as "5%". Empty without one */
-    calibrationTextOf(curve: LightCurve): string {
-        const [low, high] = rangeOf(curve.source.samples.filter(({value}) => value !== undefined).map(({element}) => this.photometry.calibrationOf(element) ?? 0));
-        return high > 0 ? `${low < high ? `${low} to ${high}` : high}%` : "";
     }
 
     private get bandsText(): string {
@@ -1224,45 +1224,23 @@ export class LightCurveWidgetStore
 
     private detailsOf(curve: LightCurve): [name: string, text: string][] {
         const {detectionLimit, isLogarithmic, hasArrows} = this;
-        const {method, samples, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, hasPositionChoice, position, region, regionName, polarizationName} = curve.source;
-        if (!region) {
+        const {samples, source} = curve;
+        const rows = measurementDetailsOf(source, this.photometry);
+        if (!rows.length) {
             return [];
         }
+        const isPointSource = source.method === PhotometryMethod.PointSource;
         const measured = samples.filter(({value}) => value !== undefined);
-        const isPointSource = method === PhotometryMethod.PointSource;
-        const statistic = REGION_STATISTICS.find(({value}) => value === curve.source.statistic)?.label;
-        const rows: [string, string][] = [["Measured", [isPointSource ? `Point source in ${regionName}` : `${statistic} of the pixels in ${regionName}`, polarizationName].filter(part => part).join(", ")]];
-
-        if (isPointSource) {
-            const sourceCount = nearbyRegions.filter(({region: {regionType}}) => regionType === CARTA.RegionType.POINT).length;
-            const leftOutCount = nearbyRegions.length - sourceCount;
-            const isFound = !!position?.usedCount;
-            rows.push(["Position", isFound ? `Automatic: one position for all times, from ${timesText(position.usedCount!)}` : hasPositionChoice ? `The center of ${regionName}` : regionName]);
-            if (nearbyRegions.length) {
-                rows.push([
-                    "Nearby",
-                    [sourceCount ? `${sourceCount} ${sourceCount === 1 ? "source" : "sources"} fitted too` : "", leftOutCount ? `${leftOutCount} ${leftOutCount === 1 ? "region" : "regions"} left out` : ""].filter(part => part).join(", ")
-                ]);
-            }
-            rows.push(["Beam", "The beam of each image"]);
-            rows.push(["Fit", `Within ${fitRadius} beams, ${isBackgroundFitted ? "with a constant background" : "background 0"}`]);
-            const calibration = this.calibrationTextOf(curve);
-            rows.push(["Errors", `From the noise at ${noiseRing.join(" to ")} beams${calibration ? `, and ${calibration} for the calibration` : ". The calibration error is not included."}`]);
-        } else {
-            rows.push(["Errors", "This method has none."]);
-        }
-
         const frequencies = measured.flatMap(sample => frequencyOf(sample) ?? []);
-        const [low, high] = rangeOf(frequencies);
         if (this.bands.length > 1) {
             rows.push(["Bands", this.bandsText]);
         } else if (frequencies.length) {
-            rows.push(["Frequency", high - low > 1e-4 * low ? `${toFixed(low, 3)} to ${toFixed(high, 3)} GHz` : `${toFixed(low, 3)} GHz`]);
+            rows.push(["Frequency", frequencyTextOf(frequencies)]);
         }
 
         const points = this.pointsOf(curve);
         const undetectedCount = points.filter(({isDetected}) => !isDetected).length;
-        const hiddenCount = measured.filter(({element}) => !this.photometry.isUsed({element})).length;
+        const unusedCount = measured.filter(({element}) => !this.photometry.isUsed({element})).length;
         const earlyCount = this.shownSamplesOf(curve).length - points.length;
         const missingCount = isLogarithmic ? points.filter(({y}) => y <= 0).length : 0;
         const isOrAre = (count: number) => `${count} ${count === 1 ? "is" : "are"}`;
@@ -1271,7 +1249,7 @@ export class LightCurveWidgetStore
             [
                 `${measured.length} of ${samples.length} have a value.`,
                 undetectedCount ? `${isOrAre(undetectedCount)} below ${detectionLimit} sigma (${hasArrows ? `${undetectedCount === 1 ? "arrow" : "arrows"} from ${this.upperLimitLevel} sigma` : "pale"}).` : "",
-                hiddenCount ? `${isOrAre(hiddenCount)} hidden, and not in the mean, the scatter and η.` : "",
+                unusedCount ? `${isOrAre(unusedCount)} not used, and not in the plot, the mean, the scatter and η.` : "",
                 missingCount ? `${isOrAre(missingCount)} 0 or below, which a logarithmic axis cannot show.` : "",
                 earlyCount && this.isTimeLogarithmic ? `${isOrAre(earlyCount)} not after the reference time, which a logarithmic time axis cannot show.` : ""
             ]
@@ -1303,20 +1281,13 @@ export class LightCurveWidgetStore
     }
 
     private warningsOf(curve: LightCurve): string[] {
-        const {method, samples, position} = curve.source;
-        const measured = samples.filter(({value}) => value !== undefined);
-        const warnings: string[] = [];
-        const warn = (samplesOfWarning: readonly PhotometrySample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, this.timeTextOf)));
-
-        warn(
-            measured.filter(({isOutdated}) => !!isOutdated),
-            times => `${times} still from before the last change, until the new measurement is done.`
-        );
-
-        warn(
-            measured.filter(({unit}) => unit !== this.unit),
-            times => `${times} not shown, because the unit is another one.`
-        );
+        const {samples} = curve;
+        const {method, position} = curve.source;
+        const warnings = outdatedWarningsOf(samples, this.timeTextOf);
+        const inOtherUnit = samples.filter(({value, unit}) => value !== undefined && unit !== this.unit);
+        if (inOtherUnit.length) {
+            warnings.push(`${listTimes(inOtherUnit, this.timeTextOf)} not shown, because the unit is another one.`);
+        }
         const bandOf = (sample: PhotometrySample) => {
             const band = this.bandOf(sample);
             const isUnknown = this.division.mode === BandMode.Automatic ? band?.key === UNKNOWN_BAND : frequencyOf(sample) === undefined;
@@ -1325,15 +1296,7 @@ export class LightCurveWidgetStore
         if (this.bandProblem) {
             warnings.push(this.bandProblem);
         }
-        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}));
-
-        const problems = new Set(samples.flatMap(({problem}) => problem ?? []));
-        problems.forEach(problem =>
-            warn(
-                samples.filter(sample => sample.problem === problem),
-                times => `${times} without a value: ${problem}`
-            )
-        );
+        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}), ...problemWarningsOf(samples, this.timeTextOf));
         if (curve.fit.model) {
             warnings.push(...this.modelWarningsOf(curve));
         }
@@ -1342,66 +1305,27 @@ export class LightCurveWidgetStore
 
     /** The table of a curve, with everything that is needed to know what was measured */
     tableOf(curve: LightCurve): string {
-        const {method} = curve.source;
-        // A value from before the last change belongs to another region or other settings.
-        const samples = curve.source.samples.map(sample => (sample.isOutdated ? {element: sample.element, unit: "", problem: "Not measured again yet"} : sample));
-        const isPointSource = method === PhotometryMethod.PointSource;
+        const {source, fit} = curve;
         const modelValues = new Map(this.bands.flatMap(band => this.fittedValuesOf(curve, band).map(({index, model}): [number, number] => [index, model])));
-        const columns: [string, (sample: PhotometrySample, index: number) => string | number | null | undefined][] = [
-            ["index", (_, index) => index],
-            ["image", ({element}) => element.frame.filename],
-            ["time_index", ({element}) => element.timeIndex],
-            ["time_utc", ({element}) => element.isoUtc],
-            ...((this.hasDates ? [] : [["time_in_file", ({element}) => element.label]]) as [string, (sample: PhotometrySample) => string | undefined][]),
-            ["mjd_utc", ({element}) => element.mjdUtc],
-            ...((this.isFolded ? [["phase", ({element}) => (element.mjdUtc === undefined ? undefined : this.phaseOf(element.mjdUtc))]] : []) as [string, (sample: PhotometrySample) => number | undefined][]),
-            ["value", ({value}) => value],
-            ...((isPointSource
-                ? [
-                      ["error", ({error}) => error],
-                      ["calibration_percent", ({element}) => this.photometry.calibrationOf(element)],
-                      ["total_error", (sample: PhotometrySample) => this.photometry.totalErrorOf(sample)],
-                      ["snr", ({value, error}) => (value !== undefined && error ? value / error : undefined)]
-                  ]
-                : []) as [string, (sample: PhotometrySample) => number | undefined][]),
-            ["unit", ({unit}) => unit.replace(/\s/g, "")],
-            ...((curve.fit.model
-                ? [
-                      ["model", (_, index) => modelValues.get(index)],
-                      ["residual", ({value}, index) => (value === undefined || !modelValues.has(index) ? undefined : value - modelValues.get(index)!)]
-                  ]
-                : []) as [string, (sample: PhotometrySample, index: number) => number | undefined][]),
-            ["hidden", ({element}) => (!this.photometry.isUsed({element}) ? 1 : 0)],
-            ["frequency_hz", ({info}) => info?.frequencyHz],
-            ["band", sample => (sample.value === undefined ? undefined : this.bandNameOf(sample))],
-            ["beam_major_arcsec", ({point}) => point?.beam?.majorAxis],
-            ["beam_minor_arcsec", ({point}) => point?.beam?.minorAxis],
-            ["beam_pa_deg", ({point}) => point?.beam?.pa],
-            ...((isPointSource
-                ? [
-                      ["image_unit", ({info}) => info?.imageUnit],
-                      ["peak", ({point}) => point?.pointSource?.peak],
-                      ["rms", ({point}) => point?.pointSource?.rms],
-                      ["background", ({point}) => point?.pointSource?.background],
-                      ["x_pixel", ({point}) => point?.pointSource?.position?.x],
-                      ["y_pixel", ({point}) => point?.pointSource?.position?.y],
-                      ["residual_ratio", ({point}) => point?.pointSource?.residualRatio],
-                      ["coverage", ({point}) => point?.pointSource?.coverage]
-                  ]
-                : [
-                      ["pixels", ({statistics}) => statistics?.validPixelCount],
-                      ["pixels_in_region", ({statistics}) => statistics?.regionPixelCount]
-                  ]) as [string, (sample: PhotometrySample) => string | number | null | undefined][]),
-            ["problem", ({problem}) => problem]
+        const added: [after: string, columns: Column[]][] = [
+            ["mjd_utc", this.isFolded ? [["phase", ({element}) => (element.mjdUtc === undefined ? undefined : this.phaseOf(element.mjdUtc))]] : []],
+            [
+                "unit",
+                fit.model
+                    ? [
+                          ["model", (_, index) => modelValues.get(index)],
+                          ["residual", ({value}, index) => (value === undefined || !modelValues.has(index) ? undefined : value - modelValues.get(index)!)]
+                      ]
+                    : []
+            ],
+            ["frequency_hz", [["band", sample => (sample.value === undefined ? undefined : this.bandNameOf(sample))]]]
         ];
-        const cell = (value: string | number | null | undefined) => (value == null || value === "" ? "N/A" : `${value}`.replace(/[\t\n]/g, " "));
-        const region = curve.source.region?.owner.getRegionProperties(curve.source.region.region.regionId) ?? [];
+        const columns = added.reduce((all, [after, more]) => insertAfter(all, after, more), columnsOf(source, this.photometry));
         const fits = this.bands.flatMap(band => {
             const result = this.fitOf(curve, band);
             const name = this.bands.length > 1 ? ` of ${band.label}${band.unit}` : "";
-            return result && curve.fit.model ? reportOf(curve.fit.model, curve.fit.degree, result, {unit: this.unit, factor: 1}).map(line => `Fitted model${name}: ${line}`) : [];
+            return result && fit.model ? reportOf(fit.model, fit.degree, result, {unit: this.unit, factor: 1}).map(line => `Fitted model${name}: ${line}`) : [];
         });
-        const comments = [curve.name, ...this.detailsOf(curve).map(([name, text]) => `${name}: ${text}`), ...region, ...fits, ...this.warningsOf(curve).map(warning => `Warning: ${warning}`)];
-        return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
+        return tableTextOf(source, columns, [curve.name, ...this.detailsOf(curve).map(([name, text]) => `${name}: ${text}`), ...regionTextOf(source), ...fits, ...this.warningsOf(curve).map(warning => `Warning: ${warning}`)]);
     }
 }

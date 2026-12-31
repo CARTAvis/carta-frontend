@@ -2130,6 +2130,8 @@ describe("WorkspaceRestorer", () => {
         expect(photometry.addSource({})?.id).toBeGreaterThan(9);
         await restore(createWorkspace({}));
         expect(known[1]).toEqual([1.5]);
+        const issues = await restoreIssues(createWorkspace({photometry: {sources: [{id: 1, method: "sum", regionId: 99}]}}));
+        expect(issues).toContainEqual(expect.objectContaining({subject: "Photometry", message: expect.stringMatching(/^A region of 1 source was not restored/)}));
     });
 
     test("points the profile and analysis widgets at their images and regions, and gives them the rest once they have settled", async () => {

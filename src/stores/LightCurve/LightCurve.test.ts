@@ -10,6 +10,7 @@ import {AppStore, PhotometryStore, TimeSeriesStore} from "stores";
 import {PhotometryMethod, withoutJanskyPrefix} from "stores/Photometry/measurement";
 import {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
+import {PhotometryWidgetStore} from "stores/Widgets/PhotometryWidgetStore/PhotometryWidgetStore";
 
 import {BandMode, MAX_BANDS} from "./bands";
 
@@ -105,6 +106,7 @@ describe("LightCurve", () => {
             return {requestId: answers.length, answer};
         });
         cancel = rs.spyOn(BackendService.prototype, "cancelRequest").mockImplementation(() => {});
+        PhotometryStore.Instance.reset();
     });
 
     afterEach(() => {
@@ -166,10 +168,10 @@ describe("LightCurve", () => {
     });
 
     test("says why there is no curve, or why a point has no value", async () => {
-        show([MakeFrame(1, 59000)], false);
-        const curve = new PhotometrySource(1, "auto-blue");
-        curve.update();
-        expect(curve.error).toMatch(/time series/);
+        const alone = new PhotometrySource(1, "auto-blue");
+        show([], false);
+        alone.update();
+        expect(alone.error).toBe("Open an image.");
         show([MakeFrame(1, 59000, {regions: [MakeRegion(1, CARTA.RegionType.LINE)]})]);
         const line = new PhotometrySource(2, "auto-blue");
         line.update();
@@ -390,7 +392,7 @@ describe("LightCurve", () => {
             return widget;
         };
 
-        test("draws negative values and marks what is not above the noise. A hidden point stays in the table", () => {
+        test("draws negative values and marks what is not above the noise. A time that is not used stays in the table", () => {
             const {widget, curve} = open([source(1), source(-0.1), source(0.2)]);
             expect(widget.pointsOf(curve).map(({x, y, isDetected}) => [x, y, isDetected])).toEqual([
                 [59000, 1, true],
@@ -405,9 +407,9 @@ describe("LightCurve", () => {
                 .filter(line => line && !line.startsWith("#"))
                 .map(line => line.split("\t"));
             expect(rows.map(row => [row[1], row[5], row[11]])).toEqual([
-                ["image1.fits", "1", "0"],
-                ["image2.fits", "-0.1", "1"],
-                ["image3.fits", "0.2", "0"]
+                ["image1.fits", "1", "1"],
+                ["image2.fits", "-0.1", "0"],
+                ["image3.fits", "0.2", "1"]
             ]);
         });
 
@@ -451,12 +453,18 @@ describe("LightCurve", () => {
         });
 
         test("forgets the zoomed values when they become others, but not when only the fit changes", () => {
-            const {widget} = open([source(1)]);
+            const {widget, curve, photometry} = open([source(1)]);
             widget.setZoom({xMin: 1, xMax: 2, yMin: 3, yMax: 4});
-            widget.changeCurve({fitRadius: 2});
+            const stop = widget.followSources();
+            curve.source.set({fitRadius: 2});
+            photometry.addSource({});
             expect(widget.zoom.yMin).toBe(3);
-            widget.changeCurve({method: PhotometryMethod.Statistics});
+            curve.source.set({method: PhotometryMethod.Statistics});
             expect(widget.zoom).toEqual({xMin: 1, xMax: 2, yMin: undefined, yMax: undefined});
+            const cancelFit = rs.spyOn(curve, "cancel");
+            widget.toggleSource(curve.source);
+            expect(cancelFit).toHaveBeenCalled();
+            stop();
         });
 
         test("says where the source was found, or that the center of the region is used", () => {
@@ -488,7 +496,7 @@ describe("LightCurve", () => {
             widget.setBelowLimitStyle(BelowLimitStyle.Arrows);
             expect(detail(widget, "Times")).toBe("2 of 2 have a value. 1 is below 3 sigma (arrow from 3 sigma).");
             widget.photometry.toggleUsed(widget.selectedCurve.source.samples[1]);
-            expect(detail(widget, "Times")).toBe("2 of 2 have a value. 1 is hidden, and not in the mean, the scatter and η.");
+            expect(detail(widget, "Times")).toBe("2 of 2 have a value. 1 is not used, and not in the plot, the mean, the scatter and η.");
             expect(detail(open([source(1)]).widget, "Times")).toBe("1 of 1 have a value.");
         });
 
@@ -515,7 +523,7 @@ describe("LightCurve", () => {
             expect(drawn()).toEqual(arrows);
         });
 
-        test("the mean, the scatter and η leave out hidden times, and keep the measured value of an arrow", () => {
+        test("the mean, the scatter and η leave out times that are not used, and keep the measured value of an arrow", () => {
             const {widget, curve} = open([source(1), source(3), source(-0.2), source(50)]);
             widget.photometry.toggleUsed(curve.source.samples[3]);
             widget.setValueScale(LightCurveScale.Logarithmic);
@@ -755,7 +763,7 @@ describe("LightCurve", () => {
             const {widget, curve, photometry} = open([source(1), source(2)]);
             widget.setLimits({max: 7});
             curve.source.set({regionId: 1, method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
-            widget.addCurve();
+            photometry.addSource(curve.source.settings);
             widget.selectedCurve.source.set({method: PhotometryMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], isBackgroundFitted: true, isPositionFitted: false});
             widget.photometry.toggleUsed(curve.source.samples[1]);
             widget.photometry.setCalibrationPercent(5);
@@ -820,17 +828,16 @@ describe("LightCurve", () => {
             expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
             expect(validate("workspace_schema_100", "photometry", sources)).toBeNull();
 
+            photometry.reset();
             const restored = new LightCurveWidgetStore();
-            expect(photometry.sources).toHaveLength(1);
-            photometry.applyWorkspace(sources, ids);
+            expect(photometry.applyWorkspace(sources, ids)).toBe(0);
             restored.applyConfig({...layout, linePlotPointSize: 1000, detectionLimit: 0});
             expect([restored.timeFormat, restored.timeScale, restored.pointSize, restored.detectionLimit]).toEqual(["mjd", "TAI", 3, 3]);
             expect([restored.valueScale, restored.belowLimitStyle, restored.upperLimitLevel]).toEqual(["logarithmic", "arrows", 2]);
             expect([restored.applyWorkspaceBinding(saved), restored.applyWorkspaceConfig(saved)]).toEqual([[], []]);
             restored.applyWorkspaceView(saved);
             expect([photometry.toWorkspace(ids), restored.toWorkspaceConfig()]).toEqual([sources, saved]);
-            photometry.applyWorkspace(sources, {...ids, regionIdOf: () => undefined});
-            expect(restored.applyWorkspaceBinding(saved)).toHaveLength(1);
+            expect(photometry.applyWorkspace(sources, {...ids, regionIdOf: () => undefined})).toBe(2);
         });
 
         describe("with a model", () => {
@@ -1411,36 +1418,33 @@ describe("LightCurve", () => {
         });
 
         test("a short name of a curve has the region, and what differs from the other curves", () => {
-            const {widget, curve} = open([source(1)]);
-            widget.addCurve();
+            const {widget, curve, photometry} = open([source(1)]);
+            photometry.addSource(curve.source.settings);
             expect(curve.name).toMatch(/, Point source$/);
             expect(widget.shortNameOf(curve)).toBe(curve.source.regionName);
             widget.selectedCurve.source.set({method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Max});
             expect(widget.curves.map(each => widget.shortNameOf(each))).toEqual([`${curve.source.regionName}, Point source`, `${curve.source.regionName}, Maximum`]);
         });
 
-        test("has one to ten curves, and a new one has the settings of the selected one", () => {
-            const {widget, curve} = open([source(1)]);
-            widget.removeCurve(curve);
+        test("there are one to ten sources, each with a color of its own", () => {
+            const {widget, curve, photometry} = open([source(1)]);
+            photometry.removeSource(curve.source);
             expect(widget.curves).toHaveLength(1);
-            runInAction(() => curve.source.set({method: PhotometryMethod.Statistics, regionId: 1}));
             for (let i = 0; i < 12; i++) {
-                widget.addCurve();
+                photometry.addSource({method: PhotometryMethod.Statistics, regionId: 1});
             }
             expect(widget.curves).toHaveLength(10);
             expect(new Set(widget.curves.map(({color}) => color)).size).toBe(10);
             expect(widget.selectedCurve.source).toMatchObject({method: PhotometryMethod.Statistics, regionId: 1});
-            widget.removeCurve(widget.selectedCurve);
+            photometry.removeSource(widget.selectedCurve.source);
             expect([widget.curves.length, widget.curves.includes(widget.selectedCurve)]).toEqual([9, true]);
             expect(new PhotometrySource(1, "auto-blue").regionId).toBe(RegionId.ACTIVE);
         });
 
         test("all widgets show the same sources, times and calibration, and each has its own fits", () => {
             const {widget, photometry} = open([source(1), source(2)]);
-            // While a widget is open, another one does not start again.
-            (AppStore.Instance as any).widgetsStore = {lightCurveWidgets: new Map([["light-curve-0", widget]])};
             const other = new LightCurveWidgetStore();
-            widget.addCurve();
+            photometry.addSource({});
             const sourcesOf = ({curves}: LightCurveWidgetStore) => curves.map(curve => curve.source);
             expect(sourcesOf(other)).toEqual(photometry.sources);
             expect([other.curves.length, other.selectedCurve.source]).toEqual([2, widget.selectedCurve.source]);
@@ -1449,13 +1453,15 @@ describe("LightCurve", () => {
             photometry.toggleUsed(widget.curves[0].source.samples[0]);
             expect([widget, other].map(each => each.pointsOf(each.curves[0]).length)).toEqual([1, 1]);
 
-            // A widget with a choice of its own shows only the curves that are added in it.
-            other.showSources([photometry.sources[1]]);
-            photometry.addSource({});
-            expect([widget.curves.length, other.curves.length]).toEqual([3, 1]);
-            other.addCurve();
-            expect([widget.curves.length, other.curves.length]).toEqual([4, 2]);
-            expect(sourcesOf(other)).toEqual([photometry.sources[1], photometry.sources[3]]);
+            // A widget with a choice of its own does not show the sources that are added later.
+            const [first, second] = photometry.sources;
+            other.toggleSource(first);
+            const third = photometry.addSource({})!;
+            expect([sourcesOf(widget).length, sourcesOf(other)]).toEqual([3, [second]]);
+            other.toggleSource(second);
+            expect(sourcesOf(other)).toEqual([second]);
+            other.toggleSource(third);
+            expect(sourcesOf(other)).toEqual([second, third]);
             const restored = new LightCurveWidgetStore();
             restored.applyWorkspaceBinding(other.toWorkspaceConfig());
             expect(sourcesOf(restored)).toEqual(sourcesOf(other));
@@ -1464,17 +1470,74 @@ describe("LightCurve", () => {
             expect(sourcesOf(restored)).toEqual(photometry.sources);
 
             // The selected one is not in the widget.
-            photometry.selectSource(photometry.sources[0]);
-            expect(other.selectedCurve.source).toBe(photometry.sources[1]);
+            photometry.selectSource(first);
+            expect(other.selectedCurve.source).toBe(second);
+            // With all of them again, the widget shows also the next one.
+            sourcesOf(widget)
+                .filter(each => !other.isShown(each))
+                .forEach(other.toggleSource);
+            photometry.addSource({});
+            expect(sourcesOf(other)).toEqual(photometry.sources);
         });
 
-        test("without a widget, the sources start again", () => {
-            const {widget, curve, photometry} = open([source(1)]);
-            widget.addCurve();
+        test("without a widget the sources stay, but not those whose regions were closed", () => {
+            const {photometry} = open([source(1)]);
             photometry.setCalibrationPercent(5);
-            photometry.toggleUsed(curve.source.samples[0]);
-            expect(new LightCurveWidgetStore().curves).toHaveLength(1);
-            expect([photometry.calibrationPercent, photometry.unusedKeys.size, photometry.sources.includes(curve.source)]).toEqual([undefined, 0, false]);
+            const kept = photometry.addSource({regionId: 1});
+            photometry.addSource({regionId: 7});
+            photometry.keepMeasured()();
+            expect([photometry.sources.length, photometry.sources[1] === kept, photometry.calibrationPercent]).toEqual([2, true, 5]);
+        });
+
+        test("the photometry widget tells about the chosen source in all images, and about all sources in the current one", () => {
+            const {curve, photometry} = open([source(1), source(2)], [{}, {frequencyHz: 345e9}]);
+            const widget = new PhotometryWidgetStore();
+            const other = photometry.addSource({method: PhotometryMethod.Statistics, regionId: 7})!;
+            expect(widget.source).toBe(other);
+            photometry.selectSource(curve.source);
+            photometry.toggleUsed(curve.source.samples[1]);
+            expect(widget.countText).toBe("2 of 2 images have a value, 1 is not used");
+            expect(widget.currentSampleOf(curve.source)?.value).toBe(1);
+            expect(widget.currentSampleOf(other)?.value).toBeUndefined();
+            expect(widget.bands.map(({label}) => label)).toEqual(["230", "345"]);
+            expect(widget.details.map(([name]) => name)).toEqual(["Measured", "Position", "Beam", "Fit", "Errors", "Frequency", "Images"]);
+            const [names, ...rows] = widget.table
+                .trimEnd()
+                .split("\n")
+                .filter(line => line.includes("\t"))
+                .map(line => line.replace("# ", "").split("\t"));
+            const read = (name: string) => rows.map(row => row[names.indexOf(name)]);
+            expect([read("value"), read("used"), read("band")]).toEqual([
+                ["1", "2"],
+                ["1", "0"],
+                ["230 GHz", "345 GHz"]
+            ]);
+        });
+
+        test("a workspace keeps the view of the photometry widget", () => {
+            const {photometry} = open([source(1)]);
+            const widget = new PhotometryWidgetStore();
+            widget.widgetId = "photometry-0";
+            widget.setView("images");
+            const saved = widget.toWorkspaceLayoutConfig();
+            expect(validate("workspace_schema_100", "layout-photometry", {type: "component", id: "photometry", widgetSettings: saved})).toBeNull();
+            expect(validate("layout_schema_2", "basic-widget", {type: "component", id: "photometry"})).toBeNull();
+            const restored = new PhotometryWidgetStore();
+            restored.applyWorkspaceLayoutConfig(saved);
+            expect([restored.view, restored.widgetId, restored.source]).toEqual(["images", "photometry-0", photometry.selectedSource]);
+            restored.applyWorkspaceLayoutConfig({view: "other"} as any);
+            expect(restored.view).toBe("sources");
+        });
+
+        test("one image without a series has measurements but no curve", () => {
+            const {photometry} = open([source(1)]);
+            show([MakeFrame(9, 59000)], false);
+            const [only] = photometry.sources;
+            only.update();
+            only.handlePoints(answers.length, {image: 0, points: [{timeIndex: 0, ...source(3)}]});
+            expect(only.samples.map(({value}) => value)).toEqual([3]);
+            const widget = new LightCurveWidgetStore();
+            expect([widget.curves[0].samples, widget.curves[0].error, widget.unit]).toEqual([[], expect.stringMatching(/time series in the Animator/), ""]);
         });
 
         test("the sources are measured until the last widget is closed", () => {

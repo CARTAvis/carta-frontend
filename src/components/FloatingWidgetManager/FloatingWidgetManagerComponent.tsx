@@ -19,6 +19,8 @@ import {
     LightCurveComponent,
     LightCurveSettingsPanelComponent,
     LogComponent,
+    PhotometryComponent,
+    PhotometrySettingsPanelComponent,
     PlaceholderComponent,
     PvGeneratorComponent,
     PvPreviewComponent,
@@ -50,7 +52,7 @@ const RenderFloatingSettingsWidget = (Component: React.ComponentType<WidgetProps
 
 @observer
 export class FloatingWidgetManagerComponent extends React.Component {
-    private static readonly FloatingSettingsWidgetTypes = new Set<string>(["stokes", "spectral-profiler", "spatial-profiler", "render-config", "histogram", "catalog-overlay", "layer-list", "light-curve", "animator"]);
+    private static readonly FloatingSettingsWidgetTypes = new Set<string>(["stokes", "spectral-profiler", "spatial-profiler", "render-config", "histogram", "catalog-overlay", "layer-list", "light-curve", "photometry", "animator"]);
 
     private floatingSettingType = "floating-settings";
     private floatingWidgetContentRenderers?: Map<string, FloatingWidgetRenderer>;
@@ -66,6 +68,7 @@ export class FloatingWidgetManagerComponent extends React.Component {
                 [ImageViewComponent.WidgetConfig.type, RenderDocklessWidget(ImageViewComponent)],
                 [LayerListComponent.WidgetConfig.type, RenderDocklessWidget(LayerListComponent)],
                 [LightCurveComponent.WidgetConfig.type, RenderDocklessWidget(LightCurveComponent)],
+                [PhotometryComponent.WidgetConfig.type, RenderDocklessWidget(PhotometryComponent)],
                 [LogComponent.WidgetConfig.type, RenderDocklessWidget(LogComponent)],
                 [RenderConfigComponent.WidgetConfig.type, RenderDocklessWidget(RenderConfigComponent)],
                 [AnimatorComponent.WidgetConfig.type, RenderDocklessWidget(AnimatorComponent)],
@@ -98,6 +101,7 @@ export class FloatingWidgetManagerComponent extends React.Component {
                 [CatalogOverlayComponent.WidgetConfig.type, RenderFloatingSettingsWidget(CatalogOverlayPlotSettingsPanelComponent)],
                 [LayerListComponent.WidgetConfig.type, RenderFloatingSettingsWidget(LayerListSettingsPanelComponent)],
                 [LightCurveComponent.WidgetConfig.type, RenderFloatingSettingsWidget(LightCurveSettingsPanelComponent)],
+                [PhotometryComponent.WidgetConfig.type, RenderFloatingSettingsWidget(PhotometrySettingsPanelComponent)],
                 [AnimatorComponent.WidgetConfig.type, RenderFloatingSettingsWidget(AnimatorSettingsPanelComponent)]
             ]);
         }

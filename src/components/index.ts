@@ -22,6 +22,8 @@ export * from "./LightCurve/LightCurveSettingsPanelComponent";
 export * from "./Log/LogComponent";
 export * from "./Menu/RootMenuComponent";
 export * from "./Menu/ToolbarMenu/ToolbarMenuComponent";
+export * from "./Photometry/PhotometryComponent";
+export * from "./Photometry/PhotometrySettingsPanelComponent";
 export * from "./Placeholder/PlaceholderComponent";
 export * from "./PvGenerator/PvGeneratorComponent";
 export * from "./PvGenerator/PvPreviewComponent";

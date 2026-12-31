@@ -46,7 +46,7 @@ interface Wish {
 /** How a source is measured */
 export type SourceSettings = Pick<PhotometrySource, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "noiseRing" | "nearbyRegionIds" | "isBackgroundFitted" | "isPositionFitted">;
 
-/** One source: a region, a way to measure it, and a polarization, over the times that the time slider goes through. */
+/** One source: a region, a way to measure it, and a polarization, over the times that the time slider goes through, or in the active image. */
 export class PhotometrySource {
     @observable regionId: number = RegionId.ACTIVE;
     @observable method: PhotometryMethod = PhotometryMethod.PointSource;
@@ -152,6 +152,11 @@ export class PhotometrySource {
         return isElsewhere || (region && isNearby(region)) ? last : undefined;
     }
 
+    /** Whether the user chose a region that does not exist any more */
+    get isRegionLost(): boolean {
+        return this.regionId !== RegionId.ACTIVE && !this.findRegion(this.regionId);
+    }
+
     /** Whether the user can choose how the position is found */
     get hasPositionChoice(): boolean {
         return this.method === PhotometryMethod.PointSource && (!this.region || canFitPosition(this.region.region));
@@ -164,7 +169,7 @@ export class PhotometrySource {
     /** The polarizations that the user can choose. Undefined if no image has any */
     @computed get polarizationOptions(): {value: string; label: string}[] | undefined {
         const {activeFrame} = AppStore.Instance;
-        const measuredFrames = new Set(TimeSeriesStore.Instance.measurableElements.map(({frame}) => frame));
+        const measuredFrames = new Set(TimeSeriesStore.Instance.measuredElements.map(({frame}) => frame));
         return [...(activeFrame ? [activeFrame] : []), ...measuredFrames].find(({hasStokes}) => hasStokes)?.coordinateOptionsZ;
     }
 
@@ -199,9 +204,9 @@ export class PhotometrySource {
 
     /** What the backend has to calculate, or why it cannot */
     @computed get wish(): Wish | string {
-        const elements = TimeSeriesStore.Instance.measurableElements;
+        const elements = TimeSeriesStore.Instance.measuredElements;
         if (!elements.length) {
-            return "Open an image with a time axis, or add images to the time series in the Animator.";
+            return "Open an image.";
         }
         if (!this.region) {
             return this.regionId === RegionId.ACTIVE ? "Select a region." : "The region does not exist any more.";
@@ -372,7 +377,7 @@ export class PhotometrySource {
         const {effectiveCoordinate: coordinate, statistic, measuredKey, wish, subject} = this;
         // After a change of the method, the old points would have the new name until the source is measured again.
         const isOther = typeof wish !== "string" && wish.subject !== subject;
-        return TimeSeriesStore.Instance.measurableElements.map(element => {
+        return TimeSeriesStore.Instance.measuredElements.map(element => {
             const measured = isOther ? undefined : this.measured.get(keyOfElement(element));
             const sample = sampleOf(element, measured, {coordinate, statistic});
             return measured && measured.key !== measuredKey ? {...sample, isOutdated: true} : sample;

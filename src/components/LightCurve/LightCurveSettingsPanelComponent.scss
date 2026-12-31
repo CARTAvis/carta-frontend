@@ -1,13 +1,7 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
-// As in the settings of the Animator
-$choice-width: 210px;
-
 .light-curve-settings {
-    height: 100%;
-    padding: 10px;
-
-    // The table of the times has its own scroll bar below its header.
+    // Only the panel of the tab scrolls.
     .#{$ns}-tabs {
         display: flex;
         flex-direction: column;
@@ -19,125 +13,13 @@ $choice-width: 210px;
         min-height: 0;
         margin-top: 10px;
     }
-
-    .#{$ns}-form-group {
-        margin: 0 0 6px;
-
-        > .#{$ns}-label {
-            width: 11em;
-            flex-shrink: 0;
-            text-align: right;
-        }
-    }
-
-    .light-curve-settings-form {
-        // The same width in each tab, so that the labels stay in their place. It is in the middle of a wide panel.
-        width: calc(11em + 12px + #{$choice-width});
-        margin: 0 auto;
-
-        // Choices and texts have one width, and numbers a smaller one.
-        .#{$ns}-html-select,
-        .#{$ns}-input-group,
-        .light-curve-nearby {
-            width: $choice-width;
-        }
-
-        .#{$ns}-html-select select {
-            width: 100%;
-            text-overflow: ellipsis;
-        }
-
-        .#{$ns}-numeric-input {
-            width: 90px;
-
-            .#{$ns}-input-group {
-                flex: 1 1 0;
-                width: auto;
-                min-width: 0;
-            }
-
-            // The MJD of the reference has more digits, and no buttons.
-            &.#{$ns}-fill {
-                width: $choice-width;
-            }
-        }
-
-        .light-curve-number {
-            width: 90px;
-
-            .#{$ns}-input {
-                height: 30px;
-                padding: 0 10px;
-                font-size: 14px;
-                line-height: 30px;
-            }
-        }
-    }
-
-    .light-curve-settings-section,
-    .light-curve-settings-note {
-        margin: 0 0 6px;
-        padding-left: calc(11em + 12px);
-        font-size: 14px;
-    }
-
-    .light-curve-settings-section {
-        margin-top: 10px;
-        font-weight: 600;
-        line-height: 20px;
-    }
-
-    .light-curve-settings-note {
-        opacity: 0.75;
-
-        // The indent is that of the inputs, whose labels have a larger font.
-        padding-left: 166px;
-        font-size: 12px;
-        line-height: 17px;
-    }
-
-    .light-curve-settings-curve {
-        margin: 0 0 8px;
-        overflow: hidden;
-        text-align: center;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        .point-shape-icon {
-            vertical-align: -1px;
-        }
-    }
-
-    .light-curve-range {
-        display: flex;
-        align-items: center;
-        // It ends where the choices end.
-        justify-content: space-between;
-        width: $choice-width;
-    }
-
-    // As high as the inputs, so that it is in line with its label
-    .#{$ns}-switch {
-        display: flex;
-        align-items: center;
-        height: 30px;
-        margin: 0;
-    }
-}
-
-// The menu is in a popover, outside of the panel. It is as wide as its button, and wider for long names.
-.light-curve-nearby-menu {
-    min-width: $choice-width;
-    max-width: 2 * $choice-width;
-    max-height: 300px;
-    overflow: auto;
 }
 
 // The number and its unit are as wide as the other choices.
-.light-curve-settings .light-curve-settings-form .light-curve-fold-period {
+.light-curve-settings .settings-form .light-curve-fold-period {
     gap: 8px;
 
-    .light-curve-number {
+    .optional-number-input {
         flex: 1 1 0;
         width: auto;
     }

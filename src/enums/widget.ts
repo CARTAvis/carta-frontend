@@ -4,6 +4,7 @@ export enum WidgetType {
     SpatialProfiler = "Spatial Profiler",
     SpectralProfiler = "Spectral Profiler",
     LightCurve = "Light Curve",
+    Photometry = "Photometry",
     Statistics = "Statistics Widget",
     Histogram = "Histogram Widget",
     Animator = "Animator Widget",

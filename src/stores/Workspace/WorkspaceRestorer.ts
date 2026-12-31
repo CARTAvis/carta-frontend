@@ -3374,7 +3374,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      */
     private *restoreViews(): Generator<Promise<unknown>, void, any> {
         this.issues.push(...this.appStore.catalogStore.widgetBindings.restore(this.workspace.catalogWidgets, this.workspace.catalogs, this.catalogIds));
-        PhotometryStore.Instance.applyWorkspace(this.workspace.photometry, this);
+        const lostCount = PhotometryStore.Instance.applyWorkspace(this.workspace.photometry, this);
+        if (lostCount) {
+            const sources = lostCount === 1 ? "1 source" : `${lostCount} sources`;
+            this.report(WorkspaceItemKind.Setting, "Photometry", `A region of ${sources} was not restored. A source without its own region measures the active one`);
+        }
         this.issues.push(...this.withImageCauses(this.appStore.widgetsStore.restorePlotWidgetBindings(this.workspace.plotWidgets, this)));
         yield* awaited(Promise.resolve());
         if (!this.isCurrent) {

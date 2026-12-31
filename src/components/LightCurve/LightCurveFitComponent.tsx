@@ -3,15 +3,16 @@ import {type CurveModel, REFERENCE_GHZ} from "analysis_wrapper";
 import {observer} from "mobx-react";
 
 import {copyToClipboardWithToast, ScrollShadow} from "components/Shared";
+import {OptionalNumberInputComponent} from "components/Shared/OptionalNumberInput/OptionalNumberInputComponent";
 import {derivedRows, hasPeriod, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
 import {formatEta} from "stores/LightCurve/valueText";
+import {calibrationTextOf} from "stores/Photometry/description";
 import {PhotometryMethod} from "stores/Photometry/measurement";
 import {type LightCurveWidgetStore, NO_ERRORS_TEXT, START_TEXT} from "stores/Widgets";
 import {formatMjdUtcAsIsoInScale} from "utilities";
 
 import {CurveChoiceComponent} from "./CurveChoiceComponent";
-import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
-import {parseOptionalNumber, parseTime} from "./samplesTable";
+import {parseOptionalNumber, parseTime} from "./typedNumbers";
 
 import "./LightCurveFitComponent.scss";
 
@@ -33,7 +34,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const order = model && MODELS[model].order;
 
     const choices = (
-        <div className="light-curve-settings-form">
+        <div className="settings-form">
             <CurveChoiceComponent widgetStore={widgetStore} />
             <FormGroup label="Model" inline={true}>
                 <HTMLSelect
@@ -109,7 +110,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const isRunning = !!input && !outcome?.answer && !outcome?.isStopped && !outcome?.error;
     const parameters = fit.parametersOf(band.key, input);
     const hasEdits = fit.hasEdits(band.key);
-    const calibration = hasErrors ? widgetStore.calibrationTextOf(curve) : "";
+    const calibration = hasErrors ? calibrationTextOf(curve.source, widgetStore.photometry) : "";
 
     const nameCell = (info: NumberInfo) => {
         const {unit} = unitOf(info, displayUnit);
