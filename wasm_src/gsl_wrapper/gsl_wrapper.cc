@@ -15,8 +15,10 @@
 #include <gsl/gsl_blas.h>
 #include <gsl/gsl_multifit_nlinear.h>
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <string.h>
+#include <vector>
 
 extern "C" {
 
@@ -605,6 +607,287 @@ char * EMSCRIPTEN_KEEPALIVE fitting(
     gsl_vector_free(orderParameterIndexes);
 
     return logBuffer;
+}
+
+/* The median of n values, whose order it changes. */
+static float medianOf(float* values, size_t n) {
+    std::nth_element(values, values + n / 2, values + n);
+    return values[n / 2];
+}
+
+/* The background and rms of a sample without its outliers, by clipping at 3 sigma. Returns false when the sample is constant. */
+static bool clippedStats(float* sample, size_t n, float* background, float* rms) {
+    float deviations[256];
+    double mean = medianOf(sample, n);
+    for (size_t i = 0; i < n; ++i) {
+        deviations[i] = fabs(sample[i] - mean);
+    }
+    double sigma = 1.4826 * medianOf(deviations, n);
+    for (int iteration = 0; iteration < 4 && sigma > 0; ++iteration) {
+        size_t count = 0;
+        double sum = 0, squares = 0;
+        for (size_t i = 0; i < n; ++i) {
+            const double deviation = sample[i] - mean;
+            if (fabs(deviation) <= 3 * sigma) {
+                ++count;
+                sum += deviation;
+                squares += deviation * deviation;
+            }
+        }
+        const double shift = sum / count;
+        sigma = sqrt(squares / count - shift * shift);
+        mean += shift;
+    }
+    *background = mean;
+    *rms = sigma;
+    return sigma > 0;
+}
+
+/* Interpolates between the centres of the blocks, for the pixel at an index. */
+static void blockWeights(int index, int blockSize, int blockN, int* first, int* second, float* weight) {
+    const float position = std::min(std::max((index + 0.5f) / blockSize - 0.5f, 0.0f), blockN - 1.0f);
+    *first = position;
+    *second = std::min(*first + 1, blockN - 1);
+    *weight = position - *first;
+}
+
+/* Returns 1 when no block has enough pixels to measure. */
+int EMSCRIPTEN_KEEPALIVE noiseMap(const float* image, const int width, const int height, const int blockSize, float* backgroundOut, float* rmsOut) {
+    const int columns = (width + blockSize - 1) / blockSize;
+    const int rows = (height + blockSize - 1) / blockSize;
+    /* At most 16 x 16 pixels of a block, which give the noise to about 5% */
+    const int step = (blockSize + 15) / 16;
+    std::vector<float> blockBackground(columns * rows), blockRms(columns * rows), validBackground, validRms;
+    std::vector<bool> isValid(columns * rows);
+    for (int row = 0; row < rows; ++row) {
+        for (int column = 0; column < columns; ++column) {
+            float sample[256];
+            size_t n = 0;
+            for (int y = row * blockSize; y < std::min((row + 1) * blockSize, height); y += step) {
+                for (int x = column * blockSize; x < std::min((column + 1) * blockSize, width); x += step) {
+                    const float value = image[(size_t)y * width + x];
+                    if (std::isfinite(value)) {
+                        sample[n++] = value;
+                    }
+                }
+            }
+            const int i = row * columns + column;
+            isValid[i] = n >= 32 && clippedStats(sample, n, &blockBackground[i], &blockRms[i]);
+            if (isValid[i]) {
+                validBackground.push_back(blockBackground[i]);
+                validRms.push_back(blockRms[i]);
+            }
+        }
+    }
+    if (validRms.empty()) {
+        return 1;
+    }
+    const float medianBackground = medianOf(validBackground.data(), validBackground.size());
+    const float medianRms = medianOf(validRms.data(), validRms.size());
+
+    /* A block that is blank, or that stands out from its neighbours because it is full of emission, gets their median */
+    std::vector<float> smoothBackground(columns * rows), smoothRms(columns * rows);
+    for (int row = 0; row < rows; ++row) {
+        for (int column = 0; column < columns; ++column) {
+            float nearBackground[49], nearRms[49];
+            size_t n = 0;
+            for (int reach = 1; reach <= 3 && n == 0; reach += 2) {
+                for (int y = std::max(0, row - reach); y <= std::min(rows - 1, row + reach); ++y) {
+                    for (int x = std::max(0, column - reach); x <= std::min(columns - 1, column + reach); ++x) {
+                        if (isValid[y * columns + x]) {
+                            nearBackground[n] = blockBackground[y * columns + x];
+                            nearRms[n++] = blockRms[y * columns + x];
+                        }
+                    }
+                }
+            }
+            const int i = row * columns + column;
+            const float rms = n ? medianOf(nearRms, n) : medianRms;
+            const bool isNoise = isValid[i] && blockRms[i] < 3 * rms;
+            smoothRms[i] = isNoise ? blockRms[i] : rms;
+            smoothBackground[i] = isNoise ? blockBackground[i] : n ? medianOf(nearBackground, n) : medianBackground;
+        }
+    }
+
+    for (int y = 0; y < height; ++y) {
+        int below, above;
+        float v;
+        blockWeights(y, blockSize, rows, &below, &above, &v);
+        for (int x = 0; x < width; ++x) {
+            int left, right;
+            float u;
+            blockWeights(x, blockSize, columns, &left, &right, &u);
+            const auto interpolate = [&](const std::vector<float>& blocks) {
+                const float lower = blocks[below * columns + left] * (1 - u) + blocks[below * columns + right] * u;
+                const float upper = blocks[above * columns + left] * (1 - u) + blocks[above * columns + right] * u;
+                return lower * (1 - v) + upper * v;
+            };
+            backgroundOut[(size_t)y * width + x] = interpolate(smoothBackground);
+            rmsOut[(size_t)y * width + x] = interpolate(smoothRms);
+        }
+    }
+    return 0;
+}
+
+/* A Gaussian is amp * exp(-((a * dx + b * dy)^2 + (c * dy)^2) / 2). Any a, b and c give a valid ellipse, so the fit needs no limits. */
+struct gaussians2DData {
+    const double *x, *y, *values;
+    size_t n, componentN;
+    /* a, b and c of each component when they are fixed, otherwise NULL */
+    const double* fixedShapes;
+};
+
+static const double SIGMA_TO_FWHM = 2 * sqrt(2 * log(2.0));
+
+/* The backend's image fitting measures the position angle of fwhm x from the y axis, counterclockwise. */
+static void toShape(const double fwhmX, const double fwhmY, const double pa, double* shape) {
+    const double angle = pa * M_PI / 180 + M_PI / 2;
+    const double u = pow(SIGMA_TO_FWHM / fwhmX, 2), v = pow(SIGMA_TO_FWHM / fwhmY, 2);
+    const double xx = u * pow(cos(angle), 2) + v * pow(sin(angle), 2);
+    const double xy = (u - v) * sin(angle) * cos(angle);
+    const double yy = u * pow(sin(angle), 2) + v * pow(cos(angle), 2);
+    shape[0] = sqrt(xx);
+    shape[1] = xy / shape[0];
+    shape[2] = sqrt(std::max(yy - shape[1] * shape[1], 0.0));
+}
+
+/* Gives the major axis as fwhm x, and a position angle from 0 to 180 degrees. */
+static void fromShape(const double* shape, double* ellipse) {
+    const double xx = shape[0] * shape[0], xy = shape[0] * shape[1], yy = shape[1] * shape[1] + shape[2] * shape[2];
+    const double mean = (xx + yy) / 2, difference = hypot((xx - yy) / 2, xy);
+    const double determinant = pow(shape[0] * shape[2], 2);
+    ellipse[0] = SIGMA_TO_FWHM * sqrt((mean + difference) / determinant);
+    ellipse[1] = SIGMA_TO_FWHM / sqrt(mean + difference);
+    const double pa = atan2(-2 * xy, yy - xx) / 2 * 180 / M_PI - 90;
+    ellipse[2] = pa < 0 ? pa + 180 : pa;
+}
+
+int gaussians2DResidual(const gsl_vector* parameters, void* params, gsl_vector* f) {
+    const struct gaussians2DData* d = (struct gaussians2DData*)params;
+    const size_t stride = d->fixedShapes ? 3 : 6;
+    for (size_t i = 0; i < d->n; ++i) {
+        double model = 0;
+        for (size_t j = 0; j < d->componentN; ++j) {
+            const double* p = parameters->data + j * stride;
+            const double* shape = d->fixedShapes ? d->fixedShapes + j * 3 : p + 3;
+            const double dx = d->x[i] - p[1], dy = d->y[i] - p[2];
+            const double s = shape[0] * dx + shape[1] * dy, t = shape[2] * dy;
+            model += p[0] * exp(-0.5 * (s * s + t * t));
+        }
+        gsl_vector_set(f, i, d->values[i] - model);
+    }
+    return GSL_SUCCESS;
+}
+
+int gaussians2DJacobian(const gsl_vector* parameters, void* params, gsl_matrix* J) {
+    const struct gaussians2DData* d = (struct gaussians2DData*)params;
+    const size_t stride = d->fixedShapes ? 3 : 6;
+    for (size_t i = 0; i < d->n; ++i) {
+        for (size_t j = 0; j < d->componentN; ++j) {
+            const double* p = parameters->data + j * stride;
+            const double* shape = d->fixedShapes ? d->fixedShapes + j * 3 : p + 3;
+            const double dx = d->x[i] - p[1], dy = d->y[i] - p[2];
+            const double s = shape[0] * dx + shape[1] * dy, t = shape[2] * dy;
+            const double unit = exp(-0.5 * (s * s + t * t)), value = p[0] * unit;
+            gsl_matrix_set(J, i, j * stride, -unit);
+            gsl_matrix_set(J, i, j * stride + 1, -value * s * shape[0]);
+            gsl_matrix_set(J, i, j * stride + 2, -value * (s * shape[1] + t * shape[2]));
+            if (!d->fixedShapes) {
+                gsl_matrix_set(J, i, j * stride + 3, value * s * dx);
+                gsl_matrix_set(J, i, j * stride + 4, value * s * dy);
+                gsl_matrix_set(J, i, j * stride + 5, value * t * dy);
+            }
+        }
+    }
+    return GSL_SUCCESS;
+}
+
+/* Fits the sum of 2D Gaussians to values at any positions. A component is amp, x, y, fwhm x, fwhm y, pa. Returns the status of GSL, with 0 when the fit converged. */
+int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, const double* values, const int n, const double* components, const int componentN, const int areShapesFixed, double* componentsOut, double* errorsOut, double* residualOut) {
+    const size_t stride = areShapesFixed ? 3 : 6;
+    const size_t p = componentN * stride;
+    /* The default handler of GSL aborts the module */
+    gsl_error_handler_t* previousHandler = gsl_set_error_handler_off();
+
+    std::vector<double> fixedShapes(componentN * 3);
+    gsl_vector* start = gsl_vector_alloc(p);
+    for (size_t j = 0; j < componentN; ++j) {
+        const double* component = components + j * 6;
+        toShape(component[3], component[4], component[5], &fixedShapes[j * 3]);
+        for (size_t k = 0; k < stride; ++k) {
+            gsl_vector_set(start, j * stride + k, k < 3 ? component[k] : fixedShapes[j * 3 + k - 3]);
+        }
+    }
+
+    struct gaussians2DData data = {x, y, values, (size_t)n, (size_t)componentN, areShapesFixed ? fixedShapes.data() : NULL};
+    gsl_multifit_nlinear_fdf fdf = {};
+    fdf.f = gaussians2DResidual;
+    fdf.df = gaussians2DJacobian;
+    fdf.n = n;
+    fdf.p = p;
+    fdf.params = &data;
+    gsl_multifit_nlinear_parameters fdfParams = gsl_multifit_nlinear_default_parameters();
+    gsl_multifit_nlinear_workspace* work = gsl_multifit_nlinear_alloc(gsl_multifit_nlinear_trust, &fdfParams, n, p);
+    gsl_multifit_nlinear_init(start, &fdf, work);
+    int info;
+    const int status = gsl_multifit_nlinear_driver(100, 1e-6, 1e-8, 0, NULL, NULL, &info, work);
+
+    gsl_matrix* covariance = gsl_matrix_alloc(p, p);
+    gsl_multifit_nlinear_covar(gsl_multifit_nlinear_jac(work), 0, covariance);
+    const gsl_vector* residual = gsl_multifit_nlinear_residual(work);
+    const gsl_vector* result = gsl_multifit_nlinear_position(work);
+    double squares = 0;
+    for (size_t i = 0; i < n; ++i) {
+        residualOut[i] = gsl_vector_get(residual, i);
+        squares += residualOut[i] * residualOut[i];
+    }
+    const double variance = n > p ? squares / (n - p) : NAN;
+
+    for (size_t j = 0; j < componentN; ++j) {
+        const size_t first = j * stride;
+        double* component = componentsOut + j * 6;
+        double* errors = errorsOut + j * 6;
+        for (size_t k = 0; k < 3; ++k) {
+            component[k] = gsl_vector_get(result, first + k);
+            errors[k] = sqrt(variance * gsl_matrix_get(covariance, first + k, first + k));
+        }
+        if (areShapesFixed) {
+            std::copy(components + j * 6 + 3, components + j * 6 + 6, component + 3);
+            std::fill(errors + 3, errors + 6, 0.0);
+            continue;
+        }
+        const double* shape = result->data + first + 3;
+        fromShape(shape, component + 3);
+        /* How the axes and the angle change with each parameter of the shape gives their errors */
+        double changes[3][3];
+        for (size_t k = 0; k < 3; ++k) {
+            const double delta = 1e-6 * (fabs(shape[0]) + fabs(shape[1]) + fabs(shape[2]));
+            double moved[3] = {shape[0], shape[1], shape[2]};
+            moved[k] += delta;
+            fromShape(moved, changes[k]);
+            for (size_t axis = 0; axis < 3; ++axis) {
+                double change = changes[k][axis] - component[3 + axis];
+                /* The angle repeats after half a turn */
+                change -= axis == 2 ? 180 * round(change / 180) : 0;
+                changes[k][axis] = change / delta;
+            }
+        }
+        for (size_t axis = 0; axis < 3; ++axis) {
+            double sum = 0;
+            for (size_t k = 0; k < 3; ++k) {
+                for (size_t l = 0; l < 3; ++l) {
+                    sum += changes[k][axis] * changes[l][axis] * gsl_matrix_get(covariance, first + 3 + k, first + 3 + l);
+                }
+            }
+            errors[3 + axis] = sqrt(variance * std::max(sum, 0.0));
+        }
+    }
+
+    gsl_matrix_free(covariance);
+    gsl_multifit_nlinear_free(work);
+    gsl_vector_free(start);
+    gsl_set_error_handler(previousHandler);
+    return status;
 }
 
 }

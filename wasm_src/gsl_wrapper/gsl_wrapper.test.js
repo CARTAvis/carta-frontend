@@ -163,3 +163,125 @@ describe("Savitzky-Golay smoothing", () => {
         }
     });
 });
+
+/** Repeatable normal noise, by Box-Muller on a linear congruential generator */
+const createNoise = () => {
+    let seed = 1;
+    const uniform = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+    };
+    return () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
+};
+
+describe("noise map", () => {
+    const width = 256;
+    const height = 192;
+    const createImage = getValue => Float32Array.from({length: width * height}, (_, i) => getValue(i % width, Math.floor(i / width)));
+
+    test("follows noise and background that vary across the image", () => {
+        const noise = createNoise();
+        const {background, rms} = GSL.noiseMap(createImage((x, y) => (x < 128 ? 1 : 4) * noise() + y / 100), width, height);
+        const row = 96 * width;
+        expect(rms[row + 32]).toBeGreaterThan(0.85);
+        expect(rms[row + 32]).toBeLessThan(1.15);
+        expect(rms[row + 224]).toBeGreaterThan(3.4);
+        expect(rms[row + 224]).toBeLessThan(4.6);
+        expect(Math.abs(background[16 * width + 32] - 0.16)).toBeLessThan(0.3);
+        expect(Math.abs(background[176 * width + 32] - 1.76)).toBeLessThan(0.3);
+    });
+
+    test("bright sources and blank areas don't change the noise around them", () => {
+        const noise = createNoise();
+        const image = createImage((x, y) => (x > 200 ? NaN : noise() + 1000 * Math.exp(-((x - 100) ** 2 + (y - 96) ** 2) / 30)));
+        const {background, rms} = GSL.noiseMap(image, width, height);
+        expect(rms.every(value => value > 0.6 && value < 1.5)).toBe(true);
+        expect(background.every(value => Math.abs(value) < 0.6)).toBe(true);
+    });
+
+    test("a block that is full of emission gets the noise of its neighbours", () => {
+        const noise = createNoise();
+        const isInBlock = (x, y) => x >= 96 && x < 128 && y >= 64 && y < 96;
+        const {background, rms} = GSL.noiseMap(createImage((x, y) => noise() + (isInBlock(x, y) ? 100 + 50 * Math.sin(x) : 0)), width, height);
+        expect(rms[80 * width + 112]).toBeLessThan(1.5);
+        expect(Math.abs(background[80 * width + 112])).toBeLessThan(0.6);
+    });
+
+    test("there is no map of a blank or constant image", () => {
+        expect(GSL.noiseMap(createImage(() => NaN), width, height)).toBeNull();
+        expect(GSL.noiseMap(createImage(() => 3), width, height)).toBeNull();
+    });
+});
+
+describe("2D Gaussian fit", () => {
+    const FWHM_TO_SIGMA = 1 / Math.sqrt(8 * Math.log(2));
+    /** The model of the backend's image fitting, with the angle from the y axis, counterclockwise */
+    const getValue = ({amp, center, fwhm, pa}, x, y) => {
+        const angle = (pa * Math.PI) / 180;
+        const [dx, dy] = [x - center.x, y - center.y];
+        const along = -dx * Math.sin(angle) + dy * Math.cos(angle);
+        const across = dx * Math.cos(angle) + dy * Math.sin(angle);
+        return amp * Math.exp(-0.5 * ((along / (fwhm.x * FWHM_TO_SIGMA)) ** 2 + (across / (fwhm.y * FWHM_TO_SIGMA)) ** 2));
+    };
+    const createPixels = (components, noise = () => 0) => {
+        const [x, y, values] = [[], [], []];
+        for (let i = 0; i < 40 * 30; i++) {
+            x.push(i % 40);
+            y.push(Math.floor(i / 40));
+            values.push(components.reduce((sum, component) => sum + getValue(component, x[i], y[i]), noise()));
+        }
+        return [x, y, values];
+    };
+    const expectComponent = (actual, expected, tolerance) => {
+        expect(Math.abs(actual.amp - expected.amp)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.center.x - expected.center.x)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.center.y - expected.center.y)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.fwhm.x - expected.fwhm.x)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.fwhm.y - expected.fwhm.y)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.pa - expected.pa)).toBeLessThan(tolerance);
+    };
+
+    test.each([0, 30, 90, 150])("recovers two blended sources at a position angle of %d degrees", pa => {
+        const truth = [
+            {amp: 10, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa},
+            {amp: 6, center: {x: 23.7, y: 15.9}, fwhm: {x: 7, y: 4}, pa: 60}
+        ];
+        const start = truth.map(({amp, center}) => ({amp: amp * 0.8, center: {x: center.x + 0.7, y: center.y - 0.5}, fwhm: {x: 6, y: 6}, pa: 0}));
+        const {components, residual, hasConverged} = GSL.fitGaussians2D(...createPixels(truth), start);
+        expect(hasConverged).toBe(true);
+        // An angle of 0 is the same as one of 180
+        components[0].pa = pa === 0 && components[0].pa > 90 ? components[0].pa - 180 : components[0].pa;
+        components.forEach((component, i) => expectComponent(component, truth[i], 1e-3));
+        expect(Math.max(...residual.map(Math.abs))).toBeLessThan(1e-3);
+    });
+
+    test("the errors match the scatter of repeated fits", () => {
+        const noise = createNoise();
+        const truth = {amp: 20, center: {x: 20, y: 15}, fwhm: {x: 9, y: 5}, pa: 30};
+        const toValues = ({amp, center, fwhm, pa}) => [amp, center.x, center.y, fwhm.x, fwhm.y, pa];
+        const fits = Array.from({length: 200}, () => GSL.fitGaussians2D(...createPixels([truth], noise), [truth]));
+        toValues(truth).forEach((expected, k) => {
+            const scatter = Math.sqrt(fits.reduce((sum, {components}) => sum + (toValues(components[0])[k] - expected) ** 2, 0) / fits.length);
+            const error = fits.reduce((sum, {errors}) => sum + toValues(errors[0])[k], 0) / fits.length;
+            expect(error / scatter).toBeGreaterThan(0.8);
+            expect(error / scatter).toBeLessThan(1.25);
+        });
+    });
+
+    test("a fixed shape is kept", () => {
+        const truth = {amp: 10, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa: 30};
+        const {components, errors} = GSL.fitGaussians2D(...createPixels([truth]), [{...truth, amp: 5, center: {x: 16, y: 14}}], true);
+        expectComponent(components[0], truth, 1e-3);
+        expect(errors[0].fwhm).toEqual({x: 0, y: 0});
+    });
+
+    test("input that can't be fitted gives null, and the next fit still works", () => {
+        const truth = {amp: 10, center: {x: 15, y: 14}, fwhm: {x: 9, y: 5}, pa: 30};
+        const [x, y, values] = createPixels([truth]);
+        expect(GSL.fitGaussians2D(x.slice(0, 5), y.slice(0, 5), values.slice(0, 5), [truth])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values.with(3, NaN), [truth])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values, [{...truth, fwhm: {x: 0, y: 5}}])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values, [])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values, [truth])).not.toBeNull();
+    });
+});

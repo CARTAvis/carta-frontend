@@ -1,6 +1,15 @@
 declare var Module: any;
 declare var addOnPostRun: any;
 
+interface Gaussian2D {
+    amp: number;
+    center: {x: number; y: number};
+    /** Full widths at half maximum */
+    fwhm: {x: number; y: number};
+    /** Position angle in degrees */
+    pa: number;
+}
+
 addOnPostRun(function () {
     // Move all cwrap calls here
     Module.linearRegression = Module.cwrap("linearRegression", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number"]);
@@ -10,6 +19,8 @@ addOnPostRun(function () {
     Module.filterDecimation = Module.cwrap("filterDecimation", "number", ["number", "number", "number", "number", "number"]);
     Module.filterBinning = Module.cwrap("filterBinning", "number", ["number", "number", "number", "number"]);
     Module.filterSavitzkyGolay = Module.cwrap("filterSavitzkyGolay", "number", ["number", "number", "number", "number", "number", "number"]);
+    Module.fittingGaussians2D = Module.cwrap("fittingGaussians2D", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
+    Module.noiseMapRaw = Module.cwrap("noiseMap", "number", ["number", "number", "number", "number", "number", "number"]);
     Module.fittingGaussian = Module.cwrap("fitting", "string", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
 
     // Move all function definitions that use cwrapped functions here
@@ -275,6 +286,63 @@ addOnPostRun(function () {
         Module._free(Module.resultIntegral);
         Module._free(Module.resultResidual);
         return result;
+    };
+
+    /**
+     * Measures the background and the noise around each pixel of an image, in blocks that are at most 256 pixels of it
+     * each, and interpolates between the blocks. Sources are clipped away. NaN pixels are left out.
+     *
+     * @param blockSize - the width of a block in pixels. It should be a few times wider than the sources.
+     * @returns the two maps, or null when the image is blank or constant.
+     */
+    Module.noiseMap = function (image: Float32Array, width: number, height: number, blockSize: number = 32): {background: Float32Array; rms: Float32Array} | null {
+        if (!image || !(width > 0) || !(height > 0) || image.length !== width * height || !(blockSize >= 6)) {
+            return null;
+        }
+        const bytes = image.length * 4;
+        const pointer = Module._malloc(3 * bytes);
+        Module.HEAPF32.set(image, pointer / 4);
+        const status = Module.noiseMapRaw(pointer, width, height, Math.round(blockSize), pointer + bytes, pointer + 2 * bytes);
+        // The heap can have moved, so take the views now.
+        const getMap = (index: number) => new Float32Array(Module.HEAPF32.buffer, pointer + index * bytes, image.length).slice();
+        const result = status ? null : {background: getMap(1), rms: getMap(2)};
+        Module._free(pointer);
+        return result;
+    };
+
+    /**
+     * Fits the sum of one or more 2D Gaussians to pixels. The pixels can be any set, and need not fill a rectangle.
+     * There is no background term, so subtract the background first.
+     *
+     * A component has the fields and units of `CARTA.GaussianComponent`, which the image fitting of the backend uses: `fwhm.x`
+     * is the axis at the angle `pa`, in degrees from the y axis, counterclockwise. The result has the major axis as `fwhm.x`.
+     * The errors assume that the noise of each pixel is independent. In an image with a beam they are too small.
+     *
+     * @param components - the initial values.
+     * @param areShapesFixed - whether to keep `fwhm` and `pa`, and fit only the center and the amplitude.
+     * @returns null when the input is not valid, or has fewer pixels than parameters.
+     */
+    Module.fitGaussians2D = function (x: ArrayLike<number>, y: ArrayLike<number>, values: ArrayLike<number>, components: Gaussian2D[], areShapesFixed: boolean = false) {
+        const n = values?.length;
+        const initial = (components ?? []).flatMap(({amp, center, fwhm, pa}) => [amp, center.x, center.y, fwhm.x, fwhm.y, pa]);
+        const input = Float64Array.from([x, y, values].flatMap(array => Array.from(array ?? [])).concat(initial));
+        const isValid = x?.length === n && y?.length === n && initial.length > 0 && n >= components.length * (areShapesFixed ? 3 : 6);
+        if (!isValid || !input.every(isFinite) || !components.every(({fwhm}) => fwhm.x > 0 && fwhm.y > 0)) {
+            return null;
+        }
+        const pointer = Module._malloc((input.length + 2 * initial.length + n) * 8);
+        Module.HEAPF64.set(input, pointer / 8);
+        const at = (index: number) => pointer + index * 8;
+        const end = input.length;
+        const status = Module.fittingGaussians2D(at(0), at(n), at(2 * n), n, at(3 * n), components.length, areShapesFixed ? 1 : 0, at(end), at(end + initial.length), at(end + 2 * initial.length));
+        const output = new Float64Array(Module.HEAPF64.buffer, at(end), 2 * initial.length + n).slice();
+        Module._free(pointer);
+        const toComponents = (first: number): Gaussian2D[] =>
+            components.map((_, i) => {
+                const [amp, centerX, centerY, fwhmX, fwhmY, pa] = output.subarray(first + i * 6);
+                return {amp, center: {x: centerX, y: centerY}, fwhm: {x: fwhmX, y: fwhmY}, pa};
+            });
+        return {components: toComponents(0), errors: toComponents(initial.length), residual: output.slice(2 * initial.length), hasConverged: status === 0};
     };
 
     console.log("GSL WebAssembly module loaded");

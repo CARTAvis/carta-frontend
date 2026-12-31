@@ -11,7 +11,7 @@ A snippet is the body of an async JavaScript function that runs in the CARTA pag
 - `enums`: the enums of the frontend
 - `utils`: the utility functions and constants of the frontend, from `src/utilities/`
 - `CARTA`: the messages and enums of the protocol, such as `CARTA.RegionType`
-- `AST`: the WebAssembly module that CARTA uses for coordinates
+- `GSL` and `AST`: the WebAssembly modules that CARTA uses for statistics and fits, and for coordinates
 - `parameters`: arguments from the URL, `{}` when there are none
 
 There is no stable, documented API behind `app`. It is the frontend's own store, and it changes between versions. So look up each function before you use it, and don't write one from memory.
@@ -34,7 +34,7 @@ Read the version that the user runs. `app.frontendVersion` gives it in the brows
     DIR=~/.cache/carta-snippet/$REF
     if [ ! -d "$DIR" ]; then
         git -c advice.detachedHead=false clone -q --depth 1 --branch "$REF" --filter=blob:none --sparse https://github.com/CARTAvis/carta-frontend.git "$DIR"
-        git -C "$DIR" sparse-checkout set src
+        git -C "$DIR" sparse-checkout set src wasm_src
     else
         git -C "$DIR" fetch -q --depth 1 origin "$REF" && git -C "$DIR" reset -q --hard FETCH_HEAD
     fi
@@ -55,8 +55,9 @@ Read the version that the user runs. `app.frontendVersion` gives it in the brows
 | Examples                                                | `src/stores/Snippet/ExampleSnippets.ts`                            |
 | Messages in the log                                     | `src/stores/LogStore/LogStore.ts`                                  |
 | Constants, such as lists of colour maps                 | `src/utilities/`                                                   |
+| Fits, smoothing and noise                               | `wasm_src/gsl_wrapper/post.ts`                                     |
 
-`app.ui`, `app.hooks` and `parameters` are newer than 6.1.0-beta.1. If `src/stores/CustomUI` and `src/stores/Hook` are missing, that version doesn't have them. The same goes for `CARTA`, `AST` and the functions under [Data](#data), if `src/stores/RegionData` is missing.
+`app.ui`, `app.hooks` and `parameters` are newer than 6.1.0-beta.1. If `src/stores/CustomUI` and `src/stores/Hook` are missing, that version doesn't have them. The same goes for `CARTA`, `GSL`, `AST` and the functions under [Data](#data), if `src/stores/RegionData` is missing.
 
 ## Look around in a running CARTA
 
@@ -135,7 +136,57 @@ These functions give data to a snippet without an open widget:
 
 They throw an error when the image or the region is closed before the data arrives, and `getPixels` also when the channel changes. `getSpectralProfile(0)` gives the profile of the pixel that the cursor is on when you call it. It throws an error when the cursor is outside the image, or when CARTA moves on to another pixel before the profile arrives. The pixels come from the compressed tiles that CARTA shows, so they are good for finding and fitting sources. Use `getRegionStats` for exact values.
 
-`utils.traceContours(data, width, height, level)` gives the outlines of the areas above a level, and `utils.simplifyPolygon` leaves out the points that an outline doesn't need. They count positions from the centre of the first pixel, as `getPixels` does.
+To analyse pixels, use `GSL.noiseMap` for the background and the noise around each pixel, `GSL.fitGaussians2D` for one or more sources, and `utils.traceContours` with `utils.simplifyPolygon` for outlines. They count positions from the centre of the first pixel, as `getPixels` does. This finds the sources in the view, fits each one, and lists them in a catalog:
+
+```javascript
+const frame = app.activeFrame;
+const {data, width, height, x, y, mip} = await frame.getPixels();
+const noise = GSL.noiseMap(data, width, height);
+if (!noise) {
+    app.alertStore.showAlert("There is nothing to measure in this view.");
+    return;
+}
+const {background, rms} = noise;
+const signal = data.map((value, i) => value - background[i]);
+const significance = signal.map((value, i) => value / rms[i]);
+
+const sources = [];
+for (const outline of utils.traceContours(significance, width, height, 7)) {
+    const {minPoint, maxPoint} = utils.minMax2D(outline);
+    const [px, py, values] = [[], [], []];
+    for (let row = Math.max(0, Math.floor(minPoint.y) - 1); row <= Math.min(height - 1, maxPoint.y + 1); row++) {
+        for (let column = Math.max(0, Math.floor(minPoint.x) - 1); column <= Math.min(width - 1, maxPoint.x + 1); column++) {
+            const value = signal[row * width + column];
+            if (isFinite(value)) {
+                px.push(column);
+                py.push(row);
+                values.push(value);
+            }
+        }
+    }
+    const size = utils.subtract2D(maxPoint, minPoint);
+    const start = {amp: values.reduce((a, b) => Math.max(a, b), 0), center: utils.midpoint2D(minPoint, maxPoint), fwhm: size, pa: 0};
+    const fit = GSL.fitGaussians2D(px, py, values, [start]);
+    if (fit?.hasConverged) {
+        sources.push(fit.components[0]);
+    }
+}
+if (sources.length) {
+    const column = (name, units, getValue) => ({name, units, data: sources.map(getValue)});
+    await app.addCatalog(
+        "Sources",
+        [
+            column("x", "pix", ({center}) => x + center.x * mip),
+            column("y", "pix", ({center}) => y + center.y * mip),
+            column("peak", frame.headerUnit, ({amp}) => amp),
+            column("major", "pix", ({fwhm}) => fwhm.x * mip),
+            column("minor", "pix", ({fwhm}) => fwhm.y * mip),
+            column("pa", "deg", ({pa}) => pa)
+        ],
+        {frame, x: "x", y: "y"}
+    );
+}
+```
 
 ## Widgets, dialogs and forms
 
