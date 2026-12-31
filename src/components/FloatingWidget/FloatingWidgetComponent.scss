@@ -50,7 +50,7 @@ $shadow-color: rgba($blue2, 0.1);
         &.selected {
             color: $selected-title-color;
             &.#{$ns}-dark {
-                color: $blue5;
+                color: $selected-title-color-dark;
             }
         }
 

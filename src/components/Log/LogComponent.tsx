@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {observer} from "mobx-react";
 
 import {HelpType} from "enums";
-import {type DefaultWidgetConfig, LogStore, type WidgetProps} from "stores";
+import {AppStore, type DefaultWidgetConfig, LogStore, type WidgetProps} from "stores";
 
 import {LogEntryList} from "./LogEntryList";
 
@@ -43,14 +43,15 @@ export class LogComponent extends React.Component<WidgetProps> {
     };
 
     private colorFromSeverity(severity: CARTA.ErrorSeverity): string {
+        const {isDarkTheme} = AppStore.Instance;
         switch (severity) {
             case CARTA.ErrorSeverity.WARNING:
-                return Colors.ORANGE3;
+                return isDarkTheme ? Colors.ORANGE5 : Colors.ORANGE2;
             case CARTA.ErrorSeverity.ERROR:
             case CARTA.ErrorSeverity.CRITICAL:
-                return Colors.RED3;
+                return isDarkTheme ? Colors.RED5 : Colors.RED2;
             default:
-                return Colors.GRAY1;
+                return isDarkTheme ? Colors.GRAY4 : Colors.GRAY1;
         }
     }
 

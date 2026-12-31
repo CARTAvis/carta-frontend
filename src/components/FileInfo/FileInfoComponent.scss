@@ -49,7 +49,7 @@
             }
 
             .header-comment {
-                color: rgba(0, 0, 0, 0.5);
+                color: rgba(0, 0, 0, 0.6);
                 font-style: italic;
             }
 
@@ -99,8 +99,12 @@
 }
 
 .#{$ns}-dark {
+    .header-name {
+        color: $blue5 !important;
+    }
+
     .header-comment {
-        color: $pt-dark-text-color-disabled !important;
+        color: $pt-dark-text-color-muted !important;
     }
 
     .info-highlight {
