@@ -280,6 +280,7 @@ export class FrameStore {
     private dirAxisSize: number = -1;
     private dirAxisFormat: string = "";
     private depthAxisFormat: string = "";
+    private hasNoCoordinates = false;
 
     public requiredFrameViewForRegionRender: FrameView;
 
@@ -506,6 +507,11 @@ export class FrameStore {
 
     @computed get isNormalImage(): boolean {
         return !this.isPVImage && !this.isUVImage && !this.isSwappedZ && !this.isMixedPlane;
+    }
+
+    /** Whether the image has world coordinates that the sky systems do not change, such as those of a PV or UV image or a waterfall. It shows them, or its pixels. */
+    get hasOnlyOwnWorldCoordinates(): boolean {
+        return !this.isNormalImage && !this.hasNoCoordinates;
     }
 
     /** Whether the pixels are square. Those of an image without coordinates are, because it is shown so. Regions can be rotated only on such an image. */
@@ -2066,6 +2072,7 @@ export class FrameStore {
         if (!this.wcsInfo) {
             this.logStore.addWarning(`Problem processing headers in file ${this.filename} for AST`, ["ast"]);
             this.wcsInfo = AST.initDummyFrame();
+            this.hasNoCoordinates = true;
         }
 
         const [unit1, unit2] = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.unit);

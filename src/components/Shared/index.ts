@@ -34,6 +34,7 @@ export * from "./ShortName/ShortName";
 export * from "./Slider/Slider";
 export * from "./SmoothingSettings/SmoothingSettingsComponent";
 export * from "./SpectralSettings/SpectralSettingsComponent";
+export * from "./SystemSelect/SystemSelect";
 export * from "./Tables/FilterableTableComponent";
 export * from "./Tables/SimpleTableComponent";
 export * from "./TimeSettings/TimeSettingsComponent";

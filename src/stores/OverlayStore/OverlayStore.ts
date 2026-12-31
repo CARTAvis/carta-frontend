@@ -228,6 +228,8 @@ export class OverlayGlobalSettings {
     @observable color: string;
     @observable tolerance: number = 2; // percentage
     @observable system: SystemType = SystemType.Auto;
+    /** What {@link chooseSystem} goes back to from pixels */
+    private systemBeforeImage: SystemType = SystemType.Auto;
 
     // We need this so that we know what to do if it's set to native
     @observable defaultSystem: SystemType = SystemType.Auto;
@@ -335,17 +337,42 @@ export class OverlayGlobalSettings {
         this.labelType = labelType;
     }
 
+    /** The system that the image shows. The chosen one can be a sky system that does not change the image. */
+    getShownSystem(frame: FrameStore | null | undefined): SystemType {
+        return frame?.hasOnlyOwnWorldCoordinates && this.system !== SystemType.Image ? SystemType.Auto : this.system;
+    }
+
+    canChooseSystem(system: SystemType, frame: FrameStore | null | undefined): boolean {
+        return !frame?.hasOnlyOwnWorldCoordinates || system === SystemType.Auto || system === SystemType.Image;
+    }
+
+    /** Sets the system that the user chose for an image. The system belongs to all images, so an image that sky systems do not change keeps the one of the others. */
+    async chooseSystem(system: SystemType, frame: FrameStore | null | undefined) {
+        if (frame?.hasOnlyOwnWorldCoordinates && system === SystemType.Auto) {
+            system = this.system === SystemType.Image ? this.systemBeforeImage : this.system;
+        }
+        await this.setSystem(system);
+    }
+
+    /** Sets the system without a question, for example that of a workspace. */
+    @action restoreSystem(system: SystemType) {
+        this.system = system;
+        this.systemBeforeImage = SystemType.Auto;
+    }
+
     @action async setSystem(system: SystemType) {
         const frames = AppStore.Instance.frames;
         if ((this.system === SystemType.Image) !== (system === SystemType.Image) && frames.map(f => f.spatialReference !== null).includes(true)) {
             const didConfirm = await AlertStore.Instance.showInteractiveAlert("Switching system between world and image coordinates will disable spatial matching.");
-            if (didConfirm) {
-                frames.forEach(f => f.clearSpatialReference());
-                this.system = system;
+            if (!didConfirm) {
+                return;
             }
-        } else {
-            this.system = system;
+            frames.forEach(f => f.clearSpatialReference());
         }
+        if (system === SystemType.Image && this.system !== SystemType.Image) {
+            this.systemBeforeImage = this.system;
+        }
+        this.system = system;
     }
 
     @action setDefaultSystem(system: SystemType) {
@@ -1536,7 +1563,7 @@ export class OverlaySettings {
             system = SystemType.Auto;
             problems.push("Showed the WCS overlay in automatic coordinates instead of image coordinates, because the images are matched spatially");
         }
-        this.global.system = system;
+        this.global.restoreSystem(system);
         const hasSavedDefaults = this.applySavedDefaults(global);
         // Formats saved in image coordinates do not belong to the world coordinates shown instead.
         const isSavedSystemShown = system === validOr<SystemType>(global?.system, OVERLAY_SETTING_RULES.global.system, SystemType.Auto);

@@ -22,7 +22,7 @@ describe("region forms in an image rotated by 90 degrees", () => {
         rs.spyOn(AST, "getWCSValueFromFormattedString").mockImplementation(((_transform: unknown, point: {x: string; y: string}) => ({x: Number(point.x), y: Number(point.y)})) as any);
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             imageRatio: 1,
-            overlaySettings: {isImgCoordinates: false, global: {}, numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}}
+            overlaySettings: {isImgCoordinates: false, global: {getShownSystem: () => "AUTO", canChooseSystem: () => true}, numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}}
         } as unknown as AppStore);
     });
 

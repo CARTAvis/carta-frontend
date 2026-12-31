@@ -87,7 +87,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
     };
 
     handleCoordinateSystemClicked = (coordinateSystem: SystemType) => {
-        AppStore.Instance.overlaySettings.global.setSystem(coordinateSystem);
+        AppStore.Instance.overlaySettings.global.chooseSystem(coordinateSystem, this.props.frame);
         this.props.frame.updateOffsetCenter();
     };
 
@@ -198,18 +198,15 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
             </Menu>
         );
 
-        const coordinateSystem = overlay.global.system;
+        const coordinateSystem = overlay.global.getShownSystem(frame);
+        const isFormatDisabled = !overlay.isWcsCoordinates || frame.isOffsetCoord || frame.hasOnlyOwnWorldCoordinates;
 
         const isDegrees = overlay.numbers.formatTypeX === NumberFormatType.Degrees;
         const coordinateSystemMenu = (
             <Menu>
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Auto)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Auto)} />
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.FK5)} onClick={() => this.handleCoordinateSystemClicked(SystemType.FK5)} />
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.FK4)} onClick={() => this.handleCoordinateSystemClicked(SystemType.FK4)} />
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Galactic)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Galactic)} />
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Ecliptic)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Ecliptic)} />
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.ICRS)} onClick={() => this.handleCoordinateSystemClicked(SystemType.ICRS)} />
-                <MenuItem text={ToolbarComponent.CoordinateSystemName.get(SystemType.Image)} onClick={() => this.handleCoordinateSystemClicked(SystemType.Image)} />
+                {Array.from(ToolbarComponent.CoordinateSystemName, ([system, name]) => (
+                    <MenuItem key={system} text={name} disabled={!overlay.global.canChooseSystem(system, frame)} onClick={() => this.handleCoordinateSystemClicked(system)} />
+                ))}
                 <MenuDivider title="Format" />
                 {[
                     {text: "Degrees", isActive: isDegrees, x: NumberFormatType.Degrees, y: NumberFormatType.Degrees},
@@ -219,8 +216,8 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                         key={text}
                         text={text}
                         // The unit of offset coordinates follows the size of the view.
-                        icon={isActive && !frame.isOffsetCoord ? "tick" : "blank"}
-                        disabled={!overlay.isWcsCoordinates || frame.isOffsetCoord}
+                        icon={isActive && !frame.isOffsetCoord && !frame.hasOnlyOwnWorldCoordinates ? "tick" : "blank"}
+                        disabled={isFormatDisabled}
                         onClick={() => {
                             overlay.numbers.setFormatX(x);
                             overlay.numbers.setFormatY(y);
@@ -498,7 +495,11 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
                                             </span>
                                         }
                                     >
-                                        <AnchorButton disabled={!frame.isValidWcs} text={<WholePixelText text={ToolbarComponent.CoordinateSystemName.get(coordinateSystem)} />} data-testid="overlay-coordinate-button" />
+                                        <AnchorButton
+                                            disabled={!frame.isValidWcs && !frame.hasOnlyOwnWorldCoordinates}
+                                            text={<WholePixelText text={ToolbarComponent.CoordinateSystemName.get(coordinateSystem)} />}
+                                            data-testid="overlay-coordinate-button"
+                                        />
                                     </Tooltip>
                                 </PopoverNext>
                             </>

@@ -131,7 +131,7 @@ describe("ImageViewSettingsPanelComponent center outside the sky", () => {
         };
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             activeFrame,
-            overlaySettings: {...realApp.overlaySettings, global: {...realApp.overlaySettings.global, system: SystemType.ICRS, isValidWcs: true}},
+            overlaySettings: {...realApp.overlaySettings, global: {...realApp.overlaySettings.global, system: SystemType.ICRS, isValidWcs: true, getShownSystem: () => SystemType.ICRS, canChooseSystem: () => true}},
             preferenceStore: realApp.preferenceStore,
             imageViewConfigStore,
             channelMapStore: {isChannelMapEnabled: false},
@@ -167,7 +167,7 @@ describe("ImageViewSettingsPanelComponent coordinate system", () => {
     test.each([
         ["is enabled for an image with world coordinates", {isNormalImage: true, isValidWcs: true}, false],
         ["is disabled for an image without world coordinates, while another image has them", {isNormalImage: true, isValidWcs: false}, true],
-        ["is enabled for a PV image", {isNormalImage: false, isPVImage: true, isValidWcs: false}, false]
+        ["is enabled for a PV image", {isNormalImage: false, isPVImage: true, isValidWcs: false, hasOnlyOwnWorldCoordinates: true}, false]
     ])("%s", (_name, activeFrame, isDisabled) => {
         rs.spyOn(axios, "get").mockResolvedValue({data: []});
         const realApp = AppStore.Instance;

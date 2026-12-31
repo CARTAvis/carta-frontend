@@ -1,9 +1,10 @@
 import * as React from "react";
-import {HTMLSelect, Radio, RadioGroup} from "@blueprintjs/core";
+import {Radio, RadioGroup} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
-import {CoordinateMode, SystemType} from "enums";
-import {AppStore} from "stores";
+import {CoordinateMode} from "enums";
+
+import {SystemSelect} from "../SystemSelect/SystemSelect";
 
 import "./CoordinateComponent.scss";
 
@@ -23,12 +24,7 @@ export class CoordinateComponent extends React.Component<ICoordinateComponentPro
                     <Radio data-testid={this.props["data-testid"] ? `${this.props["data-testid"]}-image-radio` : undefined} label={CoordinateMode.Image} value={CoordinateMode.Image} />
                     <Radio data-testid={this.props["data-testid"] ? `${this.props["data-testid"]}-world-radio` : undefined} label={CoordinateMode.World} value={CoordinateMode.World} />
                 </RadioGroup>
-                <HTMLSelect
-                    data-testid={this.props["data-testid"] ? `${this.props["data-testid"]}-system-select` : undefined}
-                    options={Object.keys(SystemType).map(key => ({label: key, value: SystemType[key]}))}
-                    value={AppStore.Instance.overlaySettings.global.system}
-                    onChange={ev => AppStore.Instance.overlaySettings.global.setSystem(ev.currentTarget.value as SystemType)}
-                />
+                <SystemSelect data-testid={this.props["data-testid"] ? `${this.props["data-testid"]}-system-select` : undefined} />
             </div>
         );
     }

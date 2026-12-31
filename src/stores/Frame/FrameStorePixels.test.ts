@@ -88,7 +88,7 @@ describe("the coordinate system Image", () => {
     const {global} = AppStore.Instance.overlaySettings;
 
     afterEach(() => {
-        runInAction(() => (global.system = SystemType.Auto));
+        runInAction(() => global.restoreSystem(SystemType.Auto));
         AppStore.Instance.overlaySettings.clearDefaults();
     });
 
@@ -109,7 +109,7 @@ describe("the coordinate system Image", () => {
                 openSky();
             }
             const frame = open();
-            expect(frame.isNormalImage).toBe(false);
+            expect([frame.isNormalImage, frame.hasOnlyOwnWorldCoordinates]).toEqual([false, true]);
             runInAction(() => (frame.cursorInfo = frame.getCursorInfo({x: 4, y: 5})));
             const before = drawn(frame);
             const cursor = frame.cursorInfo?.infoWCS;
@@ -147,5 +147,41 @@ describe("the coordinate system Image", () => {
         expect(drawn(frame)).toEqual(inPixels);
         await global.setSystem(SystemType.Auto);
         expect(drawn(frame).ticks[1]).toBe("1.005");
+    });
+
+    describe("in the menus", () => {
+        test("a PV image has only its own coordinates and pixels, and keeps the sky system of the others", async () => {
+            const [sky, pv] = [openSky(), openPv()];
+            const choices = (frame: FrameStore) => Object.values(SystemType).filter(system => global.canChooseSystem(system, frame));
+            expect(choices(sky)).toHaveLength(7);
+            expect(choices(pv)).toEqual([SystemType.Auto, SystemType.Image]);
+
+            await global.chooseSystem(SystemType.FK5, sky);
+            expect([global.getShownSystem(sky), global.getShownSystem(pv)]).toEqual([SystemType.FK5, SystemType.Auto]);
+            await global.chooseSystem(SystemType.Auto, pv);
+            expect(global.system).toBe(SystemType.FK5);
+
+            await global.chooseSystem(SystemType.Image, pv);
+            expect([global.getShownSystem(sky), global.getShownSystem(pv)]).toEqual([SystemType.Image, SystemType.Image]);
+            await global.chooseSystem(SystemType.Auto, pv);
+            expect(global.system).toBe(SystemType.FK5);
+
+            await global.chooseSystem(SystemType.Auto, sky);
+            expect(global.system).toBe(SystemType.Auto);
+        });
+
+        test("a PV image goes back to Auto from the pixels of a workspace", async () => {
+            const pv = openPv();
+            await global.setSystem(SystemType.FK5);
+            await global.setSystem(SystemType.Image);
+            global.restoreSystem(SystemType.Image);
+            await global.chooseSystem(SystemType.Auto, pv);
+            expect(global.system).toBe(SystemType.Auto);
+        });
+
+        test("an image without coordinates has no choice of its own", () => {
+            const frame = openImage([OFFSET, FREQ], {spatialX: 1, spectral: 2}, undefined, "");
+            expect([frame.isPVImage, frame.hasOnlyOwnWorldCoordinates]).toEqual([true, false]);
+        });
     });
 });

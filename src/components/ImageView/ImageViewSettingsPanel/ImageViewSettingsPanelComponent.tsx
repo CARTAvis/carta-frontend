@@ -4,7 +4,7 @@ import classNames from "classnames";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
 
-import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, ImageSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
+import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, ImageSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent, SystemSelect} from "components/Shared";
 import {
     BeamOverlayMode,
     BeamType,
@@ -288,11 +288,12 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
         const disabledIfExterior = !isInterior && "Does not apply to exterior labelling.";
         // The settings are for all images, but they have no effect on an image without world coordinates.
         const isFrameWithoutWcs = Boolean(frame?.isNormalImage && !frame.isValidWcs);
-        const isSystemDisabled = !global.isValidWcs || isFrameWithoutWcs;
+        const hasOnlyOwnWorldCoordinates = !!frame?.hasOnlyOwnWorldCoordinates;
+        const isSystemDisabled = !hasOnlyOwnWorldCoordinates && (!global.isValidWcs || isFrameWithoutWcs);
         const hasOffsetFormat = !!frame?.isOffsetCoord && global.system !== SystemType.Image;
-        const isNumberFormatDisabled = !numbers.isValidWcs || isFrameWithoutWcs || hasOffsetFormat;
+        const isNumberFormatDisabled = !numbers.isValidWcs || isFrameWithoutWcs || hasOnlyOwnWorldCoordinates || hasOffsetFormat;
         const disabledIfNoWcs = isSystemDisabled && "This image has no valid WCS data.";
-        const numberFormatHelp = hasOffsetFormat ? "The unit of offset coordinates follows the size of the view." : disabledIfNoWcs;
+        const numberFormatHelp = hasOffsetFormat ? "The unit of offset coordinates follows the size of the view." : hasOnlyOwnWorldCoordinates ? "Applies only to images with sky coordinates." : disabledIfNoWcs;
 
         const isPVImage = frame?.isPVImage;
 
@@ -454,12 +455,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     />
                 </FormGroup>
                 <FormGroup inline={true} label="Coordinate system" disabled={isSystemDisabled} helperText={disabledIfNoWcs}>
-                    <HTMLSelect
-                        options={Object.keys(SystemType).map(key => ({label: key, value: SystemType[key]}))}
-                        value={global.system}
-                        disabled={isSystemDisabled}
-                        onChange={(event: React.ChangeEvent<HTMLSelectElement>) => global.setSystem(event.currentTarget.value as SystemType)}
-                    />
+                    <SystemSelect isDisabled={isSystemDisabled} />
                 </FormGroup>
             </div>
         );
