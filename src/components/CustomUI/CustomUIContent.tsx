@@ -103,9 +103,12 @@ export class CustomUIContent extends React.Component<CustomUIContentProps> {
                         uiSchema={def.uiSchema}
                         formData={def.formData}
                         validator={ajv8Validator}
-                        onChange={(e: IChangeEvent) => {
+                        onChange={(e: IChangeEvent, fieldId?: string) => {
                             CustomUIStore.Instance.update(id, e.formData);
-                            this.callHandler("onChange", e.formData);
+                            // The form gives no field when it only fills in the defaults
+                            if (fieldId !== undefined) {
+                                this.callHandler("onChange", e.formData);
+                            }
                         }}
                         onSubmit={(e: IChangeEvent) => this.callHandler("onSubmit", e.formData)}
                     />

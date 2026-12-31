@@ -80,6 +80,30 @@ describe("CustomUIContent", () => {
         rs.restoreAllMocks();
     });
 
+    test("calls onChange for a change by the user, and not for defaults that the form fills in", () => {
+        const onChange = rs.fn();
+        const schema = {type: "object" as const, properties: {a: {type: "number" as const, default: 1}, b: {type: "number" as const}}};
+        CustomUIStore.Instance.registerWidget("w", {schema, formData: {b: 1}, onChange});
+        render(<CustomUIContent id="w" />);
+        act(() => CustomUIStore.Instance.update("w", {b: 2}));
+        expect(CustomUIStore.Instance.getData("w")).toEqual({a: 1, b: 2});
+        expect(onChange).not.toHaveBeenCalled();
+
+        fireEvent.change(screen.getAllByRole("spinbutton")[1], {target: {value: "3"}});
+        expect(onChange.mock.calls).toEqual([[{a: 1, b: 3}]]);
+    });
+
+    test("new limits and data leave an empty number field empty, without a call of onChange", () => {
+        const onChange = rs.fn();
+        const register = (maximum: number, formData: object) => CustomUIStore.Instance.registerWidget("w", {schema: {type: "object", properties: {x: {type: "number", maximum}, y: {type: "number", maximum}}}, formData, onChange});
+        register(10, {x: 5, y: 1});
+        render(<CustomUIContent id="w" />);
+        act(() => register(20, {y: 2}));
+        expect((screen.getAllByRole("spinbutton") as HTMLInputElement[]).map(input => input.value)).toEqual(["", "2"]);
+        expect(CustomUIStore.Instance.getData("w")).toEqual({y: 2});
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
     test("shows data that the snippet changed in its own object", () => {
         const formData = {name: "a"};
         CustomUIStore.Instance.registerWidget("w", {schema: nameSchema, formData});

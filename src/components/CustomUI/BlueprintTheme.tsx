@@ -36,6 +36,11 @@ class UnclampedNumericInput extends NumericInput {
     static getDerivedStateFromProps(...args: Parameters<typeof NumericInput.getDerivedStateFromProps>) {
         return {...NumericInput.getDerivedStateFromProps(...args), value: String(args[0].value ?? "")};
     }
+
+    /** Hides a change of the limits. Blueprint would report the new value as typed by the user, and an empty one as 0. */
+    componentDidUpdate(...[prevProps, prevState]: Parameters<NumericInput["componentDidUpdate"]>) {
+        super.componentDidUpdate({...prevProps, min: this.props.min, max: this.props.max}, prevState);
+    }
 }
 
 function NumberInput({id, value, onChange, disabled, readonly, placeholder, schema, type, options}: BaseInputTemplateProps) {
