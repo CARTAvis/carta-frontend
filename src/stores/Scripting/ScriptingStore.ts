@@ -21,6 +21,7 @@ import {
     SpectralProfileJob,
     type SpectralProfileSettings
 } from "./AnalysisJobs";
+import {CatalogFilterJob, CatalogRowsJob, type CatalogRowsSettings} from "./CatalogDataJobs";
 import {
     catalogDescriptionOf,
     CatalogLoadJob,
@@ -326,6 +327,30 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startSearchVizierTables = (settings: VizierTableSearchSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(VizierTableSearchJob.start(this.nextId++, settings)), options);
+    };
+
+    /**
+     * Starts a job that filters a catalog, as the filter row of the catalog widget does. The filters
+     * replace all earlier ones, so an empty object shows every row again. The table changes for the
+     * user too: it shows the filtered columns, the selection is cleared, and the catalog is taken off
+     * the image until it is drawn again with `startPlotCatalog`. The result describes the catalog, as
+     * `getCatalog` does.
+     *
+     * @param filters - the filter text of each column, such as `{"FLUX": "> 0.5", "NAME": "NGC"}`.
+     * @throws A `ScriptingError` when the job cannot start. Then the filters have not changed.
+     */
+    startCatalogFilter = (catalogFileId: number, filters: Record<string, string>, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogFilterJob.start(this.nextId++, this.appStore, catalogFileId, filters)), options);
+    };
+
+    /**
+     * Starts a job that reads rows of a catalog, with the filters and in the order of the table. The
+     * table does not change.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startCatalogRows = (catalogFileId: number, settings: CatalogRowsSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(CatalogRowsJob.start(this.nextId++, this.appStore, catalogFileId, settings)), options);
     };
 
     /**
@@ -789,6 +814,8 @@ export class ScriptingStore implements AnalysisNeedHost {
         startPlotCatalog: {params: ["catalogFileId", "settings", "options"], job: true, cancellable: false},
         startQueryCatalog: {params: ["fileId", "settings", "options"], job: true},
         startSearchVizierTables: {params: ["settings", "options"], job: true},
+        startCatalogFilter: {params: ["catalogFileId", "filters", "options"], job: true},
+        startCatalogRows: {params: ["catalogFileId", "settings", "options"], job: true},
         getCatalog: {params: ["catalogFileId"], job: false},
         listCatalogs: {params: ["fileId"], job: false},
         setCatalogStyle: {params: ["catalogFileId", "style"], job: false},

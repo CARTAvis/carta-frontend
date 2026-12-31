@@ -155,6 +155,7 @@ describe("catalog scripting", () => {
         expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", system: "B1950"})).toThrow("[invalid_settings] The system must be");
         expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", maxRows: 0})).toThrow("[invalid_settings] maxRows");
         expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", filters: {MAG: "<3"}})).toThrow('[invalid_settings] The filter of "MAG"');
+        expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC", filters: {FLUX: "bright"}})).toThrow('[invalid_settings] "bright" is not a filter for the column "FLUX"');
         rs.spyOn(catalogStore.catalogRequests, "isPending").mockReturnValue(true);
         expect(() => store.startPlotCatalog(catalogFileId, {xColumn: "RA", yColumn: "DEC"})).toThrow("[catalog_busy]");
     });
