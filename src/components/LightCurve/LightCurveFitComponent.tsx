@@ -3,13 +3,15 @@ import type {CurveModel} from "analysis_wrapper";
 import {observer} from "mobx-react";
 
 import {copyToClipboardWithToast, ScrollShadow} from "components/Shared";
-import {derivedRows, MAX_DEGREE, MIN_DEGREE, MODELS, type NumberInfo, numberText, reportOf, statisticsText, unitOf} from "stores/LightCurve/fitText";
+import {derivedRows, MAX_DEGREE, MIN_DEGREE, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
 import {LightCurveMethod} from "stores/LightCurve/measurement";
-import {type LightCurveWidgetStore, NO_ERRORS_TEXT} from "stores/Widgets";
+import {formatEta} from "stores/LightCurve/valueText";
+import {type LightCurveWidgetStore, NO_ERRORS_TEXT, START_TEXT} from "stores/Widgets";
+import {formatMjdUtcAsIsoInScale} from "utilities";
 
 import {CurveChoiceComponent} from "./CurveChoiceComponent";
 import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
-import {parseOptionalNumber} from "./samplesTable";
+import {parseOptionalNumber, parseTime} from "./samplesTable";
 
 import "./LightCurveFitComponent.scss";
 
@@ -44,6 +46,20 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                     <HTMLSelect value={degree} options={DEGREES} onChange={ev => fit.setModel(model, Number(ev.currentTarget.value))} data-testid="light-curve-fit-degree" />
                 </FormGroup>
             )}
+            {model && MODELS[model].needsStart && (
+                <FormGroup label="Start time" labelInfo={`(${widgetStore.timeScale})`} inline={true} className="light-curve-fit-start">
+                    <OptionalNumberInputComponent
+                        value={fit.startMjdUtc}
+                        shownText={fit.startMjdUtc === undefined ? undefined : formatMjdUtcAsIsoInScale(fit.startMjdUtc, widgetStore.timeScale, 0)}
+                        placeholder="A date or an MJD"
+                        isDisabled={false}
+                        label="Start time"
+                        testId="light-curve-fit-start"
+                        parse={text => parseTime(text, widgetStore.timeScale)}
+                        onChange={mjdUtc => widgetStore.setFitStart(curve, mjdUtc)}
+                    />
+                </FormGroup>
+            )}
             {model && bands.length > 1 && band && (
                 <FormGroup label="Band" inline={true}>
                     <HTMLSelect value={band.key} options={bands.map(({key, label, unit}) => ({value: key, label: `${label}${unit}`}))} onChange={ev => widgetStore.setFitBand(ev.currentTarget.value)} data-testid="light-curve-fit-band" />
@@ -51,13 +67,15 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
             )}
         </div>
     );
-    if (!model || !band) {
+    if (!model || !band || fit.isStartMissing) {
         return (
             <ScrollShadow>
                 {choices}
                 <p className="light-curve-fit-note">
                     {model
-                        ? "There is no value to fit."
+                        ? fit.isStartMissing
+                            ? START_TEXT
+                            : "There is no value to fit."
                         : `Choose a model. The fit starts at once, with start values from the curve. It uses all times that are in the plot${hasErrors ? `, also those below ${detectionLimit} sigma, with their errors` : ""}.`}
                 </p>
             </ScrollShadow>
@@ -116,6 +134,29 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
         );
     });
     const derived = result ? derivedRows(model, result) : [];
+    const {startMjdUtc} = fit;
+    const canShowPowerLaws = !!MODELS[model].needsStart && startMjdUtc !== undefined && !widgetStore.showsPowerLaws(startMjdUtc);
+
+    const trials = fit.trialsOf(band.key, input);
+    const present = trials.find(trial => trial.result === result);
+    const hasSeveralStarts = new Set(trials.flatMap(({startMjdUtc: start}) => start ?? [])).size > 1;
+    const trialRows = trials.map(trial => {
+        const {chiSquared, count, freeCount, bic} = trial.result;
+        const start = hasSeveralStarts && trial.startMjdUtc !== undefined ? `, start MJD ${Number(trial.startMjdUtc.toFixed(4))}` : "";
+        const name = `${trialName(trial.model, trial.degree, trial.starts, displayUnit)}${start}`;
+        return (
+            <tr key={trial.key} className={trial === present ? "present" : undefined} data-testid="light-curve-fit-trial">
+                <td className="name">{trial === present ? name : <Button variant="minimal" size="small" text={name} title="Go back to this model" onClick={() => fit.chooseTrial(trial, widgetStore.fitInputs.get(curve)!)} />}</td>
+                {hasErrors && (
+                    <td className="number">
+                        {formatEta(chiSquared)} / {count - freeCount}
+                    </td>
+                )}
+                {hasErrors && <td className="number">{ratioText(trial.result)}</td>}
+                <td className="number">{bic.toFixed(Math.abs(bic) < 1e4 ? 1 : 0)}</td>
+            </tr>
+        );
+    });
 
     return (
         <ScrollShadow>
@@ -156,6 +197,11 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         {calibration && ` · calibration error ${calibration} included`}
                     </p>
                 )}
+                {input && input.earlyCount > 0 && (
+                    <p data-testid="light-curve-fit-early">
+                        {input.earlyCount} {input.earlyCount === 1 ? "time is" : "times are"} not after the start time, and not fitted.
+                    </p>
+                )}
                 {input && input.indices.length < input.total && (
                     <p data-testid="light-curve-fit-view">
                         Fitted {input.indices.length} of {input.total} times: those in the view.
@@ -176,6 +222,17 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         <span>{warning}</span>
                     </div>
                 ))}
+                {canShowPowerLaws && (
+                    <Button
+                        className="light-curve-fit-axes"
+                        size="small"
+                        icon="timeline-line-chart"
+                        text="Days since the start, on logarithmic axes"
+                        title="A power law is a straight line there"
+                        onClick={() => widgetStore.showPowerLaws(startMjdUtc)}
+                        data-testid="light-curve-fit-axes"
+                    />
+                )}
                 <div className="light-curve-fit-buttons">
                     <Button
                         size="small"
@@ -198,6 +255,22 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                     />
                     <Switch checked={hasResiduals} label="Residuals" onChange={ev => widgetStore.setHasResiduals(ev.currentTarget.checked)} data-testid="light-curve-fit-residuals" />
                 </div>
+                {trials.length > 1 && (
+                    <>
+                        <HTMLTable className="light-curve-fit-trials">
+                            <thead>
+                                <tr>
+                                    <th>Models of this {bands.length > 1 ? "band" : "curve"}</th>
+                                    {hasErrors && <th className="number">χ² / freedom</th>}
+                                    {hasErrors && <th className="number">Ratio</th>}
+                                    <th className="number">BIC</th>
+                                </tr>
+                            </thead>
+                            <tbody>{trialRows}</tbody>
+                        </HTMLTable>
+                        <p className="hint">The models that you tried for these times. A lower BIC is better, but a difference below 6 says little.</p>
+                    </>
+                )}
             </div>
         </ScrollShadow>
     );

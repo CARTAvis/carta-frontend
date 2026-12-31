@@ -1,6 +1,6 @@
 import type {CurveFitResult, FittedNumber} from "analysis_wrapper";
 
-import {derivedRows, numberText, reportOf, shortResult, statisticsText, warningsOfFit} from "./fitText";
+import {derivedRows, MODELS, numberText, reportOf, shortResult, statisticsText, trialName, warningsOfFit} from "./fitText";
 
 const MJY = {unit: "mJy", factor: 1000};
 const MakeNumber = (value: number, error?: number, state: FittedNumber["state"] = "free"): FittedNumber => ({value, error, state});
@@ -18,6 +18,10 @@ const MakeResult = (change: Partial<CurveFitResult>): CurveFitResult => ({
     isNarrow: false,
     isNearlyStraight: false,
     isRiseUnresolved: false,
+    hasNoPeak: false,
+    isRiseUncertain: false,
+    isPlateauUncertain: false,
+    isBreakUncertain: false,
     ...change
 });
 
@@ -81,4 +85,44 @@ test("the change of a line is for a year, or for a day if it is fast", () => {
     };
     expect(textOf(0.0004)).toBe("14.6 ± 1.5 yearly-change");
     expect(textOf(0.05)).toBe("5.00 ± 0.50 daily-change");
+});
+
+test("the short results of transients and power laws", () => {
+    const parameters = [0, 0.01, 58610, 2, 20].map(value => MakeNumber(value, value / 10));
+    const bazin = (time: number) => MakeResult({parameters, derived: [MakeNumber(time, 0.32), MakeNumber(0.00814, 0.00014), MakeNumber(0.614, 0.022), MakeNumber(6.6, 0.2), MakeNumber(17.9, 0.7)]});
+    expect(shortResult("bazin", 2, bazin(58617.861), MJY)).toBe("peak 8.14 ± 0.14 mJy at MJD 58617.86 ± 0.32");
+    expect(shortResult("bazin", 2, bazin(58617.861), MJY, true)).toBe("peak at MJD 58617.86");
+    expect(shortResult("bazin", 2, bazin(NaN), MJY)).toBe("no peak in the data");
+    expect(reportOf("bazin", 2, bazin(58617.861), MJY)).toContain("Decline in 15 days (mag): 0.614 ± 0.022");
+    const broken = MakeResult({start: 58285, parameters: [MakeNumber(0, undefined, "fixed"), MakeNumber(0.1, 0.01), MakeNumber(28.29, 1.41), MakeNumber(1.18, 0.26), MakeNumber(-3.92, 0.17), MakeNumber(5, undefined, "fixed")]});
+    expect(shortResult("broken-power-law", 2, broken, MJY)).toBe("break after 28.3 ± 1.4 d · slopes 1.18 ± 0.26 and -3.92 ± 0.17");
+    expect(shortResult("broken-power-law", 2, broken, MJY, true)).toBe("break after 28.3 d");
+    expect(reportOf("broken-power-law", 2, broken, MJY).slice(0, -1)).toEqual([
+        "Broken power law",
+        "Constant (mJy): 0 (fixed)",
+        "Value at the break (mJy): 100 ± 10",
+        "Break (d): 28.3 ± 1.4",
+        "Slope before: 1.18 ± 0.26",
+        "Slope after: -3.92 ± 0.17",
+        "Sharpness: 5 (fixed)",
+        "Start time (MJD): 58285.00000"
+    ]);
+});
+
+test("a model in the list says what is fixed in another way than usual", () => {
+    const usual = MODELS["broken-power-law"].parameters(2).map(({fixedValue}) => ({value: fixedValue, isFixed: fixedValue !== undefined}));
+    const changed = (place: number, value: number | undefined, isFixed: boolean) => trialName("broken-power-law", 2, usual.with(place, {value, isFixed}), MJY);
+    expect(trialName("broken-power-law", 2, usual, MJY)).toBe("Broken power law");
+    expect(changed(5, 1.2, false)).toBe("Broken power law, sharpness free");
+    expect(changed(5, 3, true)).toBe("Broken power law, sharpness 3");
+    expect(changed(0, 0.002, true)).toBe("Broken power law, constant 2");
+    expect(trialName("polynomial", 3, Array(4).fill({isFixed: false}), MJY)).toBe("Polynomial, degree 3");
+});
+
+test("each model has different names, which a workspace can hold", () => {
+    for (const {parameters} of Object.values(MODELS)) {
+        const names = parameters(6).map(({label}) => label);
+        expect(new Set(names).size).toBe(names.length);
+        expect(names.every(name => name.length <= 40)).toBe(true);
+    }
 });

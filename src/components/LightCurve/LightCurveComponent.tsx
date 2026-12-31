@@ -482,7 +482,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                                 </svg>{" "}
                                 <span>
                                     {hasCurves ? `${widgetStore.shortNameOf(curve)}: ` : ""}
-                                    {MODELS[model].label}
+                                    {(isNarrow && MODELS[model].shortLabel) || MODELS[model].label}
                                 </span>
                             </Tag>
                         )
@@ -546,7 +546,11 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const result = band && widgetStore.fitOf(curve, band);
         if (model && band && result) {
             const name = this.nameOf(curve, band);
-            const parts = [MODELS[model].label, shortResult(model, degree, result, widgetStore.displayUnit, isNarrow), result.chance === undefined || isNarrow ? "" : `χ² ratio ${ratioText(result)}`];
+            const parts = [
+                (isNarrow && MODELS[model].shortLabel) || MODELS[model].label,
+                shortResult(model, degree, result, widgetStore.displayUnit, isNarrow),
+                result.chance === undefined || isNarrow ? "" : `χ² ratio ${ratioText(result)}`
+            ];
             return (
                 <span className="light-curve-variability" data-testid="light-curve-fit-result">
                     {name && `${name}: `}
@@ -621,10 +625,14 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             if (!isRunning && widgetStore.curves.some(curve => widgetStore.pointsOf(curve).length)) {
                 return <NonIdealState icon="timeline-line-chart" title="No value above 0" description="A logarithmic axis cannot show values of 0 and below." />;
             }
+            if (!isRunning && widgetStore.isTimeLogarithmic && widgetStore.unit) {
+                return <NonIdealState icon="timeline-line-chart" title="No time after the reference time" description="A logarithmic time axis cannot show the reference time and what is before it." />;
+            }
             return <NonIdealState icon={isRunning ? "time" : "timeline-line-chart"} title={isRunning ? "Measuring" : "No light curve"} description={isRunning ? undefined : (selectedCurve.error ?? widgetStore.warnings[0])} />;
         }
         const {measurableElements, currentMeasurableIndex: currentIndex} = TimeSeriesStore.Instance;
         const current = measurableElements[currentIndex];
+        const currentPosition = current ? widgetStore.positionOf(current.mjdUtc, currentIndex) : NaN;
         // A narrow widget is also low, and has no place for more.
         const label = this.isNarrow ? widgetStore.valueLabel.replace(" density", "") : widgetStore.valueLabel;
         const point = this.modelReading ? undefined : this.reading?.point;
@@ -655,7 +663,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             shouldShowZeroLine: true,
             yZeroLineColor: isDarkTheme ? Colors.LIGHT_GRAY4 : Colors.GRAY1,
             zeroLineWidth: 1,
-            markers: current ? [{value: widgetStore.positionOf(current.mjdUtc, currentIndex), id: "marker-current-time", draggable: false, horizontal: false, color: isDarkTheme ? Colors.RED4 : Colors.RED2, opacity: 0.6}] : [],
+            markers: isFinite(currentPosition) ? [{value: currentPosition, id: "marker-current-time", draggable: false, horizontal: false, color: isDarkTheme ? Colors.RED4 : Colors.RED2, opacity: 0.6}] : [],
             testId: this.widgetId
         };
         return <LinePlotComponent {...props} />;

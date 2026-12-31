@@ -28,6 +28,11 @@ const TIME_FORMATS: {value: LightCurveTimeFormat; label: string}[] = [
     {value: LightCurveTimeFormat.Index, label: "Index"}
 ];
 
+const AXIS_SCALES = [
+    {value: LightCurveScale.Linear, label: "Linear"},
+    {value: LightCurveScale.Logarithmic, label: "Logarithmic"}
+];
+
 /** A keyword of FITS with a hierarchy can be this long. */
 const MAX_KEYWORD_LENGTH = 80;
 
@@ -193,6 +198,12 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                             testId="light-curve"
                         />
                     )}
+                    {timeFormat === LightCurveTimeFormat.Relative && (
+                        <FormGroup label="Axis" inline={true}>
+                            <HTMLSelect value={widgetStore.timeAxisScale} options={AXIS_SCALES} onChange={ev => widgetStore.setTimeAxisScale(ev.currentTarget.value as LightCurveScale)} data-testid="light-curve-time-axis-scale" />
+                        </FormGroup>
+                    )}
+                    {widgetStore.isTimeLogarithmic && <p className="light-curve-settings-note">A logarithmic axis cannot show the reference time and what is before it.</p>}
                 </div>
             </ScrollShadow>
         );
@@ -233,15 +244,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
             <ScrollShadow>
                 <div className="light-curve-settings-form">
                     <FormGroup label="Vertical axis" inline={true}>
-                        <HTMLSelect
-                            value={widgetStore.valueScale}
-                            options={[
-                                {value: LightCurveScale.Linear, label: "Linear"},
-                                {value: LightCurveScale.Logarithmic, label: "Logarithmic"}
-                            ]}
-                            onChange={ev => widgetStore.setValueScale(ev.currentTarget.value as LightCurveScale)}
-                            data-testid="light-curve-value-scale"
-                        />
+                        <HTMLSelect value={widgetStore.valueScale} options={AXIS_SCALES} onChange={ev => widgetStore.setValueScale(ev.currentTarget.value as LightCurveScale)} data-testid="light-curve-value-scale" />
                     </FormGroup>
                     <FormGroup label="Limits" labelInfo={displayUnit.unit && `(${FormatIntensityUnit(displayUnit.unit)})`} inline={true}>
                         <div className="light-curve-range">

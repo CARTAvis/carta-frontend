@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {IsoTimePrecision, LineSettings, PlotType, PointShape, RegionId, TimeLabelFormat} from "enums";
+import {IsoTimePrecision, LineSettings, PlotType, PointShape, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat} from "enums";
 import {
     type ConfigurableStore,
     type Persisted,
@@ -23,6 +23,7 @@ import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequency
 import type {FitInput} from "stores/LightCurve/CurveFit";
 import {MODELS, reportOf, warningsOfFit} from "stores/LightCurve/fitText";
 import {LightCurve} from "stores/LightCurve/LightCurve";
+import {getLogTicks} from "stores/LightCurve/logTicks";
 import {
     DEFAULT_FIT_RADIUS,
     isNoiseRing,
@@ -93,6 +94,8 @@ const CURVE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "aut
 
 export const NO_ERRORS_TEXT = "This method has no errors. The errors of the parameters come from the scatter around the model.";
 
+export const START_TEXT = "Enter the start time, for example the time of the explosion.";
+
 /** How many pieces the line of a model has */
 const MODEL_STEPS = 1000;
 
@@ -148,6 +151,7 @@ export interface LightCurveWidgetConfig extends TimeDisplayConfig {
     linePlotPointSize: number;
     lineWidth: number;
     valueScale: LightCurveScale;
+    timeAxisScale: LightCurveScale;
     detectionLimit: number;
     belowLimitStyle: BelowLimitStyle;
     upperLimitLevel: number;
@@ -172,6 +176,8 @@ export class LightCurveWidgetStore
     @observable pointSize: number = 3;
     @observable lineWidth: number = 1;
     @observable valueScale: LightCurveScale = LightCurveScale.Linear;
+    /** Logarithmic counts only for relative times. */
+    @observable timeAxisScale: LightCurveScale = LightCurveScale.Linear;
     @observable detectionLimit: number = DEFAULT_SIGMA_LEVEL;
     @observable belowLimitStyle: BelowLimitStyle = BelowLimitStyle.PalePoints;
     @observable upperLimitLevel: number = DEFAULT_SIGMA_LEVEL;
@@ -251,6 +257,33 @@ export class LightCurveWidgetStore
     @action setTimeFormat = (format: LightCurveTimeFormat) => {
         this.timeFormat = format;
         this.resetZoomX();
+    };
+
+    @action setTimeAxisScale = (scale: LightCurveScale) => {
+        this.timeAxisScale = scale;
+    };
+
+    /** Whether the time axis shows the days since a time, and both axes are logarithmic, so that a power law is a straight line */
+    showsPowerLaws(startMjdUtc: number): boolean {
+        return this.isTimeLogarithmic && this.isLogarithmic && this.referenceDate === startMjdUtc;
+    }
+
+    @action showPowerLaws = (startMjdUtc: number) => {
+        this.setRelativeTimeReference(RelativeTimeReference.CUSTOM);
+        this.setRelativeReferenceMjdUtc(startMjdUtc);
+        this.setRelativeTimeUnit(RelativeTimeUnit.DAY);
+        this.setTimeAxisScale(LightCurveScale.Logarithmic);
+        this.setValueScale(LightCurveScale.Logarithmic);
+        this.setTimeFormat(LightCurveTimeFormat.Relative);
+    };
+
+    /** The time axis follows the start time if it counted from the old one. */
+    @action setFitStart = ({fit}: LightCurve, mjdUtc: number | undefined) => {
+        const isFollowing = fit.startMjdUtc !== undefined && mjdUtc !== undefined && this.showsPowerLaws(fit.startMjdUtc);
+        fit.setStart(mjdUtc);
+        if (isFollowing) {
+            this.showPowerLaws(mjdUtc);
+        }
     };
 
     @action setPlotType = (plotType: PlotType) => {
@@ -385,6 +418,7 @@ export class LightCurveWidgetStore
         linePlotPointSize: this.pointSize,
         lineWidth: this.lineWidth,
         valueScale: this.valueScale,
+        timeAxisScale: this.timeAxisScale,
         detectionLimit: this.detectionLimit,
         belowLimitStyle: this.belowLimitStyle,
         upperLimitLevel: this.upperLimitLevel
@@ -392,7 +426,7 @@ export class LightCurveWidgetStore
 
     @action applyConfig = (config: Persisted<LightCurveWidgetConfig>) => {
         this.applyTimeDisplayConfig(config ?? {});
-        const {timeFormat, plotType, linePlotPointSize, lineWidth, valueScale, detectionLimit, belowLimitStyle, upperLimitLevel} = config ?? {};
+        const {timeFormat, plotType, linePlotPointSize, lineWidth, valueScale, timeAxisScale, detectionLimit, belowLimitStyle, upperLimitLevel} = config ?? {};
         if (Object.values(LightCurveTimeFormat).includes(timeFormat as LightCurveTimeFormat)) {
             this.timeFormat = timeFormat as LightCurveTimeFormat;
         }
@@ -407,6 +441,9 @@ export class LightCurveWidgetStore
         }
         if (Object.values(LightCurveScale).includes(valueScale as LightCurveScale)) {
             this.valueScale = valueScale as LightCurveScale;
+        }
+        if (Object.values(LightCurveScale).includes(timeAxisScale as LightCurveScale)) {
+            this.timeAxisScale = timeAxisScale as LightCurveScale;
         }
         if (IsWithin(detectionLimit, MIN_SIGMA_LEVEL, MAX_SIGMA_LEVEL)) {
             this.detectionLimit = detectionLimit;
@@ -572,7 +609,7 @@ export class LightCurveWidgetStore
     @computed get axisKey(): string {
         const {effectiveTimeFormat: format, timeScale} = this;
         const isRelative = format === LightCurveTimeFormat.Relative;
-        return [format, timeScale, ...(isRelative ? [this.referenceDate, this.relativeUnit.suffix] : [])].join();
+        return [format, timeScale, ...(isRelative ? [this.referenceDate, this.relativeUnit.suffix, this.timeAxisScale] : [])].join();
     }
 
     /** Where the times are on the X axis, also those without a value */
@@ -594,8 +631,18 @@ export class LightCurveWidgetStore
         this.zoom = {...this.zoom, xMin: undefined, xMax: undefined};
     };
 
-    /** Where a time is on the X axis */
+    get isTimeLogarithmic(): boolean {
+        return this.timeAxisScale === LightCurveScale.Logarithmic && this.effectiveTimeFormat === LightCurveTimeFormat.Relative;
+    }
+
+    /** Where a time is on the X axis. A logarithmic axis has the logarithm of the time to the base 10, and NaN for a time that is not after 0. */
     positionOf = (mjdUtc: number | undefined, index: number): number => {
+        const time = this.axisValueOf(mjdUtc, index);
+        return !this.isTimeLogarithmic ? time : time > 0 ? Math.log10(time) : NaN;
+    };
+
+    /** A time as a number of the X axis */
+    private axisValueOf(mjdUtc: number | undefined, index: number): number {
         switch (this.effectiveTimeFormat) {
             case LightCurveTimeFormat.Index:
                 return index;
@@ -608,7 +655,7 @@ export class LightCurveWidgetStore
             default:
                 return mjdUtc!;
         }
-    };
+    }
 
     get timeLabel(): string {
         switch (this.effectiveTimeFormat) {
@@ -653,7 +700,16 @@ export class LightCurveWidgetStore
     /** The decimal places of the times that are numbers */
     @computed private get timeDigits(): number {
         const isRelative = this.effectiveTimeFormat === LightCurveTimeFormat.Relative;
-        return this.numericTimePrecision ?? Math.max(isRelative ? 3 : 5, resolveNumericPrecision(this.timePositions, null));
+        return (
+            this.numericTimePrecision ??
+            Math.max(
+                isRelative ? 3 : 5,
+                resolveNumericPrecision(
+                    TimeSeriesStore.Instance.measurableElements.map(({mjdUtc}, index) => this.axisValueOf(mjdUtc, index)),
+                    null
+                )
+            )
+        );
     }
 
     /** Writes a time as the X axis has it. The index says nothing about a time, so its date is written instead. */
@@ -672,14 +728,17 @@ export class LightCurveWidgetStore
             const {timeZoneMode, ianaTimeZone, relativeTimeUnit} = this;
             return formatTimeSeriesTickLabels([{mjdUtc, isoUtc}], {timeLabelFormat: TimeLabelFormat.ISO, timeZoneMode, ianaTimeZone, isoTimePrecision: precision, relativeTimeUnit})[0];
         }
-        const position = this.positionOf(mjdUtc, 0);
+        const position = this.axisValueOf(mjdUtc, 0);
         const text = position.toFixed(this.timeDigits);
         return format === LightCurveTimeFormat.Relative ? `${position > 0 ? "+" : ""}${text} ${this.relativeUnit.suffix}` : text;
     }
 
-    /** The marks of an axis of dates. Undefined for numbers */
+    /** The marks of an axis of dates, or of a logarithmic one. Undefined for other numbers */
     @computed get getTimeTicks(): ((min: number, max: number) => {value: number; label: string}[]) | undefined {
         const {effectiveTimeFormat, timeZone} = this;
+        if (this.isTimeLogarithmic) {
+            return getLogTicks;
+        }
         if (effectiveTimeFormat !== LightCurveTimeFormat.Date && effectiveTimeFormat !== LightCurveTimeFormat.Auto) {
             return undefined;
         }
@@ -830,12 +889,17 @@ export class LightCurveWidgetStore
     }
 
     private findPoints(curve: LightCurve): LightCurvePlotPoint[] {
-        return this.shownSamplesOf(curve).map(({index, ...sample}) => {
+        return this.shownSamplesOf(curve).flatMap(({index, ...sample}) => {
             const {value, error, element} = sample;
+            const x = this.positionOf(element.mjdUtc, index);
+            // A logarithmic axis has no place for the reference time and what is before it.
+            if (isNaN(x)) {
+                return [];
+            }
             const isDetected = this.isDetected(sample, curve);
             const isUpperLimit = !isDetected && this.hasArrows;
             return {
-                x: this.positionOf(element.mjdUtc, index),
+                x,
                 y: isUpperLimit ? this.upperLimitLevel * error! : value,
                 error: isUpperLimit ? undefined : this.totalErrorOf(sample),
                 isDetected,
@@ -855,8 +919,10 @@ export class LightCurveWidgetStore
         const {xMin = -Infinity, xMax = Infinity} = this.zoom;
         const inputs = new Map<LightCurve, Map<string, FitInput>>();
         for (const curve of this.curves) {
-            const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number}>();
-            const samples = curve.fit.model && curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
+            const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number; earlyCount: number}>();
+            const {model, isStartMissing, startMjdUtc = NaN} = curve.fit;
+            const start = model && MODELS[model].needsStart ? startMjdUtc : -Infinity;
+            const samples = model && !isStartMissing && curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
             // A value without an error among others with one cannot be weighted, and a warning tells about it.
             const withErrors = samples.filter(({error}) => !!error);
             const hasErrors = withErrors.length > 0;
@@ -864,8 +930,12 @@ export class LightCurveWidgetStore
             for (const sample of used) {
                 const {value, error, element, index} = sample;
                 const key = this.bandKeyOf(sample);
-                const input = byBand.get(key) ?? {numbers: [], indices: [], total: 0};
+                const input = byBand.get(key) ?? {numbers: [], indices: [], total: 0, earlyCount: 0};
                 byBand.set(key, input);
+                if (!(element.mjdUtc! > start)) {
+                    input.earlyCount++;
+                    continue;
+                }
                 input.total++;
                 const x = this.positionOf(element.mjdUtc, index);
                 if (x >= xMin && x <= xMax) {
@@ -875,8 +945,8 @@ export class LightCurveWidgetStore
             }
             const known = this.knownInputs.get(curve);
             const ofCurve = new Map(
-                Array.from(byBand, ([key, {numbers, indices, total}]) => {
-                    const input: FitInput = {measured: Float64Array.from(numbers), unit: this.unit, indices, total};
+                Array.from(byBand, ([key, {numbers, indices, total, earlyCount}]) => {
+                    const input: FitInput = {measured: Float64Array.from(numbers), unit: this.unit, indices, total, earlyCount};
                     const last = known?.get(key);
                     return [key, last && isEqual(last, input) ? last : input];
                 })
@@ -913,16 +983,19 @@ export class LightCurveWidgetStore
         if (!this.hasDates) {
             return ["A fit needs the dates of all times."];
         }
+        if (curve.fit.isStartMissing) {
+            return [START_TEXT];
+        }
         const input = this.fitInputOf(curve, band);
         const {answer, error} = curve.fit.outcomeOf(band.key, input) ?? {};
         const count = input?.indices.length ?? 0;
-        return error ? [error] : answer ? warningsOfFit(answer, count, count < input!.total) : [];
+        return error ? [error] : answer ? warningsOfFit(answer, count, count < input!.total, input!.earlyCount > 0) : [];
     }
 
     /** The warnings of the fits of all bands. Those without enough times are in one. */
     private modelWarningsOf(curve: LightCurve): string[] {
         const {bands} = this;
-        if (bands.length === 1 || !this.hasDates) {
+        if (bands.length === 1 || !this.hasDates || curve.fit.isStartMissing) {
             return bands.slice(0, 1).flatMap(band => this.fitWarningsOf(curve, band).map(warning => `Model: ${warning}`));
         }
         const small: string[] = [];
@@ -983,7 +1056,9 @@ export class LightCurveWidgetStore
             const [first, last] = rangeOf(indices.map((_, i) => measured[NUMBERS_PER_TIME * i]));
             // A narrow peak can be between two steps.
             const peaks = MODELS[model!].parameters(degree).flatMap(({kind}, i) => (kind === "time" ? [result.parameters[i].value] : []));
-            const times = [...steps.map(step => first + step * (last - first)), ...peaks.filter(time => time > first && time < last)].sort((a, b) => a - b);
+            const {referenceDate, isTimeLogarithmic} = this;
+            const timeAt = (step: number) => (isTimeLogarithmic ? referenceDate + (first - referenceDate) * ((last - referenceDate) / (first - referenceDate)) ** step : first + step * (last - first));
+            const times = [...steps.map(timeAt), ...peaks.filter(time => time > first && time < last)].sort((a, b) => a - b);
             places = times.map(mjdUtc => ({mjdUtc, x: this.positionOf(mjdUtc, 0)}));
         }
         const values = curveValues(
@@ -1075,6 +1150,7 @@ export class LightCurveWidgetStore
         const points = this.pointsOf(curve);
         const undetectedCount = points.filter(({isDetected}) => !isDetected).length;
         const hiddenCount = measured.filter(({element}) => this.hiddenKeys.has(keyOfElement(element))).length;
+        const earlyCount = this.shownSamplesOf(curve).length - points.length;
         const missingCount = isLogarithmic ? points.filter(({y}) => y <= 0).length : 0;
         const isOrAre = (count: number) => `${count} ${count === 1 ? "is" : "are"}`;
         rows.push([
@@ -1083,7 +1159,8 @@ export class LightCurveWidgetStore
                 `${measured.length} of ${samples.length} have a value.`,
                 undetectedCount ? `${isOrAre(undetectedCount)} below ${detectionLimit} sigma (${hasArrows ? `${undetectedCount === 1 ? "arrow" : "arrows"} from ${this.upperLimitLevel} sigma` : "pale"}).` : "",
                 hiddenCount ? `${isOrAre(hiddenCount)} hidden, and not in the mean, the scatter and η.` : "",
-                missingCount ? `${isOrAre(missingCount)} 0 or below, which a logarithmic axis cannot show.` : ""
+                missingCount ? `${isOrAre(missingCount)} 0 or below, which a logarithmic axis cannot show.` : "",
+                earlyCount ? `${isOrAre(earlyCount)} not after the reference time, which a logarithmic time axis cannot show.` : ""
             ]
                 .filter(part => part)
                 .join(" ")

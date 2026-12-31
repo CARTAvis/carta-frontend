@@ -17,8 +17,8 @@ interface Exports {
     extremes(y: number, count: number, width: number): number;
     line_through(x: number, y: number, count: number): number;
     fit(x: number, y: number, count: number, isLorentzian: number, starts: number, components: number): number;
-    curve_fit(measured: number, count: number, model: number, order: number, reference: number, starts: number, parameters: number): number;
-    curve_values(times: number, count: number, model: number, order: number, reference: number, parameters: number, parameterCount: number): number;
+    curve_fit(measured: number, count: number, model: number, order: number, start: number, reference: number, starts: number, parameters: number): number;
+    curve_values(times: number, count: number, model: number, order: number, start: number, reference: number, parameters: number, parameterCount: number): number;
 }
 
 type NumberArray = Uint8Array | Int32Array | Uint32Array | Float32Array | Float64Array;

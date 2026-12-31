@@ -793,6 +793,7 @@ describe("LightCurve", () => {
                 linePlotPointSize: 3,
                 lineWidth: 1,
                 valueScale: "logarithmic",
+                timeAxisScale: "linear",
                 detectionLimit: 5,
                 belowLimitStyle: "arrows",
                 upperLimitLevel: 2
@@ -957,8 +958,140 @@ describe("LightCurve", () => {
                 await rs.waitFor(() => expect(copy.fit.resultOf(key, other)?.freeCount).toBe(4));
                 expect(result.freeCount).toBe(3);
                 // A model of a later version
-                copy.fit.applyWorkspace({model: "bazin"});
+                copy.fit.applyWorkspace({model: "transit"});
                 expect(copy.fit.model).toBeUndefined();
+            });
+
+            test("a workspace has the values that the user fixed before the first fit was done", async () => {
+                const {widget, curve} = await openFit();
+                const [{key}] = widget.bands;
+                const saved = () => widget.toWorkspaceConfig({imageIdOf: fileId => fileId}).curves![0].fit!.bandFits;
+                curve.fit.setModel("line");
+                widget.updateFits();
+                curve.fit.edit(key, 1, {value: 0, isFixed: true});
+                curve.fit.fitFromTable(key, widget.fitInputOf(curve, widget.bands[0])!);
+                const {reference, freeCount} = await fitted(widget);
+                expect(freeCount).toBe(1);
+                expect(saved()).toEqual([{band: key, referenceMjdUtc: reference, parameters: [{name: "slope", value: 0, fixed: true}]}]);
+            });
+
+            describe("that is a power law", () => {
+                /** The first two times are before the start. */
+                const startDay = 150;
+                const falling = Array.from({length: 24}, (_, i) => 0.01 * (Math.max(100 * i - startDay, 1) / 800) ** -1.5 + 0.0001 * [1, -1, 0.5, -0.8, 0.9, -0.4][i % 6]);
+                const openFalling = async () => {
+                    const opened = await openFit(falling);
+                    const first = opened.curve.samples[0].element.mjdUtc!;
+                    return {...opened, first, start: first + startDay, key: opened.widget.bands[0].key};
+                };
+
+                test("needs a start time, and uses only the times after it", async () => {
+                    const {widget, curve, start, key} = await openFalling();
+                    const [band] = widget.bands;
+                    curve.fit.setModel("power-law");
+                    expect([widget.isFitNeeded, widget.fitWarningsOf(curve, band)]).toEqual([false, ["Enter the start time, for example the time of the explosion."]]);
+                    widget.setFitStart(curve, start);
+                    const {parameters, count, freeCount} = await fitted(widget);
+                    expect([count, freeCount, widget.fitInputOf(curve, band)?.earlyCount, parameters[0]]).toEqual([22, 2, 2, {value: 0, error: undefined, state: "fixed"}]);
+                    expect(parameters[2].value).toBeCloseTo(-1.5, 1);
+                    // Another start is another fit.
+                    widget.setFitStart(curve, start - 40);
+                    expect(widget.fitOf(curve, band)).toBeUndefined();
+                    expect((await fitted(widget)).parameters[2].value).not.toBeCloseTo(-1.5, 1);
+                    // It stays for the next model, and other models use all times.
+                    curve.fit.setModel("constant");
+                    expect([(await fitted(widget)).count, curve.fit.startMjdUtc]).toEqual([24, start - 40]);
+                    expect(curve.fit.parametersOf(key, widget.fitInputOf(curve, band))[0].isFixed).toBe(false);
+                });
+
+                test("the usual sharpness is fixed until the user frees it, also after a workspace is loaded", async () => {
+                    const {widget, curve, start, key} = await openFalling();
+                    const input = () => widget.fitInputOf(curve, widget.bands[0])!;
+                    const sharpness = () => curve.fit.parametersOf(key, input())[5];
+                    widget.setFitStart(curve, start);
+                    curve.fit.setModel("broken-power-law");
+                    expect(sharpness()).toEqual({value: 5, isFixed: true});
+                    expect((await fitted(widget)).freeCount).toBe(4);
+                    curve.fit.edit(key, 5, {isFixed: false});
+                    curve.fit.fitFromTable(key, input());
+                    expect((await fitted(widget)).freeCount).toBe(5);
+                    curve.fit.fitAutomatically(key, input());
+                    const free = await fitted(widget);
+                    expect([free.freeCount, sharpness().isFixed]).toEqual([5, false]);
+
+                    const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId});
+                    expect(saved.curves![0].fit).toMatchObject({model: "broken-power-law", startMjdUtc: start});
+                    expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
+                    curve.fit.setModel(undefined);
+                    curve.fit.applyWorkspace(saved.curves![0].fit);
+                    expect(await fitted(widget)).toEqual(free);
+
+                    // The user goes back to the usual model through its fixed value.
+                    curve.fit.edit(key, 5, {value: 5, isFixed: true});
+                    curve.fit.fitFromTable(key, input());
+                    await fitted(widget);
+                    curve.fit.fitAutomatically(key, input());
+                    expect(curve.fit.hasStarts(key)).toBe(false);
+                });
+
+                test("lists the models that were tried for the same points, and goes back to one", async () => {
+                    const {widget, curve, start, key} = await openFalling();
+                    const input = () => widget.fitInputOf(curve, widget.bands[0])!;
+                    const names = () => curve.fit.trialsOf(key, input()).map(({model, starts}) => `${model} ${starts.filter(({isFixed}) => isFixed).length}`);
+                    widget.setFitStart(curve, start);
+                    curve.fit.setModel("power-law");
+                    const power = await fitted(widget);
+                    curve.fit.setModel("broken-power-law");
+                    await fitted(widget);
+                    curve.fit.edit(key, 5, {isFixed: false});
+                    curve.fit.fitFromTable(key, input());
+                    const free = await fitted(widget);
+                    // One law is enough for these points.
+                    expect(names()[0]).toBe("power-law 1");
+                    expect(names().sort()).toEqual(["broken-power-law 1", "broken-power-law 2", "power-law 1"]);
+                    // A model with other points cannot be compared.
+                    curve.fit.setModel("constant");
+                    await fitted(widget);
+                    expect(names()).toEqual(["constant 0"]);
+                    curve.fit.setModel("power-law");
+                    expect(await fitted(widget)).toEqual(power);
+                    expect(names()).toHaveLength(3);
+                    widget.toggleHidden(curve.samples[11]);
+                    expect(names()).toEqual([]);
+                    widget.toggleHidden(curve.samples[11]);
+
+                    curve.fit.chooseTrial(
+                        curve.fit.trialsOf(key, input()).find(({result}) => result === free)!,
+                        widget.fitInputs.get(curve)!
+                    );
+                    expect(await fitted(widget)).toEqual(free);
+                    expect(names()).toHaveLength(3);
+                });
+
+                test("is a straight line on logarithmic axes, which follow the start time", async () => {
+                    const {widget, curve, start, first} = await openFalling();
+                    widget.setFitStart(curve, start);
+                    curve.fit.setModel("power-law");
+                    widget.showPowerLaws(start);
+                    const {parameters} = await fitted(widget);
+                    expect(widget.pointsOf(curve)).toHaveLength(22);
+                    expect(widget.pointsOf(curve)[0].x).toBeCloseTo(Math.log10(200 - startDay), 6);
+                    expect(widget.timeTextOf(curve.samples[0].element)).toMatch(/^-150\.0+ d$/);
+                    expect(widget.getTimeTicks!(1.9, 3.1).map(({label}) => label)).toEqual(["100", "200", "500", "1000"]);
+                    expect(detail(widget, "Times")).toContain("2 are not after the reference time");
+                    const [{points}] = widget.modelLines;
+                    const slopes = [1, 500, 999].map(i => Math.log10(points[i + 1].y / points[i].y) / (points[i + 1].x - points[i].x));
+                    slopes.forEach(slope => expect(slope).toBeCloseTo(parameters[2].value, 6));
+
+                    widget.setFitStart(curve, first - 100);
+                    expect([widget.pointsOf(curve).length, widget.showsPowerLaws(first - 100)]).toEqual([24, true]);
+                    // Other formats of the time have a linear axis.
+                    const copy = new LightCurveWidgetStore();
+                    copy.applyConfig(widget.toConfig());
+                    expect(copy.isTimeLogarithmic).toBe(true);
+                    copy.setTimeFormat(LightCurveTimeFormat.Mjd);
+                    expect(copy.isTimeLogarithmic).toBe(false);
+                });
             });
 
             test("values without errors have the errors of the parameters from their scatter", async () => {

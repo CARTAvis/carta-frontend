@@ -1,7 +1,7 @@
 import {copyOf, withArrays} from "./module";
 
 /** The places are the numbers of the models in the module. */
-const MODELS = ["constant", "line", "polynomial", "gaussian", "exponential", "flare"] as const;
+const MODELS = ["constant", "line", "polynomial", "gaussian", "exponential", "flare", "power-law", "broken-power-law", "bazin", "villar"] as const;
 
 export type CurveModel = (typeof MODELS)[number];
 
@@ -17,7 +17,9 @@ export interface CurveFitRequest {
      * value, and a number that is the same for values with the same error of the calibration
      */
     measured: Float64Array;
-    /** The time that a line, a polynomial or an exponential counts from. Undefined for an automatic one */
+    /** When the time of a power law is 0, in days. Other models have none. */
+    start?: number;
+    /** The time that a line, a polynomial or an exponential counts from, and when a power law has its amplitude. Undefined for an automatic one */
     reference?: number;
     /** One for each parameter. Without a value, the fit finds where to start. */
     starts: readonly {value?: number; isFixed: boolean}[];
@@ -35,6 +37,8 @@ export interface CurveFitResult {
     /** What follows from the parameters. A value can be NaN, such as the time of a maximum that is not there. */
     derived: FittedNumber[];
     reference: number;
+    /** As in the request */
+    start?: number;
     chiSquared: number;
     count: number;
     freeCount: number;
@@ -47,6 +51,13 @@ export interface CurveFitResult {
     isNarrow: boolean;
     isNearlyStraight: boolean;
     isRiseUnresolved: boolean;
+    /** The highest value of a transient is outside of the data, or it only falls. */
+    hasNoPeak: boolean;
+    /** Few times are before the peak of a transient. */
+    isRiseUncertain: boolean;
+    isPlateauUncertain: boolean;
+    /** Few times are on one side of the break of a power law. */
+    isBreakUncertain: boolean;
 }
 
 /** Why there is no fit */
@@ -54,11 +65,14 @@ export type CurveFitRefusal = {refusal: "few-times"; least: number} | {refusal: 
 
 export type CurveFitAnswer = CurveFitResult | CurveFitRefusal;
 
+/** The place of the first parameter in the result of the module */
+const FIRST_PARAMETER = 11;
+
 /** Fits a model to a light curve. It can take a second for many points, so the page calls it in a worker. */
-export function fitCurve({model, degree, measured, reference, starts}: CurveFitRequest): CurveFitAnswer {
+export function fitCurve({model, degree, measured, start, reference, starts}: CurveFitRequest): CurveFitAnswer {
     const startNumbers = Float64Array.from(starts.flatMap(({value, isFixed}) => [value ?? NaN, isFixed ? 1 : 0]));
     const numbers = withArrays([measured, startNumbers], (wasm, ...addresses) =>
-        copyOf(Float64Array, wasm.curve_fit(addresses[0], measured.length / NUMBERS_PER_TIME, MODELS.indexOf(model), degree, reference ?? NaN, addresses[1], starts.length))
+        copyOf(Float64Array, wasm.curve_fit(addresses[0], measured.length / NUMBERS_PER_TIME, MODELS.indexOf(model), degree, start ?? NaN, reference ?? NaN, addresses[1], starts.length))
     );
     if (numbers[0] === 1) {
         return {refusal: "few-times", least: numbers[1]};
@@ -66,15 +80,17 @@ export function fitCurve({model, degree, measured, reference, starts}: CurveFitR
     if (numbers[0] !== 0) {
         return {refusal: numbers[0] === 2 ? "degree" : "input"};
     }
-    const [, foundReference, chiSquared, count, freeCount, chance, errorScale, bic, hasConverged, isNarrow, isNearlyStraight, isRiseUnresolved, parameterCount] = numbers;
-    const fitted = Array.from({length: (numbers.length - 13) / 3}, (_, i): FittedNumber => {
-        const [value, error, state] = numbers.subarray(13 + 3 * i);
+    const [, foundReference, chiSquared, count, freeCount, chance, errorScale, bic, hasConverged, notes, parameterCount] = numbers;
+    const hasNote = (place: number) => !!((notes >> place) & 1);
+    const fitted = Array.from({length: (numbers.length - FIRST_PARAMETER) / 3}, (_, i): FittedNumber => {
+        const [value, error, state] = numbers.subarray(FIRST_PARAMETER + 3 * i);
         return {value, error: isNaN(error) ? undefined : error, state: state === 1 ? "fixed" : state === 2 ? "limit" : "free"};
     });
     return {
         parameters: fitted.slice(0, parameterCount),
         derived: fitted.slice(parameterCount),
         reference: foundReference,
+        start,
         chiSquared,
         count,
         freeCount,
@@ -82,15 +98,19 @@ export function fitCurve({model, degree, measured, reference, starts}: CurveFitR
         errorScale,
         bic,
         hasConverged: !!hasConverged,
-        isNarrow: !!isNarrow,
-        isNearlyStraight: !!isNearlyStraight,
-        isRiseUnresolved: !!isRiseUnresolved
+        isNarrow: hasNote(0),
+        isNearlyStraight: hasNote(1),
+        isRiseUnresolved: hasNote(2),
+        hasNoPeak: hasNote(3),
+        isRiseUncertain: hasNote(4),
+        isPlateauUncertain: hasNote(5),
+        isBreakUncertain: hasNote(6)
     };
 }
 
 /** The values of a fitted model at some times */
-export function curveValues(model: CurveModel, degree: number, {parameters, reference}: Pick<CurveFitResult, "parameters" | "reference">, times: Float64Array): Float64Array {
+export function curveValues(model: CurveModel, degree: number, {parameters, start, reference}: Pick<CurveFitResult, "parameters" | "start" | "reference">, times: Float64Array): Float64Array {
     return withArrays([times, Float64Array.from(parameters, ({value}) => value)], (wasm, ...addresses) =>
-        copyOf(Float64Array, wasm.curve_values(addresses[0], times.length, MODELS.indexOf(model), degree, reference, addresses[1], parameters.length))
+        copyOf(Float64Array, wasm.curve_values(addresses[0], times.length, MODELS.indexOf(model), degree, start ?? NaN, reference, addresses[1], parameters.length))
     );
 }

@@ -966,6 +966,8 @@ export interface WorkspaceLightCurveFit {
     model: string;
     /** Of a polynomial */
     degree?: number;
+    /** When the time of a power law is 0 */
+    startMjdUtc?: number;
     /** The default is true. */
     visible?: boolean;
     /** The unit of the values of the curve, without a prefix. The parameters do not count for values in another unit. */
