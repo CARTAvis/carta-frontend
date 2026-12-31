@@ -41,7 +41,7 @@ function createSession({hasStokes = true, polarizations = hasStokes ? [Polarizat
     );
     const frame = observable(
         {
-            frameInfo: {fileId: 1},
+            frameInfo: {fileId: 1, fileInfoExtended: {width: 10, height: 8}},
             hasStokes,
             polarizations,
             requiredPolarization: Polarizations.I,
@@ -78,6 +78,8 @@ function createSession({hasStokes = true, polarizations = hasStokes ? [Polarizat
         spectralProfileStream,
         spatialProfileStream,
         histogramStream,
+        setRegion: rs.fn(async (): Promise<CARTA.SetRegionAck.$Properties> => ({success: true, regionId: 20})),
+        removeRegion: rs.fn(),
         setStatsRequirements: rs.fn(),
         setSpectralRequirements: rs.fn(),
         setSpatialRequirements: rs.fn(),
@@ -111,6 +113,8 @@ function createSession({hasStokes = true, polarizations = hasStokes ? [Polarizat
         backendService,
         spectralProfiles: new Map<number, Map<number, SpectralProfileStore>>(),
         sendChannelOfHiddenImage: rs.fn(),
+        removeSpatialProfile: rs.fn(),
+        devicePixelRatio: 2,
         statsRequirementsOf: (fileId: number, regionId: number) => requirements.stats.get(fileId)?.get(regionId),
         spectralRequirementsOf: (fileId: number, regionId: number) => requirements.spectral.get(fileId)?.get(regionId),
         spatialRequirementsOf: (fileId: number, regionId: number) => requirements.spatial.get(fileId)?.get(regionId),
@@ -413,6 +417,77 @@ describe("ScriptingStore", () => {
             expect(() => store.startSpatialProfile(1, CLOSED_REGION)).toThrow("[unsupported_region]");
             expect(() => store.startSpatialProfile(1, LINE_REGION, {channel: 0})).toThrow("[channel_not_shown]");
         });
+    });
+
+    describe("pixel values", () => {
+        const pixelData = (overrides: object = {}) => ({fileId: 1, regionId: 20, x: 3, y: 4, channel: 2, stokes: 0, value: 1.5, profiles: [], ...overrides}) as unknown as CARTA.SpatialProfileData;
+
+        test("come from a point that only the backend knows, which is removed", async () => {
+            const {store, appStore, backendService} = createSession();
+            const read = store.getPixelValue(1, 3, 4);
+            await settle();
+            expect(backendService.setRegion).toHaveBeenCalledWith(1, -1, expect.objectContaining({regionType: CARTA.RegionType.POINT, controlPoints: [{x: 3, y: 4}]}));
+            expect(backendService.setSpatialRequirements).toHaveBeenCalledWith({fileId: 1, regionId: 20, spatialProfiles: [{coordinate: "Ix", start: 3, end: 4, mip: 1}]});
+            expect(backendService.removeRegion).not.toHaveBeenCalled();
+            // The cursor, another channel and another Stokes parameter have other values.
+            backendService.spatialProfileStream.next(pixelData({regionId: 0, value: 9}));
+            backendService.spatialProfileStream.next(pixelData({channel: 1, value: 9}));
+            backendService.spatialProfileStream.next(pixelData({stokes: 1, value: 9}));
+            backendService.spatialProfileStream.next(pixelData());
+
+            await expect(read).resolves.toEqual({fileId: 1, x: 3, y: 4, channel: 2, stokes: "I", value: 1.5, unit: "Jy/beam"});
+            expect(backendService.removeRegion).toHaveBeenCalledWith(20);
+            expect(appStore.removeSpatialProfile).toHaveBeenCalledWith(1, 20);
+        });
+
+        test("can be of another Stokes parameter, and are null for NaN", async () => {
+            const {store, backendService} = createSession();
+            const read = store.getPixelValue(1, 3, 4, {stokes: "Q"});
+            await settle();
+            backendService.spatialProfileStream.next(pixelData({value: 9}));
+            backendService.spatialProfileStream.next(pixelData({stokes: 1, value: NaN}));
+            await expect(read).resolves.toMatchObject({stokes: "Q", value: null});
+        });
+
+        test("are refused outside the image and during an animation", async () => {
+            const {store, appStore, backendService} = createSession();
+            for (const [x, y] of [
+                [10, 0],
+                [0, 8],
+                [-1, 0],
+                [1.5, 0]
+            ]) {
+                await expect(store.getPixelValue(1, x, y)).rejects.toThrow("[invalid_settings]");
+            }
+            appStore.animatorStore.isAnimationActive = true;
+            await expect(store.getPixelValue(1, 0, 0)).rejects.toThrow("[animation_running]");
+            expect(backendService.setRegion).not.toHaveBeenCalled();
+        });
+
+        test("fail when the channel changes, the image closes or the backend refuses the point, and leave no point", async () => {
+            const {store, state, frame, backendService} = createSession();
+            const changed = store.getPixelValue(1, 3, 4);
+            const isRejected = expect(changed).rejects.toThrow("[channel_changed]");
+            await settle();
+            runInAction(() => (frame.requiredChannel = 0));
+            await isRejected;
+
+            const closed = store.getPixelValue(1, 3, 4);
+            const isClosed = expect(closed).rejects.toThrow("[image_closed]");
+            await settle();
+            runInAction(() => (state.frames = []));
+            await isClosed;
+            expect(backendService.removeRegion).toHaveBeenCalledTimes(2);
+
+            runInAction(() => (state.frames = [frame]));
+            backendService.setRegion.mockResolvedValueOnce({success: false, message: "no"});
+            await expect(store.getPixelValue(1, 3, 4)).rejects.toThrow("[request_failed] The pixel value could not be read: no");
+            expect(backendService.removeRegion).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    test("returns the device pixel ratio", () => {
+        expect(createSession().store.devicePixelRatio()).toBe(2);
     });
 
     describe("histogram jobs", () => {

@@ -26,6 +26,7 @@ import {ImageFittingJob, type ImageFittingSettings} from "./FittingJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
+import {getPixelValue, type PixelValueResult, type PixelValueSettings} from "./PixelValue";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, PvPreviews, type PvPreviewSettings} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -155,6 +156,21 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startHistogram = (fileId: number, regionId: number, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(HistogramJob.start(this.nextId++, this.appStore, this, fileId, regionId, settings)), options);
+    };
+
+    /**
+     * Returns the value of the pixel (`x`, `y`), counted from 0, in the channel that the image shows.
+     * It does not move the cursor.
+     *
+     * @throws A `ScriptingError` when the pixel is outside the image, or when the value cannot be read.
+     */
+    getPixelValue = (fileId: number, x: number, y: number, settings?: PixelValueSettings): Promise<PixelValueResult> => {
+        return getPixelValue(this.appStore, fileId, x, y, settings);
+    };
+
+    /** Returns the number of screen pixels for each CSS pixel, which sets the size of an exported image. */
+    devicePixelRatio = (): number => {
+        return this.appStore.devicePixelRatio;
     };
 
     /**
@@ -672,6 +688,8 @@ export class ScriptingStore implements AnalysisNeedHost {
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpatialProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startHistogram: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        getPixelValue: {params: ["fileId", "x", "y", "settings"], job: false},
+        devicePixelRatio: {params: [], job: false},
         startImageFitting: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true, cancellable: false},
         startLineSearch: {params: ["settings", "options"], job: true},

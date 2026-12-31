@@ -137,7 +137,7 @@ export function stokesChoiceOf(frame: FrameStore, name: string | undefined): Sto
 }
 
 /** Returns the unit of a statistic, as the Statistics widget shows it. */
-function statisticUnitOf(frame: FrameStore, polarization: number | undefined, type: CARTA.StatsType): string {
+export function statisticUnitOf(frame: FrameStore, polarization: number | undefined, type: CARTA.StatsType): string {
     if (type === CARTA.StatsType.NumPixels || type === CARTA.StatsType.NanCount) {
         return "pixel(s)";
     }
