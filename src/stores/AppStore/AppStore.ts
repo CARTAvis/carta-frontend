@@ -3283,6 +3283,8 @@ export class AppStore {
             // A matched image keeps its hidden regions. Its visible regions resume on the reference.
             const regions = new Map<string, CARTA.RegionInfo.$Properties>();
             for (const region of frame.frameRegionSet.regions) {
+                // The answer to a change from before the connection was lost never comes, and the backend gets the region here
+                region.lastUpdate = undefined;
                 if (frame.spatialReference && region.regionId <= RegionIdType.CURSOR) {
                     continue;
                 }

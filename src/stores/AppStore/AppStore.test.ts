@@ -1575,6 +1575,12 @@ describe("AppStore.resumeSession", () => {
         expect(resumeSession.mock.calls[0][0].images?.map(image => Object.keys(image.regions ?? {}))).toEqual([["1"], ["2"]]);
     });
 
+    test("does not wait any more for the answer to a region change from before the connection was lost", async () => {
+        const region = {regionId: 1, regionType: CARTA.RegionType.RECTANGLE, controlPoints: [], rotation: 0, lastUpdate: new Promise(() => {})};
+        await resume([createFrame(0, {frameRegionSet: {regions: [region]}})], Promise.resolve());
+        expect(region.lastUpdate).toBeUndefined();
+    });
+
     test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {
         const resumeSession = await resume([createFrame(0), createFrame(3)], Promise.resolve());
 

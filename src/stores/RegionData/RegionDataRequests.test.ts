@@ -63,7 +63,7 @@ describe("RegionDataRequests", () => {
         requests = new RegionDataRequests({
             isOpen: () => state.isOpen,
             updateChannel: () => {},
-            updateStatsRequirements: () => (sentStats = getStats()?.get(REGION_ID)),
+            updateStatsRequirements: (_fileId, regionId = REGION_ID) => (sentStats = getStats()?.get(regionId)),
             updateSpectralRequirements: () => (sentSpectral = [...(getSpectral()?.values() ?? [])][0]),
             spectralRequirementsOf: () => undefined,
             spectralProfilesOf: () => profiles
@@ -79,7 +79,7 @@ describe("RegionDataRequests", () => {
         await flush();
         const requirements = sentStats;
         expect(requirements?.statsConfigs).toHaveLength(1);
-        expect(new Set(requirements?.statsConfigs[0].statsTypes)).toEqual(new Set([SUM, MEAN, MAX]));
+        expect(requirements?.statsConfigs[0].statsTypes).toEqual(expect.arrayContaining([SUM, MEAN, MAX]));
 
         // The statistics of the channel before, and those that a widget asked for earlier, are not the answer.
         sendStats({channel: 0, statistics: [{statsType: MEAN, value: 1}]});
@@ -116,6 +116,33 @@ describe("RegionDataRequests", () => {
         await expect(nextStats).resolves.toEqual({Mean: 2});
     });
 
+    test("overlapping requests for one statistic each get the value from after their own change", async () => {
+        const answers: Promise<Record<string, number>>[] = [];
+        const requirements: (CARTA.SetStatsRequirements | undefined)[] = [];
+        for (let i = 0; i < 20; i++) {
+            answers.push(requests.requestStats(frame, REGION_ID, [MEAN]));
+            await flush();
+            requirements.push(sentStats);
+        }
+        requirements.forEach((sent, i) => answer(sent, {[MEAN]: i}));
+        await expect(Promise.all(answers)).resolves.toEqual(answers.map((_, i) => ({Mean: i})));
+    });
+
+    test("a region change that is never answered does not hold up a request forever", async () => {
+        state.regions[0].lastUpdate = new Promise(() => {});
+        rs.useFakeTimers();
+        try {
+            const stats = requests.requestStats(frame, REGION_ID, [MEAN]).catch((err: Error) => err.message);
+            await rs.advanceTimersByTimeAsync(5 * 60_000);
+            expect(await stats).toMatch("in time");
+        } finally {
+            rs.useRealTimers();
+        }
+        const stats = requests.requestStats(frame, REGION_ID, [MEAN]);
+        runInAction(() => (state.isOpen = false));
+        await expect(stats).rejects.toThrow("closed");
+    });
+
     test("requests at the same time for one region are all answered", async () => {
         const all = Promise.all([requests.requestStats(frame, REGION_ID, [MEAN]), requests.requestStats(frame, REGION_ID, [MAX])]);
         await flush();
@@ -130,7 +157,7 @@ describe("RegionDataRequests", () => {
         await expect(requests.requestStats(frame, RegionId.IMAGE, [MEAN])).rejects.toThrow("not accepted");
         await expect(requests.requestSpectralProfile(frame, RegionId.IMAGE, MEAN, "z")).rejects.toThrow("not accepted");
         await flush();
-        sendStats({regionId: RegionId.IMAGE, statistics: [{statsType: MEAN, value: 5}]});
+        answer(sentStats, {[MEAN]: 5});
         await expect(image).resolves.toEqual({Mean: 5});
     });
 

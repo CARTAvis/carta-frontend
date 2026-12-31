@@ -10,6 +10,9 @@ import {type SpectralProfileStore} from "stores/SpectralProfileStore/SpectralPro
 /** A calculation for a large image can take minutes before the first result. */
 const NO_PROGRESS_TIMEOUT_MS = 5 * 60_000;
 
+/** The backend calculates these together. They are added to each request, so that there are enough orders to tell answers apart. */
+const ADDED_STATS_TYPES = [CARTA.StatsType.NumPixels, CARTA.StatsType.Sum, CARTA.StatsType.Mean, CARTA.StatsType.RMS, CARTA.StatsType.Sigma, CARTA.StatsType.SumSq, CARTA.StatsType.Min, CARTA.StatsType.Max];
+
 type Requirements<T> = Map<number, Map<number, T>>;
 
 interface DataRequest {
@@ -22,6 +25,16 @@ interface DataRequest {
 interface StatsRequest extends DataRequest {
     /** The statistics that the backend was asked for since the request, in their order. */
     sentTypes: Set<string>;
+}
+
+/** Returns the items in another order for each index, up to the number of possible orders. */
+function reorder<T>(items: T[], index: number): T[] {
+    const rest = items.slice();
+    return items.map(() => {
+        const position = index % rest.length;
+        index = Math.floor(index / rest.length);
+        return rest.splice(position, 1)[0];
+    });
 }
 
 /** What the requests need from the application. */
@@ -52,7 +65,7 @@ export class RegionDataRequests {
     addStatsRequirements(requirements: Requirements<CARTA.SetStatsRequirements>): void {
         this.statsRequests.forEach(request => {
             const region = this.requirementsOf(requirements, request, () => new CARTA.SetStatsRequirements({fileId: request.fileId, regionId: request.regionId, statsConfigs: []}));
-            region.statsConfigs = this.withRequest(region.statsConfigs, request);
+            region.statsConfigs = this.withRequest(region.statsConfigs, {...request, statsTypes: [...request.statsTypes, ...ADDED_STATS_TYPES]});
         });
         // The backend answers in the order of the requirements. So a different order for each request tells its answer from
         // earlier ones that are still on their way, such as those for a widget after a change of the region.
@@ -61,9 +74,10 @@ export class RegionDataRequests {
                 .get(fileId)
                 ?.get(regionId)
                 ?.statsConfigs.find(statsConfig => statsConfig.coordinate === coordinate);
-            const types = (config?.statsTypes ?? []).sort((a, b) => a - b);
-            const start = this.statsRequestCount % types.length;
-            const orderedTypes = [...types.slice(start), ...types.slice(0, start)];
+            const orderedTypes = reorder(
+                (config?.statsTypes ?? []).sort((a, b) => a - b),
+                this.statsRequestCount
+            );
             if (config) {
                 config.statsTypes = orderedTypes;
             }
@@ -167,9 +181,19 @@ export class RegionDataRequests {
         if (region && regionId < 0) {
             throw new Error("The backend has not accepted the region. Use addRegionAsync to wait for it");
         }
-        await region?.lastUpdate?.catch(() => {
+        const lastUpdate = region?.lastUpdate;
+        const isAccepted =
+            !lastUpdate ||
+            (await this.untilClosed<boolean>(frame, regionId, resolve => {
+                lastUpdate.then(
+                    () => resolve(true),
+                    () => resolve(false)
+                );
+                return () => {};
+            }));
+        if (!isAccepted) {
             throw new Error("The backend refused the last change of the region");
-        });
+        }
     }
 
     /** Waits for `start` to resolve. It returns how to stop waiting. */
