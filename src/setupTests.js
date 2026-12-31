@@ -53,6 +53,15 @@ if (typeof global.Worker === "undefined") {
     };
 }
 
+// jsdom does not lay out elements, so no element changes its size.
+if (typeof global.ResizeObserver === "undefined") {
+    global.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+}
+
 // jsdom doesn't implement WebGL contexts; avoid noisy console.error logs when
 // app code probes for WebGL2 support during unit tests.
 if (typeof HTMLCanvasElement !== "undefined" && HTMLCanvasElement.prototype?.getContext) {

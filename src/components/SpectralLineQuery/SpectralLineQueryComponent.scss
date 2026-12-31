@@ -30,11 +30,6 @@
             justify-content: space-between;
             margin: 0;
             padding: 0 5px 0 5px;
-            .query-panel-input {
-                display: flex;
-                flex-direction: row;
-            }
-
             .intensity-limit {
                 .#{$ns}-form-group {
                     margin: 0;
@@ -136,6 +131,15 @@
                     }
                 }
             }
+        }
+    }
+
+    // At the right like in a dialog. With flex-end, the row could not scroll to its left end.
+    .#{$ns}-dialog-footer-actions {
+        justify-content: flex-start;
+
+        > :first-child {
+            margin-left: auto;
         }
     }
 

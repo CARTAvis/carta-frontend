@@ -13,9 +13,6 @@
     }
 
     .online-catalog-config {
-        flex: 1;
-        overflow: auto;
-
         .#{$ns}-form-group {
             .#{$ns}-label {
                 margin-left: 5px !important;

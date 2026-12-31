@@ -91,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the Query button of the spectral line query, which was out of view in a narrow window.
 * Fixed thin lines between the tiles of an image at some zoom levels.
 * Fixed images, PV previews and overlays with a color map staying blank or black when the color maps load after them.
 * Fixed files that are chosen right after the file browser opens losing their selection.
@@ -305,6 +306,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the image of a popped-out image viewer not following zooming, panning and resizing while the main window is hidden, such as on another macOS desktop ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 ### Changed
+* Widgets, settings windows and dialogs that are too narrow for their content fade out at the side where more can be scrolled to. The lists above a plot keep their width and scroll in the same way.
+* The Image List shortens long file names in the middle, and keeps the parts that differ between the images, such as the band. Its column for the name is wider.
+* Made texts with a low contrast easier to read, such as the names in the file information in the dark theme and the titles of tabs.
 * Changed the build: Emscripten, Docker and Singularity are not needed any more. The WebAssembly module, now written in Rust, is part of the repository.
 * Changed the question of the browser before leaving CARTA: it comes only if an image is open, and not at a sign-out.
 * Shown values have no exponent any more between 0.001 and 100000: `0.159476` instead of `1.59476e-1`. This is in the cursor information, the profiles and their axes, the statistics and the other widgets. Whole numbers are shown with all digits. The preference "Notation of values" brings the exponent back with "Scientific". Exported files are as before ([#3176](https://github.com/CARTAvis/carta-frontend/issues/3176)).

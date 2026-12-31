@@ -95,7 +95,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
         return {
             id: "animator-settings",
             type: "floating-settings",
-            minWidth: 415,
+            minWidth: 360,
             minHeight: 180,
             defaultWidth: 452,
             defaultHeight: 360,

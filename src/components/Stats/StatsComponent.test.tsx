@@ -13,6 +13,7 @@ import {StatsComponent} from "./StatsComponent";
 
 rs.mock("components/Shared", () => ({
     RegionSelectorComponent: () => null,
+    ScrollingRow: () => null,
     ResizeDetector: ({children}: {children: ReactNode}) => children
 }));
 rs.mock("components/Shared/LinePlot/Toolbar/ToolbarComponent", () => ({

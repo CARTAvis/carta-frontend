@@ -8,7 +8,7 @@ import {StokesAnalysisWidgetStore} from "stores/Widgets";
 import {StokesAnalysisToolbarComponent} from "./StokesAnalysisToolbarComponent";
 
 rs.mock("components", () => ({StokesAnalysisComponent: {WidgetConfig: {}}}));
-rs.mock("components/Shared", () => ({RegionSelectorComponent: () => null}));
+rs.mock("components/Shared", () => ({RegionSelectorComponent: () => null, ScrollingRow: ({children}: {children: React.ReactNode}) => children}));
 
 test("offers the fractional polarization by the files of the image that the widget is set to", () => {
     const frameOf = (fileId: number, types: CARTA.PolarizationType[]) => ({

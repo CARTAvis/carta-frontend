@@ -1,9 +1,6 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
 .spectral-profiler-toolbar {
-    overflow: hidden;
-    display: flex;
-
     .#{$ns}-form-group {
         margin-bottom: 5px;
         margin-top: 5px;

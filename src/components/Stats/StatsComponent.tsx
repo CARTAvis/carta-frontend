@@ -5,7 +5,7 @@ import classNames from "classnames";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {RegionSelectorComponent, ResizeDetector} from "components/Shared";
+import {RegionSelectorComponent, ResizeDetector, ScrollingRow} from "components/Shared";
 import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarComponent";
 import {HelpType, Polarizations} from "enums";
 import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FormatIntensityUnit, FULL_POLARIZATIONS, NUM_BEAMS_STATS_TYPE, STATISTICS_NAME_MAP, type StatsDisplayType} from "models";
@@ -333,12 +333,12 @@ export class StatsComponent extends React.Component<WidgetProps> {
         return (
             <ResizeDetector onResize={this.onResize}>
                 <div className={className}>
-                    <div className="stats-toolbar">
+                    <ScrollingRow className="stats-toolbar" isDraggable={true}>
                         <RegionSelectorComponent widgetStore={this.widgetStore} />
                         <FormGroup label={"Polarization"} inline={true} disabled={!isStokesSelectEnabled}>
                             <HTMLSelect className={stokesClassName} value={widgetStore.coordinate} options={coordinateOptions} onChange={this.handleCoordinateChanged} disabled={!isStokesSelectEnabled} data-testid="polarization-dropdown" />
                         </FormGroup>
-                    </div>
+                    </ScrollingRow>
                     <div className="stats-display" onMouseEnter={this.onMouseEnter} onMouseLeave={this.onMouseLeave}>
                         {formContent}
                         {exportDataComponent}

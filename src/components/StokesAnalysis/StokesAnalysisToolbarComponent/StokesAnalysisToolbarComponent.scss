@@ -1,8 +1,6 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
 .stokes-analysis-toolbar {
-    overflow: hidden;
-    display: flex;
     user-select: none;
     height: 50px;
     .#{$ns}-form-group {

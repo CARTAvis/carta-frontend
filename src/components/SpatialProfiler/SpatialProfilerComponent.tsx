@@ -7,7 +7,7 @@ import * as _ from "lodash";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, RegionSelectorComponent, ResizeDetector, VERTICAL_RANGE_PADDING} from "components/Shared";
+import {LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, RegionSelectorComponent, ResizeDetector, ScrollingRow, VERTICAL_RANGE_PADDING} from "components/Shared";
 import {HelpType, PlotType, Polarizations, SmoothingType, TickType} from "enums";
 import {FormatIntensityUnit, type Point2D, type WCSPoint2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type SpatialProfileStore, type WidgetProps} from "stores";
@@ -764,14 +764,14 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             <ResizeDetector onResize={this.onResize} throttleTime={33}>
                 <div className={"spatial-profiler-widget"}>
                     <div className="profile-container">
-                        <div className="profile-toolbar">
+                        <ScrollingRow className="profile-toolbar" isDraggable={true}>
                             <RegionSelectorComponent widgetStore={widgetStore} />
                             {widgetStore.effectiveFrame?.hasStokes && (
                                 <FormGroup label={"Polarization"} inline={true}>
                                     <HTMLSelect value={widgetStore.selectedStokes} options={widgetStore.stokesOptions} onChange={ev => widgetStore.setSelectedStokes(ev.currentTarget.value)} data-testid="polarization-dropdown" />
                                 </FormGroup>
                             )}
-                        </div>
+                        </ScrollingRow>
                         <div className="profile-plot">
                             <LinePlotComponent {...linePlotProps} />
                         </div>

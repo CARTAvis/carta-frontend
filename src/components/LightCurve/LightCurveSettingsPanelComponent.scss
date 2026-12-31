@@ -1,9 +1,7 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
 .light-curve-settings {
-    height: 100%;
     padding: 10px;
-    overflow-y: auto;
 
     .#{$ns}-form-group {
         margin: 0 0 6px;

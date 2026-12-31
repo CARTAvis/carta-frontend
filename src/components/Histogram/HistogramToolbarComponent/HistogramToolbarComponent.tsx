@@ -3,7 +3,7 @@ import {FormGroup, HTMLSelect} from "@blueprintjs/core";
 import {autorun, type IReactionDisposer} from "mobx";
 import {observer} from "mobx-react";
 
-import {RegionSelectorComponent} from "components/Shared";
+import {RegionSelectorComponent, ScrollingRow} from "components/Shared";
 import {FULL_POLARIZATIONS} from "models";
 import {AppStore} from "stores";
 import {type HistogramWidgetStore} from "stores/Widgets";
@@ -53,12 +53,12 @@ export class HistogramToolbarComponent extends React.Component<{widgetStore: His
             }
         }
         return (
-            <div className="spectral-profiler-toolbar">
+            <ScrollingRow className="spectral-profiler-toolbar" isDraggable={true}>
                 <RegionSelectorComponent widgetStore={this.props.widgetStore} />
                 <FormGroup label={"Polarization"} inline={true} disabled={!isStokesSelectEnabled}>
                     <HTMLSelect className={stokesClassName} value={widgetStore.coordinate} options={coordinateOptions} onChange={this.handleCoordinateChanged} disabled={!isStokesSelectEnabled} data-testid="polarization-dropdown" />
                 </FormGroup>
-            </div>
+            </ScrollingRow>
         );
     }
 }

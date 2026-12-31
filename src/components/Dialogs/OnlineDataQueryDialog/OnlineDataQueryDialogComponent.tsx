@@ -13,7 +13,7 @@ import "./OnlineDataQueryDialogComponent.scss";
 
 const DEFAULT_WIDTH = 600;
 const DEFAULT_HEIGHT = 570;
-const MIN_WIDTH = 525;
+const MIN_WIDTH = 450;
 const MIN_HEIGHT = 200;
 
 export const OnlineDataQueryDialogComponent = observer(() => {

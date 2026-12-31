@@ -6,6 +6,7 @@ import {observer} from "mobx-react";
 import type {LineOption} from "models";
 
 import {SpectralProfilerComponent} from "components";
+import {ScrollingRow} from "components/Shared";
 import {MultiProfileCategory, SpectralProfilerSettingsTabs} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {AppStore} from "stores";
@@ -303,7 +304,7 @@ export class SpectralProfilerToolbarComponent extends React.Component<{widgetSto
     public render() {
         const widgetStore = this.props.widgetStore;
         return (
-            <div className="spectral-profiler-toolbar">
+            <ScrollingRow className="spectral-profiler-toolbar" isDraggable={true}>
                 <ProfileSelectionComponent profileSelectionStore={widgetStore.profileSelectionStore} />
                 <ButtonGroup className="shortcut-buttons">
                     <Tooltip content="Smoothing">
@@ -316,7 +317,7 @@ export class SpectralProfilerToolbarComponent extends React.Component<{widgetSto
                         <AnchorButton icon={<CustomIcon icon="lineFitting" />} onClick={this.fittingShortcutClick} data-testid="profile-fitting-button" />
                     </Tooltip>
                 </ButtonGroup>
-            </div>
+            </ScrollingRow>
         );
     }
 }

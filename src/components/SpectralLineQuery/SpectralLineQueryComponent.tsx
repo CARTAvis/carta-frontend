@@ -6,14 +6,13 @@ import {type CARTA} from "carta-protobuf";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {FilterableTableComponent, type FilterableTableComponentProps, ResizeDetector, SafeNumericInput} from "components/Shared";
+import {FilterableTableComponent, type FilterableTableComponentProps, ResizeDetector, SafeNumericInput, ScrollingRow} from "components/Shared";
 import {HeaderTableColumnName, HelpType, RedshiftType, type SpectralLineHeaders, SpectralLineQueryRangeType, SpectralLineQueryUnit} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
 import {SpectralLineQueryWidgetStore} from "stores/Widgets";
 
 import "./SpectralLineQueryComponent.scss";
 
-const MINIMUM_WIDTH = 450;
 const PLOT_LINES_LIMIT = 1000;
 
 @observer
@@ -30,7 +29,7 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
         return {
             id: "spectral-line-query",
             type: "spectral-line-query",
-            minWidth: 675,
+            minWidth: 500,
             minHeight: 400,
             defaultWidth: 750,
             defaultHeight: 600,
@@ -296,7 +295,7 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
 
         const queryPanel = (
             <div className="query-panel">
-                <div className="query-panel-input">
+                <ScrollingRow className="query-panel-input" isDraggable={true}>
                     <FormGroup inline={true}>
                         <HTMLSelect
                             options={[SpectralLineQueryRangeType.Range, SpectralLineQueryRangeType.Center]}
@@ -324,7 +323,7 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
                             </Tooltip>
                         )}
                     </ControlGroup>
-                </div>
+                </ScrollingRow>
                 <div>
                     <Button intent={Intent.PRIMARY} onClick={widgetStore.query}>
                         Query
@@ -453,8 +452,8 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
                         <div className="result-table-info" data-testid="spectral-line-query-result-info">
                             <Pre>{widgetStore.resultTableInfo}</Pre>
                         </div>
-                        <div className={Classes.DIALOG_FOOTER_ACTIONS}>
-                            <FormGroup inline={true} label={this.width < MINIMUM_WIDTH ? "" : "Spectral profiler"}>
+                        <ScrollingRow className={Classes.DIALOG_FOOTER_ACTIONS} isDraggable={true}>
+                            <FormGroup inline={true} label="Spectral profiler">
                                 {widgetMenu}
                             </FormGroup>
                             <AnchorButton text="Apply filter" intent={Intent.SUCCESS} disabled={widgetStore.numDataRows <= 0 || !widgetStore.hasFilter} onClick={this.handleFilter} />
@@ -463,7 +462,7 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
                                 <AnchorButton text="Plot" intent={Intent.PRIMARY} disabled={!appStore.activeFrame || widgetStore.filterResult.size <= 0 || !isSelectedWidgetExisted || !isSelectedLinesUnderLimit} onClick={this.handlePlot} />
                             </Tooltip>
                             <AnchorButton text="Clear plot" disabled={!appStore.activeFrame || !isSelectedWidgetExisted || widgetStore.filterResult.size <= 0} onClick={this.handleClear} />
-                        </div>
+                        </ScrollingRow>
                     </div>
                     <Overlay2 className={Classes.OVERLAY_SCROLL_CONTAINER} autoFocus={true} canEscapeKeyClose={false} canOutsideClickClose={false} isOpen={widgetStore.isQuerying} usePortal={false}>
                         <div className="query-loading-overlay" data-testid="spectral-line-query-loading-icon">

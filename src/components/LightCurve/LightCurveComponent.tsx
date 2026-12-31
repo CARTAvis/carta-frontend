@@ -8,6 +8,7 @@ import tinycolor from "tinycolor2";
 import {LinePlotComponent, type LinePlotComponentProps} from "components/Shared/LinePlot/LinePlotComponent";
 import type {MultiPlotProps} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
 import {ResizeDetector} from "components/Shared/ResizeDetector/ResizeDetector";
+import {ScrollingRow} from "components/Shared/ScrollingRow/ScrollingRow";
 import {HelpType, PlotType, RegionId, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
@@ -201,7 +202,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         // The region can be one of an image that is not active now.
         const regionOptions = curve.region && curve.regionId !== RegionId.ACTIVE && !regions.includes(curve.region.region) ? [...regions, curve.region.region] : regions;
         return (
-            <div className="light-curve-toolbar">
+            <ScrollingRow className="light-curve-toolbar" isDraggable={true}>
                 <FormGroup label="Region" inline={true}>
                     <HTMLSelect value={curve.regionId} onChange={ev => change({regionId: parseInt(ev.currentTarget.value)})} data-testid="light-curve-region">
                         <option value={RegionId.ACTIVE}>Active</option>
@@ -244,7 +245,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 <Tooltip content={widgetStore.curves.length < MAX_LIGHT_CURVES ? "Add a curve" : `There can be ${MAX_LIGHT_CURVES} curves`}>
                     <Button icon="plus" variant="minimal" onClick={widgetStore.addCurve} disabled={widgetStore.curves.length >= MAX_LIGHT_CURVES} data-testid="light-curve-add" />
                 </Tooltip>
-            </div>
+            </ScrollingRow>
         );
     }
 

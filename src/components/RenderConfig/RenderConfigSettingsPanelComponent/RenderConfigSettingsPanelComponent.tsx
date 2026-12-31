@@ -18,7 +18,7 @@ export class RenderConfigSettingsPanelComponent extends React.Component<WidgetPr
         return {
             id: "render-config-floating-settings",
             type: "floating-settings",
-            minWidth: 365,
+            minWidth: 280,
             minHeight: 225,
             defaultWidth: 375,
             defaultHeight: 375,

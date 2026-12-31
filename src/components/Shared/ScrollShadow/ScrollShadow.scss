@@ -1,4 +1,5 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
+@import "../fadeAtSides.scss";
 
 // Override BP6 dark background color to match BP5
 $pt-dark-app-background-color: $dark-gray2;
@@ -33,6 +34,7 @@ $pt-dark-app-background-color: $dark-gray2;
 
 .scroll-shadow {
     @include scroll-shadow-background(black);
+    @include fade-at-sides;
 
     .scroll-shadow-cover {
         @include scroll-shadow-cover-background($pt-app-background-color);

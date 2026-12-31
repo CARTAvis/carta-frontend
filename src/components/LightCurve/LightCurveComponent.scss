@@ -8,10 +8,8 @@
     user-select: none;
 
     .light-curve-toolbar {
-        display: flex;
         align-items: center;
         flex-shrink: 0;
-        overflow: hidden;
 
         .#{$ns}-form-group {
             padding: 5px 5px 1px;

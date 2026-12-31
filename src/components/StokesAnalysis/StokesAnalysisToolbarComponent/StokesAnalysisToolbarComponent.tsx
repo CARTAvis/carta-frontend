@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {observer} from "mobx-react";
 
 import {StokesAnalysisComponent} from "components";
-import {RegionSelectorComponent} from "components/Shared";
+import {RegionSelectorComponent, ScrollingRow} from "components/Shared";
 import {StokesAnalysisSettingsTabs} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {AppStore} from "stores";
@@ -48,7 +48,7 @@ export class StokesAnalysisToolbarComponent extends React.Component<{widgetStore
         }
 
         return (
-            <div className="stokes-analysis-toolbar">
+            <ScrollingRow className="stokes-analysis-toolbar" isDraggable={true}>
                 <RegionSelectorComponent widgetStore={this.props.widgetStore} onFrameChanged={this.handleFrameChanged} />
                 <FormGroup label={"Frac. Pol."} inline={true} disabled={!isFractionalPolEnabled}>
                     <Switch checked={widgetStore.isFractionalPolVisible} onChange={this.handleFractionalPolChanged} disabled={!isFractionalPolEnabled} />
@@ -58,7 +58,7 @@ export class StokesAnalysisToolbarComponent extends React.Component<{widgetStore
                         <AnchorButton icon={<CustomIcon icon="smoothing" />} onClick={this.smoothingShortcutClick} />
                     </Tooltip>
                 </ButtonGroup>
-            </div>
+            </ScrollingRow>
         );
     }
 }

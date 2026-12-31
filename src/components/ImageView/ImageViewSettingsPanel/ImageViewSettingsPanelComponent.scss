@@ -27,6 +27,11 @@
         width: 100px !important;
     }
 
+    // The panel scrolls when it is narrow. A list would shrink to its arrow first.
+    .#{$ns}-html-select {
+        min-width: 100px;
+    }
+
     .#{$ns}-form-group {
         &:first-of-type {
             margin-left: 0px;
@@ -102,7 +107,7 @@
 
     .panel-pan-and-zoom {
         .coordinate-panel {
-            width: auto;
+            width: max-content;
             height: 30px;
         }
 

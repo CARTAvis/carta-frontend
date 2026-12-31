@@ -1,0 +1,18 @@
+/** Fades an element out at the sides where it has the class `hidden-left` or `hidden-right`. */
+@mixin fade-at-sides {
+    --fade-left: 0px;
+    --fade-right: 0px;
+
+    &.hidden-left {
+        --fade-left: 40px;
+    }
+
+    &.hidden-right {
+        --fade-right: 40px;
+    }
+
+    &.hidden-left,
+    &.hidden-right {
+        mask-image: linear-gradient(to right, transparent, black var(--fade-left), black calc(100% - var(--fade-right)), transparent);
+    }
+}
