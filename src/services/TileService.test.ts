@@ -280,6 +280,34 @@ describe("TileService.readTiles", () => {
         expect(shown).not.toHaveBeenCalled();
     });
 
+    test("asks for tiles together with a change of the channel until the backend has made it", async () => {
+        service.updateHiddenFileChannels(fileId, 1, 0);
+        SetChannels.mockClear();
+        const readChannel = (tile: TileCoordinate) => service.readTiles([tile], fileId, 1, 0, 11).catch(() => {});
+
+        readChannel(tiles[0]);
+        readChannel(tiles[1]);
+        expect(requestedTiles()).toEqual([]);
+        // The backend only keeps the last change, so that has the tiles of both
+        expect(SetChannels.mock.calls.map(([, channel, , {tiles: encodedTiles}]) => [channel, encodedTiles])).toEqual([
+            [1, encode([tiles[0]])],
+            [1, encode(tiles)]
+        ]);
+
+        internals.handleStreamSync({fileId, channel: 1, stokes: 0, syncId: 2, animationId: 0, tileCount: 2, endSync: false});
+        internals.handleStreamedTiles({fileId, channel: 1, stokes: 0, syncId: 2, animationId: 0, compressionType: CARTA.CompressionType.ZFP, tiles: [{x: 0, y: 0, layer: 1, width: 1, height: 1, imageData: new Uint8Array(4)}]});
+        const nextTile = new TileCoordinate(0, 1, 1);
+        readChannel(nextTile);
+        expect(requestedTiles()).toEqual(encode([nextTile]));
+    });
+
+    test("a cancelled read of an image that is not shown leaves no tiles pending", async () => {
+        const pixels = read();
+        service.updateHiddenFileChannels(fileId, 1, 0);
+        await expect(pixels).rejects.toThrow();
+        expect(service.remainingTiles).toBe(0);
+    });
+
     test.each([
         ["the image changes to another channel", () => service.requestTiles(tiles, fileId, 1, 0, {x: 0, y: 0}, 11, true)],
         ["an image that is not shown changes to another channel", () => service.updateHiddenFileChannels(fileId, 1, 0)],

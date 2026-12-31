@@ -19,11 +19,13 @@ describe("RegionDataRequests", () => {
         {regionId: REGION_ID, isClosedRegion: true, regionType: CARTA.RegionType.RECTANGLE},
         {regionId: POINT_ID, isClosedRegion: false, regionType: CARTA.RegionType.POINT}
     ];
-    const state = observable({isOpen: true, regions: createRegions()});
+    const state = observable({isOpen: true, regions: createRegions() as {regionId: number; isClosedRegion: boolean; regionType: CARTA.RegionType; lastUpdate?: Promise<unknown>}[]});
+    const flush = () => new Promise(resolve => setTimeout(resolve));
     const frame = {
         frameInfo: {fileId: FILE_ID, fileInfoExtended: {depth: 3}},
         requiredChannel: 1,
         requiredStokes: 0,
+        coordinateOptionsZ: [{value: "Iz", label: "Stokes I"}],
         getRegion: (id: number) => state.regions.find(region => region.regionId === id)
     } as unknown as FrameStore;
 
@@ -44,6 +46,9 @@ describe("RegionDataRequests", () => {
         return requirements.get(FILE_ID);
     };
     const sendStats = (values: CARTA.RegionStatsData.$Properties) => BackendService.Instance.statsStream.next(new CARTA.RegionStatsData({fileId: FILE_ID, regionId: REGION_ID, channel: 1, stokes: 0, ...values}));
+    /** Answers a requirement as the backend does, with the statistics in the same order */
+    const answer = (requirements: CARTA.SetStatsRequirements | undefined, values: Partial<Record<CARTA.StatsType, number>>) =>
+        sendStats({regionId: requirements?.regionId, statistics: requirements?.statsConfigs[0].statsTypes?.map(statsType => ({statsType, value: values[statsType] ?? 0}))});
     const setProfile = (statsType: CARTA.StatsType, values: number[], progress: number, coordinate = "z") =>
         runInAction(() => profiles.setProfile({coordinate, statsType, values: new Float32Array(values), progress} as Parameters<SpectralProfileStore["setProfile"]>[0]));
 
@@ -57,7 +62,8 @@ describe("RegionDataRequests", () => {
         profiles = new SpectralProfileStore(FILE_ID, REGION_ID);
         requests = new RegionDataRequests({
             isOpen: () => state.isOpen,
-            updateStatsRequirements: (_, regionId) => (sentStats = getStats()?.get(regionId)),
+            updateChannel: () => {},
+            updateStatsRequirements: () => (sentStats = getStats()?.get(REGION_ID)),
             updateSpectralRequirements: () => (sentSpectral = [...(getSpectral()?.values() ?? [])][0]),
             spectralRequirementsOf: () => undefined,
             spectralProfilesOf: () => profiles
@@ -70,27 +76,85 @@ describe("RegionDataRequests", () => {
 
     test("statistics are asked for together with those of the widgets, and only until the answer", async () => {
         const stats = requests.requestStats(frame, REGION_ID, [MEAN, MAX]);
-        expect(sentStats?.statsConfigs).toEqual([{coordinate: "z", statsTypes: [SUM, MEAN, MAX]}]);
+        await flush();
+        const requirements = sentStats;
+        expect(requirements?.statsConfigs).toHaveLength(1);
+        expect(new Set(requirements?.statsConfigs[0].statsTypes)).toEqual(new Set([SUM, MEAN, MAX]));
 
         // The statistics of the channel before, and those that a widget asked for earlier, are not the answer.
         sendStats({channel: 0, statistics: [{statsType: MEAN, value: 1}]});
-        sendStats({statistics: [{statsType: SUM, value: 2}]});
         sendStats({
             statistics: [
                 {statsType: SUM, value: 2},
-                {statsType: MEAN, value: 3},
-                {statsType: MAX, value: 4}
+                {statsType: MEAN, value: 1}
             ]
         });
+        answer(requirements, {[SUM]: 2, [MEAN]: 3, [MAX]: 4});
 
         await expect(stats).resolves.toEqual({Mean: 3, Max: 4});
-        expect(getStats()?.get(REGION_ID)?.statsConfigs).toEqual(widgetStats.statsConfigs);
+        // The backend has to know at once, or it also answers the next change of the region.
+        expect(sentStats?.statsConfigs).toEqual(widgetStats.statsConfigs);
+    });
+
+    test("statistics from before a change of the region are not the answer", async () => {
+        let acknowledge = () => {};
+        state.regions[0].lastUpdate = new Promise<void>(resolve => (acknowledge = resolve));
+        const stats = requests.requestStats(frame, REGION_ID, [MEAN]);
+        await flush();
+        expect(sentStats).toBeUndefined();
+        acknowledge();
+        await flush();
+        const earlierRequirements = sentStats;
+        answer(earlierRequirements, {[MEAN]: 1});
+        await expect(stats).resolves.toEqual({Mean: 1});
+
+        // With a widget on the region the backend answers twice after a change, so one answer is still on its way.
+        const nextStats = requests.requestStats(frame, REGION_ID, [MEAN]);
+        await flush();
+        answer(earlierRequirements, {[MEAN]: 1});
+        answer(sentStats, {[MEAN]: 2});
+        await expect(nextStats).resolves.toEqual({Mean: 2});
+    });
+
+    test("requests at the same time for one region are all answered", async () => {
+        const all = Promise.all([requests.requestStats(frame, REGION_ID, [MEAN]), requests.requestStats(frame, REGION_ID, [MAX])]);
+        await flush();
+        // The backend can answer only the last requirements
+        answer(sentStats, {[MEAN]: 1, [MAX]: 2});
+        await expect(all).resolves.toEqual([{Mean: 1}, {Max: 2}]);
+    });
+
+    test("a region that the backend has not accepted does not give the statistics of the whole image", async () => {
+        const image = requests.requestStats(frame, undefined, [MEAN]);
+        runInAction(() => state.regions.push({regionId: RegionId.IMAGE, isClosedRegion: true, regionType: CARTA.RegionType.RECTANGLE}));
+        await expect(requests.requestStats(frame, RegionId.IMAGE, [MEAN])).rejects.toThrow("not accepted");
+        await expect(requests.requestSpectralProfile(frame, RegionId.IMAGE, MEAN, "z")).rejects.toThrow("not accepted");
+        await flush();
+        sendStats({regionId: RegionId.IMAGE, statistics: [{statsType: MEAN, value: 5}]});
+        await expect(image).resolves.toEqual({Mean: 5});
+    });
+
+    test("a request without an answer fails, but not while a profile makes progress", async () => {
+        rs.useFakeTimers();
+        try {
+            const stats = requests.requestStats(frame, REGION_ID, [MEAN]).catch((err: Error) => err.message);
+            const profile = requests.requestSpectralProfile(frame, REGION_ID, MEAN, "z");
+            await rs.advanceTimersByTimeAsync(4 * 60_000);
+            setProfile(MEAN, [1, NaN, NaN], 0.3);
+            await rs.advanceTimersByTimeAsync(4 * 60_000);
+            expect(await stats).toMatch("in time");
+            setProfile(MEAN, [1, 2, 3], 1);
+            expect([...(await profile)]).toEqual([1, 2, 3]);
+        } finally {
+            rs.useRealTimers();
+        }
     });
 
     test("a spectral profile is given when it is complete, and not the one from before the request", async () => {
         setProfile(MEAN, [9, 9, 9], 1);
         setProfile(MAX, [9, 9, 9], 1);
         const profile = requests.requestSpectralProfile(frame, REGION_ID, MEAN, "z");
+        await flush();
         expect(sentSpectral?.spectralProfiles).toEqual([{coordinate: "z", statsTypes: [MEAN]}]);
 
         // A widget can show the other profile, and the backend does not send that again.
@@ -108,6 +172,7 @@ describe("RegionDataRequests", () => {
         setProfile(MEAN, [9, 9, 9], 1);
         const frameOfQ = {...frame, requiredPolarization: Polarizations.Q} as unknown as FrameStore;
         const profile = requests.requestSpectralProfile(frameOfQ, REGION_ID, MEAN, "z");
+        await flush();
         expect(sentSpectral?.spectralProfiles).toEqual([{coordinate: "Qz", statsTypes: [MEAN]}]);
         setProfile(MEAN, [1, 2, 3], 1, "Qz");
         expect([...(await profile)]).toEqual([1, 2, 3]);
@@ -115,6 +180,7 @@ describe("RegionDataRequests", () => {
 
     test("the profile of a point is its values", async () => {
         const profile = requests.requestSpectralProfile(frame, POINT_ID, MEAN, "z");
+        await flush();
         expect(sentSpectral?.spectralProfiles).toEqual([{coordinate: "z", statsTypes: [SUM]}]);
         setProfile(SUM, [1, 2, 3], 1);
         await expect(profile).resolves.toHaveLength(3);
@@ -125,6 +191,8 @@ describe("RegionDataRequests", () => {
         ["the region", () => (state.regions = observable([]))]
     ])("a request fails when %s is closed, and is not repeated", async (_, close) => {
         const answers = [requests.requestStats(frame, REGION_ID, [MEAN]), requests.requestSpectralProfile(frame, REGION_ID, MEAN, "z")];
+        answers.forEach(answer => answer.catch(() => {}));
+        await flush();
         runInAction(() => void close());
         for (const answer of answers) {
             await expect(answer).rejects.toThrow("closed");
@@ -135,6 +203,8 @@ describe("RegionDataRequests", () => {
     test("a region that the backend would not answer for is refused", async () => {
         await expect(requests.requestStats(frame, POINT_ID, [MEAN])).rejects.toThrow();
         await expect(requests.requestStats(frame, 99, [MEAN])).rejects.toThrow();
+        await expect(requests.requestStats(frame, REGION_ID, [])).rejects.toThrow();
+        await expect(requests.requestSpectralProfile(frame, REGION_ID, MEAN, "Qz")).rejects.toThrow("Qz");
         await expect(requests.requestSpectralProfile(frame, RegionId.IMAGE, MEAN, "z")).rejects.toThrow();
         const flatImage = {...frame, frameInfo: {fileId: FILE_ID, fileInfoExtended: {depth: 1}}} as unknown as FrameStore;
         await expect(requests.requestSpectralProfile(flatImage, REGION_ID, MEAN, "z")).rejects.toThrow();

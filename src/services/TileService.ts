@@ -95,6 +95,8 @@ export class TileService {
     private readonly pendingReads = new Map<number, (data: Float32Array) => void>();
     /** Emits when a tile arrives, and when requests are added or dropped. */
     private readonly requestsChanged = new Subject<void>();
+    /** The files whose channel has changed without any tile of the new channel so far. */
+    private readonly changingFiles = new Set<number>();
     private compressionRequestCounter: number;
     private pendingSynchronisedTiles: Map<string, Set<number>>;
     private receivedSynchronisedTiles: Map<string, Map<number, Map<number, RasterTile>>>;
@@ -298,6 +300,9 @@ export class TileService {
             this.channelMap.set(fileId, {channel, stokes});
             this.clearCompressedCache(fileId);
         }
+        if (areChannelsChanged) {
+            this.changingFiles.add(fileId);
+        }
 
         const newRequests = this.getRequiredRequestTiles(tiles, fileId, channel, stokes);
 
@@ -426,7 +431,8 @@ export class TileService {
         this.clearGPUCache(fileId);
 
         this.channelMap.set(fileId, {channel, stokes});
-        this.requestsChanged.next();
+        this.changingFiles.add(fileId);
+        this.clearRequestQueue(fileId);
         this.backendService.setChannels(fileId, channel, stokes, {});
     }
 
@@ -508,6 +514,7 @@ export class TileService {
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
         this.channelMap.delete(fileId);
+        this.changingFiles.delete(fileId);
         // remove all entries from the map with fileId in the key
         this.completedChannels.forEach((isCompleted, key) => {
             if (isTileKeyForFile(key, fileId)) {
@@ -642,6 +649,10 @@ export class TileService {
             this.channelMap.set(tileMessage.fileId, {channel: tileMessage.channel, stokes: tileMessage.stokes});
         }
 
+        if (tileMessage.tiles?.length) {
+            this.changingFiles.delete(tileMessage.fileId ?? NaN);
+        }
+
         for (const tile of tileMessage.tiles ?? []) {
             const encodedCoordinate = TileCoordinate.encode(tile.x ?? NaN, tile.y ?? NaN, tile.layer ?? NaN);
             const gpuCacheCoordinate = TileCoordinate.addFileIdAndChannel(encodedCoordinate, tileMessage?.fileId ?? NaN, tileMessage?.channel ?? NaN);
@@ -759,6 +770,11 @@ export class TileService {
             const droppedTiles = missingTiles.filter(tile => !this.pendingRequests.get(key)?.has(tile.encode()));
             if (droppedTiles.length && !isFirst) {
                 throw new Error("The request for the pixels was cancelled");
+            } else if (droppedTiles.length && this.changingFiles.has(fileId)) {
+                // The backend can answer a request for tiles before an earlier change of the channel. So send them with the
+                // channel, together with those still on their way, because it only keeps the last change.
+                this.getRequiredRequestTiles(droppedTiles, fileId, channel, stokes);
+                this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: [...(this.pendingRequests.get(key)?.keys() ?? [])]});
             } else if (droppedTiles.length) {
                 this.requestTiles(droppedTiles, fileId, channel, stokes, droppedTiles[0], compressionQuality);
             }

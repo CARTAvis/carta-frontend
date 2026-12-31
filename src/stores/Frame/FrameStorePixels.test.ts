@@ -3,7 +3,7 @@ import {runInAction} from "mobx";
 
 import {type TileCoordinate} from "models";
 import {TILE_SIZE, TileService} from "services";
-import {type FrameInfo, FrameStore} from "stores";
+import {AppStore, type FrameInfo, FrameStore} from "stores";
 import {LayerToMip} from "utilities";
 
 const WIDTH = 1000;
@@ -74,6 +74,8 @@ describe("FrameStore.getPixels", () => {
 
     test("waits for a channel that was just set", async () => {
         const frame = CreateFrame();
+        // As for an image on screen
+        rs.spyOn(AppStore.Instance, "updateChannelOfHiddenFrame").mockImplementation(rs.fn());
         runInAction(() => (frame.requiredChannel = 3));
         const pixels = frame.getPixels({xMin: 0, xMax: 10, yMin: 0, yMax: 10, mip: 1});
         await Promise.resolve();
@@ -81,6 +83,14 @@ describe("FrameStore.getPixels", () => {
 
         runInAction(() => (frame.channel = 3));
         expect((await pixels).channel).toBe(3);
+    });
+
+    test("sends the channel of an image that is not on screen", async () => {
+        const frame = CreateFrame();
+        rs.spyOn(TileService.Instance, "updateHiddenFileChannels").mockImplementation(rs.fn());
+        runInAction(() => (frame.requiredChannel = 3));
+        expect((await frame.getPixels({xMin: 0, xMax: 10, yMin: 0, yMax: 10, mip: 1})).channel).toBe(3);
+        expect(TileService.Instance.updateHiddenFileChannels).toHaveBeenCalledWith(5, 3, 0);
     });
 
     test("asks for the precision that velocities are shown with", async () => {

@@ -2425,6 +2425,14 @@ export class AppStore {
         }
     };
 
+    /** Sends the channel of an image that is neither on screen nor matched to one that is. The others are updated when they change. */
+    updateChannelOfHiddenFrame = (frame: FrameStore) => {
+        const isUpdatedOnChange = this.imageViewConfigStore.visibleFrames.some(visibleFrame => visibleFrame === frame || visibleFrame.spectralSiblings.includes(frame));
+        if (!isUpdatedOnChange && (frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+            this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
+        }
+    };
+
     private throttledSetChannels = _.throttle(this.updateChannels, AppStore.ImageChannelThrottleTime);
 
     @action setChannelsByFrame = (frame: FrameStore) => {
@@ -4603,8 +4611,11 @@ export class AppStore {
     /** Requests for statistics and spectral profiles that do not need a widget. */
     readonly regionDataRequests = new RegionDataRequests({
         isOpen: frame => this.frames.includes(frame),
-        updateStatsRequirements: (fileId, regionId) => {
-            this.statsRequirements?.get(fileId)?.delete(regionId);
+        updateChannel: this.updateChannelOfHiddenFrame,
+        updateStatsRequirements: (fileId, repeatedRegionId) => {
+            if (repeatedRegionId !== undefined) {
+                this.statsRequirements?.get(fileId)?.delete(repeatedRegionId);
+            }
             this.recalculateStatsRequirements();
         },
         updateSpectralRequirements: () => this.recalculateSpectralRequirements(),

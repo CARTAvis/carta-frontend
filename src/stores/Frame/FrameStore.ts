@@ -662,6 +662,7 @@ export class FrameStore {
             throw new Error("The pixels cannot be read while the channel map is shown");
         }
         const isShown = () => this.channel === this.requiredChannel && this.stokes === this.requiredStokes;
+        AppStore.Instance.updateChannelOfHiddenFrame(this);
         await when(() => this.isDisposed || isShown(), {timeout: IMAGE_CHANGE_TIMEOUT_MS});
         if (this.isDisposed) {
             throw new Error("The image is closed");
@@ -707,10 +708,10 @@ export class FrameStore {
      * Returns the statistics of a region on the current channel and polarization, by name, such as `Mean`. It does not need a
      * Statistics widget.
      *
-     * @param regionId - the ID of a closed region, or -1 for the whole image.
+     * @param regionId - the ID of a closed region. Leave it out for the whole image.
      * @param statsTypes - the `CARTA.StatsType` of each statistic, by default those of the Statistics widget.
      */
-    getRegionStats = (regionId: number = RegionId.IMAGE, statsTypes: CARTA.StatsType[] = PreferenceStore.Instance.statistics.filter(type => typeof type === "number")): Promise<Record<string, number>> => {
+    getRegionStats = (regionId?: number, statsTypes: CARTA.StatsType[] = PreferenceStore.Instance.statistics.filter(type => typeof type === "number")): Promise<Record<string, number>> => {
         return AppStore.Instance.regionDataRequests.requestStats(this, regionId, statsTypes);
     };
 
