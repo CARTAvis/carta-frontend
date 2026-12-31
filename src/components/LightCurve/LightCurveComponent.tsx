@@ -14,7 +14,7 @@ import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
 import type {LightCurve} from "stores/LightCurve/LightCurve";
-import {isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/measurement";
+import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, timeTextOf} from "stores/LightCurve/measurement";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {type LightCurvePlotPoint, LightCurveWidgetStore, MAX_LIGHT_CURVES} from "stores/Widgets";
 import {clamp, exportTsvFile, getColorForTheme, toFixed} from "utilities";
@@ -274,7 +274,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const {element, value, error, unit, problem} = sample;
         const isHidden = this.widgetStore.hiddenKeys.has(keyOfElement(element));
         const measured = value === undefined ? (problem ?? "Not calculated yet") : `${formatMeasured(value, error)} ${FormatIntensityUnit(unit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
-        return `${element.isoUtc.replace("T", " ").replace(/\.(\d*?)0+$/, (_, digits) => (digits ? `.${digits}` : "")) || element.label || ""} · ${measured} · ${element.frame.filename}${isHidden ? " · hidden" : ""}`;
+        const isDoubtful = value !== undefined && hasMuchLeft(sample);
+        return [timeTextOf(element), measured, ...(isDoubtful ? ["does not look like a single point"] : []), element.frame.filename, ...(isHidden ? ["hidden"] : [])].join(" · ");
     }
 
     private renderStatus() {

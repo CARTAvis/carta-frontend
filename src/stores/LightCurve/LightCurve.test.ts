@@ -369,8 +369,8 @@ describe("LightCurve", () => {
             const [curve] = widget.curves;
             curve.update();
             values.forEach((value, image) => {
-                curve.handleInfo(1, {image, outcome: {}, imageUnit: "Jy/beam", frequencyHz: 230e9, ...infos[image]});
-                curve.handlePoints(1, {image, points: [{timeIndex: 0, ...value}]});
+                curve.handleInfo(answers.length, {image, outcome: {}, imageUnit: "Jy/beam", frequencyHz: 230e9, ...infos[image]});
+                curve.handlePoints(answers.length, {image, points: [{timeIndex: 0, ...value}]});
             });
             return {widget, curve};
         };
@@ -399,11 +399,20 @@ describe("LightCurve", () => {
         test("warns of what can look like a change in time", () => {
             const {widget} = open([source(1), source(1, null as any), source(1, 0.1, {residualRatio: 20})], [{}, {frequencyHz: 240e9, hasValueMask: true}, {isPlacedByPixels: true}]);
             const text = widget.warnings.join("\n");
-            for (const part of [/different frequencies/, /mask by value/, /without coordinates/, /more left after the fit/, /without an error/]) {
+            for (const part of [/different frequencies/, /mask by value/, /without coordinates/, /At 1 time \([\d-]+ [\d:]+\), the source does not look like a single point/, /without an error/]) {
                 expect(text).toMatch(part);
             }
             // The errors of the beam of a bright source are more than the noise, but a small part of it.
             expect(open([source(1000, 0.1, {residualRatio: 20})]).widget.warnings).toEqual([]);
+        });
+
+        test("names the times of a warning, but only the first ones of many", () => {
+            const doubtful = source(1, 0.1, {residualRatio: 20});
+            const {widget, curve} = open([source(1), doubtful, source(1)]);
+            const time = curve.samples[1].element.isoUtc.replace("T", " ").split(".")[0];
+            expect(widget.warnings).toEqual([expect.stringContaining(`At 1 time (${time}), `)]);
+            const [warning] = open([doubtful, doubtful, doubtful, doubtful, doubtful]).widget.warnings;
+            expect(warning).toMatch(/^At 5 times \([^,]+, [^,]+, [^,]+, and 2 more\), /);
         });
 
         test("says peak, and not flux density, for a point source without one", () => {
@@ -417,7 +426,7 @@ describe("LightCurve", () => {
             curve.set({fitRadius: 2});
             curve.update();
             curve.handlePoints(2, {image: 1, points: [{timeIndex: 0, ...source(5)}]});
-            expect(widget.warnings[0]).toMatch(/^1 time still from before the last change/);
+            expect(widget.warnings[0]).toMatch(/^1 time \([^)]+\) still from before the last change/);
             const rows = widget
                 .tableOf(curve)
                 .split("\n")

@@ -16,7 +16,7 @@ import {
 } from "models";
 import {AppStore, TimeSeriesStore} from "stores";
 import {LightCurve} from "stores/LightCurve/LightCurve";
-import {keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, MAX_FIT_RADIUS, measurementWarningsOf, MIN_FIT_RADIUS, rangeOf, timesText} from "stores/LightCurve/measurement";
+import {keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, listTimes, MAX_FIT_RADIUS, measurementWarningsOf, MIN_FIT_RADIUS, rangeOf, timesText} from "stores/LightCurve/measurement";
 import {formatMjdUtcAsIso, toFixed} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
 
@@ -408,24 +408,27 @@ export class LightCurveWidgetStore
     @computed get warnings(): string[] {
         const {method, samples, position} = this.selectedCurve;
         const measured = samples.filter(({value}) => value !== undefined);
-        const count = (isMeant: (sample: LightCurveSample) => boolean) => measured.filter(isMeant).length;
         const warnings: string[] = [];
-        const warn = (number: number, text: (times: string) => string) => number && warnings.push(text(timesText(number)));
+        const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning)));
 
         warn(
-            count(({isOutdated}) => !!isOutdated),
+            measured.filter(({isOutdated}) => !!isOutdated),
             times => `${times} still from before the last change, until the new measurement is done.`
         );
 
         warn(
-            count(({unit}) => unit !== this.unit),
+            measured.filter(({unit}) => unit !== this.unit),
             times => `${times} not shown, because the unit is another one.`
         );
         warnings.push(...measurementWarningsOf(method, samples, position));
 
-        const problems = new Map<string, number>();
-        samples.forEach(({problem}) => problem && problems.set(problem, (problems.get(problem) ?? 0) + 1));
-        problems.forEach((number, problem) => warn(number, times => `${times} without a value: ${problem}`));
+        const problems = new Set(samples.flatMap(({problem}) => problem ?? []));
+        problems.forEach(problem =>
+            warn(
+                samples.filter(sample => sample.problem === problem),
+                times => `${times} without a value: ${problem}`
+            )
+        );
         return warnings;
     }
 

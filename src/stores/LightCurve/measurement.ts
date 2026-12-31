@@ -31,6 +31,8 @@ const MAX_FREQUENCY_DIFFERENCE = 0.01;
 /** What is left after the fit is more than the noise, and more than a small part of the source. The last one is for bright sources, where the errors of the beam are always more than the noise. */
 const MAX_RESIDUAL_RATIO = 1.5;
 const MAX_RESIDUAL_PART = 0.02;
+/** A warning names so many times at most. */
+const MAX_LISTED_TIMES = 3;
 /** The backend takes the position from times with this S/N or more. */
 const LEAST_POSITION_SNR = 5;
 
@@ -123,6 +125,11 @@ export function calculationOf(
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
 }
 
+/** The time of an element for the user, without zeros at the end */
+export function timeTextOf({isoUtc, label}: Pick<TimeSeriesElement, "isoUtc" | "label">): string {
+    return isoUtc.replace("T", " ").replace(/\.(\d*?)0+$/, (_, digits) => (digits ? `.${digits}` : "")) || label || "";
+}
+
 /** Whether a source can be looked for in a region. A point is the position itself. */
 export function canFitPosition({regionType}: Pick<RegionStore, "regionType">): boolean {
     return regionType !== CARTA.RegionType.POINT;
@@ -211,30 +218,32 @@ export function sampleOf(element: TimeSeriesElement, measurement: Measurement | 
 export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition): string[] {
     const measured = samples.filter(({value}) => value !== undefined);
     const warnings: string[] = [];
-    const warn = (number: number, text: (times: string) => string) => number && warnings.push(text(timesText(number)));
-    const count = (isMeant: (sample: LightCurveSample) => boolean) => measured.filter(isMeant).length;
+    const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning)));
     const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz]));
     const [lowest, highest] = rangeOf(frequencies);
     if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
         warnings.push("The images have different frequencies. A source can be brighter at one frequency than at another, even if it does not change in time.");
     }
-    warn(frequencies.length ? measured.length - frequencies.length : 0, times => `The frequency of ${times} is unknown.`);
+    warn(frequencies.length ? measured.filter(({info}) => info?.frequencyHz == null) : [], times => `The frequency of ${times} is unknown.`);
     warn(
-        count(({info}) => !!info?.hasValueMask),
+        measured.filter(({info}) => !!info?.hasValueMask),
         times => `${times} with a mask by value. It hides faint pixels, so a faint source seems brighter.`
     );
     warn(
-        count(({info}) => !!info?.isPlacedByPixels),
+        measured.filter(({info}) => !!info?.isPlacedByPixels),
         times => `${times} without coordinates of the sky. The same pixels are measured.`
     );
     if (method === LightCurveMethod.PointSource) {
         if (position && !position.usedCount) {
             warnings.push(`No source in the region is bright enough to find its position, with S/N of ${LEAST_POSITION_SNR} at one time or more. The center of the region is used.`);
         }
-        warn(position?.otherCount ?? 0, times => `${times} with the brightest source at another place in the region. The curve is that of the common position.`);
-        warn(count(hasMuchLeft), times => `${times} with more left after the fit than noise: another source nearby, a wrong position, or an extended source.`);
+        // The backend gives only their number.
+        if (position?.otherCount) {
+            warnings.push(`${timesText(position.otherCount)} with the brightest source at another place in the region. The curve is that of the common position.`);
+        }
+        warn(measured.filter(hasMuchLeft), times => `At ${times}, the source does not look like a single point, so its value can be wrong. There may be another source nearby, the position may be wrong, or the source may be extended.`);
         warn(
-            count(({error}) => error === undefined),
+            measured.filter(({error}) => error === undefined),
             times => `${times} without an error, because there are too few pixels around the source.`
         );
     } else {
@@ -252,12 +261,20 @@ export function timesText(number: number): string {
     return number === 1 ? "1 time" : `${number} times`;
 }
 
+/** Such as "1 time (2019-06-06 01:02:03)". It names only the first ones of many. */
+export function listTimes(samples: readonly LightCurveSample[]): string {
+    const names = samples.slice(0, MAX_LISTED_TIMES).map(({element}) => timeTextOf(element));
+    const more = samples.length - names.length;
+    return `${timesText(samples.length)} (${names.join(", ")}${more ? `, and ${more} more` : ""})`;
+}
+
 /** Returns the lowest and the highest value. There can be too many for the arguments of `Math.min`. */
 export function rangeOf(values: readonly number[]): [number, number] {
     return values.reduce<[number, number]>(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
 }
 
-function hasMuchLeft({point}: LightCurveSample): boolean {
+/** Whether more than noise is left after the fit of a point source */
+export function hasMuchLeft({point}: LightCurveSample): boolean {
     const {residualRatio, rms, peak} = point?.pointSource ?? {};
     return residualRatio != null && rms != null && residualRatio > MAX_RESIDUAL_RATIO && residualRatio * rms > MAX_RESIDUAL_PART * Math.abs(peak ?? 0);
 }
