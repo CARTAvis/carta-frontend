@@ -801,11 +801,19 @@ export class RegionSetStore {
             return notCopied;
         }
 
-        const dstRegionTimestamps = this.regions.map(r => r.modifiedTimestamp);
+        const dstRegions = [...this.regions];
+        const matchedFrame = isForward ? sourceRegionSet.frame : this.frame;
+        const clipRegionId = matchedFrame.renderConfig?.clipRegionId;
+        const followClipRegion = (region: RegionStore, copy: RegionStore) => {
+            if (region.regionId === clipRegionId) {
+                matchedFrame.renderConfig.followClipRegion(copy.regionId);
+            }
+        };
         for (const region of sourceRegionSet.regions) {
             // skip duplicates
-            const duplicateRegion = dstRegionTimestamps.find(t => t === region.modifiedTimestamp);
+            const duplicateRegion = dstRegions.find(({modifiedTimestamp}) => modifiedTimestamp === region.modifiedTimestamp);
             if (duplicateRegion) {
+                followClipRegion(region, duplicateRegion);
                 continue;
             }
 
@@ -922,6 +930,7 @@ export class RegionSetStore {
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
                     copyRegionOrigin(region, newRegion);
+                    followClipRegion(region, newRegion);
                 } else {
                     notCopied.push(region);
                 }

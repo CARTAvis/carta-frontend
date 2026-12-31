@@ -112,6 +112,19 @@ describe("a clip range from a region", () => {
         stop();
     });
 
+    test("goes on with the region that takes the place of another one when images are matched", () => {
+        const {renderConfig, regions, showImage, showRegion, range, stop} = createSession();
+        showImage(2);
+        renderConfig.setClipRegion(5);
+        showRegion(2, 0, 20);
+        runInAction(() => {
+            regions.replace([{...REGION, regionId: 8}]);
+            renderConfig.followClipRegion(8);
+        });
+        expect([renderConfig.clipRegionId, renderConfig.selectedPercentileVal, range()]).toEqual([8, 100, [0, 20]]);
+        stop();
+    });
+
     test("uses the pixels of the region for a rule", async () => {
         const {renderConfig, calculate, showImage, showRegion, range, stop} = createSession();
         showImage(2);

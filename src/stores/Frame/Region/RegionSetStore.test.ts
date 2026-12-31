@@ -630,6 +630,31 @@ describe("RegionSetStore migration to a matched image", () => {
         expect(target.regions.filter(r => r.regionType === CARTA.RegionType.POLYLINE)).toHaveLength(1);
     });
 
+    test("the clip range of the matched image follows its region to the reference and back", () => {
+        const {regionSet: matched, second} = MakeRegionSet();
+        const {regionSet: reference, first} = MakeRegionSet();
+        const followClipRegion = rs.fn();
+        const useClipRegion = (regionSet: RegionSetStore, clipRegionId: number) => ((regionSet as any).frame.renderConfig = {clipRegionId, followClipRegion});
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const copyOf = (regionSet: RegionSetStore, timestamp: number) => regionSet.regions.find(({modifiedTimestamp}) => modifiedTimestamp === timestamp)!.regionId;
+
+        useClipRegion(matched, second.regionId);
+        useClipRegion(reference, first.regionId);
+        reference.migrateRegionsFromExistingSet(matched, 1 as any, true);
+        const idInReference = copyOf(reference, second.modifiedTimestamp);
+        expect(idInReference).not.toBe(second.regionId);
+        expect(followClipRegion.mock.calls).toEqual([[idInReference]]);
+
+        matched.regions.slice(1).forEach(region => matched.deleteRegion(region));
+        followClipRegion.mockClear();
+        useClipRegion(matched, idInReference);
+        matched.migrateRegionsFromExistingSet(reference, 1 as any);
+        expect(followClipRegion.mock.calls).toEqual([[copyOf(matched, second.modifiedTimestamp)]]);
+    });
+
     test("copies regions that are made on the same clock tick", () => {
         rs.spyOn(performance, "now").mockReturnValue(2206.5);
         const {regionSet: source} = MakeRegionSet();

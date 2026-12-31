@@ -469,6 +469,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         }
     };
 
+    /** The region has another ID, because matching has copied it to the reference or back. */
+    @action followClipRegion = (regionId: number) => {
+        this.clipRegionId = regionId;
+    };
+
     @action setClipRegionHistogram = (histogram: HistogramWithQuartiles) => {
         this.clipRegionHistogram = histogram;
         this.applyPercentile();
