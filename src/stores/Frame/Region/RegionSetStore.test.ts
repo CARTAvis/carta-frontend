@@ -89,7 +89,7 @@ const MakeFrame = () =>
 const MakeRegionSet = () => {
     const frame = MakeFrame();
     const regionSet = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
-    frame.regionSet = regionSet;
+    frame.frameRegionSet = regionSet;
     const first = regionSet.addRectangularRegion({x: 10, y: 10}, 4, 4, true);
     first.setRegionId(1);
     const second = regionSet.addRectangularRegion({x: 20, y: 20}, 4, 4, true);

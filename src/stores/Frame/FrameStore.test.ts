@@ -2111,8 +2111,11 @@ describe("FrameStore with points outside the sky", () => {
                     reference.isValidWcs = true;
                     frame.isValidWcs = true;
                 });
-                points.forEach(point => frame.frameRegionSet.addPointRegion(point));
+                const [first] = points.map(point => frame.frameRegionSet.addPointRegion(point));
+                frame.frameRegionSet.selectSingleRegion(first);
                 expect(frame.setSpatialReference(reference)).toBe(true);
+                first.setRegionId(7);
+                expect(frame.frameRegionSet.selectedRegionIds.has(7)).toBe(frame.frameRegionSet.regions.includes(first));
                 // A second match to the same reference changes nothing, and does not warn again
                 expect(frame.setSpatialReference(reference)).toBe(true);
                 const copied = getCenters(reference);
