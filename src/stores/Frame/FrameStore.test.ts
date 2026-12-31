@@ -9,7 +9,7 @@ import {FrequencyUnit, NumberFormatType, Polarizations, PreferenceKeys, RegionId
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
-import {AppStore, type FrameInfo, FrameStore, PreferenceStore} from "../index";
+import {AppStore, type FrameInfo, FrameStore, HookStore, PreferenceStore} from "../index";
 
 const STOKES_CUBEFRAME_INFO: FrameInfo = {
     fileId: 0,
@@ -2145,6 +2145,19 @@ describe("FrameStore with points outside the sky", () => {
             const {frame} = makeMatched();
             frame.setCursorPosition({x: 11, y: 0});
             expect(frame.cursorInfo.posImageSpace).toEqual({x: 11, y: 0});
+        });
+
+        test("cursorMoved gives the point in the image that has it", () => {
+            const {frame} = makeMatched();
+            const moved: unknown[] = [];
+            HookStore.Instance.set("moved", "cursorMoved", ({fileId, posImage}) => moved.push([fileId, posImage]));
+            frame.setCursorPosition({x: 11, y: 0});
+            frame.setCursorPosition({x: 1, y: 2});
+            HookStore.Instance.delete("moved");
+            expect(moved).toEqual([
+                [1, {x: 11, y: 0}],
+                [STOKES_CUBEFRAME_INFO.fileId, {x: 1, y: 2}]
+            ]);
         });
 
         test("updates its own cursor region when the reference has no such point", () => {

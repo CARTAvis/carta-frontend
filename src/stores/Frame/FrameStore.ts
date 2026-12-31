@@ -3642,6 +3642,7 @@ export class FrameStore {
             // then not shown on the other images, but it stays on this one.
             if (isAstBadPoint(posRefImage)) {
                 this.cursorInfo = this.getCursorInfo(posImageSpace);
+                this.triggerCursorMoved();
             }
         } else {
             this.cursorInfo = this.getCursorInfo(posImageSpace);
@@ -3652,13 +3653,20 @@ export class FrameStore {
                 const posSecondaryImage = transformPoint(frame.spatialTransformAST, posImageSpace, false);
                 frame.cursorInfo = frame.getCursorInfo(posSecondaryImage);
             }
-            HookStore.Instance.trigger("cursorMoved", {fileId: this.frameInfo.fileId, posImage: this.cursorInfo?.posImageSpace, posWCS: this.cursorInfo?.infoWCS});
+            // The matched image under the mouse reports a point that this one cannot show
+            if (!isAstBadPoint(posImageSpace)) {
+                this.triggerCursorMoved();
+            }
         }
         this.isCursorMoving = true;
         clearTimeout(this.cursorMovementHandle);
         this.cursorMovementHandle = undefined;
         this.cursorMovementHandle = setTimeout(this.endCursorMove, FrameStore.CursorMovementDuration);
     };
+
+    private triggerCursorMoved() {
+        HookStore.Instance.trigger("cursorMoved", {fileId: this.frameInfo.fileId, posImage: this.cursorInfo?.posImageSpace, posWCS: this.cursorInfo?.infoWCS});
+    }
 
     @action private endCursorMove = () => {
         this.isCursorMoving = false;
