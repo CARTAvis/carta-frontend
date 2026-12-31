@@ -117,8 +117,8 @@ export interface LightCurveResult {
     isPositionFitted: boolean;
     /** The regions of what is near the source */
     nearbyRegionIds: number[];
-    /** Only for an aperture */
-    background: string | null;
+    /** Only for the method "aperture". The names are those of the settings. The ring is null for the usual one. */
+    aperture: {background: string; backgroundRing: [number, number] | null; backgroundRegionId: number | null; backgroundStatistic: string; gain: number | null} | null;
     /** Where the source was measured, or the center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
     position: {x: number; y: number} | null;
     /** How many times the position was found from. 0 if no source was bright enough, so that it is the center of the region. Null if it was not looked for */
@@ -383,7 +383,16 @@ export class LightCurveJob extends ScriptingJob {
             isBackgroundFitted,
             isPositionFitted,
             nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId),
-            background,
+            aperture:
+                aperture && background
+                    ? {
+                          background,
+                          backgroundRing: aperture.ring ? [aperture.ring[0], aperture.ring[1]] : null,
+                          backgroundRegionId: aperture.region?.region.regionId ?? null,
+                          backgroundStatistic: aperture.statistic === CARTA.BackgroundStatistic.BACKGROUND_MEAN ? "mean" : "median",
+                          gain: aperture.gain ?? null
+                      }
+                    : null,
             position: this.position,
             numPositionTimes: this.foundPosition?.position ? (this.foundPosition.usedCount ?? 0) : null,
             notes: this.notes,

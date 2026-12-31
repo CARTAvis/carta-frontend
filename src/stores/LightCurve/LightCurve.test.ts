@@ -472,6 +472,14 @@ describe("LightCurve", () => {
             expect(warningsOf(measured)).not.toContain("the level around the aperture");
         });
 
+        test.each([1, 2])("warns of pixels in place of the sky only if there is another image, for %d", count => {
+            const measured = measure(
+                Array.from({length: count}, () => aperture(1)),
+                {info: {isPlacedByPixels: true}}
+            );
+            expect(warningsOf(measured).includes("The same pixels are measured")).toBe(count > 1);
+        });
+
         test("without any value, only the reason is a warning, and not the position", () => {
             show([MakeFrame(1, 59000)]);
             const measured = PhotometryStore.Instance.selectedSource;

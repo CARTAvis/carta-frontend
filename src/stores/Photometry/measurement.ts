@@ -373,8 +373,10 @@ export function measurementWarningsOf(
         measured.filter(({info}) => !!info?.hasValueMask),
         times => `${times} with a mask by value. It hides faint pixels, so a faint source seems brighter.`
     );
+    // One image has the region itself.
+    const isInOtherImages = new Set(samples.map(({element}) => element.frame)).size > 1;
     warn(
-        measured.filter(({info}) => !!info?.isPlacedByPixels),
+        measured.filter(({info}) => isInOtherImages && !!info?.isPlacedByPixels),
         times => `${times} without coordinates of the sky. The same pixels are measured.`
     );
     if (hasErrors(method)) {

@@ -302,7 +302,7 @@ describe("light curves of scripts", () => {
         answers[0].finish();
         await settle();
         const result = scripting.getJob(id).result as LightCurveResult;
-        expect(result).toMatchObject({method: "aperture", statistic: null, background: "none"});
+        expect(result).toMatchObject({method: "aperture", statistic: null, aperture: {background: "none", backgroundRing: [2, 3], backgroundRegionId: null, backgroundStatistic: "mean", gain: 5}});
         expect(result.points.map(({value, error, unit}) => [value, error, unit])).toContainEqual([3, 0.5, "Jy"]);
         expect(result.notes.join()).toContain("the level around the aperture is above 0");
     });
