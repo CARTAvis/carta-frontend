@@ -246,6 +246,25 @@ describe("TileService", () => {
             expect(service.isPlaneShown(fileId)).toBe(true);
         });
 
+        test("does not take a frame of another place for one of its own, when the image is back at the first place", () => {
+            placeKey = "4:0";
+            start(view(0, []), [planeMessage(0)])();
+            placeKey = "4:1";
+            const end = start(view(0, [coarse]), [planeMessage(0)]);
+            receive(0, coarse, {isCompressed: true});
+            // The histogram is that of the other place.
+            const frameId = end();
+            expect(shown).toHaveLength(1);
+
+            placeKey = "4:0";
+            const request = view(0, []);
+            expect(shown.slice(1).flatMap(({planes}) => planes.map(({failure}) => failure?.code))).toEqual([CARTA.ErrorCode.ERROR_CANCELLED]);
+            // The backend waits for the answer.
+            expect(BACKEND.sendFrameReceived).toHaveBeenLastCalledWith(frameId);
+            start(request, [planeMessage(0)])();
+            expect(shown.at(-1)?.planes[0].failure).toBeUndefined();
+        });
+
         test("forgets the tiles that left the view, and tells the backend also without a new tile", () => {
             view(0, [coarse, right]);
             view(0, [coarse]);

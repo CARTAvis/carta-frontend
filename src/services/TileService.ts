@@ -312,9 +312,9 @@ export class TileService {
         const image = this.images.get(fileId);
         if (image) {
             image.failedPlanes.clear();
-            // A frame that began at the old place is not shown any more.
             image.planeRequestId = undefined;
         }
+        this.frames.cancelImage(fileId);
         this.frames.update();
         return true;
     }

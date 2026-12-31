@@ -1,4 +1,4 @@
-import {type CARTA} from "carta-protobuf";
+import {CARTA} from "carta-protobuf";
 
 import {stokesNumberOf} from "stores/ImageGeneration/ImageSelections";
 
@@ -99,6 +99,13 @@ export class PlaneFrames {
             }
             this.frames.delete(frameId);
             this.onComplete({frameId, requestId, hasOnlyLines, planes: planes.map(plane => ({...plane, histogram: histograms.get(planeKeyOf(plane))}))}, () => held.forEach(show => show()));
+        }
+    }
+
+    /** The image has left the place that its open frames are of, so they are not shown. The backend still gets an answer to them. */
+    cancelImage(fileId: number) {
+        for (const frame of this.frames.values()) {
+            frame.planes = frame.planes.map(plane => (plane.fileId === fileId ? {...plane, failure: {code: CARTA.ErrorCode.ERROR_CANCELLED}} : plane));
         }
     }
 
