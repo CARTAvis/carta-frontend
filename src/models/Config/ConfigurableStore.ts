@@ -10,6 +10,10 @@ export type Persisted<TConfig> = Partial<Record<keyof TConfig, unknown>>;
  * `TInput` is the type that {@link ConfigurableStore.applyConfig} accepts. It is the config itself
  * when the config is validated before it reaches the store. It is {@link Persisted} when the store
  * validates the config.
+ *
+ * Scripts rely on the settings of four stores: `RenderConfigStore`, `ContourConfigStore`,
+ * `VectorOverlayConfigStore` and `OverlaySettings`. The page `configurations.md` of the code snippet
+ * tutorial lists them. Do not rename or remove one of them without a new `ScriptingStore.apiVersion`.
  */
 export interface ConfigurableStore<TConfig, TInput = TConfig> {
     toConfig(): TConfig;

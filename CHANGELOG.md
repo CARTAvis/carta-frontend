@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added support for filtering a catalog and reading its rows from scripts without the catalog widget ([#3310](https://github.com/CARTAvis/carta-frontend/issues/3310)).
 - Added support for looking at alerts from scripts without marking them as read, and for reading whether alert dialogs are shown ([#3310](https://github.com/CARTAvis/carta-frontend/issues/3310)).
 - Added support for getting the images of the profile and histogram plots from scripts ([#941](https://github.com/CARTAvis/carta-frontend/issues/941)).
+- Added documentation of the settings that scripts can apply in one call to the rendering, the contours, the vector overlay and the WCS overlay ([#3040](https://github.com/CARTAvis/carta-frontend/issues/3040)).
 - Fixed exported images that could miss a new channel or catalog markers that were still loading; scripts can also wait with a time limit ([#3105](https://github.com/CARTAvis/carta-frontend/issues/3105)).
 - Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 
