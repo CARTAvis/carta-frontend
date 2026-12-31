@@ -103,6 +103,73 @@ describe("StokesDialogComponent", () => {
         }
     });
 
+    describe("with delayed file information", () => {
+        const replies = new Map<string, (stokes?: CARTA.StokesFile.$Properties) => void>();
+        const dialogVisible = observable.map<DialogId, boolean>();
+        const fileBrowserStore = {
+            fileList: {directory: ""},
+            selectedFiles: [] as {fileInfo: {name: string}; hdu: string}[],
+            getStokesFile: (_directory: string, file: string) => new Promise<CARTA.StokesFile.$Properties | undefined>(resolve => replies.set(file, resolve))
+        };
+        let component: StokesDialogComponent;
+
+        const openDialog = (files: string[]) => {
+            fileBrowserStore.selectedFiles = files.map(name => ({fileInfo: {name}, hdu: "0"}));
+            runInAction(() => dialogVisible.set(DialogId.Stokes, true));
+        };
+        const reply = async (file: string, polarizationType: CARTA.PolarizationType) => {
+            replies.get(file)?.({directory: "", file, hdu: "0", polarizationType});
+            await Promise.resolve();
+        };
+
+        beforeEach(() => {
+            replies.clear();
+            dialogVisible.clear();
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({dialogStore: {dialogVisible}, fileBrowserStore} as unknown as AppStore);
+            component = new StokesDialogComponent({});
+        });
+
+        afterEach(() => {
+            component.componentWillUnmount();
+        });
+
+        test("waits for all the files before loading", async () => {
+            openDialog(["I.fits", "Q.fits", "U.fits"]);
+            await reply("U.fits", CARTA.PolarizationType.U);
+            await reply("I.fits", CARTA.PolarizationType.I);
+            expect(component.canLoad).toBe(false);
+
+            await reply("Q.fits", CARTA.PolarizationType.Q);
+            expect(component.canLoad).toBe(true);
+            // The files keep the order of the selection
+            expect(component.fileNames).toEqual(["I.fits", "Q.fits", "U.fits"]);
+        });
+
+        test("ignores a reply for an earlier selection", async () => {
+            openDialog(["I.fits", "Q.fits", "U.fits"]);
+            const replyLateU = replies.get("U.fits");
+            runInAction(() => dialogVisible.set(DialogId.Stokes, false));
+            openDialog(["I.fits", "V.fits"]);
+            await reply("I.fits", CARTA.PolarizationType.I);
+            replyLateU?.({directory: "", file: "U.fits", hdu: "0", polarizationType: CARTA.PolarizationType.U});
+            await Promise.resolve();
+            expect(component.canLoad).toBe(false);
+
+            await reply("V.fits", CARTA.PolarizationType.V);
+            expect(component.fileNames).toEqual(["I.fits", "V.fits"]);
+            expect(component.canLoad).toBe(true);
+        });
+
+        test("names a file that cannot be read and does not load the others", async () => {
+            openDialog(["I.fits", "Q.fits"]);
+            await reply("I.fits", CARTA.PolarizationType.I);
+            replies.get("Q.fits")?.(undefined);
+            await Promise.resolve();
+            expect(component.failedFileNames).toEqual(["Q.fits"]);
+            expect(component.canLoad).toBe(false);
+        });
+    });
+
     test("loads only files that all have a polarization", () => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({dialogStore: {dialogVisible: observable.map<DialogId, boolean>()}} as unknown as AppStore);
         const component = new StokesDialogComponent({});
