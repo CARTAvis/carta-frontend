@@ -28,6 +28,7 @@ import {
     IsSpectralTypeSupported,
     IsSpectralUnitSupported,
     IsWavelengthDensityUnit,
+    type PlaneIntensity,
     type Point2D,
     POLARIZATION_LABELS,
     PolarizationOfType,
@@ -243,6 +244,13 @@ export interface ShownPlane extends PlaneOfPixels {
 function isSamePlane(a: PlaneOfPixels, b: PlaneOfPixels): boolean {
     return a.channel === b.channel && a.stokes === b.stokes && a.pixelsKey === b.pixelsKey;
 }
+
+/** The units of the polarizations that do not have that of the image */
+const POLARIZATION_UNITS = new Map<number, string>([
+    [Polarizations.Pangle, "degree"],
+    [Polarizations.PFtotal, "%"],
+    [Polarizations.PFlinear, "%"]
+]);
 
 export class FrameStore {
     private static readonly CursorInfoMaxPrecision = 25;
@@ -699,13 +707,7 @@ export class FrameStore {
 
     @computed get requiredUnit() {
         if (this.headerUnit) {
-            if (this.requiredPolarization === Polarizations.Pangle) {
-                return "degree";
-            } else if (this.requiredPolarization === Polarizations.PFtotal || this.requiredPolarization === Polarizations.PFlinear) {
-                return "%";
-            } else {
-                return this.headerUnit;
-            }
+            return POLARIZATION_UNITS.get(this.requiredPolarization) ?? this.headerUnit;
         }
         return undefined;
     }
@@ -730,15 +732,8 @@ export class FrameStore {
         if (!this.headerUnit) {
             return undefined;
         }
-        if (stokes >= Math.max(this.stokesOptions.length, 1)) {
-            if (stokes === Polarizations.Pangle) {
-                return "degree";
-            }
-            if (stokes === Polarizations.PFtotal || stokes === Polarizations.PFlinear) {
-                return "%";
-            }
-        }
-        return FormatIntensityUnit(this.headerUnit);
+        const polarizationUnit = stokes >= Math.max(this.stokesOptions.length, 1) ? POLARIZATION_UNITS.get(stokes) : undefined;
+        return polarizationUnit ?? FormatIntensityUnit(this.headerUnit);
     }
 
     maskOf(stokes: number): ImageMask | undefined {
@@ -1062,7 +1057,13 @@ export class FrameStore {
 
     /** Returns the factor from the values of another image to those of this one, for the shown channels. Undefined if their units cannot be converted. */
     getIntensityFactorFrom(other: FrameStore): number | undefined {
-        return getIntensityFactor({config: other.intensityConfig, channel: other.shownChannel}, {config: this.intensityConfig, channel: this.shownChannel});
+        return getIntensityFactor(other.shownPlaneIntensity, this.shownPlaneIntensity);
+    }
+
+    private get shownPlaneIntensity(): PlaneIntensity {
+        // An angle or a fraction of polarization has its own unit, and not that of the image.
+        const polarizationUnit = POLARIZATION_UNITS.get(this.polarizations[this.polarizationIndexOf(this.shownStokes)]);
+        return {config: polarizationUnit ? {nativeIntensityUnit: polarizationUnit} : this.intensityConfig, channel: this.shownChannel};
     }
 
     /** The frequency of all channels, if they are not spectral and the frequency is another axis at one place. Undefined if there is none. */

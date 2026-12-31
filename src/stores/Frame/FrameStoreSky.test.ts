@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 import type {Point2D} from "models";
 
-import {SystemType} from "enums";
+import {Polarizations, SystemType} from "enums";
 import {GetIntensityConversion, GetIntensityOptions} from "models/Spectral/SpectralDefinition";
 // Load the stores first, because of circular imports
 import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
@@ -158,5 +158,43 @@ describe("a cube with a channel without a beam", () => {
 
     test("cannot be converted if no channel has a beam", () => {
         expect(GetIntensityOptions({nativeIntensityUnit: "Jy/beam", bmaj: [NaN, NaN], bmin: [NaN, NaN]})).not.toContain("Jy/sr");
+    });
+});
+
+describe("matched images with angles or fractions of polarization", () => {
+    const makeFrame = (unit: string, stokes: number) => {
+        const axes = [
+            {kind: CARTA.AxisKind.AXIS_LONGITUDE, type: "RA---TAN", unit: "deg"},
+            {kind: CARTA.AxisKind.AXIS_LATITUDE, type: "DEC--TAN", unit: "deg"},
+            {kind: CARTA.AxisKind.AXIS_STOKES, type: "STOKES"}
+        ];
+        const frame = new FrameStore({
+            fileId: 0,
+            fileInfo: {name: ""},
+            fileInfoExtended: {
+                dimensions: 3,
+                width: 2,
+                height: 2,
+                depth: 1,
+                stokes: 4,
+                axesNumbers: {spatialX: 1, spatialY: 2, spectral: 0, stokes: 3, depth: 0},
+                description: {axes, unit, stokesTypes: [CARTA.PolarizationType.I, CARTA.PolarizationType.Q, CARTA.PolarizationType.U, CARTA.PolarizationType.V]}
+            },
+            beamTable: []
+        } as unknown as FrameInfo);
+        frame.setChannels(0, stokes, false);
+        return frame;
+    };
+
+    test.each([
+        [0, 0, 1000],
+        [Polarizations.Pangle, Polarizations.Pangle, 1],
+        [Polarizations.PFlinear, Polarizations.PFtotal, 1],
+        [Polarizations.PFlinear, Polarizations.Pangle, undefined],
+        [Polarizations.Pangle, 0, undefined],
+        [0, Polarizations.PFlinear, undefined],
+        [Polarizations.Plinear, 0, 1000]
+    ])("have the factor from polarization %s in Jy/beam to %s in mJy/beam", (from, to, expected) => {
+        expect(makeFrame("mJy/beam", to).getIntensityFactorFrom(makeFrame("Jy/beam", from))).toBe(expected);
     });
 });
