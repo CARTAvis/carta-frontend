@@ -2739,6 +2739,11 @@ export class AppStore {
         }
     };
 
+    /** Drops the spatial profile of a region that no longer exists. */
+    @action removeSpatialProfile = (fileId: number, regionId: number) => {
+        this.spatialProfiles.delete(`${fileId}-${regionId}`);
+    };
+
     @action handleSpectralProfileStream = (spectralProfileData: CARTA.SpectralProfileData) => {
         const frame = this.frames.find(frame => frame.frameInfo.fileId === spectralProfileData.fileId);
         if (frame) {
