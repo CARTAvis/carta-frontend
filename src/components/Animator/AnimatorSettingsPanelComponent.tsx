@@ -71,7 +71,7 @@ const NUMERIC_PRECISION_OPTIONS = [{value: "auto", label: "Automatic"}, ...Array
 
 const RELATIVE_REFERENCE_OPTIONS = [
     {value: RelativeTimeReference.FIRST, label: "First observation"},
-    {value: RelativeTimeReference.IMAGE, label: "Time-series image"},
+    {value: RelativeTimeReference.IMAGE, label: "Chosen time"},
     {value: RelativeTimeReference.CUSTOM, label: "Custom epoch"}
 ];
 
@@ -242,7 +242,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
             return {value: index.toString(), label: `${element.frame.filename} — ${scaledIso} ${widgetStore.timeScale} — MJD ${scaledMjd.toFixed(6)} ${widgetStore.timeScale}`};
         });
         if (referenceImageOptions.length === 0) {
-            referenceImageOptions.push({value: "", label: "No time-series images"});
+            referenceImageOptions.push({value: "", label: "No times"});
         }
 
         const ianaTimeZoneInputProps = {
@@ -313,7 +313,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
                                 <HTMLSelect options={RELATIVE_REFERENCE_OPTIONS} value={widgetStore.relativeTimeReference} onChange={this.handleRelativeReferenceChange} data-testid="animator-relative-reference" />
                             </FormGroup>
                             {widgetStore.relativeTimeReference === RelativeTimeReference.IMAGE && (
-                                <FormGroup inline={true} label="Reference image">
+                                <FormGroup inline={true} label="Reference time">
                                     <HTMLSelect
                                         className="reference-image-select"
                                         options={referenceImageOptions}
@@ -411,7 +411,7 @@ export class AnimatorSettingsPanelComponent extends React.Component<WidgetProps,
             <ScrollShadow>
                 <div className="animator-settings-panel">
                     <Tabs id="animatorSettingsTabs">
-                        <Tab id="time-series" title="Time series" panel={timeSeriesContent} data-testid="animator-time-series-tab" />
+                        <Tab id="time-series" title="Time" panel={timeSeriesContent} data-testid="animator-time-series-tab" />
                     </Tabs>
                 </div>
             </ScrollShadow>
