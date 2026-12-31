@@ -235,6 +235,24 @@ describe("a cube with a channel without a beam", () => {
         expect(Array.from(values, value => value / values[0])).toEqual([1, NaN, expect.closeTo(1 / 4), expect.closeTo(1 / 16)]);
     });
 
+    test("gives a beam of one channel only to that channel", () => {
+        const frame = openImage({depth: 4, beamTable: [beamOf(2, 20)]});
+        expect(frame.intensityConfig.bmaj).toEqual([NaN, NaN, 20, NaN]);
+        expect(frame.getBeamProperties({channel: 2})?.majorAxis).toBe(20);
+        expect(frame.getBeamProperties({channel: 1})).toBeNull();
+    });
+
+    test("prefers the beam of a channel to that of all channels", () => {
+        const frame = openImage({depth: 3, beamTable: [beamOf(-1, 10), beamOf(1, 20)]});
+        expect(frame.intensityConfig.bmaj).toEqual([10, 20, 10]);
+    });
+
+    test.each([-1, 0])("an image with one channel has its beam with the index %i", index => {
+        const frame = openImage({beamTable: [{...beamOf(index, 10), stokes: index}]});
+        expect(frame.beamProperties?.majorAxis).toBe(10);
+        expect(frame.intensityConfig.bmaj).toEqual([10]);
+    });
+
     test("cannot be converted if no channel has a beam", () => {
         expect(GetIntensityOptions({nativeIntensityUnit: "Jy/beam", bmaj: [NaN, NaN], bmin: [NaN, NaN]})).not.toContain("Jy/sr");
     });

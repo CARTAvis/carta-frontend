@@ -116,6 +116,9 @@ import {OverlayBeamStore} from "./OverlayBeamStore/OverlayBeamStore";
 import {OverlayScaleBarStore} from "./OverlayScaleBarStore/OverlayScaleBarStore";
 import {RegionSetStore} from "./Region/RegionSetStore";
 
+/** The channel or the Stokes of a beam that belongs to all of them, as the backend sends it */
+const ALL_PLACES = -1;
+
 export interface FrameInfo {
     fileId: number;
     /**
@@ -761,8 +764,9 @@ export class FrameStore {
         return `${this.pixelsVersion}|${this.axisPlaces.placeKey}`;
     }
 
+    /** Whether the beams belong to channels. Each channel of the channel map then shows its own. */
     @computed get shouldShowBeamForAllChannels(): boolean {
-        return !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1 && this.frameInfo.beamTable.length > 1 && this.frameInfo.beamTable.some(beam => beam.channel != null && beam.channel > 0);
+        return !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1 && this.frameInfo.beamTable.some(beam => (beam.channel ?? ALL_PLACES) !== ALL_PLACES);
     }
 
     @computed get beamProperties(): BeamProperties | null {
@@ -855,28 +859,20 @@ export class FrameStore {
     /** Returns the beam of each channel. Its axes are NaN in a channel without a beam. */
     private getBeamsForStokes = (stokes: number): CARTA.Beam.$Properties[] => {
         const channels = this.channelInfo?.indexes ?? (this.frameInfo.fileInfoExtended.depth === 1 ? [0] : []);
-        const globalBeam = this.frameInfo.beamTable[0];
-        if (this.frameInfo.beamTable.length === 1) {
-            return channels.map(() => globalBeam);
-        }
-
-        const hasChannels = this.shouldShowBeamForAllChannels;
-        const hasStokes = this.frameInfo.fileInfoExtended.stokes > 1;
-        const beamLookup = this.beamLookup;
-        const beams = channels.map(channelIndex => beamLookup.get(this.getBeamKey(channelIndex, stokes, hasChannels, hasStokes)));
+        const beams = channels.map(channel => this.getBeam(channel, stokes));
         return beams.some(beam => beam) ? beams.map(beam => beam ?? {majorAxis: NaN, minorAxis: NaN, pa: NaN}) : [];
     };
 
-    private getBeamKey = (channel: number, stokes: number, hasChannels: boolean, hasStokes: boolean): string => {
-        return `${hasChannels ? channel : -1}_${hasStokes ? stokes : -1}`;
+    /** The key of a beam. An axis with one place has the same beam, whether it is for that place or for all. */
+    private getBeamKey = (channel: number, stokes: number): string => {
+        const {depth, stokes: stokesCount} = this.frameInfo.fileInfoExtended;
+        return `${depth > 1 && !this.isSwappedZ ? channel : ALL_PLACES}_${stokesCount > 1 ? stokes : ALL_PLACES}`;
     };
 
     @computed private get beamLookup(): Map<string, CARTA.Beam.$Properties> {
-        const hasChannels = this.shouldShowBeamForAllChannels;
-        const hasStokes = this.frameInfo.fileInfoExtended.stokes > 1;
         const beamLookup = new Map<string, CARTA.Beam.$Properties>();
         for (const beam of this.frameInfo.beamTable) {
-            const key = this.getBeamKey(beam.channel ?? -1, beam.stokes ?? -1, hasChannels, hasStokes);
+            const key = this.getBeamKey(beam.channel ?? ALL_PLACES, beam.stokes ?? ALL_PLACES);
             if (!beamLookup.has(key)) {
                 beamLookup.set(key, beam);
             }
@@ -885,13 +881,19 @@ export class FrameStore {
     }
 
     private getBeam = (channel: number, stokes: number): CARTA.Beam.$Properties | undefined => {
-        if (this.frameInfo.beamTable.length === 1) {
-            return this.frameInfo.beamTable[0];
+        const places = [
+            [channel, stokes],
+            [channel, ALL_PLACES],
+            [ALL_PLACES, stokes],
+            [ALL_PLACES, ALL_PLACES]
+        ];
+        for (const [beamChannel, beamStokes] of places) {
+            const beam = this.beamLookup.get(this.getBeamKey(beamChannel, beamStokes));
+            if (beam) {
+                return beam;
+            }
         }
-        if (this.frameInfo.fileInfoExtended.depth <= 1 && this.frameInfo.fileInfoExtended.stokes <= 1) {
-            return undefined;
-        }
-        return this.beamLookup.get(this.getBeamKey(channel, stokes, this.shouldShowBeamForAllChannels, this.frameInfo.fileInfoExtended.stokes > 1));
+        return undefined;
     };
 
     @computed get hasVisibleBeam(): boolean {

@@ -448,8 +448,8 @@ describe("FrameStore", () => {
             expect(frame.getBeamProperties({stokes, channel})).toMatchObject({majorAxis: expected.majorAxis, minorAxis: expected.minorAxis, angle: expected.pa});
         });
 
-        test.each([-1, 0])("returns a single beam with index %i for any channel and stokes", index => {
-            const beam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: index, stokes: index};
+        test("returns a single beam of all planes for any channel and stokes", () => {
+            const beam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: -1, stokes: -1};
             const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, beamTable: [beam]});
             expect(frame.getBeamProperties({stokes: 1, channel: 2})).toHaveProperty("majorAxis", beam.majorAxis);
         });
@@ -492,7 +492,7 @@ describe("FrameStore", () => {
             expect(frame.shouldShowBeamForAllChannels).toBe(true);
         });
 
-        test.each([0, 1])("uses channel-0-only beams across the cube for Stokes index %i", stokes => {
+        test.each([0, 1])("uses the beams of channel 0 only for channel 0 with Stokes index %i", stokes => {
             const beamTable = STOKES_CUBEFRAME_INFO.beamTable.filter(beam => beam.channel === 0);
             const frame = new FrameStore({
                 ...STOKES_CUBEFRAME_INFO,
@@ -501,10 +501,10 @@ describe("FrameStore", () => {
             } as FrameInfo);
             frame.setChannels(143, stokes, false);
 
-            expect(frame.shouldShowBeamForAllChannels).toBe(false);
-            expect(frame.getBeamProperties({channel: 143, stokes})).toHaveProperty("majorAxis", beamTable[stokes].majorAxis);
-            expect(frame.beamAllChannels).toEqual(Array(144).fill(beamTable[stokes]));
-            expect(frame.intensityConfig.bmaj).toEqual(Array(144).fill(beamTable[stokes].majorAxis));
+            expect(frame.shouldShowBeamForAllChannels).toBe(true);
+            expect(frame.getBeamProperties({channel: 0, stokes})).toHaveProperty("majorAxis", beamTable[stokes].majorAxis);
+            expect(frame.getBeamProperties({channel: 143, stokes})).toBeNull();
+            expect(frame.intensityConfig.bmaj).toEqual([beamTable[stokes].majorAxis, ...Array(143).fill(NaN)]);
         });
 
         test("does not treat a Stokes-only beam table as per-channel", () => {
@@ -517,21 +517,18 @@ describe("FrameStore", () => {
             expect(frame.shouldShowBeamForAllChannels).toBe(false);
         });
 
-        test.each([-1, 0])("does not force all panels for a single beam with index %i", index => {
-            const globalBeam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: index, stokes: index};
-            const frame = createFrame([globalBeam]);
-            expect(frame.shouldShowBeamForAllChannels).toBe(false);
+        test.each([
+            [-1, false],
+            [0, true]
+        ])("shows the beams of all panels for a single beam with channel %i: %s", (channel, isPerChannel) => {
+            const frame = createFrame([{...STOKES_CUBEFRAME_INFO.beamTable[0], channel}]);
+            expect(frame.shouldShowBeamForAllChannels).toBe(isPerChannel);
         });
     });
 
     describe("beamAllChannels", () => {
-        test.each([
-            [-1, 0],
-            [-1, 1],
-            [0, 0],
-            [0, 1]
-        ])("preserves single beam intensity conversions for beam index %i and Stokes index %i", (index, stokes) => {
-            const globalBeam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: index, stokes: index};
+        test.each([0, 1])("preserves single beam intensity conversions for Stokes index %i", stokes => {
+            const globalBeam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: -1, stokes: -1};
             const frame = new FrameStore({
                 ...STOKES_CUBEFRAME_INFO,
                 beamTable: [globalBeam],
