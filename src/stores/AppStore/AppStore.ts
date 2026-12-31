@@ -1409,7 +1409,7 @@ export class AppStore {
                 // that did not go through leaves the image loaded, and a workspace saved afterwards
                 // still has to be able to name it.
                 WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Image, fileId);
-                frame.clearSpatialReference();
+                frame.clearSpatialReference(false);
                 frame.clearSpectralReference();
                 frame.clearContours(false);
                 const removedIndex = this.frames.indexOf(frame);

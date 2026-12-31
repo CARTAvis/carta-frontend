@@ -1478,6 +1478,12 @@ describe("AppStore closing one image", () => {
         expect(closeWith(frame, frame, true)).toBeUndefined();
     });
 
+    test("copies no regions of the reference to a matched image that closes", () => {
+        const frame = frameOf(4);
+        closeWith(frame, frame, true);
+        expect(frame.clearSpatialReference).toHaveBeenCalledWith(false);
+    });
+
     test("keeps the image under the mouse when another image closes, or when the backend does not close the image", () => {
         expect(closeWith(frameOf(4), frameOf(5), true)).toBe(5);
         const frame = frameOf(4);

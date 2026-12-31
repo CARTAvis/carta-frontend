@@ -605,6 +605,48 @@ describe("RegionSetStore migration to a matched image", () => {
         expect(target.regions.some(region => region.regionType === CARTA.RegionType.RECTANGLE)).toBe(false);
     });
 
+    test("keeps the sampling width of a line and a polyline", () => {
+        const {regionSet: source, third: polyline} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any);
+        frame.regionSet = target;
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const line = source.addLineRegion([
+            {x: 20, y: 20},
+            {x: 30, y: 30}
+        ]);
+        line.setLineRegionSampleWidth(7);
+        polyline.setLineRegionSampleWidth(5);
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+
+        const widthOf = (type: CARTA.RegionType) => target.regions.find(region => region.regionType === type)?.lineRegionSampleWidth;
+        expect([widthOf(CARTA.RegionType.LINE), widthOf(CARTA.RegionType.POLYLINE)]).toEqual([7, 5]);
+
+        line.setLineRegionSampleWidth(9);
+        polyline.setLineRegionSampleWidth(5);
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions.filter(r => r.regionType === CARTA.RegionType.LINE).map(r => r.lineRegionSampleWidth)).toEqual([7, 9]);
+        expect(target.regions.filter(r => r.regionType === CARTA.RegionType.POLYLINE)).toHaveLength(1);
+    });
+
+    test("copies regions that are made on the same clock tick", () => {
+        rs.spyOn(performance, "now").mockReturnValue(2206.5);
+        const {regionSet: source} = MakeRegionSet();
+        const {regionSet: target} = MakeRegionSet();
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions).toHaveLength(1 + 3 + 3);
+
+        // The copies are not copied again
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions).toHaveLength(1 + 3 + 3);
+    });
+
     test("does not copy a polygon with fewer than 3 valid vertices or a polyline with fewer than 2", () => {
         const {regionSet: source} = MakeRegionSet();
         const frame = MakeFrame();
