@@ -17,7 +17,7 @@ interface Exports {
     extremes(y: number, count: number, width: number): number;
     line_through(x: number, y: number, count: number): number;
     fit(x: number, y: number, count: number, isLorentzian: number, starts: number, components: number): number;
-    curve_fit(measured: number, count: number, model: number, order: number, start: number, reference: number, starts: number, parameters: number): number;
+    curve_fit(measured: number, count: number, model: number, order: number, start: number, reference: number, starts: number, parameters: number, together: number, members: number): number;
     curve_values(times: number, count: number, model: number, order: number, start: number, reference: number, parameters: number, parameterCount: number): number;
     curve_frequencies(times: number, count: number, method: number, shortest: number, longest: number): number;
     curve_power(measured: number, count: number, method: number, first: number, step: number, from: number, to: number): number;

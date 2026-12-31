@@ -10,11 +10,16 @@ function load() {
 }
 
 export const NUMBERS_PER_TIME = 5;
+export const REFERENCE_GHZ = 100;
 const READY = Promise.resolve();
 export {READY as onReady};
 
 export function curveValues(...values) {
     return load().curveValues(...values);
+}
+
+export function resultOfBand(...values) {
+    return load().resultOfBand(...values);
 }
 
 export function frequencyGridOf(...values) {

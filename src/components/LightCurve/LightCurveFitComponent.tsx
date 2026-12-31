@@ -1,5 +1,5 @@
 import {Button, Checkbox, FormGroup, HTMLSelect, HTMLTable, Icon, Switch} from "@blueprintjs/core";
-import type {CurveModel} from "analysis_wrapper";
+import {type CurveModel, REFERENCE_GHZ} from "analysis_wrapper";
 import {observer} from "mobx-react";
 
 import {copyToClipboardWithToast, ScrollShadow} from "components/Shared";
@@ -16,6 +16,8 @@ import {parseOptionalNumber, parseTime} from "./samplesTable";
 import "./LightCurveFitComponent.scss";
 
 const NONE = "none";
+const ALONE = "alone";
+const TOGETHER = "together";
 
 /** The digits of a value that the user gave are kept, up to this many. */
 const TYPED_DIGITS = 12;
@@ -65,6 +67,20 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                     />
                 </FormGroup>
             )}
+            {model && MODELS[model].ownCount && bands.length > 1 && (
+                <FormGroup label="Bands" inline={true}>
+                    <HTMLSelect
+                        value={fit.isTogether ? TOGETHER : ALONE}
+                        options={[
+                            {value: ALONE, label: "Each band alone"},
+                            {value: TOGETHER, label: "All bands together"}
+                        ]}
+                        title={MODELS[model].needsStart ? "Together, all bands have the same power law, multiplied by a power of the frequency." : "Together, all bands have the same times and widths, and each band has its own brightness."}
+                        onChange={ev => widgetStore.setFitTogether(curve, ev.currentTarget.value === TOGETHER)}
+                        data-testid="light-curve-fit-bands"
+                    />
+                </FormGroup>
+            )}
             {model && bands.length > 1 && band && (
                 <FormGroup label="Band" inline={true}>
                     <HTMLSelect value={band.key} options={bands.map(({key, label, unit}) => ({value: key, label: `${label}${unit}`}))} onChange={ev => widgetStore.setFitBand(ev.currentTarget.value)} data-testid="light-curve-fit-band" />
@@ -106,7 +122,9 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     /** The value and its error, which end at the same digit */
     const textsOf = (info: NumberInfo, number: {value: number; error?: number}) => numberText(info, number, displayUnit).split(" ± ");
 
-    const rows = MODELS[model].parameters(degree).map((info, i) => {
+    const infos = fit.infosOf(input);
+    const hasBandParameters = input?.joint?.kind === "bands";
+    const rows = infos.map((info, i) => {
         if (info.isHidden) {
             return null;
         }
@@ -131,12 +149,12 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                             const read = parseOptionalNumber(typed);
                             return read?.value === undefined ? undefined : read;
                         }}
-                        onChange={typed => fit.edit(band.key, i, {value: typed! / factor})}
+                        onChange={typed => fit.edit(band.key, i, {value: typed! / factor}, input)}
                     />
                 </td>
                 <td className="number">{state}</td>
                 <td>
-                    <Checkbox checked={isFixed} disabled={value === undefined} onChange={ev => fit.edit(band.key, i, {isFixed: ev.currentTarget.checked})} aria-label={`Keep ${info.label}`} data-testid="light-curve-fit-fixed" />
+                    <Checkbox checked={isFixed} disabled={value === undefined} onChange={ev => fit.edit(band.key, i, {isFixed: ev.currentTarget.checked}, input)} aria-label={`Keep ${info.label}`} data-testid="light-curve-fit-fixed" />
                 </td>
             </tr>
         );
@@ -182,7 +200,19 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                             <th>Fixed</th>
                         </tr>
                     </thead>
-                    <tbody>{rows}</tbody>
+                    {hasBandParameters ? (
+                        <>
+                            <tbody>{rows.slice(0, fit.ownCount)}</tbody>
+                            <tbody>
+                                <tr className="section">
+                                    <th colSpan={4}>Of all bands</th>
+                                </tr>
+                                {rows.slice(fit.ownCount)}
+                            </tbody>
+                        </>
+                    ) : (
+                        <tbody>{rows}</tbody>
+                    )}
                     {derived.length > 0 && (
                         <tbody>
                             <tr className="section">
@@ -208,6 +238,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         {calibration && ` · calibration error ${calibration} included`}
                     </p>
                 )}
+                {input?.joint?.kind === "spectrum" && <p>The values are those at {REFERENCE_GHZ} GHz. The model of each image has its own frequency.</p>}
                 {input && input.earlyCount > 0 && (
                     <p data-testid="light-curve-fit-early">
                         {input.earlyCount} {input.earlyCount === 1 ? "time is" : "times are"} not after the start time, and not fitted.

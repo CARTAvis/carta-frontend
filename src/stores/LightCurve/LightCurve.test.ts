@@ -893,6 +893,113 @@ describe("LightCurve", () => {
                 expect([widget.fitOf(curve, band), widget.isFitNeeded]).toEqual([undefined, false]);
             });
 
+            describe("of all bands together", () => {
+                const frequencies = [50, 230, 345];
+                /** The images take turns in three bands, but the last band has only the first `lastCount` of its images. */
+                const openBands = async (valueAt: (day: number, band: number) => number, lastCount = 8) => {
+                    const images = Array.from({length: 24}, (_, i) => i).filter(i => i % 3 < 2 || i < 3 * lastCount);
+                    const opened = open(
+                        images.map((i, place) => source(valueAt(100 * place, i % 3), 0.0002)),
+                        images.map(i => ({frequencyHz: frequencies[i % 3] * 1e9}))
+                    );
+                    await finish();
+                    return opened;
+                };
+                const peakAt = (day: number, band: number) => 0.01 * band + (0.02 + 0.01 * band) * Math.exp(-4 * Math.LN2 * ((day - 1100) / 600) ** 2);
+
+                test("the bands share the peak and its width, and keep their own brightness", async () => {
+                    const {widget, curve} = await openBands(peakAt);
+                    const {fit} = curve;
+                    fit.setModel("gaussian");
+                    const alone = await fitted(widget);
+                    expect([alone.isTogether, alone.count]).toEqual([false, 8]);
+                    widget.setFitTogether(curve, true);
+                    expect(widget.fitOf(curve, widget.bands[1])).toBeUndefined();
+                    await fitted(widget);
+                    const results = widget.bands.map(band => widget.fitOf(curve, band)!);
+                    const start = curve.samples[0].element.mjdUtc!;
+                    results.forEach(({parameters, count, freeCount, isTogether, reference}, band) => {
+                        expect(parameters.map(({value}) => value)).toEqual([expect.closeTo(0.01 * band, 5), expect.closeTo(0.02 + 0.01 * band, 5), expect.closeTo(start + 1100, 2), expect.closeTo(600, 1)]);
+                        expect([count, freeCount, isTogether, reference]).toEqual([24, 8, true, results[0].reference]);
+                    });
+                    expect(widget.modelLines).toHaveLength(3);
+                    expect(detail(widget, "Model")).toMatch(/^Gaussian\. All bands together: 24 times\. An error/);
+                    // The table has the value of the model of each image.
+                    expect(Number(rowsOf(widget)[12][rowsOf(widget)[0].indexOf("residual")])).toBeCloseTo(0, 6);
+
+                    // The width belongs to all bands, and the constant to one.
+                    const [first, second] = widget.bands;
+                    const inputOf = (band: (typeof widget.bands)[number]) => widget.fitInputOf(curve, band)!;
+                    fit.edit(first.key, 3, {value: 500, isFixed: true}, inputOf(first));
+                    fit.edit(first.key, 0, {value: 0.001, isFixed: true}, inputOf(first));
+                    expect([fit.parametersOf(second.key, inputOf(second))[3], fit.isEdited(second.key, 0)]).toEqual([{value: 500, isFixed: true}, false]);
+                    fit.fitFromTable(first.key, inputOf(first));
+                    // The old result of another band is gone too.
+                    expect(widget.fitOf(curve, second)).toBeUndefined();
+                    await fitted(widget);
+                    expect(widget.fitOf(curve, second)!.parameters.map(({state}) => state)).toEqual(["free", "free", "free", "fixed"]);
+                    expect(widget.fitOf(curve, second)!.freeCount).toBe(6);
+                    expect(widget.fitOf(curve, first)!.parameters[0].value).toBe(0.001);
+                    // Another image of one band changes the fit of all.
+                    widget.toggleHidden(curve.samples[0]);
+                    expect(widget.fitOf(curve, second)).toBeUndefined();
+                    expect((await fitted(widget)).count).toBe(23);
+                    fit.fitAutomatically(first.key, inputOf(first));
+                    // What is fixed stays.
+                    expect((await fitted(widget)).freeCount).toBe(6);
+                    widget.setFitTogether(curve, false);
+                    expect((await fitted(widget)).isTogether).toBe(false);
+                });
+
+                test("a power law has the frequency of each image", async () => {
+                    const law = (day: number, band: number) => 0.02 * ((day + 100) / 1000) ** -1.2 * (frequencies[band] / 100) ** -0.7;
+                    const {widget, curve} = await openBands(law, 1);
+                    curve.fit.setModel("power-law");
+                    widget.setFitStart(curve, curve.samples[0].element.mjdUtc! - 100);
+                    widget.setFitTogether(curve, true);
+                    const {parameters, reference, start} = await fitted(widget);
+                    expect(parameters.map(({value}) => value)).toEqual([0, expect.closeTo(0.02 * ((reference - start!) / 1000) ** -1.2, 6), expect.closeTo(-1.2, 4), expect.closeTo(-0.7, 4)]);
+                    // A band with one image is enough here.
+                    expect(widget.fitOf(curve, widget.bands[2])!.parameters).toEqual(parameters);
+                    expect(widget.residuals.flatMap(({points}) => points.map(({y}) => Math.abs(y) < 1e-6))).toEqual(Array(17).fill(true));
+                    const [low, , high] = widget.modelLines.map(({points}) => points.at(-1)!);
+                    expect([low.x > high.x, low.y < 0.02 * 2 ** 0.7]).toEqual([true, true]);
+                    expect(widget.tableOf(curve)).toContain("Spectral index: -0.700");
+
+                    // Both survive in a workspace.
+                    const [band] = widget.bands;
+                    curve.fit.edit(band.key, 3, {value: -0.5, isFixed: true}, widget.fitInputOf(curve, band));
+                    curve.fit.fitFromTable(band.key, widget.fitInputOf(curve, band)!);
+                    const refitted = await fitted(widget);
+                    expect(refitted.parameters[3]).toEqual({value: -0.5, state: "fixed"});
+                    const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId});
+                    expect(saved.curves![0].fit).toMatchObject({bands: "together", bandFits: [{parameters: expect.arrayContaining([{name: "spectral index", value: -0.5, fixed: true}])}, {}, {}]});
+                    expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
+                    curve.fit.setModel("line");
+                    curve.fit.applyWorkspace(saved.curves![0].fit);
+                    const again = await fitted(widget);
+                    expect(again.parameters[3].value).toBe(-0.5);
+                    expect(again.chiSquared).toBeCloseTo(refitted.chiSquared, 6);
+                });
+
+                test("a band with too few times is left out, and a line has no fit together", async () => {
+                    const {widget, curve} = await openBands(peakAt, 1);
+                    curve.fit.setModel("gaussian");
+                    widget.setFitTogether(curve, true);
+                    expect((await fitted(widget)).count).toBe(16);
+                    expect(widget.fitOf(curve, widget.bands[2])).toBeUndefined();
+                    expect(widget.warnings.filter(warning => warning.includes("model") || warning.includes("Model"))).toEqual([
+                        "Model: The points are closer to the model than their errors allow. The errors may be too large.",
+                        "No model of 345 GHz: it needs at least 2 times."
+                    ]);
+                    widget.setModel(curve, "line");
+                    expect((await fitted(widget)).isTogether).toBe(false);
+                    // The choice stays for the next model.
+                    widget.setModel(curve, "flare");
+                    expect((await fitted(widget)).isTogether).toBe(true);
+                });
+            });
+
             describe("periods", () => {
                 /** The images are 100 days apart. */
                 const period = 370;

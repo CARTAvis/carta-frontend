@@ -979,6 +979,8 @@ export interface WorkspaceLightCurvePeriodSearch {
 /** The model that is fitted to a curve. The results are not saved, because the fit runs again from these values. */
 export interface WorkspaceLightCurveFit {
     model: string;
+    /** Whether each band has a fit of its own, or all bands have one. The default is "alone". */
+    bands?: string;
     /** Of a polynomial */
     degree?: number;
     /** Of a sine: that of the period, and its harmonics */

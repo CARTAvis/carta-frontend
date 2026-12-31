@@ -26,6 +26,8 @@ interface ModelInfo {
     derived: (degree: number) => NumberInfo[];
     /** The name and the limits of the number that the user chooses, such as the degree of a polynomial */
     order?: {name: "Degree" | "Terms"; min: number; max: number};
+    /** How many parameters each band has of its own, if all bands have the same shape. Left out for a model without a shape */
+    ownCount?: (degree: number) => number;
     /** Whether the parameters count from a reference time */
     hasReference?: boolean;
     /** Whether the user has to say when the time is 0 */
@@ -73,17 +75,18 @@ export const MODELS: Record<CurveModel, ModelInfo> = {
         hasReference: true,
         order: {name: "Degree", min: 2, max: 6}
     },
-    gaussian: {label: "Gaussian", parameters: () => [CONSTANT, AMPLITUDE, {label: "Center", kind: "time"}, {label: "FWHM", kind: "duration"}], derived: () => []},
+    gaussian: {label: "Gaussian", parameters: () => [CONSTANT, AMPLITUDE, {label: "Center", kind: "time"}, {label: "FWHM", kind: "duration"}], derived: () => [], ownCount: () => 2},
     flare: {
         label: "Flare",
         parameters: () => [CONSTANT, AMPLITUDE, {label: "Time of peak", kind: "time"}, {label: "Rise time", kind: "duration"}, {label: "Decay time", kind: "duration"}],
         derived: () => [
             {label: "Width at half height", kind: "duration"},
             {label: "Area", kind: "area"}
-        ]
+        ],
+        ownCount: () => 2
     },
-    exponential: {label: "Exponential", parameters: () => [CONSTANT, {label: "Amplitude at the reference time", kind: "value"}, {label: "Time scale", kind: "duration"}], derived: () => [], hasReference: true},
-    "power-law": {label: "Power law", parameters: () => [NO_CONSTANT, {label: "Value at the reference time", kind: "value"}, {label: "Slope", kind: "plain"}], derived: () => [], hasReference: true, needsStart: true},
+    exponential: {label: "Exponential", parameters: () => [CONSTANT, {label: "Amplitude at the reference time", kind: "value"}, {label: "Time scale", kind: "duration"}], derived: () => [], ownCount: () => 2, hasReference: true},
+    "power-law": {label: "Power law", parameters: () => [NO_CONSTANT, {label: "Value at the reference time", kind: "value"}, {label: "Slope", kind: "plain"}], derived: () => [], ownCount: () => 2, hasReference: true, needsStart: true},
     "broken-power-law": {
         label: "Broken power law",
         shortLabel: "Broken law",
@@ -96,14 +99,16 @@ export const MODELS: Record<CurveModel, ModelInfo> = {
             {label: "Sharpness", kind: "plain", fixedValue: 5}
         ],
         derived: () => [],
+        ownCount: () => 2,
         needsStart: true
     },
-    bazin: {label: "Transient (Bazin)", shortLabel: "Bazin", parameters: () => [CONSTANT, AMPLITUDE, ...TRANSIENT_TIMES], derived: () => TRANSIENT_DERIVED},
+    bazin: {label: "Transient (Bazin)", shortLabel: "Bazin", parameters: () => [CONSTANT, AMPLITUDE, ...TRANSIENT_TIMES], derived: () => TRANSIENT_DERIVED, ownCount: () => 2},
     villar: {
         label: "Transient (Villar)",
         shortLabel: "Villar",
         parameters: () => [CONSTANT, AMPLITUDE, {label: "Plateau slope", kind: "rate", power: 1}, ...TRANSIENT_TIMES, {label: "Plateau length", kind: "duration"}],
-        derived: () => TRANSIENT_DERIVED
+        derived: () => TRANSIENT_DERIVED,
+        ownCount: () => 3
     },
     sine: {
         label: "Sine",
@@ -114,14 +119,25 @@ export const MODELS: Record<CurveModel, ModelInfo> = {
             ...termInfos(terms, term => [term, term]).map((term, i): NumberInfo => (i % 2 ? {label: `Phase of term ${term}`, kind: "plain"} : {label: `Amplitude of term ${term}`, kind: "value"}))
         ],
         hasReference: true,
-        order: {name: "Terms", min: 1, max: 6}
+        order: {name: "Terms", min: 1, max: 6},
+        ownCount: terms => 1 + 2 * terms
     },
     transit: {
         label: "Transit",
         parameters: () => [{label: "Level", kind: "value"}, {label: "Depth", kind: "value"}, {label: "Time of mid-transit", kind: "time"}, {label: "Duration", kind: "duration"}, {label: "Ingress", kind: "duration"}, PERIOD],
-        derived: () => [{label: "Relative depth", kind: "percent"}]
+        derived: () => [{label: "Relative depth", kind: "percent"}],
+        ownCount: () => 2
     }
 };
+
+/** Of a power law that all bands have together. The other parameters are then those at `REFERENCE_GHZ`. */
+export const SPECTRAL_INDEX: NumberInfo = {label: "Spectral index", kind: "plain"};
+
+/** The parameters of a model, with the spectral index if there is one parameter more */
+export function parametersOf(model: CurveModel, degree: number, count: number): NumberInfo[] {
+    const infos = MODELS[model].parameters(degree);
+    return count > infos.length ? [...infos, SPECTRAL_INDEX] : infos;
+}
 
 /** Whether a model repeats. Its last parameter is the period. */
 export function hasPeriod(model: CurveModel | undefined): model is "sine" | "transit" {
@@ -212,6 +228,7 @@ export function shortResult(model: CurveModel, degree: number, result: CurveFitR
     };
     const extreme = (name: "maximum" | "minimum") => `${name} ${textOf(name === "maximum" ? "Maximum" : "Minimum")} at ${textOf(`Time of ${name}`)}`;
     const transient = () => (isNaN(derived[0].value) ? "no peak in the data" : `peak ${isShort ? "" : `${textOf("Peak above the constant")} `}at ${textOf("Time of peak")}`);
+    const index = parametersOf(model, degree, parameters.length).includes(SPECTRAL_INDEX) && !isShort ? ` · spectral index ${quantity(SPECTRAL_INDEX, parameters.at(-1)!, displayUnit, false)}` : "";
     const texts: Record<CurveModel, () => string> = {
         constant: () => `${result.chance === undefined ? "mean" : "weighted mean"} ${textOf("Constant")}`,
         line: () => `slope ${textOf("Slope")}`,
@@ -226,13 +243,13 @@ export function shortResult(model: CurveModel, degree: number, result: CurveFitR
         sine: () => `period ${textOf("Period")}${isShort ? "" : ` · range ${textOf("Range")}`}`,
         transit: () => `period ${textOf("Period")}${isShort ? "" : ` · depth ${textOf("Depth")}`}`
     };
-    return texts[model]();
+    return texts[model]() + index;
 }
 
 /** Such as "χ² = 857 for 46 points and 5 parameters: ratio 20.9". Without errors, χ² has no meaning. */
 export function statisticsText(result: CurveFitResult): string {
-    const {chiSquared, count, freeCount, chance} = result;
-    const parameters = `${freeCount} ${freeCount === 1 ? "parameter" : "parameters"}`;
+    const {chiSquared, count, freeCount, chance, isTogether} = result;
+    const parameters = `${freeCount} ${freeCount === 1 ? "parameter" : "parameters"}${isTogether ? " of all bands" : ""}`;
     return chance === undefined ? `${count} points and ${parameters}` : `χ² = ${formatEta(chiSquared)} for ${count} points and ${parameters}: ratio ${ratioText(result)}`;
 }
 
@@ -295,7 +312,7 @@ function nameOf(model: CurveModel, degree: number): string {
 
 /** Such as "Broken power law, sharpness free". It says which parameters are kept or free if that is not as usual. */
 export function trialName(model: CurveModel, degree: number, starts: readonly {value?: number; isFixed: boolean}[], displayUnit: DisplayUnit): string {
-    const changes = MODELS[model].parameters(degree).flatMap((info, i) => {
+    const changes = parametersOf(model, degree, starts.length).flatMap((info, i) => {
         const {value, isFixed} = starts[i];
         const name = info.label.toLowerCase();
         if (info.isHidden) {
@@ -316,8 +333,7 @@ export function reportOf(model: CurveModel, degree: number, result: CurveFitResu
         const note = number.state === "limit" ? " (at limit)" : number.state === "fixed" && !isOrigin ? " (fixed)" : "";
         return `${info.label}${unit && ` (${unit})`}: ${numberText(info, number, displayUnit)}${note}`;
     };
-    const parameters = MODELS[model]
-        .parameters(degree)
+    const parameters = parametersOf(model, degree, result.parameters.length)
         .map((info, i) => ({info, number: result.parameters[i]}))
         .filter(({info}) => !info.isHidden);
     return [nameOf(model, degree), ...[...parameters, ...derivedRows(model, degree, result), ...(result.start === undefined ? [] : [originRow("Start time", result.start)])].map(line), statisticsText(result)];

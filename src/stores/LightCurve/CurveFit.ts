@@ -1,10 +1,10 @@
-import type {CurveFitAnswer, CurveFitResult, CurveModel} from "analysis_wrapper";
+import {type CurveFitAnswer, type CurveFitResult, type CurveModel, resultOfBand, type TogetherRequest} from "analysis_wrapper";
 import * as _ from "lodash";
 import {action, makeObservable, observable, runInAction} from "mobx";
 import type {WorkspaceLightCurveFit} from "models";
 
 import {AnalysisQueue} from "./AnalysisQueue";
-import {leastOrderOf, MODELS, PERIOD} from "./fitText";
+import {leastOrderOf, MODELS, type NumberInfo, PERIOD, SPECTRAL_INDEX} from "./fitText";
 
 /** The value of a parameter before a fit. Undefined for an automatic one */
 export interface Start {
@@ -30,6 +30,15 @@ export interface FitInput {
     total: number;
     /** How many times are not after the start of a power law. They are not in `total`. */
     earlyCount: number;
+    /** The fit that this band shares with others. It is the same for all of them, also for a band that has too few times for it. */
+    joint?: JointInput;
+}
+
+/** What several bands of a curve give to one fit */
+export interface JointInput extends TogetherRequest {
+    /** The keys of the bands, in the order of their numbers */
+    bands: string[];
+    measured: Float64Array;
 }
 
 interface Outcome {
@@ -62,15 +71,17 @@ const MAX_TRIALS = 20;
 let fitCount = 0;
 
 function isSamePoints(a: FitInput, b: FitInput): boolean {
-    return a === b || (a.unit === b.unit && _.isEqual(a.measured, b.measured));
+    return a === b || (a.unit === b.unit && _.isEqual(a.measured, b.measured) && _.isEqual(a.joint, b.joint));
 }
 
-/** The model of a curve. Each band has a fit of its own. */
+/** The model of a curve. Each band has a fit of its own, or all bands have one together. */
 export class CurveFit {
     @observable model: CurveModel | undefined = undefined;
     /** Or the number of terms of a sine */
     @observable degree: number = 1;
     @observable isShown: boolean = true;
+    /** Whether the user wants one fit for all bands. It only counts for a model with a shape. */
+    @observable isTogether: boolean = false;
     /** When the time of a power law is 0. It stays for the next model. */
     @observable startMjdUtc: number | undefined = undefined;
     /** The values that the user gave, by the key of the band. A fit always starts from them, so the same points give the same result. */
@@ -103,6 +114,39 @@ export class CurveFit {
         }
     }
 
+    /** Only a fit that begins anew has the parameters for it, so the caller sets the model before. */
+    @action setTogether(isTogether: boolean) {
+        this.cancel();
+        this.isTogether = isTogether;
+    }
+
+    /** Whether the bands have one fit together */
+    get isJoint(): boolean {
+        return this.isTogether && !!this.model && !!MODELS[this.model].ownCount;
+    }
+
+    /** How many times a band needs for the parameters of its own */
+    get ownCount(): number {
+        return (this.model && MODELS[this.model].ownCount?.(this.degree)) ?? 0;
+    }
+
+    /** All parameters that a band can have. Whether there is a spectral index depends on the images. */
+    private get infos(): NumberInfo[] {
+        const {model, degree, isJoint} = this;
+        const infos = model ? MODELS[model].parameters(degree) : [];
+        return isJoint && MODELS[model!].needsStart ? [...infos, SPECTRAL_INDEX] : infos;
+    }
+
+    /** The parameters of a band */
+    infosOf(input: FitInput | undefined): NumberInfo[] {
+        return this.infos.filter(info => info !== SPECTRAL_INDEX || input?.joint?.kind === "spectrum");
+    }
+
+    /** Whether all bands have the parameter in common */
+    isShared(place: number, input: FitInput | undefined): boolean {
+        return !!input?.joint && (input.joint.kind === "spectrum" || place >= this.ownCount);
+    }
+
     /** Whether the model waits for the start time */
     get isStartMissing(): boolean {
         return !!this.model && !!MODELS[this.model].needsStart && this.startMjdUtc === undefined;
@@ -126,8 +170,7 @@ export class CurveFit {
 
     /** What a fit starts from without values of the user */
     private get usualStarts(): Start[] {
-        const {model, degree} = this;
-        return model ? MODELS[model].parameters(degree).map(({fixedValue}) => (fixedValue === undefined ? {isFixed: false} : {value: fixedValue, isFixed: true})) : [];
+        return this.infos.map(({fixedValue}) => (fixedValue === undefined ? {isFixed: false} : {value: fixedValue, isFixed: true}));
     }
 
     /** The start of the present model. Undefined if it has none */
@@ -151,27 +194,66 @@ export class CurveFit {
 
     /** Fits what is outdated, and forgets the bands that have no points any more. */
     @action update(inputs: ReadonlyMap<string, FitInput>) {
-        const {model, degree, usedStart: startMjdUtc, usualStarts} = this;
+        const {model, degree, usedStart: startMjdUtc} = this;
         for (const band of Array.from(this.outcomes.keys()).filter(key => !inputs.has(key))) {
             this.forget(band);
         }
-        for (const band of model ? this.outdatedBands(inputs) : []) {
-            const input = inputs.get(band)!;
-            const starts = this.startsOf(band, input.unit);
-            const running: Outcome = {input, startMjdUtc, starts};
-            this.outcomes.set(band, running);
-            const settle = (outcome: Partial<Outcome>) => runInAction(() => this.outcomes.get(band) === running && this.outcomes.set(band, {...running, ...outcome}));
-            const parameters = starts?.parameters ?? usualStarts;
-            AnalysisQueue.Fits.run(this.keyOf(band), {model: model!, degree, measured: input.measured, start: startMjdUtc, reference: starts?.reference, starts: parameters}).then(
+        const outdated = new Set(model ? this.outdatedBands(inputs) : []);
+        // A new fit of all bands makes the result of each of them old.
+        const jobs = Array.from(outdated, band => inputs.get(band)!.joint).some(joint => joint)
+            ? [{bands: Array.from(inputs.keys()), joint: inputs.values().next().value!.joint}]
+            : Array.from(outdated, band => ({bands: [band], joint: undefined}));
+        for (const {bands, joint} of jobs) {
+            const members = bands.map(band => {
+                const input = inputs.get(band)!;
+                const starts = this.startsOf(band, input.unit);
+                const running: Outcome = {input, startMjdUtc, starts};
+                this.outcomes.set(band, running);
+                return {band, input, starts, running, parameters: this.infosOf(input).map((_info, i) => (starts?.parameters ?? this.usualStarts)[i])};
+            });
+            const settle = (outcomeOf: (band: string) => Partial<Outcome>) => runInAction(() => members.forEach(({band, running}) => this.outcomes.get(band) === running && this.outcomes.set(band, {...running, ...outcomeOf(band)})));
+            const all = joint ? members.filter(({band}) => joint.bands.includes(band)) : members;
+            const request = {
+                model: model!,
+                degree,
+                measured: (joint ?? members[0].input).measured,
+                start: startMjdUtc,
+                reference: all.find(({starts}) => starts?.reference !== undefined)?.starts?.reference,
+                together: joint && {kind: joint.kind, members: joint.members},
+                starts: joint
+                    ? this.jointStarts(
+                          all.map(({parameters}) => parameters),
+                          joint
+                      )
+                    : members[0].parameters
+            };
+            AnalysisQueue.Fits.run(this.keyOf(members[0].band), request).then(
                 answer => {
-                    settle(answer ? {answer} : {isStopped: true});
-                    if (answer && !("refusal" in answer) && this.outcomes.get(band)?.answer === answer) {
-                        this.addTrial(band, {model: model!, degree, startMjdUtc, bandStarts: starts, starts: parameters, input, result: answer});
+                    settle(band => (answer ? {answer: joint ? this.answerOfBand(answer, band, joint) : answer} : {isStopped: true}));
+                    for (const {band, input, starts, running, parameters} of members) {
+                        const outcome = this.outcomes.get(band);
+                        if (outcome?.answer && !("refusal" in outcome.answer) && outcome.input === running.input && outcome.starts === starts) {
+                            this.addTrial(band, {model: model!, degree, startMjdUtc, bandStarts: starts, starts: parameters, input, result: outcome.answer});
+                        }
                     }
                 },
-                error => settle({error: error instanceof Error ? error.message : `${error}`})
+                error => settle(() => ({error: error instanceof Error ? error.message : `${error}`}))
             );
         }
+    }
+
+    /** The parameters of one fit from those of its bands. For what they have in common, the first band with a value counts. */
+    private jointStarts(bands: Start[][], {kind}: JointInput): Start[] {
+        const ownCount = kind === "bands" ? this.ownCount : 0;
+        const shared = bands[0].slice(ownCount).map((start, i) => bands.map(parameters => parameters[ownCount + i]).find(({value}) => value !== undefined) ?? start);
+        return [...bands.flatMap(parameters => parameters.slice(0, ownCount)), ...shared];
+    }
+
+    private answerOfBand(answer: CurveFitAnswer, band: string, {kind, bands}: JointInput): CurveFitAnswer {
+        if (!bands.includes(band)) {
+            return {refusal: "few-times", least: kind === "bands" ? this.ownCount : 1};
+        }
+        return "refusal" in answer || kind === "spectrum" ? answer : resultOfBand(answer, bands.indexOf(band), bands.length, this.ownCount);
     }
 
     @action private addTrial(band: string, trial: Omit<Trial, "key">) {
@@ -199,7 +281,7 @@ export class CurveFit {
     }
 
     private keyOf(band: string): string {
-        return `${this.id}:${band}`;
+        return this.isJoint ? `${this.id}` : `${this.id}:${band}`;
     }
 
     /** What the last fit found. Undefined if it was for other points than those of `input`. */
@@ -233,7 +315,7 @@ export class CurveFit {
         const edits = this.edits.get(band);
         const found = this.resultOf(band, input)?.parameters;
         const starts = (input && this.startsOf(band, input.unit)?.parameters) ?? this.usualStarts;
-        return starts.map(({value, isFixed}, i) => ({value: edits?.[i]?.value ?? found?.[i].value ?? value, isFixed: edits?.[i]?.isFixed ?? isFixed}));
+        return starts.map(({value, isFixed}, i) => ({value: edits?.[i]?.value ?? found?.[i]?.value ?? value, isFixed: edits?.[i]?.isFixed ?? isFixed}));
     }
 
     /** Whether the table has changes that the next fit will use */
@@ -250,31 +332,42 @@ export class CurveFit {
         return this.edits.get(band)?.[place]?.value !== undefined;
     }
 
-    @action edit(band: string, place: number, change: Partial<Start>) {
-        const edits = Array.from(this.edits.get(band) ?? []);
-        edits[place] = {...edits[place], ...change};
-        this.edits.set(band, edits);
+    /** The bands of the same fit, with the band itself */
+    private fellowsOf(band: string, input: FitInput | undefined): string[] {
+        return Array.from(new Set([band, ...(input?.joint?.bands ?? [])]));
+    }
+
+    @action edit(band: string, place: number, change: Partial<Start>, input?: FitInput) {
+        for (const other of this.isShared(place, input) ? this.fellowsOf(band, input) : [band]) {
+            const edits = Array.from(this.edits.get(other) ?? []);
+            edits[place] = {...edits[place], ...change};
+            this.edits.set(other, edits);
+        }
     }
 
     /** Fits again, from the values in the table. */
     @action fitFromTable(band: string, input: FitInput) {
         const reference = this.resultOf(band, input)?.reference ?? this.startsOf(band, input.unit)?.reference;
-        const parameters = this.parametersOf(band, input).map(({value, isFixed}) => ({value, isFixed: isFixed && value !== undefined}));
-        this.starts.set(band, {reference, unit: input.unit, parameters});
-        this.edits.delete(band);
+        for (const other of this.fellowsOf(band, input)) {
+            const parameters = this.parametersOf(other, other === band ? input : this.outcomes.get(other)?.input).map(({value, isFixed}) => ({value, isFixed: isFixed && value !== undefined}));
+            this.starts.set(other, {reference, unit: input.unit, parameters});
+            this.edits.delete(other);
+        }
     }
 
     /** Fits again, from values that the curve gives. Fixed parameters keep theirs. */
     @action fitAutomatically(band: string, input: FitInput) {
-        const starts = this.startsOf(band, input.unit);
-        this.edits.delete(band);
-        const parameters = starts?.parameters.map(start => (start.isFixed ? start : {isFixed: false}));
-        if (starts && parameters && !_.isEqual(parameters, this.usualStarts)) {
-            this.starts.set(band, {...starts, parameters});
-        } else {
-            this.starts.delete(band);
+        for (const other of this.fellowsOf(band, input)) {
+            const starts = this.startsOf(other, input.unit);
+            this.edits.delete(other);
+            const parameters = starts?.parameters.map(start => (start.isFixed ? start : {isFixed: false}));
+            if (starts && parameters && !_.isEqual(parameters, this.usualStarts)) {
+                this.starts.set(other, {...starts, parameters});
+            } else {
+                this.starts.delete(other);
+            }
+            this.forget(other);
         }
-        this.forget(band);
     }
 
     /** What the parameters count from if the user gave them before a fit was done. Undefined if they mean nothing without it */
@@ -285,11 +378,10 @@ export class CurveFit {
     }
 
     toWorkspace(): WorkspaceLightCurveFit | undefined {
-        const {model, degree, isShown, startMjdUtc} = this;
+        const {model, degree, isShown, isTogether, startMjdUtc, infos} = this;
         if (!model) {
             return undefined;
         }
-        const infos = MODELS[model].parameters(degree);
         const bandFits = Array.from(this.starts).flatMap(([band, {reference, parameters}]) => {
             const referenceMjdUtc = reference ?? this.foundReference(band);
             return referenceMjdUtc === undefined
@@ -301,6 +393,7 @@ export class CurveFit {
             model,
             ...(model === "polynomial" ? {degree} : model === "sine" ? {terms: degree} : {}),
             ...(startMjdUtc === undefined ? {} : {startMjdUtc}),
+            ...(isTogether ? {bands: "together"} : {}),
             ...(isShown ? {} : {visible: false}),
             ...(bandFits.length ? {unit, bandFits} : {})
         };
@@ -314,6 +407,7 @@ export class CurveFit {
         const order = (model === "sine" ? terms : degree) ?? min;
         this.setModel(model, Number.isInteger(order) && order >= min && order <= max ? order : min);
         this.isShown = isVisible !== false;
+        this.isTogether = saved?.bands === "together";
         this.startMjdUtc = isFinite(startMjdUtc ?? NaN) ? startMjdUtc : undefined;
         if (!model || !Array.isArray(bandFits)) {
             return;
@@ -322,7 +416,7 @@ export class CurveFit {
             if (!isFinite(referenceMjdUtc) || !Array.isArray(parameters)) {
                 continue;
             }
-            const starts = MODELS[model].parameters(this.degree).map(({label}): Start => {
+            const starts = this.infos.map(({label}): Start => {
                 const parameter = parameters.find(({name}) => name === label.toLowerCase());
                 return parameter && isFinite(parameter.value) ? {value: parameter.value, isFixed: parameter.fixed === true} : {isFixed: false};
             });

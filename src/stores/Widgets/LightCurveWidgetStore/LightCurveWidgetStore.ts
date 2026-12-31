@@ -1,4 +1,4 @@
-import {type CurveFitResult, type CurveModel, curveValues, NUMBERS_PER_TIME} from "analysis_wrapper";
+import {type CurveFitResult, type CurveModel, curveValues, NUMBERS_PER_TIME, REFERENCE_GHZ} from "analysis_wrapper";
 import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
@@ -20,7 +20,7 @@ import {
 import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
 import type {FrameStore} from "stores/Frame";
 import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, MAX_BANDS, UNKNOWN_BAND} from "stores/LightCurve/bands";
-import type {FitInput} from "stores/LightCurve/CurveFit";
+import type {FitInput, JointInput} from "stores/LightCurve/CurveFit";
 import {hasPeriod, leastOrderOf, MODELS, reportOf, transitCorners, warningsOfFit} from "stores/LightCurve/fitText";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {getLogTicks} from "stores/LightCurve/logTicks";
@@ -360,6 +360,12 @@ export class LightCurveWidgetStore
             return period === undefined ? [] : [[band.key, period]];
         });
         fit.fitPeriodic(model, degree ?? leastOrderOf(model), this.unit, new Map(known));
+    };
+
+    /** Fits all bands of a curve together, or each one alone. A period stays. */
+    @action setFitTogether = (curve: LightCurve, isTogether: boolean) => {
+        this.setModel(curve, curve.fit.model, curve.fit.degree);
+        curve.fit.setTogether(isTogether);
     };
 
     /** The time axis follows the start time if it counted from the old one. */
@@ -1070,9 +1076,42 @@ export class LightCurveWidgetStore
             this.curves.map(curve => {
                 const {model, isStartMissing, startMjdUtc = NaN} = curve.fit;
                 const start = model && MODELS[model].needsStart ? startMjdUtc : -Infinity;
-                return [curve, model && !isStartMissing ? this.inputsOf(curve, start, this.knownInputs) : new Map()];
+                return [curve, model && !isStartMissing ? this.joinedInputsOf(curve, this.inputsOf(curve, start, this.knownInputs)) : new Map()];
             })
         );
+    }
+
+    /** Tells each band about the fit that all have together, if there is one. */
+    private joinedInputsOf(curve: LightCurve, inputs: Map<string, FitInput>): Map<string, FitInput> {
+        const {isJoint, ownCount, model} = curve.fit;
+        if (!isJoint || inputs.size < 2) {
+            return inputs;
+        }
+        const {frequencies} = this;
+        const hasSpectrum = !!MODELS[model!].needsStart && Array.from(inputs.values()).every(({indices}) => indices.every(index => frequencies(curve, index) !== undefined));
+        const least = hasSpectrum ? 1 : ownCount;
+        const used = Array.from(inputs).filter(([, {indices}]) => indices.length >= least);
+        const joint: JointInput = {
+            kind: hasSpectrum ? "spectrum" : "bands",
+            bands: used.map(([key]) => key),
+            measured: Float64Array.from(used.flatMap(([, {measured}]) => Array.from(measured))),
+            members: Float64Array.from(used.flatMap(([, {indices}], band) => indices.map(index => (hasSpectrum ? frequencies(curve, index)! / REFERENCE_GHZ : band))))
+        };
+        const known = this.knownJoints.get(curve);
+        if (known && known.size === inputs.size && Array.from(inputs).every(([key, input]) => isEqual({...input, joint}, known.get(key)))) {
+            return known;
+        }
+        const joined = new Map(Array.from(inputs, ([key, input]) => [key, {...input, joint}]));
+        this.knownJoints.set(curve, joined);
+        return joined;
+    }
+
+    /** In GHz */
+    private readonly frequencies = (curve: LightCurve, index: number) => frequencyOf(curve.samples[index]);
+
+    /** The frequencies of the points of a band, if the model has a spectral index */
+    private spectrumOf(curve: LightCurve, {indices, joint}: FitInput): number[] | undefined {
+        return joint?.kind === "spectrum" ? indices.map(index => this.frequencies(curve, index)! / REFERENCE_GHZ) : undefined;
     }
 
     /** What the search for periods gets, for each band of the selected curve */
@@ -1130,6 +1169,7 @@ export class LightCurveWidgetStore
 
     /** The same points stay the same object, so that they are not fitted again. */
     private readonly knownInputs = new WeakMap<LightCurve, Map<string, FitInput>>();
+    private readonly knownJoints = new WeakMap<LightCurve, Map<string, FitInput>>();
     private readonly knownSearchInputs = new WeakMap<LightCurve, Map<string, FitInput>>();
 
     fitInputOf(curve: LightCurve, {key}: Band): FitInput | undefined {
@@ -1161,7 +1201,8 @@ export class LightCurveWidgetStore
         const input = this.fitInputOf(curve, band);
         const {answer, error} = curve.fit.outcomeOf(band.key, input) ?? {};
         const count = input?.indices.length ?? 0;
-        return error ? [error] : answer ? warningsOfFit(answer, count, count < input!.total, input!.earlyCount > 0) : [];
+        const joint = input?.joint?.bands.includes(band.key) ? input.joint : undefined;
+        return error ? [error] : answer ? warningsOfFit(answer, joint ? joint.measured.length / NUMBERS_PER_TIME : count, count < input!.total, input!.earlyCount > 0) : [];
     }
 
     /** The warnings of the fits of all bands. Those without enough times are in one. */
@@ -1180,10 +1221,12 @@ export class LightCurveWidgetStore
                 small.push(name);
                 ({least} = answer);
             } else {
-                warnings.push(...this.fitWarningsOf(curve, band).map(warning => `Model of ${name}: ${warning}`));
+                warnings.push(...this.fitWarningsOf(curve, band).map(warning => `Model${curve.fit.isJoint ? "" : ` of ${name}`}: ${warning}`));
             }
         }
-        return small.length ? [...warnings, `No model of ${small.join(", ")}: it needs at least ${least} times.`] : warnings;
+        // Bands with one fit together have the same warnings.
+        const different = Array.from(new Set(warnings));
+        return small.length ? [...different, `No model of ${small.join(", ")}: it needs at least ${least} times.`] : different;
     }
 
     /** The values of the model at the times of its fit, with their places on the time axis */
@@ -1195,7 +1238,7 @@ export class LightCurveWidgetStore
             return [];
         }
         const times = Float64Array.from(input.indices, (_, i) => input.measured[NUMBERS_PER_TIME * i]);
-        const values = curveValues(model, degree, result, times);
+        const values = curveValues(model, degree, result, times, this.spectrumOf(curve, input));
         return input.indices.map((index, i) => ({index, model: values[i]}));
     }
 
@@ -1241,7 +1284,11 @@ export class LightCurveWidgetStore
 
     private modelPointsOf(curve: LightCurve, band: Band, result: CurveFitResult): ModelPoint[] {
         const {model, degree} = curve.fit;
-        const {measured, indices} = this.fitInputOf(curve, band)!;
+        const input = this.fitInputOf(curve, band)!;
+        const {measured, indices} = input;
+        // The line of a band is that of the frequency in its middle. The residuals have the frequency of each image.
+        const frequencies = this.spectrumOf(curve, input)?.sort((a, b) => a - b);
+        const frequency = frequencies?.[Math.floor(frequencies.length / 2)];
         const steps = Array.from({length: MODEL_STEPS + 1}, (_, i) => i / MODEL_STEPS);
         const cornersBetween = (first: number, last: number) => (model === "transit" ? transitCorners(result.parameters, first, last) : []);
         let places: {mjdUtc: number; x: number}[];
@@ -1274,7 +1321,8 @@ export class LightCurveWidgetStore
             model!,
             degree,
             result,
-            Float64Array.from(places, ({mjdUtc}) => mjdUtc)
+            Float64Array.from(places, ({mjdUtc}) => mjdUtc),
+            frequency === undefined ? undefined : places.map(() => frequency)
         );
         return places.map((place, i) => ({...place, y: values[i]}));
     }
@@ -1384,12 +1432,12 @@ export class LightCurveWidgetStore
             if (!result) {
                 return [];
             }
-            const name = this.bands.length > 1 ? `${band.label}${band.unit}: ` : "";
+            const name = result.isTogether ? "All bands together: " : this.bands.length > 1 ? `${band.label}${band.unit}: ` : "";
             return `${name}${timesText(result.count)}${result.errorScale > 1 && result.chance !== undefined ? `, errors multiplied by ${formatEta(result.errorScale)}` : ""}.`;
         });
         if (curve.fit.model && fits.length) {
             const errors = isPointSource ? "An error that all images have in common, such as that of the flux scale, is not in the errors of the parameters." : NO_ERRORS_TEXT;
-            rows.push(["Model", [`${MODELS[curve.fit.model].label}.`, ...fits, errors].join(" ")]);
+            rows.push(["Model", [`${MODELS[curve.fit.model].label}.`, ...new Set(fits), errors].join(" ")]);
         }
         return rows;
     }

@@ -157,6 +157,15 @@ test("a transit is told by its period and its depth", () => {
     expect(reportOf("transit", 1, transit, MJY)).toContain("Relative depth (%): 10.0 ± 2.0");
 });
 
+test("a fit of all bands says so, and has a spectral index for a power law", () => {
+    const law = MakeResult({parameters: [MakeNumber(0), MakeNumber(0.1, 0.01), MakeNumber(-1.2, 0.05), MakeNumber(-0.68, 0.08)], isTogether: true});
+    expect(shortResult("power-law", 1, law, MJY)).toBe("slope -1.200 ± 0.050 · spectral index -0.680 ± 0.080");
+    expect(shortResult("power-law", 1, law, MJY, true)).toBe("slope -1.200");
+    expect(statisticsText(law)).toContain("parameters of all bands");
+    expect(reportOf("power-law", 1, law, MJY)).toContain("Spectral index: -0.680 ± 0.080");
+    expect(trialName("power-law", 1, [{value: 0, isFixed: true}, {isFixed: false}, {isFixed: false}, {value: -0.7, isFixed: true}], MJY)).toBe("Power law, spectral index -0.7");
+});
+
 test("the corners of a transit are in each dip between two times", () => {
     const parameters = [5, 1, 100, 4, 1, 10].map(value => MakeNumber(value, 1));
     expect(transitCorners(parameters, 95, 111)).toEqual([98, 99, 101, 102, 108, 109]);
