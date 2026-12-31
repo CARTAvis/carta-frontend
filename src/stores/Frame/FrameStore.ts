@@ -141,6 +141,8 @@ export interface FrameInfo {
 export type ImageGenerationRequest =
     | {
           type: "moment";
+          /** The message that made the images. After a reconnect it is sent again as it was, because the units and the beams of now can be others. */
+          message: CARTA.MomentCalculation.$Properties;
           source: FrameStore;
           regionId: number;
           moments: CARTA.Moment[];
@@ -164,6 +166,7 @@ export type ImageGenerationRequest =
       }
     | {
           type: "pv";
+          message: CARTA.PvCalculation.$Properties;
           source: FrameStore;
           regionId: number;
           width: number;
@@ -178,6 +181,7 @@ export type ImageGenerationRequest =
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
           type: "fitting";
+          message: CARTA.FittingCalculation.$Properties;
           source: FrameStore;
           /** The region of the fit. 0 is the field of view in `fovInfo`, and -1 is the whole image. */
           regionId: number;
@@ -1071,9 +1075,14 @@ export class FrameStore {
     }
 
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
-        const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
         const stokes = polarization === undefined ? -1 : this.stokesOptions.findIndex(option => option.value === polarization);
-        const beams = stokes < 0 ? this.beamAllChannels : this.getBeamsForStokes(stokes);
+        return this.intensityConfigOf(stokes < 0 ? undefined : stokes);
+    };
+
+    /** What the conversion of units needs to know about one Stokes, or about the selected one. */
+    intensityConfigOf = (stokes?: number): IntensityConfig => {
+        const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
+        const beams = stokes === undefined ? this.beamAllChannels : this.getBeamsForStokes(stokes);
         if (beams?.length) {
             config["bmaj"] = beams.map(b => b.majorAxis ?? 0);
             config["bmin"] = beams.map(b => b.minorAxis ?? 0);

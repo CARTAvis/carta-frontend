@@ -1905,7 +1905,8 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestMoment(momentCalculationOf(message, frame, region, plane, this.reserveFileId)));
+            const sent = momentCalculationOf(message, frame, region, plane, this.reserveFileId);
+            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestMoment(sent));
             options.onAnswer?.(ack);
             const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
             if (!isStillWanted()) {
@@ -1913,6 +1914,7 @@ export class AppStore {
             } else {
                 const request: ImageGenerationRequest = {
                     type: "moment",
+                    message: sent,
                     source: frame,
                     regionId: message.regionId,
                     moments: message.moments,
@@ -2034,7 +2036,8 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestPV(pvCalculationOf(message, frame, region, plane, this.reserveFileId)));
+            const sent = pvCalculationOf(message, frame, region, plane, this.reserveFileId);
+            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestPV(sent));
             options.onAnswer?.(ack);
             const {image} = ack;
             if (!image) {
@@ -2048,6 +2051,7 @@ export class AppStore {
                     newPVImage.generation = {
                         request: {
                             type: "pv",
+                            message: sent,
                             source: frame,
                             regionId: message.regionId,
                             width: message.width,
@@ -2182,7 +2186,7 @@ export class AppStore {
     /**
      * Adds the model and residual images of a fit to the session.
      *
-     * @param pixels - the masks and the places on other axes that the image had when the fit was sent.
+     * @param sent - the message of the fit, with the masks and the places on other axes that the image had then.
      * @param isReplacedByNextFit - whether the next fit of the Image Fitting dialog closes the images.
      */
     @action addFittingImages(
@@ -2191,7 +2195,7 @@ export class AppStore {
         {modelImage, residualImage}: CARTA.FittingCalculationAck.$Properties,
         region: OwnedRegionShape | undefined,
         plane: WorkspaceImagePlane | undefined,
-        pixels: PixelState,
+        sent: PixelState & {message: CARTA.FittingCalculation.$Properties},
         isReplacedByNextFit: boolean = true
     ): FrameStore[] {
         const request: ImageGenerationRequest = {
@@ -2206,7 +2210,7 @@ export class AppStore {
             regionShape: region?.shape,
             regionShapeOwner: region?.owner,
             plane,
-            ...pixels
+            ...sent
         };
         const images: FrameStore[] = [];
         for (const [image, fittingImage] of [
@@ -2286,7 +2290,7 @@ export class AppStore {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
                 this.imageFittingStore.setResultString(frame, message, ack);
-                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane, {masks, axisPositions}));
+                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane, {message: request, masks, axisPositions}));
             }
             const madeCount = ack.resultValues?.length ?? 0;
             if (madeCount < message.initialValues.length && !isRestoring) {

@@ -279,7 +279,7 @@ export class ImageFittingJob extends ScriptingJob {
         try {
             // Adding an image makes it active. Keep the image that was active.
             const activeImage = appStore.activeImage;
-            const added = appStore.addFittingImages(frame, message, ack, region, plane, pixels, false);
+            const added = appStore.addFittingImages(frame, message, ack, region, plane, {...pixels, message: this.sent}, false);
             if (added.length && activeImage && activeImage.type !== ImageType.PV_PREVIEW) {
                 appStore.setActiveImageById(activeImage.type, activeImage.store.id);
             }
