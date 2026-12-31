@@ -1,6 +1,6 @@
 import {type FrameView, type Point2D, type Transform2D} from "models";
 import {type FrameStore, type ZoomAxis} from "stores/Frame";
-import {getInterpolatedPathAtDistance, rotate2D, scale2D} from "utilities";
+import {getInterpolatedPathAtDistance, isAstBadPoint, rotate2D, scale2D, transformPoint} from "utilities";
 
 export function getEffectiveZoomLevel(frame: FrameStore): Point2D {
     return (frame.spatialReference ?? frame).effectiveZoomLevel;
@@ -119,6 +119,25 @@ export function canvasToTransformedImagePos(canvasX: number, canvasY: number, fr
         imagePos = frame.spatialTransform.transformCoordinate(imagePos, false);
     }
     return imagePos;
+}
+
+/**
+ * Converts a canvas position to the pixels of the image that holds the regions, which is the spatial reference of a matched
+ * image. Returns null for a position that the reference cannot show, such as one on the far side of the sky.
+ */
+export function canvasToRegionImagePos(canvasX: number, canvasY: number, frame: FrameStore, layerWidth: number, layerHeight: number): Point2D | null {
+    const imagePos = canvasToTransformedImagePos(canvasX, canvasY, frame, layerWidth, layerHeight);
+    if (!frame.spatialReference || !frame.spatialTransformAST) {
+        return imagePos;
+    }
+    const regionImagePos = transformPoint(frame.spatialTransformAST, imagePos, true);
+    return isAstBadPoint(regionImagePos) ? null : regionImagePos;
+}
+
+/** Converts a pixel of the image that holds the regions to a canvas position. Returns null for a pixel that a matched image cannot show. */
+export function regionImageToCanvasPos(regionImagePos: Point2D, frame: FrameStore, layerWidth: number, layerHeight: number, stage: any): Point2D | null {
+    const imagePos = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, regionImagePos, false) : regionImagePos;
+    return isAstBadPoint(imagePos) ? null : transformedImageToCanvasPos(imagePos, frame, layerWidth, layerHeight, stage);
 }
 
 export function transformedImageToCanvasPos(imagePos: Point2D, frame: FrameStore, layerWidth: number, layerHeight: number, stage: any): Point2D {

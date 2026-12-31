@@ -8,7 +8,7 @@ import {ContourDashMode} from "enums";
 import {ContourWebGLService} from "services";
 import {AnimatorStore, AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {ceilToPower, COLOR_MAPS_ALL, GL2, rotate2D, scale2D, subtract2D} from "utilities";
+import {ceilToPower, COLOR_MAPS_ALL, GL2, requestElementFrame, rotate2D, scale2D, subtract2D} from "utilities";
 
 import "./ContourViewComponent.scss";
 
@@ -70,9 +70,9 @@ export class ContourViewComponent extends React.Component<ContourViewComponentPr
         const animatorStore = AnimatorStore.Instance;
         const contourFrames = AppStore.Instance.contourFrames.get(this.props.frame);
         if (contourFrames?.every(frame => frame?.contourProgress === 1) && animatorStore.isServerAnimationActive) {
-            requestAnimationFrame(this.updateCanvas);
+            requestElementFrame(this.canvas, this.updateCanvas);
         } else if (!animatorStore.isServerAnimationActive) {
-            requestAnimationFrame(this.updateCanvas);
+            requestElementFrame(this.canvas, this.updateCanvas);
         }
     };
 

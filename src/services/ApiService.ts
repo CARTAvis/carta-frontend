@@ -161,7 +161,8 @@ export class ApiService {
         this.dispose();
         if (ApiService.runtimeConfig.dashboardAddress) {
             this.clearToken();
-            const redirectParams = btoa(window.location.search);
+            // Base64 can contain "+", which a query string reads as a space
+            const redirectParams = encodeURIComponent(btoa(window.location.search));
             window.open(`${ApiService.runtimeConfig.dashboardAddress}?redirectParams=${redirectParams}`, "_self");
         } else {
             this.clearToken();

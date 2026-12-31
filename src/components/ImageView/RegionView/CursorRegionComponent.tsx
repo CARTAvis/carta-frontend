@@ -3,6 +3,7 @@ import {observer} from "mobx-react";
 
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {isAstBadPoint} from "utilities";
 
 import {CursorMarker} from "./InvariantShapes";
 import {getEffectiveZoomLevel, transformedImageToCanvasPos} from "./shared";
@@ -23,7 +24,7 @@ export class CursorRegionComponent extends React.Component<CursorRegionComponent
         //check the current frame is the spatialRef
         const isSpatialMatchingOn: boolean = frame.secondarySpatialImages?.length ? true : false;
 
-        if ((appStore.isCursorFrozen || (appStore.isCursorMirrored && (frame?.spatialReference || isSpatialMatchingOn || frame === appStore.activeFrame))) && posImageSpace) {
+        if ((appStore.isCursorFrozen || (appStore.isCursorMirrored && (frame?.spatialReference || isSpatialMatchingOn || frame === appStore.activeFrame))) && posImageSpace && !isAstBadPoint(posImageSpace)) {
             const rotation = frame.spatialReference && frame.spatialTransform ? (frame.spatialTransform.rotation * 180.0) / Math.PI : 0.0;
             const cursorCanvasSpace = transformedImageToCanvasPos(posImageSpace, frame, this.props.width, this.props.height, this.props.stageRef.current);
             return (

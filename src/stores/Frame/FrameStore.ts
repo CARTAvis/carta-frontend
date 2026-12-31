@@ -55,8 +55,10 @@ import {
     convertSettingWCSToFreqMHzArray as convertSettingWCSToFreqMHzArrayUtility,
     convertToNativeWCS as convertToNativeWCSUtility,
     displayVelocityFromRedshift,
+    FLOAT32_MAX,
     formattedArcsec,
     formattedFrequency,
+    formattedSpectralValue,
     frequencyFromVelocity,
     getAngleInRad,
     getDefaultWcsFormats,
@@ -515,16 +517,27 @@ export class FrameStore {
         return {x: "NaN", y: "NaN"};
     }
 
+    /** The last valid result of `spatialTransform` for the current spatial reference. */
+    private lastSpatialTransform: Transform2D | null = null;
+
+    /**
+     * The local transform to the spatial reference, or null when there is no valid one. Images that are more than 90 degrees
+     * apart can have no center in common.
+     */
     @computed get spatialTransform() {
         if (this.spatialReference && this.spatialTransformAST) {
             const center = transformPoint(this.spatialTransformAST, this.spatialReference.center, false);
             // Try use center of the screen as a reference point
-            if (!isAstBadPoint(center)) {
-                return new Transform2D(this.spatialTransformAST, center);
-            } else {
+            let transform = isAstBadPoint(center) ? null : new Transform2D(this.spatialTransformAST, center);
+            if (!transform?.isValid) {
                 // Otherwise use the center of the image
-                return new Transform2D(this.spatialTransformAST, {x: this.frameInfo.fileInfoExtended.width / 2.0 + 0.5, y: this.frameInfo.fileInfoExtended.height / 2.0 + 0.5});
+                transform = new Transform2D(this.spatialTransformAST, {x: this.frameInfo.fileInfoExtended.width / 2.0 + 0.5, y: this.frameInfo.fileInfoExtended.height / 2.0 + 0.5});
             }
+            // The view can move to a part of the sky that this image cannot show. The image then keeps its last place.
+            if (transform.isValid) {
+                this.lastSpatialTransform = transform;
+            }
+            return this.lastSpatialTransform;
         }
         return null;
     }
@@ -838,8 +851,10 @@ export class FrameStore {
             if (this.spectralAxis?.type?.code === "FREQ") {
                 config["freqGHz"] = this.channelInfo?.values.map(x => GetFreqInGHz(this.spectralAxis?.type.unit, x));
             } else if (this.spectralAxis?.type?.code === "VRAD") {
+                const unit = this.spectralAxis?.type.unit;
+                const velocityScale = unit === SpectralUnit.KMS ? 1e3 : unit === SpectralUnit.MS ? 1 : NaN;
                 config["freqGHz"] = this.channelInfo?.values.map(x => {
-                    const frequency = frequencyFromVelocity(x, this.restFreqStore?.customRestFreq?.value);
+                    const frequency = frequencyFromVelocity(x * velocityScale, this.restFreqStore?.customRestFreq?.value);
                     return GetFreqInGHz(this.restFreqStore?.customRestFreq?.unit, frequency);
                 });
             }
@@ -855,14 +870,20 @@ export class FrameStore {
     getFreqWithChannel(channel: number) {
         const result: {spectralString: string; velocityString: string; freqString: string} = {spectralString: "", velocityString: "", freqString: ""};
         const spectralType = this.spectralAxis?.type;
-        if (!spectralType || !this.channelInfo) {
+        if (!spectralType || !this.channelInfo || !isFinite(channel)) {
             return {spectralString: "", velocityString: "", freqString: ""};
         }
+        // On a swapped cube the channel is a pixel along the rendered spectral axis, not an index into the planes
+        const spectralValue = this.isSwappedZ ? (this.channelInfo.fromWCS ? this.getSpectralValuesInNativeWcs([channel])[0] : channel) : this.channelInfo.values[channel];
+        // AST converts between frequency and velocity with a made-up rest frequency when the image has none
+        const hasRestFreq = this.restFreqStore?.restFreqInHz !== undefined;
         const specsys = this.spectralAxis?.specsys;
         const spectralSystemSuffix = this.spectralSystem ? ` (${this.spectralSystem})` : "";
-        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${toFixed(this.channelInfo.values[channel], 4)} ${spectralType.unit ?? ""}`;
+        const values = this.channelInfo.values;
+        const axisScale = this.isSwappedZ || !values.length ? undefined : Math.max(...[values[0], values[Math.floor(values.length / 2)], values[values.length - 1]].filter(isFinite).map(Math.abs));
+        result.spectralString = `${spectralType.name}${specsys ? ` (${specsys})` : ""}: ${formattedSpectralValue(spectralValue, axisScale)} ${spectralType.unit ?? ""}`;
         if (spectralType.code === "FREQ") {
-            const freqVal = this.channelInfo.values[channel];
+            const freqVal = spectralValue;
             // convert frequency value to unit in GHz
             if (this.isSpectralCoordinateConvertible && this.spectralAxis?.type.unit !== SPECTRAL_DEFAULT_UNIT.get(SpectralType.FREQ)) {
                 const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, freqVal);
@@ -871,12 +892,12 @@ export class FrameStore {
                 }
             }
             // convert frequency to velocity
-            const velocityVal = this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, freqVal);
+            const velocityVal = hasRestFreq ? this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, freqVal) : undefined;
             if (velocityVal !== undefined && isFinite(velocityVal)) {
                 result.velocityString = `Velocity: ${toFixed(velocityVal, 4)} km/s`;
             }
         } else if (spectralType.code === "VRAD") {
-            const velocityVal = this.channelInfo.values[channel];
+            const velocityVal = spectralValue;
             // convert velocity value to unit in km/s
             if (this.isSpectralCoordinateConvertible && this.spectralAxis?.type.unit !== SPECTRAL_DEFAULT_UNIT.get(SpectralType.VRAD)) {
                 const velocityKMS = this.astSpectralTransform(SpectralType.VRAD, SpectralUnit.KMS, this.spectralSystem, velocityVal);
@@ -885,7 +906,7 @@ export class FrameStore {
                 }
             }
             // convert velocity to frequency
-            const freqGHz = this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal);
+            const freqGHz = hasRestFreq ? this.astSpectralTransform(SpectralType.FREQ, SpectralUnit.GHZ, this.spectralSystem, velocityVal) : undefined;
             if (freqGHz !== undefined && isFinite(freqGHz)) {
                 result.freqString = `Frequency: ${formattedFrequency(freqGHz)}`;
             }
@@ -1505,8 +1526,9 @@ export class FrameStore {
             return null;
         }
         const cursorPosImage = this.cursorInfo.posImageSpace;
-        const cursorValue = {position: cursorPosImage, channel: 0, value: this.previewPVRasterData ? this.previewPVRasterData[Math.round(cursorPosImage.y) * this.frameInfo.fileInfoExtended.width + Math.round(cursorPosImage.x)] : NaN};
-        return cursorValue;
+        const value = this.previewPVRasterData ? this.previewPVRasterData[Math.round(cursorPosImage.y) * this.frameInfo.fileInfoExtended.width + Math.round(cursorPosImage.x)] : NaN;
+        // The ZFP decoder writes -FLT_MAX for blank pixels, because some shader compilers have trouble with NaN.
+        return {position: cursorPosImage, channel: 0, value: value <= -FLOAT32_MAX ? NaN : value};
     }
 
     @computed get dynamicLayout(): {ctype: string; layoutName: string} {
@@ -1916,7 +1938,8 @@ export class FrameStore {
         const yValue = this.spectral === 2 ? value : this.dirX === 2 ? refValue?.x : refValue?.y;
         const zValue = this.spectral === 3 ? value : this.dirX === 3 ? refValue?.x : refValue?.y;
         const index = AST.transform3DPoint(this.wcsInfo3D, xValue, yValue, zValue, false);
-        return this.spectral === 1 ? index?.x : this.spectral === 2 ? index?.y : index?.z;
+        const valueIndex = this.spectral === 1 ? index?.x : this.spectral === 2 ? index?.y : index?.z;
+        return isAstBad(valueIndex) ? NaN : valueIndex;
     };
 
     private getSpatialRefPix = (): Point2D => {
@@ -3543,8 +3566,13 @@ export class FrameStore {
         this.cursorValue = {position, channel, value};
     };
 
+    private isPointInImage = (pos: Point2D): boolean => {
+        const {width, height} = this.frameInfo.fileInfoExtended;
+        return pos.x + 0.5 >= 0 && pos.x + 0.5 <= width && pos.y + 0.5 >= 0 && pos.y + 0.5 <= height;
+    };
+
     @action updateCursorRegion = (pos: Point2D) => {
-        const isHoverImage = pos.x + 0.5 >= 0 && pos.x + 0.5 <= this.frameInfo.fileInfoExtended.width && pos.y + 0.5 >= 0 && pos.y + 0.5 <= this.frameInfo.fileInfoExtended.height;
+        const isHoverImage = this.isPointInImage(pos);
         if (this.spatialReference && this.spatialTransformAST) {
             const pointRefImage = transformPoint(this.spatialTransformAST, pos, true);
             this.spatialReference.updateCursorRegion(pointRefImage);
@@ -3560,9 +3588,7 @@ export class FrameStore {
                 continue;
             }
             const pointSecondaryImage = transformPoint(frame.spatialTransformAST, pos, false);
-            const isHoverSecondaryImage =
-                pointSecondaryImage.x + 0.5 >= 0 && pointSecondaryImage.x + 0.5 <= frame.frameInfo.fileInfoExtended.width && pointSecondaryImage.y + 0.5 >= 0 && pointSecondaryImage.y + 0.5 <= frame.frameInfo.fileInfoExtended.height;
-            if (isHoverSecondaryImage) {
+            if (frame.isPointInImage(pointSecondaryImage)) {
                 frame.frameRegionSet.updateCursorRegionPosition(pointSecondaryImage);
             }
         }
@@ -3600,9 +3626,13 @@ export class FrameStore {
 
     @action fitZoom = (): number => {
         if (this.spatialReference && this.spatialTransform && this.spatialTransformAST) {
-            // Calculate midpoint of image
+            // Calculate midpoint of image before mutating center so an off-sky midpoint leaves both frames unchanged
+            const imageCenter = {x: (this.frameInfo.fileInfoExtended.width - 1) / 2.0, y: (this.frameInfo.fileInfoExtended.height - 1) / 2.0};
+            const imageCenterReferenceSpace = transformPoint(this.spatialTransformAST, imageCenter, true);
+            if (isAstBadPoint(imageCenterReferenceSpace)) {
+                return this.spatialReference.zoomLevel;
+            }
             this.initCenter();
-            const imageCenterReferenceSpace = transformPoint(this.spatialTransformAST, this.center, true);
             this.spatialReference.setCenter(imageCenterReferenceSpace.x, imageCenterReferenceSpace.y);
             // Calculate bounding box for transformed image
             const corners = [
@@ -3762,18 +3792,27 @@ export class FrameStore {
 
         if (!frame.hasSquarePixels || !this.hasSquarePixels) {
             console.log("Cannot perform spatial transform between images with non-square pixels");
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             return false;
         }
 
         if (this.isValidWcs !== frame.isValidWcs) {
             console.log(`Error creating spatial transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}`);
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             return false;
         }
         // The new reference can still be matched to this image. Two images that refer to each other pass every change back and forth without end.
         if (frame.spatialReference === this) {
             frame.clearSpatialReference();
+        }
+        // Matching to the same reference again does not compute `spatialTransform` again, so its last valid result stays
+        if (this.spatialReference !== frame) {
+            this.spatialReference?.removeSecondarySpatialImage(this);
+            this.lastSpatialTransform = null;
         }
         this.spatialReference = frame;
         console.log(`Setting spatial reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
@@ -3800,7 +3839,9 @@ export class FrameStore {
 
         if (!this.spatialTransformAST) {
             console.log(`Error creating spatial transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}`);
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             return false;
         }
         const currentTransform = this.spatialTransform;
@@ -3815,7 +3856,9 @@ export class FrameStore {
             !this.transformedWcsInfo
         ) {
             console.log(`Error creating spatial transform between files ${this.frameInfo.fileId} and ${frame.frameInfo.fileId}`);
+            this.spatialReference?.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.lastSpatialTransform = null;
             AST.deleteObject(this.spatialTransformAST);
             this.spatialTransformAST = null;
             return false;
@@ -3827,6 +3870,10 @@ export class FrameStore {
         if (spatialRefCursorPos) {
             const cursorPosImage = transformPoint(this.spatialTransformAST, spatialRefCursorPos, false);
             this.cursorInfo = this.getCursorInfo(cursorPosImage);
+            // Request the value at the new position. A frozen cursor sends no other request.
+            if (this.isPointInImage(cursorPosImage)) {
+                this.frameRegionSet.updateCursorRegionPosition(cursorPosImage);
+            }
         }
 
         // udpate center position for setting inputs
@@ -3837,10 +3884,13 @@ export class FrameStore {
             frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
-        this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
+        const removedRegionNum = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
         // Remove old regions after migration
         for (const region of this.frameRegionSet.regions) {
             this.frameRegionSet.deleteRegion(region);
+        }
+        if (removedRegionNum > 0) {
+            AppToaster.show(WarningToast(`${removedRegionNum} region(s) of ${this.filename} were removed, because the reference image ${frame.filename} cannot show them.`));
         }
 
         AppStore.Instance.widgetsStore.removeRegionsFromRegionWidgetsByFrame(this.frameInfo.fileId);
@@ -3856,14 +3906,20 @@ export class FrameStore {
      */
     @action clearSpatialReference = (shouldMoveRegions: boolean = true) => {
         // Adjust center and zoom based on existing spatial reference
-        if (this.spatialReference && this.spatialTransform && this.spatialTransformAST) {
-            if (shouldMoveRegions) {
-                this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+        if (this.spatialReference) {
+            if (this.spatialTransform && this.spatialTransformAST) {
+                if (shouldMoveRegions) {
+                    this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+                }
+                this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
+                // Keep the angular size of the view if the pixel sizes are different
+                const {scale} = this.spatialTransform;
+                const zoomScale = isFinite(scale) && scale > 0 ? scale : 1;
+                const {axisZoomLevel} = this.spatialReference;
+                this.zoomLevel = this.spatialReference.zoomLevel * zoomScale;
+                this.axisZoomLevel = {x: axisZoomLevel.x * zoomScale, y: axisZoomLevel.y * zoomScale};
+                this.zoomAxis = this.spatialReference.zoomAxis;
             }
-            this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
-            this.zoomLevel = this.spatialReference.zoomLevel;
-            this.axisZoomLevel = {...this.spatialReference.axisZoomLevel};
-            this.zoomAxis = this.spatialReference.zoomAxis;
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;
         }
@@ -3872,6 +3928,7 @@ export class FrameStore {
             AST.deleteObject(this.spatialTransformAST);
         }
         this.spatialTransformAST = null;
+        this.lastSpatialTransform = null;
         const gl = ContourWebGLService.Instance.gl;
         if (gl) {
             this.controlMaps.forEach(controlMap => {

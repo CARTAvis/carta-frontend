@@ -1,5 +1,5 @@
 import * as React from "react";
-import {AnchorButton, Button, Classes, Divider, FormGroup, HTMLSelect, MenuItem, Position, Switch, Tooltip} from "@blueprintjs/core";
+import {AnchorButton, Button, Classes, Divider, FormGroup, HTMLSelect, Icon, MenuItem, Position, Switch, Tooltip} from "@blueprintjs/core";
 import {type ItemPredicate, type ItemRenderer, MultiSelect} from "@blueprintjs/select";
 import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
@@ -224,6 +224,21 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
             </React.Fragment>
         );
 
+        const maskWarningInfo = widgetStore.maskConversionWarning;
+        const maskWarning = maskWarningInfo && (
+            <div className="mask-warning" data-testid="moment-generator-mask-warning">
+                <Icon icon="warning-sign" intent="warning" />
+                {maskWarningInfo === "unavailable" ? (
+                    <span>The middle channel has no valid unit conversion. CARTA will use the entered limits in the image unit without conversion. Change the channel range or use the image unit.</span>
+                ) : (
+                    <span>
+                        The unit conversion varies across the selected channels, so the limits act as {Math.round(maskWarningInfo[0] * 100)}% to {Math.round(maskWarningInfo[1] * 100)}% of the given values. Select fewer channels or use the
+                        unit of the image.
+                    </span>
+                )}
+            </div>
+        );
+
         const maskPanel = (
             <React.Fragment>
                 <FormGroup label="Mask" inline={true} disabled={!frame}>
@@ -236,7 +251,7 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
                     />
                 </FormGroup>
                 {frame && frame.numChannels > 1 && (
-                    <FormGroup label="Range" inline={true} labelInfo={renderRangeLabelInfo(maskRangeLabelInfo, "moment-generator-mask-range-info")}>
+                    <FormGroup label="Range" inline={true} labelInfo={renderRangeLabelInfo(maskRangeLabelInfo, "moment-generator-mask-range-info")} helperText={maskWarning}>
                         <div className="range-select">
                             <FormGroup label="From" inline={true}>
                                 <SafeNumericInput value={widgetStore.displayMaskRange[0]} buttonPosition="none" onValueChange={val => this.onMaskFromChanged(val)} data-testid="moment-generator-mask-range-from-input" />
@@ -317,6 +332,7 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
                 <FormGroup inline={true} label={"Options"}>
                     <Switch
                         label={"Keep previous moment image(s)"}
+                        checked={widgetStore.shouldKeep}
                         onChange={event => {
                             const e = event.target as HTMLInputElement;
                             widgetStore.setKeep(e.checked);

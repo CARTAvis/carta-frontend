@@ -1,7 +1,9 @@
 // load the stores first: importing this module alone reaches the stores through a circular import
+import {CARTA} from "carta-protobuf";
+
 import "stores";
 
-import {numericFiltering} from "./table";
+import {getHasFilter, numericFiltering} from "./table";
 
 describe("numericFiltering", () => {
     const filter = (data: any[], filterString: string) =>
@@ -23,5 +25,33 @@ describe("numericFiltering", () => {
 
     test.each(["< 5", "== 0", "!= 5", "-1...5"])("leaves out blank string and NaN values for '%s'", filterString => {
         expect(filter(["", "  ", "0", NaN, "7"], filterString)).toEqual(filterString === "!= 5" ? ["0", "7"] : ["0"]);
+    });
+});
+
+describe("getHasFilter", () => {
+    const hasFilter = (dataType: CARTA.ColumnType, filter: string, isShown = true) => getHasFilter(new Map([["name", {dataIndex: 0, filter, display: isShown}]]), new Map([[0, {dataType}]]));
+
+    test.each([
+        [CARTA.ColumnType.String, "Source 1", true],
+        [CARTA.ColumnType.String, "", false],
+        [CARTA.ColumnType.Bool, "true", true],
+        [CARTA.ColumnType.Bool, "x", false],
+        [CARTA.ColumnType.Double, "> 1", true],
+        [CARTA.ColumnType.Double, "Source 1", false]
+    ])("column type %s with the filter '%s': %s", (dataType, filter, isExpected) => {
+        expect(hasFilter(dataType, filter)).toBe(isExpected);
+        expect(hasFilter(dataType, filter, false)).toBe(false);
+    });
+
+    test("keeps a valid filter on an earlier column when a boolean column has an invalid filter", () => {
+        const headers = new Map([
+            ["name", {dataIndex: 0, filter: "Source 1", display: true}],
+            ["flag", {dataIndex: 1, filter: "x", display: true}]
+        ]);
+        const columns = new Map([
+            [0, {dataType: CARTA.ColumnType.String}],
+            [1, {dataType: CARTA.ColumnType.Bool}]
+        ]);
+        expect(getHasFilter(headers, columns)).toBe(true);
     });
 });

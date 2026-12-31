@@ -86,7 +86,7 @@ import {
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ScriptingStore} from "stores/Scripting/ScriptingStore";
-import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
+import {AUTO_HISTOGRAM_CONFIG_KEY, getHistogramConfigKey, HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
@@ -318,7 +318,8 @@ export class AppStore {
     @observable spatialProfiles: Map<string, SpatialProfileStore> = new Map();
     @observable spectralProfiles: Map<FileId, ObservableMap<RegionId, SpectralProfileStore>> = new Map();
     @observable regionStats: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>> = new Map();
-    @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>> = new Map();
+    /** The histograms by file ID, region ID, Stokes and the key of their configuration. Widgets can ask for several configurations of one region. */
+    @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>>> = new Map();
     @observable regionClipboard: RegionClipboardData | null = null;
 
     // Reference images
@@ -1999,7 +2000,8 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.requestingPVProgress < 1.0) {
             this.backendService.cancelRequestingPV(fileId);
-            if (previewId && this.backendService.stopPvPreview(previewId)) {
+            // The ID of the first preview is 0.
+            if (previewId !== undefined && isFinite(previewId) && this.backendService.stopPvPreview(previewId)) {
                 frame.resetPvRequestState();
             }
         }
@@ -2406,7 +2408,7 @@ export class AppStore {
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
         this.regionStats = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>>();
-        this.regionHistograms = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>>();
+        this.regionHistograms = new Map<number, ObservableMap<number, ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>>>();
         this.pendingChannelHistograms = new Map<string, CARTA.RegionHistogramData.$Properties>();
         this.initRequirements();
         this.shouldMatchMoment = true;
@@ -2744,18 +2746,24 @@ export class AppStore {
 
         let frameHistogramMap = this.regionHistograms.get(regionHistogramData.fileId);
         if (!frameHistogramMap) {
-            frameHistogramMap = new ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>();
+            frameHistogramMap = new ObservableMap<number, ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>>();
             this.regionHistograms.set(regionHistogramData.fileId, frameHistogramMap);
         }
 
         let regionHistogramMap = frameHistogramMap.get(regionHistogramData.regionId);
 
         if (!regionHistogramMap) {
-            regionHistogramMap = new ObservableMap<number, CARTA.RegionHistogramData.$Properties>();
+            regionHistogramMap = new ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>();
             frameHistogramMap.set(regionHistogramData.regionId, regionHistogramMap);
         }
 
-        regionHistogramMap.set(regionHistogramData.stokes, regionHistogramData);
+        let configHistogramMap = regionHistogramMap.get(regionHistogramData.stokes);
+        if (!configHistogramMap) {
+            configHistogramMap = new ObservableMap<string, CARTA.RegionHistogramData.$Properties>();
+            regionHistogramMap.set(regionHistogramData.stokes, configHistogramMap);
+        }
+
+        configHistogramMap.set(getHistogramConfigKey(regionHistogramData.config), regionHistogramData);
         // TODO: update histograms directly if the image is not active!
 
         // Add histogram to pending histogram list
@@ -4197,24 +4205,29 @@ export class AppStore {
 
             this.setIsExportingImage(true);
             this.setImageRatio(imageRatio);
-            this.waitForImageData().then(() => {
-                const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
-                if (this.activeFrame) {
-                    const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
-                    if (composedCanvas) {
-                        composedCanvas.toBlob(blob => {
-                            if (blob) {
-                                const link = document.createElement("a") as HTMLAnchorElement;
-                                const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                link.href = URL.createObjectURL(blob);
-                                link.dispatchEvent(new MouseEvent("click"));
-                            }
-                        }, "image/png");
+            this.waitForImageData()
+                .then(() => {
+                    const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
+                    if (this.activeFrame) {
+                        const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
+                        if (composedCanvas) {
+                            composedCanvas.toBlob(blob => {
+                                if (blob) {
+                                    const link = document.createElement("a") as HTMLAnchorElement;
+                                    const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
+                                    link.download = `${getExportFileName(joinedNames, "image")}.png`;
+                                    link.href = URL.createObjectURL(blob);
+                                    link.dispatchEvent(new MouseEvent("click"));
+                                }
+                            }, "image/png");
+                        }
                     }
-                }
-                this.setIsExportingImage(false);
-            });
+                })
+                .catch(err => console.error(err))
+                .finally(() => {
+                    this.setIsExportingImage(false);
+                    this.resetImageRatio();
+                });
         }
     };
 
@@ -4357,8 +4370,63 @@ export class AppStore {
         if (diffList.length) {
             for (const requirements of diffList) {
                 this.backendService.setHistogramRequirements(requirements);
+                this.removeUnrequiredHistograms(requirements);
             }
         }
+    }
+
+    /**
+     * Removes the histograms that no widget asks for any more. The backend does not update them, so a
+     * widget that asks for one later would show the channel or the region that it was made for. The
+     * backend always updates the automatic histogram of an image.
+     */
+    @action private removeUnrequiredHistograms({fileId, regionId, histograms}: CARTA.SetHistogramRequirements) {
+        const regionMap = this.regionHistograms.get(fileId)?.get(regionId);
+        if (!regionMap) {
+            return;
+        }
+        const frame = this.getFrame(fileId);
+        if (!frame) {
+            const requiredKeys = new Set(histograms.map(getHistogramConfigKey));
+            if (regionId === RegionIdType.IMAGE) {
+                requiredKeys.add(AUTO_HISTOGRAM_CONFIG_KEY);
+            }
+            regionMap.forEach(configHistogramMap => {
+                for (const key of [...configHistogramMap.keys()]) {
+                    if (!requiredKeys.has(key)) {
+                        configHistogramMap.delete(key);
+                    }
+                }
+            });
+            return;
+        }
+        const requiredKeysByStokes = new Map<number, Set<string>>();
+        const addRequired = (stokes: number, key: string) => {
+            let keys = requiredKeysByStokes.get(stokes);
+            if (!keys) {
+                keys = new Set<string>();
+                requiredKeysByStokes.set(stokes, keys);
+            }
+            keys.add(key);
+        };
+        for (const histogram of histograms) {
+            const coordinate = histogram.coordinate ?? "z";
+            const stokesIndex = frame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
+            const mappedStokes = stokesIndex >= frame.frameInfo.fileInfoExtended.stokes ? frame.polarizations[stokesIndex] : stokesIndex;
+            const stokes = mappedStokes === -1 ? frame.requiredStokes : mappedStokes;
+            addRequired(stokes, getHistogramConfigKey(histogram));
+        }
+        if (regionId === RegionIdType.IMAGE) {
+            addRequired(frame.requiredStokes, AUTO_HISTOGRAM_CONFIG_KEY);
+        }
+        regionMap.forEach((configHistogramMap, stokes) => {
+            const requiredKeys = requiredKeysByStokes.get(stokes);
+            for (const key of [...configHistogramMap.keys()]) {
+                if (!requiredKeys?.has(key)) {
+                    configHistogramMap.delete(key);
+                }
+            }
+        });
     }
 
     private recalculateSpectralRequirements() {

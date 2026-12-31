@@ -577,10 +577,8 @@ export class FileBrowserStore {
     @action selectFile = (file: ISelectedFile) => {
         const fileList = this.getfileListByMode;
         this.selectedFile = file.fileInfo;
-
-        if (file.hdu) {
-            this.selectedHDU = file.hdu;
-        }
+        // Do not keep the HDU of the previous file
+        this.selectedHDU = file.hdu || null;
 
         if (this.browserMode === BrowserMode.File) {
             this.getFileInfo(fileList?.directory, file.fileInfo?.name, file.hdu);
@@ -684,15 +682,22 @@ export class FileBrowserStore {
                     this.exportRegionIndexes = Array.from(regions.keys()).slice(1);
                     break;
                 case SelectionMode.Annotation:
-                    this.exportRegionIndexes = Array.from(regions.flatMap((region, index) => (region.isAnnotation ? index : [])));
+                    this.addExportRegionIndexes(regions, true);
                     break;
                 case SelectionMode.Region:
-                    this.exportRegionIndexes = Array.from(regions.flatMap((region, index) => (!region.isAnnotation ? index : []))).slice(1);
+                    this.addExportRegionIndexes(regions, false);
                     break;
             }
         } else {
             this.exportRegionIndexes = [];
         }
+    };
+
+    /** Selects all annotations or all regions, and keeps the selection of the other kind. */
+    @action private addExportRegionIndexes = (regions: RegionStore[], isAnnotation: boolean) => {
+        const selected = new Set(this.exportRegionIndexes);
+        // index 0 is the cursor region
+        this.exportRegionIndexes = regions.flatMap((region, index) => (index > 0 && (region.isAnnotation === isAnnotation || selected.has(index)) ? index : []));
     };
 
     @action clearExportRegionIndexes = (mode: SelectionMode) => {

@@ -10,13 +10,20 @@ const MOCK_UTILITIES = rs.hoisted(() => ({
     transformPoint: rs.fn()
 }));
 
+const MOCK_TRANSFORM_STATE = rs.hoisted(() => ({
+    isValid: true,
+    scale: 2,
+    rotation: 0
+}));
+
 // Mock heavy barrels to avoid the production circular import chain
 // (models -> services/stores/components -> back to models) that breaks
 // module evaluation under Jest.
 rs.mock("models", () => ({
     Transform2D: class {
-        scale = 2;
-        rotation = 0;
+        scale = MOCK_TRANSFORM_STATE.scale;
+        rotation = MOCK_TRANSFORM_STATE.rotation;
+        isValid = MOCK_TRANSFORM_STATE.isValid;
     }
 }));
 rs.mock("services", () => ({}));
@@ -31,6 +38,7 @@ import {
     getNextRegionOpacity,
     getPasteRegionOffset,
     getPasteShiftDelta,
+    getRegionPixelProperties,
     getRegionSelectionPoints,
     getRegionSelectionSegments,
     getTransformedRegionProperties,
@@ -58,10 +66,13 @@ const MockedScale2D = MOCK_UTILITIES.scale2D as Mock;
 const MockedTransformPoint = MOCK_UTILITIES.transformPoint as Mock;
 
 beforeEach(() => {
+    MOCK_TRANSFORM_STATE.isValid = true;
+    MOCK_TRANSFORM_STATE.scale = 2;
+    MOCK_TRANSFORM_STATE.rotation = 0;
     MockedIsAstBadPoint.mockReset();
     MockedScale2D.mockReset();
     MockedTransformPoint.mockReset();
-    MockedIsAstBadPoint.mockReturnValue(false);
+    MockedIsAstBadPoint.mockImplementation(point => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x === -Number.MAX_VALUE || point.y === -Number.MAX_VALUE);
     MockedScale2D.mockImplementation((point, factor) => ({x: point.x * factor, y: point.y * factor}));
     MockedTransformPoint.mockImplementation((_mapping, point) => ({x: point.x + 100, y: point.y + 100}));
 });
@@ -91,6 +102,57 @@ describe("region transform utilities", () => {
         });
         expect(MockedTransformPoint).toHaveBeenCalledTimes(1);
         expect(MockedScale2D).toHaveBeenCalledWith({x: 4, y: 6}, 0.5);
+    });
+
+    test("returns invalid size and rotation when Transform2D is invalid", () => {
+        MOCK_TRANSFORM_STATE.isValid = false;
+        MOCK_TRANSFORM_STATE.scale = 0;
+
+        const result = getTransformedRegionProperties(
+            {
+                regionType: CARTA.RegionType.RECTANGLE,
+                center: {x: 1, y: 2},
+                size: {x: 4, y: 6},
+                controlPoints: [
+                    {x: 1, y: 2},
+                    {x: 4, y: 6}
+                ],
+                rotation: 15
+            },
+            {} as any
+        );
+
+        expect(result.controlPoints[0]).toEqual({x: 101, y: 102});
+        expect(result.controlPoints[1].x).toBeNaN();
+        expect(result.controlPoints[1].y).toBeNaN();
+        expect(result.rotation).toBeNaN();
+    });
+
+    test("formats AST bad points and non-finite size or rotation as Invalid in pixel properties", () => {
+        const bad = -Number.MAX_VALUE;
+        (MOCK_UTILITIES.toFixed as Mock).mockImplementation((value: number) => String(value));
+
+        expect(getRegionPixelProperties(CARTA.RegionType.POINT, [{x: bad, y: bad}], 0)).toBe("Point (pixel) [Invalid]");
+        expect(
+            getRegionPixelProperties(
+                CARTA.RegionType.LINE,
+                [
+                    {x: 1, y: 2},
+                    {x: bad, y: 4}
+                ],
+                0
+            )
+        ).toBe("Line (pixel) [[1pix, 2pix], [Invalid]]");
+        expect(
+            getRegionPixelProperties(
+                CARTA.RegionType.RECTANGLE,
+                [
+                    {x: 1, y: 2},
+                    {x: NaN, y: NaN}
+                ],
+                NaN
+            )
+        ).toBe("rotbox[[1pix, 2pix], [Invalid], Invalid]");
     });
 });
 

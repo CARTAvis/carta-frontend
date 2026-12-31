@@ -276,7 +276,8 @@ export class OverlayGlobalSettings {
         const astString = new ASTSettingsString();
         astString.add("Labelling", this.labelType);
         astString.add("Color", AstColorsIndex.GLOBAL);
-        astString.add("Tol", toFixed(this.tolerance / 100, 2), this.tolerance >= 0.001); // convert to fraction
+        // Convert to a fraction. Do not round it: AST can take minutes to draw the grid of a wide image with a tolerance of 0.
+        astString.add("Tol", this.tolerance / 100, this.tolerance >= 0.001);
 
         const isWcsFrameAndSystem = typeof this.explicitSystem !== "undefined" && this.explicitSystem !== SystemType.Image && frame?.isValidWcs;
         if (isWcsFrameAndSystem) {
