@@ -88,9 +88,9 @@ type Follow = <T>(expression: () => T, effect: (value: T, previous: T) => void) 
 
 /** The requests that change nothing, so that the user can work while they wait. */
 const READING_ACTIONS =
-    /^(fetchParameter$|get|list|wait|alerts$|describe$|introduce$|screenshot$|exportWorkspace$|startRegionStatistics|startSpectralProfile|startSpatialProfile|startHistogram|startLightCurve|startLineSearch|startSearchVizierTables|smoothProfile|fitProfile)/;
+    /^(fetchParameter$|get|list|wait|alerts$|describe$|introduce$|screenshot$|exportWorkspace$|startRegionStatistics|startSpectralProfile|startSpatialProfile|startHistogram|startPhotometry|startLineSearch|startSearchVizierTables|smoothProfile|fitProfile)/;
 /** The jobs that change nothing. */
-const READING_JOBS: ScriptingJobKind[] = ["regionStatistics", "spectralProfile", "spatialProfile", "histogram", "lightCurve", "lineSearch", "vizierTableSearch"];
+const READING_JOBS: ScriptingJobKind[] = ["regionStatistics", "spectralProfile", "spatialProfile", "histogram", "photometry", "lineSearch", "vizierTableSearch"];
 
 /** Whether a request changes nothing. */
 export function isReadingAction(name: string): boolean {

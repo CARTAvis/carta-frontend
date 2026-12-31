@@ -1,4 +1,5 @@
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {makeObservable, observable, runInAction} from "mobx";
 import type {Point2D} from "models";
 import {type Subscription} from "rxjs";
@@ -32,6 +33,7 @@ import {
     type PhotometrySettings,
     sampleOf
 } from "stores/Photometry/measurement";
+import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {MAX_SOURCES, PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {elementsOf, seriesOf, type TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
 import {clamp} from "utilities/math/math";
@@ -50,12 +52,12 @@ const STATISTICS: Record<string, CARTA.StatsType> = {
 
 const BACKGROUND_STATISTICS: Record<string, CARTA.BackgroundStatistic> = {median: CARTA.BackgroundStatistic.BACKGROUND_MEDIAN, mean: CARTA.BackgroundStatistic.BACKGROUND_MEAN};
 
-interface CurveSettings {
+interface MeasuringSettings {
     /** How the brightness is measured: "pointSource" fits a source with the shape of the beam in the region, "aperture" adds the pixels in the region, and "statistics" takes another number of them. There is no default. */
     method: string;
     /** Only for "statistics": "Mean" or "Max". The default is the mean. */
     statistic?: string;
-    /** The images. The default is the time series if the image of the region is in it, or else the times of this image. */
+    /** The images. The default is the time series if the image of the region is in it, or else this image, with all of its times. */
     fileIds?: number[];
     /** The polarization of all images, such as "I". The default is the one that the image of the region shows. */
     stokes?: string;
@@ -77,18 +79,18 @@ interface CurveSettings {
     gain?: number;
 }
 
-export interface LightCurveJobSettings extends CurveSettings {
+export interface PhotometryJobSettings extends MeasuringSettings {
     /** A channel of the image of the region. Images that are matched with it in the spectrum use the matching channel. The default is the channel that each image shows. */
     channel?: number;
 }
 
-export interface ShowLightCurveSettings extends CurveSettings {
+export interface ShowPhotometrySettings extends MeasuringSettings {
     /** Opens the widget above the layout, where it can cover the image. By default it is beside the image. */
     isFloating?: boolean;
 }
 
-/** One time of a light curve */
-export interface LightCurveJobPoint {
+/** The measurement of one image, or at one time of it */
+export interface PhotometryJobPoint {
     fileId: number;
     fileName: string;
     /** The place on the time axis of the image, from 0. Null for an image without one */
@@ -105,7 +107,7 @@ export interface LightCurveJobPoint {
     problem: string | null;
 }
 
-export interface LightCurveResult {
+export interface PhotometryResult {
     fileId: number;
     regionId: number;
     method: string;
@@ -125,10 +127,10 @@ export interface LightCurveResult {
     numPositionTimes: number | null;
     notes: string[];
     /** In the order of time */
-    points: LightCurveJobPoint[];
+    points: PhotometryJobPoint[];
 }
 
-interface Curve extends PhotometrySettings {
+interface Measuring extends PhotometrySettings {
     frame: FrameStore;
     regionId: number;
     methodName: string;
@@ -147,17 +149,14 @@ function elementsToMeasure(appStore: AppStore, frame: FrameStore, fileIds: numbe
         if (timeSeriesStore.isMember(frame)) {
             return timeSeriesStore.seriesElements;
         }
-        if (!frame.timeAxis) {
-            throw new ScriptingError("invalid_settings", `${frame.filename} has one time, and it is not in the time series. Give the images, or make a time series`, parameter);
-        }
         return elementsOf(frame);
     }
     if (!Array.isArray(fileIds) || !fileIds.length) {
         throw new ScriptingError("invalid_settings", "Give the images as a list of file IDs", parameter);
     }
     const frames = Array.from(new Set(fileIds)).map(fileId => openFrameOf(appStore, fileId));
-    // The times of one cube have an order also without dates.
-    if (frames.length === 1 && frames[0].timeAxis) {
+    // One image needs no date, and the times of one cube have an order without dates.
+    if (frames.length === 1) {
         return elementsOf(frames[0]);
     }
     for (const image of frames) {
@@ -170,7 +169,7 @@ function elementsToMeasure(appStore: AppStore, frame: FrameStore, fileIds: numbe
 }
 
 /** Returns the settings that only an aperture has. */
-function apertureOf(frame: FrameStore, regionId: number, settings: CurveSettings, elements: TimeSeriesElement[]): {background: ApertureBackground; aperture: ApertureSettings} {
+function apertureOf(frame: FrameStore, regionId: number, settings: MeasuringSettings, elements: TimeSeriesElement[]): {background: ApertureBackground; aperture: ApertureSettings} {
     const {backgroundRing: ring, backgroundRegionId, backgroundStatistic = "median", gain} = settings;
     const background = (settings.background ?? (haveBeams(elements) ? "none" : "ring")) as ApertureBackground;
     if (!APERTURE_BACKGROUNDS.includes(background)) {
@@ -196,7 +195,7 @@ function apertureOf(frame: FrameStore, regionId: number, settings: CurveSettings
 }
 
 /** @throws A `ScriptingError` when the settings are not valid, or when there is nothing to measure. */
-function curveOf(appStore: AppStore, fileId: number, regionId: number, settings: CurveSettings): Curve {
+function measuringOf(appStore: AppStore, fileId: number, regionId: number, settings: MeasuringSettings): Measuring {
     const frame = openFrameOf(appStore, fileId);
     if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
         throw new ScriptingError("invalid_settings", "Give the settings as an object", "settings");
@@ -277,10 +276,10 @@ function channelIn(appStore: AppStore, frame: FrameStore, source: FrameStore, gi
     return Number.isFinite(channel) ? Math.round(clamp(channel, 0, frame.numChannels - 1)) : frame.requiredChannel;
 }
 
-/** A job that measures a light curve. It changes nothing on the screen, and does not need a light curve widget. */
-export class LightCurveJob extends ScriptingJob {
+/** A job that measures the brightness of a source. It changes nothing on the screen, and does not need a photometry widget. */
+export class PhotometryJob extends ScriptingJob {
     @observable private measuringProgress = 0;
-    private resultValue: LightCurveResult | null = null;
+    private resultValue: PhotometryResult | null = null;
     private readonly measurements = new Map<string, Measurement>();
     private readonly channels = new Map<FrameStore, number>();
     /** Of the region when the job began, in the pixels of `owner` */
@@ -294,48 +293,48 @@ export class LightCurveJob extends ScriptingJob {
     private constructor(
         id: number,
         private readonly appStore: AppStore,
-        private readonly curve: Curve,
+        private readonly measuring: Measuring,
         private readonly channel: number | undefined
     ) {
-        super(id, "lightCurve");
+        super(id, "photometry");
         makeObservable(this);
-        this.center = curve.frame.getRegion(curve.regionId)!.center;
+        this.center = measuring.frame.getRegion(measuring.regionId)!.center;
     }
 
     /** Where the source was measured, in the pixels of the image of the region */
-    private get position(): LightCurveResult["position"] {
-        const {frame, owner} = this.curve;
+    private get position(): PhotometryResult["position"] {
+        const {frame, owner} = this.measuring;
         const {x, y} = this.foundPosition?.position ?? this.center;
         const [position] = pointsInImage([{x: x ?? 0, y: y ?? 0}], owner, frame) ?? [];
         return position ? {x: position.x, y: position.y} : null;
     }
 
     /**
-     * Starts a job that measures the brightness in a region at several times.
+     * Starts a job that measures the brightness in a region, in one image or at several times.
      *
      * @throws A `ScriptingError` when the settings are not valid, or when there is nothing to measure.
      */
-    static start(id: number, appStore: AppStore, fileId: number, regionId: number, settings: LightCurveJobSettings): LightCurveJob {
-        const curve = curveOf(appStore, fileId, regionId, settings);
+    static start(id: number, appStore: AppStore, fileId: number, regionId: number, settings: PhotometryJobSettings): PhotometryJob {
+        const measuring = measuringOf(appStore, fileId, regionId, settings);
         const channel = settings.channel ?? undefined;
         if (channel !== undefined) {
-            channelOf(curve.frame, channel);
+            channelOf(measuring.frame, channel);
         }
-        const job = new LightCurveJob(id, appStore, curve, channel);
+        const job = new PhotometryJob(id, appStore, measuring, channel);
         job.run();
         return job;
     }
 
     private run() {
-        const {appStore, curve} = this;
+        const {appStore, measuring} = this;
         const {backendService} = appStore;
-        const {images, message} = calculationOf(curve.elements, curve, frame => {
-            const channel = channelIn(appStore, frame, curve.frame, this.channel);
+        const {images, message} = calculationOf(measuring.elements, measuring, frame => {
+            const channel = channelIn(appStore, frame, measuring.frame, this.channel);
             this.channels.set(frame, channel);
             return channel;
         });
         if (!images.length) {
-            throw new ScriptingError("invalid_settings", `No image has the polarization ${curve.stokes}`, "settings.stokes");
+            throw new ScriptingError("invalid_settings", `No image has the polarization ${measuring.stokes}`, "settings.stokes");
         }
         const receiver = new PhotometryReceiver(images, (key, measurement) => this.measurements.set(key, measurement));
         const {requestId, answer} = backendService.requestLightCurve(message);
@@ -347,7 +346,7 @@ export class LightCurveJob extends ScriptingJob {
             backendService.lightCurvePointsStream.subscribe(streamed => isMeant(streamed) && receiver.handlePoints(streamed.message)),
             backendService.progressStream.subscribe(streamed => isMeant(streamed) && runInAction(() => (this.measuringProgress = clamp(streamed.progress.progress ?? 0, 0, 1))))
         ];
-        this.disposeWatch = watchImage(appStore, [curve.frame, curve.owner, ...images.map(({frame}) => frame)], (reason, text) => this.fail(reason, text));
+        this.disposeWatch = watchImage(appStore, [measuring.frame, measuring.owner, ...images.map(({frame}) => frame)], (reason, text) => this.fail(reason, text));
         answer.then(
             () => {
                 this.requestId = undefined;
@@ -370,9 +369,9 @@ export class LightCurveJob extends ScriptingJob {
         );
     }
 
-    private makeResult(): LightCurveResult {
-        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, isPositionFitted, nearbyRegions, elements, background, aperture} = this.curve;
-        const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.curve));
+    private makeResult(): PhotometryResult {
+        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, isPositionFitted, nearbyRegions, elements, background, aperture} = this.measuring;
+        const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.measuring));
         this.notes = measurementWarningsOf(method, samples, this.foundPosition, undefined, undefined, aperture);
         return {
             fileId: frame.frameInfo.fileId,
@@ -426,12 +425,12 @@ export class LightCurveJob extends ScriptingJob {
         return this.status === "done" ? 1 : this.isRunning ? this.measuringProgress : 0;
     }
 
-    get result(): LightCurveResult | null {
+    get result(): PhotometryResult | null {
         return this.resultValue;
     }
 
     get settings() {
-        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, isPositionFitted, elements, background} = this.curve;
+        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, isPositionFitted, elements, background} = this.measuring;
         return {
             fileId: frame.frameInfo.fileId,
             regionId,
@@ -451,48 +450,86 @@ export class LightCurveJob extends ScriptingJob {
     }
 }
 
+/** Returns the source with the settings of a script: one that has them already, the only one if nobody set it, or a new one. */
+function sourceOf(appStore: AppStore, {method, statistic, coordinate, isBackgroundFitted, isPositionFitted, nearbyRegions, aperture, regionId}: Measuring, background: string | undefined): PhotometrySource {
+    const photometry = PhotometryStore.Instance;
+    const ofAperture = aperture && {
+        chosenBackground: background as ApertureBackground | undefined,
+        backgroundRing: aperture.ring ?? DEFAULT_BACKGROUND_RING,
+        backgroundRegionId: aperture.region?.region.regionId,
+        backgroundStatistic: aperture.statistic,
+        gain: aperture.gain
+    };
+    const wanted = {...ofAperture, regionId, chosenMethod: method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: isPositionFitted || !hasErrors(method)};
+    const known = photometry.sources.find(({settings}) => isEqual({...settings, ...wanted}, settings));
+    if (known) {
+        photometry.selectSource(known);
+        return known;
+    }
+    // A source that the user or another script set stays as it is.
+    const {lightCurveWidgets, photometryWidgets} = appStore.widgetsStore;
+    const isUnused = photometry.isUntouched && !lightCurveWidgets.size && !photometryWidgets.size;
+    const source = isUnused ? photometry.selectedSource : photometry.addSource({});
+    if (!source) {
+        throw new ScriptingError("request_failed", `There can be ${MAX_SOURCES} sources. Remove one in the photometry widget`);
+    }
+    source.set(wanted);
+    return source;
+}
+
+/** Makes an image active that was measured, because the widgets follow the active image. */
+function activateMeasured(appStore: AppStore, {frame}: Measuring, frames: Set<FrameStore>) {
+    const {activeImage} = appStore;
+    const [first] = frames;
+    if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
+        appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
+    }
+}
+
+function isTimeSeries({timeSeriesStore: {members}}: AppStore, frames: Set<FrameStore>): boolean {
+    return frames.size === members.length && members.every(member => frames.has(member));
+}
+
+/**
+ * Opens the photometry widget, or brings the open one to the front, with this source as the chosen one. The widget measures the time series,
+ * or the active image. If the active image is none of those that were measured, one of them becomes active.
+ *
+ * @throws A `ScriptingError` when the widget cannot show the images. Then no widget opens.
+ */
+export function showPhotometry(appStore: AppStore, fileId: number, regionId: number, settings: ShowPhotometrySettings): ScriptingWidget {
+    const measuring = measuringOf(appStore, fileId, regionId, settings);
+    const frames = new Set(measuring.elements.map(element => element.frame));
+    if (frames.size > 1 && !isTimeSeries(appStore, frames)) {
+        throw new ScriptingError("invalid_settings", "The photometry widget shows the time series, or one image. Make these images the time series first", "settings.fileIds");
+    }
+    sourceOf(appStore, measuring, settings.background);
+    const widget = showWidget(appStore, "photometry", {isFloating: settings.isFloating});
+    activateMeasured(appStore, measuring, frames);
+    appStore.widgetsStore.photometryWidgets.get(widget.id)?.setView(measuring.elements.length > 1 ? "images" : "sources");
+    return widget;
+}
+
 /**
  * Opens a new light curve widget with one curve of its own. The widget shows the time series, or the times of the active image. If the active image
  * has other times, one of the images becomes active.
  *
  * @throws A `ScriptingError` when the widget cannot show the images. Then no widget stays open.
  */
-export function showLightCurve(appStore: AppStore, fileId: number, regionId: number, settings: ShowLightCurveSettings): ScriptingWidget {
-    const {timeSeriesStore} = appStore;
-    const curve = curveOf(appStore, fileId, regionId, settings);
-    const {frame, elements, method, statistic, coordinate, isBackgroundFitted, nearbyRegions, aperture} = curve;
-    const frames = new Set(elements.map(element => element.frame));
+export function showLightCurve(appStore: AppStore, fileId: number, regionId: number, settings: ShowPhotometrySettings): ScriptingWidget {
+    const measuring = measuringOf(appStore, fileId, regionId, settings);
+    const frames = new Set(measuring.elements.map(element => element.frame));
     const [first] = frames;
-    const isSeries = frames.size === timeSeriesStore.members.length && timeSeriesStore.members.every(member => frames.has(member));
-    if (!isSeries && (frames.size > 1 || !first.timeAxis || timeSeriesStore.isMember(first))) {
+    if (!isTimeSeries(appStore, frames) && (frames.size > 1 || !first.timeAxis || appStore.timeSeriesStore.isMember(first))) {
         throw new ScriptingError("invalid_settings", "The light curve widget shows the time series, or the times of one image that is not in it. Make these images the time series first", "settings.fileIds");
     }
-    const photometry = PhotometryStore.Instance;
-    // A source that the user or another script set stays as it is.
-    const {lightCurveWidgets, photometryWidgets} = appStore.widgetsStore;
-    const isUnused = photometry.isUntouched && !lightCurveWidgets.size && !photometryWidgets.size;
-    if (!isUnused && photometry.sources.length >= MAX_SOURCES) {
-        throw new ScriptingError("request_failed", `There can be ${MAX_SOURCES} sources. Remove one in the photometry widget`);
-    }
+    const source = sourceOf(appStore, measuring, settings.background);
     const widget = showWidget(appStore, "light-curve", {isNew: true, isFloating: settings.isFloating});
     const store = appStore.widgetsStore.lightCurveWidgets.get(widget.id);
     if (!store) {
         closeWidget(appStore, widget.id);
         throw new ScriptingError("request_failed", "The light curve widget did not open");
     }
-    const {activeImage} = appStore;
-    if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
-        appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
-    }
-    const source = isUnused ? photometry.selectedSource : photometry.addSource({})!;
-    const ofAperture = aperture && {
-        chosenBackground: (settings.background ?? undefined) as ApertureBackground | undefined,
-        backgroundRing: aperture.ring ?? DEFAULT_BACKGROUND_RING,
-        backgroundRegionId: aperture.region?.region.regionId,
-        backgroundStatistic: aperture.statistic,
-        gain: aperture.gain
-    };
-    source.set({...ofAperture, regionId, chosenMethod: method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
+    activateMeasured(appStore, measuring, frames);
     store.showSources([source]);
     return widget;
 }

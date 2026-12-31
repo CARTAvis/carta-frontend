@@ -5,10 +5,11 @@ import {Subject} from "rxjs";
 
 import {ConnectionStatus, ImageType, Polarizations, SpectralType} from "enums";
 import {RequestError} from "services";
-import {AppStore, type LightCurveResult, ScriptingStore, TimeSeriesStore} from "stores";
+import {AppStore, type PhotometryResult, ScriptingStore, TimeSeriesStore} from "stores";
 import {PhotometryMethod} from "stores/Photometry/measurement";
 import {PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
+import {PhotometryWidgetStore} from "stores/Widgets/PhotometryWidgetStore/PhotometryWidgetStore";
 
 import {isReadingAction} from "./ScriptActivity";
 
@@ -54,7 +55,7 @@ const MakeFrame = (fileId: number, more: object = {}) => ({
 
 const WithStokes = (...polarizations: number[]) => ({hasStokes: true, polarizations, requiredPolarization: polarizations[0], frameInfo: undefined as any});
 
-describe("light curves of scripts", () => {
+describe("photometry of scripts", () => {
     const late = MakeFrame(1, {obsTimeMjdUtc: 12});
     const cube = MakeFrame(2, {timeAxis: {axis: 3, unit: "d", times: [{mjdUtc: 11}, {mjdUtc: 13}]}, axisPlaces: {required: new Map([[3, 1]])}});
     const early = MakeFrame(3, {obsTimeMjdUtc: 10});
@@ -116,7 +117,7 @@ describe("light curves of scripts", () => {
         rs.restoreAllMocks();
     });
 
-    const start = (settings: object, fileId = 1, regionId = 1) => scripting.startLightCurve(fileId, regionId, settings as never);
+    const start = (settings: object, fileId = 1, regionId = 1) => scripting.startPhotometry(fileId, regionId, settings as never);
     const refusalOf = (call: () => unknown) => {
         try {
             call();
@@ -138,7 +139,7 @@ describe("light curves of scripts", () => {
 
     test("measure given images, which are no time series, and return the points in the order of time", async () => {
         const {id, kind, status} = await start({method: "pointSource", isBackgroundFitted: true, fileIds: [1, 2, 3, 3]});
-        expect([kind, status]).toEqual(["lightCurve", "running"]);
+        expect([kind, status]).toEqual(["photometry", "running"]);
         const [message] = backendService.requestLightCurve.mock.calls[0];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
         expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: true, isPositionFitted: true, nearbyRegions: []});
@@ -162,7 +163,7 @@ describe("light curves of scripts", () => {
 
         const job = scripting.getJob(id);
         expect(job.status).toBe("done");
-        const result = job.result as LightCurveResult;
+        const result = job.result as PhotometryResult;
         expect(result).toMatchObject({fileId: 1, regionId: 1, method: "pointSource", statistic: null, stokes: null, isBackgroundFitted: true, position: {x: 11, y: 22}, numPositionTimes: 3});
         expect(result.points).toEqual([
             {fileId: 3, fileName: "image3.fits", timeIndex: null, mjdUtc: 10, channel: 5, frequencyHz: 1e11, value: 1, error: 0.1, unit: "Jy", problem: null},
@@ -177,7 +178,7 @@ describe("light curves of scripts", () => {
         expect(JSON.parse(JSON.stringify(job.result))).toEqual(result);
     });
 
-    test("use the time series of the image, or its own times, or ask for images", async () => {
+    test("use the time series of the image, or its own times", async () => {
         TimeSeriesStore.Instance.setMembers([late, early] as any, true);
         await start({method: "pointSource"});
         expect(sentImages().map(({plane}: any) => plane.fileId)).toEqual([3, 1]);
@@ -185,7 +186,20 @@ describe("light curves of scripts", () => {
         backendService.requestLightCurve.mockClear();
         await start({method: "statistics"}, 5);
         expect(sentImages()).toEqual([{plane: {fileId: 5, channel: 0, stokes: {index: 0}}, positions: [], times: {axis: 2, bounds: {min: 0, max: 1}}}]);
-        expect(refusalOf(() => start({method: "statistics"}, 4))).toMatchObject({reason: "invalid_settings", parameter: "settings.fileIds"});
+    });
+
+    test("measure one image without a time, and give one value", async () => {
+        for (const settings of [{method: "statistics"}, {method: "statistics", fileIds: [4]}]) {
+            const {id} = await start(settings, 4);
+            const requestId = answers.length;
+            expect(sentImages().map(({plane}: any) => plane.fileId)).toEqual([4]);
+            sendInfo(requestId, 0);
+            sendPoint(requestId, 0, 0, 0, {pointSource: undefined, statistics: {validPixelCount: 4, regionPixelCount: 4, sum: 8, squares: 16, min: 1, max: 3}});
+            answers[requestId - 1].finish();
+            await settle();
+            expect((scripting.getJob(id).result as PhotometryResult).points).toMatchObject([{fileId: 4, timeIndex: null, mjdUtc: null, value: 0.002, unit: "Jy/beam"}]);
+            backendService.requestLightCurve.mockClear();
+        }
     });
 
     test("the times without a date have none, and the channel of a cube whose channels are its times is null", async () => {
@@ -195,7 +209,7 @@ describe("light curves of scripts", () => {
         sendPoint(1, 0, 0, 0, {pointSource: undefined, statistics});
         answers[0].finish();
         await settle();
-        const {statistic, points} = scripting.getJob(id).result as LightCurveResult;
+        const {statistic, points} = scripting.getJob(id).result as PhotometryResult;
         expect(statistic).toBe("Mean");
         expect(points).toEqual([
             {fileId: 5, fileName: "image5.fits", timeIndex: 0, mjdUtc: null, channel: null, frequencyHz: 1e11, value: 0.002, error: null, unit: "Jy/beam", problem: null},
@@ -211,7 +225,7 @@ describe("light curves of scripts", () => {
         ]);
         answers[0].finish();
         await settle();
-        const {stokes, points} = scripting.getJob(id).result as LightCurveResult;
+        const {stokes, points} = scripting.getJob(id).result as PhotometryResult;
         expect(stokes).toBe("Q");
         expect(points[0]).toMatchObject({fileId: 1, value: null, problem: "The image does not have this polarization"});
         expect(refusalOf(() => start({method: "pointSource", stokes: "U", fileIds: [1, 6]}))).toMatchObject({parameter: "settings.stokes"});
@@ -301,27 +315,41 @@ describe("light curves of scripts", () => {
         backendService.lightCurvePointsStream.next({requestId: 1, message: {image: 0, points: [{timeIndex: 0, outcome: {}, aperture: {flux: 3, fluxError: 0.5, sum: 1, background: 4, backgroundError: 1, coverage: 1}}]}});
         answers[0].finish();
         await settle();
-        const result = scripting.getJob(id).result as LightCurveResult;
+        const result = scripting.getJob(id).result as PhotometryResult;
         expect(result).toMatchObject({method: "aperture", statistic: null, aperture: {background: "none", backgroundRing: [2, 3], backgroundRegionId: null, backgroundStatistic: "mean", gain: 5}});
         expect(result.points.map(({value, error, unit}) => [value, error, unit])).toContainEqual([3, 0.5, "Jy"]);
         expect(result.notes.join()).toContain("the level around the aperture is above 0");
     });
 
     test("count as reading, so the user can work meanwhile", () => {
-        expect(isReadingAction("startLightCurve")).toBe(true);
+        expect(isReadingAction("startPhotometry")).toBe(true);
         expect(isReadingAction("showLightCurve")).toBe(false);
+        expect(isReadingAction("showPhotometry")).toBe(false);
     });
 
     describe("in a widget", () => {
         let widget: LightCurveWidgetStore;
+        let photometryWidget: PhotometryWidgetStore;
 
         beforeEach(() => {
             PhotometryStore.Instance.reset();
             widget = new LightCurveWidgetStore();
+            photometryWidget = new PhotometryWidgetStore();
             const lightCurveWidgets = new Map<string, LightCurveWidgetStore>();
+            const photometryWidgets = new Map<string, PhotometryWidgetStore>();
             // Opens the widget as the real store does.
             const floatingWidgets: {id: string; type: string; title: string}[] = [];
             const CARTAWidgets = new Map([
+                [
+                    "Photometry",
+                    {
+                        widgetConfig: {type: "photometry"},
+                        onClick: () => {
+                            photometryWidgets.set("photometry-0", photometryWidget);
+                            floatingWidgets.push({id: "photometry-0", type: "photometry", title: "Photometry"});
+                        }
+                    }
+                ],
                 [
                     "Light Curve",
                     {
@@ -333,7 +361,7 @@ describe("light curves of scripts", () => {
                     }
                 ]
             ]);
-            Object.assign(appStore, {layoutStore: {layoutModel: undefined}, widgetsStore: {floatingWidgets, CARTAWidgets, lightCurveWidgets, photometryWidgets: new Map()}});
+            Object.assign(appStore, {layoutStore: {layoutModel: undefined}, widgetsStore: {floatingWidgets, CARTAWidgets, lightCurveWidgets, photometryWidgets}, zIndexManager: {updateIndexOnSelect: rs.fn()}});
         });
 
         const show = (settings: object, fileId = 1) => scripting.showLightCurve(fileId, 1, {isFloating: true, ...settings} as never);
@@ -377,6 +405,51 @@ describe("light curves of scripts", () => {
         test("show the times of one cube", () => {
             show({method: "pointSource"}, 2);
             expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 2);
+        });
+
+        const showPhotometry = (settings: object, fileId = 1) => scripting.showPhotometry(fileId, 1, {isFloating: true, ...settings} as never);
+
+        test("show one image in the photometry widget, and a time series with all of its images", () => {
+            expect(showPhotometry({method: "aperture", background: "ring", gain: 2}, 4)).toMatchObject({id: "photometry-0", place: "floating"});
+            const {photometry} = photometryWidget;
+            expect(photometryWidget.view).toBe("sources");
+            expect(photometry.sources).toHaveLength(1);
+            expect(photometryWidget.source).toMatchObject({regionId: 1, method: PhotometryMethod.Aperture, chosenBackground: "ring", gain: 2});
+            expect(appStore.setActiveImageById).not.toHaveBeenCalled();
+
+            TimeSeriesStore.Instance.setMembers([late, early] as any, true);
+            showPhotometry({method: "pointSource"});
+            // The open widget has the new source too.
+            expect(appStore.widgetsStore.floatingWidgets).toHaveLength(1);
+            expect(photometryWidget.view).toBe("images");
+            expect(photometry.sources.map(({method}) => method)).toEqual([PhotometryMethod.Aperture, PhotometryMethod.PointSource]);
+            expect(photometryWidget.source).toBe(photometry.sources[1]);
+            expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
+        });
+
+        test("the light curve of a source that is shown does not add it again", () => {
+            TimeSeriesStore.Instance.setMembers([late, early] as any, true);
+            showPhotometry({method: "pointSource"});
+            show({method: "pointSource"});
+            expect(widget.photometry.sources).toHaveLength(1);
+            expect(widget.selectedCurve.source).toBe(photometryWidget.source);
+            // The test can open only one light curve widget at a time.
+            appStore.widgetsStore.lightCurveWidgets.clear();
+            appStore.widgetsStore.floatingWidgets.length = 0;
+            show({method: "pointSource", isPositionFitted: false});
+            expect(widget.photometry.sources).toHaveLength(2);
+        });
+
+        test("refuse several images that are not the time series, and open nothing", () => {
+            TimeSeriesStore.Instance.setMembers([late, early, cube] as any, true);
+            expect(refusalOf(() => showPhotometry({method: "pointSource", fileIds: [1, 3]}))).toMatchObject({reason: "invalid_settings", parameter: "settings.fileIds"});
+            expect(appStore.widgetsStore.floatingWidgets).toHaveLength(0);
+            expect(PhotometryStore.Instance.isUntouched).toBe(true);
+        });
+
+        test("a light curve needs several times", () => {
+            expect(refusalOf(() => show({method: "pointSource"}, 4))).toMatchObject({reason: "invalid_settings", parameter: "settings.fileIds"});
+            expect(appStore.widgetsStore.floatingWidgets).toHaveLength(0);
         });
 
         test("refuse images that the widget would not show, and open nothing", () => {

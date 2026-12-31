@@ -12,7 +12,7 @@ export type ScriptingJobKind =
     | "spectralProfile"
     | "spatialProfile"
     | "histogram"
-    | "lightCurve"
+    | "photometry"
     | "workspaceLoad"
     | "saveFile"
     | "lineSearch"

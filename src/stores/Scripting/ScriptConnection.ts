@@ -52,7 +52,7 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^(startLoadCatalog|startQueryCatalog|addCatalogTable)/, "Loaded a catalog"],
     [/^(startCatalogOverlay|setCatalogStyle)/, "Drew a catalog"],
     [/^selectCatalogRows/, "Selected rows of a catalog"],
-    [/^(showCatalogTable|showCatalogPlot|showSpectralProfile|showLightCurve)/, "Opened a widget"],
+    [/^(showCatalogTable|showCatalogPlot|showSpectralProfile|showPhotometry|showLightCurve)/, "Opened a widget"],
     [/^saveCatalog/, "Saved a catalog"],
     [/^removeCatalog/, "Removed a catalog"],
     [/^(createColorBlending|addSelectedFrame|setSelectedFrame|deleteSelectedFrame)/, "Changed a color blending"],

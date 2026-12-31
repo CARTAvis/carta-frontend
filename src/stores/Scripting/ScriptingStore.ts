@@ -61,10 +61,10 @@ import {
     setSpectralSystem
 } from "./ImageSettings";
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
-import {LightCurveJob, type LightCurveJobSettings, showLightCurve, type ShowLightCurveSettings} from "./LightCurveTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
+import {PhotometryJob, type PhotometryJobSettings, showLightCurve, showPhotometry, type ShowPhotometrySettings} from "./PhotometryTools";
 import {getPreferences, resetPreferences, type ScriptingPreference, setPreference, type SetPreferenceOptions} from "./PreferenceTools";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
@@ -258,13 +258,13 @@ export class ScriptingStore {
     };
 
     /**
-     * Starts a job that measures the brightness of a point source or of the pixels in a region at several times: over the images of
-     * the time series, over given images, or over the times of a cube.
+     * Starts a job that measures the brightness of a point source or of the pixels in a region: in one image, in the images of
+     * the time series, in given images, or at the times of a cube.
      *
      * @throws A `ScriptingError` when the job cannot start.
      */
-    startLightCurve = (fileId: number, regionId: number, settings: LightCurveJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(LightCurveJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+    startPhotometry = (fileId: number, regionId: number, settings: PhotometryJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(PhotometryJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options);
     };
 
     /**
@@ -801,11 +801,20 @@ export class ScriptingStore {
     };
 
     /**
+     * Shows a source in the photometry widget, which opens if it is not open. It can make one of the measured images active, because the widget follows the active image.
+     *
+     * @throws A `ScriptingError` when the widget cannot show these images, such as some that are not the time series.
+     */
+    showPhotometry = (fileId: number, regionId: number, settings: ShowPhotometrySettings): ScriptingWidget => {
+        return this.noteWidget(() => showPhotometry(this.appStore, fileId, regionId, settings));
+    };
+
+    /**
      * Opens a new light curve widget with one curve. It can make one of the measured images active, because the widget follows the active image.
      *
      * @throws A `ScriptingError` when the widget cannot show these images, such as some that are not the time series.
      */
-    showLightCurve = (fileId: number, regionId: number, settings: ShowLightCurveSettings): ScriptingWidget => {
+    showLightCurve = (fileId: number, regionId: number, settings: ShowPhotometrySettings): ScriptingWidget => {
         return this.noteWidget(() => showLightCurve(this.appStore, fileId, regionId, settings));
     };
 
@@ -1299,7 +1308,7 @@ export class ScriptingStore {
         startSpectralProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSpatialProfile: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startHistogram: {params: ["fileId", "regionId", "settings", "options"], job: true},
-        startLightCurve: {params: ["fileId", "regionId", "settings", "options"], job: true},
+        startPhotometry: {params: ["fileId", "regionId", "settings", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
         cancelJob: {params: ["jobId"], job: false},
@@ -1384,6 +1393,7 @@ export class ScriptingStore {
         showCatalogTable: {params: ["catalogId", "options"], job: false},
         showCatalogPlot: {params: ["catalogId", "settings"], job: false},
         showSpectralProfile: {params: ["fileId", "regionId", "settings"], job: false},
+        showPhotometry: {params: ["fileId", "regionId", "settings"], job: false},
         showLightCurve: {params: ["fileId", "regionId", "settings"], job: false},
         dockWidget: {params: ["widgetId"], job: false},
         moveWidget: {params: ["widgetId", "bounds"], job: false},
