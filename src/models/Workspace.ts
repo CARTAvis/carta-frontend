@@ -979,6 +979,11 @@ export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     /** The errors of the calibration of single images, in percent of the value */
     imageCalibrations?: {imageId: number; percent: number}[];
     valueLimits?: WorkspaceLightCurveLimits;
+    /** What divides the curves into bands: the frequency or the filter, nothing, or a keyword of the header. The default is "automatic". */
+    bandMode?: "automatic" | "none" | "keyword";
+    bandKeyword?: string;
+    /** The bands that are not drawn: `"frequency:"` with the start of the band in GHz, `"value:"` with the value of the keyword, or `"unknown"` */
+    hiddenBands?: string[];
 }
 
 /** The zoom ranges of the plots of a Stokes analysis widget. */

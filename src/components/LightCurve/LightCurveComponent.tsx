@@ -1,6 +1,7 @@
 import * as React from "react";
-import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, Icon, NonIdealState, ProgressBar, Tag, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Colors, FormGroup, HTMLSelect, NonIdealState, ProgressBar, Tag, Tooltip} from "@blueprintjs/core";
 import type {ChartArea} from "chart.js";
+import classNames from "classnames";
 import {action, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
 import type {Subscription} from "rxjs";
@@ -10,10 +11,11 @@ import {LinePlotComponent, type LinePlotComponentProps} from "components/Shared/
 import type {MultiPlotProps} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
 import {ResizeDetector} from "components/Shared/ResizeDetector/ResizeDetector";
 import {ScrollingRow} from "components/Shared/ScrollingRow/ScrollingRow";
-import {HelpType, PlotType, RegionId, TickType} from "enums";
+import {HelpType, PlotType, PointShape, RegionId, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
+import type {Band} from "stores/LightCurve/bands";
 import type {LightCurve} from "stores/LightCurve/LightCurve";
 import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/measurement";
 import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
@@ -23,6 +25,7 @@ import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetSto
 import {exportTsvFile, getColorForTheme, toFixed} from "utilities";
 
 import {LightCurveDetailsComponent} from "./LightCurveDetailsComponent";
+import {PointShapeIcon} from "./PointShapeIcon";
 
 import "./LightCurveComponent.scss";
 
@@ -188,36 +191,45 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         if (!range) {
             return plots;
         }
+        const {bands} = this.widgetStore;
         for (const curve of curves) {
-            const allPoints = this.widgetStore.pointsOf(curve).map(({x, y, error, isDetected, isUpperLimit}) => ({
-                x,
-                y: y * factor,
-                isDetected,
-                isUpperLimit,
-                errorRange: error === undefined ? undefined : ([(y - error) * factor, (y + error) * factor] as [number, number])
-            }));
-            if (!allPoints.length) {
-                continue;
+            const pointsOfCurve = this.widgetStore.pointsOf(curve);
+            for (const band of bands) {
+                const allPoints = pointsOfCurve
+                    .filter(({bandKey}) => bandKey === band.key)
+                    .map(({x, y, error, isDetected, isUpperLimit}) => ({
+                        x,
+                        y: y * factor,
+                        isDetected,
+                        isUpperLimit,
+                        errorRange: error === undefined ? undefined : ([(y - error) * factor, (y + error) * factor] as [number, number])
+                    }));
+                if (!allPoints.length) {
+                    continue;
+                }
+                const {points, errors} = reducePoints(allPoints, range.xMin, range.xMax, Math.floor(this.plotWidth));
+                const {color: autoColor, shape} = this.styleOf(curve, band);
+                const color = getColorForTheme(autoColor);
+                const faint = tinycolor(color).setAlpha(FAINT_OPACITY).toRgbString();
+                const data = points.map(({x, y}) => ({x, y}));
+                const id = `${curve.id}-${band.key}`;
+                const common = {imageName: "", plotName: curve.name, data, order: curve === selectedCurve ? 0 : 1};
+                if (plotType !== PlotType.POINTS) {
+                    // An arrow says only that the brightness is lower, so the line leaves it out.
+                    plots.set(`${id}-line`, {...common, data: data.filter((_, i) => !points[i].isUpperLimit), type: plotType, borderColor: color, borderWidth: lineWidth, order: curve === selectedCurve ? 2 : 3});
+                }
+                plots.set(id, {
+                    ...common,
+                    type: PlotType.POINTS,
+                    borderColor: color,
+                    pointRadius: pointSize,
+                    pointShape: shape,
+                    pointColors: points.map(({isDetected, isUpperLimit}) => (isDetected || isUpperLimit ? color : faint)),
+                    upperLimits: points.map(({isUpperLimit}) => isUpperLimit),
+                    errorRanges: points.map(({errorRange}) => errorRange),
+                    errorColumns: errors.map(({x, y, isDetected}) => ({x, y, color: isDetected ? color : faint}))
+                });
             }
-            const {points, errors} = reducePoints(allPoints, range.xMin, range.xMax, Math.floor(this.plotWidth));
-            const color = getColorForTheme(curve.color);
-            const faint = tinycolor(color).setAlpha(FAINT_OPACITY).toRgbString();
-            const data = points.map(({x, y}) => ({x, y}));
-            const common = {imageName: "", plotName: curve.name, data, order: curve === selectedCurve ? 0 : 1};
-            if (plotType !== PlotType.POINTS) {
-                // An arrow says only that the brightness is lower, so the line leaves it out.
-                plots.set(`${curve.id}-line`, {...common, data: data.filter((_, i) => !points[i].isUpperLimit), type: plotType, borderColor: color, borderWidth: lineWidth, order: 2});
-            }
-            plots.set(`${curve.id}`, {
-                ...common,
-                type: PlotType.POINTS,
-                borderColor: color,
-                pointRadius: pointSize,
-                pointColors: points.map(({isDetected, isUpperLimit}) => (isDetected || isUpperLimit ? color : faint)),
-                upperLimits: points.map(({isUpperLimit}) => isUpperLimit),
-                errorRanges: points.map(({errorRange}) => errorRange),
-                errorColumns: errors.map(({x, y, isDetected}) => ({x, y, color: isDetected ? color : faint}))
-            });
         }
         return plots;
     }
@@ -300,18 +312,64 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         );
     }
 
-    private renderCurveList() {
-        const {curves, selectedCurve, selectCurve, removeCurve} = this.widgetStore;
+    /** With several curves, the color is that of the curve, and the shape that of the band. With one, each band has a color too. */
+    private styleOf(curve: LightCurve, band: Band): {color: string; shape: PointShape} {
+        const {curves, bands} = this.widgetStore;
+        return {color: curves.length > 1 || bands.length === 1 ? curve.color : band.color, shape: bands.length === 1 ? PointShape.Circle : band.shape};
+    }
+
+    /** The labels of the curves and of the bands, in one row */
+    private renderLabels() {
+        const {widgetStore, isNarrow} = this;
+        const {curves, selectedCurve, selectCurve, removeCurve, bands} = widgetStore;
+        const [hasCurves, hasBands] = [curves.length > 1, bands.length > 1];
+        if (!hasCurves && !hasBands) {
+            return null;
+        }
+        const {isDarkTheme} = AppStore.Instance;
+        const neutral = isDarkTheme ? Colors.GRAY4 : Colors.GRAY1;
+        const unit = isNarrow ? bands.find(band => band.unit)?.unit : undefined;
         return (
-            curves.length > 1 && (
-                <div className="light-curve-list">
-                    {curves.map(curve => (
-                        <Tag key={curve.id} minimal={curve !== selectedCurve} interactive={true} onClick={() => selectCurve(curve)} onRemove={() => removeCurve(curve)} data-testid="light-curve-tag">
-                            <Icon icon="full-circle" size={10} color={getColorForTheme(curve.color)} /> {this.isNarrow ? this.widgetStore.shortNameOf(curve) : curve.name}
+            <div className="light-curve-list">
+                {hasCurves &&
+                    curves.map(curve => (
+                        <Tag
+                            key={curve.id}
+                            minimal={curve !== selectedCurve}
+                            interactive={true}
+                            title={`${curve.name}. Click to choose this curve for the toolbar and the settings`}
+                            onClick={() => selectCurve(curve)}
+                            onRemove={() => removeCurve(curve)}
+                            data-testid="light-curve-tag"
+                        >
+                            <PointShapeIcon shape={PointShape.Circle} color={getColorForTheme(curve.color)} /> {isNarrow ? widgetStore.shortNameOf(curve) : curve.name}
                         </Tag>
                     ))}
-                </div>
-            )
+                {hasCurves && hasBands && <span className="light-curve-list-divider" />}
+                {hasBands &&
+                    bands.map(band => {
+                        const isHidden = widgetStore.isBandHidden(band);
+                        return (
+                            <Tag
+                                key={band.key}
+                                className={classNames("light-curve-band", {"is-hidden": isHidden})}
+                                minimal={true}
+                                interactive={true}
+                                title={`Click to ${isHidden ? "show" : "hide"} this band`}
+                                aria-pressed={!isHidden}
+                                onClick={() => widgetStore.toggleBand(band)}
+                                data-testid="light-curve-band"
+                            >
+                                <PointShapeIcon shape={band.shape} color={isHidden || hasCurves ? neutral : getColorForTheme(band.color)} />{" "}
+                                <span>
+                                    {band.label}
+                                    {isNarrow ? "" : band.unit}
+                                </span>
+                            </Tag>
+                        );
+                    })}
+                {unit && hasBands && <span className="light-curve-list-unit">{unit.trim()}</span>}
+            </div>
         );
     }
 
@@ -320,9 +378,10 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         return this.plotWidth > 0 && this.plotWidth < LEAST_WIDE;
     }
 
-    /** Which curve the lines below the plot are for. Empty if there is only one */
-    private nameOf(curve: LightCurve): string {
-        return this.widgetStore.curves.length > 1 ? this.widgetStore.shortNameOf(curve) : "";
+    /** Which curve and which band the lines below the plot are for. Empty if there is only one */
+    private nameOf(curve: LightCurve, sample?: LightCurveSample): string {
+        const {widgetStore} = this;
+        return [widgetStore.curves.length > 1 ? widgetStore.shortNameOf(curve) : "", sample ? widgetStore.bandNameOf(sample) : ""].filter(part => part).join(", ");
     }
 
     /** The first line below the plot */
@@ -333,6 +392,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         }
         const {curve, sample} = reading;
         const {element, value, error, unit, problem} = sample;
+        const band = widgetStore.bandOf(sample);
         const {unit: shownUnit, factor} = unit === widgetStore.unit ? widgetStore.displayUnit : {unit, factor: 1};
         const totalError = widgetStore.totalErrorOf(sample);
         const measured =
@@ -341,27 +401,28 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 : `${formatMeasured(value * factor, totalError === undefined ? undefined : totalError * factor)} ${FormatIntensityUnit(shownUnit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
         const parts = [
             widgetStore.timeTextOf(element),
-            this.nameOf(curve),
+            this.nameOf(curve, sample),
             measured,
             reading.point?.isDetected === false ? `below ${widgetStore.detectionLimit} sigma` : "",
             value !== undefined && hasMuchLeft(sample) ? "does not look like a single point" : "",
-            widgetStore.hiddenKeys.has(keyOfElement(element)) ? "hidden" : "",
+            widgetStore.hiddenKeys.has(keyOfElement(element)) || (band && widgetStore.isBandHidden(band)) ? "hidden" : "",
             this.isNarrow ? "" : element.frame.filename
         ];
         return <span>{parts.filter(part => part).join(" · ")}</span>;
     }
 
-    /** The mean of the curve of the first line, and how much it changes */
+    /** The mean of the curve and the band of the first line, and how much it changes */
     private renderVariability() {
         const {widgetStore} = this;
-        const curve = this.reading?.curve ?? widgetStore.selectedCurve;
-        const variability = widgetStore.variabilityOf(curve);
+        const {curve, sample} = this.reading ?? {curve: widgetStore.selectedCurve};
+        const band = (sample && widgetStore.bandOf(sample)) ?? widgetStore.bands.at(0);
+        const variability = band && widgetStore.variabilityOf(curve, band);
         if (!variability) {
             return null;
         }
         const {count, mean, scatter, eta} = variability;
         const {unit, factor} = widgetStore.displayUnit;
-        const name = this.isNarrow ? "" : this.nameOf(curve);
+        const name = this.isNarrow ? "" : this.nameOf(curve, sample);
         return (
             <span className="light-curve-variability" data-testid="light-curve-variability">
                 {name && `${name}: `}
@@ -385,6 +446,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     /** The second line below the plot */
     private renderStatus() {
         const {warnings} = this.widgetStore;
+        const name = this.nameOf(this.widgetStore.selectedCurve);
         return (
             <div className="light-curve-status">
                 {warnings.length > 0 && (
@@ -392,7 +454,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                         content={
                             <ul className="light-curve-warnings">
                                 {warnings.map(warning => (
-                                    <li key={warning}>{warning}</li>
+                                    <li key={warning}>{name ? `${name}: ${warning}` : warning}</li>
                                 ))}
                             </ul>
                         }
@@ -415,6 +477,9 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const {unit, factor} = displayUnit;
         if (!range) {
             const isRunning = selectedCurve.progress !== undefined;
+            if (!isRunning && widgetStore.bands.length && widgetStore.bands.every(band => widgetStore.isBandHidden(band))) {
+                return <NonIdealState icon="eye-off" title="All bands are hidden" description="Click a label above to show its band." />;
+            }
             if (!isRunning && widgetStore.curves.some(curve => widgetStore.pointsOf(curve).length)) {
                 return <NonIdealState icon="timeline-line-chart" title="No value above 0" description="A logarithmic axis cannot show values of 0 and below." />;
             }
@@ -462,7 +527,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         return (
             <div className="light-curve-widget" onMouseLeave={action(() => (this.cursor = undefined))}>
                 {this.renderToolbar()}
-                {this.renderCurveList()}
+                {this.renderLabels()}
                 <div className="light-curve-progress">{progress !== undefined && <ProgressBar value={progress} intent="primary" />}</div>
                 <ResizeDetector onResize={this.handleResized} throttleTime={UPDATE_DELAY}>
                     <div className="light-curve-plot">{this.renderPlot()}</div>

@@ -5,7 +5,8 @@ import type {LightCurveWidgetStore} from "stores/Widgets";
 
 /** A button that shows how the selected curve is measured, and its warnings in full */
 export const LightCurveDetailsComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
-    const {details, warnings} = widgetStore;
+    const {details, warnings, curves, selectedCurve} = widgetStore;
+    const name = curves.length > 1 ? `${widgetStore.shortNameOf(selectedCurve)}: ` : "";
     if (!details.length) {
         return null;
     }
@@ -22,7 +23,10 @@ export const LightCurveDetailsComponent = observer(({widgetStore}: {widgetStore:
             {warnings.map(warning => (
                 <div key={warning} className="warning">
                     <Icon icon="warning-sign" intent="warning" size={14} />
-                    <span>{warning}</span>
+                    <span>
+                        {name}
+                        {warning}
+                    </span>
                 </div>
             ))}
         </div>

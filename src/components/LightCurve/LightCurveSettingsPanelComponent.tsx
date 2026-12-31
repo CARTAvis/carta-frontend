@@ -1,11 +1,12 @@
 import * as React from "react";
-import {FormGroup, H6, HTMLSelect, Icon, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
+import {FormGroup, H6, HTMLSelect, InputGroup, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow, TimeSettingsComponent} from "components/Shared";
-import {HelpType, LineSettings, PlotType} from "enums";
+import {HelpType, LineSettings, PlotType, PointShape} from "enums";
 import {FormatIntensityUnit} from "models";
 import {type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps, WidgetsStore} from "stores";
+import {BandMode} from "stores/LightCurve/bands";
 import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing} from "stores/LightCurve/measurement";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, type LightCurveWidgetStore, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL} from "stores/Widgets";
 import {getColorForTheme} from "utilities";
@@ -13,6 +14,7 @@ import {getColorForTheme} from "utilities";
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
 import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
+import {PointShapeIcon} from "./PointShapeIcon";
 import {parseOptionalNumber, parsePercent} from "./samplesTable";
 
 import "./LightCurveSettingsPanelComponent.scss";
@@ -26,6 +28,9 @@ const TIME_FORMATS: {value: LightCurveTimeFormat; label: string}[] = [
     {value: LightCurveTimeFormat.Index, label: "Index"}
 ];
 
+/** A keyword of FITS with a hierarchy can be this long. */
+const MAX_KEYWORD_LENGTH = 80;
+
 const SETTINGS_KINDS = {
     [LightCurveTimeFormat.Auto]: "automatic",
     [LightCurveTimeFormat.Date]: "date",
@@ -33,6 +38,20 @@ const SETTINGS_KINDS = {
     [LightCurveTimeFormat.Jd]: "number",
     [LightCurveTimeFormat.Relative]: "relative"
 } as const;
+
+/** The keyword counts after Enter or when the field loses the focus. An empty text brings the old one back. */
+const KeywordInputComponent = ({value, onChange}: {value: string; onChange: (keyword: string) => void}) => {
+    // Undefined while the user does not type
+    const [typed, setTyped] = React.useState<string>();
+    const commit = () => {
+        const keyword = typed?.trim().toUpperCase();
+        if (keyword && keyword !== value) {
+            onChange(keyword);
+        }
+        setTyped(undefined);
+    };
+    return <InputGroup value={typed ?? value} maxLength={MAX_KEYWORD_LENGTH} aria-label="Keyword" onValueChange={setTyped} onBlur={commit} onKeyDown={ev => ev.key === "Enter" && commit()} data-testid="light-curve-band-keyword" />;
+};
 
 /** Chooses the curve whose settings are shown. With one curve, it only tells its name. */
 export const CurveChoiceComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
@@ -51,7 +70,7 @@ export const CurveChoiceComponent = observer(({widgetStore}: {widgetStore: Light
     }
     return (
         <p className="light-curve-settings-curve">
-            Settings of the curve <Icon icon="full-circle" size={8} color={getColorForTheme(selectedCurve.color)} /> <b>{selectedCurve.name}</b>
+            Settings of the curve <PointShapeIcon shape={PointShape.Circle} color={getColorForTheme(selectedCurve.color)} /> <b>{selectedCurve.name}</b>
         </p>
     );
 });
@@ -278,6 +297,25 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                             )}
                             {isLogarithmic && <p className="light-curve-settings-note">A logarithmic axis always has arrows.</p>}
                         </>
+                    )}
+                    <H6 className="light-curve-settings-section">Bands</H6>
+                    <FormGroup label="Divide into bands" inline={true}>
+                        <HTMLSelect
+                            value={widgetStore.bandMode}
+                            options={[
+                                {value: BandMode.Automatic, label: "Automatic"},
+                                {value: BandMode.None, label: "None"},
+                                {value: BandMode.Keyword, label: "Header keyword"}
+                            ]}
+                            title="Automatic: by the frequency, or by the keyword FILTER of images without a frequency"
+                            onChange={ev => widgetStore.setBandMode(ev.currentTarget.value as BandMode)}
+                            data-testid="light-curve-band-mode"
+                        />
+                    </FormGroup>
+                    {widgetStore.bandMode === BandMode.Keyword && (
+                        <FormGroup label="Keyword" inline={true}>
+                            <KeywordInputComponent value={widgetStore.bandKeyword} onChange={widgetStore.setBandKeyword} />
+                        </FormGroup>
                     )}
                     <H6 className="light-curve-settings-section">Points and lines</H6>
                     <FormGroup label="Line style" inline={true}>
