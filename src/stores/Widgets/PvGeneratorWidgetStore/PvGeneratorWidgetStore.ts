@@ -25,7 +25,7 @@ import {length2D, toFixed} from "utilities";
 import {ACTIVE_FILE_ID, RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
 
 /** The settings of a PV request, by the IDs of this session. */
-interface PvRequestSettings {
+export interface PvRequestSettings {
     fileId: number;
     regionId: number;
     width: number;
@@ -153,7 +153,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     }
 
     /** Returns the size of the cube that a preview of these settings reads, in GB, or nothing when it cannot be estimated. */
-    private static estimateCubeSize(frame: FrameStore, channelIndexMin: number, channelIndexMax: number, previewRegionId: number, xyRebin: number, zRebin: number): number | undefined {
+    static estimateCubeSize(frame: FrameStore, channelIndexMin: number, channelIndexMax: number, previewRegionId: number, xyRebin: number, zRebin: number): number | undefined {
         if (!frame.frameInfo.fileInfoExtended) {
             return undefined;
         }
@@ -395,6 +395,16 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         this.previewFrame = frame;
     };
 
+    /** Keeps the request of a preview that a script asks for itself, so that a workspace saves it with the preview. */
+    @action setPreviewRequest = (request: PvRequestSettings) => {
+        this.previewRequest = request;
+    };
+
+    /** The request of the preview, as it was last sent. */
+    get sentPreviewRequest(): PvRequestSettings | undefined {
+        return this.previewRequest;
+    }
+
     @action setPvCutRegionId = (regionId: number | null) => {
         this.pvCutRegionId = regionId;
     };
@@ -600,7 +610,9 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             return [`the PV preview needs about ${cubeSize} GB, more than the PV preview cube size limit of ${limit} GB, so it was not made again. Raise the limit in Preferences > Performance to make it`];
         }
         const cut = request ? frame?.getRegion(request.regionId) : this.effectiveRegion;
-        if (!frame || cut?.regionType !== CARTA.RegionType.LINE) {
+        // A script can preview a polyline too.
+        const isCut = cut?.regionType === CARTA.RegionType.LINE || (!!request && cut?.regionType === CARTA.RegionType.POLYLINE);
+        if (!frame || !isCut) {
             return ["the line region of the PV preview was not restored, so the preview was not made again"];
         }
         if (request) {

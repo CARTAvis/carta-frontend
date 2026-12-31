@@ -475,6 +475,22 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
     });
 
+    test("saves the request that a script made the preview with, and makes the preview of a polyline again", async () => {
+        const {store, appStore, previewFrame} = createSession(1);
+        appStore.activeFrame.getRegion(1)!.regionType = CARTA.RegionType.POLYLINE;
+        store.setPreviewRequest({fileId: 3, regionId: 1, width: 5, spectralRange: {min: 2, max: 8}, reverse: true, previewRegionId: -1, xyRebin: 2, zRebin: 1});
+        store.setPreviewFrame(previewFrame as never);
+
+        const config = store.toWorkspaceConfig({imageIdOf: () => 1});
+        expect(config.preview?.request).toEqual({imageId: 1, regionId: 1, width: 5, channels: [2, 8], reverse: true, previewRegionId: -1, xyRebin: 2, zRebin: 1});
+
+        store.setPreviewFrame(null);
+        const reader = {fileIdOf: () => 3, regionIdOf: (_imageId: number | undefined, regionId: number) => regionId, wasActiveImageRestored: () => true};
+        store.applyWorkspaceConfig(config, reader as never);
+        expect(await store.restoreWorkspaceResult(config)).toEqual([]);
+        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[0]).toMatchObject({regionId: 1, width: 5, spectralRange: {min: 2, max: 8}, reverse: true});
+    });
+
     test("saves the plane that the cube showed when the preview was asked for, and keeps the saved plane after a restore", async () => {
         const {store, appStore} = createSession(1);
         const cube = appStore.activeFrame as unknown as {requiredChannel: number; requiredStokes: number};

@@ -333,6 +333,7 @@ function createSession() {
             nameRestoredWidgetTabs: rs.fn((_plotWidgets?: unknown): void => {}),
             restorePlotWidgetResults: rs.fn((_plotWidgets?: unknown, _isWanted?: () => boolean): Promise<unknown[]> => Promise.resolve([]))
         },
+        scripting: {restorePvPreviewGenerators: rs.fn((_plotWidgets?: unknown) => rs.fn())},
         layoutStore: {
             isComponentHidden: rs.fn((_component: string) => false),
             layoutExists: rs.fn((_name: string) => true),
@@ -2054,6 +2055,11 @@ describe("WorkspaceRestorer", () => {
             calls.push("restorePlotWidgetResults");
             return Promise.resolve([queryIssue]);
         });
+        // The PV previews of scripts have no widget in the layout. Their stores are made before the widgets are restored.
+        appStore.scripting.restorePvPreviewGenerators.mockImplementationOnce(() => {
+            calls.push("restorePvPreviewGenerators");
+            return rs.fn(() => calls.push("removeUnusedPvPreviewGenerators"));
+        });
 
         const restorer = new WorkspaceRestorer(createWorkspace({layout: LAYOUT, plotWidgets}), WorkspaceRestorer.claimGeneration());
         const generator = restorer.restore();
@@ -2067,13 +2073,15 @@ describe("WorkspaceRestorer", () => {
 
         // The results of online queries are fetched again last, and their problems are reported.
         // The tabs are named after what the widgets show, also the tabs that are not mounted.
-        expect(calls.filter(call => call.startsWith("applyLayout") || call.startsWith("restorePlot") || call === "nameRestoredWidgetTabs")).toEqual([
+        expect(calls.filter(call => call.startsWith("applyLayout") || call.startsWith("restorePlot") || call.includes("PvPreviewGenerators") || call === "nameRestoredWidgetTabs")).toEqual([
             "applyLayout",
+            "restorePvPreviewGenerators",
             "restorePlotWidgetBindings",
             "restorePlotWidgets",
             "restorePlotWidgetViews",
             "nameRestoredWidgetTabs",
-            "restorePlotWidgetResults"
+            "restorePlotWidgetResults",
+            "removeUnusedPvPreviewGenerators"
         ]);
         expect(step.value).toContainEqual(queryIssue);
         expect(didSettleBeforeTheRest).toBe(true);
