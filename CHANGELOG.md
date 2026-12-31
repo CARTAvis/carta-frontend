@@ -91,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the missing line breaks in text copied from the header, and the box around a short list of the file information, which was lower than that around a long one.
 * Fixed the First, Last and Play buttons of the Animator, which could go back to an earlier choice when two channels or polarizations were chosen quickly before.
 * Fixed the Query button of the spectral line query, which was out of view in a narrow window.
 * Fixed thin lines between the tiles of an image at some zoom levels.

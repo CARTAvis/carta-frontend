@@ -15,6 +15,38 @@ import {exportTxtFile} from "utilities";
 
 import "./FileInfoComponent.scss";
 
+/** The number of rows to keep outside the visible part, so that a selection can go on while the list scrolls. */
+const OVERSCAN_COUNT = 1000;
+
+/**
+ * Copies the selected rows with a line break between them. The rows have an absolute position, and the browser
+ * puts no line break between such elements.
+ */
+const HandleHeaderCopy = (ev: React.ClipboardEvent<HTMLElement>) => {
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || selection.isCollapsed) {
+        return;
+    }
+    const range = selection.getRangeAt(0);
+    const lines = [...ev.currentTarget.querySelectorAll("[data-header-row]")]
+        .filter(row => range.intersectsNode(row))
+        .map(row => {
+            const part = document.createRange();
+            part.selectNodeContents(row);
+            if (part.comparePoint(range.startContainer, range.startOffset) === 0) {
+                part.setStart(range.startContainer, range.startOffset);
+            }
+            if (part.comparePoint(range.endContainer, range.endOffset) === 0) {
+                part.setEnd(range.endContainer, range.endOffset);
+            }
+            return part.toString().trimEnd();
+        });
+    if (lines.length > 0) {
+        ev.clipboardData.setData("text/plain", lines.join("\n"));
+        ev.preventDefault();
+    }
+};
+
 @observer
 export class FileInfoComponent extends React.Component<{
     infoTypes: FileInfoType[];
@@ -401,16 +433,16 @@ export class FileInfoComponent extends React.Component<{
             const header = entries[index];
             if (this.isSearchOpened && this.props.selectedTab === FileInfoType.IMAGE_HEADER && this.searchString !== "") {
                 return (
-                    <div style={style} className="header-entry">
+                    <div style={style} className="header-entry" data-header-row>
                         {this.highlightString(index, header.name, header.value, header.comment)}
                     </div>
                 );
             } else {
                 if (header.name === "END") {
-                    return <div style={style} className="header-name">{`${header.name}`}</div>;
+                    return <div style={style} className="header-name" data-header-row>{`${header.name}`}</div>;
                 } else {
                     return (
-                        <div style={style} className="header-entry" data-testid={"header-entry-" + index}>
+                        <div style={style} className="header-entry" data-header-row data-testid={"header-entry-" + index}>
                             <span className="header-name">{header.name}</span>
                             <span className="header-value"> = {`${header.value}`}</span>
                             {header.comment && <span className="header-comment"> / {header.comment} </span>}
@@ -421,7 +453,18 @@ export class FileInfoComponent extends React.Component<{
         };
 
         const numHeaders = entries?.length || 0;
-        return <List className={classNames("header-list", Classes.CODE_BLOCK)} rowComponent={renderHeaderRow} rowCount={numHeaders} rowHeight={18} rowProps={{} as any} listRef={this.listRef as any} />;
+        return (
+            <List
+                className={classNames("header-list", Classes.CODE_BLOCK)}
+                rowComponent={renderHeaderRow}
+                rowCount={numHeaders}
+                rowHeight={18}
+                rowProps={{} as any}
+                overscanCount={OVERSCAN_COUNT}
+                onCopy={HandleHeaderCopy}
+                listRef={this.listRef as any}
+            />
+        );
     };
 
     private renderHeaderToolbar = () => {
