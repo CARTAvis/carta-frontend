@@ -2,7 +2,7 @@
 
 # Class: AboutDialogComponent
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L15)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:15](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L15)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:15](htt
 new AboutDialogComponent(props): AboutDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L32)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L32)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:32](htt
 isExtendExternalServices: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L22)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:22](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L22)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:22](htt
 isExtendUsefulLinks: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L21)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:21](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L21)
 
 ## Methods
 
@@ -60,7 +60,7 @@ Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:21](htt
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L37)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:37](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L37)
 
 #### Returns
 
@@ -74,7 +74,7 @@ Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:37](htt
 toggleExtendExternalServices(): void;
 ```
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L28)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L28)
 
 #### Returns
 
@@ -88,7 +88,7 @@ Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:28](htt
 toggleExtendUsefulLinks(): void;
 ```
 
-Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L24)
+Defined in: [src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx:24](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Dialogs/AboutDialog/AboutDialogComponent.tsx#L24)
 
 #### Returns
 

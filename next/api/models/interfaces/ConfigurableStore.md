@@ -2,7 +2,7 @@
 
 # Interface: ConfigurableStore\<TConfig, TInput>
 
-Defined in: [src/models/Config/ConfigurableStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/models/Config/ConfigurableStore.ts#L14)
+Defined in: [src/models/Config/ConfigurableStore.ts:14](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/Config/ConfigurableStore.ts#L14)
 
 A store whose state can be saved as a config and applied again.
 
@@ -28,7 +28,7 @@ validates the config.
 applyConfig(config): void;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/models/Config/ConfigurableStore.ts#L16)
+Defined in: [src/models/Config/ConfigurableStore.ts:16](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/Config/ConfigurableStore.ts#L16)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [src/models/Config/ConfigurableStore.ts:16](https://github.com/CARTA
 toConfig(): TConfig;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/models/Config/ConfigurableStore.ts#L15)
+Defined in: [src/models/Config/ConfigurableStore.ts:15](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/Config/ConfigurableStore.ts#L15)
 
 #### Returns
 

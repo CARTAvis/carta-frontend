@@ -2,7 +2,7 @@
 
 # Interface: PopoverSettingsComponentProps
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:6](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L6)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:6](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L6)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:
 children?: any;
 ```
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L11)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:11](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L11)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:
 contentWidth: number;
 ```
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L8)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:8](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L8)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:
 isOpen: boolean;
 ```
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:7](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L7)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:7](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L7)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:
 onHideClicked?: () => void;
 ```
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L10)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:10](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L10)
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:
 onShowClicked?: () => void;
 ```
 
-Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L9)
+Defined in: [src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx:9](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/Shared/PopoverSettings/PopoverSettingsComponent.tsx#L9)
 
 #### Returns
 

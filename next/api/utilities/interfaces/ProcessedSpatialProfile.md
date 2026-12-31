@@ -2,7 +2,7 @@
 
 # Interface: ProcessedSpatialProfile
 
-Defined in: [src/utilities/Processed/Processed.ts:7](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/utilities/Processed/Processed.ts#L7)
+Defined in: [src/utilities/Processed/Processed.ts:7](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/Processed/Processed.ts#L7)
 
 ## Extends
 
@@ -16,4 +16,4 @@ Defined in: [src/utilities/Processed/Processed.ts:7](https://github.com/CARTAvis
 values: Float32Array<ArrayBufferLike> | null;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:8](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/utilities/Processed/Processed.ts#L8)
+Defined in: [src/utilities/Processed/Processed.ts:8](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/Processed/Processed.ts#L8)

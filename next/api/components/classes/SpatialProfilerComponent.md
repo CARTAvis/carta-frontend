@@ -2,7 +2,7 @@
 
 # Class: SpatialProfilerComponent
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L26)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L26)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:26](htt
 new SpatialProfilerComponent(props): SpatialProfilerComponent;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:325](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L325)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:327](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L327)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:325](ht
 autoScaleHorizontalMax: number = 1;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L51)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:51](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L51)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:51](htt
 autoScaleHorizontalMin: number = 0;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L50)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:50](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L50)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:50](htt
 height: number = 250;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L47)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:47](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L47)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:47](htt
 onGraphCursorMoved: any;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:568](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L568)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:574](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L574)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:568](ht
 width: number = 650;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L46)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:46](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L46)
 
 ## Accessors
 
@@ -92,7 +92,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:46](htt
 get exportHeader(): string[];
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:277](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L277)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:279](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L279)
 
 ##### Returns
 
@@ -108,7 +108,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:277](ht
 get frame(): FrameStore | undefined;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L69)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L69)
 
 ##### Returns
 
@@ -131,7 +131,7 @@ get lineAxis():
   | null;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:286](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L286)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:288](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L288)
 
 ##### Returns
 
@@ -153,7 +153,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:286](ht
 get nearestCursorPoint(): Point2D | null;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:297](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L297)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:299](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L299)
 
 ##### Returns
 
@@ -183,7 +183,7 @@ get plotData():
   | null;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:77](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L77)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:77](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L77)
 
 ##### Returns
 
@@ -219,7 +219,7 @@ get pointInfo():
   | null;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:304](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L304)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:306](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L306)
 
 ##### Returns
 
@@ -243,7 +243,7 @@ get profileStore():
   | undefined;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:57](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L57)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:57](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L57)
 
 ##### Returns
 
@@ -260,7 +260,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:57](htt
 get widgetStore(): SpatialProfileWidgetStore;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L53)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:53](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L53)
 
 ##### Returns
 
@@ -276,7 +276,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:53](htt
 get static WidgetConfig(): DefaultWidgetConfig;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L27)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:27](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L27)
 
 ##### Returns
 
@@ -290,7 +290,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:27](htt
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:381](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L381)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:383](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L383)
 
 #### Returns
 
@@ -304,7 +304,7 @@ Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:381](ht
 render(): any;
 ```
 
-Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:572](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L572)
+Defined in: [src/components/SpatialProfiler/SpatialProfilerComponent.tsx:578](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/components/SpatialProfiler/SpatialProfilerComponent.tsx#L578)
 
 #### Returns
 
