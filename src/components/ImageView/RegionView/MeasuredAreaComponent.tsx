@@ -18,8 +18,6 @@ interface MeasuredAreaComponentProps {
     stageRef: any;
 }
 
-/** The ring of the noise, in FWHM of the beam */
-const NOISE_RING = [2, 5];
 const POINT_COUNT = 60;
 const ARCSEC = Math.PI / 648000;
 
@@ -77,7 +75,7 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
             }
             const center = {x: position.x ?? 0, y: position.y ?? 0};
             const color = getColorForTheme(selectedCurve.color);
-            return [selectedCurve.fitRadius, ...NOISE_RING].map((radius, i) => {
+            return [selectedCurve.fitRadius, ...selectedCurve.noiseRing].map((radius, i) => {
                 const points = ellipseOfBeam(wcs, center, beam, radius).map(point => transformedImageToCanvasPos(point, frame, width, height, stageRef.current));
                 const isShown = points.every(({x, y}) => isFinite(x) && isFinite(y));
                 return (

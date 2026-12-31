@@ -23,14 +23,25 @@ export const LIGHT_CURVE_STATISTICS: readonly {value: CARTA.StatsType; label: st
 /** The radius in which a point source is fitted, in FWHM of the beam */
 export const DEFAULT_FIT_RADIUS = 1.5;
 export const MIN_FIT_RADIUS = 0.5;
-/** The noise is measured from this distance on, so the pixels of the fit are not among those of the noise. */
+/** Farther out, there is nothing of the source left, but more of its neighbours. */
 export const MAX_FIT_RADIUS = 2;
+
+/** Where the ring for the noise begins and ends, in FWHM of the beam */
+export type NoiseRing = readonly [inner: number, outer: number];
+export const DEFAULT_NOISE_RING: NoiseRing = [2, 5];
+export const MAX_NOISE_RADIUS = 20;
+
+/** Whether the ring is outside of the fitted pixels, so that the source is not in the noise */
+export function isNoiseRing([inner, outer]: NoiseRing, fitRadius: number): boolean {
+    return inner >= fitRadius && inner < outer && outer <= MAX_NOISE_RADIUS;
+}
 
 /** Frequencies that differ by more than this part can make a source of constant brightness look variable. */
 const MAX_FREQUENCY_DIFFERENCE = 0.01;
 /** What is left after the fit is more than the noise, and more than a small part of the source. The last one is for bright sources, where the errors of the beam are always more than the noise. */
 const MAX_RESIDUAL_RATIO = 1.5;
 const MAX_RESIDUAL_PART = 0.02;
+const NO_SINGLE_POINT = "source does not look like a single point, so its value can be wrong. There may be another source nearby, the position may be wrong, or the source may be extended.";
 /** A warning names so many times at most. */
 const MAX_LISTED_TIMES = 3;
 /** The backend takes the position from times with this S/N or more. */
@@ -89,6 +100,7 @@ export interface LightCurveSettings {
     coordinate: string;
     method: LightCurveMethod;
     fitRadius: number;
+    noiseRing: NoiseRing;
     isBackgroundFitted: boolean;
     /** Whether the backend finds the position of a point source in the region. If not, it is the center of the region. */
     isPositionFitted: boolean;
@@ -102,7 +114,7 @@ export interface LightCurveSettings {
  */
 export function calculationOf(
     elements: readonly TimeSeriesElement[],
-    {region, owner, coordinate, method: chosenMethod, fitRadius, isBackgroundFitted, isPositionFitted}: LightCurveSettings,
+    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, isBackgroundFitted, isPositionFitted}: LightCurveSettings,
     channelOf: (frame: FrameStore) => number = frame => frame.requiredChannel
 ): {images: ImageOfRequest[]; message: CARTA.LightCurveCalculation.$Properties; key: string} {
     const images: ImageOfRequest[] = [];
@@ -121,7 +133,8 @@ export function calculationOf(
         keys.push(JSON.stringify([frame.id, channel, stokes, positions, times, frame.masks]));
     }
     const shape = regionShapeMessageOf(region, owner);
-    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, isBackgroundFitted, isPositionFitted: isPositionFitted && canFitPosition(region)}} : {statistics: {}};
+    const [min, max] = noiseRing;
+    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isPositionFitted && canFitPosition(region)}} : {statistics: {}};
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
 }
 
@@ -241,7 +254,7 @@ export function measurementWarningsOf(method: LightCurveMethod, samples: readonl
         if (position?.otherCount) {
             warnings.push(`${timesText(position.otherCount)} with the brightest source at another place in the region. The curve is that of the common position.`);
         }
-        warn(measured.filter(hasMuchLeft), times => `At ${times}, the source does not look like a single point, so its value can be wrong. There may be another source nearby, the position may be wrong, or the source may be extended.`);
+        warn(measured.filter(hasMuchLeft), times => `At ${times}, the ${NO_SINGLE_POINT}`);
         warn(
             measured.filter(({error}) => error === undefined),
             times => `${times} without an error, because there are too few pixels around the source.`
@@ -277,6 +290,17 @@ export function rangeOf(values: readonly number[]): [number, number] {
 export function hasMuchLeft({point}: LightCurveSample): boolean {
     const {residualRatio, rms, peak} = point?.pointSource ?? {};
     return residualRatio != null && rms != null && residualRatio > MAX_RESIDUAL_RATIO && residualRatio * rms > MAX_RESIDUAL_PART * Math.abs(peak ?? 0);
+}
+
+/** What the user should know about one value, or why there is none. Undefined if it is as it should be */
+export function noteOf(sample: LightCurveSample): string | undefined {
+    if (sample.value === undefined) {
+        return sample.problem;
+    }
+    if (sample.isOutdated) {
+        return "This value is from before the last change, until the new measurement is done.";
+    }
+    return hasMuchLeft(sample) ? `The ${NO_SINGLE_POINT}` : undefined;
 }
 
 /** Whether a region has an inside, or is a point. The backend measures no annotation. */

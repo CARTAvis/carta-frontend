@@ -951,6 +951,8 @@ export interface WorkspaceLightCurve {
     coordinate?: string;
     /** In FWHM of the beam */
     fitRadius?: number;
+    /** Where the ring for the noise begins and ends, in FWHM of the beam. The default is 2 to 5. */
+    noiseRing?: [number, number];
     backgroundFitted?: boolean;
     /** Whether the position of the source is found from the images. If not, it is the center of the region. The default is true. */
     positionFitted?: boolean;

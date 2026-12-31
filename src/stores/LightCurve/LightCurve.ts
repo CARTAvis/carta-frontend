@@ -11,6 +11,7 @@ import {
     calculationOf,
     canFitPosition,
     DEFAULT_FIT_RADIUS,
+    DEFAULT_NOISE_RING,
     type ImageOfRequest,
     isMeasurable,
     keyOfElement,
@@ -21,6 +22,7 @@ import {
     LightCurveReceiver,
     type LightCurveSample,
     type Measurement,
+    type NoiseRing,
     sampleOf
 } from "./measurement";
 
@@ -40,7 +42,7 @@ interface Wish {
     message: CARTA.LightCurveCalculation.$Properties;
 }
 
-type LightCurveChange = Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "isBackgroundFitted" | "isPositionFitted">>;
+type LightCurveChange = Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "noiseRing" | "isBackgroundFitted" | "isPositionFitted">>;
 
 /** One curve: a region, a way to measure it, and a polarization, over the times that the time slider goes through. */
 export class LightCurve {
@@ -50,6 +52,7 @@ export class LightCurve {
     /** Such as "Iz". "z" is the one that the active image shows */
     @observable coordinate: string = "z";
     @observable fitRadius: number = DEFAULT_FIT_RADIUS;
+    @observable.ref noiseRing: NoiseRing = DEFAULT_NOISE_RING;
     @observable isBackgroundFitted: boolean = false;
     /** Whether the position of a point source is looked for in the region. If not, it is the center of the region. */
     @observable isPositionFitted: boolean = true;
@@ -168,6 +171,7 @@ export class LightCurve {
             coordinate: this.effectiveCoordinate,
             method: this.method,
             fitRadius: this.fitRadius,
+            noiseRing: this.noiseRing,
             isBackgroundFitted: this.isBackgroundFitted,
             isPositionFitted: this.isPositionFitted
         });

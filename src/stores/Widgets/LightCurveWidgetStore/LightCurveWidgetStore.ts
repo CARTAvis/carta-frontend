@@ -16,7 +16,20 @@ import {
 } from "models";
 import {AppStore, TimeSeriesStore} from "stores";
 import {LightCurve} from "stores/LightCurve/LightCurve";
-import {keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, listTimes, MAX_FIT_RADIUS, measurementWarningsOf, MIN_FIT_RADIUS, rangeOf, timesText} from "stores/LightCurve/measurement";
+import {
+    DEFAULT_FIT_RADIUS,
+    isNoiseRing,
+    keyOfElement,
+    LIGHT_CURVE_STATISTICS,
+    LightCurveMethod,
+    type LightCurveSample,
+    listTimes,
+    MAX_FIT_RADIUS,
+    measurementWarningsOf,
+    MIN_FIT_RADIUS,
+    rangeOf,
+    timesText
+} from "stores/LightCurve/measurement";
 import {formatMjdUtcAsIso, toFixed} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
 
@@ -113,8 +126,8 @@ export class LightCurveWidgetStore
         if (this.curves.length >= MAX_LIGHT_CURVES) {
             return;
         }
-        const {regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted, isPositionFitted} = this.selectedCurve;
-        const curve = this.newCurve({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted, isPositionFitted});
+        const {regionId, method, statistic, coordinate, fitRadius, noiseRing, isBackgroundFitted, isPositionFitted} = this.selectedCurve;
+        const curve = this.newCurve({regionId, method, statistic, coordinate, fitRadius, noiseRing, isBackgroundFitted, isPositionFitted});
         this.curves.push(curve);
         this.selectedCurveId = curve.id;
     };
@@ -205,11 +218,12 @@ export class LightCurveWidgetStore
     };
 
     toWorkspaceConfig = (ids: WorkspaceIdWriter): WorkspaceLightCurveWidgetConfig => {
-        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, isBackgroundFitted, isPositionFitted}) => ({
+        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, noiseRing, isBackgroundFitted, isPositionFitted}) => ({
             ...(regionId > 0 ? {regionId} : {}),
             method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
             coordinate,
             fitRadius,
+            noiseRing: [noiseRing[0], noiseRing[1]] as [number, number],
             backgroundFitted: isBackgroundFitted,
             positionFitted: isPositionFitted
         }));
@@ -236,19 +250,21 @@ export class LightCurveWidgetStore
         const problems = new Set<string>();
         this.curves.forEach(curve => curve.cancel());
         this.curves = [];
-        for (const {regionId, method, coordinate, fitRadius, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted} of curves.slice(0, MAX_LIGHT_CURVES)) {
+        for (const {regionId, method, coordinate, fitRadius: savedRadius, noiseRing, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted} of curves.slice(0, MAX_LIGHT_CURVES)) {
             const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
             if (regionId !== undefined && restoredId === undefined) {
                 problems.add(REGION_NOT_RESTORED);
             }
             const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
+            const fitRadius = IsWithin(savedRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? savedRadius : DEFAULT_FIT_RADIUS;
             this.curves.push(
                 this.newCurve({
                     regionId: restoredId ?? RegionId.ACTIVE,
                     method: entry.method,
                     ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
                     ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
-                    ...(IsWithin(fitRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? {fitRadius} : {}),
+                    fitRadius,
+                    ...(Array.isArray(noiseRing) && noiseRing.length === 2 && isNoiseRing(noiseRing, fitRadius) ? {noiseRing} : {}),
                     isBackgroundFitted: isBackgroundFitted === true,
                     isPositionFitted: isPositionFitted !== false
                 })
@@ -382,7 +398,7 @@ export class LightCurveWidgetStore
 
     /** How the selected curve is measured, in one line. So a picture of the widget says it too. */
     @computed get summary(): string {
-        const {method, samples, fitRadius, isBackgroundFitted, position, region, regionName, polarizationName} = this.selectedCurve;
+        const {method, samples, fitRadius, noiseRing, isBackgroundFitted, position, region, regionName, polarizationName} = this.selectedCurve;
         if (!region) {
             return "";
         }
@@ -397,7 +413,7 @@ export class LightCurveWidgetStore
                       "beam of each image",
                       `fit within ${fitRadius} beams`,
                       isBackgroundFitted ? "background fitted" : "background 0",
-                      "errors from the noise nearby, without the calibration"
+                      `errors from the noise at ${noiseRing.join(" to ")} beams, without the calibration`
                   ]
                 : [`Pixels of ${regionName}`];
         const pale = this.pointsOf(this.selectedCurve).some(({isDetected}) => !isDetected) ? `pale: below ${DETECTION_LIMIT} sigma` : "";

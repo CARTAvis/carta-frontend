@@ -118,7 +118,7 @@ describe("LightCurve", () => {
         expect(request).toHaveBeenCalledTimes(1);
         const [message] = request.mock.calls[0] as any[];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
-        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: false, isPositionFitted: true});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: false, isPositionFitted: true});
         // In the order of time. The place on the time axis is not sent as a fixed one.
         expect(message.images).toEqual([
             {plane: {fileId: 2, channel: 5, stokes: {index: 0}}, positions: [{axis: 4, index: 2}], times: {axis: 3, bounds: {min: 0, max: 1}}},
@@ -499,7 +499,7 @@ describe("LightCurve", () => {
             const {widget, curve} = open([source(1), source(2)]);
             curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
             widget.addCurve();
-            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, isBackgroundFitted: true, isPositionFitted: false});
+            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], isBackgroundFitted: true, isPositionFitted: false});
             widget.toggleHidden(curve.samples[1]);
             widget.setZoom({xMin: 1, xMax: 2});
             widget.setTimeFormat(LightCurveTimeFormat.Mjd);
@@ -507,8 +507,8 @@ describe("LightCurve", () => {
             const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId + 10});
             expect(saved).toEqual({
                 curves: [
-                    {regionId: 1, method: "mean", coordinate: "Iz", fitRadius: 1.5, backgroundFitted: false, positionFitted: true},
-                    {method: "point-source", coordinate: "Iz", fitRadius: 2, backgroundFitted: true, positionFitted: false}
+                    {regionId: 1, method: "mean", coordinate: "Iz", fitRadius: 1.5, noiseRing: [2, 5], backgroundFitted: false, positionFitted: true},
+                    {method: "point-source", coordinate: "Iz", fitRadius: 2, noiseRing: [3, 6], backgroundFitted: true, positionFitted: false}
                 ],
                 selectedCurve: 1,
                 hiddenTimes: [{imageId: 12, timeIndex: 0}],

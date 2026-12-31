@@ -17,7 +17,9 @@ import type {LightCurve} from "stores/LightCurve/LightCurve";
 import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, timeTextOf} from "stores/LightCurve/measurement";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {type LightCurvePlotPoint, LightCurveWidgetStore, MAX_LIGHT_CURVES} from "stores/Widgets";
-import {clamp, exportTsvFile, getColorForTheme, toFixed} from "utilities";
+import {exportTsvFile, getColorForTheme, toFixed} from "utilities";
+
+import {formatMeasured} from "./samplesTable";
 
 import "./LightCurveComponent.scss";
 
@@ -26,15 +28,6 @@ const UPDATE_DELAY = 300;
 
 /** The opacity of a point that is not above the noise */
 const FAINT_OPACITY = 0.35;
-
-/** Returns a value with its error. The error has two digits, and the value ends at the same place. */
-function formatMeasured(value: number, error: number | undefined): string {
-    if (error === undefined || !(error > 0)) {
-        return `${Number(value.toPrecision(4))}`;
-    }
-    const digits = clamp(1 - Math.floor(Math.log10(error)), 0, 12);
-    return `${value.toFixed(digits)} ± ${error.toFixed(digits)}`;
-}
 
 /** How the brightness in a region changes with time, over the images of a time series or the times of a cube */
 @observer

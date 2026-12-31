@@ -134,7 +134,7 @@ describe("light curves of scripts", () => {
         expect([kind, status]).toEqual(["lightCurve", "running"]);
         const [message] = backendService.requestLightCurve.mock.calls[0];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
-        expect(message.pointSource).toEqual({fitRadius: 1.5, isBackgroundFitted: true, isPositionFitted: true});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: true, isPositionFitted: true});
         backendService.lightCurvePositionStream.next({requestId: 9, message: {position: {x: 1, y: 1}, usedCount: 1}});
         backendService.lightCurvePositionStream.next({requestId: 1, message: {position: {x: 11, y: 22}, usedCount: 3}});
         expect(message.images.map(({plane}: any) => plane.fileId)).toEqual([3, 2, 1]);

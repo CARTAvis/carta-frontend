@@ -1,0 +1,103 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.light-curve-times {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    height: 100%;
+    font-size: 12px;
+    user-select: none;
+
+    .light-curve-times-header,
+    .light-curve-times-row {
+        display: flex;
+        width: 100%;
+    }
+
+    .light-curve-times-header {
+        flex-shrink: 0;
+        // The rows are below it without a gap.
+        margin-bottom: -6px;
+        border-bottom: 1px solid $gray4;
+        font-weight: bold;
+
+        button {
+            border: none;
+            background: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+    }
+
+    .light-curve-times-rows {
+        flex: 1 1 0;
+        width: 100%;
+        min-height: 0;
+    }
+
+    .light-curve-times-row {
+        cursor: pointer;
+
+        &:hover {
+            background: rgba($gray3, 0.15);
+        }
+
+        &.current {
+            background: rgba($blue3, 0.2);
+        }
+
+        &.is-hidden .cell:not(.shown) {
+            opacity: 0.6;
+        }
+    }
+
+    .cell {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 4px;
+        min-width: 0;
+        height: 26px;
+        padding: 0 4px;
+        white-space: nowrap;
+    }
+
+    .shown {
+        width: 26px;
+
+        .#{$ns}-checkbox {
+            margin: 0;
+        }
+    }
+
+    .time {
+        width: 142px;
+    }
+
+    .value {
+        width: 114px;
+    }
+
+    .signal {
+        width: 52px;
+    }
+
+    .image {
+        flex: 1 1 0;
+    }
+
+    .text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &.#{$ns}-dark .light-curve-times-header {
+        border-color: $dark-gray5;
+    }
+}
+
+.light-curve-times-note {
+    max-width: 320px;
+}

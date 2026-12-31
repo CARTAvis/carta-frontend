@@ -1,7 +1,21 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
 .light-curve-settings {
+    height: 100%;
     padding: 10px;
+
+    // The table of the times has its own scroll bar below its header.
+    .#{$ns}-tabs {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .#{$ns}-tab-panel {
+        flex: 1 1 0;
+        min-height: 0;
+        margin-top: 10px;
+    }
 
     .#{$ns}-form-group {
         margin: 0 0 6px;
@@ -9,6 +23,16 @@
         > .#{$ns}-label {
             width: 11em;
             text-align: right;
+        }
+    }
+
+    .light-curve-noise-ring {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        .#{$ns}-input-group {
+            width: 50px;
         }
     }
 

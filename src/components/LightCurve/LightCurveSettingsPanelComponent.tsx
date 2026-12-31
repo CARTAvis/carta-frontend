@@ -1,12 +1,14 @@
 import * as React from "react";
-import {Button, FormGroup, HTMLSelect, Switch} from "@blueprintjs/core";
+import {FormGroup, HTMLSelect, Switch, Tab, Tabs} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow} from "components/Shared";
 import {HelpType, LineSettings, PlotType} from "enums";
 import {type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
-import {LightCurveMethod, MAX_FIT_RADIUS, MIN_FIT_RADIUS} from "stores/LightCurve/measurement";
+import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing} from "stores/LightCurve/measurement";
 import {LightCurveTimeFormat} from "stores/Widgets";
+
+import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 
 import "./LightCurveSettingsPanelComponent.scss";
 
@@ -41,11 +43,13 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         if (!widgetStore) {
             return null;
         }
-        const {selectedCurve, plotType, hiddenKeys} = widgetStore;
+        const {selectedCurve, plotType} = widgetStore;
         const isPointSource = selectedCurve.method === LightCurveMethod.PointSource;
-        return (
+        const [innerRadius, outerRadius] = selectedCurve.noiseRing;
+        const setNoiseRing = (noiseRing: NoiseRing) => isNoiseRing(noiseRing, selectedCurve.fitRadius) && selectedCurve.set({noiseRing});
+        const settings = (
             <ScrollShadow>
-                <div className="light-curve-settings">
+                <div className="light-curve-settings-form">
                     <FormGroup label="Time axis" inline={true}>
                         <HTMLSelect
                             value={widgetStore.effectiveTimeFormat}
@@ -71,13 +75,40 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                         <SafeNumericInput
                             value={selectedCurve.fitRadius}
                             min={MIN_FIT_RADIUS}
-                            max={MAX_FIT_RADIUS}
+                            max={Math.min(MAX_FIT_RADIUS, innerRadius)}
                             stepSize={0.5}
                             minorStepSize={0.1}
                             disabled={!isPointSource}
-                            onValueChange={value => value >= MIN_FIT_RADIUS && value <= MAX_FIT_RADIUS && selectedCurve.set({fitRadius: value})}
+                            onValueChange={value => value >= MIN_FIT_RADIUS && value <= Math.min(MAX_FIT_RADIUS, innerRadius) && selectedCurve.set({fitRadius: value})}
                             data-testid="light-curve-fit-radius"
                         />
+                    </FormGroup>
+                    <FormGroup label="Noise ring" labelInfo="(beams)" inline={true} disabled={!isPointSource}>
+                        <div className="light-curve-noise-ring">
+                            <SafeNumericInput
+                                value={innerRadius}
+                                min={selectedCurve.fitRadius}
+                                max={outerRadius}
+                                stepSize={0.5}
+                                minorStepSize={0.1}
+                                disabled={!isPointSource}
+                                onValueChange={value => setNoiseRing([value, outerRadius])}
+                                aria-label="Inner radius of the noise ring"
+                                data-testid="light-curve-noise-inner"
+                            />
+                            <span>to</span>
+                            <SafeNumericInput
+                                value={outerRadius}
+                                min={innerRadius}
+                                max={MAX_NOISE_RADIUS}
+                                stepSize={0.5}
+                                minorStepSize={0.1}
+                                disabled={!isPointSource}
+                                onValueChange={value => setNoiseRing([innerRadius, value])}
+                                aria-label="Outer radius of the noise ring"
+                                data-testid="light-curve-noise-outer"
+                            />
+                        </div>
                     </FormGroup>
                     <FormGroup label="Fit a background" inline={true} disabled={!isPointSource}>
                         <Switch checked={selectedCurve.isBackgroundFitted} disabled={!isPointSource} onChange={ev => selectedCurve.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />
@@ -98,9 +129,16 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                             onValueChange={widgetStore.setLineWidth}
                         />
                     </FormGroup>
-                    {hiddenKeys.size > 0 && <Button text={`Show ${hiddenKeys.size} hidden`} onClick={widgetStore.showAll} />}
                 </div>
             </ScrollShadow>
+        );
+        return (
+            <div className="light-curve-settings">
+                <Tabs id="light-curve-settings-tabs" renderActiveTabPanelOnly={true}>
+                    <Tab id="settings" title="Settings" panel={settings} />
+                    <Tab id="times" title="Times" panel={<LightCurveTimesComponent widgetStore={widgetStore} />} data-testid="light-curve-times-tab" />
+                </Tabs>
+            </div>
         );
     }
 }
