@@ -776,29 +776,17 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             commentsForExport?.forEach(comment => rows.push(`# ${comment}\t`));
 
             // data part
-            let columnsHeader = "# x\ty";
-            if (multiPlotProp.followingData) {
-                multiPlotProp.followingData.forEach(dataName => {
-                    columnsHeader = columnsHeader + `\t${dataName}`;
-                });
-            }
-            rows.push(columnsHeader);
+            // The plot can leave out a series, such as the residual of a fit. Then the file has no column for it.
+            const followingNames = multiPlotProp.followingData?.filter(dataName => this.props.multiPlotPropsMap?.get(dataName)?.data) ?? [];
+            rows.push(["# x", "y", ...followingNames].join("\t"));
 
             multiPlotProp.data.forEach(o => {
                 let rowData = `${o.x}\t${toExponential(o.y, 10)}`;
                 // append following data
-                if (multiPlotProp.followingData && this.props.multiPlotPropsMap) {
-                    multiPlotProp.followingData.forEach(dataName => {
-                        const followingData = this.props.multiPlotPropsMap!.get(dataName);
-                        if (followingData?.data) {
-                            followingData.data.forEach(obj => {
-                                if (obj.x === o.x) {
-                                    rowData = rowData + `\t${toExponential(obj.y, 6)}`;
-                                }
-                            });
-                        }
-                    });
-                }
+                followingNames.forEach(dataName => {
+                    const point = this.props.multiPlotPropsMap?.get(dataName)?.data.find(obj => obj.x === o.x);
+                    rowData += `\t${toExponential(point?.y ?? NaN, 6)}`;
+                });
                 rows.push(rowData);
             });
 
