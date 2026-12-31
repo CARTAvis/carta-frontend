@@ -32,6 +32,7 @@ export * from "./Scripting/FileJobs";
 export * from "./Scripting/FittingJobs";
 export * from "./Scripting/ImageGenerationJobs";
 export * from "./Scripting/NoticeLog";
+export * from "./Scripting/PlotImages";
 export * from "./Scripting/ScriptingJob";
 export * from "./Scripting/ScriptingStore";
 export * from "./Scripting/WorkspaceJobs";

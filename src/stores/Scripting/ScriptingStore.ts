@@ -41,6 +41,7 @@ import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from ".
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {getPixelValue, type PixelValueResult, type PixelValueSettings} from "./PixelValue";
+import {PlotImages, type ScriptingPlot, type ScriptingPlotImage} from "./PlotImages";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {PvPreviewJob, PvPreviews, type PvPreviewSettings} from "./PvPreviewJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -614,6 +615,23 @@ export class ScriptingStore implements AnalysisNeedHost {
         return {dataUrl, pending};
     };
 
+    /** Returns the profile and histogram plots of the open widgets. */
+    listPlots = (): ScriptingPlot[] => {
+        return PlotImages.Instance.list();
+    };
+
+    /**
+     * Returns the image of a profile or histogram plot of an open widget, as the export button of the
+     * plot saves it. It is what the plot shows now, so change the region or the channel of the widget
+     * and wait for its data first.
+     *
+     * @param plotId - the `plotId` of `listPlots`. It is the ID of the widget when the widget has one plot.
+     * @throws A `ScriptingError` when there is no such plot, or when it is hidden or has no data.
+     */
+    getPlotImage = (plotId: string): ScriptingPlotImage => {
+        return PlotImages.Instance.imageOf(plotId);
+    };
+
     private throwIfCaptureBlocked() {
         const blocker = this.appStore.workspaceCaptureBlocker;
         if (blocker) {
@@ -844,6 +862,8 @@ export class ScriptingStore implements AnalysisNeedHost {
         deleteWorkspace: {params: ["name"], job: false},
         startLoadWorkspace: {params: ["name", "settings", "options"], job: true},
         startImportWorkspace: {params: ["workspace", "settings", "options"], job: true},
-        screenshot: {params: ["options"], job: false}
+        screenshot: {params: ["options"], job: false},
+        listPlots: {params: [], job: false},
+        getPlotImage: {params: ["plotId"], job: false}
     };
 }

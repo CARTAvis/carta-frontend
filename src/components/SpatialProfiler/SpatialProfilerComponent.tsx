@@ -600,7 +600,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             pointRadius: widgetStore.linePlotPointSize,
             multiPlotPropsMap: new Map<string, MultiPlotProps>(),
             order: 1,
-            testId: this.widgetId
+            testId: this.widgetId,
+            plotId: this.widgetId
         };
 
         if (appStore.activeFrame) {
