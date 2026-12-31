@@ -309,6 +309,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 * Widgets, settings windows and dialogs that are too narrow for their content fade out at the side where more can be scrolled to. The lists above a plot keep their width and scroll in the same way.
 * The Image List shortens long file names in the middle, and keeps the parts that differ between the images, such as the band. Its column for the name is wider.
+* The lists that choose an image, such as in the widgets and the dialogs, shorten long file names in the same way.
 * Made texts with a low contrast easier to read, such as the names in the file information in the dark theme and the titles of tabs.
 * Changed the build: Emscripten, Docker and Singularity are not needed any more. The WebAssembly module, now written in Rust, is part of the repository.
 * Changed the question of the browser before leaving CARTA: it comes only if an image is open, and not at a sign-out.

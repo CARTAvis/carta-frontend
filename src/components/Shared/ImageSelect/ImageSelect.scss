@@ -1,0 +1,56 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.image-select {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+
+    &.fill {
+        width: 100%;
+    }
+
+    // The text over the list stands for that of the list itself, which starts at the start of the name and is cut at its end.
+    select {
+        color: transparent !important;
+
+        option {
+            color: $pt-text-color;
+        }
+
+        option:disabled {
+            color: $pt-text-color-disabled;
+        }
+
+        .#{$ns}-dark & option {
+            color: $pt-dark-text-color;
+        }
+
+        .#{$ns}-dark & option:disabled {
+            color: $pt-dark-text-color-disabled;
+        }
+    }
+
+    .image-select-text {
+        position: absolute;
+        inset: 0 25px 0 10px;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+        // The browsers use this font for a list.
+        font-family: Arial, sans-serif;
+
+        > span {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+    }
+
+    &.disabled .image-select-text {
+        color: $pt-text-color-disabled;
+
+        .#{$ns}-dark & {
+            color: $pt-dark-text-color-disabled;
+        }
+    }
+}

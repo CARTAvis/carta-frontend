@@ -40,6 +40,12 @@
                     white-space: nowrap;
                     display: block;
                 }
+
+                // A fixed width, because the name is shortened to it
+                .image-text {
+                    width: 60px;
+                    text-align: center;
+                }
             }
         }
     }

@@ -4,7 +4,7 @@ import classNames from "classnames";
 import {action, autorun, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
 
-import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
+import {AutoColorPickerComponent, CoordinateComponent, CoordNumericInput, fontSelect, ImageSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {
     BeamOverlayMode,
     BeamType,
@@ -966,7 +966,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
             beam.isSelectedFrameValid && beamSettings ? (
                 <div className="panel-container">
                     <FormGroup inline={true} label="Image">
-                        <HTMLSelect options={appStore.frameNames} value={beam.selectedFileId} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => beam.setSelectedFrame(parseInt(event.currentTarget.value))} />
+                        <ImageSelect options={appStore.frameNames} value={beam.selectedFileId} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => beam.setSelectedFrame(parseInt(event.currentTarget.value))} />
                     </FormGroup>
                     <FormGroup inline={true} label="Visible">
                         <Switch checked={beamSettings.isVisible} onChange={ev => beamSettings.setVisible(ev.currentTarget.checked)} />
@@ -1038,7 +1038,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
             scaleBar.isSelectedFrameValid && scaleBarSettings && scaleBarFrame ? (
                 <div className="panel-container">
                     <FormGroup inline={true} label="Image">
-                        <HTMLSelect options={appStore.frameNames} value={scaleBar.selectedFileId} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => scaleBar.setSelectedFrame(parseInt(event.currentTarget.value))} />
+                        <ImageSelect options={appStore.frameNames} value={scaleBar.selectedFileId} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => scaleBar.setSelectedFrame(parseInt(event.currentTarget.value))} />
                     </FormGroup>
                     {scaleBarFrame.hasScaleBarSupport ? (
                         this.renderScaleBarSettings(scaleBarFrame)

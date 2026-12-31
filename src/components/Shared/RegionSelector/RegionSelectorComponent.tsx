@@ -8,6 +8,8 @@ import {AppStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {ACTIVE_FILE_ID, type RegionWidgetStore} from "stores/Widgets";
 
+import {ImageSelect} from "../ImageSelect/ImageSelect";
+
 import "./RegionSelectorComponent.scss";
 
 @observer
@@ -109,7 +111,7 @@ export class RegionSelectorComponent extends React.Component<{widgetStore: Regio
         return (
             <React.Fragment>
                 <FormGroup label={"Image"} inline={true} disabled={!isFrameSelectEnabled}>
-                    <HTMLSelect
+                    <ImageSelect
                         className={frameClassName}
                         value={selectedFrameValue}
                         options={widgetStore.frameOptions}

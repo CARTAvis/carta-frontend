@@ -1,9 +1,10 @@
-import {HTMLSelect} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {ImageType} from "enums";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+
+import {ImageSelect} from "../ImageSelect/ImageSelect";
 
 export interface DataSourceSelectComponentProps {
     frame: Pick<FrameStore, "id" | "filename" | "isPreview"> | null | undefined;
@@ -26,9 +27,10 @@ export const DataSourceSelectComponent = observer((props: DataSourceSelectCompon
     const blendBaseOption = activeImage?.type === ImageType.COLOR_BLENDING && activeImage.store.baseFrame?.id === frame?.id ? options.find(option => option.value === frame?.id) : undefined;
 
     return (
-        <HTMLSelect
+        <ImageSelect
             value={blendBaseOption ? "" : frame?.id}
             options={options}
+            shownText={blendBaseOption?.label}
             disabled={props.disabled}
             fill={props.fill}
             data-testid={props["data-testid"]}
@@ -44,6 +46,6 @@ export const DataSourceSelectComponent = observer((props: DataSourceSelectCompon
                     {blendBaseOption.label}
                 </option>
             )}
-        </HTMLSelect>
+        </ImageSelect>
     );
 });
