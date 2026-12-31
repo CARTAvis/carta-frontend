@@ -357,7 +357,8 @@ export class CatalogOnlineQueryConfigStore {
         let p: {x: string | undefined; y: string | undefined} = {x: undefined, y: undefined};
         if (frame && overlay) {
             const format = `${NumberFormatType.Degrees}.${this.getEffectivePrecision(precision)}`;
-            const wcsCopy = AST.copy(frame.wcsInfo);
+            // The coordinates that are shown can be those of the image.
+            const wcsCopy = AST.copy(frame.wcsInfoForTransformation ?? frame.wcsInfo);
             const astString = new ASTSettingsString();
             const sys = system ? system : overlay.global.explicitSystem ? overlay.global.explicitSystem : SystemType.ICRS;
             if (frame.isXY || frame.isYX) {
@@ -383,7 +384,8 @@ export class CatalogOnlineQueryConfigStore {
         if (frame && overlay) {
             const effectivePrecision = this.getEffectivePrecision(precision);
             const format = `${NumberFormatType.Degrees}.${effectivePrecision}`;
-            const wcsCopy = AST.copy(frame.wcsInfo);
+            // The coordinates that are shown can be those of the image.
+            const wcsCopy = AST.copy(frame.wcsInfoForTransformation ?? frame.wcsInfo);
             if (frame.isXY || frame.isYX) {
                 AST.set(wcsCopy, `System=${SystemType.ICRS}`);
                 AST.set(wcsCopy, `Format(${frame.dirX})=${format}`);

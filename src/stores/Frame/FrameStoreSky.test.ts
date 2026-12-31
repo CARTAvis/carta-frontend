@@ -1,0 +1,137 @@
+import {afterEach, describe, expect, test} from "@rstest/core";
+import {CARTA} from "carta-protobuf";
+import {runInAction} from "mobx";
+import type {Point2D} from "models";
+
+import {SystemType} from "enums";
+// Load the stores first, because of circular imports
+import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
+
+import {nativeFrameSetOf, useRealAst} from "../../ast_wrapper/realAst.testUtils";
+import {CompassAnnotationStore, type FrameInfo, FrameStore} from "../index";
+
+const SIZE = 101;
+const PIXEL_ARCSEC = 2;
+
+interface ImageOptions {
+    declination?: number;
+    /** From 0. The middle of the image if it is left out */
+    referencePixel?: Point2D;
+    /** The sizes of the pixels in arcsec. The east is to the left if the first one is negative. */
+    steps?: [number, number];
+    isDeclinationFirst?: boolean;
+    unit?: string;
+    depth?: number;
+    beamTable?: CARTA.Beam.$Properties[];
+}
+
+function openImage({declination = 30, referencePixel = {x: 50, y: 50}, steps = [-PIXEL_ARCSEC, PIXEL_ARCSEC], isDeclinationFirst = false, unit = "Jy/beam", depth = 1, beamTable = []}: ImageOptions = {}): FrameStore {
+    const pixels = [referencePixel.x, referencePixel.y];
+    const sky = [
+        {type: "RA---TAN", value: 40, kind: CARTA.AxisKind.AXIS_LONGITUDE},
+        {type: "DEC--TAN", value: declination, kind: CARTA.AxisKind.AXIS_LATITUDE}
+    ];
+    const axes = [
+        ...(isDeclinationFirst ? sky.reverse() : sky).map((axis, i) => ({...axis, unit: "deg", pixel: pixels[i], step: steps[i] / 3600, length: SIZE})),
+        ...(depth > 1 ? [{type: "FREQ", value: 1e11, kind: CARTA.AxisKind.AXIS_SPECTRAL, unit: "Hz", pixel: 0, step: 1e9, length: depth}] : [])
+    ];
+    const cards = [
+        `NAXIS   = ${axes.length}`,
+        ...axes.flatMap(({type, unit: axisUnit, pixel, value, step, length}, i) => [
+            `NAXIS${i + 1}  = ${length}`,
+            `CTYPE${i + 1}  = '${type}'`,
+            `CUNIT${i + 1}  = '${axisUnit}'`,
+            `CRPIX${i + 1}  = ${pixel + 1}`,
+            `CRVAL${i + 1}  = ${value}`,
+            `CDELT${i + 1}  = ${step}`
+        ]),
+        "RADESYS = 'ICRS'"
+    ];
+    return new FrameStore({
+        fileId: 0,
+        directory: "",
+        hdu: "",
+        fileInfo: {name: "", type: CARTA.FileType.FITS},
+        fileInfoExtended: {
+            dimensions: axes.length,
+            width: SIZE,
+            height: SIZE,
+            depth,
+            stokes: 1,
+            axesNumbers: {spatialX: isDeclinationFirst ? 2 : 1, spatialY: isDeclinationFirst ? 1 : 2, spectral: depth > 1 ? 3 : 0, stokes: 0, depth: depth > 1 ? 3 : 0},
+            astFrameSet: nativeFrameSetOf(cards),
+            description: {
+                axes: axes.map(axis => ({kind: axis.kind, type: axis.type, unit: axis.unit, length: axis.length, referencePixel: axis.pixel, referenceValue: axis.value})),
+                unit,
+                isSpectralAxisLinear: true
+            }
+        },
+        fileFeatureFlags: 0,
+        renderMode: 0,
+        beamTable,
+        lelExpr: false,
+        generated: false
+    } as unknown as FrameInfo);
+}
+
+function setSystem(system: SystemType) {
+    runInAction(() => (AppStore.Instance.overlaySettings.global.system = system));
+}
+
+function lengthOf(path: number[]) {
+    return Math.hypot(path[path.length - 2] - path[0], path[path.length - 1] - path[1]);
+}
+
+// These tests use the real AST, because the errors are in what it returns.
+describe("an image on the sky", () => {
+    useRealAst();
+
+    afterEach(() => setSystem(SystemType.Auto));
+
+    describe("while the system is Image", () => {
+        test("has the pixel size on the sky", () => {
+            setSystem(SystemType.Image);
+            const frame = openImage();
+            expect(frame.pixelUnitSizeArcsec?.x).toBeCloseTo(PIXEL_ARCSEC, 5);
+            expect(frame.pixelUnitSizeArcsec?.y).toBeCloseTo(PIXEL_ARCSEC, 5);
+        });
+
+        test("has the pixel ratio on the sky", () => {
+            setSystem(SystemType.Image);
+            expect(openImage({steps: [-2, 4]}).aspectRatio).toBeCloseTo(openImage({steps: [-4, 8]}).aspectRatio, 5);
+            expect(openImage({steps: [-2, 4]}).hasSquarePixels).toBe(false);
+        });
+
+        test("has the pixel of an object that a catalog query found", () => {
+            runInAction(() => AppStore.Instance.imageViewConfigStore.addFrame(openImage()));
+            const frame = AppStore.Instance.frames[0];
+            AppStore.Instance.setActiveImage(AppStore.Instance.imageViewConfigStore.getImage(0));
+            setSystem(SystemType.Image);
+            frame.updateWcsSystem("d", "d", SystemType.Image);
+            const pixel = CatalogOnlineQueryConfigStore.Instance.convertToPixel({x: 40, y: 30});
+            runInAction(() => AppStore.Instance.imageViewConfigStore.removeAllImages());
+            expect(pixel).toEqual({x: expect.closeTo(50, 4), y: expect.closeTo(50, 4)});
+        });
+
+        test("has the arrows of a compass", () => {
+            const frame = openImage();
+            const compass = new CompassAnnotationStore(
+                0,
+                frame,
+                [
+                    {x: 50, y: 50},
+                    {x: 60, y: 60}
+                ],
+                CARTA.RegionType.ANNCOMPASS,
+                1
+            );
+            const arrows = () => compass.getCompassApproximation(frame.wcsInfoForTransformation);
+            frame.requiredFrameViewForRegionRender = {xMin: 0, xMax: 100, yMin: 0, yMax: 100, mip: 1};
+            const before = arrows();
+            setSystem(SystemType.Image);
+            frame.updateWcsSystem("d", "d", SystemType.Image);
+            expect(lengthOf(before.northApproximatePoints)).toBeGreaterThan(90);
+            expect(lengthOf(arrows().northApproximatePoints)).toBeCloseTo(lengthOf(before.northApproximatePoints), 3);
+        });
+    });
+});

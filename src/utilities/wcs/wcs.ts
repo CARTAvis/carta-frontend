@@ -214,7 +214,7 @@ export function transformPoint(astTransform: AST.FrameSet | AST.Mapping, point: 
  * Calculates the pixel sizes (in arcseconds per pixel) along the rendered X and Y axes by
  * measuring WCS geodesic distances around the reference pixel.
  *
- * @param frame - The `FrameStore` providing WCS transform (`frame.wcsInfo`) and the description of the image
+ * @param frame - The `FrameStore` providing the coordinates of the sky and the description of the image
  * @param rounding - Optional number of decimal places to round the pixel size in arcseconds.
  *                   If omitted, raw (unrounded) arcsecond values are returned.
  * @returns An object with `{ x, y }` pixel sizes in arcseconds; `NaN` values if they cannot be determined
@@ -225,8 +225,10 @@ export function getPixelSizes(frame: FrameStore, rounding?: number): {x: number;
     const refY = axes?.[frame.dirYNumber - 1]?.referencePixel;
 
     if (refX != null && refY != null) {
-        const xPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, refX - 0.5, refY, refX + 0.5, refY);
-        const yPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, refX, refY - 0.5, refX, refY + 0.5);
+        // The coordinates that are shown can be those of the image.
+        const wcsInfo = frame.wcsInfoForTransformation ?? frame.wcsInfo;
+        const xPixelSizeArcsec = AST.geodesicDistance(wcsInfo, refX - 0.5, refY, refX + 0.5, refY);
+        const yPixelSizeArcsec = AST.geodesicDistance(wcsInfo, refX, refY - 0.5, refX, refY + 0.5);
 
         if (!isFinite(xPixelSizeArcsec) || !isFinite(yPixelSizeArcsec)) {
             return {x: NaN, y: NaN};

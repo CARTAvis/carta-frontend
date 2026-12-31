@@ -1,11 +1,11 @@
-import {afterAll, beforeAll, describe, expect, type Mock, rs, test} from "@rstest/core";
+import {describe, expect, type Mock, test} from "@rstest/core";
 import * as MockedAST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 
 import {FrequencyUnit} from "enums";
 
-import {loadAst, readCards} from "../../ast_wrapper/readCards.testUtils";
-import * as AST from "../../ast_wrapper/wrapper";
+import {readCards} from "../../ast_wrapper/readCards.testUtils";
+import {useRealAst} from "../../ast_wrapper/realAst.testUtils";
 import {type FrameInfo, FrameStore} from "../index";
 
 const DEPTH = 50;
@@ -62,14 +62,7 @@ function makeFrame({ctype, unit, value, step}: (typeof SPECTRAL_AXES)[number], r
 
 // These tests use the real AST, because the error is in how AST reacts to a new rest frequency.
 describe("a rest frequency that the user sets", () => {
-    const names = Object.keys(AST).filter(name => typeof AST[name] === "function" && rs.isMockFunction(MockedAST[name]));
-
-    beforeAll(async () => {
-        await loadAst();
-        names.forEach(name => (MockedAST[name] as Mock).mockImplementation(AST[name]));
-    });
-
-    afterAll(() => names.forEach(name => (MockedAST[name] as Mock).mockReset()));
+    useRealAst();
 
     test.each(SPECTRAL_AXES.flatMap(axis => [undefined, FILE_REST_FREQ].map(restFreq => ({...axis, restFreq}))))("keeps the channels of the shown values, for $ctype and $restFreq Hz in the file", ({restFreq, ...axis}) => {
         const frame = makeFrame(axis, restFreq);

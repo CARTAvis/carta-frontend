@@ -73,7 +73,7 @@ export class CatalogApiProcessing {
 
         const raformat = `${NumberFormatType.HMS}.${6}`;
         const deformat = `${NumberFormatType.DMS}.${6}`;
-        const wcsCopy = AST.copy(activeFrame.wcsInfo);
+        const wcsCopy = AST.copy(activeFrame.wcsInfoForTransformation ?? activeFrame.wcsInfo);
         if (activeFrame.isXY || activeFrame.isYX) {
             AST.set(wcsCopy, `System=${SystemType.ICRS}`);
             AST.set(wcsCopy, `Format(${activeFrame.dirX})=${activeFrame.isXY ? `${raformat}` : `${deformat}`}`);
