@@ -29,6 +29,7 @@ export * from "./ScatterPlot/PlotSettings/ScatterPlotSettingsPanelComponent";
 export * from "./ScatterPlot/ScatterPlotComponent";
 export * from "./ScrollingRow/ScrollingRow";
 export * from "./ScrollShadow/ScrollShadow";
+export * from "./ShortName/ShortName";
 export * from "./Slider/Slider";
 export * from "./SmoothingSettings/SmoothingSettingsComponent";
 export * from "./SpectralSettings/SpectralSettingsComponent";

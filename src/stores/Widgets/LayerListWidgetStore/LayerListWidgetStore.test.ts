@@ -14,7 +14,7 @@ describe("LayerListWidgetStore in the layout copy of a workspace", () => {
         store.setColumnWidth(2, 200);
 
         const config = store.toWorkspaceLayoutConfig();
-        expect(config).toEqual({settingsTabId: LayerListSettingsTabs.REST_FREQ, restFrequencyImageIndex: 1, columnWidths: [132, 97, 200, 75, 95]});
+        expect(config).toEqual({settingsTabId: LayerListSettingsTabs.REST_FREQ, restFrequencyImageIndex: 1, columnWidths: [195, 97, 200, 75, 95]});
 
         const restored = new LayerListWidgetStore();
         restored.applyWorkspaceLayoutConfig(JSON.parse(JSON.stringify(config)));
@@ -23,9 +23,9 @@ describe("LayerListWidgetStore in the layout copy of a workspace", () => {
 
     test("leaves out the rest frequency image when the tab follows the active image, and keeps the defaults of values that are not valid", () => {
         const store = new LayerListWidgetStore();
-        expect(store.toWorkspaceLayoutConfig()).toEqual({settingsTabId: LayerListSettingsTabs.MATCHING, columnWidths: [132, 97, 140, 75, 95]});
+        expect(store.toWorkspaceLayoutConfig()).toEqual({settingsTabId: LayerListSettingsTabs.MATCHING, columnWidths: [195, 97, 140, 75, 95]});
 
         store.applyWorkspaceLayoutConfig({settingsTabId: 7, restFrequencyImageIndex: -3, columnWidths: [1, 2]} as never);
-        expect([store.settingsTabId, store.selectedFrameIndex, store.columnWidths]).toEqual([LayerListSettingsTabs.MATCHING, -1, [132, 97, 140, 75, 95]]);
+        expect([store.settingsTabId, store.selectedFrameIndex, store.columnWidths]).toEqual([LayerListSettingsTabs.MATCHING, -1, [195, 97, 140, 75, 95]]);
     });
 });

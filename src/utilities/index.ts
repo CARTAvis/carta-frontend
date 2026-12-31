@@ -28,6 +28,7 @@ export * from "./math/histogramPlotData";
 export * from "./math/math";
 export * from "./math2d/math2d";
 export * from "./parsing/parsing";
+export * from "./parsing/shortenName";
 export * from "./path/path";
 export * from "./Processed/Processed";
 export * from "./rate_limit/rate_limit";

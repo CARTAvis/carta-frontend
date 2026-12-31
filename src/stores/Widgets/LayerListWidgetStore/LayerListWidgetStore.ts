@@ -6,7 +6,7 @@ import {type Persisted, type WorkspaceLayoutConfigurable} from "models";
 import {AppStore} from "stores";
 
 /** The default widths of the columns of the image list, in pixels. */
-export const DEFAULT_LAYER_LIST_COLUMN_WIDTHS: readonly number[] = [132, 97, 140, 75, 95];
+export const DEFAULT_LAYER_LIST_COLUMN_WIDTHS: readonly number[] = [195, 97, 140, 75, 95];
 
 /** What the layout copy of a workspace keeps of an Image List widget. A regular layout keeps nothing of it. */
 export interface LayerListWidgetConfig {

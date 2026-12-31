@@ -6,7 +6,7 @@ import classNames from "classnames";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {ResizeDetector} from "components/Shared";
+import {ResizeDetector, ShortName} from "components/Shared";
 import {HelpType, ImageType, LayerListSettingsTabs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
@@ -47,6 +47,10 @@ export class LayerListComponent extends React.Component<WidgetProps> {
     constructor(props: any) {
         super(props);
         makeObservable(this);
+    }
+
+    private get filenames(): string[] {
+        return AppStore.Instance.frames.map(({filename}) => filename);
     }
 
     private onColumnWidthsChange = (index: number, size: number) => {
@@ -90,7 +94,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
             <Cell className={className} tooltip={filename}>
                 <React.Fragment>
                     <div className="name-cell" onClick={() => this.onFileSelected(image)} data-testid={"image-list-" + rowIndex + "-image-name"}>
-                        {filename}
+                        {filename && <ShortName name={filename} others={this.filenames} />}
                     </div>
                 </React.Fragment>
             </Cell>
@@ -548,8 +552,10 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         const timeSeriesMembership = appStore.frames.map(frame => appStore.timeSeriesStore.isMember(frame));
         const isAnimationActive = appStore.animatorStore.isAnimationActive;
         const masks = appStore.frames.map(f => f.masks);
+        const filenames = this.filenames;
         const cellRendererDependencies = [
             masks,
+            filenames,
             frameChannels,
             frameStokes,
             activeImageIndex,
