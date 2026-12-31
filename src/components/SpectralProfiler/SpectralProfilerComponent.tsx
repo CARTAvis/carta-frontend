@@ -388,7 +388,8 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
             order: 1,
             multiPlotPropsMap: new Map<string, MultiPlotProps>(),
             exportCommentsGenerator: this.getExportComments,
-            testId: this.widgetId
+            testId: this.widgetId,
+            plotId: this.widgetId
         };
 
         const frame = this.widgetStore.effectiveFrame;

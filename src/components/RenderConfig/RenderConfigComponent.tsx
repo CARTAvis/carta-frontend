@@ -279,7 +279,8 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             pointRadius: this.widgetStore.linePlotPointSize,
             zeroLineWidth: 2,
             multiPlotPropsMap: new Map(),
-            testId: this.widgetId + "-histogram"
+            testId: this.widgetId + "-histogram",
+            plotId: this.widgetId + "-histogram"
         };
 
         const scaleMinVal = frame.renderConfig.scaleMinVal;

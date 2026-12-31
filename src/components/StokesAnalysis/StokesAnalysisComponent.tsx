@@ -936,6 +936,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
         const imageName = this.widgetStore.effectiveFrame ? this.widgetStore.effectiveFrame.filename : undefined;
         const exportNames = getStokesExportNames(this.widgetStore.isFractionalPolVisible);
         const quLinePlotProps: LinePlotComponentProps = {
+            plotId: `${this.widgetId}-qu`,
             xLabel: "Channel",
             yLabel: "Value",
             isDarkMode: appStore.isDarkTheme,
@@ -965,6 +966,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
         };
 
         const piLinePlotProps: LinePlotComponentProps = {
+            plotId: `${this.widgetId}-pi`,
             xLabel: "Channel",
             yLabel: "Value",
             isDarkMode: appStore.isDarkTheme,
@@ -993,6 +995,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
         };
 
         const paLinePlotProps: LinePlotComponentProps = {
+            plotId: `${this.widgetId}-pa`,
             xLabel: "Channel",
             yLabel: "Value",
             isDarkMode: appStore.isDarkTheme,

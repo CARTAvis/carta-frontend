@@ -60,6 +60,8 @@ export type ScriptingErrorCode =
     | "catalog_closed"
     | "catalog_changed"
     | "not_found"
+    | "unknown_plot"
+    | "plot_not_drawn"
     | "request_failed";
 
 /**

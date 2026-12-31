@@ -9,7 +9,7 @@ import {observer} from "mobx-react";
 import {ResizeDetector} from "components/Shared";
 import {InteractionMode, LinePlotSelectingMode, type PlotType, TickType, ZoomMode} from "enums";
 import {type Point2D} from "models";
-import {AppStore} from "stores";
+import {AppStore, PlotImages, type PlotImageSource} from "stores";
 import {clamp, exportTsvFile, getExportFileName, toExponential} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
@@ -68,6 +68,8 @@ export class LinePlotComponentProps {
     width?: number;
     height?: number;
     testId?: string;
+    /** The ID that a script names the plot with. Scripts cannot read a plot without it. */
+    plotId?: string;
     data?: Point2D[];
     comments?: string[];
     xMin?: number;
@@ -140,7 +142,7 @@ const DEFAULT_FONT_SIZE = 12;
 export const VERTICAL_RANGE_PADDING = 0.05;
 
 @observer
-export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
+export class LinePlotComponent extends React.Component<LinePlotComponentProps> implements PlotImageSource {
     private plotRef: Chart;
     private stageRef;
     private containerRef = React.createRef<HTMLDivElement>();
@@ -151,6 +153,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
     private pendingClickHandle: ReturnType<typeof setTimeout> | undefined;
     private forceUpdateHandle: ReturnType<typeof setTimeout> | undefined;
     private popoutDragCleanup: (() => void) | null = null;
+    private removePlotImage: (() => void) | undefined;
 
     @observable chartArea: ChartArea;
     @observable hoveredMarker: LineMarker;
@@ -176,10 +179,13 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
     }
 
     componentDidMount() {
+        this.removePlotImage = PlotImages.Instance.add(this);
         this.setupPopoutDragListeners();
     }
 
     componentWillUnmount() {
+        this.removePlotImage?.();
+        this.removePlotImage = undefined;
         clearTimeout(this.pendingClickHandle);
         this.pendingClickHandle = undefined;
         clearTimeout(this.forceUpdateHandle);
@@ -635,15 +641,26 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
         return false;
     }
 
-    exportImage = () => {
+    private get hasData(): boolean {
+        return this.props.data !== undefined || (this.props.multiPlotPropsMap?.size ?? 0) > 0;
+    }
+
+    describePlot() {
+        const {plotId, imageName, plotName, xLabel, yLabel} = this.props;
+        if (!plotId) {
+            return undefined;
+        }
+        return {plotId, imageName: imageName ?? "", plotName: plotName ?? "", xLabel: xLabel ?? "", yLabel: yLabel ?? "", isDrawn: this.hasData && this.width > 0 && this.height > 0 && !!this.plotRef?.canvas?.width};
+    }
+
+    /** Draws the plot with its border, markers and spectral lines on a new canvas. */
+    composeImage(): HTMLCanvasElement | undefined {
         const scatter = this.plotRef;
         const shouldShowPlotXAxis = this.shouldShowPlotXAxis();
         if (shouldShowPlotXAxis) {
             this.exportSubPlotImage(true);
         }
         const canvas = scatter.canvas;
-        const plotName = this.props.plotName || "unknown";
-        const imageName = this.props.imageName || "unknown";
 
         // Use the canvas's own document/window so that cross-document compositing
         // works correctly when the widget is in a FlexLayout popout window.
@@ -656,7 +673,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
 
         const ctx = composedCanvas.getContext("2d");
         if (!ctx) {
-            return;
+            return undefined;
         }
         ctx.fillStyle = AppStore.Instance.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0.0)" : this.props.isDarkMode ? Colors.DARK_GRAY1 : Colors.LIGHT_GRAY5;
         ctx.fillRect(0, 0, composedCanvas.width, composedCanvas.height);
@@ -714,6 +731,22 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             ctx.restore();
         });
 
+        if (shouldShowPlotXAxis) {
+            this.exportSubPlotImage(false);
+        }
+        return composedCanvas;
+    }
+
+    exportImage = () => {
+        const composedCanvas = this.composeImage();
+        if (!composedCanvas) {
+            return;
+        }
+        const plotName = this.props.plotName || "unknown";
+        const imageName = this.props.imageName || "unknown";
+        const ownerDoc: Document = this.plotRef.canvas.ownerDocument;
+        const ownerWindow = ownerDoc.defaultView ?? window;
+
         composedCanvas.toBlob(blob => {
             if (blob) {
                 const link = ownerDoc.createElement("a") as HTMLAnchorElement;
@@ -722,10 +755,6 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                 link.dispatchEvent(new ownerWindow.MouseEvent("click"));
             }
         }, "image/png");
-
-        if (shouldShowPlotXAxis) {
-            this.exportSubPlotImage(false);
-        }
     };
 
     exportData = () => {
@@ -1251,9 +1280,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                             </Layer>
                         </Stage>
                     )}
-                    {(this.props.data !== undefined || (this.props.multiPlotPropsMap?.size ?? 0) > 0) && (
-                        <ToolbarComponent isDarkMode={this.props.isDarkMode ?? false} isVisible={this.isMouseEntered ?? false} exportImage={this.exportImage} exportData={this.exportData} />
-                    )}
+                    {this.hasData && <ToolbarComponent isDarkMode={this.props.isDarkMode ?? false} isVisible={this.isMouseEntered ?? false} exportImage={this.exportImage} exportData={this.exportData} />}
                 </div>
             </ResizeDetector>
         );

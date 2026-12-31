@@ -246,7 +246,8 @@ export class HistogramComponent extends React.Component<WidgetProps> {
                 borderWidth: this.widgetStore.lineWidth,
                 pointRadius: this.widgetStore.linePlotPointSize,
                 zeroLineWidth: 2,
-                testId: this.widgetId
+                testId: this.widgetId,
+                plotId: this.widgetId
             };
 
             // the markers must follow the plot: no cached histogram when the plot is rebuilt without data
