@@ -498,6 +498,21 @@ describe("RegionAnalysisStore", () => {
             expect(appStore.regionHistograms.get(1)?.get(5)?.get(histogramKey(0))?.histogram.bins).toEqual([]);
         });
 
+        test("of a failed histogram are shown when the image is back at the channel that failed", () => {
+            const bins = () => appStore.regionHistograms.get(1)?.get(5)?.get(histogramKey(0));
+            histograms = want(5, {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0});
+            store.refresh();
+            answer(1, {histogram: {bins: [1, 2], binWidth: 1, statistics: STATISTICS}}, 0);
+            // The user has chosen channel 0 again, but the backend is still at channel 1.
+            answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}}, 1);
+            expect(bins()).toMatchObject({channel: 0, histogram: {bins: [1, 2]}});
+            // The backend has not seen the short visit, so it does not calculate channel 1 again.
+            frame.requiredChannel = 1;
+            store.refresh();
+            expect(bins()).toMatchObject({channel: 1, histogram: {bins: []}});
+            expect(sent()).toHaveLength(1);
+        });
+
         test("without an outcome are errors of the protocol", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();

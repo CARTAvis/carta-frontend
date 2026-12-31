@@ -105,6 +105,8 @@ interface LiveAnalysis {
     shownRequestId: number;
     /** The result from the cache that is shown */
     shownKey?: string;
+    /** What the newest answer could not calculate. The backend tries it again only after the image was at another plane. */
+    failedKey?: string;
 }
 
 /** Who waits for a calculation that no widget shows */
@@ -303,6 +305,7 @@ export class RegionAnalysisStore {
         this.live.forEach(live => {
             if (live.wish.shape.images.includes(frame)) {
                 live.shownKey = undefined;
+                live.failedKey = undefined;
                 if (live.requestId !== undefined) {
                     this.markUnfinished(live.wish);
                 }
@@ -405,7 +408,7 @@ export class RegionAnalysisStore {
         }
         const isComplete = message.progress >= 1;
         if (message.outcome?.code || (isComplete && !message.outcome)) {
-            this.fail(requestId, request, message.outcome ?? {message: "The answer of the server is not complete", code: CARTA.ErrorCode.ERROR_INTERNAL});
+            this.fail(requestId, request, message);
             return;
         }
         const {wish, live, isDraft, single} = request;
@@ -424,6 +427,9 @@ export class RegionAnalysisStore {
         if (single) {
             this.handleSingle(requestId, single, message.progress, isComplete ? result : undefined);
             return;
+        }
+        if (live && requestId === live.requestId) {
+            live.failedKey = undefined;
         }
         if (live && this.isShowable(requestId, request, stokes, channel)) {
             live.shownRequestId = requestId;
@@ -625,6 +631,10 @@ export class RegionAnalysisStore {
             return;
         }
         if (live.requestId !== undefined && live.requestKey === requestKey) {
+            if (live.failedKey === this.resultKeyOf(wish, wish.stokes, wish.frame.requiredChannel)) {
+                this.showFailure(live, wish, wish.stokes, wish.frame.requiredChannel);
+                return;
+            }
             // The backend calculates the spectrum of the new polarization by itself. Until then, the shown one is of the old one.
             if (isOtherStokes) {
                 live.shownKey = undefined;
@@ -639,7 +649,7 @@ export class RegionAnalysisStore {
         if (requestId === false) {
             return;
         }
-        Object.assign(live, {requestId, requestKey, sentAt: performance.now(), shownKey: undefined});
+        Object.assign(live, {requestId, requestKey, sentAt: performance.now(), shownKey: undefined, failedKey: undefined});
         this.sent.set(requestId, {wish, isDraft, live});
         const requestIds = Array.from(this.sent.keys()).filter(id => this.sent.get(id)?.live === live);
         requestIds.slice(0, -MAX_SENT_DRAFTS).forEach(id => this.sent.delete(id));
@@ -923,14 +933,15 @@ export class RegionAnalysisStore {
         }
     }
 
-    private fail(requestId: number, {wish, live, single}: SentRequest, {code, message}: CARTA.Outcome.$Properties) {
+    private fail(requestId: number, request: SentRequest, {outcome, plane}: CARTA.RegionAnalysisData) {
+        const {wish, live, single} = request;
+        const {code, message} = outcome ?? {code: CARTA.ErrorCode.ERROR_INTERNAL, message: "The answer of the server is not complete"};
         if (single) {
             this.sent.delete(requestId);
             single.fail(new RequestError(message ?? "", code ?? undefined));
             return;
         }
-        const {frame, regionId, kind, coordinate} = wish;
-        const {fileId} = frame.frameInfo;
+        const {frame, kind} = wish;
         if (!live) {
             this.sent.delete(requestId);
             this.cubeRequests.delete(frame);
@@ -943,9 +954,22 @@ export class RegionAnalysisStore {
             frame.renderConfig.failCubeHistogram();
             return;
         }
-        // What is shown does not belong to the region or the channel any more.
-        live.shownKey = undefined;
-        const stokes = wish.isFollowingStokes ? frame.requiredStokes : wish.stokes;
+        // The image can be set to another plane by now.
+        const [stokes, channel] = [numberOfStokes(plane?.stokes), plane?.channel ?? 0];
+        live.failedKey = this.resultKeyOf(wish, stokes, channel);
+        if (this.isShowable(requestId, request, stokes, channel)) {
+            this.showFailure(live, wish, stokes, channel);
+        }
+    }
+
+    /** What is shown does not belong to the region or the channel any more. */
+    private showFailure(live: LiveAnalysis, wish: AnalysisWish, stokes: number, channel: number) {
+        if (live.shownKey === live.failedKey) {
+            return;
+        }
+        live.shownKey = live.failedKey;
+        const {frame, regionId, kind, coordinate} = wish;
+        const {fileId} = frame.frameInfo;
         switch (kind) {
             case "statistics":
                 this.showStatistics(wish, {basic: undefined}, stokes);
@@ -955,7 +979,7 @@ export class RegionAnalysisStore {
                 break;
             case "histogram":
                 // Without an entry, the widget would keep the last plot.
-                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel: frame.requiredChannel, stokes, pixelsKey: frame.pixelsKey, histogram: {bins: []}});
+                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixelsKey: frame.pixelsKey, histogram: {bins: []}});
                 break;
             case "spectrum":
             case "quantileSpectrum":
