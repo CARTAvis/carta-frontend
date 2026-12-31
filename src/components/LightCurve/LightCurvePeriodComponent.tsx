@@ -192,6 +192,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
                         The search uses {input.indices.length} of {input.total} times: those in the view.
                     </p>
                 )}
+                {widgetStore.isPhaseZoomed && <p>The search uses all times, also those outside of the shown phases.</p>}
                 {result && result.peaks.length > 0 && (
                     <>
                         <PeriodogramComponent result={result} period={period} onChosen={choose} exportData={exportData} />

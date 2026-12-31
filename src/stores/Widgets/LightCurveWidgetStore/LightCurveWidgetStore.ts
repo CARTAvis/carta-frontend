@@ -675,7 +675,11 @@ export class LightCurveWidgetStore
     }
 
     get effectiveTimeFormat(): LightCurveTimeFormat {
-        return this.hasDates || this.timeFormat === LightCurveTimeFormat.Index ? this.timeFormat : LightCurveTimeFormat.Index;
+        if (!this.hasDates) {
+            return LightCurveTimeFormat.Index;
+        }
+        // A layout has the format, but not the period.
+        return this.timeFormat === LightCurveTimeFormat.Phase && this.foldPeriod === undefined ? LightCurveTimeFormat.Auto : this.timeFormat;
     }
 
     @computed private get firstDate(): number {
@@ -713,7 +717,12 @@ export class LightCurveWidgetStore
 
     /** Whether the time axis is the phase of a period */
     get isFolded(): boolean {
-        return this.effectiveTimeFormat === LightCurveTimeFormat.Phase && this.foldPeriod !== undefined;
+        return this.effectiveTimeFormat === LightCurveTimeFormat.Phase;
+    }
+
+    /** Whether the plot shows a part of the phases. It does not choose times for a fit, because each part has times of all cycles. */
+    get isPhaseZoomed(): boolean {
+        return this.isFolded && (this.zoom.xMin !== undefined || this.zoom.xMax !== undefined);
     }
 
     /** When the phase is 0, as MJD in UTC */
@@ -1080,7 +1089,7 @@ export class LightCurveWidgetStore
 
     /** The drawn measurements inside the horizontal zoom, also those below the detection limit with what was measured. A part of a folded curve has times of all cycles, so all of them count. There is nothing while a curve is measured. */
     private inputsOf(curve: LightCurve, start: number, knownInputs: WeakMap<LightCurve, Map<string, FitInput>>): Map<string, FitInput> {
-        const {xMin = -Infinity, xMax = Infinity} = this.effectiveTimeFormat === LightCurveTimeFormat.Phase ? {} : this.zoom;
+        const {xMin = -Infinity, xMax = Infinity} = this.isFolded ? {} : this.zoom;
         const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number; earlyCount: number}>();
         const samples = curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
         // A value without an error among others with one cannot be weighted, and a warning tells about it.
@@ -1098,7 +1107,7 @@ export class LightCurveWidgetStore
             }
             input.total++;
             const x = this.positionOf(element.mjdUtc, index);
-            if (this.effectiveTimeFormat === LightCurveTimeFormat.Phase || (x >= xMin && x <= xMax)) {
+            if (this.isFolded || (x >= xMin && x <= xMax)) {
                 input.numbers.push(element.mjdUtc!, value, hasErrors ? error! : 0, (this.calibrationOf(element) ?? 0) / 100, element.frame.id);
                 input.indices.push(index);
             }
@@ -1186,21 +1195,26 @@ export class LightCurveWidgetStore
         return input.indices.map((index, i) => ({index, model: values[i]}));
     }
 
-    /** The models as they are drawn, in the unit of the curves */
-    @computed get modelLines(): ModelLine[] {
+    /** The results of the models that are not hidden */
+    @computed private get shownFits(): {curve: LightCurve; band: Band; result: CurveFitResult}[] {
         return this.curves.flatMap(curve =>
             curve.fit.isShown
                 ? this.bands.flatMap(band => {
                       const result = this.fitOf(curve, band);
-                      return result && this.canDraw(curve, result) ? [{curve, band, isPale: !result.hasConverged, points: this.modelPointsOf(curve, band, result)}] : [];
+                      return result ? [{curve, band, result}] : [];
                   })
                 : []
         );
     }
 
+    /** The models as they are drawn, in the unit of the curves */
+    @computed get modelLines(): ModelLine[] {
+        return this.shownFits.filter(({curve, result}) => this.canDraw(curve, result)).map(({curve, band, result}) => ({curve, band, isPale: !result.hasConverged, points: this.modelPointsOf(curve, band, result)}));
+    }
+
     /** A folded curve has one value of a model at each phase only if the model repeats with the period, or with a part of it. */
     canDraw({fit}: LightCurve, {parameters}: CurveFitResult): boolean {
-        if (this.effectiveTimeFormat !== LightCurveTimeFormat.Phase) {
+        if (!this.isFolded) {
             return true;
         }
         const {foldPeriod, foldSpan} = this;
@@ -1234,7 +1248,7 @@ export class LightCurveWidgetStore
                 const [before, after] = [Math.floor(x), Math.ceil(x)].map(index => measurableElements[index].mjdUtc!);
                 return {mjdUtc: before + (x % 1) * (after - before), x};
             });
-        } else if (this.effectiveTimeFormat === LightCurveTimeFormat.Phase) {
+        } else if (this.isFolded) {
             // The cycle in the middle of the data, where a small difference of the periods counts least
             const {foldEpoch, phaseCycles} = this;
             const period = this.foldPeriod!;
@@ -1260,7 +1274,7 @@ export class LightCurveWidgetStore
 
     /** What is left of the measurements without the models: the difference, or on a logarithmic axis the ratio */
     @computed get residuals(): {curve: LightCurve; band: Band; points: {x: number; y: number; isDetected: boolean}[]}[] {
-        return this.modelLines.map(({curve, band}) => ({
+        return this.shownFits.map(({curve, band}) => ({
             curve,
             band,
             points: this.fittedValuesOf(curve, band).flatMap(({index, model}) => {

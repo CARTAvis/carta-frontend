@@ -23,7 +23,7 @@ import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCu
 import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {formatEta, formatMean, formatMeasured, formatScatter} from "stores/LightCurve/valueText";
-import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore, MAX_LIGHT_CURVES, type ModelLine, type ModelPoint, SCATTER_TEXT} from "stores/Widgets";
+import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetStore, MAX_LIGHT_CURVES, type ModelLine, type ModelPoint, SCATTER_TEXT} from "stores/Widgets";
 import {exportTsvFile, formatMjdUtcAsIso, getColorForTheme, toFixed} from "utilities";
 
 import {LightCurveDetailsComponent} from "./LightCurveDetailsComponent";
@@ -631,9 +631,6 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             }
             if (!isRunning && widgetStore.curves.some(curve => widgetStore.pointsOf(curve).length)) {
                 return <NonIdealState icon="timeline-line-chart" title="No value above 0" description="A logarithmic axis cannot show values of 0 and below." />;
-            }
-            if (!isRunning && widgetStore.effectiveTimeFormat === LightCurveTimeFormat.Phase && widgetStore.foldPeriod === undefined) {
-                return <NonIdealState icon="repeat" title="No period" description="Enter a period in the settings, or find one in the tab Period." />;
             }
             if (!isRunning && widgetStore.isTimeLogarithmic && widgetStore.unit) {
                 return <NonIdealState icon="timeline-line-chart" title="No time after the reference time" description="A logarithmic time axis cannot show the reference time and what is before it." />;

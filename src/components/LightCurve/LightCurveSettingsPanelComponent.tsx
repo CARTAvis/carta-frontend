@@ -95,7 +95,8 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         const isPointSource = selectedCurve.method === LightCurveMethod.PointSource;
         const [innerRadius, outerRadius] = selectedCurve.noiseRing;
         const setNoiseRing = (noiseRing: NoiseRing) => isNoiseRing(noiseRing, selectedCurve.fitRadius) && selectedCurve.set({noiseRing});
-        const {effectiveTimeFormat: timeFormat} = widgetStore;
+        // The format can wait for a period.
+        const timeFormat = widgetStore.hasDates ? widgetStore.timeFormat : LightCurveTimeFormat.Index;
         const calibrationHint = (
             <>
                 Added to the error from the noise, as if it were independent in each image.
@@ -224,6 +225,11 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                 <FormGroup label="Cycles" inline={true}>
                     <HTMLSelect value={widgetStore.phaseCycles} options={[1, 2]} onChange={ev => widgetStore.setPhaseCycles(ev.currentTarget.value === "1" ? 1 : 2)} data-testid="light-curve-fold-cycles" />
                 </FormGroup>
+                {foldPeriod === undefined && (
+                    <p className="light-curve-settings-note" data-testid="light-curve-fold-missing">
+                        Without a period, the axis shows the dates.
+                    </p>
+                )}
                 {widgetStore.isFoldPeriodLong && (
                     <p className="light-curve-settings-note" data-testid="light-curve-fold-long">
                         The period is longer than the data, so no part of the curve is seen twice.
@@ -239,7 +245,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                 <div className="light-curve-settings-form">
                     <FormGroup label="Format" inline={true}>
                         <HTMLSelect
-                            value={widgetStore.effectiveTimeFormat}
+                            value={timeFormat}
                             options={TIME_FORMATS}
                             disabled={!widgetStore.hasDates}
                             onChange={ev => widgetStore.setTimeFormat(ev.currentTarget.value as LightCurveTimeFormat)}

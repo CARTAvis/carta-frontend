@@ -218,6 +218,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         Fitted {input.indices.length} of {input.total} times: those in the view.
                     </p>
                 )}
+                {input && widgetStore.isPhaseZoomed && <p data-testid="light-curve-fit-phases">Fitted all times, also those outside of the shown phases.</p>}
                 {result && !hasErrors && <p>{NO_ERRORS_TEXT}</p>}
                 {outcome?.isStopped && <p>The fit was stopped.</p>}
                 {curve.progress !== undefined && <p>The fit starts when the measurement is done.</p>}
@@ -254,7 +255,9 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         data-testid="light-curve-fit-fold"
                     />
                 )}
-                {result && !widgetStore.canDraw(curve, result) && <p data-testid="light-curve-fit-not-drawn">The model is not drawn, because it does not repeat with the period of the time axis.</p>}
+                {result && !widgetStore.canDraw(curve, result) && (
+                    <p data-testid="light-curve-fit-not-drawn">The model is not drawn, because it does not repeat with the period of the time axis. Its residuals can still be shown below the plot.</p>
+                )}
                 <div className="light-curve-fit-buttons">
                     <Button
                         size="small"

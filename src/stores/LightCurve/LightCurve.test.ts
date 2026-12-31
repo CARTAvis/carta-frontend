@@ -930,7 +930,8 @@ describe("LightCurve", () => {
                     const {widget, curve} = await openPeriodic();
                     const start = curve.samples[0].element.mjdUtc!;
                     widget.setTimeFormat(LightCurveTimeFormat.Phase);
-                    expect([widget.isFolded, widget.positionOf(start, 0)]).toEqual([false, NaN]);
+                    // Without a period, such as from a layout, the axis has dates, and the format waits.
+                    expect([widget.isFolded, widget.positionOf(start, 0), widget.timeLabel, widget.toConfig().timeFormat]).toEqual([false, start, "Time (UTC)", "phase"]);
                     widget.foldAt(period);
                     // Day 700 is in the second cycle.
                     expect(widget.positionOf(start + 700, 7)).toBeCloseTo(330 / 370, 6);
@@ -940,8 +941,9 @@ describe("LightCurve", () => {
                     widget.setPhaseCycles(1);
                     expect(widget.drawnPointsOf(curve)).toHaveLength(24);
                     // A part of the phases does not choose times.
+                    expect(widget.isPhaseZoomed).toBe(false);
                     widget.setZoom({xMin: 0.2, xMax: 0.3});
-                    expect(widget.searchInputOf(curve)!.indices).toHaveLength(24);
+                    expect([widget.isPhaseZoomed, widget.searchInputOf(curve)!.indices.length]).toEqual([true, 24]);
 
                     widget.fitSineTo(curve, 372, 1);
                     const result = await fitted(widget);
@@ -965,6 +967,14 @@ describe("LightCurve", () => {
                     expect(widget.canDraw(curve, result)).toBe(true);
                     widget.foldAt(500);
                     expect([widget.canDraw(curve, result), widget.modelLines]).toEqual([false, []]);
+
+                    // A line has no value for a phase, but what is left of it is drawn in both cycles.
+                    curve.fit.setModel("line");
+                    await fitted(widget);
+                    widget.setPhaseCycles(2);
+                    expect(widget.modelLines).toEqual([]);
+                    const [{points: left}] = widget.residuals;
+                    expect([left.length, left[1].x - left[0].x, left[1].y - left[0].y]).toEqual([48, 1, 0]);
                 });
 
                 test("another number of terms starts from the fitted period", async () => {
