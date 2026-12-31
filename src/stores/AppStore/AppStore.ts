@@ -3056,6 +3056,14 @@ export class AppStore {
      */
     applyMasks = async (frame: FrameStore, masks: readonly ImageMask[]): Promise<void> => {
         this.animatorStore.stopAnimation();
+        // A restore sends the masks that the image has now. The new ones have to come after them.
+        const canSend = () => this.isImageAvailable(frame) || !this.isResumingSession;
+        if (!canSend()) {
+            await when(canSend);
+            if (this.getFrame(frame.frameInfo.fileId) !== frame) {
+                return;
+            }
+        }
         await this.sendMasks(frame, masks);
         if (this.getFrame(frame.frameInfo.fileId) === frame) {
             frame.setMasks(masks);

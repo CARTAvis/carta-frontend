@@ -6,7 +6,7 @@ import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ConnectionStatus, ImageType, SystemType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
-import {ApiService, type RuntimeConfig} from "services";
+import {ApiService, Deferred, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, NoticeLog, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {AxisPlaces} from "stores/Frame";
 import {LayerListWidgetStore} from "stores/Widgets";
@@ -1890,6 +1890,22 @@ describe("AppStore after a reconnect", () => {
             setImageMask.mockRejectedValue(new Error("no memory"));
             await expect(appStore.applyMasks(frame, [mask])).rejects.toThrow("no memory");
             expect([frame.masks, forgetTiles.mock.calls]).toEqual([[], []]);
+        });
+
+        test("a mask waits until the backend has the image again", async () => {
+            const frame = createMaskedFrame({masks: [{...mask, min: 0.25}]});
+            openImages(frame);
+            const isOpened = new Deferred<any>();
+            rs.spyOn(backendService, "loadFile").mockReturnValue(isOpened.promise);
+            const restored = appStore.onReconnectAlertClosed();
+            await rs.waitFor(() => expect(backendService.loadFile).toHaveBeenCalled());
+
+            const applied = appStore.applyMasks(frame, [mask]);
+            await Promise.resolve();
+            expect(setImageMask).not.toHaveBeenCalled();
+            isOpened.resolve({fileId: 0, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}});
+            await Promise.all([restored, applied]);
+            expect(setImageMask.mock.calls.map(([, ranges]) => ranges[0].min)).toEqual([0.25, 0.5]);
         });
 
         test("a moment of an earlier mask is made with it, and the image gets its own mask back", async () => {
