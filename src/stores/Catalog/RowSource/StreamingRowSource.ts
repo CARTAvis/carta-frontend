@@ -191,7 +191,7 @@ export class StreamingRowSource implements CatalogRowSource {
                 if (!column) {
                     this.rows.set(key, newColumn);
                 } else if (column.dataType !== CARTA.ColumnType.UnsupportedType) {
-                    this.rows.set(key, {...column, data: StreamingRowSource.fillAllocatedArray(column.data as Array<unknown>, newColumn.data as Array<unknown>, startIndex, allocationSize) as ProcessedColumnData["data"]});
+                    this.rows.set(key, StreamingRowSource.mergeColumn(column, newColumn, startIndex, allocationSize));
                 }
             });
             this.visibleRowCount = visibleRowCount;
@@ -253,6 +253,18 @@ export class StreamingRowSource implements CatalogRowSource {
             sortColumn: sortingType == null ? null : sortColumn,
             sortingType
         });
+    }
+
+    /** Put a chunk of a column at the rows it holds. The column has `exactData` once any of its chunks does. */
+    private static mergeColumn(column: ProcessedColumnData, chunk: ProcessedColumnData, insertionIndex: number, allocationSize: number): ProcessedColumnData {
+        const fill = (existing: unknown, added: unknown) => StreamingRowSource.fillAllocatedArray(existing as Array<unknown>, added as Array<unknown>, insertionIndex, allocationSize);
+        const merged: ProcessedColumnData = {...column, data: fill(column.data, chunk.data) as ProcessedColumnData["data"]};
+        if (column.exactData || chunk.exactData) {
+            // Filling can write in place, so exact values that start from the rounded ones need their own array.
+            const exactData = column.exactData ?? Array.from(column.data as ArrayLike<number>);
+            merged.exactData = fill(exactData, chunk.exactData ?? chunk.data) as ProcessedColumnData["exactData"];
+        }
+        return merged;
     }
 
     private static fillAllocatedArray<T>(existingArray: Array<T>, newArray: Array<T>, insertionIndex: number, allocationSize: number): Array<T> {

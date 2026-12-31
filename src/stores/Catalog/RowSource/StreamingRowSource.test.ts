@@ -1,8 +1,9 @@
+import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {CatalogUpdateMode} from "enums";
 import {type CatalogRowFilters, StreamingRowSource} from "stores";
-import {type ProcessedColumnData} from "utilities";
+import {type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
 const FILE_ID = 7;
 const DATA_SIZE = 200;
@@ -212,5 +213,47 @@ describe("StreamingRowSource", () => {
         expect(source.loadedRowCount).toBe(100);
         expect(source.filteredRowCount).toBe(120);
         expect(shownRows(source, 2)).toEqual([0, 99]);
+    });
+
+    describe("with integers that a number cannot hold", () => {
+        const id = 3462352802052894085n;
+        const exactColumn = (values: (number | bigint)[]): ProcessedColumnData => ({dataType: CARTA.ColumnType.Int64, data: values.map(Number), ...(values.some(value => typeof value === "bigint") && {exactData: values})});
+
+        /** Add chunks of a column to a source that holds no rows of it yet. */
+        function streamIds(chunks: (number | bigint)[][]) {
+            const rowCount = chunks.flat().length;
+            const source = new StreamingRowSource(FILE_ID, rowCount, new Map(), [0]);
+            source.applyFilters(NO_FILTERS, AXES, [0]);
+            let end = 0;
+            for (const chunk of chunks) {
+                end += chunk.length;
+                const processed = rs.spyOn(ProtobufProcessing, "processCatalogData").mockReturnValue(new Map([[0, exactColumn(chunk)]]));
+                source.accept(new CARTA.CatalogFilterResponse({fileId: FILE_ID, filterDataSize: rowCount, requestEndIndex: rowCount, subsetDataSize: chunk.length, subsetEndIndex: end, progress: end / rowCount}));
+                processed.mockRestore();
+            }
+            return source.data.get(0);
+        }
+
+        test.each([
+            {name: "the first chunk", chunks: [[id, 1], [2, 3], [4]]},
+            {
+                name: "a later chunk",
+                chunks: [
+                    [1, 2],
+                    [3, 4],
+                    [id, 5]
+                ]
+            },
+            {name: "every chunk", chunks: [[id, 1], [id + 1n], [2, id + 2n]]}
+        ])("keeps the exact values that $name brings", ({chunks}) => {
+            const column = streamIds(chunks);
+
+            expect(column?.exactData).toEqual(chunks.flat());
+            expect(column?.data).toEqual(chunks.flat().map(Number));
+        });
+
+        test("adds no exact values when no chunk has any", () => {
+            expect(streamIds([[1, 2], [3], [4]])).not.toHaveProperty("exactData");
+        });
     });
 });

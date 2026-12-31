@@ -61,7 +61,12 @@ export function filterProcessedColumnData(columnData: ProcessedColumnData, selec
             data[i] = srcData[selectedIndices[i]];
         }
     }
-    return {dataType: columnData.dataType, data};
+    const filteredData: ProcessedColumnData = {dataType: columnData.dataType, data};
+    const exactData = columnData.exactData;
+    if (exactData) {
+        filteredData.exactData = selectedIndices.map(index => exactData[index]);
+    }
+    return filteredData;
 }
 
 export function numericFiltering(columnData: Array<number>, dataIndexes: number[], filterString: string): number[] {

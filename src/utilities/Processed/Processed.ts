@@ -31,6 +31,12 @@ export interface ProcessedContourSet {
 export interface ProcessedColumnData {
     dataType: CARTA.ColumnType | null | undefined;
     data: ColumnArray | TypedArray | null | undefined;
+    /**
+     * The same values as `data`, with a bigint for each integer that a number cannot hold exactly.
+     * Set only when the column has such integers. Use it to show, compare or export values, and use
+     * `data` for arithmetic such as plotting.
+     */
+    exactData?: Array<number | bigint>;
 }
 
 export class ProtobufProcessing {
@@ -148,11 +154,8 @@ export class ProtobufProcessing {
                 data = column.binaryData ? new Float64Array(column.binaryData.slice().buffer) : new Float64Array();
                 break;
             case CARTA.ColumnType.Int64:
-                data = column.binaryData ? CARTACompute.ConvertInt64Array(column.binaryData, true) : new Float64Array();
-                break;
             case CARTA.ColumnType.Uint64:
-                data = column.binaryData ? CARTACompute.ConvertInt64Array(column.binaryData, false) : new Float64Array();
-                break;
+                return ProtobufProcessing.getInt64Data(column);
             case CARTA.ColumnType.Bool:
                 const array = column.binaryData ? new Uint8Array(column.binaryData.slice().buffer) : new Uint8Array();
                 const boolData = new Array<boolean>(array.length);
@@ -166,6 +169,21 @@ export class ProtobufProcessing {
                 return {dataType: CARTA.ColumnType.UnsupportedType, data: []};
         }
         return {dataType: column.dataType, data: data};
+    }
+
+    /** Reads a column of 64-bit integers. Adds `exactData` when a number cannot hold one of them exactly. */
+    private static getInt64Data({dataType, binaryData}: CARTA.ColumnData.$Properties): ProcessedColumnData {
+        if (!binaryData) {
+            return {dataType, data: new Float64Array()};
+        }
+        const isSigned = dataType === CARTA.ColumnType.Int64;
+        const data = CARTACompute.ConvertInt64Array(binaryData, isSigned);
+        if (data.every(Number.isSafeInteger)) {
+            return {dataType, data};
+        }
+        const buffer = binaryData.slice().buffer;
+        const integers = isSigned ? new BigInt64Array(buffer) : new BigUint64Array(buffer);
+        return {dataType, data, exactData: Array.from(data, (value, i) => (Number.isSafeInteger(value) ? value : integers[i]))};
     }
 
     public static processCatalogData(catalogData: {[k: string]: CARTA.ColumnData.$Properties}): Map<number, ProcessedColumnData> {

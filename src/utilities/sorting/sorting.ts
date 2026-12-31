@@ -46,15 +46,19 @@ export function getSortedIndexMap(
                 break;
             default:
                 // `Number` gives 0 for null or "". A missing value has no place in the order, so it goes last.
+                const values = queryColumn?.exactData ?? queryColumn?.data;
                 const getNumber = (index: number) => {
-                    const raw = queryColumn?.data?.[index];
+                    const raw = values?.[index];
+                    if (typeof raw === "bigint") {
+                        return raw;
+                    }
                     return raw === null || raw === undefined || (typeof raw === "string" && raw.trim() === "") ? NaN : Number(raw);
                 };
                 sortedIndexMap.sort((a: number, b: number) => {
                     const aNumber = getNumber(a);
                     const bNumber = getNumber(b);
-                    if (isNaN(aNumber) || isNaN(bNumber)) {
-                        return Number(isNaN(aNumber)) - Number(isNaN(bNumber));
+                    if (Number.isNaN(aNumber) || Number.isNaN(bNumber)) {
+                        return Number(Number.isNaN(aNumber)) - Number(Number.isNaN(bNumber));
                     }
                     if (aNumber === bNumber) {
                         return 0;

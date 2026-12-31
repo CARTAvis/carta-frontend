@@ -97,4 +97,12 @@ describe("hashCatalogContent", () => {
         expect(hashCatalogRows(headers, data, ["Missing"], 1)).toBeUndefined();
         expect(catalogColumnsHolding(headers, data, 2)).toEqual(["DEC", "RA"]);
     });
+
+    test("fingerprints the same rows whether or not a column keeps exact values", () => {
+        const ids = [3462352802052894084n, 3462352802052894085n];
+        const rounded = catalogData(ids.map(Number), [3, 4], ["a", "b"]);
+        const exact = new Map(rounded).set(0, {...rounded.get(0)!, exactData: ids});
+
+        expect(hashCatalogRows(headers, exact, ["RA"], 2)).toBe(hashCatalogRows(headers, rounded, ["RA"], 2));
+    });
 });
