@@ -779,13 +779,13 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             // The plot can leave out a series, such as the residual of a fit. Then the file has no column for it.
             const followingNames = multiPlotProp.followingData?.filter(dataName => this.props.multiPlotPropsMap?.get(dataName)?.data) ?? [];
             rows.push(["# x", "y", ...followingNames].join("\t"));
+            const followingValues = new Map(followingNames.map(dataName => [dataName, new Map(this.props.multiPlotPropsMap?.get(dataName)?.data.map(point => [point.x, point.y]))]));
 
             multiPlotProp.data.forEach(o => {
                 let rowData = `${o.x}\t${toExponential(o.y, 10)}`;
                 // append following data
                 followingNames.forEach(dataName => {
-                    const point = this.props.multiPlotPropsMap?.get(dataName)?.data.find(obj => obj.x === o.x);
-                    rowData += `\t${toExponential(point?.y ?? NaN, 6)}`;
+                    rowData += `\t${toExponential(followingValues.get(dataName)?.get(o.x) ?? NaN, 6)}`;
                 });
                 rows.push(rowData);
             });

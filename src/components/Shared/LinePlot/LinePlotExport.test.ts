@@ -58,6 +58,30 @@ describe("LinePlotComponent TSV export header", () => {
             expect(rows[2].slice(0, 3)).toEqual(["1", "1.0000000000e+0", "1.500000e+0"]);
             expect(rows[4][2]).toBe("NaN");
         });
+
+        test("reads each sample of the model a fixed number of times", () => {
+            const countReads = (length: number) => {
+                let readNum = 0;
+                const model = makeSeries(length);
+                model.data = model.data.map(({x, y}) => ({
+                    get x() {
+                        readNum++;
+                        return x;
+                    },
+                    y
+                }));
+                exportedFiles({
+                    multiPlotPropsMap: new Map([
+                        ["profile0", {...makeProfile(length), followingData: ["fittingModel"]}],
+                        ["fittingModel", model]
+                    ])
+                });
+                return readNum;
+            };
+            const readNum = countReads(100);
+            expect(readNum).toBeGreaterThan(0);
+            expect(countReads(1000)).toBe(readNum * 10);
+        });
     });
 
     test("puts the image name first for plots without an export title", () => {
