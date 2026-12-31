@@ -3,7 +3,7 @@
 .light-curve-bands {
     flex-shrink: 0;
     width: 100%;
-    // About six bands. The times below need the rest of the place.
+    // About six bands. More of them scroll.
     max-height: 160px;
     overflow: auto;
 
@@ -18,6 +18,10 @@
             vertical-align: middle;
             white-space: nowrap;
         }
+    }
+
+    .light-curve-bands-name {
+        cursor: help;
     }
 
     .point-shape-icon {

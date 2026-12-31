@@ -1,14 +1,21 @@
-import {HTMLTable} from "@blueprintjs/core";
+import {HTMLTable, Tooltip} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {PointShapeIcon} from "components/Shared/LinePlot/PointShapeIcon";
 import {FormatIntensityUnit} from "models";
 import {formatEta, formatMean, formatScatter} from "stores/LightCurve/valueText";
 import {PhotometryMethod} from "stores/Photometry/measurement";
-import {ETA_TEXT, type LightCurveWidgetStore, SCATTER_TEXT} from "stores/Widgets";
+import {ETA_TEXT, type LightCurveWidgetStore, MEAN_TEXT, SCATTER_TEXT} from "stores/Widgets";
 import {getColorForTheme} from "utilities";
 
 import "./LightCurveBandsComponent.scss";
+
+/** The name of a column, which tells under the pointer what its numbers are */
+const ExplainedName = ({name, text}: {name: string; text: string}) => (
+    <Tooltip content={text} placement="top">
+        <span className="light-curve-bands-name">{name}</span>
+    </Tooltip>
+);
 
 /** The mean, the scatter and η of each band of the selected curve */
 export const LightCurveBandsComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
@@ -30,9 +37,17 @@ export const LightCurveBandsComponent = observer(({widgetStore}: {widgetStore: L
                         <tr>
                             {hasBands && <th>Band</th>}
                             <th>Times</th>
-                            <th>Mean{displayUnit.unit && ` (${FormatIntensityUnit(displayUnit.unit)})`}</th>
-                            <th title={SCATTER_TEXT}>Scatter (V)</th>
-                            {hasErrors && <th title={ETA_TEXT}>η</th>}
+                            <th>
+                                <ExplainedName name={`Mean${displayUnit.unit && ` (${FormatIntensityUnit(displayUnit.unit)})`}`} text={MEAN_TEXT} />
+                            </th>
+                            <th>
+                                <ExplainedName name="Scatter (V)" text={SCATTER_TEXT} />
+                            </th>
+                            {hasErrors && (
+                                <th>
+                                    <ExplainedName name="η" text={ETA_TEXT} />
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>

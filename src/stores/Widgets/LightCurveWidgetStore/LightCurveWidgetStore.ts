@@ -107,6 +107,7 @@ export interface LightCurvePlotPoint {
     sample: PhotometrySample;
 }
 
+export const MEAN_TEXT = "The mean over the times";
 export const SCATTER_TEXT = "The standard deviation divided by the mean";
 export const ETA_TEXT = "Changes compared with the errors. About 1 if the source does not change.";
 
