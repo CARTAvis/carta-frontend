@@ -1,6 +1,6 @@
 import * as React from "react";
 import {List} from "react-window";
-import {Button, ButtonGroup, Classes, ControlGroup, Divider, FormGroup, HTMLSelect, InputGroup, NonIdealState, type OptionProps, PopoverInteractionKind, PopoverNext, Pre, Spinner, Tab, type TabId, Tabs, Text} from "@blueprintjs/core";
+import {Button, ButtonGroup, Classes, ControlGroup, Divider, FormGroup, HTMLSelect, Icon, InputGroup, NonIdealState, type OptionProps, PopoverInteractionKind, PopoverNext, Pre, Spinner, Tab, type TabId, Tabs, Text} from "@blueprintjs/core";
 import {type CARTA} from "carta-protobuf";
 import classNames from "classnames";
 import {action, makeObservable, observable} from "mobx";
@@ -9,7 +9,7 @@ import {observer} from "mobx-react";
 import {ImageSaveComponent, RegionSelectComponent} from "components/Dialogs";
 import {SimpleTableComponent, type SimpleTableComponentProps} from "components/Shared";
 import {FileInfoType} from "enums";
-import {GetComputedEntriesForDisplay} from "models";
+import {GetComputedEntriesForDisplay, GetHeaderRowPrefix, GetHeaderRows, GetHeaderRowText, GetMetadataRows, type HeaderRow} from "models";
 import {AppStore} from "stores";
 import {exportTxtFile} from "utilities";
 
@@ -18,9 +18,13 @@ import "./FileInfoComponent.scss";
 /** The number of rows to keep outside the visible part, so that a selection can go on while the list scrolls. */
 const OVERSCAN_COUNT = 1000;
 
+/** The width in pixels of a level of the tree of metadata */
+const INDENT = 16;
+
 /**
  * Copies the selected rows with a line break between them. The rows have an absolute position, and the browser
- * puts no line break between such elements.
+ * puts no line break between such elements. A row of a group gets its full name, such as `exposure.start_time`, unless only
+ * a part of one row is selected.
  */
 const HandleHeaderCopy = (ev: React.ClipboardEvent<HTMLElement>) => {
     const selection = window.getSelection();
@@ -28,19 +32,22 @@ const HandleHeaderCopy = (ev: React.ClipboardEvent<HTMLElement>) => {
         return;
     }
     const range = selection.getRangeAt(0);
-    const lines = [...ev.currentTarget.querySelectorAll("[data-header-row]")]
-        .filter(row => range.intersectsNode(row))
-        .map(row => {
-            const part = document.createRange();
-            part.selectNodeContents(row);
-            if (part.comparePoint(range.startContainer, range.startOffset) === 0) {
-                part.setStart(range.startContainer, range.startOffset);
-            }
-            if (part.comparePoint(range.endContainer, range.endOffset) === 0) {
-                part.setEnd(range.endContainer, range.endOffset);
-            }
-            return part.toString().trimEnd();
-        });
+    const rows = [...ev.currentTarget.querySelectorAll("[data-header-row]")].filter(row => range.intersectsNode(row));
+    const lines = rows.map(row => {
+        const part = document.createRange();
+        part.selectNodeContents(row);
+        const text = part.toString();
+        if (part.comparePoint(range.startContainer, range.startOffset) === 0) {
+            part.setStart(range.startContainer, range.startOffset);
+        }
+        const hasStart = part.toString() === text;
+        if (part.comparePoint(range.endContainer, range.endOffset) === 0) {
+            part.setEnd(range.endContainer, range.endOffset);
+        }
+        const line = part.toString().trimEnd();
+        const prefix = hasStart && (rows.length > 1 || line === text.trimEnd()) ? row.getAttribute("data-header-row") : "";
+        return `${prefix}${line}`;
+    });
     if (lines.length > 0) {
         ev.clipboardData.setData("text/plain", lines.join("\n"));
         ev.preventDefault();
@@ -68,6 +75,8 @@ export class FileInfoComponent extends React.Component<{
     @observable searchString: string = "";
     @observable matchedIter: number = 0;
     @observable isMouseEntered: boolean = false;
+    /** The full names of the groups of metadata that show their rows. They stay open for the next file. */
+    @observable.ref openGroups: ReadonlySet<string> = new Set();
 
     private isSearchOpened: boolean = false;
     /** The search text that the component opens with. It is applied when the search opens, and then forgotten. */
@@ -78,6 +87,7 @@ export class FileInfoComponent extends React.Component<{
      * would close the search.
      */
     private readonly isSearchOpenedOnMount: boolean;
+    private isScrollPending: boolean = false;
     private matchedTotal: number = 0;
     private matchedIterLocation: {line: number; num: number} = {line: -1, num: -1};
     private selectedFile: CARTA.FileInfo.$Properties | CARTA.CatalogFileInfo.$Properties | undefined;
@@ -94,6 +104,32 @@ export class FileInfoComponent extends React.Component<{
     @action onMouseLeave = () => {
         this.isMouseEntered = false;
     };
+
+    @action private openAll = (groups: string[]) => {
+        if (groups.some(group => !this.openGroups.has(group))) {
+            this.openGroups = new Set([...this.openGroups, ...groups]);
+        }
+    };
+
+    @action private toggleGroup = (group: string) => {
+        const groups = new Set(this.openGroups);
+        if (!groups.delete(group)) {
+            groups.add(group);
+        }
+        this.openGroups = groups;
+    };
+
+    /**
+     * All rows of the header, also those of closed groups. A file with metadata of its own has no header: the backend makes
+     * the entries, so they are not shown.
+     */
+    private get headerRows(): HeaderRow[] {
+        const {metadata, headerEntries} = this.props.fileInfoExtended ?? {};
+        return metadata?.length ? GetMetadataRows(metadata) : GetHeaderRows(headerEntries ?? []);
+    }
+
+    /** The rows that are not in a closed group, each with its place among all rows */
+    private getVisibleRows = (rows: HeaderRow[]) => rows.map((row, line) => ({row, line})).filter(({row}) => row.parents.every(group => this.openGroups.has(group)));
 
     @action resetSearchString = () => {
         this.searchString = "";
@@ -137,17 +173,19 @@ export class FileInfoComponent extends React.Component<{
 
     private updateMatchedIterLocation = () => {
         this.matchedIterLocation = this.matchedTotal > 0 ? this.matchedLocationArray[this.matchedIter - 1] : {line: -1, num: -1};
+        this.openAll(this.headerRows[this.matchedIterLocation.line]?.parents ?? []);
+        // The rows of a group that opens are there after the next update.
+        this.isScrollPending = true;
+        this.forceUpdate();
     };
 
     // scrollToItem() scroll to positions without the effect of padding
     // calculate the correct positions and use scrollTo() instead
     private scrollToPosition = () => {
-        const listRefCurrent = this.listRef.current;
-        const rowCount = this.props.fileInfoExtended?.headerEntries?.length ?? 0;
-        if (!listRefCurrent || !isFinite(this.matchedIterLocation.line) || this.matchedIterLocation.line < 0 || this.matchedIterLocation.line >= rowCount) {
-            return;
+        const index = this.getVisibleRows(this.headerRows).findIndex(({line}) => line === this.matchedIterLocation.line);
+        if (index >= 0) {
+            this.listRef.current?.scrollToRow({index, align: "center"});
         }
-        this.listRef.current.scrollToRow({index: this.matchedIterLocation.line, align: "center"});
     };
 
     private handleSearchPanelClicked = (isOpened: boolean) => {
@@ -180,8 +218,9 @@ export class FileInfoComponent extends React.Component<{
             this.splitLengthArray = [];
             this.matchedLocationArray = [];
 
-            this.props.fileInfoExtended?.headerEntries?.forEach((entriesValue, index) => {
-                const splitString = entriesValue.name !== "END" ? `${entriesValue.name} = ${entriesValue.value}${entriesValue.comment && " / " + entriesValue.comment}`.split(searchStringRegExp) : entriesValue.name.split(searchStringRegExp);
+            const rows = this.headerRows;
+            rows.forEach((row, index) => {
+                const splitString = GetHeaderRowText(row).split(searchStringRegExp);
                 this.splitLengthArray.push(splitString.map(value => value.length));
                 this.matchedTotal += splitString.length - 1;
                 if (splitString.length > 1) {
@@ -193,9 +232,9 @@ export class FileInfoComponent extends React.Component<{
                 }
             });
 
+            this.openAll(this.matchedLocationArray.flatMap(({line}) => rows[line].parents));
             this.initMatchedIter();
             this.updateMatchedIterLocation();
-            this.scrollToPosition();
         }
     };
 
@@ -217,7 +256,6 @@ export class FileInfoComponent extends React.Component<{
                     this.addMatchedIter();
                 }
                 this.updateMatchedIterLocation();
-                this.scrollToPosition();
             };
 
             if (mode === 99 || mode === -99) {
@@ -257,8 +295,10 @@ export class FileInfoComponent extends React.Component<{
     componentDidUpdate(prevProps: Readonly<{fileInfoExtended: CARTA.FileInfoExtended.$Properties | null}>) {
         if (this.isSearchOpened && this.searchString !== "" && prevProps.fileInfoExtended !== this.props.fileInfoExtended) {
             this.search(this.searchString);
-            // The rows show the matches, which are not observable.
-            this.forceUpdate();
+        }
+        if (this.isScrollPending) {
+            this.isScrollPending = false;
+            this.scrollToPosition();
         }
     }
 
@@ -328,9 +368,9 @@ export class FileInfoComponent extends React.Component<{
             case FileInfoType.SELECT_REGION:
                 return <RegionSelectComponent />;
             case FileInfoType.IMAGE_FILE:
-                return this.renderImageHeaderList(GetComputedEntriesForDisplay(this.props.fileInfoExtended));
+                return this.renderImageHeaderList(GetHeaderRows(GetComputedEntriesForDisplay(this.props.fileInfoExtended)));
             case FileInfoType.IMAGE_HEADER:
-                return this.renderImageHeaderList(this.props.fileInfoExtended?.headerEntries ?? []);
+                return this.renderImageHeaderList(this.headerRows);
             case FileInfoType.REGION_FILE:
                 return <Pre className="file-info-pre">{this.props.regionFileInfo}</Pre>;
             case FileInfoType.CATALOG_FILE:
@@ -353,14 +393,16 @@ export class FileInfoComponent extends React.Component<{
         }
     };
 
-    private highlightString = (index: number, name: string | null | undefined, value?: string | null, comment?: string | null) => {
+    private highlightString = (index: number, row: HeaderRow) => {
+        const {name, value, comment} = row;
+        const text = GetHeaderRowText(row);
         if (!isFinite(index) || index < 0 || !name) {
             return null;
         }
 
         // A new header has no matches until componentDidUpdate searches it.
         const splitLength = this.splitLengthArray[index] ?? [];
-        const nameValueLength = name.length + 3 + (value?.length ?? 0);
+        const nameValueLength = name.length + 3 + value.length;
         const highlightedString: React.ReactNode[] = [];
         let keyIter = 0; // add unique keys to span to avoid warning
         let highlightClassName = "";
@@ -373,7 +415,7 @@ export class FileInfoComponent extends React.Component<{
             }
             highlightedString.push(
                 <span className={typeClassName + highlightClassName} key={keyIter.toString()}>
-                    {(name !== "END" ? `${name} = ${value}${comment && " / " + comment}` : name).slice(sliceStart, sliceEnd)}
+                    {text.slice(sliceStart, sliceEnd)}
                 </span>
             );
             keyIter += 1;
@@ -386,7 +428,7 @@ export class FileInfoComponent extends React.Component<{
                 const formerUsedLength = usedLength;
                 usedLength += addLength;
 
-                if (name === "END") {
+                if (text === name) {
                     addHighlightedString(formerUsedLength, formerUsedLength + addLength);
                     // the string includes name, value, and comment
                 } else if (comment && typeClassName === "header-name" && usedLength >= nameValueLength) {
@@ -420,29 +462,51 @@ export class FileInfoComponent extends React.Component<{
         return highlightedString;
     };
 
-    private renderImageHeaderList = (entries: CARTA.HeaderEntry.$Properties[]) => {
+    private renderImageHeaderList = (rows: HeaderRow[]) => {
         if (this.props.selectedFile !== this.selectedFile) {
             this.isSearchOpened = false;
         }
         this.selectedFile = this.props.selectedFile;
 
-        const renderHeaderRow = ({index, style}) => {
-            if (index < 0 || index >= entries?.length) {
+        const visibleRows = this.getVisibleRows(rows);
+        const hasGroups = rows.some(row => row.group);
+        const renderHeaderRow = ({index, style: listStyle}) => {
+            if (index < 0 || index >= visibleRows.length) {
                 return null;
             }
-            const header = entries[index];
-            if (this.isSearchOpened && this.props.selectedTab === FileInfoType.IMAGE_HEADER && this.searchString !== "") {
+            const {row: header, line} = visibleRows[index];
+            const isSearching = this.isSearchOpened && this.props.selectedTab === FileInfoType.IMAGE_HEADER && this.searchString !== "";
+            const style = hasGroups ? {...listStyle, paddingLeft: INDENT / 2 + header.parents.length * INDENT + (header.group ? 0 : INDENT)} : listStyle;
+            const group = header.group;
+            if (group) {
+                const isOpen = this.openGroups.has(group);
+                const handleKeyDown = (ev: React.KeyboardEvent) => {
+                    if (ev.key === "Enter" || ev.key === " ") {
+                        ev.preventDefault();
+                        this.toggleGroup(group);
+                    }
+                };
                 return (
-                    <div style={style} className="header-entry" data-header-row>
-                        {this.highlightString(index, header.name, header.value, header.comment)}
+                    <div style={style} className="header-entry header-group" role="button" tabIndex={0} aria-expanded={isOpen} onClick={() => this.toggleGroup(group)} onKeyDown={handleKeyDown} data-testid={"header-group-" + group}>
+                        <Icon icon={isOpen ? "chevron-down" : "chevron-right"} size={INDENT} />
+                        {isSearching ? this.highlightString(line, header) : <span className="header-name">{header.name}</span>}
+                        <span className="header-comment"> ({header.count})</span>
+                    </div>
+                );
+            }
+            const prefix = GetHeaderRowPrefix(header);
+            if (isSearching) {
+                return (
+                    <div style={style} className="header-entry" data-header-row={prefix}>
+                        {this.highlightString(line, header)}
                     </div>
                 );
             } else {
                 if (header.name === "END") {
-                    return <div style={style} className="header-name" data-header-row>{`${header.name}`}</div>;
+                    return <div style={style} className="header-name" data-header-row={prefix}>{`${header.name}`}</div>;
                 } else {
                     return (
-                        <div style={style} className="header-entry" data-header-row data-testid={"header-entry-" + index}>
+                        <div style={style} className="header-entry" data-header-row={prefix} data-testid={"header-entry-" + line}>
                             <span className="header-name">{header.name}</span>
                             <span className="header-value"> = {`${header.value}`}</span>
                             {header.comment && <span className="header-comment"> / {header.comment} </span>}
@@ -452,12 +516,11 @@ export class FileInfoComponent extends React.Component<{
             }
         };
 
-        const numHeaders = entries?.length || 0;
         return (
             <List
                 className={classNames("header-list", Classes.CODE_BLOCK)}
                 rowComponent={renderHeaderRow}
-                rowCount={numHeaders}
+                rowCount={visibleRows.length}
                 rowHeight={18}
                 rowProps={{} as any}
                 overscanCount={OVERSCAN_COUNT}
@@ -529,21 +592,16 @@ export class FileInfoComponent extends React.Component<{
     };
 
     private exportHeader = () => {
-        const headerContent = this.props.fileInfoExtended?.headerEntries;
         const computedEntries = this.props.fileInfoExtended?.computedEntries;
-        if (!headerContent || !computedEntries?.[0]?.value) {
+        if (!computedEntries?.[0]?.value) {
             return;
         }
         const imageName = `${computedEntries[0].value}-Header`;
         let content = "";
         content += `# ${computedEntries[0].value}\n`;
-        headerContent.forEach((row, index) => {
-            if (row.comment) {
-                content += `${row.name} = ${row.value} / ${row.comment}\n`;
-            } else {
-                content += `${row.name} = ${row.value}\n`;
-            }
-        });
+        for (const row of this.headerRows.filter(row => !row.group)) {
+            content += `${GetHeaderRowPrefix(row)}${GetHeaderRowText(row)}\n`;
+        }
         exportTxtFile(imageName, content);
     };
 

@@ -14,6 +14,7 @@ export * from "./Event/Event";
 export * from "./FileFilterMode/FileFilterMode";
 export * from "./FrameView/FrameView";
 export * from "./Freq/Freq";
+export * from "./HeaderRow/HeaderRow";
 export * from "./ImageType/ImageType";
 export * from "./Layout/FlexLayoutModelFactory";
 export * from "./Layout/LayoutConfig";

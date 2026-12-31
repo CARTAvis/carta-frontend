@@ -80,3 +80,67 @@ test("copies the selected part of the header with a line break after each row", 
     window.getSelection()!.removeAllRanges();
     expect(copy()).toBeUndefined();
 });
+
+describe("the metadata of a file such as ASDF", () => {
+    const metadata = [
+        {
+            name: "exposure",
+            entries: [
+                {name: "start_time", value: "2026"},
+                {name: "type", value: "WFI"}
+            ]
+        },
+        {name: "telescope", value: "ROMAN"}
+    ];
+    const renderMetadata = (searchString?: string) =>
+        render(
+            <FileInfoComponent
+                infoTypes={[FileInfoType.IMAGE_HEADER]}
+                fileInfoExtended={{headerEntries: [{name: "SIMPLE", value: "T", comment: ""}], metadata} as any}
+                regionFileInfo=""
+                catalogFileInfo={null}
+                selectedTab={FileInfoType.IMAGE_HEADER}
+                handleTabChange={rs.fn()}
+                isLoading={false}
+                errorMessage=""
+                searchString={searchString}
+            />
+        );
+    const getLines = (container: HTMLElement) => [...container.querySelectorAll(".header-entry")].map(row => row.textContent?.trim());
+
+    test("is a tree with groups that open and close", () => {
+        const {container, getByTestId} = renderMetadata();
+        expect(getLines(container)).toEqual(["exposure (2)", "telescope = ROMAN"]);
+
+        fireEvent.click(getByTestId("header-group-exposure"));
+        expect(getLines(container)).toEqual(["exposure (2)", "start_time = 2026", "type = WFI", "telescope = ROMAN"]);
+
+        fireEvent.keyDown(getByTestId("header-group-exposure"), {key: "Enter"});
+        expect(getLines(container)).toEqual(["exposure (2)", "telescope = ROMAN"]);
+    });
+
+    test("opens the groups that have the searched text", () => {
+        const {container} = renderMetadata("wfi");
+        expect(getLines(container)).toEqual(["exposure (2)", "start_time = 2026", "type = WFI", "telescope = ROMAN"]);
+        expect(container.querySelector(".info-highlight-selected")).toHaveTextContent("WFI");
+    });
+
+    test("is copied with the full names of whole rows, and without the rows of groups", () => {
+        const {container, getByTestId} = renderMetadata();
+        fireEvent.click(getByTestId("header-group-exposure"));
+        const copy = () => {
+            const setData = rs.fn();
+            fireEvent.copy(getByTestId("rows"), {clipboardData: {setData}});
+            return setData.mock.calls[0]?.[1];
+        };
+
+        window.getSelection()!.selectAllChildren(container);
+        expect(copy()).toBe("exposure.start_time = 2026\nexposure.type = WFI\ntelescope = ROMAN");
+
+        const row = getByTestId("header-entry-1");
+        window.getSelection()!.selectAllChildren(row);
+        expect(copy()).toBe("exposure.start_time = 2026");
+        window.getSelection()!.selectAllChildren(row.querySelector(".header-name")!);
+        expect(copy()).toBe("start_time");
+    });
+});
