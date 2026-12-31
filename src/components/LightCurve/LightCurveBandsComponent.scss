@@ -1,0 +1,32 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.light-curve-bands {
+    flex-shrink: 0;
+    width: 100%;
+    // About six bands. The times below need the rest of the place.
+    max-height: 160px;
+    overflow: auto;
+
+    .#{$ns}-html-table {
+        width: 100%;
+        font-size: 12px;
+
+        th,
+        td {
+            height: 22px;
+            padding: 0 6px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+    }
+
+    .point-shape-icon {
+        vertical-align: -2px;
+    }
+}
+
+.light-curve-bands-note {
+    flex-shrink: 0;
+    margin: 0 6px;
+    opacity: 0.8;
+}

@@ -15,7 +15,6 @@ import {HelpType, PlotType, PointShape, RegionId, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
-import type {Band} from "stores/LightCurve/bands";
 import type {LightCurve} from "stores/LightCurve/LightCurve";
 import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/measurement";
 import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
@@ -208,7 +207,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                     continue;
                 }
                 const {points, errors} = reducePoints(allPoints, range.xMin, range.xMax, Math.floor(this.plotWidth));
-                const {color: autoColor, shape} = this.styleOf(curve, band);
+                const {color: autoColor, shape} = this.widgetStore.styleOf(curve, band);
                 const color = getColorForTheme(autoColor);
                 const faint = tinycolor(color).setAlpha(FAINT_OPACITY).toRgbString();
                 const data = points.map(({x, y}) => ({x, y}));
@@ -310,12 +309,6 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 </ButtonGroup>
             </ScrollingRow>
         );
-    }
-
-    /** With several curves, the color is that of the curve, and the shape that of the band. With one, each band has a color too. */
-    private styleOf(curve: LightCurve, band: Band): {color: string; shape: PointShape} {
-        const {curves, bands} = this.widgetStore;
-        return {color: curves.length > 1 || bands.length === 1 ? curve.color : band.color, shape: bands.length === 1 ? PointShape.Circle : band.shape};
     }
 
     /** The labels of the curves and of the bands, in one row */
