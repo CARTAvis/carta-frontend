@@ -35,10 +35,11 @@ rs.mock("stores/Workspace/WorkspaceSnapshotter", () => ({WorkspaceSnapshotter: r
 rs.mock("components/Dialogs", () => ({DraggableDialogComponent: (props: {children: unknown}) => <div>{props.children as never}</div>}));
 rs.mock("../../Shared", () => ({AppToaster: {show: rs.fn()}, ErrorToast: rs.fn(), ScrollShadow: (props: {children: unknown}) => <div>{props.children as never}</div>, SuccessToast: rs.fn()}));
 
-import {InvalidWorkspaceError, NewerWorkspaceError} from "models";
+import {InvalidWorkspaceError, NewerWorkspaceError, WorkspaceExistsError} from "models";
 
 import {WorkspaceDialogComponent} from "./WorkspaceDialogComponent";
 
+const SAVE_OPTIONS = {canOverwrite: false, shouldLeaveOutInvalid: false};
 const ISSUE = {kind: WorkspaceItemKind.Catalog, subject: "a.vot", message: "Could not save the catalog a.vot: it is not one this session opened"};
 
 describe("WorkspaceDialogComponent in the Save mode", () => {
@@ -70,14 +71,21 @@ describe("WorkspaceDialogComponent in the Save mode", () => {
         expect(saveButton()).toHaveTextContent("Save without 1 item");
         expect(screen.getByTestId("workspace-save-issue")).toHaveTextContent(ISSUE.message);
         fireEvent.keyDown(screen.getByPlaceholderText("Enter workspace name"), {key: "Enter"});
-        expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("new");
+        expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("new", SAVE_OPTIONS);
         // The save closes the dialog when it ends.
         await act(async () => {});
     });
 
     test.each([
-        ["goes back, so that the user can change it", false, [["new"]]],
-        ["saves without it when the user agrees", true, [["new"], ["new", true]]]
+        ["goes back, so that the user can change it", false, [["new", SAVE_OPTIONS]]],
+        [
+            "saves without it when the user agrees",
+            true,
+            [
+                ["new", SAVE_OPTIONS],
+                ["new", {...SAVE_OPTIONS, shouldLeaveOutInvalid: true}]
+            ]
+        ]
     ])("says which value a workspace cannot have, and %s", async (_name, isAgreed, calls) => {
         const {saveWorkspace, alertStore} = MOCK_APP_STORE as any;
         saveWorkspace.mockClear();
@@ -87,6 +95,27 @@ describe("WorkspaceDialogComponent in the Save mode", () => {
         fireEvent.click(saveButton());
         await act(async () => {});
         expect(alertStore.showInteractiveAlert).toHaveBeenCalledWith(expect.stringContaining("border.width is 40, and must be <= 30"));
+        expect(saveWorkspace.mock.calls).toEqual(calls);
+    });
+
+    test.each([
+        ["keeps it when the user says no", false, [["new", SAVE_OPTIONS]]],
+        [
+            "replaces it when the user agrees",
+            true,
+            [
+                ["new", SAVE_OPTIONS],
+                ["new", {...SAVE_OPTIONS, canOverwrite: true}]
+            ]
+        ]
+    ])("asks about a workspace that another window has saved with the name, and %s", async (_name, isAgreed, calls) => {
+        const {saveWorkspace, alertStore} = MOCK_APP_STORE as any;
+        saveWorkspace.mockRejectedValueOnce(new WorkspaceExistsError("new"));
+        alertStore.showInteractiveAlert = rs.fn(() => Promise.resolve(isAgreed));
+        await renderDialog();
+        fireEvent.click(saveButton());
+        await act(async () => {});
+        expect(alertStore.showInteractiveAlert.mock.calls).toEqual([[`A workspace named "new" already exists. Saving replaces it.`]]);
         expect(saveWorkspace.mock.calls).toEqual(calls);
     });
 

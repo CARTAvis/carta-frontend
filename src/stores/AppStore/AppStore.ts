@@ -3425,7 +3425,7 @@ export class AppStore {
             if (!patched) {
                 return {state: "outdated"};
             }
-            const saved = await this.apiService.setWorkspace(storedName, patched);
+            const saved = await this.apiService.setWorkspace(storedName, patched, true);
             if (!saved) {
                 throw new Error(`Could not write workspace "${storedName}"`);
             }
@@ -3566,8 +3566,15 @@ export class AppStore {
         return undefined;
     }
 
+    /**
+     * Saves the session as a workspace.
+     *
+     * @param options - whether to leave out the settings with a value that a workspace cannot have, and whether to replace a workspace with the
+     *                  same name.
+     * @throws An `InvalidWorkspaceError` or a `WorkspaceExistsError` when the option is not set. The user can then be asked.
+     */
     @flow.bound
-    public *saveWorkspace(name: string, shouldLeaveOutInvalid: boolean = false) {
+    public *saveWorkspace(name: string, {shouldLeaveOutInvalid = false, canOverwrite = false}: {shouldLeaveOutInvalid?: boolean; canOverwrite?: boolean} = {}) {
         const blocker = this.workspaceSaveBlocker;
         if (blocker) {
             this.alertStore.showAlert(blocker);
@@ -3580,7 +3587,7 @@ export class AppStore {
             AppToaster.show(WarningToast(`${issues.length} item(s) could not be saved in workspace "${name}". See the log for details.`));
         }
 
-        const savedWorkspace = yield this.apiService.setWorkspace(name, workspace);
+        const savedWorkspace = yield this.apiService.setWorkspace(name, workspace, canOverwrite);
         if (savedWorkspace) {
             this.activeWorkspace = savedWorkspace;
             return true;

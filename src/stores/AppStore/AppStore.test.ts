@@ -5,7 +5,7 @@ import {configure, observable, reaction, runInAction} from "mobx";
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ConnectionStatus, ImageType, SystemType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
-import {WORKSPACE_VERSION} from "models/Workspace";
+import {WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, NoticeLog, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {AxisPlaces} from "stores/Frame";
@@ -508,7 +508,7 @@ describe("AppStore.saveWorkspace", () => {
         await expect(appStore.saveWorkspace("test-workspace")).rejects.toThrow("A workspace cannot have this value: border.width is 40, and must be <= 30.");
         expect(saveSpy).not.toHaveBeenCalled();
 
-        await expect(appStore.saveWorkspace("test-workspace", true)).resolves.toBe(true);
+        await expect(appStore.saveWorkspace("test-workspace", {shouldLeaveOutInvalid: true})).resolves.toBe(true);
         expect(saveSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -584,7 +584,7 @@ describe("AppStore.saveWorkspace", () => {
 
             const result = await appStore.writeWorkspaceSourceChanges("test-workspace", changes);
 
-            expect(set).toHaveBeenCalledWith("test-workspace", expect.objectContaining({files: [{id: 1, source: to}, stored.files![1]]}));
+            expect(set).toHaveBeenCalledWith("test-workspace", expect.objectContaining({files: [{id: 1, source: to}, stored.files![1]]}), true);
             expect(result.state).toBe("written");
             expect(result.state === "written" && [...(result.skipped?.images.keys() ?? [])]).toEqual([2]);
         });
@@ -687,6 +687,18 @@ describe("AppStore.saveWorkspace", () => {
             const {workspace} = new WorkspaceSnapshotter().capture();
 
             await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server is in read-only mode, so it cannot save workspaces.");
+        });
+
+        test("asks the server to keep a workspace with the same name, and says that there is one", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValueOnce(httpError(409, {message: "It exists"}));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toEqual(new WorkspaceExistsError("test-workspace"));
+
+            put.mockResolvedValueOnce({data: {}});
+            await appStore.apiService.setWorkspace("test-workspace", workspace, true);
+            const body = {workspaceName: "test-workspace", workspace};
+            expect(put.mock.calls.map(([, sent]) => sent)).toEqual([{...body, overwrite: false}, body]);
         });
 
         test("passes on the message of a 400 from a read-only server, instead of blaming read-only mode", async () => {

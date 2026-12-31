@@ -388,7 +388,7 @@ describe("AppStore workspace restore report", () => {
             await expect(appStore.writeBackRepointedLocations()).resolves.toBe(false);
 
             expect(setWorkspace).toHaveBeenCalledTimes(1);
-            expect(setWorkspace).toHaveBeenCalledWith("cubes", {...stored, files: [{id: 1, source: {type: "file", directory: "/new", filename: "cube.fits"}, channel: 2}]});
+            expect(setWorkspace).toHaveBeenCalledWith("cubes", {...stored, files: [{id: 1, source: {type: "file", directory: "/new", filename: "cube.fits"}, channel: 2}]}, true);
             expect(appStore.workspaceWriteBack).toBe("written");
         });
 

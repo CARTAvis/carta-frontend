@@ -93,6 +93,14 @@ export class InvalidWorkspaceError extends WorkspaceWriteError {
     }
 }
 
+/** A workspace that is not saved, because there is one with its name. */
+export class WorkspaceExistsError extends WorkspaceWriteError {
+    constructor(name: string) {
+        super(`A workspace named "${name}" already exists.`);
+        this.name = "WorkspaceExistsError";
+    }
+}
+
 /** Thrown when a newer version of CARTA saved a workspace that this version cannot read. */
 export class NewerWorkspaceError extends Error {
     constructor(public readonly version: number) {
