@@ -92,6 +92,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed polarization files that could be merged before all of them were read. They keep the order of the selection, and the dialog names the files that cannot be read.
+* Fixed regions getting lost when an image is matched or unmatched, if they were made at the same moment, such as by an import. Lines and polylines also keep the width that their spatial profiles use.
+* Fixed the mean and RMS of smoothed spatial profiles along lines, which counted values outside the shown range. A profile without values shows N/A instead of 0, and an exported profile no longer has a pixel past the edge of the image.
+* Fixed the filter of the shifted frequency in the spectral line query, which was not applied again after the change between velocity and redshift.
+* Fixed exported profiles with a fit, which had a column name without values when the residual was hidden. The export of long profiles is also much faster.
+* Fixed exported PNG files of smoothed profiles, which had no lines of the mean and RMS.
+* Fixed exported images that could miss the new contours or vectors of a matched image on another page.
+* Fixed the memory that exported plots kept until the page was closed.
 * Fixed the missing line breaks in text copied from the header, and the box around a short list of the file information, which was lower than that around a long one.
 * Fixed the First, Last and Play buttons of the Animator, which could go back to an earlier choice when two channels or polarizations were chosen quickly before.
 * Fixed the Query button of the spectral line query, which was out of view in a narrow window.

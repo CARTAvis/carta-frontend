@@ -1,4 +1,4 @@
-import {action, computed, makeAutoObservable, observable, reaction} from "mobx";
+import {action, computed, type IReactionDisposer, makeAutoObservable, observable, reaction} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {ColorMap, ColormapSet} from "enums";
@@ -31,6 +31,9 @@ export class ColorBlendingStore {
     ]);
     /** The default limit for the number of layers during initialization. */
     public static readonly DEFAULT_LAYER_LIMIT = 10;
+
+    /** Stops following the matched images. Call it when the color blended image is removed. */
+    readonly dispose: IReactionDisposer;
 
     /** The custom title shown in the image view overlay. */
     @observable titleCustomText: string = "";
@@ -156,9 +159,9 @@ export class ColorBlendingStore {
         this.titleCustomText = this.filename;
         this.selectedFrames = this.baseFrame?.secondarySpatialImages?.slice(0, ColorBlendingStore.DEFAULT_LAYER_LIMIT - 1) ?? [];
         this.alpha = new Array(this.selectedFrames.length + 1).fill(1);
-        makeAutoObservable(this);
+        makeAutoObservable(this, {dispose: false});
 
-        reaction(
+        this.dispose = reaction(
             () => this.baseFrame?.secondarySpatialImages,
             matchedFrames => {
                 if (!matchedFrames) {

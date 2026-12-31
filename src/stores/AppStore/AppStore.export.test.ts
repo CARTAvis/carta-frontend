@@ -6,6 +6,7 @@ import {AppToaster} from "components/Shared";
 import {ImageType} from "enums/imageView";
 import {AppStore} from "stores";
 import {AxisPlaces} from "stores/Frame";
+import * as exportUtilities from "utilities/export/export";
 import * as svgExport from "utilities/export/imageViewSvgExport";
 import * as svgDownload from "utilities/export/svgExport";
 
@@ -97,7 +98,7 @@ describe("AppStore image export lifecycle", () => {
         expect(create).toHaveBeenCalledTimes(1);
         expect(click).toHaveBeenCalledTimes(1);
         expect(revoke).not.toHaveBeenCalled();
-        rs.advanceTimersByTime(1000);
+        rs.advanceTimersByTime(60000);
         expect(revoke).toHaveBeenCalledWith("blob:test");
         expect(store.isExportingImage).toBe(false);
     });
@@ -106,8 +107,11 @@ describe("AppStore image export lifecycle", () => {
         const source = {
             contourConfig: {isEnabled: true, isVisible: true},
             vectorOverlayConfig: {isEnabled: true, isVisible: true},
-            contourProgress: layer === "contours" ? 0.5 : 1,
-            vectorOverlayStore: {progress: layer === "contours" ? 1 : 0.5}
+            // Nothing has come yet of what was asked for.
+            isWaitingForContours: layer === "contours",
+            isWaitingForVectorOverlay: layer === "vectorOverlay",
+            contourProgress: 1,
+            vectorOverlayStore: {progress: -1}
         };
         rs.spyOn(store as any, "spatialGroup").mockReturnValue([source]);
         store.imageViewConfigStore.addFrame(store.activeFrame!);
@@ -151,6 +155,29 @@ describe("AppStore image export lifecycle", () => {
             await rs.advanceTimersByTimeAsync(2000);
             await wait;
             expect(ready).toHaveBeenCalledOnce();
+        });
+
+        test("waits as long as more of the vectors of a matched image outside the current page arrives", async () => {
+            const source = observable({
+                contourConfig: {isEnabled: false},
+                vectorOverlayConfig: {isEnabled: true, isVisible: true},
+                isWaitingForContours: false,
+                isWaitingForVectorOverlay: true,
+                contourProgress: -1,
+                vectorOverlayStore: {progress: 0.1}
+            });
+            rs.mocked(store["spatialGroup"]).mockReturnValue([source] as never);
+            runInAction(() => (frame.isWaitingForVectorOverlay = false));
+            const failed = rs.fn();
+            const wait = store.waitForExportData().catch(failed);
+            for (const progress of [0.2, 0.3]) {
+                await rs.advanceTimersByTimeAsync(20000);
+                runInAction(() => (source.vectorOverlayStore.progress = progress));
+            }
+            runInAction(() => (source.isWaitingForVectorOverlay = false));
+            await rs.advanceTimersByTimeAsync(2000);
+            await wait;
+            expect(failed).not.toHaveBeenCalled();
         });
 
         test("fails the export when the rest never arrives, and says what is missing", async () => {
@@ -238,7 +265,7 @@ describe("AppStore image export lifecycle", () => {
         rs.spyOn(canvas, "toBlob").mockImplementation(callback => callback(new Blob(["png"])));
         rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(canvas);
         rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
-        rs.spyOn(svgDownload, "downloadBlob").mockImplementation(() => {});
+        rs.spyOn(exportUtilities, "downloadBlob").mockImplementation(() => {});
         const ratios: number[] = [];
         rs.mocked(store.waitForExportData).mockImplementation(async () => {
             ratios.push(store.imageRatio);

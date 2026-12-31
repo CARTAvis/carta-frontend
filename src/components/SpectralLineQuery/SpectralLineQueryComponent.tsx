@@ -109,7 +109,6 @@ export class SpectralLineQueryComponent extends React.Component<WidgetProps> {
         const existingValue = this.widgetStore.redshiftInput;
         if (isFinite(value) && value !== existingValue && this.widgetStore.isValidRedshiftInput(value)) {
             this.widgetStore.setRedshiftInput(value);
-            this.widgetStore.filter();
             return;
         }
         ev.currentTarget.value = existingValue;

@@ -47,10 +47,10 @@ describe("LinePlotComponent PNG export of the mean/RMS markers", () => {
         return component;
     };
 
-    test("draws the horizontal markers of a profile across the chart width at the mean", () => {
+    test.each(["marker", "marker-smoothed"])("draws the horizontal markers of a profile across the chart width at the mean (%s)", prefix => {
         const {mean, RMS: rms} = makeComponent([
-            {value: 5, id: "marker-mean", horizontal: true},
-            {value: 5, id: "marker-rms", horizontal: true, width: 2}
+            {value: 5, id: `${prefix}-mean`, horizontal: true},
+            {value: 5, id: `${prefix}-rms`, horizontal: true, width: 2}
         ]).genMeanRMSForPngPlot(1);
         expect(mean).toEqual(expect.objectContaining({x1: 0, x2: 200}));
         expect(mean?.y1).toBe(mean?.y2);

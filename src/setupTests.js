@@ -39,6 +39,7 @@ if (typeof global.TextEncoder === "undefined") {
 /* eslint-enable @typescript-eslint/naming-convention */
 
 window.URL.createObjectURL = () => {};
+window.URL.revokeObjectURL = () => {};
 global.WebGL2RenderingContext = null;
 
 // Prism must see manual mode before it loads so it skips scheduling a page-wide highlight.

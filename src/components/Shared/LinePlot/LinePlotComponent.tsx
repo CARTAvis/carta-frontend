@@ -10,7 +10,7 @@ import {ResizeDetector} from "components/Shared";
 import {InteractionMode, LinePlotSelectingMode, type PlotType, TickType, ZoomMode} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
-import {clamp, exportTsvFile, getExportFileName, getNumberFormat, type NonlinearAxis, toExponential} from "utilities";
+import {clamp, downloadBlob, exportTsvFile, getExportFileName, getNumberFormat, type NonlinearAxis, toExponential} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
 import {type MultiPlotProps, PlotContainerComponent, type PlotContainerProps} from "./PlotContainer/PlotContainerComponent";
@@ -768,10 +768,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
 
         composedCanvas.toBlob(blob => {
             if (blob) {
-                const link = ownerDoc.createElement("a") as HTMLAnchorElement;
-                link.download = `${getExportFileName(imageName, plotName)}.png`;
-                link.href = ownerWindow.URL.createObjectURL(blob);
-                link.dispatchEvent(new ownerWindow.MouseEvent("click"));
+                downloadBlob(blob, `${getExportFileName(imageName, plotName)}.png`, ownerWindow);
             }
         }, "image/png");
 
@@ -828,29 +825,17 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             commentsForExport?.forEach(comment => rows.push(`# ${comment}\t`));
 
             // data part
-            let columnsHeader = "# x\ty";
-            if (multiPlotProp.followingData) {
-                multiPlotProp.followingData.forEach(dataName => {
-                    columnsHeader = columnsHeader + `\t${dataName}`;
-                });
-            }
-            rows.push(columnsHeader);
+            // The plot can leave out a series, such as the residual of a fit. Then the file has no column for it.
+            const followingNames = multiPlotProp.followingData?.filter(dataName => this.props.multiPlotPropsMap?.get(dataName)?.data) ?? [];
+            rows.push(["# x", "y", ...followingNames].join("\t"));
+            const followingValues = new Map(followingNames.map(dataName => [dataName, new Map(this.props.multiPlotPropsMap?.get(dataName)?.data.map(point => [point.x, point.y]))]));
 
             multiPlotProp.data.forEach(o => {
                 let rowData = `${o.x}\t${toExponential(o.y, 10)}`;
                 // append following data
-                if (multiPlotProp.followingData && this.props.multiPlotPropsMap) {
-                    multiPlotProp.followingData.forEach(dataName => {
-                        const followingData = this.props.multiPlotPropsMap!.get(dataName);
-                        if (followingData?.data) {
-                            followingData.data.forEach(obj => {
-                                if (obj.x === o.x) {
-                                    rowData = rowData + `\t${toExponential(obj.y, 6)}`;
-                                }
-                            });
-                        }
-                    });
-                }
+                followingNames.forEach(dataName => {
+                    rowData += `\t${toExponential(followingValues.get(dataName)?.get(o.x) ?? NaN, 6)}`;
+                });
                 rows.push(rowData);
             });
 
@@ -1226,7 +1211,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             const top = chartArea.top * devicePixelRatio;
             const bottom = chartArea.bottom * devicePixelRatio;
             this.props.markers?.forEach(marker => {
-                if (marker?.id.match(/^marker-mean/)) {
+                if (marker?.id.match(/^marker-(smoothed-)?mean/)) {
                     const color = marker.color || Colors.GREEN4;
                     const dash = marker.dash || [2, 2];
                     if (marker.horizontal) {
@@ -1241,7 +1226,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                         }
                     }
                 }
-                if (marker?.id.match(/^marker-rms/)) {
+                if (marker?.id.match(/^marker-(smoothed-)?rms/)) {
                     const color = marker.color || Colors.GREEN4;
                     const opacity = marker.opacity ?? 0.15;
                     if (marker.horizontal) {

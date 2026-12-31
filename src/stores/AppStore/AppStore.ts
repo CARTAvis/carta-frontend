@@ -136,6 +136,7 @@ import {
     CUSTOM_COLORMAP,
     type CustomColormap,
     Distinct,
+    downloadBlob,
     exportScreenshot,
     findNewReleases,
     getColorForTheme,
@@ -154,7 +155,7 @@ import {
     withServerSlashes
 } from "utilities";
 import * as Utils from "utilities";
-import {downloadBlob, downloadSvg} from "utilities/export/svgExport";
+import {downloadSvg} from "utilities/export/svgExport";
 import {histogramOf} from "utilities/histogram/histogram";
 import {RefusedRequestError} from "utilities/scripting/errors";
 
@@ -1409,7 +1410,7 @@ export class AppStore {
                 // that did not go through leaves the image loaded, and a workspace saved afterwards
                 // still has to be able to name it.
                 WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Image, fileId);
-                frame.clearSpatialReference();
+                frame.clearSpatialReference(false);
                 frame.clearSpectralReference();
                 frame.clearContours(false);
                 const removedIndex = this.frames.indexOf(frame);
@@ -4444,6 +4445,20 @@ export class AppStore {
         });
     }
 
+    /** The images whose contours the view waits for: the shown ones, and those that are matched to them, which can be on another page. */
+    @computed private get contourSources(): FrameStore[] {
+        return this.channelMapStore.isChannelMapEnabled ? this.channelMapStore.contourFrames : this.withMatchedSources(this.contourFrames);
+    }
+
+    /** The same for the vector overlays */
+    @computed private get vectorOverlaySources(): FrameStore[] {
+        return this.channelMapStore.isChannelMapEnabled ? this.channelMapStore.vectorOverlayFrames : this.withMatchedSources(this.vectorOverlayFrames);
+    }
+
+    private withMatchedSources(sources: Map<FrameStore, FrameStore[]>): FrameStore[] {
+        return [...new Set([...this.imageViewConfigStore.visibleFrames, ...[...sources.values()].flat()])];
+    }
+
     /**
      * Returns what the image view still waits for. It has drawn everything when the list is empty and the canvas is still, which
      * `waitForImageData` waits for. This is the last of three steps, after `isChosenPlaneShown` and `isRangeKnown` of an image. The list has "tiles", "channel", "axisPositions", "contours", "vectorOverlay", "catalogs" or "pvPreview".
@@ -4452,7 +4467,7 @@ export class AppStore {
      */
     @computed get pendingDrawing(): string[] {
         const frames = this.imageViewConfigStore.visibleFrames;
-        const {isChannelMapEnabled, contourFrames, vectorOverlayFrames} = this.channelMapStore;
+        const {isChannelMapEnabled} = this.channelMapStore;
         const isPending = (progress: number | undefined) => progress !== undefined && progress >= 0 && progress < 1;
         const pending: string[] = [];
         if (this.tileService.remainingTiles > 0) {
@@ -4469,19 +4484,12 @@ export class AppStore {
         if ((isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).some(frame => frame.axisPlaces.isMoving)) {
             pending.push("axisPositions");
         }
-        // A channel map also draws the lines of matched images. Those of an animation are not of the plane that the image is set to.
-        if ((isChannelMapEnabled ? contourFrames : frames).some(frame => (this.animatorStore.isAnimationActive ? isPending(frame.contourProgress) : frame.isWaitingForContours))) {
+        // The lines of an animation are not of the plane that the image is set to.
+        const {isAnimationActive} = this.animatorStore;
+        if (this.contourSources.some(frame => (isAnimationActive ? isPending(frame.contourProgress) : frame.isWaitingForContours))) {
             pending.push("contours");
         }
-        if ((isChannelMapEnabled ? vectorOverlayFrames : frames).some(frame => (this.animatorStore.isAnimationActive ? isPending(frame.vectorOverlayStore.progress) : frame.isWaitingForVectorOverlay))) {
-            pending.push("vectorOverlay");
-        }
-        // An image on another page can be matched to a shown one, which then draws its contours and vectors.
-        const sources = (overlayFrames: Map<FrameStore, FrameStore[]>) => frames.flatMap(frame => overlayFrames.get(frame) ?? []).filter(source => !frames.includes(source));
-        if (!pending.includes("contours") && sources(this.contourFrames).some(source => isPending(source.contourProgress))) {
-            pending.push("contours");
-        }
-        if (!pending.includes("vectorOverlay") && sources(this.vectorOverlayFrames).some(source => isPending(source.vectorOverlayStore.progress))) {
+        if (this.vectorOverlaySources.some(frame => (isAnimationActive ? isPending(frame.vectorOverlayStore.progress) : frame.isWaitingForVectorOverlay))) {
             pending.push("vectorOverlay");
         }
         if (this.catalogStore.isLoadingShownCatalog) {
@@ -4523,8 +4531,9 @@ export class AppStore {
 
     /** Changes whenever more image data arrives for an export. */
     private exportDataProgress = (): string => {
-        const frames = this.imageViewConfigStore.visibleFrames;
-        return [this.tileService.remainingTiles, ...frames.flatMap(frame => [frame.contourProgress, frame.vectorOverlayStore.progress]), ...this.pendingDrawing].join();
+        const contours = this.contourSources.map(frame => frame.contourProgress);
+        const vectorOverlays = this.vectorOverlaySources.map(frame => frame.vectorOverlayStore.progress);
+        return [this.tileService.remainingTiles, ...contours, ...vectorOverlays, ...this.pendingDrawing].join();
     };
 
     /** Waits until the image view has all its data. Rejects when no more data arrives for EXPORT_DATA_STALL_TIMEOUT. */

@@ -60,6 +60,12 @@ describe("ColorBlendingStore", () => {
         expect(colorBlendingStore.alpha).toEqual([1, 1]);
     });
 
+    it("keeps its layers after it is disposed", () => {
+        colorBlendingStore.dispose();
+        setMatchedFrames([]);
+        expect(colorBlendingStore.selectedFrames).toEqual([mockMatchedFrame1, mockMatchedFrame2]);
+    });
+
     describe("setTitleCustomText", () => {
         it("sets the custom title correctly", () => {
             colorBlendingStore.setTitleCustomText("Test");

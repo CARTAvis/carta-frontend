@@ -137,6 +137,8 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
     @observable filteredRowIndexes: Array<number> = [];
     @observable private isDataFiltered: boolean = false;
     @observable private filterNum: number = 0;
+    /** The filters of the shown lines, by the column name. The filter inputs can have changes that are not applied yet. */
+    private readonly appliedFilters = new Map<string, string>();
     @observable numDataRows: number = 0;
     @observable selectedSpectralProfilerID: string | undefined = AppStore.Instance.widgetsStore.spectralProfilerList.length > 0 ? AppStore.Instance.widgetsStore.spectralProfilerList[0] : undefined;
     @observable controlHeader: Map<string, ControlHeader> = new Map<string, ControlHeader>();
@@ -193,13 +195,13 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
         if (!this.isValidRedshiftInput(this.redshiftInput)) {
             this.redshiftInput = 0;
         }
-        this.applyShiftFactor();
+        this.updateShiftedFrequency();
     };
 
     @action setRedshiftInput = (input: number) => {
         if (this.isValidRedshiftInput(input)) {
             this.redshiftInput = input;
-            this.applyShiftFactor();
+            this.updateShiftedFrequency();
         }
     };
 
@@ -213,6 +215,15 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
     /** Returns whether the value is a valid velocity or redshift for the redshift type, whether or not the input is on. */
     private isValidRedshiftValue = (input: number): boolean => {
         return this.redshiftType === RedshiftType.V ? isValidVelocity(input, LINE_QUERY_VELOCITY_CONVENTION) : isValidRedshift(input);
+    };
+
+    /** Updates the shifted frequencies after the factor changes, and the lines that a filter of them keeps. */
+    @action private updateShiftedFrequency = () => {
+        if (this.appliedFilters.get(SpectralLineHeaders.ShiftedFrequency)) {
+            this.applyFilters();
+        } else {
+            this.applyShiftFactor();
+        }
     };
 
     @action private applyShiftFactor = () => {
@@ -294,6 +305,7 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
         this.controlHeader = new Map<string, ControlHeader>();
         this.isDataFiltered = false;
         this.filterNum = 0;
+        this.appliedFilters.clear();
         this.shownQuery = undefined;
     };
 
@@ -354,6 +366,7 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
                 this.updateFilterResult(this.fullRowIndexes);
                 this.isDataFiltered = false;
                 this.filterNum = 0;
+                this.appliedFilters.clear();
                 this.shownQuery = {frequencyRange: [freqMHzFrom, freqMHzTo], intensityLimit};
             } else {
                 this.resetQueryContents();
@@ -382,12 +395,22 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
     };
 
     @action filter = () => {
+        this.appliedFilters.clear();
+        this.controlHeader.forEach(({filter}, columnName) => {
+            if (filter) {
+                this.appliedFilters.set(columnName, filter);
+            }
+        });
+        this.applyFilters();
+    };
+
+    @action private applyFilters = () => {
         // find intersections of indexes from filter criteria
         let filteredRowIndexes = this.fullRowIndexes;
         let filterNum = 0;
-        this.controlHeader.forEach(controlHeader => {
-            const filterString = controlHeader.filter;
-            if (filterString !== "" && controlHeader.columnIndex !== undefined) {
+        this.appliedFilters.forEach((filterString, columnName) => {
+            const controlHeader = this.controlHeader.get(columnName);
+            if (controlHeader?.columnIndex !== undefined) {
                 const column = this.queryResult.get(controlHeader.columnIndex);
                 if (!column) {
                     return;
@@ -419,6 +442,7 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
         this.controlHeader.forEach(controlHeader => {
             controlHeader.filter = "";
         });
+        this.appliedFilters.clear();
         if (this.isDataFiltered) {
             this.updateFilterResult(this.fullRowIndexes);
         }
@@ -843,7 +867,7 @@ export class SpectralLineQueryWidgetStore implements WorkspaceLayoutConfigurable
         this.disposers.push(
             reaction(
                 () => this.isRedshiftInputDisabled,
-                () => this.applyShiftFactor(),
+                () => this.updateShiftedFrequency(),
                 {fireImmediately: true}
             )
         );

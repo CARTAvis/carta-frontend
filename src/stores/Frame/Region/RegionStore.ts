@@ -65,6 +65,14 @@ const LINE_LIKE_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.LINE,
 const ROTATION_SELECTABLE_LINE_LIKE_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.LINE, CARTA.RegionType.ANNLINE, CARTA.RegionType.ANNVECTOR]);
 const POLYGONAL_REGION_TYPES = new Set<CARTA.RegionType>([CARTA.RegionType.POLYGON, CARTA.RegionType.POLYLINE, CARTA.RegionType.ANNPOLYGON, CARTA.RegionType.ANNPOLYLINE]);
 
+let lastTimestamp = 0;
+
+/** Returns the current time, but always later than the last one. Regions with the same timestamp are copies of each other on matched images. */
+export function getUniqueTimestamp(): number {
+    lastTimestamp = Math.max(performance.now(), lastTimestamp + 0.001);
+    return lastTimestamp;
+}
+
 export class RegionStore {
     readonly fileId: number;
     @observable regionId: number = -1;
@@ -583,7 +591,7 @@ export class RegionStore {
         if (this.isLineLikeRegion && controlPoints.length === 2) {
             this.rotation = this.controlPoints.length === 2 ? this.getLineAngle(this.controlPoints[0], this.controlPoints[1]) : 0;
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     }
 
     @action setRegionId = (id: number) => {
@@ -703,7 +711,7 @@ export class RegionStore {
         if (index >= 0 && index < this.controlPoints.length && !isAstBadPoint(p) && isFinite(p?.x) && isFinite(p?.y)) {
             this.regionApproximationMap.clear();
             this.annulusApproximationMap.clear();
-            this.modifiedTimestamp = performance.now();
+            this.modifiedTimestamp = getUniqueTimestamp();
             this.shapeVersion++;
             this.controlPoints[index] = p;
             if (!this.isEditing && !shouldSkipUpdate) {
@@ -739,7 +747,7 @@ export class RegionStore {
 
         this.regionApproximationMap.clear();
         this.annulusApproximationMap.clear();
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
         this.shapeVersion++;
         this.controlPoints = points;
         if (hasShapeChanged && (this.regionType === CARTA.RegionType.POLYGON || this.regionType === CARTA.RegionType.ANNPOLYGON)) {
@@ -806,7 +814,7 @@ export class RegionStore {
             this.rotation = (angle + 360) % 360;
             this.regionApproximationMap.clear();
             this.annulusApproximationMap.clear();
-            this.modifiedTimestamp = performance.now();
+            this.modifiedTimestamp = getUniqueTimestamp();
             if (!this.isEditing && !shouldSkipUpdate) {
                 this.updateRegion();
             } else {
@@ -824,7 +832,7 @@ export class RegionStore {
         this.color = color;
 
         if (this.isAnnotation) {
-            this.modifiedTimestamp = performance.now();
+            this.modifiedTimestamp = getUniqueTimestamp();
         }
     };
 
@@ -832,7 +840,7 @@ export class RegionStore {
         this.lineWidth = lineWidth;
 
         if (this.isAnnotation) {
-            this.modifiedTimestamp = performance.now();
+            this.modifiedTimestamp = getUniqueTimestamp();
         }
     };
 
@@ -840,7 +848,7 @@ export class RegionStore {
         this.dashLength = dashLength;
 
         if (this.isAnnotation) {
-            this.modifiedTimestamp = performance.now();
+            this.modifiedTimestamp = getUniqueTimestamp();
         }
     };
 
@@ -880,7 +888,10 @@ export class RegionStore {
     };
 
     @action setLineRegionSampleWidth = (width: number) => {
-        this.lineRegionSampleWidth = width;
+        if (this.lineRegionSampleWidth !== width) {
+            this.lineRegionSampleWidth = width;
+            this.modifiedTimestamp = getUniqueTimestamp();
+        }
     };
 
     @action setLocked = (isLocked: boolean) => {
