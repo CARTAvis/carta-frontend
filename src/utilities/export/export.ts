@@ -20,8 +20,8 @@ export function getExportFileName(imageName: string, content: string): string {
     return `${name}-${getTimestamp()}`;
 }
 
-// Browsers can still read the URL for a moment after the click
-const REVOKE_URL_DELAY = 1000;
+// Browsers can read the URL late, such as when Safari first asks to allow the download
+const REVOKE_URL_DELAY = 40000;
 
 /**
  * Downloads data as a file, and frees the data after the download starts.
