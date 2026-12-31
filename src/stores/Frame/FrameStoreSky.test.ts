@@ -7,6 +7,7 @@ import {Polarizations, SystemType} from "enums";
 import {GetIntensityConversion, GetIntensityOptions} from "models/Spectral/SpectralDefinition";
 // Load the stores first, because of circular imports
 import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
+import {getRulerDistanceText} from "utilities/region/ruler";
 
 import {nativeFrameSetOf, useRealAst} from "../../ast_wrapper/realAst.testUtils";
 import * as AST from "../../ast_wrapper/wrapper";
@@ -162,6 +163,23 @@ describe("an image on the sky", () => {
         test("with the north up at a pole itself", () => {
             expect(degreesOf(openImage({declination: 90}), 0)).toBeCloseTo(90, 6);
         });
+    });
+
+    test.each([
+        ["degrees", "Format(1)=d.*"],
+        ["hours", "Format(1)=hms.*"],
+        ["degrees with minutes", "Format(1)=dms.*"]
+    ])("has distances in arcsec while the first axis is in %s", (_name, format) => {
+        const frame = openImage();
+        AST.set(frame.wcsInfoForTransformation, format);
+        expect(getRulerDistanceText(frame.wcsInfoForTransformation, {x: 50, y: 50}, {x: 60, y: 50}, 2)).toBe('20.00"');
+        expect(getRulerDistanceText(frame.wcsInfoForTransformation, {x: 50, y: 50}, {x: 50, y: 90}, 2)).toBe("1.33'");
+    });
+
+    test("has distances in pixels while the system is Image", () => {
+        const frame = openImage();
+        frame.updateWcsSystem("d", "d", SystemType.Image);
+        expect(getRulerDistanceText(frame.wcsInfo, {x: 50, y: 50}, {x: 60, y: 50}, 2)).toBe("10.00pix");
     });
 
     test("frees its coordinates once when it is closed, and not those of another image", () => {

@@ -8,11 +8,11 @@ export function getRulerDistanceText(wcsInfo: AST.FrameSet, start: Point2D, fini
     // AST scales its bad value to -Infinity for an end outside the sky
     if (isAstBad(distanceArcsec)) return "";
     const distance = ((distanceArcsec / 3600) * Math.PI) / 180;
-    const unit = AST.getString(wcsInfo, "Unit(1)");
-    if (unit.includes("degree") || unit.includes("hh:mm:s")) {
+    if (AST.getString(wcsInfo, "Domain")?.includes("SKY")) {
         if (distance < Math.PI / 180 / 60) return `${(((distance * 180) / Math.PI) * 3600).toFixed(decimals)}"`;
         if (distance < Math.PI / 180) return `${(((distance * 180) / Math.PI) * 60).toFixed(decimals)}'`;
         return `${((distance * 180) / Math.PI).toFixed(decimals)}°`;
     }
+    const unit = AST.getString(wcsInfo, "Unit(1)");
     return `${distance.toFixed(decimals)}${!unit || unit[0] === "\0" || unit.trim() === "" ? "pix" : ""}`;
 }
