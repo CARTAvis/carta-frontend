@@ -393,7 +393,7 @@ export class LightCurveWidgetStore
         const how =
             method === LightCurveMethod.PointSource
                 ? [
-                      position?.usedCount ? `Point source in ${regionName}, position from ${timesText(position.usedCount)}${offsetText(position.offset)}` : `Point source at the center of ${regionName}`,
+                      position?.usedCount ? `Point source found in ${regionName}, position from ${timesText(position.usedCount)}` : `Point source at the center of ${regionName}`,
                       "beam of each image",
                       `fit within ${fitRadius} beams`,
                       isBackgroundFitted ? "background fitted" : "background 0",
@@ -480,11 +480,6 @@ export class LightCurveWidgetStore
         const comments = [curve.name, this.summary, ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
-}
-
-/** Such as ", 0.47″ from the center". Empty without coordinates of the sky */
-function offsetText(arcsec: number | null | undefined): string {
-    return arcsec == null ? "" : `, ${arcsec < 60 ? `${Number(arcsec.toPrecision(2))}″` : `${Number((arcsec / 60).toPrecision(2))}′`} from the center`;
 }
 
 /** Whether a polarization can be negative, such as Stokes V. Then a negative value can be a detection. */

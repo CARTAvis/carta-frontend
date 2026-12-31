@@ -448,10 +448,10 @@ describe("LightCurve", () => {
             const {widget, curve} = open([source(1), source(2)]);
             expect(widget.summary).toMatch(/^Point source at the center of /);
             curve.handlePosition(1, {position: {x: 12, y: 20}, usedCount: 2, otherCount: 0, offset: 0.4669});
-            expect(widget.summary).toMatch(/^Point source in .*, position from 2 times, 0\.47″ from the center · /);
+            expect(widget.summary).toMatch(/^Point source found in .*, position from 2 times · /);
             expect(widget.warnings).toEqual([]);
             curve.handlePosition(1, {position: {x: 12, y: 20}, usedCount: 1, otherCount: 1, offset: 90});
-            expect(widget.summary).toMatch(/position from 1 time, 1\.5′ from the center/);
+            expect(widget.summary).toMatch(/position from 1 time · /);
             expect(widget.warnings).toEqual([expect.stringMatching(/^1 time with the brightest source at another place/)]);
             // Of another request
             curve.handlePosition(7, {usedCount: 9});
