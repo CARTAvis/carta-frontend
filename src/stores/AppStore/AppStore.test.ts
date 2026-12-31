@@ -5,8 +5,8 @@ import {configure, observable, reaction, runInAction} from "mobx";
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ConnectionStatus, ImageType, SystemType, WorkspaceItemKind} from "enums";
 import {type Workspace, WorkspaceConfig} from "models";
-import {WORKSPACE_VERSION} from "models/Workspace";
-import {ApiService, type RuntimeConfig} from "services";
+import {WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
+import {ApiService, Deferred, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, NoticeLog, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
 import {AxisPlaces} from "stores/Frame";
 import {LayerListWidgetStore} from "stores/Widgets";
@@ -508,7 +508,7 @@ describe("AppStore.saveWorkspace", () => {
         await expect(appStore.saveWorkspace("test-workspace")).rejects.toThrow("A workspace cannot have this value: border.width is 40, and must be <= 30.");
         expect(saveSpy).not.toHaveBeenCalled();
 
-        await expect(appStore.saveWorkspace("test-workspace", true)).resolves.toBe(true);
+        await expect(appStore.saveWorkspace("test-workspace", {shouldLeaveOutInvalid: true})).resolves.toBe(true);
         expect(saveSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -584,7 +584,7 @@ describe("AppStore.saveWorkspace", () => {
 
             const result = await appStore.writeWorkspaceSourceChanges("test-workspace", changes);
 
-            expect(set).toHaveBeenCalledWith("test-workspace", expect.objectContaining({files: [{id: 1, source: to}, stored.files![1]]}));
+            expect(set).toHaveBeenCalledWith("test-workspace", expect.objectContaining({files: [{id: 1, source: to}, stored.files![1]]}), true);
             expect(result.state).toBe("written");
             expect(result.state === "written" && [...(result.skipped?.images.keys() ?? [])]).toEqual([2]);
         });
@@ -687,6 +687,18 @@ describe("AppStore.saveWorkspace", () => {
             const {workspace} = new WorkspaceSnapshotter().capture();
 
             await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toThrow("The server is in read-only mode, so it cannot save workspaces.");
+        });
+
+        test("asks the server to keep a workspace with the same name, and says that there is one", async () => {
+            ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
+            const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValueOnce(httpError(409, {message: "It exists"}));
+            const {workspace} = new WorkspaceSnapshotter().capture();
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toEqual(new WorkspaceExistsError("test-workspace"));
+
+            put.mockResolvedValueOnce({data: {}});
+            await appStore.apiService.setWorkspace("test-workspace", workspace, true);
+            const body = {workspaceName: "test-workspace", workspace};
+            expect(put.mock.calls.map(([, sent]) => sent)).toEqual([{...body, overwrite: false}, body]);
         });
 
         test("passes on the message of a 400 from a read-only server, instead of blaming read-only mode", async () => {
@@ -1194,7 +1206,7 @@ describe("AppStore.handleFrameStream", () => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([{channel: 3, histogram}]);
-        expect(frame.show.mock.calls).toEqual([[{channel: 3, stokes: 0, histogram: shown, hasFailed: false}]]);
+        expect(frame.show.mock.calls).toEqual([[{channel: 3, stokes: 0, histogram: shown, hasFailed: false, isPartial: undefined}]]);
         expect(showHeld).toHaveBeenCalledTimes(1);
     });
 
@@ -1236,15 +1248,20 @@ describe("AppStore.handleFrameStream", () => {
         const failure = {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is cut off"};
 
         arrive([{channel: 32, failure}]);
-        expect(frame.show.mock.calls).toEqual([[{channel: 32, stokes: 0, histogram: undefined, hasFailed: true}]]);
+        expect(frame.show.mock.calls).toEqual([[{channel: 32, stokes: 0, histogram: undefined, hasFailed: true, isPartial: undefined}]]);
         const message = "Channel 32 of a.fits cannot be shown: The file is cut off";
         expect(addError).toHaveBeenCalledWith(message, ["server-sent"]);
         expect(show.mock.calls).toEqual([[expect.objectContaining({message})]]);
 
+        // Only some tiles are missing.
+        arrive([{channel: 32, failure, isPartial: true}]);
+        expect(frame.show.mock.lastCall).toEqual([{channel: 32, stokes: 0, histogram: undefined, hasFailed: false, isPartial: true}]);
+        expect(show).toHaveBeenLastCalledWith(expect.objectContaining({message: "A part of channel 32 of a.fits cannot be shown: The file is cut off"}));
+
         // An animation only writes it into the log.
         arrive([{channel: 33, failure}], animationRequest);
-        expect(addError).toHaveBeenCalledTimes(2);
-        expect(show).toHaveBeenCalledTimes(1);
+        expect(addError).toHaveBeenCalledTimes(3);
+        expect(show).toHaveBeenCalledTimes(2);
     });
 
     test("does not move an image to a plane that was dropped", () => {
@@ -1856,11 +1873,15 @@ describe("AppStore after a reconnect", () => {
             rs.spyOn(tileService, "isPlaneShown").mockReturnValue(isPlaneShown);
             rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame]);
 
-            await appStore.applyMasks(frame, [mask]);
+            const newestRequestId = rs.spyOn(backendService, "newestRequestId", "get").mockReturnValue(7);
+            const applied = appStore.applyMasks(frame, [mask]);
+            newestRequestId.mockReturnValue(9);
+            await applied;
 
             expect(setImageMask).toHaveBeenCalledWith(0, [{stokes: {index: 0}, min: 0.5, isInsideHidden: false}]);
             expect(frame.masks).toEqual([mask]);
-            expect(forgetTiles).toHaveBeenCalledWith(0);
+            // What was asked for after the mask still comes.
+            expect(forgetTiles).toHaveBeenCalledWith(0, 7);
             expect(appStore.regionAnalyses.forgetPixelResults).toHaveBeenCalledWith(frame);
             expect(frame.contourStores.get(1)?.expectNew).toHaveBeenCalled();
             // The backend sends the histogram of the shown plane by itself.
@@ -1873,6 +1894,22 @@ describe("AppStore after a reconnect", () => {
             setImageMask.mockRejectedValue(new Error("no memory"));
             await expect(appStore.applyMasks(frame, [mask])).rejects.toThrow("no memory");
             expect([frame.masks, forgetTiles.mock.calls]).toEqual([[], []]);
+        });
+
+        test("a mask waits until the backend has the image again", async () => {
+            const frame = createMaskedFrame({masks: [{...mask, min: 0.25}]});
+            openImages(frame);
+            const isOpened = new Deferred<any>();
+            rs.spyOn(backendService, "loadFile").mockReturnValue(isOpened.promise);
+            const restored = appStore.onReconnectAlertClosed();
+            await rs.waitFor(() => expect(backendService.loadFile).toHaveBeenCalled());
+
+            const applied = appStore.applyMasks(frame, [mask]);
+            await Promise.resolve();
+            expect(setImageMask).not.toHaveBeenCalled();
+            isOpened.resolve({fileId: 0, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}});
+            await Promise.all([restored, applied]);
+            expect(setImageMask.mock.calls.map(([, ranges]) => ranges[0].min)).toEqual([0.25, 0.5]);
         });
 
         test("a moment of an earlier mask is made with it, and the image gets its own mask back", async () => {

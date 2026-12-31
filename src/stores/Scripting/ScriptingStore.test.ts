@@ -4,6 +4,7 @@ import {observable, runInAction} from "mobx";
 import {Subject} from "rxjs";
 
 import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, SpectralSystem, SpectralType} from "enums";
+import {WorkspaceExistsError} from "models/Workspace";
 import {ApiService, RequestError, SplatalogueService} from "services";
 import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
 import {AxisPlaces} from "stores/Frame";
@@ -619,13 +620,16 @@ describe("ScriptingStore", () => {
                 name: "figure 2",
                 issues: [{kind: "catalog", subject: "a.vot", message: "Catalog a.vot is left out.", hint: "Wait for it.", outcome: null, reason: null}]
             });
-            expect(apiService.setWorkspace).toHaveBeenCalledWith("figure 2", {files: []});
+            expect(apiService.setWorkspace).toHaveBeenCalledWith("figure 2", {files: []}, false);
+            // Another window saves the name after the list was read.
+            apiService.setWorkspace.mockRejectedValueOnce(new WorkspaceExistsError("figure 3"));
+            await expect(store.saveWorkspace("figure 3")).rejects.toMatchObject({reason: "workspace_exists", parameter: "name"});
             expect((appStore as unknown as {setActiveWorkspace: ReturnType<typeof rs.fn>}).setActiveWorkspace).toHaveBeenCalled();
             apiService.setWorkspace.mockClear();
             await expect(store.saveWorkspace("figure")).rejects.toMatchObject({reason: "workspace_exists", parameter: "name"});
             expect(apiService.setWorkspace).not.toHaveBeenCalled();
             await store.saveWorkspace("figure", {canOverwrite: true});
-            expect(apiService.setWorkspace).toHaveBeenCalledTimes(1);
+            expect(apiService.setWorkspace.mock.calls).toEqual([["figure", {files: []}, true]]);
             await store.deleteWorkspace("figure");
             apiService.getWorkspaceList.mockResolvedValue([]);
             await expect(store.deleteWorkspace("figure")).rejects.toMatchObject({reason: "workspace_not_found"});

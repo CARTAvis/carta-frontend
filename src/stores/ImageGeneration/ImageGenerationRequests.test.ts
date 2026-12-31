@@ -387,7 +387,14 @@ describe("the messages that make images", () => {
 
     test("for moments have a mask range for each channel when the factor of its unit depends on the channel", () => {
         const request = {...moment, spectralRange: {min: 1, max: 2}, pixelRange: {min: 1000, max: 1500}};
-        const rangesOf = (intensityConfig: object, pixelRangeUnit: string) => momentCalculationOf({...request, pixelRangeUnit}, {...frame, intensityConfig} as FrameStore, region, undefined, counter(20)).pixelRanges;
+        const rangesOf = (intensityConfig: object, pixelRangeUnit: string) =>
+            momentCalculationOf(
+                {...request, pixelRangeUnit},
+                {...frame, intensityConfigOf: (stokes: number) => (stokes === 1 ? intensityConfig : {nativeIntensityUnit: "Jy/beam"})} as FrameStore,
+                region,
+                {channel: 0, stokes: 1},
+                counter(20)
+            ).pixelRanges;
 
         const jyPerKelvin = [2, 3].map(size => ((size * 100) ** 2 * size ** 2) / 1.222e6);
         const ranges = rangesOf({nativeIntensityUnit: "Jy/beam", bmaj: [1, 2, 3], bmin: [1, 2, 3], freqGHz: [100, 200, 300]}, "K") ?? [];

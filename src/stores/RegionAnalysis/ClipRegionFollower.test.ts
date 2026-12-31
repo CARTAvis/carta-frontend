@@ -47,11 +47,11 @@ function createSession() {
     const showImage = (channel: number) =>
         runInAction(() => {
             const histogram = histogramOf(0, 1000);
-            frame.shown = {channel, stokes: 0, placeKey: "", histogram};
+            frame.shown = {channel, stokes: 0, pixelsKey: "", histogram};
             renderConfig.applyChannelHistogram();
         });
-    const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: histogramOf(min, max)}));
-    const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));
+    const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, pixelsKey: "", histogram: histogramOf(min, max)}));
+    const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, pixelsKey: "", histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));
     const range = () => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal];
     return {frame, renderConfig, regions, animatorStore, calculate, showImage, showRegion, showEmptyRegion, range, stop: () => stops.forEach(stop => stop())};
 }
@@ -122,6 +122,27 @@ describe("a clip range from a region", () => {
         expect(calculate).toHaveBeenCalledWith(expect.objectContaining({kind: "quantiles", region: expect.objectContaining({shape: expect.objectContaining({regionType: 3})})}));
         await new Promise(done => setTimeout(done));
         expect(range()).toEqual([expect.closeTo(17), 25]);
+        stop();
+    });
+
+    test("a rule does not wait for a region that has no pixels in the new channel, and goes on in the next one", async () => {
+        const {renderConfig, showImage, showRegion, showEmptyRegion, range, stop} = createSession();
+        showImage(2);
+        renderConfig.setClipRegion(5);
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        showRegion(2, 0, 25);
+        await new Promise(done => setTimeout(done));
+        const before = range();
+        showImage(3);
+        expect(renderConfig.isClipRulePending).toBe(true);
+        showEmptyRegion(3);
+        expect([renderConfig.isClipRulePending, range()]).toEqual([false, before]);
+
+        showImage(4);
+        expect(renderConfig.isClipRulePending).toBe(true);
+        showRegion(4, 0, 22);
+        await new Promise(done => setTimeout(done));
+        expect([renderConfig.isClipRulePending, range()[1]]).toEqual([false, 22]);
         stop();
     });
 

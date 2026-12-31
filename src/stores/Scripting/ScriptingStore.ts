@@ -2,7 +2,7 @@ import type {CARTA} from "carta-protobuf";
 import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
-import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceWriteError} from "models";
+import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceExistsError, WorkspaceWriteError} from "models";
 import {ApiService} from "services";
 import {type AppStore} from "stores";
 import {exportScreenshot} from "utilities";
@@ -1083,15 +1083,20 @@ export class ScriptingStore {
         if (this.appStore.isWorkspaceStorageReadOnly) {
             throw new ScriptingError("read_only", "Workspaces cannot be saved in read-only mode");
         }
-        if (options?.canOverwrite !== true && (await this.listWorkspaces()).some(item => item.name === workspaceName)) {
+        const canOverwrite = options?.canOverwrite === true;
+        if (!canOverwrite && (await this.listWorkspaces()).some(item => item.name === workspaceName)) {
             throw new ScriptingError("workspace_exists", `There is already a workspace "${workspaceName}"`, "name");
         }
         this.throwIfCaptureBlocked();
         const {workspace, issues} = await this.captureWorkspace(workspaceName, true);
         let saved: Workspace | undefined;
         try {
-            saved = await this.appStore.apiService.setWorkspace(workspaceName, workspace);
+            saved = await this.appStore.apiService.setWorkspace(workspaceName, workspace, canOverwrite);
         } catch (err) {
+            // Another window or session can have saved the name since the list was read.
+            if (err instanceof WorkspaceExistsError) {
+                throw new ScriptingError("workspace_exists", `There is already a workspace "${workspaceName}"`, "name");
+            }
             throw new ScriptingError(err instanceof InvalidWorkspaceError ? "invalid_workspace" : "storage_failed", err instanceof WorkspaceWriteError ? err.message : "The workspace could not be stored");
         }
         if (!saved) {

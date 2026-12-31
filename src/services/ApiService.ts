@@ -5,7 +5,20 @@ import tinycolor from "tinycolor2";
 
 import {AppToaster} from "components/Shared";
 import {ConvertToGB, FrameScaling, LegacyASTColor, PreferenceKeys} from "enums";
-import {InvalidWorkspaceError, LayoutConfig, NewerWorkspaceError, newerWorkspaceVersion, type Snippet, UserDataWriteError, type Workspace, WORKSPACE_VERSION, WorkspaceConfig, type WorkspaceListItem, WorkspaceWriteError} from "models";
+import {
+    InvalidWorkspaceError,
+    LayoutConfig,
+    NewerWorkspaceError,
+    newerWorkspaceVersion,
+    type Snippet,
+    UserDataWriteError,
+    type Workspace,
+    WORKSPACE_VERSION,
+    WorkspaceConfig,
+    WorkspaceExistsError,
+    type WorkspaceListItem,
+    WorkspaceWriteError
+} from "models";
 import {AppStore} from "stores";
 import {sanitizeScalingParameter} from "utilities/scaling/scaling";
 import {describeSchemaError, leaveOutInvalid, type LeftOutValue} from "utilities/schema/leaveOutInvalid";
@@ -742,14 +755,15 @@ export class ApiService {
         return leaveOutInvalid(workspace, ApiService.workspaceValidator);
     }
 
-    public setWorkspace = async (workspaceName: string, workspace: Workspace): Promise<Workspace | undefined> => {
+    public setWorkspace = async (workspaceName: string, workspace: Workspace, canOverwrite: boolean = false): Promise<Workspace | undefined> => {
         if (!ApiService.workspaceValidator(workspace)) {
             const {errors} = ApiService.workspaceValidator;
             console.error("Workspace validation failed:", errors);
             throw new InvalidWorkspaceError(describeSchemaError(workspace, errors));
         }
         if (ApiService.isUserDataOnServer) {
-            const body = {workspaceName, workspace};
+            // Only the server knows whether another window has saved the name since. carta-controller does not know the field, and overwrites.
+            const body = {workspaceName, workspace, ...(canOverwrite ? {} : {overwrite: false})};
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
                 const res = await this.axiosInstance.put(url, body);
@@ -758,16 +772,25 @@ export class ApiService {
                 }
                 return {...workspace, editable: res.data?.workspace?.editable, name: workspaceName};
             } catch (err) {
+                if (!canOverwrite && (err as {response?: {status: number}}).response?.status === 409) {
+                    throw new WorkspaceExistsError(workspaceName);
+                }
                 console.error(err);
                 throw new WorkspaceWriteError(ApiService.writeFailure(err, "workspace", "save", new Blob([JSON.stringify(body)]).size));
             }
         } else {
             try {
                 const obj = JSON.parse(localStorage.getItem("savedWorkspaces") ?? "{}");
+                if (!canOverwrite && Object.hasOwn(obj, workspaceName)) {
+                    throw new WorkspaceExistsError(workspaceName);
+                }
                 obj[workspaceName] = workspace;
                 localStorage.setItem("savedWorkspaces", JSON.stringify(obj));
                 return workspace;
             } catch (err) {
+                if (err instanceof WorkspaceExistsError) {
+                    throw err;
+                }
                 console.error(err);
                 throw new WorkspaceWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
             }

@@ -141,6 +141,8 @@ export interface FrameInfo {
 export type ImageGenerationRequest =
     | {
           type: "moment";
+          /** The message that made the images. After a reconnect it is sent again as it was, because the units and the beams of now can be others. */
+          message: CARTA.MomentCalculation.$Properties;
           source: FrameStore;
           regionId: number;
           moments: CARTA.Moment[];
@@ -164,6 +166,7 @@ export type ImageGenerationRequest =
       }
     | {
           type: "pv";
+          message: CARTA.PvCalculation.$Properties;
           source: FrameStore;
           regionId: number;
           width: number;
@@ -178,6 +181,7 @@ export type ImageGenerationRequest =
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
           type: "fitting";
+          message: CARTA.FittingCalculation.$Properties;
           source: FrameStore;
           /** The region of the fit. 0 is the field of view in `fovInfo`, and -1 is the whole image. */
           regionId: number;
@@ -224,14 +228,20 @@ export interface PlaneNumbers {
     readonly stokes: number;
 }
 
+/** A plane with the pixels that it was read or calculated from */
+interface PlaneOfPixels extends PlaneNumbers {
+    /** `FrameStore.pixelsKey` at that time. With another one now, the plane has to arrive again. */
+    readonly pixelsKey: string;
+}
+
 /** A plane whose picture and histogram are on the screen. */
-export interface ShownPlane extends PlaneNumbers {
-    /** The places on the other axes, as in `AxisPlaces.placeKey` */
-    readonly placeKey: string;
+export interface ShownPlane extends PlaneOfPixels {
     /** Undefined if the plane could not be read */
     readonly histogram: HistogramWithQuartiles | undefined;
-    /** Whether the file can have changed since. The image shows the plane until it arrives again. */
-    readonly isOutdated?: boolean;
+}
+
+function isSamePlane(a: PlaneOfPixels, b: PlaneOfPixels): boolean {
+    return a.channel === b.channel && a.stokes === b.stokes && a.pixelsKey === b.pixelsKey;
 }
 
 export class FrameStore {
@@ -322,13 +332,15 @@ export class FrameStore {
      */
     @observable offsetCenter: Point2D | undefined = undefined;
     @observable cursorInfo: CursorInfo | undefined = undefined;
-    @observable cursorValue: {position: Point2D; channel: number; value: number} | undefined = undefined;
+    @observable cursorValue: (PlaneOfPixels & {position: Point2D; value: number}) | undefined = undefined;
     @observable isCursorMoving: boolean = false;
     @observable zoomLevel: number = 1;
     @observable axisZoomLevel: Point2D = {x: 1, y: 1};
     @observable zoomAxis: ZoomAxis = "x";
     /** The plane that the backend was asked for last. It is on the screen when `shown` has it too. */
     @observable.ref requested: PlaneNumbers = {channel: 0, stokes: 0};
+    /** Counts the changes of the file and of the masks. */
+    @observable private pixelsVersion: number = 0;
     /** What is on the screen. Undefined until the first plane of the image arrives. Each change makes a new object. */
     @observable.ref shown: ShownPlane | undefined = undefined;
     @observable requiredStokes: number = 0;
@@ -738,6 +750,14 @@ export class FrameStore {
         this.masks = masks;
     };
 
+    /**
+     * Says which pixels the image has: of which version of its file, with which masks, and at which places on its other axes. A result
+     * that has another key, channel or Stokes is not of the plane that the image has now.
+     */
+    @computed get pixelsKey(): string {
+        return `${this.pixelsVersion}|${this.axisPlaces.placeKey}`;
+    }
+
     @computed get shouldShowBeamForAllChannels(): boolean {
         return !this.isSwappedZ && this.frameInfo.fileInfoExtended.depth > 1 && this.frameInfo.beamTable.length > 1 && this.frameInfo.beamTable.some(beam => beam.channel != null && beam.channel > 0);
     }
@@ -1055,9 +1075,14 @@ export class FrameStore {
     }
 
     getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
-        const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
         const stokes = polarization === undefined ? -1 : this.stokesOptions.findIndex(option => option.value === polarization);
-        const beams = stokes < 0 ? this.beamAllChannels : this.getBeamsForStokes(stokes);
+        return this.intensityConfigOf(stokes < 0 ? undefined : stokes);
+    };
+
+    /** What the conversion of units needs to know about one Stokes, or about the selected one. */
+    intensityConfigOf = (stokes?: number): IntensityConfig => {
+        const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
+        const beams = stokes === undefined ? this.beamAllChannels : this.getBeamsForStokes(stokes);
         if (beams?.length) {
             config["bmaj"] = beams.map(b => b.majorAxis ?? 0);
             config["bmin"] = beams.map(b => b.minorAxis ?? 0);
@@ -1612,7 +1637,7 @@ export class FrameStore {
         return getPixelValueDecimals(value, this.renderConfig?.histogram?.stdDev);
     }
 
-    /** Whether the value under the cursor is of the shown channel and of the pixel that the cursor is in */
+    /** Whether the value under the cursor is of the shown plane and of the pixel that the cursor is in */
     @computed get isCursorValueCurrent(): boolean {
         if (!this.cursorValue || !this.cursorInfo) {
             return false;
@@ -1622,7 +1647,8 @@ export class FrameStore {
         const pixel = round2D(this.isPreview && this.previewCursorValue ? this.previewCursorValue?.position : this.cursorValue.position);
         // The center of an image with an even size is between two pixels. The position in a matched image has rounding errors there.
         const halfPixel = 0.5 + 1e-6;
-        return this.cursorValue.channel === this.shownChannel && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
+        const shown = this.shown ?? {channel: this.requiredChannel, stokes: this.requiredStokes, pixelsKey: this.pixelsKey};
+        return isSamePlane(this.cursorValue, shown) && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
     }
 
     @computed
@@ -1817,14 +1843,15 @@ export class FrameStore {
      *
      * @param plane - The plane. It has no `histogram` if only more tiles of the shown plane have arrived, and if the plane could not be read.
      */
-    @action show({channel, stokes, histogram, hasFailed}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean}) {
-        const {placeKey} = this.axisPlaces;
-        const {shown, renderConfig} = this;
-        this.request({channel, stokes});
+    @action show({channel, stokes, histogram, hasFailed, isPartial}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean; isPartial?: boolean}) {
+        const {shown, renderConfig, pixelsKey} = this;
+        const plane = {channel, stokes, pixelsKey};
+        this.request(plane);
         renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));
-        const isSamePlane = shown?.channel === channel && shown.stokes === stokes && shown.placeKey === placeKey && !shown.isOutdated;
-        if (!isSamePlane || histogram || hasFailed) {
-            this.shown = {channel, stokes, placeKey, histogram};
+        // Tiles of the new pixels can come before their histogram. After a failure it may not come at all.
+        const isWaiting = !isPartial && shown?.channel === channel && shown.stokes === stokes && shown.pixelsKey !== pixelsKey;
+        if (histogram || hasFailed || !(shown && (isSamePlane(shown, plane) || isWaiting))) {
+            this.shown = {...plane, histogram};
             renderConfig.applyChannelHistogram();
         }
     }
@@ -1849,7 +1876,7 @@ export class FrameStore {
     /** Whether the plane that was chosen last is on the screen: its channel, its Stokes and its places on the other axes. It is there too if it could not be read. */
     @computed get isChosenPlaneShown(): boolean {
         const {shown, axisPlaces} = this;
-        return this.isPreview || (!!shown && !shown.isOutdated && shown.channel === this.requiredChannel && shown.stokes === this.requiredStokes && !axisPlaces.isMoving && shown.placeKey === axisPlaces.placeKey);
+        return this.isPreview || (!!shown && !axisPlaces.isMoving && isSamePlane(shown, {channel: this.requiredChannel, stokes: this.requiredStokes, pixelsKey: this.pixelsKey}));
     }
 
     /** Whether the clip range of the chosen plane is there too. The quantiles of a clip rule can come after the plane. */
@@ -1862,9 +1889,9 @@ export class FrameStore {
         return this.requiredChannel !== this.requested.channel || this.requiredStokes !== this.requested.stokes;
     }
 
-    /** The pixels of the file can be others now, so the shown plane has to arrive again. */
+    /** The image has another mask, or its file can have changed. The shown plane has to arrive again. */
     @action expectNewPixels() {
-        this.shown = this.shown && {...this.shown, isOutdated: true};
+        this.pixelsVersion++;
     }
 
     /** The rest frequency of the file in Hz, or NaN if it has none, such as in a cube of velocities. */
@@ -2100,7 +2127,7 @@ export class FrameStore {
 
         // need initialized wcs to get correct cursor info
         this.cursorInfo = this.getCursorInfo(this.center);
-        this.cursorValue = {position: {x: NaN, y: NaN}, channel: 0, value: NaN};
+        this.setCursorValue({x: NaN, y: NaN}, {channel: 0, stokes: 0}, NaN);
         this.isCursorMoving = false;
 
         this.disposers.push(
@@ -3719,8 +3746,9 @@ export class FrameStore {
         this.isCursorMoving = false;
     };
 
-    @action setCursorValue = (position: Point2D, channel: number, value: number) => {
-        this.cursorValue = {position, channel, value};
+    /** Takes the value under the cursor in a plane of the pixels that the image has now. */
+    @action setCursorValue = (position: Point2D, {channel, stokes}: PlaneNumbers, value: number) => {
+        this.cursorValue = {position, channel, stokes, pixelsKey: this.pixelsKey, value};
     };
 
     @action updateCursorRegion = (pos: Point2D) => {

@@ -5,7 +5,7 @@ import {ImageType} from "enums";
 import {type ImageViewItem} from "models";
 import {NO_CHANNEL, TileService} from "services";
 import {AppStore, type FrameStore} from "stores";
-import {getTransformedChannelList} from "utilities";
+import {getTransformedChannels} from "utilities";
 
 export class ChannelMapStore {
     private static staticInstance: ChannelMapStore;
@@ -29,7 +29,7 @@ export class ChannelMapStore {
         autorun(() => {
             if (this.displayedFrame?.requiredFrameView && this.isChannelMapEnabled) {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
-                const views = this.mappedFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles, frame.requested.stokes]);
+                const views = this.availableFrames.map(frame => [this.channelsOf(frame), frame.requiredTiles, frame.requested.stokes]);
                 const lines = [this.streamedFrames, this.contourFrames, this.vectorOverlayFrames];
                 const center = this.displayedFrame.center;
                 const requiredFrameView = this.displayedFrame.requiredFrameView;
@@ -112,7 +112,7 @@ export class ChannelMapStore {
         if (!this.isChannelMapEnabled) {
             return;
         }
-        const frames = this.mappedFrames;
+        const frames = this.availableFrames;
         const tileService = TileService.Instance;
         tileService.hideChannelMap(frames.map(frame => frame.frameInfo.fileId));
         for (const frame of AppStore.Instance.frames) {
@@ -351,6 +351,11 @@ export class ChannelMapStore {
         return Array.from(new Set([...this.streamedFrames, ...this.contourFrames, ...this.vectorOverlayFrames]));
     }
 
+    /** Those that the backend has. After a reconnect, the others come later. */
+    @computed private get availableFrames(): FrameStore[] {
+        return this.mappedFrames.filter(frame => AppStore.Instance.isImageAvailable(frame));
+    }
+
     /**
      * Whether the clip range of a shown image will change for the channels in view, because the histogram of its new channel or the
      * quantiles for its clip rule are not here yet. All panels have one range, which follows the channel of the image.
@@ -368,12 +373,10 @@ export class ChannelMapStore {
         const matchingType = AppStore.Instance.spectralMatchingType;
         for (const frame of base?.spectralSiblings ?? []) {
             const {depth} = frame.frameInfo.fileInfoExtended;
-            // The list is empty when the images are matched by the number of the channel.
-            const transformed = getTransformedChannelList(base!.wcsInfo3D, frame.wcsInfo3D, matchingType, this.startChannel, this.endChannel);
             matched.set(
                 frame,
-                channels.map(channel => {
-                    const nearest = Math.round(transformed.length ? transformed[channel - this.startChannel] : channel);
+                getTransformedChannels(base!.wcsInfo3D, frame.wcsInfo3D, matchingType, channels).map(channel => {
+                    const nearest = Math.round(channel);
                     // -0.4 is rounded to -0, which is not the 0 of other channels in every comparison.
                     return nearest >= 0 && nearest < depth ? Math.abs(nearest) : NO_CHANNEL;
                 })

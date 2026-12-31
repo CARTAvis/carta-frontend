@@ -8,7 +8,7 @@ import moment from "moment/moment";
 
 import {DraggableDialogComponent} from "components/Dialogs";
 import {DialogId, HelpType, WorkspaceDialogMode} from "enums";
-import {InvalidWorkspaceError, NewerWorkspaceError, type Workspace, type WorkspaceIssue, type WorkspaceListItem, WorkspaceWriteError} from "models";
+import {InvalidWorkspaceError, NewerWorkspaceError, type Workspace, WorkspaceExistsError, type WorkspaceIssue, type WorkspaceListItem, WorkspaceWriteError} from "models";
 import {AppStore} from "stores";
 import {WorkspacePreflightStore} from "stores/Workspace/WorkspacePreflightStore";
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
@@ -151,30 +151,37 @@ export const WorkspaceDialogComponent = observer(() => {
                 return;
             }
 
-            if (workspaceList?.some(item => item.name === name)) {
-                const isConfirmed = await appStore.alertStore.showInteractiveAlert(`A workspace named "${name}" already exists. Saving replaces it.`);
-                if (!isConfirmed) {
-                    return;
-                }
+            const isAgreed = (question: string) => appStore.alertStore.showInteractiveAlert(question);
+            const overwriteQuestion = `A workspace named "${name}" already exists. Saving replaces it.`;
+            const canOverwrite = workspaceList?.some(item => item.name === name) ?? false;
+            if (canOverwrite && !(await isAgreed(overwriteQuestion))) {
+                return;
             }
 
             setIsFetching(true);
             let reason: string | undefined;
             try {
                 // A flow is typed as the generator that it was written as, but it returns a promise.
-                let isSaved: unknown;
-                try {
-                    isSaved = await appStore.saveWorkspace(name);
-                } catch (err) {
-                    if (!(err instanceof InvalidWorkspaceError)) {
+                const save = async (options: {canOverwrite: boolean; shouldLeaveOutInvalid: boolean}): Promise<unknown> => {
+                    try {
+                        return await appStore.saveWorkspace(name, options);
+                    } catch (err) {
+                        // Another window can have saved the name since the list was read.
+                        if (err instanceof WorkspaceExistsError) {
+                            return (await isAgreed(overwriteQuestion)) ? save({...options, canOverwrite: true}) : undefined;
+                        }
+                        if (err instanceof InvalidWorkspaceError && !options.shouldLeaveOutInvalid) {
+                            const question = `${err.message} Cancel to change it before you save, or press OK to save the workspace without it.`;
+                            return (await isAgreed(question)) ? save({...options, shouldLeaveOutInvalid: true}) : undefined;
+                        }
                         throw err;
                     }
-                    const shouldSaveWithout = await appStore.alertStore.showInteractiveAlert(`${err.message} Cancel to change it before you save, or press OK to save the workspace without it.`);
-                    if (!shouldSaveWithout) {
-                        setIsFetching(false);
-                        return;
-                    }
-                    isSaved = await appStore.saveWorkspace(name, true);
+                };
+                const isSaved = await save({canOverwrite, shouldLeaveOutInvalid: false});
+                if (isSaved === undefined) {
+                    // The user said no.
+                    setIsFetching(false);
+                    return;
                 }
                 if (isSaved) {
                     AppToaster.show(SuccessToast("floppy-disk", "Workspace saved"));

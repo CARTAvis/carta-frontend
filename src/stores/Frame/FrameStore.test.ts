@@ -161,16 +161,19 @@ describe("FrameStore", () => {
     });
 
     test.each([
-        ["at the same pixel", {x: 128.4, y: 127.6}, 0, true],
+        ["at the same pixel", {x: 128.4, y: 127.6}, {channel: 0, stokes: 0}, true],
         // The center of an image of 256 pixels, as the matching to another image gives it
-        ["between two pixels, with a rounding error", {x: 127.49999999996673, y: 127.50000000002545}, 0, true],
-        ["at the next pixel", {x: 127.4, y: 128}, 0, false],
-        ["in another channel", {x: 128, y: 128}, 1, false]
-    ])("knows whether the value under the cursor is current: %s", (_, posImageSpace, channel, isCurrent) => {
+        ["between two pixels, with a rounding error", {x: 127.49999999996673, y: 127.50000000002545}, {channel: 0, stokes: 0}, true],
+        ["at the next pixel", {x: 127.4, y: 128}, {channel: 0, stokes: 0}, false],
+        ["in another channel", {x: 128, y: 128}, {channel: 1, stokes: 0}, false],
+        ["in another polarization", {x: 128, y: 128}, {channel: 0, stokes: 1}, false]
+    ])("knows whether the value under the cursor is current: %s", (_, posImageSpace, plane, isCurrent) => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         runInAction(() => (frame.cursorInfo = {posImageSpace} as any));
-        frame.setCursorValue({x: 128, y: 128}, channel, 1);
+        frame.setCursorValue({x: 128, y: 128}, plane, 1);
         expect(frame.isCursorValueCurrent).toBe(isCurrent);
+        frame.expectNewPixels();
+        expect(frame.isCursorValueCurrent).toBe(false);
     });
 
     test("keeps the WCS overlay settings that the user changed when it is created", () => {
@@ -2504,7 +2507,7 @@ describe("FrameStore.show", () => {
         frame.show({channel: 2, stokes: 1, histogram});
         stop();
         expect(seen.slice(1)).toEqual([[2, [1, 2], true]]);
-        expect(frame.shown).toEqual({channel: 2, stokes: 1, placeKey: "", histogram});
+        expect(frame.shown).toEqual({channel: 2, stokes: 1, pixelsKey: "0|", histogram});
         expect([frame.requested, frame.renderConfig.stokesIndex, frame.renderConfig.histogram]).toEqual([{channel: 2, stokes: 1}, 1, histogram]);
     });
 
@@ -2529,17 +2532,67 @@ describe("FrameStore.show", () => {
         expect(frame.shown?.histogram?.bins).toEqual([3, 4]);
     });
 
+    test("keeps the shared range of matched images when one of them goes to another Stokes", () => {
+        const [reference, matched] = [createFrame(), createFrame()];
+        const rangesOf = () => [reference, matched].map(({renderConfig}) => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal]);
+        [reference, matched].forEach(frame => frame.show({channel: 0, stokes: 0, histogram}));
+        // A range from before the match does not come back.
+        matched.show({channel: 0, stokes: 1, histogram});
+        matched.renderConfig.setCustomScale(7, 8);
+        matched.show({channel: 0, stokes: 0, histogram});
+        matched.setRasterScalingReference(reference);
+        reference.renderConfig.setCustomScale(-3, 5);
+        matched.show({channel: 0, stokes: 1, histogram});
+        expect(rangesOf()).toEqual([
+            [-3, 5],
+            [-3, 5]
+        ]);
+        // Neither does a percentile overwrite the range of the user.
+        reference.show({channel: 0, stokes: 1, histogram});
+        expect(rangesOf()).toEqual([
+            [-3, 5],
+            [-3, 5]
+        ]);
+        // The percentile of the group follows the plane, as it does from channel to channel.
+        reference.renderConfig.setPercentileRank(100);
+        reference.show({channel: 0, stokes: 0, histogram: {...histogram, firstBinCenter: 10.5}});
+        expect(rangesOf()).toEqual([
+            [10, 12],
+            [10, 12]
+        ]);
+        // An image of its own keeps a range for each Stokes.
+        matched.clearRasterScalingReference();
+        matched.renderConfig.setCustomScale(1, 2);
+        matched.show({channel: 0, stokes: 0, histogram});
+        expect(rangesOf()[1]).not.toEqual([1, 2]);
+    });
+
     test("does not keep the histogram of the last plane for one that could not be read, or for another place", () => {
         const frame = createFrame();
         frame.show({channel: 1, stokes: 0, histogram});
         frame.show({channel: 1, stokes: 0, hasFailed: true});
-        expect(frame.shown).toEqual({channel: 1, stokes: 0, placeKey: "", histogram: undefined});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|", histogram: undefined});
         expect(frame.renderConfig.histogram).toBeUndefined();
 
         frame.show({channel: 1, stokes: 0, histogram});
         frame.axisPlaces.confirm(new Map([[3, 1]]));
+        // Some tiles are there, but not the histogram.
         frame.show({channel: 1, stokes: 0});
-        expect(frame.shown).toEqual({channel: 1, stokes: 0, placeKey: "3:1", histogram: undefined});
+        expect(frame.isChosenPlaneShown).toBe(false);
+        frame.show({channel: 1, stokes: 0, hasFailed: true});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|3:1", histogram: undefined});
+    });
+
+    test("a plane of another place does not wait for a histogram that failed after its first tiles", () => {
+        const frame = createFrame();
+        frame.show({channel: 1, stokes: 0, histogram});
+        // Only more tiles of the plane are missing.
+        frame.show({channel: 1, stokes: 0, isPartial: true});
+        expect(frame.shown?.histogram).toEqual(histogram);
+
+        frame.axisPlaces.confirm(new Map([[3, 1]]));
+        frame.show({channel: 1, stokes: 0, isPartial: true});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|3:1", histogram: undefined});
     });
 
     test("tells whether the chosen plane is on the screen, and which plane is", () => {

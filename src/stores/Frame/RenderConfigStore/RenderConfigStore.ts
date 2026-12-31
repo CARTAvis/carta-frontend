@@ -344,6 +344,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.isClipRulePending = this.clipRule !== null;
     };
 
+    /** The rule has nothing to choose a range from, such as in a region without pixels. */
+    @action keepClipRange = () => {
+        this.isClipRulePending = false;
+    };
+
     /**
      * Applies the rule to the shown plane.
      *
@@ -394,7 +399,17 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
      * @param val - The polarization index from 0 to maximum 8 (depending on data).
      */
     @action setStokesIndex = (val: number) => {
+        const old = this.stokesIndex;
         this.stokesIndex = val;
+        // Matched images share one range. So a matched image takes its range along, and does not go back to one from before the match.
+        if (val !== old && this.frame?.renderConfigSiblings?.length) {
+            this.scaleMin[val] = this.scaleMin[old];
+            this.scaleMax[val] = this.scaleMax[old];
+            this.selectedPercentile[val] = this.selectedPercentile[old];
+            if (this.clippedByRule.has(old)) {
+                this.clippedByRule.add(val);
+            }
+        }
     };
 
     /**

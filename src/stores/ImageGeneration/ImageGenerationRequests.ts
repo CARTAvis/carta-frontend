@@ -293,11 +293,11 @@ export function requestShapeOf(frame: FrameStore, regionId: number, options: Pic
  * Returns the ranges of the mask of a moment request in the unit of the image: one for all channels, or one for each channel when the factor
  * of the units depends on the channel, such as that from K to Jy/beam.
  */
-function maskRangesOf({mask, pixelRange: {min, max}, pixelRangeUnit, spectralRange}: MomentImageRequest, frame: FrameStore): CARTA.DoubleBounds.$Properties[] {
+function maskRangesOf({mask, pixelRange: {min, max}, pixelRangeUnit, spectralRange}: MomentImageRequest, frame: FrameStore, stokes: number | undefined): CARTA.DoubleBounds.$Properties[] {
     if (mask === CARTA.MomentMask.None) {
         return [];
     }
-    const conversion = pixelRangeUnit ? GetIntensityConversion(frame.intensityConfig, pixelRangeUnit) : undefined;
+    const conversion = pixelRangeUnit ? GetIntensityConversion(frame.intensityConfigOf(stokes), pixelRangeUnit) : undefined;
     if (!conversion) {
         return [{min, max}];
     }
@@ -322,7 +322,7 @@ export function momentCalculationOf(request: MomentImageRequest, frame: FrameSto
         outputs: request.moments.map(moment => ({moment, fileId: newFileId()})),
         axis: CARTA.MomentAxis.SPECTRAL,
         mask: request.mask,
-        pixelRanges: maskRangesOf(request, frame),
+        pixelRanges: maskRangesOf(request, frame, plane?.stokes),
         ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
         keep: request.keep
     };

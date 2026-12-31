@@ -7,7 +7,6 @@ import {type AbstractCatalogProfileStore, MOMENT_TEXT} from "models";
 import {IsCancelledRequest} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {type FrameStore, type ImageGenerationRequest} from "stores/Frame";
-import {fittingCalculationOf, momentCalculationOf, pvCalculationOf, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
 
 /** An image or a catalog that could not be restored, and why. */
@@ -74,8 +73,6 @@ class SessionRestoreRound {
     private readonly made = new Map<ImageGenerationRequest, Promise<Map<FrameStore, string>>>();
     private readonly done = new Set<FrameStore>();
     private readonly failures = new Map<FrameStore, string>();
-    /** The images that can have other pixels than before, because their file is another one, or was written again */
-    private readonly changed = new Set<FrameStore>();
     private readonly catalogs = new Map<number, Promise<void>>();
     private readonly catalogFailures = new Map<number, RestoreFailure>();
     /** The files that the user chose instead of those that could not be opened. */
@@ -307,6 +304,11 @@ class SessionRestoreRound {
         }
     }
 
+    /** Notes that an image can have other pixels than before. What was made from it will have others too, also if only the next connection makes it. */
+    private noteChange(frame: FrameStore) {
+        this.store.noteChange([frame, ...this.madeFrom([frame])]);
+    }
+
     /** Opens an image again, or makes it again. The promise fails with the reason if it cannot be done. */
     private restore(frame: FrameStore): Promise<void> {
         const known = this.restored.get(frame);
@@ -320,7 +322,7 @@ class SessionRestoreRound {
             }
             this.done.add(frame);
             if (!this.isLost && this.shownImages.includes(frame) && !(this.isCancelled && frame.frameInfo.generated)) {
-                this.store.markRestored(frame, this.changed.has(frame));
+                this.store.markRestored(frame);
             }
         });
         restored.catch(error => {
@@ -366,9 +368,13 @@ class SessionRestoreRound {
                 throw error;
             }
             if (!isEqual(positions, axisPlaces.shown)) {
-                this.changed.add(frame);
+                this.noteChange(frame);
             }
-            axisPlaces.confirm(positions);
+            runInAction(() => {
+                axisPlaces.confirm(positions);
+                // The beams can depend on the place.
+                frameInfo.beamTable = ack?.beamTable ?? [];
+            });
         }
         const before = frameInfo.fileInfoExtended;
         const now = ack?.fileInfoExtended;
@@ -383,13 +389,13 @@ class SessionRestoreRound {
         }
         if (frameInfo.lelExpr) {
             // The files of the expression are not known.
-            this.changed.add(frame);
+            this.noteChange(frame);
         } else if (now && (location || isOtherFile(frameInfo.fileInfo, ack?.fileInfo))) {
             // The image keeps its coordinates and its regions, so they have to fit the file.
             if (now.astFrameSet !== before.astFrameSet || now.description?.unit !== before.description?.unit) {
                 refuse(location ? `${location.filename} has other coordinates or another unit` : "the file has other coordinates or another unit now");
             }
-            this.changed.add(frame);
+            this.noteChange(frame);
             if (!this.isLost) {
                 const source = {directory, filename: location?.filename ?? frameInfo.openedFilename, hdu};
                 frame.setFile(source, ack?.fileInfo as CARTA.FileInfo, now as CARTA.FileInfoExtended, ack?.beamTable ?? []);
@@ -415,9 +421,6 @@ class SessionRestoreRound {
         const reason = (await answer).get(frame);
         if (reason !== undefined) {
             throw new Error(reason);
-        }
-        if (sourcesOf(frame).some(source => this.changed.has(source))) {
-            this.changed.add(frame);
         }
     }
 
@@ -449,19 +452,10 @@ class SessionRestoreRound {
             return missing;
         }
 
-        const {source, regionId, plane, masks, axisPositions} = request;
-        const region = requestShapeOf(source, regionId, request);
-        const nextFileId = () => fileIds.shift()!;
+        // The message is that of the first time, but only for the images that are still open.
+        const {source, masks, axisPositions} = request;
         if (request.type === "moment") {
-            // Images are told apart by their moments. Without them, all images have to be there.
-            const moments = frames.map(frame => frame.generation?.moment);
-            const isKnown = moments.every(moment => moment !== undefined);
-            if (!isKnown && frames.length !== request.moments.length) {
-                throw new Error("it is not known which moments the images show");
-            }
-            const {channelRange, mask, pixelRange, pixelRangeUnit, restFreq} = request;
-            const settings = {fileId: source.frameInfo.fileId, moments: isKnown ? (moments as CARTA.Moment[]) : request.moments, regionId, spectralRange: channelRange, mask, pixelRange, pixelRangeUnit, keep: true, restFreq};
-            const message = momentCalculationOf(settings, source, region, plane, nextFileId);
+            const message = {...request.message, outputs: request.message.outputs?.filter(({fileId}) => fileIds.includes(fileId!)), keep: true};
             const {images} = await send(
                 message,
                 this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestMoment(message))
@@ -473,20 +467,14 @@ class SessionRestoreRound {
                 }
             }
         } else if (request.type === "pv") {
-            const {width, channelRange} = request;
-            const message = pvCalculationOf({fileId: source.frameInfo.fileId, regionId, width, spectralRange: channelRange ?? null, reverse: request.reverse, keep: true}, source, region, plane, nextFileId);
+            const message = {...request.message, keep: true};
             await send(
                 message,
                 this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestPV(message))
             );
         } else {
-            const {fovInfo, initialValues, fixedParams, offset, solver} = request;
-            const model = frames.find(frame => frame.generation?.fittingImage === "model");
-            const residual = frames.find(frame => frame.generation?.fittingImage === "residual");
-            // The model takes the first ID.
-            fileIds.splice(0, fileIds.length, ...[model, residual].filter(frame => !!frame).map(({frameInfo}) => frameInfo.fileId));
-            const settings = {fileId: source.frameInfo.fileId, regionId, fovInfo, initialValues, fixedParams, offset, solver, createModelImage: !!model, createResidualImage: !!residual};
-            const message = fittingCalculationOf(settings, source, region, plane, nextFileId);
+            const {modelFileId, residualFileId, ...fit} = request.message;
+            const message = {...fit, ...(fileIds.includes(modelFileId!) ? {modelFileId} : {}), ...(fileIds.includes(residualFileId!) ? {residualFileId} : {})};
             await send(
                 message,
                 this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestFitting(message))
@@ -569,6 +557,8 @@ export class SessionRestoreStore {
     @observable task = "";
     /** The images that the backend does not have, or not yet. No request may name them. */
     @observable.shallow private readonly missingImages = observable.set<FrameStore>([], {deep: false});
+    /** The images that will have other pixels when they are shown again. They keep the mark if the connection is lost before that. */
+    private readonly changedImages = new WeakSet<FrameStore>();
     /** What could not be restored, while the user chooses what to do with it. */
     @observable.ref recovery: WorkspaceRecoveryStore | undefined = undefined;
     private round: SessionRestoreRound | undefined;
@@ -595,10 +585,14 @@ export class SessionRestoreStore {
         this.appStore.frames.forEach(frame => this.missingImages.add(frame));
     }
 
-    /** @param hasChanged - whether the image can have other pixels than before */
-    @action markRestored(frame: FrameStore, hasChanged: boolean) {
+    noteChange(frames: FrameStore[]) {
+        frames.forEach(frame => this.changedImages.add(frame));
+    }
+
+    /** Shows an image again, as a new one if it can have other pixels than before. */
+    @action markRestored(frame: FrameStore) {
         this.missingImages.delete(frame);
-        this.appStore.showRestoredImage(frame, hasChanged);
+        this.appStore.showRestoredImage(frame, this.changedImages.delete(frame));
     }
 
     /** Sends the whole session to a new connection. */

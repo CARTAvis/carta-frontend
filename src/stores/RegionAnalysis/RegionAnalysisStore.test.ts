@@ -44,6 +44,7 @@ function makeFrame(fileId: number, regions: ReturnType<typeof makeRegion>[], set
         requiredStokes: 0,
         spatialReference: null as unknown,
         cursorRegion,
+        pixelsKey: "0|",
         getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
         setCursorValue: rs.fn(),
         renderConfig: {isUsingCubeHistogram: true, isUsingCubeHistogramContours: false, updateCubeHistogram: rs.fn(), setCubeHistogramProgress: rs.fn(), failCubeHistogram: rs.fn()},
@@ -283,7 +284,7 @@ describe("RegionAnalysisStore", () => {
         store.refresh();
         frame.requiredChannel = 0;
         store.refresh();
-        expect(frame.setCursorValue.mock.calls.map(([, channel, value]) => [channel, value])).toEqual([
+        expect(frame.setCursorValue.mock.calls.map(([, {channel}, value]) => [channel, value])).toEqual([
             [0, 4],
             [1, 6],
             [0, 4]
@@ -441,6 +442,21 @@ describe("RegionAnalysisStore", () => {
             expect([shown(StatsType.Sum), shown(StatsType.Median)]).toEqual([8, undefined]);
         });
 
+        test("of the quantiles are not shown next to the statistics of other pixels", () => {
+            stats = want(5, {coordinate: "z", statsTypes: [StatsType.Median]});
+            store.refresh();
+            answer(1, {statistics: {...STATISTICS, validPixelCount: 2, sum: 20}});
+            answer(2, {quantiles: {median: 10}});
+            expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([10, 10]);
+            // Another mask or another time
+            frame.pixelsKey = "1|";
+            store.forgetPixelResults(frame as never);
+            answer(1, {statistics: {...STATISTICS, validPixelCount: 1, sum: 1}});
+            expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([1, undefined]);
+            answer(2, {quantiles: {median: 1}});
+            expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([1, 1]);
+        });
+
         test("of another polarization mark the shown spectrum as unfinished until they come", () => {
             spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Sum]});
             store.refresh();
@@ -480,6 +496,21 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}});
             expect(appStore.regionHistograms.get(1)?.get(5)?.get(histogramKey(0))?.histogram.bins).toEqual([]);
+        });
+
+        test("of a failed histogram are shown when the image is back at the channel that failed", () => {
+            const bins = () => appStore.regionHistograms.get(1)?.get(5)?.get(histogramKey(0));
+            histograms = want(5, {coordinate: "z", isFixedNumBins: false, numBins: -1, isFixedBounds: false, minPix: 0, maxPix: 0});
+            store.refresh();
+            answer(1, {histogram: {bins: [1, 2], binWidth: 1, statistics: STATISTICS}}, 0);
+            // The user has chosen channel 0 again, but the backend is still at channel 1.
+            answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}}, 1);
+            expect(bins()).toMatchObject({channel: 0, histogram: {bins: [1, 2]}});
+            // The backend has not seen the short visit, so it does not calculate channel 1 again.
+            frame.requiredChannel = 1;
+            store.refresh();
+            expect(bins()).toMatchObject({channel: 1, histogram: {bins: []}});
+            expect(sent()).toHaveLength(1);
         });
 
         test("without an outcome are errors of the protocol", () => {
@@ -627,7 +658,7 @@ describe("RegionAnalysisStore", () => {
                 }
             ]);
             answer(1, {point: {x: 1, y: 2, value: 1.5}});
-            expect(frame.setCursorValue).toHaveBeenCalledWith({x: 1, y: 2}, 0, 1.5);
+            expect(frame.setCursorValue).toHaveBeenCalledWith({x: 1, y: 2}, {channel: 0, stokes: 0}, 1.5);
         });
 
         test("the cursor keeps a value of the shown channel when no widget shows its profile any more", () => {
@@ -674,6 +705,18 @@ describe("RegionAnalysisStore", () => {
             expect(frame.setCursorValue).not.toHaveBeenCalled();
             const shownProfiles = appStore.spatialProfiles.get("1-0");
             expect([shownProfiles?.getProfile("Qx")?.values, shownProfiles?.getProfile("Qy")?.values, shownProfiles?.getPoint("Qx")?.x]).toEqual([Float32Array.of(1, 2), Float32Array.of(3), 1]);
+        });
+
+        test("the image takes the value from a profile that is shown already when it goes to that polarization", () => {
+            profiles = want(RegionId.CURSOR, profile("Qx"));
+            store.refresh();
+            answer(1, {point: {x: 1, y: 2, value: 7, profiles: [{rawValuesFp32: floats(7)}]}}, 0, {index: 1});
+            answer(2, {point: {x: 1, y: 2, value: 12}});
+            store.refresh();
+            expect(frame.setCursorValue.mock.lastCall).toEqual([{x: 1, y: 2}, {channel: 0, stokes: 0}, 12]);
+            frame.requiredStokes = 1;
+            store.refresh();
+            expect(frame.setCursorValue.mock.lastCall).toEqual([{x: 1, y: 2}, {channel: 0, stokes: 1}, 7]);
         });
 
         test("each polarization has its own value, and a point outside the image has no profile", () => {

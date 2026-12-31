@@ -35,11 +35,21 @@ function makeFrame(fileId: number, name: string, settings: object = {}): FrameSt
 function makeGenerated(fileId: number, name: string, generation: ImageGeneration): FrameStore {
     const frame = makeFrame(fileId, name, {generation});
     frame.frameInfo.generated = true;
+    // The message that made the image
+    const request = generation?.request;
+    if (request?.type === "moment") {
+        request.message.outputs?.push({moment: generation.moment, fileId});
+    } else if (request?.type === "pv") {
+        request.message.outputFileId = fileId;
+    } else if (request?.type === "fitting") {
+        request.message[generation.fittingImage === "model" ? "modelFileId" : "residualFileId"] = fileId;
+    }
     return frame;
 }
 
 const MomentRequest = (source: FrameStore, settings: object = {}) => ({
     type: "moment" as const,
+    message: {selection: {fileId: source.frameInfo.fileId, channels: {min: 1, max: 3}}, outputs: [] as CARTA.MomentOutput.$Properties[], restFreq: 1.4e9, keep: false},
     source,
     regionId: -1,
     moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, CARTA.Moment.MAX_OF_THE_SPECTRUM],
@@ -50,8 +60,28 @@ const MomentRequest = (source: FrameStore, settings: object = {}) => ({
     plane: {channel: 2, stokes: 0},
     ...settings
 });
-const FitRequest = (source: FrameStore) => ({type: "fitting" as const, source, regionId: -1, initialValues: [], fixedParams: [], offset: 0, solver: CARTA.FittingSolverType.Cholesky, plane: {channel: 0, stokes: 0}});
-const PvRequest = (source: FrameStore, regionShapeOwner: FrameStore) => ({type: "pv" as const, source, regionId: 1, width: 3, reverse: false, regionShape: LINE, regionShapeOwner, plane: {channel: 0, stokes: 0}});
+const FitRequest = (source: FrameStore) => ({
+    type: "fitting" as const,
+    message: {plane: {fileId: source.frameInfo.fileId}} as CARTA.FittingCalculation.$Properties,
+    source,
+    regionId: -1,
+    initialValues: [],
+    fixedParams: [],
+    offset: 0,
+    solver: CARTA.FittingSolverType.Cholesky,
+    plane: {channel: 0, stokes: 0}
+});
+const PvRequest = (source: FrameStore, regionShapeOwner: FrameStore) => ({
+    type: "pv" as const,
+    message: {selection: {fileId: source.frameInfo.fileId, region: {referenceFileId: regionShapeOwner.frameInfo.fileId}}, keep: false} as CARTA.PvCalculation.$Properties,
+    source,
+    regionId: 1,
+    width: 3,
+    reverse: false,
+    regionShape: LINE,
+    regionShapeOwner,
+    plane: {channel: 0, stokes: 0}
+});
 
 describe("SessionRestoreStore", () => {
     let frames: FrameStore[];
@@ -202,8 +232,11 @@ describe("SessionRestoreStore", () => {
 
     test("makes only the images that are still open, with their own file IDs", async () => {
         const cube = makeFrame(0, "cube.fits");
-        const request = MomentRequest(cube);
+        // The mask was converted from another unit with the beams of the time of the request.
+        const request = MomentRequest(cube, {mask: CARTA.MomentMask.Include, pixelRange: {min: 5, max: 9}, pixelRangeUnit: "K"});
+        Object.assign(request.message, {mask: CARTA.MomentMask.Include, pixelRanges: [{min: 0.5, max: 0.9}]});
         // The other moment image was closed.
+        request.message.outputs.push({moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, fileId: 5});
         const max = makeGenerated(6, "max", {request, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM});
         const residual = makeGenerated(9, "residual", {request: FitRequest(max), fittingImage: "residual"});
         const model = makeGenerated(8, "model", {request: residual.generation!.request, fittingImage: "model"});
@@ -211,10 +244,13 @@ describe("SessionRestoreStore", () => {
         lose();
         await reconnect();
 
-        expect(appStore.backendService.requestMoment.mock.calls[0][0]).toMatchObject({
+        expect(appStore.backendService.requestMoment.mock.calls[0][0]).toEqual({
             outputs: [{moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, fileId: 6}],
             selection: {fileId: 0, channels: {min: 1, max: 3}},
-            restFreq: 1.4e9
+            restFreq: 1.4e9,
+            mask: CARTA.MomentMask.Include,
+            pixelRanges: [{min: 0.5, max: 0.9}],
+            keep: true
         });
         expect(log.filter(entry => !entry.startsWith("show"))).toEqual(["open 0", "moment 6 of 0", "fit 8,9 of 6"]);
         expect(frames).toHaveLength(4);
@@ -360,6 +396,39 @@ describe("SessionRestoreStore", () => {
         );
         expect(written.setFile).toHaveBeenCalledTimes(1);
         expect(same.setFile).not.toHaveBeenCalled();
+    });
+
+    test("an image has new pixels also if the connection was lost again before it was made", async () => {
+        const written = makeFrame(1, "written.fits");
+        const {fileInfo} = written.frameInfo;
+        Object.assign(fileInfo, {size: 100, date: 5});
+        // The image takes over what the file is now, so the next connection sees no difference.
+        written.setFile = rs.fn((_source, info) => Object.assign(fileInfo, info));
+        const moment = makeGenerated(2, "moment", {request: MomentRequest(written), moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM});
+        const fit = makeGenerated(3, "fit", {request: FitRequest(moment), fittingImage: "model"});
+        frames = [written, moment, fit];
+        appStore.backendService.loadFile.mockResolvedValue({fileInfo: {name: "written.fits", size: 100, date: 6}, fileInfoExtended: {width: 10, height: 20, depth: 5, stokes: 1}});
+        held.set("moment 2 of 1", new Deferred());
+        const shown = () => appStore.showRestoredImage.mock.calls.map(([frame, hasChanged]) => [frame.frameInfo.fileId, hasChanged]);
+        lose();
+        void reconnect();
+        await flush();
+        expect(shown()).toEqual([[1, true]]);
+
+        lose();
+        held.clear();
+        appStore.showRestoredImage.mockClear();
+        await reconnect();
+        expect(shown()).toEqual([
+            [1, false],
+            [2, true],
+            [3, true]
+        ]);
+        // Nothing has changed the next time.
+        lose();
+        appStore.showRestoredImage.mockClear();
+        await reconnect();
+        expect(shown().every(([, hasChanged]) => !hasChanged)).toBe(true);
     });
 
     test("asks about a closed source, and a skip closes only what was made from it", async () => {
@@ -510,6 +579,11 @@ describe("SessionRestoreStore", () => {
         // While the connection is lost, only the image keeps the place.
         const send = rs.fn();
         await source.axisPlaces.move(new Map([[3, 2]]), {send, show: rs.fn(), isAvailable: () => store.isAvailable(source)});
+        const beamTable = [{majorAxis: 7}];
+        appStore.backendService.loadFile.mockImplementationOnce((_directory, _name, _hdu, fileId) => {
+            log.push(`open ${fileId}`);
+            return Promise.resolve({beamTable});
+        });
         await reconnect();
 
         expect(send).not.toHaveBeenCalled();
@@ -517,6 +591,7 @@ describe("SessionRestoreStore", () => {
         expect([source.axisPlaces.isMoving, source.axisPlaces.shown.get(3)]).toEqual([false, 2]);
         expect(log).toEqual(["open 0", "show 0", "at 3,0", "moment 6 of 0", "show 6"]);
         expect(appStore.showRestoredImage).toHaveBeenCalledWith(source, true);
+        expect(source.frameInfo.beamTable).toEqual(beamTable);
     });
 
     test("sends the axes of an image only if they are not the usual ones, and says so if another file does not have them", async () => {

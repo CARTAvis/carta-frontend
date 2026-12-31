@@ -104,6 +104,60 @@ describe("LastSessionStore", () => {
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
     });
 
+    test.each([
+        ["a tab that the browser had unloaded", {previousId: "old", isBrowserReload: true}],
+        ["the session that the address names", {namedId: "old"}],
+        ["the last session", {mode: LastSessionMode.Always}]
+    ])("does not replace an image that a script opens while %s is prepared", async (_name, options) => {
+        const sessions = new FakeSessions(SESSION);
+        const {appStore, store} = makeStore(sessions, options);
+        const {update} = sessions;
+        // The last step before the restore is the claim.
+        sessions.update = async (id, change) => {
+            const isDone = await update(id, change);
+            runInAction(() => appStore.frames.push({}));
+            return isDone;
+        };
+        const started = store.start(false);
+        await rs.waitFor(() => expect(appStore.frames.length).toBeGreaterThan(0));
+        expect(await started).toBe(false);
+        expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
+        // The user can still take the session instead.
+        expect(sessions.map.get("old")?.claimedBy).toBeUndefined();
+        expect(showToast).toHaveBeenCalledTimes(1);
+        await store.restorePrevious();
+        expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([LastSessionMode.Always, LastSessionMode.Ask, LastSessionMode.Never])("opens no other session when the one of the address is gone, and says so (%s)", async mode => {
+        const {appStore, store} = makeStore(new FakeSessions(SESSION), {mode, namedId: "gone"});
+        expect(await store.start(false)).toBe(false);
+        expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
+        expect(store.offeredSessions).toEqual([]);
+        expect(showToast.mock.calls).toEqual([[expect.objectContaining({message: "The session cannot be opened. It is open in another window, or it does not exist any more."})]]);
+    });
+
+    test("does not take an old copy for a new one when the browser has no room, and tells the user once", async () => {
+        const sessions = new FakeSessions();
+        const {appStore, store} = makeStore(sessions);
+        const put = rs.fn(async (copy: SavedSession) => void sessions.map.set(copy.id, copy));
+        Object.assign(sessions, {put});
+        let time = 0;
+        rs.spyOn(store as any, "takeCopy").mockImplementation(() => (appStore.frames.length ? {...SESSION, id: "mine", time: ++time} : null));
+        await store.start(false);
+        runInAction(() => appStore.frames.push({}));
+        const id = await store.saveBeforeClose(false);
+        expect(id).toBeTruthy();
+
+        put.mockRejectedValue(new DOMException("full", "QuotaExceededError"));
+        rs.spyOn(console, "warn").mockImplementation(() => {});
+        expect([await store.saveBeforeClose(false), await store.saveBeforeClose(false)]).toEqual([undefined, undefined]);
+        expect(showToast.mock.calls).toEqual([[expect.objectContaining({message: expect.stringContaining("The browser could not keep a copy of this session.")})]]);
+
+        put.mockResolvedValue(undefined);
+        expect(await store.saveBeforeClose(false)).toBe(id);
+    });
+
     test("only shows a notice after the user loads the page again", async () => {
         const {appStore, store} = makeStore(new FakeSessions(SESSION), {mode: LastSessionMode.Always, previousId: "old"});
         expect(await store.start(false)).toBe(false);

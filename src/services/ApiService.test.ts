@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
-import {NewerWorkspaceError, UserDataWriteError, WORKSPACE_VERSION} from "models/Workspace";
+import {NewerWorkspaceError, UserDataWriteError, WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
 import {AppStore} from "stores";
 
 import {ApiService, type RuntimeConfig} from "./ApiService";
@@ -38,6 +38,15 @@ describe("ApiService.getWorkspace from the browser storage", () => {
         await expect(apiService.getWorkspace("saved")).resolves.toMatchObject({workspaceVersion, files: [{source: {type: "file", directory: "data", filename: "image.fits"}}]});
         await expect(apiService.getWorkspaceList()).resolves.toEqual([expect.objectContaining({name: "saved"})]);
         await expect(apiService.setWorkspace("again", stored as any)).rejects.toThrow("A workspace cannot have this value: workspaceVersion");
+    });
+
+    test("replaces a workspace of the browser only when it may", async () => {
+        const workspace = (name: string) => ({workspaceVersion: WORKSPACE_VERSION, frontendVersion: "7.0.0", files: [], description: name}) as any;
+        await apiService.setWorkspace("mine", workspace("first"));
+        await expect(apiService.setWorkspace("mine", workspace("second"))).rejects.toEqual(new WorkspaceExistsError("mine"));
+        await expect(apiService.getWorkspace("mine")).resolves.toMatchObject({description: "first"});
+        await apiService.setWorkspace("mine", workspace("second"), true);
+        await expect(apiService.getWorkspace("mine")).resolves.toMatchObject({description: "second"});
     });
 
     test("throws for a workspace that is not valid when a newer version of CARTA saved it", async () => {

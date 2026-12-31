@@ -53,7 +53,7 @@ export class CatalogApiService {
         return `${baseUrl}${encodeURIComponent(mainId)}`;
     }
 
-    /** How long a SIMBAD or VizieR request waits for the mirror to answer, in milliseconds. */
+    /** How long a SIMBAD or VizieR request waits for the mirror to send something, in milliseconds. A download that goes on has no limit. */
     public static readonly QUERY_TIMEOUT_MS = 60000;
     /** The same while there is another mirror to try. It is long enough for a slow mirror with a large catalog to begin its answer. */
     public static readonly FIRST_TIMEOUT_MS = 30000;
@@ -321,6 +321,37 @@ export class CatalogApiService {
         AppToaster.show(WarningToast(`The ${database} mirror ${failed.join(" and ")} did not work, so CARTA uses ${this.mirrorLabel(mirrorUrl)} until it is closed.`));
     };
 
+    /**
+     * Sends a request that times out when the mirror sends nothing for `silence` milliseconds. The timeout of axios is for the whole answer, so
+     * it also ends the download of a large catalog.
+     */
+    private static async getUntilSilent(instance: AxiosInstance, url: string, silence: number, signal?: AbortSignal): Promise<AxiosResponse<any>> {
+        const controller = new AbortController();
+        const abort = () => controller.abort();
+        let isSilent = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const wait = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                isSilent = true;
+                abort();
+            }, silence);
+        };
+        if (signal?.aborted) {
+            abort();
+        }
+        signal?.addEventListener("abort", abort);
+        wait();
+        try {
+            return await instance.get(url, {signal: controller.signal, onDownloadProgress: wait});
+        } catch (error) {
+            throw isSilent ? new AxiosError(`no data for ${silence}ms`, AxiosError.ETIMEDOUT) : error;
+        } finally {
+            clearTimeout(timer);
+            signal?.removeEventListener("abort", abort);
+        }
+    }
+
     private getFromMirror = (instance: AxiosInstance, mirrorUrl: string, path: string, timeout: number, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
         // Take the set now. If the request times out after a later call replaced the set, the
         // mirror is not added to the later set.
@@ -328,7 +359,7 @@ export class CatalogApiService {
         if (timedOutMirrors?.has(mirrorUrl)) {
             return Promise.reject(this.createMirrorTimeoutError(mirrorUrl, timeout, true));
         }
-        return instance.get(this.joinUrl(mirrorUrl, path), {timeout, transitional: {clarifyTimeoutError: true}, signal}).catch(error => {
+        return CatalogApiService.getUntilSilent(instance, this.joinUrl(mirrorUrl, path), timeout, signal).catch(error => {
             if (axios.isCancel(error)) {
                 throw error;
             }

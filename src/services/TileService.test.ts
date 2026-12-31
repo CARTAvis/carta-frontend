@@ -246,6 +246,25 @@ describe("TileService", () => {
             expect(service.isPlaneShown(fileId)).toBe(true);
         });
 
+        test("does not take a frame of another place for one of its own, when the image is back at the first place", () => {
+            placeKey = "4:0";
+            start(view(0, []), [planeMessage(0)])();
+            placeKey = "4:1";
+            const end = start(view(0, [coarse]), [planeMessage(0)]);
+            receive(0, coarse, {isCompressed: true});
+            // The histogram is that of the other place.
+            const frameId = end();
+            expect(shown).toHaveLength(1);
+
+            placeKey = "4:0";
+            const request = view(0, []);
+            expect(shown.slice(1).flatMap(({planes}) => planes.map(({failure}) => failure?.code))).toEqual([CARTA.ErrorCode.ERROR_CANCELLED]);
+            // The backend waits for the answer.
+            expect(BACKEND.sendFrameReceived).toHaveBeenLastCalledWith(frameId);
+            start(request, [planeMessage(0)])();
+            expect(shown.at(-1)?.planes[0].failure).toBeUndefined();
+        });
+
         test("forgets the tiles that left the view, and tells the backend also without a new tile", () => {
             view(0, [coarse, right]);
             view(0, [coarse]);
@@ -343,6 +362,73 @@ describe("TileService", () => {
             end();
             expect([drawn(0), service.remainingTiles]).toEqual([[], 0]);
         });
+    });
+
+    describe("tiles that do not come", () => {
+        test("are asked for again after another mask, because the backend has forgotten them", () => {
+            start(view(0, [coarse, right]), [planeMessage(0)]);
+            receive(0, coarse);
+            service.forgetTiles(fileId);
+            expect(service.remainingTiles).toBe(0);
+            view(0, [coarse, right]);
+            expect(lastView().newTiles).toEqual(codesOf(coarse, right));
+
+            service.requestChannelMapTiles(imageAt(0), {tiles: [coarse], focusPoint, quality}, [4, 5]);
+            service.forgetTiles(fileId);
+            BACKEND.setChannelMapView.mockClear();
+            service.requestChannelMapTiles(imageAt(0), {tiles: [coarse], focusPoint, quality}, [4, 5]);
+            expect(BACKEND.setChannelMapView.mock.lastCall?.[0]).toMatchObject({newChannels: [4, 5], newTiles: codesOf(coarse)});
+        });
+
+        test("are only those of the requests before the new mask", () => {
+            view(0, [coarse]);
+            const maskRequest = nextRequest++;
+            // The backend has the new mask already, but its answer is still on its way.
+            const request = view(1, [coarse, right], true);
+            service.forgetTiles(fileId, maskRequest);
+            expect(service.remainingTiles).toBe(2);
+            service.requestChannelMapTiles(imageAt(1), {tiles: [coarse, right], focusPoint, quality}, [1, 2]);
+            expect(BACKEND.setChannelMapView.mock.calls.map(([{newChannels}]) => newChannels)).toEqual([[2]]);
+
+            // Those that the first request does not bring are not waited for.
+            start(request, [planeMessage(1)])({code: codes.ERROR_READ_FAILED, message: "Some tiles failed"});
+            service.requestChannelMapTiles(imageAt(1), {tiles: [coarse, right], focusPoint, quality}, [1]);
+            expect(service.remainingTiles).toBe(0);
+        });
+
+        test("are the only ones that are given up when a part of a plane failed", () => {
+            const failure = {code: codes.ERROR_READ_FAILED, message: "Some tiles failed"};
+            start(view(0, [coarse]), [planeMessage(0)])();
+            receive(0, coarse);
+            const end = start(view(0, [coarse, right]), [planeMessage(0)]);
+            end(failure);
+            expect(service.remainingTiles).toBe(0);
+            view(0, [coarse, right, fine]);
+            expect(lastView().newTiles).toEqual(codesOf(fine));
+            // The user chooses the plane again.
+            view(0, [coarse, right], true);
+            expect(lastView().newTiles).toEqual(codesOf(right));
+        });
+
+        test("are not asked for any more when nothing of the plane can be read", () => {
+            start(view(0, [coarse]), [planeMessage(0)])({code: codes.ERROR_READ_FAILED});
+            const calls = BACKEND.setImageView.mock.calls.length;
+            view(0, [coarse, right]);
+            expect(BACKEND.setImageView.mock.calls.slice(calls).flatMap(([{newTiles}]) => newTiles)).toEqual([]);
+        });
+    });
+
+    test("contours of a plane that the image has left are dropped", () => {
+        start(view(0, [coarse]), [planeMessage(0)])();
+        view(2, [coarse], true);
+        const contour = rs.fn();
+        // Of a channel that the user went past.
+        expect(service.holdUntilShown({fileId, channel: 1, stokes: 0}, contour)).toBe(true);
+        start(nextRequest - 1, [planeMessage(2)])();
+        expect(contour).not.toHaveBeenCalled();
+        expect(service.holdUntilShown({fileId, channel: 0, stokes: 0}, contour)).toBe(true);
+        expect(contour).not.toHaveBeenCalled();
+        expect(service.holdUntilShown({fileId, channel: 2, stokes: 0}, contour)).toBe(false);
     });
 
     describe("tiles that cannot be decompressed", () => {
@@ -464,6 +550,35 @@ describe("TileService", () => {
             expect(lastView().newTiles).toEqual(codesOf(right));
             // The coarse tile stays until the better one is here.
             expect(drawn(1)).toEqual([right]);
+        });
+
+        test("get better tiles after the stop, also while a worker still has the coarse ones", () => {
+            const end = playedFrame(1);
+            receive(1, right, {isCompressed: true, precision: 5});
+            end();
+            BACKEND.animationRequestId = undefined;
+            const request = view(1, [right], true);
+            expect(lastView().newTiles).toEqual(codesOf(right));
+            const endOfView = start(request, [planeMessage(1)]);
+            receive(1, right, {isCompressed: true});
+            endOfView();
+            const qualityOf = () => service.getTile(right.encode(), {fileId, channel: 1, stokes: 0}, true)?.quality;
+            // The workers do not have to end in this order.
+            decompressions[1].finish();
+            expect(qualityOf()).toBe(quality);
+            decompressions[0].finish();
+            expect(qualityOf()).toBe(quality);
+            view(1, [right], true);
+            expect(lastView().newTiles).toEqual([]);
+        });
+
+        test("a coarse tile that comes late does not take the place of the better one that is on its way", () => {
+            BACKEND.animationRequestId = undefined;
+            view(1, [right], true);
+            receive(1, right, {precision: 5, isCompressed: true});
+            expect(service.remainingTiles).toBe(1);
+            receive(1, right, {isCompressed: true});
+            expect(service.remainingTiles).toBe(0);
         });
 
         test("go on when one of their images is closed", () => {

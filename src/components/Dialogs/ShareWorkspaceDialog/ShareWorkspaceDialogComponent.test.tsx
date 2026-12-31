@@ -70,7 +70,7 @@ describe("ShareWorkspaceDialogComponent", () => {
             fireEvent.click(screen.getByText("Generate link"));
         });
 
-        expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("survey");
+        expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("survey", {canOverwrite: true});
     });
 
     test.each([

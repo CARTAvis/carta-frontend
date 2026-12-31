@@ -47,7 +47,7 @@ export const ShareWorkspaceDialogComponent = observer(() => {
 
         try {
             if (activeWorkspace.name && shouldSaveBeforeShare && !appStore.isWorkspaceStorageReadOnly) {
-                await appStore.saveWorkspace(activeWorkspace.name);
+                await appStore.saveWorkspace(activeWorkspace.name, {canOverwrite: true});
             }
             const shareKey = await appStore.apiService.getSharedWorkspaceKey(activeWorkspace.id);
             if (!shareKey) {

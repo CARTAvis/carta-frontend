@@ -50,6 +50,20 @@ interface ChannelMapView {
     compression: CARTA.TileCompression.$Properties;
 }
 
+/** A tile that the backend still sends */
+interface OwedTile {
+    /** The request that asked for it */
+    requestId: number;
+    quality: number;
+}
+
+/** A tile that a worker has */
+interface DecompressingTile {
+    /** The newest message to a worker for this tile */
+    requestId: number;
+    quality: number;
+}
+
 interface TilesOfView {
     tiles: TileCoordinate[];
     /** In tiles. The nearest tiles come first. */
@@ -106,10 +120,12 @@ export class TileService {
 
     private readonly backendService: BackendService;
     private readonly cacheMapCompressedTiles: Map<number, LRUCache<bigint, CompressedTile>>;
-    /** The tiles that the backend still owes, by plane, with the request that asked for them. */
-    private readonly owedTiles = new Map<string, Map<number, number>>();
-    /** The tiles that a worker has. */
-    private readonly decompressingTiles = new Map<string, Set<number>>();
+    /** The tiles that the backend still owes, by plane. */
+    private readonly owedTiles = new Map<string, Map<number, OwedTile>>();
+    /** The tiles that a worker has, by plane. */
+    private readonly decompressingTiles = new Map<string, Map<number, DecompressingTile>>();
+    /** The planes that the backend could read, because some of their pixels came. */
+    private readonly readablePlanes = new Set<string>();
     /** The first tile given to a worker after the pixels of an image were forgotten. The worker returns only some fields of its message. */
     private readonly firstValidDecompressions = new Map<number, number>();
     /** How often a tile could not be decompressed. */
@@ -206,7 +222,10 @@ export class TileService {
 
         this.backendService.rasterTileStream.subscribe(this.handleStreamedTiles);
         this.backendService.frameSyncStream.subscribe(({requestId, message}) => this.handleFrameSync(requestId, message));
-        this.backendService.planeHistogramStream.subscribe(histogram => this.frames.addHistogram(histogram));
+        this.backendService.planeHistogramStream.subscribe(histogram => {
+            this.readablePlanes.add(this.keyOf(planeOf(histogram.plane)));
+            this.frames.addHistogram(histogram);
+        });
         this.workers = new Array<Worker>(clamp(Math.ceil((navigator.hardwareConcurrency || 6) * MAX_TILE_WORKERS_PER_CORE), MIN_TILE_WORKERS, MAX_TILE_WORKERS));
         this.workersReady = new Array<boolean>(this.workers.length);
 
@@ -222,8 +241,14 @@ export class TileService {
                         return;
                     }
                     const plane = {fileId: eventArgs.fileId, channel: eventArgs.channel, stokes: eventArgs.stokes};
+                    const isNewest = this.endDecompression(plane, eventArgs);
+                    if (!this.images.has(plane.fileId)) {
+                        return;
+                    }
                     if (event.data[3]) {
-                        this.handleFailedTile(plane, eventArgs.tileCoordinate);
+                        if (isNewest) {
+                            this.handleFailedTile(plane, eventArgs.tileCoordinate);
+                        }
                     } else {
                         const length = (eventArgs.width ?? NaN) * (eventArgs.subsetHeight ?? NaN);
                         this.addTile(plane, eventArgs.tileCoordinate, {data: new Float32Array(buffer, 0, length), width: eventArgs.width, height: eventArgs.subsetHeight, textureCoordinate: undefined, quality: eventArgs.compression});
@@ -287,9 +312,9 @@ export class TileService {
         const image = this.images.get(fileId);
         if (image) {
             image.failedPlanes.clear();
-            // A frame that began at the old place is not shown any more.
             image.planeRequestId = undefined;
         }
+        this.frames.cancelImage(fileId);
         this.frames.update();
         return true;
     }
@@ -332,8 +357,8 @@ export class TileService {
         return tiles.filter(tile => {
             const coordinate = tile.encode();
             const cacheKey = TileCoordinate.addPlane(coordinate, planeNumber);
-            const isExpected = this.owedTiles.get(key)?.has(coordinate) || this.decompressingTiles.get(key)?.has(coordinate) || (this.failedTiles.get(cacheKey) ?? 0) > MAX_TILE_RETRIES;
-            if (tile.layer < 0 || isExpected || (this.cachedTiles?.peek(cacheKey)?.quality ?? -1) >= quality) {
+            const qualities = [this.owedTiles.get(key)?.get(coordinate), this.decompressingTiles.get(key)?.get(coordinate), this.cachedTiles?.peek(cacheKey)].map(known => known?.quality ?? -1);
+            if (tile.layer < 0 || Math.max(...qualities) >= quality || (this.failedTiles.get(cacheKey) ?? 0) > MAX_TILE_RETRIES) {
                 return false;
             }
             const compressedTile = this.getCompressedCache(plane.fileId).get(cacheKey);
@@ -345,10 +370,10 @@ export class TileService {
         });
     }
 
-    private addOwedTiles(plane: PlaneOfImage, tiles: number[], requestId: number) {
+    private addOwedTiles(plane: PlaneOfImage, tiles: number[], requestId: number, quality: number) {
         const key = this.keyOf(plane);
-        const owed = this.owedTiles.get(key) ?? new Map<number, number>();
-        tiles.forEach(tile => owed.set(tile, requestId));
+        const owed = this.owedTiles.get(key) ?? new Map<number, OwedTile>();
+        tiles.forEach(tile => owed.set(tile, {requestId, quality}));
         this.owedTiles.set(key, owed);
         this.updateRemainingTileCount();
     }
@@ -357,7 +382,7 @@ export class TileService {
     private forgetOwedTiles(shouldForget: (plane: PlaneOfImage, tile: number, requestId: number) => boolean) {
         for (const [key, tiles] of Array.from(this.owedTiles)) {
             const [fileId, stokes, channel] = key.split("_").map(Number);
-            for (const [tile, requestId] of Array.from(tiles)) {
+            for (const [tile, {requestId}] of Array.from(tiles)) {
                 if (shouldForget({fileId, channel, stokes}, tile, requestId)) {
                     tiles.delete(tile);
                 }
@@ -396,6 +421,8 @@ export class TileService {
                 fileId,
                 (this.heldUntilShown.get(fileId) ?? []).filter(({planeKey}) => planeKey === this.keyOf(plane))
             );
+            this.forgetFailures(this.getPlaneNumber(plane));
+            this.readablePlanes.delete(this.keyOf(plane));
             this.images.set(fileId, {channel, stokes, isPlaneSent: false, shownPlane: known?.shownPlane, visibleTiles: [], compression, failedPlanes: new Set()});
         }
         const image = this.images.get(fileId)!;
@@ -420,7 +447,7 @@ export class TileService {
         }
         const visible = new Set(visibleTiles);
         this.forgetOwedTiles((owed, tile) => owed.fileId === fileId && !this.isMapped(owed) && !visible.has(tile));
-        this.addOwedTiles(plane, newTiles, requestId);
+        this.addOwedTiles(plane, newTiles, requestId, quality);
     }
 
     /** Tells the backend which tiles the next frames of an animation need. */
@@ -485,7 +512,7 @@ export class TileService {
         for (const {channels: newChannels, tiles: newTiles} of this.groupChannels(missingTiles)) {
             const requestId = this.backendService.setChannelMapView({...view, newChannels, newTiles});
             if (requestId !== false) {
-                newChannels.forEach(channel => this.addOwedTiles({fileId, channel, stokes}, newTiles, requestId));
+                newChannels.forEach(channel => this.addOwedTiles({fileId, channel, stokes}, newTiles, requestId, quality));
             }
         }
         const isSameView = previous?.stokes === stokes && hasSameItems(previous.channels, channels) && hasSameItems(previous.visibleTiles, visibleTiles);
@@ -553,17 +580,32 @@ export class TileService {
         return !!image?.isPlaneSent && image.shownPlane === this.keyOf({...image, fileId});
     }
 
-    /** Forgets the tiles of an image that are here, because it has another mask. It still shows the same plane. */
-    forgetTiles(fileId: number) {
+    /**
+     * Forgets the tiles of an image, because it has another mask. The backend has forgotten those that it still owed. The image still shows the same plane.
+     *
+     * @param maskRequestId - The request with the mask. What was asked for after it still comes, and has the mask.
+     */
+    forgetTiles(fileId: number, maskRequestId: number = Infinity) {
+        this.forgetOwedTiles((owed, _tile, requestId) => owed.fileId === fileId && requestId < maskRequestId);
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
+        for (const [key, planeNumber] of this.planeNumbers) {
+            if (this.fileOfPlane.get(planeNumber) === fileId) {
+                this.forgetFailures(planeNumber);
+                this.readablePlanes.delete(key);
+            }
+        }
+        this.images.get(fileId)?.failedPlanes.clear();
+        this.dropDecompressions(fileId);
+        this.frames.update();
+    }
+
+    private forgetFailures(planeNumber: number) {
         for (const cacheKey of Array.from(this.failedTiles.keys())) {
-            if (this.fileOfPlane.get(TileCoordinate.getPlane(cacheKey)) === fileId) {
+            if (TileCoordinate.getPlane(cacheKey) === planeNumber) {
                 this.failedTiles.delete(cacheKey);
             }
         }
-        this.dropDecompressions(fileId);
-        this.frames.update();
     }
 
     /** Drops the tiles of an image that a worker still has, because they have the old pixels. */
@@ -607,6 +649,7 @@ export class TileService {
                 this.planeNumbers.delete(key);
                 this.fileOfPlane.delete(planeNumber);
                 this.decompressingTiles.delete(key);
+                this.readablePlanes.delete(key);
             }
         }
         for (const cacheKey of Array.from(this.failedTiles.keys())) {
@@ -665,8 +708,16 @@ export class TileService {
                 if (outcome?.code && !content) {
                     const plane = planeOf(imagePlane);
                     const key = this.keyOf(plane);
-                    this.forgetOwedTiles((owed, _tile, askedBy) => askedBy === requestId && this.keyOf(owed) === key);
-                    if (outcome.code !== CARTA.ErrorCode.ERROR_CANCELLED) {
+                    const hasFailed = outcome.code !== CARTA.ErrorCode.ERROR_CANCELLED;
+                    this.forgetOwedTiles((owed, tile, askedBy) => {
+                        const isLost = askedBy === requestId && this.keyOf(owed) === key;
+                        if (isLost && hasFailed) {
+                            this.failedTiles.set(TileCoordinate.addPlane(tile, this.getPlaneNumber(plane)), MAX_TILE_RETRIES + 1);
+                        }
+                        return isLost;
+                    });
+                    // Otherwise only some tiles are missing.
+                    if (hasFailed && !this.readablePlanes.has(key)) {
                         this.images.get(plane.fileId)?.failedPlanes.add(key);
                     }
                 }
@@ -680,12 +731,18 @@ export class TileService {
         return this.frames.hold(frameId, show);
     }
 
-    /** Keeps a change of the screen until the image shows a plane. Returns false if it shows the plane, or is not on the way to it. */
+    /**
+     * Keeps a change of the screen until the image shows a plane, or drops it if the image has left the plane before it was shown.
+     * Returns false if the image shows the plane now.
+     */
     holdUntilShown(plane: PlaneOfImage, show: () => void): boolean {
         const image = this.images.get(plane.fileId);
         const planeKey = this.keyOf(plane);
-        if (!image || image.shownPlane === planeKey || this.keyOf({...image, fileId: plane.fileId}) !== planeKey) {
+        if (!image || image.shownPlane === planeKey) {
             return false;
+        }
+        if (this.keyOf({...image, fileId: plane.fileId}) !== planeKey) {
+            return true;
         }
         this.heldUntilShown.set(plane.fileId, [...(this.heldUntilShown.get(plane.fileId) ?? []), {planeKey, show}]);
         return true;
@@ -697,26 +754,28 @@ export class TileService {
             this.backendService.sendFrameReceived(frame.frameId);
             return;
         }
-        const planes = frame.planes.filter(plane => {
-            const image = this.images.get(plane.fileId);
-            if (!image || plane.failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
+        const planes = frame.planes
+            .map(plane => (plane.failure && this.readablePlanes.has(this.keyOf(plane)) ? {...plane, isPartial: true} : plane))
+            .filter(plane => {
+                const image = this.images.get(plane.fileId);
+                if (!image || plane.failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
+                    return true;
+                }
+                const isAnimation = frame.requestId === this.backendService.animationRequestId;
+                if (isAnimation) {
+                    Object.assign(image, {channel: plane.channel, stokes: plane.stokes});
+                }
+                const key = this.keyOf(plane);
+                if (key !== this.keyOf({...image, fileId: plane.fileId})) {
+                    return true;
+                }
+                // Tiles that the user moved to can come before the histogram of their plane. They wait for it.
+                if (!isAnimation && frame.requestId !== image.planeRequestId && image.shownPlane !== key) {
+                    return false;
+                }
+                image.shownPlane = key;
                 return true;
-            }
-            const isAnimation = frame.requestId === this.backendService.animationRequestId;
-            if (isAnimation) {
-                Object.assign(image, {channel: plane.channel, stokes: plane.stokes});
-            }
-            const key = this.keyOf(plane);
-            if (key !== this.keyOf({...image, fileId: plane.fileId})) {
-                return true;
-            }
-            // Tiles that the user moved to can come before the histogram of their plane. They wait for it.
-            if (!isAnimation && frame.requestId !== image.planeRequestId && image.shownPlane !== key) {
-                return false;
-            }
-            image.shownPlane = key;
-            return true;
-        });
+            });
         this.frameStream.next({frame: {...frame, planes}, showHeld});
         for (const {fileId} of planes) {
             const held = this.heldUntilShown.get(fileId);
@@ -742,15 +801,21 @@ export class TileService {
         if (!this.images.has(plane.fileId)) {
             return;
         }
-        const owed = this.owedTiles.get(this.keyOf(plane));
+        const key = this.keyOf(plane);
+        const owed = this.owedTiles.get(key);
+        const quality = compressionType === CARTA.CompressionType.NONE ? Infinity : (tileMessage.compressionQuality ?? 0);
+        this.readablePlanes.add(key);
         for (const tile of tileMessage.tiles ?? []) {
             const coordinate = TileCoordinate.encode(tile.x ?? NaN, tile.y ?? NaN, tile.layer ?? NaN);
-            owed?.delete(coordinate);
+            // A coarse tile of an animation can come before the better one that the view has asked for.
+            if (quality >= (owed?.get(coordinate)?.quality ?? 0)) {
+                owed?.delete(coordinate);
+            }
             if (compressionType === CARTA.CompressionType.NONE) {
                 const data = tile.imageData ? new Float32Array(tile.imageData.slice().buffer) : new Float32Array();
-                this.addTile(plane, coordinate, {data, width: tile.width, height: tile.height, textureCoordinate: undefined, quality: Infinity});
+                this.addTile(plane, coordinate, {data, width: tile.width, height: tile.height, textureCoordinate: undefined, quality});
             } else {
-                const compressedTile = {tile, quality: tileMessage.compressionQuality ?? 0};
+                const compressedTile = {tile, quality};
                 this.getCompressedCache(plane.fileId).set(TileCoordinate.addPlane(coordinate, this.getPlaneNumber(plane)), compressedTile);
                 this.decompressTile(plane, coordinate, compressedTile);
             }
@@ -766,7 +831,7 @@ export class TileService {
         compressedView.set(compressedArray ?? new Uint8Array());
 
         const key = this.keyOf(plane);
-        this.decompressingTiles.set(key, (this.decompressingTiles.get(key) ?? new Set<number>()).add(tileCoordinate));
+        this.decompressingTiles.set(key, (this.decompressingTiles.get(key) ?? new Map<number, DecompressingTile>()).set(tileCoordinate, {requestId: this.compressionRequestCounter, quality}));
 
         const eventArgs: TileMessageArgs = {
             ...plane,
@@ -785,18 +850,23 @@ export class TileService {
         this.compressionRequestCounter++;
     }
 
-    /** Marks a tile as no longer in a worker. Returns false if its image was closed. */
-    private endDecompression(plane: PlaneOfImage, tileCoordinate: number): boolean {
-        this.decompressingTiles.get(this.keyOf(plane))?.delete(tileCoordinate);
-        return this.images.has(plane.fileId);
+    /** Marks a tile as no longer in a worker. Returns false if a worker still has a newer message for it. */
+    private endDecompression(plane: PlaneOfImage, {tileCoordinate, requestId}: TileMessageArgs): boolean {
+        const tiles = this.decompressingTiles.get(this.keyOf(plane));
+        const isNewest = tiles?.get(tileCoordinate)?.requestId === requestId;
+        if (isNewest) {
+            tiles?.delete(tileCoordinate);
+        }
+        return isNewest;
     }
 
-    /** Makes the pixels of a tile ready to draw. */
+    /** Makes the pixels of a tile ready to draw. A better one that is here stays. */
     private addTile(plane: PlaneOfImage, tileCoordinate: number, tile: RasterTile) {
-        if (!this.endDecompression(plane, tileCoordinate)) {
+        const cacheKey = TileCoordinate.addPlane(tileCoordinate, this.getPlaneNumber(plane));
+        if ((this.cachedTiles.peek(cacheKey)?.quality ?? -1) > (tile.quality ?? 0)) {
+            this.frames.update();
             return;
         }
-        const cacheKey = TileCoordinate.addPlane(tileCoordinate, this.getPlaneNumber(plane));
         this.failedTiles.delete(cacheKey);
         const oldValue = this.cachedTiles.setpop(cacheKey, tile);
         if (oldValue) {
@@ -812,9 +882,6 @@ export class TileService {
 
     /** Asks for a tile again that could not be decompressed, but not for ever. */
     private handleFailedTile(plane: PlaneOfImage, tileCoordinate: number) {
-        if (!this.endDecompression(plane, tileCoordinate)) {
-            return;
-        }
         const {fileId, channel} = plane;
         const cacheKey = TileCoordinate.addPlane(tileCoordinate, this.getPlaneNumber(plane));
         // The cache cannot remove an item.
@@ -830,7 +897,7 @@ export class TileService {
             const view = {fileId, newTiles: [tileCoordinate], visibleTiles: (map ?? image).visibleTiles, compression: (map ?? image).compression};
             const requestId = map ? this.backendService.setChannelMapView({...view, isShown: true, visibleChannels: map.channels, newChannels: [channel]}) : this.backendService.setImageView(view);
             if (requestId !== false) {
-                this.addOwedTiles(plane, [tileCoordinate], requestId);
+                this.addOwedTiles(plane, [tileCoordinate], requestId, view.compression.quality ?? 0);
             }
         }
         this.frames.update();

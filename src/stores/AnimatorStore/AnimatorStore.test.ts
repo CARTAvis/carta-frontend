@@ -6,10 +6,13 @@ import * as AnimationPlayback from "models/AnimationPlayback/AnimationPlayback" 
 const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
     MOCK_APP_STORE: {
         activeFrame: null as Record<string, unknown> | null,
+        frames: [] as unknown[],
+        spectralMatchingType: "CHANNEL",
         goToAxisPosition: rs.fn(async () => true),
         activeImageIndex: 3,
         imageViewConfigStore: {imageNum: 5},
         isExportingImage: false,
+        isImageAvailable: rs.fn((_image: unknown) => true),
         setActiveImageByIndex: rs.fn()
     },
     MOCK_TIME_SERIES_STORE: {
@@ -30,8 +33,8 @@ rs.mock("models", () => AnimationPlayback);
 rs.mock("utilities", () => ({
     clamp: (value: number, min: number, max: number) => Math.min(Math.max(value, min), max),
     GetRequiredTiles: rs.fn(),
-    getTransformedChannelList: rs.fn(),
-    mapToObject: rs.fn()
+    getTransformedChannels: rs.fn((_from: unknown, _to: unknown, _type: string, channels: number[]) => channels.map(channel => channel + 0.25)),
+    mapToObject: (map: Map<number, unknown>) => Object.fromEntries(map)
 }));
 
 import {AnimationMode, NumericInputType, PlayMode} from "enums";
@@ -115,10 +118,10 @@ describe("AnimatorStore animation mode", () => {
         MOCK_TIME_SERIES_STORE.elements = [{}, {}];
         store.setAnimationMode(AnimationMode.TIME_SERIES);
         MOCK_TIME_SERIES_STORE.source = "series";
-        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [], frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
         void store.startAnimation();
         // Another member of the series
-        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [], frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
         store.followSliders();
         expect(store.isAnimationActive).toBe(true);
         MOCK_TIME_SERIES_STORE.source = MOCK_APP_STORE.activeFrame;
@@ -208,10 +211,29 @@ describe("AnimatorStore animation mode", () => {
     });
 });
 
+describe("AnimatorStore while the session is restored", () => {
+    test("does not start an animation of an image that the backend does not have with its masks yet", () => {
+        // Also if it is only one of the images that are matched to it
+        const matched = {};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [{}, matched], frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
+        const store = new AnimatorStore();
+        store.setAnimationMode(AnimationMode.CHANNEL);
+        MOCK_APP_STORE.isImageAvailable.mockImplementation(image => image !== matched);
+        try {
+            expect(store.shouldStartAnimationDisable).toBe(true);
+            store.startAnimation();
+            expect(store.isAnimationActive).toBe(false);
+        } finally {
+            MOCK_APP_STORE.isImageAvailable.mockImplementation(() => true);
+            MOCK_APP_STORE.activeFrame = null;
+        }
+    });
+});
+
 describe("AnimatorStore during an image export", () => {
     // An export waits for the canvas to be still, which it never is while an animation plays.
     test("does not start an animation while an image is exported", () => {
-        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [], frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
         const store = new AnimatorStore();
         store.setAnimationMode(AnimationMode.CHANNEL);
         expect(store.shouldStartAnimationDisable).toBe(false);
@@ -294,6 +316,9 @@ describe("AnimatorStore channel playback", () => {
             frameInfo: {fileId: 0, fileInfoExtended: {depth: 10, stokes: 1, width: 10, height: 10}},
             requiredFrameView: {},
             spectralSiblings: [],
+            get spectralGroup() {
+                return [this, ...this.spectralSiblings];
+            },
             requested: {channel: 0, stokes: 0},
             polarizations: [],
             setChannels: rs.fn()
@@ -318,6 +343,25 @@ describe("AnimatorStore channel playback", () => {
         expect(message).not.toHaveProperty("requiredTiles");
     });
 
+    test("tells the backend the channel of a matched image for each channel", () => {
+        const matched = {frameInfo: {fileId: 4}};
+        (MOCK_APP_STORE.activeFrame as any).spectralSiblings = [matched];
+        rs.spyOn(store as any, "genAnimationFrames").mockReturnValue({firstFrame: {channel: 2}, lastFrame: {channel: 4}});
+        void store.startAnimation();
+        expect((startAnimation.mock.calls as any)[0][0].matchedFrames).toEqual({4: {frameNumbers: [2.25, 3.25, 4.25]}});
+    });
+
+    test("asks for the planes of all images that it moved, also of one that is not matched any more", () => {
+        const frame = MOCK_APP_STORE.activeFrame as any;
+        const [matched, closed, later] = [4, 5, 6].map(fileId => ({frameInfo: {fileId}}));
+        frame.spectralSiblings = [matched, closed];
+        void store.startAnimation();
+        frame.spectralSiblings = [later];
+        MOCK_APP_STORE.frames = [frame, matched, later];
+        store.stopAnimation();
+        expect(sendNow.mock.calls).toEqual([[[frame, later, matched]]]);
+    });
+
     test("ignores the answer of the backend after the user stops the animation", async () => {
         const start = store.startAnimation();
         store.stopAnimation();
@@ -325,7 +369,7 @@ describe("AnimatorStore channel playback", () => {
         await start;
         expect(store.isAnimationActive).toBe(false);
         // The images go back to their own planes.
-        expect(sendNow.mock.calls).toEqual([[MOCK_APP_STORE.activeFrame.spectralGroup]]);
+        expect(sendNow.mock.calls).toEqual([[[MOCK_APP_STORE.activeFrame]]]);
     });
 
     test("ignores the answer to an animation that the user stopped after another one started", async () => {

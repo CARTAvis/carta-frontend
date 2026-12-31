@@ -37,6 +37,14 @@ import {AnalysisCache} from "./AnalysisCache";
 import {HistogramAxes} from "./HistogramAxes";
 import {DEFAULT_HISTOGRAM, type HistogramConfig, type SpatialConfig} from "./RegionRequirements";
 
+/** The plane of an image that a result is of */
+interface PlaneOfResult {
+    channel: number;
+    stokes: number;
+    /** `FrameStore.pixelsKey` when the result came */
+    pixelsKey: string;
+}
+
 /** The statistics of a region that the widgets show, and the plane that they are of */
 export interface ShownStatistics {
     channel: number;
@@ -45,9 +53,7 @@ export interface ShownStatistics {
 }
 
 /** The histogram of a region that the widgets show, and the plane that it is of */
-export interface ShownHistogram {
-    channel: number;
-    stokes: number;
+export interface ShownHistogram extends PlaneOfResult {
     histogram: HistogramWithQuartiles;
 }
 
@@ -99,6 +105,8 @@ interface LiveAnalysis {
     shownRequestId: number;
     /** The result from the cache that is shown */
     shownKey?: string;
+    /** What the newest answer could not calculate. The backend tries it again only after the image was at another plane. */
+    failedKey?: string;
 }
 
 /** Who waits for a calculation that no widget shows */
@@ -297,6 +305,7 @@ export class RegionAnalysisStore {
         this.live.forEach(live => {
             if (live.wish.shape.images.includes(frame)) {
                 live.shownKey = undefined;
+                live.failedKey = undefined;
                 if (live.requestId !== undefined) {
                     this.markUnfinished(live.wish);
                 }
@@ -399,7 +408,7 @@ export class RegionAnalysisStore {
         }
         const isComplete = message.progress >= 1;
         if (message.outcome?.code || (isComplete && !message.outcome)) {
-            this.fail(requestId, request, message.outcome ?? {message: "The answer of the server is not complete", code: CARTA.ErrorCode.ERROR_INTERNAL});
+            this.fail(requestId, request, message);
             return;
         }
         const {wish, live, isDraft, single} = request;
@@ -418,6 +427,9 @@ export class RegionAnalysisStore {
         if (single) {
             this.handleSingle(requestId, single, message.progress, isComplete ? result : undefined);
             return;
+        }
+        if (live && requestId === live.requestId) {
+            live.failedKey = undefined;
         }
         if (live && this.isShowable(requestId, request, stokes, channel)) {
             live.shownRequestId = requestId;
@@ -619,6 +631,10 @@ export class RegionAnalysisStore {
             return;
         }
         if (live.requestId !== undefined && live.requestKey === requestKey) {
+            if (live.failedKey === this.resultKeyOf(wish, wish.stokes, wish.frame.requiredChannel)) {
+                this.showFailure(live, wish, wish.stokes, wish.frame.requiredChannel);
+                return;
+            }
             // The backend calculates the spectrum of the new polarization by itself. Until then, the shown one is of the old one.
             if (isOtherStokes) {
                 live.shownKey = undefined;
@@ -633,7 +649,7 @@ export class RegionAnalysisStore {
         if (requestId === false) {
             return;
         }
-        Object.assign(live, {requestId, requestKey, sentAt: performance.now(), shownKey: undefined});
+        Object.assign(live, {requestId, requestKey, sentAt: performance.now(), shownKey: undefined, failedKey: undefined});
         this.sent.set(requestId, {wish, isDraft, live});
         const requestIds = Array.from(this.sent.keys()).filter(id => this.sent.get(id)?.live === live);
         requestIds.slice(0, -MAX_SENT_DRAFTS).forEach(id => this.sent.delete(id));
@@ -799,12 +815,13 @@ export class RegionAnalysisStore {
     }
 
     private show(wish: AnalysisWish, result: AnalysisResult, stokes: number, channel: number) {
+        const {pixelsKey} = wish.frame;
         switch (wish.kind) {
             case "statistics":
-                this.showStatistics(wish, {basic: {channel, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
+                this.showStatistics(wish, {basic: {channel, pixelsKey, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
                 break;
             case "quantiles":
-                this.showStatistics(wish, {quantiles: {channel, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
+                this.showStatistics(wish, {quantiles: {channel, pixelsKey, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
                 break;
             case "spectrum":
                 this.showSpectrum(wish, type => basicSpectrum(type, result as SpectralValues, isAngle(wish.frame, stokes)));
@@ -813,7 +830,7 @@ export class RegionAnalysisStore {
                 this.showSpectrum(wish, type => quantileSpectrum(type, result as SpectralQuantileValues));
                 break;
             case "histogram":
-                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, histogram: result as CARTA.Histogram.$Properties});
+                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixelsKey, histogram: result as CARTA.Histogram.$Properties});
                 break;
             case "point":
                 this.showPoint(wish, result as CARTA.PointProfiles, stokes, channel);
@@ -843,8 +860,8 @@ export class RegionAnalysisStore {
                 }
             }
         }
-        // The quantiles need longer. Those of another channel or region are not shown next to the others, except while the user moves it.
-        if (quantiles && (!basic || (quantiles.channel === basic.channel && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
+        // The quantiles need longer. Those of another plane or region are not shown next to the others, except while the user moves it.
+        if (quantiles && (!basic || (quantiles.channel === basic.channel && quantiles.pixelsKey === basic.pixelsKey && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
             QUANTILE_TYPES.forEach(statsType => statistics.push({statsType, value: quantileStatistic(statsType, quantiles.values)}));
         }
         nestedMap(nestedMap(this.appStore.regionStats, fileId), regionId).set(stokes, {channel: (basic ?? quantiles)?.channel ?? 0, stokes, statistics});
@@ -889,7 +906,7 @@ export class RegionAnalysisStore {
         const isAnimatingStokes = animatorStore.isServerAnimationActive && animatorStore.animationMode === AnimationMode.STOKES;
         if (regionId === RegionId.CURSOR && ((isAnimatingStokes && wish.isFollowingStokes) || stokes === frame.requiredStokes)) {
             this.cursorImages.add(frame);
-            frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, channel, point.value ?? 0);
+            frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, {channel, stokes}, point.value ?? 0);
         }
     }
 
@@ -916,14 +933,15 @@ export class RegionAnalysisStore {
         }
     }
 
-    private fail(requestId: number, {wish, live, single}: SentRequest, {code, message}: CARTA.Outcome.$Properties) {
+    private fail(requestId: number, request: SentRequest, {outcome, plane}: CARTA.RegionAnalysisData) {
+        const {wish, live, single} = request;
+        const {code, message} = outcome ?? {code: CARTA.ErrorCode.ERROR_INTERNAL, message: "The answer of the server is not complete"};
         if (single) {
             this.sent.delete(requestId);
             single.fail(new RequestError(message ?? "", code ?? undefined));
             return;
         }
-        const {frame, regionId, kind, coordinate} = wish;
-        const {fileId} = frame.frameInfo;
+        const {frame, kind} = wish;
         if (!live) {
             this.sent.delete(requestId);
             this.cubeRequests.delete(frame);
@@ -936,9 +954,22 @@ export class RegionAnalysisStore {
             frame.renderConfig.failCubeHistogram();
             return;
         }
-        // What is shown does not belong to the region or the channel any more.
-        live.shownKey = undefined;
-        const stokes = wish.isFollowingStokes ? frame.requiredStokes : wish.stokes;
+        // The image can be set to another plane by now.
+        const [stokes, channel] = [numberOfStokes(plane?.stokes), plane?.channel ?? 0];
+        live.failedKey = this.resultKeyOf(wish, stokes, channel);
+        if (this.isShowable(requestId, request, stokes, channel)) {
+            this.showFailure(live, wish, stokes, channel);
+        }
+    }
+
+    /** What is shown does not belong to the region or the channel any more. */
+    private showFailure(live: LiveAnalysis, wish: AnalysisWish, stokes: number, channel: number) {
+        if (live.shownKey === live.failedKey) {
+            return;
+        }
+        live.shownKey = live.failedKey;
+        const {frame, regionId, kind, coordinate} = wish;
+        const {fileId} = frame.frameInfo;
         switch (kind) {
             case "statistics":
                 this.showStatistics(wish, {basic: undefined}, stokes);
@@ -948,7 +979,7 @@ export class RegionAnalysisStore {
                 break;
             case "histogram":
                 // Without an entry, the widget would keep the last plot.
-                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel: frame.requiredChannel, stokes, histogram: {bins: []}});
+                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixelsKey: frame.pixelsKey, histogram: {bins: []}});
                 break;
             case "spectrum":
             case "quantileSpectrum":
@@ -978,8 +1009,7 @@ export class RegionAnalysisStore {
     }
 }
 
-interface ShownPart<T> {
-    channel: number;
+interface ShownPart<T> extends Omit<PlaneOfResult, "stokes"> {
     shapeKey: string;
     values: T;
 }
@@ -1086,7 +1116,9 @@ function typesKeyOf({statsTypes}: Pick<AnalysisWish, "statsTypes">): string {
 
 /** What is shown of a result. The widgets can ask for other statistics of the same spectrum. */
 function shownKeyOf(resultKey: string, wish: AnalysisWish): string {
-    return `${resultKey}|${typesKeyOf(wish)}`;
+    // The image can come to the polarization of a profile that is shown already. Then it needs the value under the cursor too.
+    const isCursorValue = wish.regionId === RegionId.CURSOR && wish.stokes === wish.frame.requiredStokes;
+    return `${resultKey}|${typesKeyOf(wish)}|${isCursorValue}`;
 }
 
 function profilesKeyOf(profiles: SpatialConfig[] | undefined): string {
