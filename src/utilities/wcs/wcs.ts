@@ -321,14 +321,22 @@ export function getPixelValueFromWCS(astTransform: AST.FrameSet | null, formatte
     return null;
 }
 
-export function getTransformedChannel(srcTransform: AST.FrameSet, destTransform: AST.FrameSet, matchingType: SpectralType, srcChannel: number) {
+export function getTransformedChannel(srcTransform: AST.FrameSet, destTransform: AST.FrameSet, matchingType: SpectralType, srcChannel: number): number {
+    return getTransformedChannels(srcTransform, destTransform, matchingType, [srcChannel])[0];
+}
+
+/**
+ * Returns the places of some channels of an image on the spectral axis of another one. A place can lie between two channels, or outside
+ * the other image. It is NaN if AST has none. Images that are matched by the number of the channel have the same places.
+ */
+export function getTransformedChannels(srcTransform: AST.FrameSet, destTransform: AST.FrameSet, matchingType: SpectralType, srcChannels: number[]): number[] {
     if (matchingType === SpectralType.CHANNEL) {
-        return srcChannel;
+        return srcChannels.slice();
     }
 
     const defaultUnit = SPECTRAL_DEFAULT_UNIT.get(matchingType);
     if (!defaultUnit) {
-        return NaN;
+        return srcChannels.map(() => NaN);
     }
 
     // Set common spectral
@@ -336,68 +344,19 @@ export function getTransformedChannel(srcTransform: AST.FrameSet, destTransform:
     const copyDest = AST.copy(destTransform);
     AST.set(copySrc, `System=${matchingType}, Unit=${defaultUnit}`);
     AST.set(copyDest, `System=${matchingType}, Unit=${defaultUnit}`);
-
-    // Get spectral value from forward transform
-    const sourceSpectralValue = AST.transform3DPoint(copySrc, 0, 0, srcChannel, true);
-    if (!sourceSpectralValue || isAstBad(sourceSpectralValue.z)) {
-        AST.deleteObject(copySrc);
-        AST.deleteObject(copyDest);
-        return NaN;
-    }
 
     // Get a sensible pixel coordinate for the reverse transform by forward transforming first pixel in image
     const dummySpectralValue = AST.transform3DPoint(copyDest, 0, 0, 0, true);
-    // Get pixel value from destination transform (reverse)
-    const destPixelValue = AST.transform3DPoint(copyDest, dummySpectralValue.x, dummySpectralValue.y, sourceSpectralValue.z, false);
-
-    AST.deleteObject(copySrc);
-    AST.deleteObject(copyDest);
-
-    if (!destPixelValue || isAstBad(destPixelValue.z)) {
-        return NaN;
-    }
-
-    return destPixelValue.z;
-}
-
-export function getTransformedChannelList(srcTransform: AST.FrameSet, destTransform: AST.FrameSet, matchingType: SpectralType, firstChannel: number, lastChannel: number) {
-    if (matchingType === SpectralType.CHANNEL || firstChannel > lastChannel) {
-        return [];
-    }
-
-    const defaultUnit = SPECTRAL_DEFAULT_UNIT.get(matchingType);
-    if (!defaultUnit) {
-        return [];
-    }
-
-    // Set common spectral
-    const copySrc = AST.copy(srcTransform);
-    const copyDest = AST.copy(destTransform);
-    AST.set(copySrc, `System=${matchingType}, Unit=${defaultUnit}`);
-    AST.set(copyDest, `System=${matchingType}, Unit=${defaultUnit}`);
-
-    // Get a sensible pixel coordinate for the reverse transform by forward transforming first pixel in image
-    const dummySpectralValue = AST.transform3DPoint(copyDest, 1, 1, 1, true);
-
-    const N = lastChannel - firstChannel + 1;
-    const destChannels = new Array<number>(N);
-    for (let i = 0; i < N; i++) {
+    const destChannels = srcChannels.map(channel => {
         // Get spectral value from forward transform
-        const sourceSpectralValue = AST.transform3DPoint(copySrc, 1, 1, firstChannel + i, true);
+        const sourceSpectralValue = AST.transform3DPoint(copySrc, 0, 0, channel, true);
         if (!sourceSpectralValue || isAstBad(sourceSpectralValue.z)) {
-            destChannels[i] = NaN;
-            continue;
+            return NaN;
         }
-
         // Get pixel value from destination transform (reverse)
         const destPixelValue = AST.transform3DPoint(copyDest, dummySpectralValue.x, dummySpectralValue.y, sourceSpectralValue.z, false);
-        if (!destPixelValue || isAstBad(destPixelValue.z)) {
-            destChannels[i] = NaN;
-            continue;
-        }
-
-        destChannels[i] = destPixelValue.z;
-    }
+        return !destPixelValue || isAstBad(destPixelValue.z) ? NaN : destPixelValue.z;
+    });
 
     AST.deleteObject(copySrc);
     AST.deleteObject(copyDest);

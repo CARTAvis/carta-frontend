@@ -9,6 +9,7 @@ rs.mock("stores", () => ({
     AppStore: {
         Instance: {
             animatorStore: {stopAnimation: rs.fn()},
+            isImageAvailable: () => true,
             imageViewConfigStore: {
                 visibleImages: [{type: 0, store: {frameInfo: {fileInfoExtended: {depth: 12}}}}]
             }

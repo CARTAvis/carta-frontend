@@ -5,7 +5,7 @@ import {AnimationMode, NumericInputType, PlayMode} from "enums";
 import {type FrameView, getNextPlaybackState, type PlaybackDirection, type Point2D} from "models";
 import {AppStore, PreferenceStore, TimeSeriesStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {clamp, GetRequiredTiles, getTransformedChannelList, mapToObject} from "utilities";
+import {clamp, GetRequiredTiles, getTransformedChannels, mapToObject} from "utilities";
 
 type AnimationFrames = {
     startFrame: CARTA.AnimationFrame.$Properties;
@@ -218,10 +218,11 @@ export class AnimatorStore {
 
         // Calculate matched frames for the animation range
         const matchedFrames = new Map<number, CARTA.MatchedFrameList.$Properties>();
+        const firstChannel = animationFrames.firstFrame.channel ?? 0;
+        const lastChannel = animationFrames.lastFrame.channel ?? 0;
+        const channels = Array.from({length: lastChannel - firstChannel + 1}, (_, i) => firstChannel + i);
         for (const sibling of activeFrame.spectralSiblings) {
-            const firstChannel = animationFrames.firstFrame.channel ?? 0;
-            const lastChannel = animationFrames.lastFrame.channel ?? 0;
-            const frameNumbers = getTransformedChannelList(activeFrame.wcsInfo3D, sibling.wcsInfo3D, appStore.spectralMatchingType, firstChannel, lastChannel);
+            const frameNumbers = getTransformedChannels(activeFrame.wcsInfo3D, sibling.wcsInfo3D, appStore.spectralMatchingType, channels);
             matchedFrames.set(sibling.frameInfo.fileId, {frameNumbers});
         }
 
@@ -302,7 +303,9 @@ export class AnimatorStore {
             appStore.backendService.stopAnimation(stopMessage);
 
             frame.setChannels(frame.requested.channel, frame.requested.stokes, true);
-            appStore.planeRequests.sendNow(frame.spectralGroup);
+            // The backend can be some steps ahead, also for an image that is not matched any more.
+            const animated = this.serverAnimatedFrames.filter(image => appStore.frames.includes(image));
+            appStore.planeRequests.sendNow([...new Set([...frame.spectralGroup, ...animated])]);
         }
     };
 

@@ -55,7 +55,7 @@ import {
     getPixelValueFromWCS,
     getSwappedDirAxisInfo,
     getTransformedChannel,
-    getTransformedChannelList,
+    getTransformedChannels,
     getUnformattedWCSPoint,
     isAstBadPoint,
     isAstBadWCSPoint
@@ -333,7 +333,18 @@ describe("a channel that AST cannot match", () => {
     });
 
     test("is NaN in a list of channels", () => {
-        expect(getTransformedChannelList(source, target, SpectralType.FREQ, 1, 3)).toEqual([NaN, NaN, 3]);
+        expect(getTransformedChannels(source, target, SpectralType.FREQ, [1, 2, 3])).toEqual([NaN, NaN, 3]);
+    });
+
+    test("needs only the channels that are asked for", () => {
+        rs.mocked(AST.transform3DPoint).mockClear();
+        expect(getTransformedChannels(source, target, SpectralType.FREQ, [0, 99999])).toEqual([0, 99999]);
+        expect(rs.mocked(AST.transform3DPoint).mock.calls.length).toBeLessThan(10);
+    });
+
+    test("is the same one when the images are matched by the number of the channel", () => {
+        expect(getTransformedChannels(source, target, SpectralType.CHANNEL, [1, 2, 5])).toEqual([1, 2, 5]);
+        expect(getTransformedChannel(source, target, SpectralType.CHANNEL, 2)).toBe(2);
     });
 
     test("frees the copies of the transforms", () => {

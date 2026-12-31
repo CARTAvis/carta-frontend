@@ -5,12 +5,12 @@ import {ImageType} from "enums";
 import {NO_CHANNEL, TileService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {getTransformedChannelList} from "utilities";
+import {getTransformedChannels} from "utilities";
 
 import {ChannelMapStore} from "./ChannelMapStore";
 
-rs.mock("stores", () => ({AppStore: {Instance: {animatorStore: {stopAnimation: rs.fn()}, frames: [], contourFrames: new Map(), vectorOverlayFrames: new Map()}}}));
-rs.mock("utilities", () => ({getTransformedChannelList: rs.fn()}));
+rs.mock("stores", () => ({AppStore: {Instance: {animatorStore: {stopAnimation: rs.fn()}, frames: [], isImageAvailable: rs.fn(() => true), contourFrames: new Map(), vectorOverlayFrames: new Map()}}}));
+rs.mock("utilities", () => ({getTransformedChannels: rs.fn()}));
 rs.mock("services", () => ({NO_CHANNEL: -1, TileService: {Instance: {hideChannelMap: rs.fn(), requestChannelMapTiles: rs.fn(), isChannelMapShown: rs.fn(() => true)}}}));
 
 const NO_LINES = {contours: [], vectors: []};
@@ -168,7 +168,7 @@ test("shows the visible layers of a color blending, each with its own channels",
     Object.assign(base, {spectralSiblings: [matched]});
     const blending = {baseFrame: base, frames: [base, matched, other], isRasterVisible: true};
     Object.assign(AppStore.Instance, {imageViewConfigStore: {visibleImages: [{type: ImageType.COLOR_BLENDING, store: blending}]}, spectralMatchingType: "VRAD", preferenceStore: {imageCompressionQuality: 11}});
-    rs.mocked(getTransformedChannelList).mockReturnValue([-0.6, -0.4, 1.2, 1.4, 2.4, 2.6, NaN]);
+    rs.mocked(getTransformedChannels).mockReturnValue([-0.6, -0.4, 1.2, 1.4, 2.4, 2.6, NaN]);
     const store = new ChannelMapStore();
     store.setNumColumns(7);
     store.setNumRows(1);
@@ -178,7 +178,7 @@ test("shows the visible layers of a color blending, each with its own channels",
         [NO_CHANNEL, 0, 1, 1, 2, NO_CHANNEL, NO_CHANNEL],
         [5, 5, 5, 5, 5, 5, 5]
     ]);
-    expect(getTransformedChannelList).toHaveBeenCalledWith(1, 2, "VRAD", 0, 6);
+    expect(getTransformedChannels).toHaveBeenCalledWith(1, 2, "VRAD", [0, 1, 2, 3, 4, 5, 6]);
 
     matched.renderConfig.isVisible = false;
     store.setChannelMapEnabled(true);
@@ -199,15 +199,15 @@ test("matches layers by the number of the channel, with every nth channel", () =
     const matched = {frameInfo: {fileInfoExtended: {depth: 5}}} as FrameStore;
     const base = {frameInfo: {fileInfoExtended: {depth: 12}}, spectralSiblings: [matched]};
     Object.assign(AppStore.Instance, {imageViewConfigStore: {visibleImages: [{type: ImageType.FRAME, store: base}]}, spectralMatchingType: "CHANNEL"});
-    rs.mocked(getTransformedChannelList).mockReturnValue([]);
+    rs.mocked(getTransformedChannels).mockImplementation((_from, _to, _type, list) => list);
     const store = new ChannelMapStore();
     store.setNumColumns(3);
     store.setNumRows(1);
     store.setChannelStep(4);
     expect(store.channelsOf(matched)).toEqual([0, 4, NO_CHANNEL]);
 
-    // With a step, the list has the channels between the panels too.
-    rs.mocked(getTransformedChannelList).mockReturnValue([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]);
+    // Only the channels in the panels are converted.
+    rs.mocked(getTransformedChannels).mockImplementation((_from, _to, _type, list) => list.map(channel => channel / 2));
     Object.assign(AppStore.Instance, {spectralMatchingType: "VRAD"});
     expect(new ChannelMapStore().channelsOf(matched)).toEqual([0, 1, 1, 2]);
     const stepped = new ChannelMapStore();
@@ -215,6 +215,38 @@ test("matches layers by the number of the channel, with every nth channel", () =
     stepped.setNumRows(1);
     stepped.setChannelStep(4);
     expect(stepped.channelsOf(matched)).toEqual([0, 2, 4]);
+});
+
+test("asks for nothing of an image that the backend does not have yet after a reconnect, and asks when it is there", () => {
+    rs.useFakeTimers();
+    const createLayer = (fileId: number) => ({
+        frameInfo: {fileId, fileInfoExtended: {depth: 12}},
+        requested: {channel: 0, stokes: 0},
+        requiredChannel: 0,
+        requiredFrameView: {},
+        requiredTiles: [[], {x: 0, y: 0}],
+        renderConfig: {isVisible: true},
+        mapLines: {show: () => NO_LINES, clear: rs.fn()}
+    });
+    const [cube, moment] = [createLayer(1), createLayer(2)] as unknown as FrameStore[];
+    const blending = {baseFrame: cube, frames: [cube, moment], isRasterVisible: true};
+    const missing = observable.set<FrameStore>([moment], {deep: false});
+    rs.mocked(AppStore.Instance.isImageAvailable).mockImplementation(frame => !missing.has(frame));
+    Object.assign(AppStore.Instance, {frames: [cube, moment], imageViewConfigStore: {visibleImages: [{type: ImageType.COLOR_BLENDING, store: blending}]}, preferenceStore: {imageCompressionQuality: 11}});
+    const {requestChannelMapTiles} = TileService.Instance;
+    rs.mocked(requestChannelMapTiles).mockClear();
+    const store = new ChannelMapStore();
+    store.setChannelMapEnabled(true);
+    const asked = () => rs.mocked(requestChannelMapTiles).mock.calls.map(([frame]) => frame.frameInfo.fileId);
+    store.requestChannels();
+    expect(new Set(asked())).toEqual(new Set([1]));
+
+    runInAction(() => missing.clear());
+    rs.advanceTimersByTime(200);
+    expect(asked()).toContain(2);
+    store.setChannelMapEnabled(false);
+    rs.mocked(AppStore.Instance.isImageAvailable).mockImplementation(() => true);
+    rs.useRealTimers();
 });
 
 test("asks for the lines of the image and of matched ones, which need no tiles, and forgets those of images that left the map", () => {
