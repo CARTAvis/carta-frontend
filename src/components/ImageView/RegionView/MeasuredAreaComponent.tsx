@@ -11,7 +11,7 @@ import {pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
 import type {ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {PhotometryMethod, type PhotometrySample, POINT_APERTURE_RADIUS} from "stores/Photometry/measurement";
 import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
-import {add2D, getColorForTheme, getRegionCenterFromPoints, rotate2D, scale2D, subtract2D, transformPoint} from "utilities";
+import {add2D, getColorForTheme, getRegionCenterFromPoints, getSkyDirections, rotate2D, scale2D, subtract2D} from "utilities";
 
 import {transformedImageToCanvasPos} from "./shared";
 
@@ -31,9 +31,12 @@ interface BeamShape {
     pa?: number | null;
 }
 
-/** Returns the points at some FWHM of the beam from a position, in the pixels of the image. The position angle is from the north of `wcs` to its east. */
-export function ellipseOfBeam(wcs: AST.FrameSet, center: Point2D, {majorAxis, minorAxis, pa}: BeamShape, radius: number): Point2D[] {
-    const sky = transformPoint(wcs, center);
+/** Returns the points at some FWHM of the beam from a position, in the pixels of the image. The position angle is from the north of `wcs` to its east. There are none at a pole. */
+export function ellipseOfBeam(wcs: AST.FrameSet, center: Point2D, {majorAxis, minorAxis, pa}: BeamShape, radius: number, isLatitudeFirst: boolean = false): Point2D[] {
+    const directions = getSkyDirections(wcs, center, isLatitudeFirst);
+    if (!directions) {
+        return [];
+    }
     const angle = ((pa ?? 0) * Math.PI) / 180;
     return Array.from({length: POINT_COUNT}, (_, i) => {
         const phase = (2 * Math.PI * i) / POINT_COUNT;
@@ -41,7 +44,7 @@ export function ellipseOfBeam(wcs: AST.FrameSet, center: Point2D, {majorAxis, mi
         const across = radius * (minorAxis ?? 0) * ARCSEC * Math.sin(phase);
         const north = along * Math.cos(angle) - across * Math.sin(angle);
         const east = along * Math.sin(angle) + across * Math.cos(angle);
-        return transformPoint(wcs, {x: sky.x + east / Math.cos(sky.y), y: sky.y + north}, false);
+        return add2D(center, add2D(scale2D(directions.north, north), scale2D(directions.east, east)));
     });
 }
 
@@ -111,7 +114,7 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
         if (!position || !beam?.majorAxis || !beam.minorAxis) {
             return [];
         }
-        const around = ({x, y}: CARTA.DoublePoint.$Properties, radius: number) => ellipseOfBeam(wcs, {x: x ?? 0, y: y ?? 0}, beam, radius);
+        const around = ({x, y}: CARTA.DoublePoint.$Properties, radius: number) => ellipseOfBeam(wcs, {x: x ?? 0, y: y ?? 0}, beam, radius, this.props.frame.isYX);
         return [
             {points: around(position, fitRadius), width: 2},
             ...noiseRing.map(radius => ({points: around(position, radius), width: 1, dash: DASH})),
@@ -131,7 +134,7 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
         const background = drawn.map(points => ({points, width: 1, dash: DASH}));
         const beam = point?.beam;
         if (region.region.regionType === CARTA.RegionType.POINT) {
-            const around = (factor: number) => (wcs && beam?.majorAxis ? ellipseOfBeam(wcs, center, beam, factor * POINT_APERTURE_RADIUS) : []);
+            const around = (factor: number) => (wcs && beam?.majorAxis ? ellipseOfBeam(wcs, center, beam, factor * POINT_APERTURE_RADIUS, frame.isYX) : []);
             return [{points: around(1), width: 2}, ...ends.map(end => ({points: around(end), width: 1, dash: DASH})), ...background];
         }
         const [middle] = pointsInImage([region.region.center], region.owner, frame) ?? [];

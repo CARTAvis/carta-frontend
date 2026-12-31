@@ -2,7 +2,7 @@ import type {NumberRange} from "@blueprintjs/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction, untracked} from "mobx";
-import type {HistogramWithQuartiles, RegionGeometry} from "utilities";
+import type {HistogramWithQuartiles, RegionGeometry, SkyDirections} from "utilities";
 
 import {AppToaster, WarningToast} from "components/Shared";
 import {NumberFormatType, Polarizations, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "enums";
@@ -81,6 +81,7 @@ import {
     getRegionWcsProperties,
     GetRequiredTiles,
     getRestFrameSpectralTransform as getRestFrameSpectralTransformUtility,
+    getSkyDirections,
     getSwappedDirAxisInfo,
     getTransformedChannel,
     getTransformedRegionProperties,
@@ -99,6 +100,7 @@ import {
     restFrequencyFactorFromRedshift,
     rotate2D,
     round2D,
+    scale2D,
     setAstStringSystem,
     setAstSystem,
     subtract2D,
@@ -793,34 +795,26 @@ export class FrameStore {
         return null;
     };
 
+    /** The reference pixel of the sky in the shown axes, or the center of an image without one */
+    private get skyReferencePixel(): Point2D {
+        const [x, y] = this.renderedAxesNumbers.map(axisNumber => this.getImageAxis(axisNumber)?.referencePixel);
+        const {width, height} = this.frameInfo.fileInfoExtended;
+        return x != null && y != null ? {x, y} : {x: (width - 1) / 2, y: (height - 1) / 2};
+    }
+
     /**
-     * The directions to the north and to the east at the center of the image, in its pixels. They are those of the coordinates of the file,
-     * because the position angles in the file are from its north. Undefined without coordinates of the sky.
+     * The directions to the north and to the east at the reference pixel, in pixels of the image. They are those of the coordinates of the
+     * file, because the position angles in the file are from its north. Undefined without coordinates of the sky, and at a pole.
      */
-    @computed private get skyDirections(): {north: Point2D; east: Point2D} | undefined {
-        const wcsCopy = this.isValidWcs && this.defaultWcsSystem && this.wcsInfoForTransformation ? AST.copy(this.wcsInfoForTransformation) : null;
+    @computed private get skyDirections(): SkyDirections | undefined {
+        const wcsCopy = this.isValidWcs ? this.copyDefaultSkyFrameSet() : undefined;
         if (!wcsCopy) {
             return undefined;
         }
         try {
-            const astString = new ASTSettingsString();
-            astString.add("System", this.defaultWcsSystem);
-            astString.add("Equinox", this.defaultWcsEquinox || undefined);
-            astString.add("Epoch", this.defaultWcsEpoch || undefined);
-            AST.setI(wcsCopy, "Current", 2);
-            AST.set(wcsCopy, astString.toString());
-
-            const {width, height} = this.frameInfo.fileInfoExtended;
-            const center = {x: (width - 1) / 2, y: (height - 1) / 2};
-            const world = transformPoint(wcsCopy, center);
-            const [longitude, latitude] = this.isYX ? [world.y, world.x] : [world.x, world.y];
-            const step = ((this.pixelUnitSizeArcsec?.y ?? 1) * Math.PI) / 648000;
-            const directionTo = (east: number, north: number): Point2D => {
-                const [x, y] = [longitude + (east * step) / Math.cos(latitude), latitude + north * step];
-                return subtract2D(transformPoint(wcsCopy, this.isYX ? {x: y, y: x} : {x, y}, false), center);
-            };
-            const directions = {north: directionTo(0, 1), east: directionTo(1, 0)};
-            return Object.values(directions).every(({x, y}) => isFinite(x) && isFinite(y) && Math.hypot(x, y) > 0) ? directions : undefined;
+            const directions = getSkyDirections(wcsCopy, this.skyReferencePixel, this.isYX);
+            const pixelSize = getAngleInRad(this.pixelUnitSizeArcsec?.y ?? 1);
+            return directions && {north: scale2D(directions.north, pixelSize), east: scale2D(directions.east, pixelSize)};
         } finally {
             AST.deleteObject(wcsCopy);
         }
@@ -838,9 +832,8 @@ export class FrameStore {
         const {north, east} = this.skyDirections ?? {north: {x: 0, y: 1}, east: {x: -1, y: 0}};
         const direction = {x: Math.cos(angle) * north.x + Math.sin(angle) * east.x, y: Math.cos(angle) * north.y + Math.sin(angle) * east.y};
         if (isDrawnOnReference && this.spatialTransformAST) {
-            const {width, height} = this.frameInfo.fileInfoExtended;
-            const center = {x: (width - 1) / 2, y: (height - 1) / 2};
-            const [start, end] = [center, add2D(center, direction)].map(point => transformPoint(this.spatialTransformAST!, point));
+            const position = this.skyReferencePixel;
+            const [start, end] = [position, add2D(position, direction)].map(point => transformPoint(this.spatialTransformAST!, point));
             const {x, y} = subtract2D(end, start);
             if (isFinite(x) && isFinite(y)) {
                 return Math.atan2(y, x);

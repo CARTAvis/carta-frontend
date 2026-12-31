@@ -135,6 +135,33 @@ describe("an image on the sky", () => {
             expect(lengthOf(arrows().northApproximatePoints)).toBeCloseTo(lengthOf(before.northApproximatePoints), 3);
         });
     });
+
+    describe("has the direction of a position angle", () => {
+        const degreesOf = (frame: FrameStore, positionAngle: number) => (frame.getDirectionOfPositionAngle(positionAngle) * 180) / Math.PI;
+
+        test.each([
+            ["with the north up", {}, 90, 180],
+            ["with the east to the right", {steps: [2, 2]}, 90, 0],
+            ["with the north down", {steps: [-2, -2]}, -90, 180],
+            ["with the declination first", {isDeclinationFirst: true, steps: [2, 2]}, 0, 90]
+        ] as [string, ImageOptions, number, number][])("%s", (_name, options, north, east) => {
+            const frame = openImage(options);
+            expect(Math.cos(((degreesOf(frame, 0) - north) * Math.PI) / 180)).toBeCloseTo(1, 5);
+            expect(Math.cos(((degreesOf(frame, 90) - east) * Math.PI) / 180)).toBeCloseTo(1, 5);
+        });
+
+        test("of the reference pixel, with a celestial pole half a pixel from the middle", () => {
+            // The reference pixel is one pixel below the pole.
+            const frame = openImage({declination: 90 - PIXEL_ARCSEC / 3600, referencePixel: {x: 49.5, y: 49}});
+            expect(degreesOf(frame, 0)).toBeCloseTo(90, 1);
+            expect(degreesOf(frame, 45)).toBeCloseTo(135, 1);
+            expect(degreesOf(frame, 90)).toBeCloseTo(180, 1);
+        });
+
+        test("with the north up at a pole itself", () => {
+            expect(degreesOf(openImage({declination: 90}), 0)).toBeCloseTo(90, 6);
+        });
+    });
 });
 
 describe("a cube with a channel without a beam", () => {

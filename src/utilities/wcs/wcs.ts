@@ -210,6 +210,39 @@ export function transformPoint(astTransform: AST.FrameSet | AST.Mapping, point: 
     return AST.transformPoint(astTransform, point.x, point.y, isForward);
 }
 
+/** The directions to the north and to the east, in pixels for each radian on the sky */
+export interface SkyDirections {
+    north: Point2D;
+    east: Point2D;
+}
+
+/** The angle from a pole, in radians, below which there is no north */
+const MIN_ANGLE_FROM_POLE = 1e-9;
+
+/**
+ * Returns the directions of the sky at a position in an image.
+ *
+ * @param isLatitudeFirst - whether the first axis of the coordinates is the latitude
+ * @returns undefined at a pole, and at a position without coordinates
+ */
+export function getSkyDirections(wcs: AST.FrameSet, position: Point2D, isLatitudeFirst: boolean = false): SkyDirections | undefined {
+    const world = transformPoint(wcs, position);
+    const [longitude, latitude] = isLatitudeFirst ? [world.y, world.x] : [world.x, world.y];
+    const angleFromPole = Math.PI / 2 - Math.abs(latitude);
+    if (!(angleFromPole > MIN_ANGLE_FROM_POLE)) {
+        return undefined;
+    }
+    // Near a pole the way to the east is a small circle, so the step is small compared with it.
+    const step = Math.min(1e-9, angleFromPole / 1000);
+    const start = transformPoint(wcs, isLatitudeFirst ? {x: latitude, y: longitude} : {x: longitude, y: latitude}, false);
+    const directionTo = (east: number, north: number): Point2D => {
+        const [x, y] = [longitude + east / Math.cos(latitude), latitude + north];
+        return scale2D(subtract2D(transformPoint(wcs, isLatitudeFirst ? {x: y, y: x} : {x, y}, false), start), 1 / step);
+    };
+    const directions = {north: directionTo(0, step), east: directionTo(step, 0)};
+    return Object.values(directions).every(({x, y}) => isFinite(x) && isFinite(y) && Math.hypot(x, y) > 0) ? directions : undefined;
+}
+
 /**
  * Calculates the pixel sizes (in arcseconds per pixel) along the rendered X and Y axes by
  * measuring WCS geodesic distances around the reference pixel.

@@ -1,40 +1,54 @@
-import {rs} from "@rstest/core";
-
-// An image at a declination of 60 degrees with pixels of 0.5 arcsec. East is to the left, and pixel 100, 100 is at a right ascension of 1.
-rs.mock("utilities", () => ({
-    ...rs.requireActual("utilities/math2d/math2d"),
-    getRegionCenterFromPoints: () => ({x: 5, y: 5}),
-    getColorForTheme: (color: string) => color,
-    transformPoint: (_wcs: unknown, {x, y}: {x: number; y: number}, isForward = true) => {
-        const pixel = (0.5 * Math.PI) / 648000;
-        const declination = Math.PI / 3;
-        return isForward ? {x: 1 - ((x - 100) * pixel) / Math.cos(declination), y: declination + (y - 100) * pixel} : {x: 100 - ((x - 1) * Math.cos(declination)) / pixel, y: 100 + (y - declination) / pixel};
-    }
-}));
-rs.mock("stores", () => ({AppStore: {Instance: {}}}));
-rs.mock("stores/Photometry/measurement", () => ({PhotometryMethod: {PointSource: "point-source"}, POINT_APERTURE_RADIUS: 1.5}));
-rs.mock("stores/ImageGeneration/ImageGenerationRequests", () => ({}));
-rs.mock("./shared", () => ({}));
-
 import {CARTA} from "carta-protobuf";
+
+// Load the stores first, because of circular imports
+import "stores";
+
+import {readCards} from "../../../ast_wrapper/readCards.testUtils";
+import {useRealAst} from "../../../ast_wrapper/realAst.testUtils";
 
 import {ellipseOfBeam, outlinesOf} from "./MeasuredAreaComponent";
 
 describe("ellipseOfBeam", () => {
-    const farthest = (points: {x: number; y: number}[]) => points.reduce((far, point) => (Math.hypot(point.x - 110, point.y - 90) > Math.hypot(far.x - 110, far.y - 90) + 1e-6 ? point : far));
+    useRealAst();
 
-    test.each([
+    /** Pixel 110, 90 is at this declination. The pixels have 0.5 arcsec, and the east is to the left. */
+    const coordinatesAt = (declination: number) =>
+        readCards([
+            "NAXIS   = 2",
+            "NAXIS1  = 200",
+            "NAXIS2  = 200",
+            "CTYPE1  = 'RA---TAN'",
+            "CTYPE2  = 'DEC--TAN'",
+            "CRPIX1  = 110",
+            "CRPIX2  = 90",
+            "CRVAL1  = 50",
+            `CRVAL2  = ${declination}`,
+            `CDELT1  = ${-0.5 / 3600}`,
+            `CDELT2  = ${0.5 / 3600}`
+        ])!;
+    const farthest = (points: {x: number; y: number}[]) => points.reduce((far, point) => (Math.hypot(point.x - 110, point.y - 90) > Math.hypot(far.x - 110, far.y - 90) + 1e-6 ? point : far));
+    const directions = [
         ["north", 0, 110, 98],
         ["east, which is to the left", 90, 102, 90],
         ["northeast", 45, 110 - 8 / Math.SQRT2, 90 + 8 / Math.SQRT2]
-    ])("a beam of 2 arcsec has its major axis toward %s, 8 pixels away at twice the FWHM", (_name, pa, x, y) => {
-        const points = ellipseOfBeam({} as any, {x: 110, y: 90}, {majorAxis: 2, minorAxis: 1, pa}, 2);
-        const far = farthest(points);
-        // The other end of the axis is as far away.
-        const isOtherEnd = Math.hypot(far.x - x, far.y - y) > 8;
-        expect(isOtherEnd ? 220 - far.x : far.x).toBeCloseTo(x, 3);
-        expect(isOtherEnd ? 180 - far.y : far.y).toBeCloseTo(y, 3);
-        expect(Math.min(...points.map(point => Math.hypot(point.x - 110, point.y - 90)))).toBeCloseTo(4, 3);
+    ] as const;
+
+    // The pole is 2 pixels away from the last position.
+    test.each([60, -60, 90 - 1 / 3600].flatMap(declination => directions.map(direction => [declination, ...direction] as const)))(
+        "at a declination of %s degrees, a beam of 2 arcsec has its major axis toward %s, 8 pixels away at twice the FWHM",
+        (declination, _name, pa, x, y) => {
+            const points = ellipseOfBeam(coordinatesAt(declination), {x: 110, y: 90}, {majorAxis: 2, minorAxis: 1, pa}, 2);
+            const far = farthest(points);
+            // The other end of the axis is as far away.
+            const isOtherEnd = Math.hypot(far.x - x, far.y - y) > 8;
+            expect(isOtherEnd ? 220 - far.x : far.x).toBeCloseTo(x, 2);
+            expect(isOtherEnd ? 180 - far.y : far.y).toBeCloseTo(y, 2);
+            expect(Math.min(...points.map(point => Math.hypot(point.x - 110, point.y - 90)))).toBeCloseTo(4, 2);
+        }
+    );
+
+    test("has no points at a pole itself, where there is no north", () => {
+        expect(ellipseOfBeam(coordinatesAt(90), {x: 110, y: 90}, {majorAxis: 2, minorAxis: 1, pa: 0}, 2)).toEqual([]);
     });
 });
 
