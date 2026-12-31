@@ -950,6 +950,12 @@ describe("LightCurve", () => {
                 copy.fit.update(new Map([[key, {...widget.fitInputOf(curve, widget.bands[0])!}]]));
                 const input = (copy.fit as any).outcomes.get(key).input;
                 await rs.waitFor(() => expect(copy.fit.resultOf(key, input)).toEqual(result));
+                // The values mean nothing in another unit, also the fixed one.
+                const other = {...input, unit: "K"};
+                expect(copy.fit.parametersOf(key, other)).toEqual(Array(4).fill({value: undefined, isFixed: false}));
+                copy.fit.update(new Map([[key, other]]));
+                await rs.waitFor(() => expect(copy.fit.resultOf(key, other)?.freeCount).toBe(4));
+                expect(result.freeCount).toBe(3);
                 // A model of a later version
                 copy.fit.applyWorkspace({model: "bazin"});
                 expect(copy.fit.model).toBeUndefined();
