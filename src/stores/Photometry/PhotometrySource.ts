@@ -1,4 +1,5 @@
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable, runInAction} from "mobx";
 
 import {ConnectionStatus, RegionId} from "enums";
@@ -8,16 +9,23 @@ import {AppStore, TimeSeriesStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 
 import {
+    type ApertureBackground,
+    type ApertureSettings,
+    AUTOMATIC_METHOD,
     calculationOf,
     canFitPosition,
+    DEFAULT_BACKGROUND_RING,
     DEFAULT_FIT_RADIUS,
     DEFAULT_NOISE_RING,
+    hasErrors,
+    haveBeams,
     type ImageOfRequest,
     isMeasurable,
     keyOfElement,
     type LightCurveImageInfo,
     type LightCurvePosition,
     type Measurement,
+    METHOD_LABELS,
     type NoiseRing,
     PhotometryMethod,
     PhotometryReceiver,
@@ -44,13 +52,29 @@ interface Wish {
 }
 
 /** How a source is measured */
-export type SourceSettings = Pick<PhotometrySource, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "noiseRing" | "nearbyRegionIds" | "isBackgroundFitted" | "isPositionFitted">;
+export type SourceSettings = Pick<
+    PhotometrySource,
+    | "regionId"
+    | "chosenMethod"
+    | "statistic"
+    | "coordinate"
+    | "fitRadius"
+    | "noiseRing"
+    | "nearbyRegionIds"
+    | "isBackgroundFitted"
+    | "isPositionFitted"
+    | "chosenBackground"
+    | "backgroundRegionId"
+    | "backgroundRing"
+    | "backgroundStatistic"
+    | "gain"
+>;
 
 /** One source: a region, a way to measure it, and a polarization, over the times that the time slider goes through, or in the active image. */
 export class PhotometrySource {
     @observable regionId: number = RegionId.ACTIVE;
-    @observable method: PhotometryMethod = PhotometryMethod.PointSource;
-    @observable statistic: CARTA.StatsType = CARTA.StatsType.FluxDensity;
+    @observable chosenMethod: PhotometryMethod | typeof AUTOMATIC_METHOD = AUTOMATIC_METHOD;
+    @observable statistic: CARTA.StatsType = CARTA.StatsType.Mean;
     /** Such as "Iz". "z" is the one that the active image shows */
     @observable coordinate: string = "z";
     @observable fitRadius: number = DEFAULT_FIT_RADIUS;
@@ -58,8 +82,15 @@ export class PhotometrySource {
     /** What is near the source and does not belong to it. The source is never one of these regions, also if one of them is active. */
     @observable.ref nearbyRegionIds: readonly number[] = [];
     @observable isBackgroundFitted: boolean = false;
-    /** Whether the position of a point source is looked for in the region. If not, it is the center of the region. */
+    /** Whether the position of the source is looked for in the region. If not, it is the center of the region. */
     @observable isPositionFitted: boolean = true;
+    /** The background of an aperture. Undefined for the usual one: a ring if an image has no beam, and none if all have one */
+    @observable chosenBackground: ApertureBackground | undefined = undefined;
+    @observable backgroundRegionId: number | undefined = undefined;
+    @observable.ref backgroundRing: NoiseRing = DEFAULT_BACKGROUND_RING;
+    @observable backgroundStatistic: CARTA.BackgroundStatistic = CARTA.BackgroundStatistic.BACKGROUND_MEDIAN;
+    /** Electrons for one unit of the image. Undefined if it is not known */
+    @observable gain: number | undefined = undefined;
     /** The position that the backend found. Undefined if it did not look for one */
     @observable.ref position: LightCurvePosition | undefined = undefined;
     /** Undefined while no calculation runs */
@@ -91,8 +122,50 @@ export class PhotometrySource {
     }
 
     get settings(): SourceSettings {
-        const {regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted} = this;
-        return {regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted};
+        const {regionId, chosenMethod, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted} = this;
+        const {chosenBackground, backgroundRegionId, backgroundRing, backgroundStatistic, gain} = this;
+        const ofAperture = {chosenBackground, backgroundRegionId, backgroundRing, backgroundStatistic, gain};
+        return {regionId, chosenMethod, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted, ...ofAperture};
+    }
+
+    private get haveAllBeams(): boolean {
+        return haveBeams(TimeSeriesStore.Instance.measuredElements);
+    }
+
+    /** What the automatic method is for the images now */
+    @computed get automaticMethod(): PhotometryMethod.PointSource | PhotometryMethod.Aperture {
+        return this.haveAllBeams ? PhotometryMethod.PointSource : PhotometryMethod.Aperture;
+    }
+
+    /** How the source is measured */
+    get method(): PhotometryMethod {
+        return this.chosenMethod === AUTOMATIC_METHOD ? this.automaticMethod : this.chosenMethod;
+    }
+
+    /** The background of an aperture. The images of an interferometer have none by default, because a ring in a negative bowl would add brightness. */
+    @computed get background(): ApertureBackground {
+        return this.chosenBackground ?? (this.haveAllBeams ? "none" : "ring");
+    }
+
+    /** The background that the user drew. Undefined without one, or if it does not exist any more */
+    @computed get backgroundRegion(): RegionOfImage | undefined {
+        const isUsed = this.method === PhotometryMethod.Aperture && this.background === "region" && this.backgroundRegionId !== undefined && this.backgroundRegionId !== this.regionId;
+        const found = isUsed ? this.findRegion(this.backgroundRegionId!) : undefined;
+        return found && canFitPosition(found.region) ? found : undefined;
+    }
+
+    /** Undefined for the other methods */
+    @computed get aperture(): ApertureSettings | undefined {
+        if (this.method !== PhotometryMethod.Aperture) {
+            return undefined;
+        }
+        const ring = isEqual(this.backgroundRing, DEFAULT_BACKGROUND_RING) ? undefined : this.backgroundRing;
+        return {ring, region: this.backgroundRegion, statistic: this.backgroundStatistic, isSubtracted: this.background !== "none", gain: this.gain};
+    }
+
+    /** Whether the level of the background is measured */
+    get hasLevel(): boolean {
+        return this.method === PhotometryMethod.Aperture || (this.method === PhotometryMethod.PointSource && this.isBackgroundFitted);
     }
 
     @action set(settings: Partial<SourceSettings>) {
@@ -120,10 +193,15 @@ export class PhotometrySource {
         return this.nearbyRegionIds.flatMap(id => (id === this.regionId ? [] : (this.findRegion(id) ?? [])));
     }
 
+    /** Whether a region belongs to the settings of the source, and so is not the source */
+    private isBeside({regionId}: RegionStore): boolean {
+        return [...this.nearbyRegions, this.backgroundRegion].some(other => other?.region.regionId === regionId);
+    }
+
     /** Those of `activeRegions` that can still be measured */
     @computed private get earlierRegions(): RegionOfImage[] {
         const {frames} = AppStore.Instance;
-        const isUsed = ({region, owner}: RegionOfImage) => frames.includes(owner) && owner.regionSet.regions.includes(region) && !this.nearbyRegions.some(nearby => nearby.region === region);
+        const isUsed = ({region, owner}: RegionOfImage) => frames.includes(owner) && owner.regionSet.regions.includes(region) && !this.isBeside(region);
         return this.activeRegions.filter(isUsed);
     }
 
@@ -142,14 +220,13 @@ export class PhotometrySource {
             return this.findRegion(this.regionId);
         }
         const region = activeFrame.regionSet?.focusedRegion;
-        const isNearby = ({regionId}: RegionStore) => this.nearbyRegions.some(nearby => nearby.region.regionId === regionId);
         // An image without an active region has the one of the cursor.
-        if (region && region.regionId !== RegionId.CURSOR && !isNearby(region)) {
+        if (region && region.regionId !== RegionId.CURSOR && !this.isBeside(region)) {
             return isMeasurable(region) ? {region, owner: activeFrame.spatialReference ?? activeFrame} : undefined;
         }
         const [last] = this.earlierRegions;
         const isElsewhere = last && last.owner.regionSet !== activeFrame.regionSet;
-        return isElsewhere || (region && isNearby(region)) ? last : undefined;
+        return isElsewhere || (region && this.isBeside(region)) ? last : undefined;
     }
 
     /** Whether the user chose a region that does not exist any more */
@@ -159,7 +236,7 @@ export class PhotometrySource {
 
     /** Whether the user can choose how the position is found */
     get hasPositionChoice(): boolean {
-        return this.method === PhotometryMethod.PointSource && (!this.region || canFitPosition(this.region.region));
+        return hasErrors(this.method) && (!this.region || canFitPosition(this.region.region));
     }
 
     get regionName(): string {
@@ -194,7 +271,7 @@ export class PhotometrySource {
 
     /** The region, the method and the polarization. The last one is empty for images without polarizations. */
     get nameParts(): string[] {
-        const method = this.method === PhotometryMethod.PointSource ? "Point source" : REGION_STATISTICS.find(({value}) => value === this.statistic)?.label;
+        const method = this.method !== PhotometryMethod.Statistics ? METHOD_LABELS[this.method] : REGION_STATISTICS.find(({value}) => value === this.statistic)?.label;
         return [this.regionName, method ?? "", this.polarizationName];
     }
 
@@ -215,6 +292,13 @@ export class PhotometrySource {
         if (!region.isValid || region.isCreating) {
             return "The region is not finished.";
         }
+        const {aperture} = this;
+        if (aperture && this.background === "region" && !aperture.region) {
+            return "Choose the region of the background in the settings.";
+        }
+        if (aperture?.region && (!aperture.region.region.isValid || aperture.region.region.isCreating)) {
+            return "The region of the background is not finished.";
+        }
         const nearbyRegions = this.nearbyRegions.filter(nearby => nearby.region.isValid && !nearby.region.isCreating);
         const {images, message, key} = calculationOf(elements, {
             region,
@@ -225,13 +309,14 @@ export class PhotometrySource {
             noiseRing: this.noiseRing,
             nearbyRegions,
             isBackgroundFitted: this.isBackgroundFitted,
-            isPositionFitted: this.isPositionFitted
+            isPositionFitted: this.isPositionFitted,
+            aperture
         });
         if (!images.length) {
             return "No image has this polarization.";
         }
         const subject = JSON.stringify([region.regionId, this.method, this.effectiveCoordinate]);
-        return {key, subject, owners: [owner, ...nearbyRegions.map(nearby => nearby.owner)], images, message};
+        return {key, subject, owners: [owner, ...nearbyRegions.map(nearby => nearby.owner), ...(aperture?.region ? [aperture.region.owner] : [])], images, message};
     }
 
     /** Whether the backend has the images of the wish. It has none while the connection is lost. */
@@ -250,7 +335,7 @@ export class PhotometrySource {
         const {region, activeRegions} = this;
         if (region && region.region !== activeRegions[0]?.region) {
             this.activeRegions = [region, ...activeRegions.filter(active => active.region !== region.region && active.owner.regionSet?.regions.includes(active.region))];
-        } else if (!region && !this.nearbyRegions.length) {
+        } else if (!region && !this.nearbyRegions.length && !this.backgroundRegion) {
             this.activeRegions = [];
         }
     }
@@ -304,7 +389,7 @@ export class PhotometrySource {
         });
         const request = {id: sent.requestId, received, receiver};
         this.request = request;
-        if (!wish.message.pointSource?.isPositionFitted) {
+        if (!(wish.message.pointSource ?? wish.message.aperture)?.isPositionFitted) {
             this.position = undefined;
         }
         this.progress = 0;

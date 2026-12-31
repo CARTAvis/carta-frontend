@@ -1,5 +1,5 @@
 import {haveAllDates} from "./description";
-import {PhotometryMethod, type PhotometrySample} from "./measurement";
+import {hasErrors, PhotometryMethod, type PhotometrySample} from "./measurement";
 import type {PhotometrySource} from "./PhotometrySource";
 import type {PhotometryStore} from "./PhotometryStore";
 
@@ -8,7 +8,6 @@ export type Column = [name: string, valueOf: (sample: PhotometrySample, index: n
 
 /** Everything that is needed to know what was measured, for a table with a row for each time */
 export function columnsOf({method, samples}: PhotometrySource, photometry: PhotometryStore): Column[] {
-    const isPointSource = method === PhotometryMethod.PointSource;
     const timeInFile: Column[] = haveAllDates(samples.map(({element}) => element)) ? [] : [["time_in_file", ({element}) => element.label]];
     const errors: Column[] = [
         ["error", ({error}) => error],
@@ -26,6 +25,21 @@ export function columnsOf({method, samples}: PhotometrySource, photometry: Photo
         ["residual_ratio", ({point}) => point?.pointSource?.residualRatio],
         ["coverage", ({point}) => point?.pointSource?.coverage]
     ];
+    const ofAperture: Column[] = [
+        ["image_unit", ({info}) => info?.imageUnit],
+        ["sum", ({point}) => point?.aperture?.sum],
+        ["sum_error", ({point}) => point?.aperture?.sumError],
+        ["background", ({point}) => point?.aperture?.background],
+        ["background_error", ({point}) => point?.aperture?.backgroundError],
+        ["rms", ({point}) => point?.aperture?.rms],
+        ["background_pixels", ({point}) => point?.aperture && Number(point.aperture.backgroundPixels ?? 0)],
+        ["ring_inner", ({point}) => point?.aperture?.backgroundRing?.min],
+        ["ring_outer", ({point}) => point?.aperture?.backgroundRing?.max],
+        ["area_pixels", ({point}) => point?.aperture?.area],
+        ["x_pixel", ({point}) => point?.aperture?.position?.x],
+        ["y_pixel", ({point}) => point?.aperture?.position?.y],
+        ["coverage", ({point}) => point?.aperture?.coverage]
+    ];
     const ofStatistics: Column[] = [
         ["pixels", ({statistics}) => statistics?.validPixelCount],
         ["pixels_in_region", ({statistics}) => statistics?.regionPixelCount]
@@ -38,14 +52,14 @@ export function columnsOf({method, samples}: PhotometrySource, photometry: Photo
         ...timeInFile,
         ["mjd_utc", ({element}) => element.mjdUtc],
         ["value", ({value}) => value],
-        ...(isPointSource ? errors : []),
+        ...(hasErrors(method) ? errors : []),
         ["unit", ({unit}) => unit.replace(/\s/g, "")],
         ["used", ({element}) => (photometry.isUsed({element}) ? 1 : 0)],
         ["frequency_hz", ({info}) => info?.frequencyHz],
         ["beam_major_arcsec", ({point}) => point?.beam?.majorAxis],
         ["beam_minor_arcsec", ({point}) => point?.beam?.minorAxis],
         ["beam_pa_deg", ({point}) => point?.beam?.pa],
-        ...(isPointSource ? ofPointSource : ofStatistics),
+        ...{[PhotometryMethod.PointSource]: ofPointSource, [PhotometryMethod.Aperture]: ofAperture, [PhotometryMethod.Statistics]: ofStatistics}[method],
         ["problem", ({problem}) => problem]
     ];
 }

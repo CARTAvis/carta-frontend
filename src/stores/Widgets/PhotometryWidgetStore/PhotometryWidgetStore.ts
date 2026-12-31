@@ -103,9 +103,9 @@ export class PhotometryWidgetStore implements WorkspaceLayoutConfigurable<Photom
 
     /** What can make the values of the chosen source wrong or misleading */
     @computed get warnings(): string[] {
-        const {method, samples, position} = this.source;
+        const {method, samples, position, aperture} = this.source;
         const bandOf = (sample: PhotometrySample) => ({name: this.bandNameOf(sample), isUnknown: this.division.mode === BandMode.Automatic ? this.bandOf(sample)?.key === UNKNOWN_BAND : frequencyOf(sample) === undefined});
-        return [...outdatedWarningsOf(samples, this.timeTextOf), ...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}), ...problemWarningsOf(samples, this.timeTextOf)];
+        return [...outdatedWarningsOf(samples, this.timeTextOf), ...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}, aperture), ...problemWarningsOf(samples, this.timeTextOf)];
     }
 
     /** The table of the chosen source, with everything that is needed to know what was measured */

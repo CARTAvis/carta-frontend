@@ -32,11 +32,15 @@ const MakeRegion = (regionId = 1, regionType = CARTA.RegionType.ELLIPSE) => ({
 });
 
 /** An image, or a cube with the times of `times` */
-const MakeFrame = (id: number, mjd: number, {regions = [MakeRegion()] as ReturnType<typeof MakeRegion>[], times = undefined as number[] | undefined, isChannelAxis = false, polarizations = [] as number[]} = {}) => ({
+const MakeFrame = (
+    id: number,
+    mjd: number,
+    {regions = [MakeRegion()] as ReturnType<typeof MakeRegion>[], times = undefined as number[] | undefined, isChannelAxis = false, polarizations = [] as number[], hasBeam = true, header = {} as Record<string, string>} = {}
+) => ({
     id,
     filename: `image${id}.fits`,
     isPreview: false,
-    frameInfo: {fileId: id, fileInfoExtended: {stokes: polarizations.length || 1}},
+    frameInfo: {fileId: id, beamTable: hasBeam ? [{majorAxis: 2, minorAxis: 1, pa: 0}] : [], fileInfoExtended: {stokes: polarizations.length || 1, headerEntries: Object.entries(header).map(([name, value]) => ({name, value}))}},
     obsTimeMjdUtc: mjd,
     timeAxis: times && {axis: 3, isChannelAxis, unit: "d", times: times.map(value => ({value, mjdUtc: mjd + value}))},
     requiredTimeIndex: times && 0,
@@ -275,7 +279,7 @@ describe("LightCurve", () => {
 
     test("does not show the points of another method, polarization or region under the new name", () => {
         const {I: stokesI, Q: stokesQ} = CARTA.PolarizationType;
-        for (const change of [{method: PhotometryMethod.Statistics}, {coordinate: "Qz"}, {regionId: 2}]) {
+        for (const change of [{chosenMethod: PhotometryMethod.Statistics}, {coordinate: "Qz"}, {regionId: 2}]) {
             show([MakeFrame(1, 59000, {polarizations: [stokesI, stokesQ], regions: [MakeRegion(1), {...MakeRegion(2), rotation: 30}]}), MakeFrame(2, 59001)]);
             const curve = new PhotometrySource(1, "auto-blue");
             curve.update();
@@ -293,7 +297,7 @@ describe("LightCurve", () => {
         const statistics = {validPixelCount: 2, regionPixelCount: 2, sum: 2, squares: 0, min: -89, max: 89, polarizationOfMeans: 90};
         const measure = (coordinate: string, polarization: number) => {
             show([MakeFrame(1, 59000, {polarizations: [polarization]}), MakeFrame(2, 59001)]);
-            const curve = new PhotometrySource(1, "auto-blue", {coordinate, method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean});
+            const curve = new PhotometrySource(1, "auto-blue", {coordinate, chosenMethod: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean});
             curve.update();
             curve.handleInfo(answers.length, {image: 0, outcome: {}, imageUnit: "Jy/beam"});
             curve.handlePoints(answers.length, {image: 0, points: [{timeIndex: 0, outcome: {}, statistics}]});
@@ -334,24 +338,189 @@ describe("LightCurve", () => {
 
     test("draws all statistics of a region from one request, and brings mJy and Jy together", () => {
         show([MakeFrame(1, 59000), MakeFrame(2, 59001)]);
-        const curve = new PhotometrySource(1, "auto-blue", {method: PhotometryMethod.Statistics});
+        const curve = new PhotometrySource(1, "auto-blue", {chosenMethod: PhotometryMethod.Statistics});
         curve.update();
-        const statistics = (sum: number) => ({validPixelCount: 10, regionPixelCount: 12, sum, squares: 0, min: 0, max: sum / 5, fluxFactor: 0.5});
+        const statistics = (sum: number) => ({validPixelCount: 10, regionPixelCount: 12, sum, squares: 0, min: 0, max: sum / 2, fluxFactor: 0.5});
         curve.handleInfo(1, {image: 0, outcome: {code: ERROR_NONE}, imageUnit: "Jy/beam", fluxUnit: "Jy"});
         curve.handleInfo(1, {image: 1, outcome: {code: ERROR_NONE}, imageUnit: "mJy/beam", fluxUnit: "mJy"});
         curve.handlePoints(1, {image: 0, points: [{timeIndex: 0, outcome: {}, statistics: statistics(2)}]});
         curve.handlePoints(1, {image: 1, points: [{timeIndex: 0, outcome: {}, statistics: statistics(3000)}]});
         expect(curve.samples.map(({value, unit}) => [value, unit])).toEqual([
-            [1, "Jy"],
-            [1.5, "Jy"]
-        ]);
-        curve.set({statistic: CARTA.StatsType.Mean});
-        curve.update();
-        expect(request).toHaveBeenCalledTimes(1);
-        expect(curve.samples.map(({value, unit}) => [value, unit])).toEqual([
             [0.2, "Jy/beam"],
             [0.3, "Jy/beam"]
         ]);
+        curve.set({statistic: CARTA.StatsType.Max});
+        curve.update();
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(curve.samples.map(({value, unit}) => [value, unit])).toEqual([
+            [1, "Jy/beam"],
+            [1.5, "Jy/beam"]
+        ]);
+    });
+
+    describe("an aperture", () => {
+        const aperture = (sum: number, more: CARTA.ApertureMeasurement.$Properties = {}) => ({
+            timeIndex: 0,
+            outcome: {code: ERROR_NONE},
+            aperture: {sum, sumError: 2, background: 10, backgroundError: 0.5, rms: 3, backgroundPixels: 100, backgroundRing: {min: 1.5, max: 2.5}, area: 28.3, position: {x: 11, y: 20}, coverage: 1, ...more}
+        });
+        const lastRequest = () => request.mock.lastCall![0] as CARTA.LightCurveCalculation.$Properties;
+        const warningsOf = (measured: PhotometrySource) => {
+            const widget = new PhotometryWidgetStore();
+            widget.photometry.selectSource(measured);
+            return widget.warnings.join("\n");
+        };
+        /** Opens images and measures the first source. */
+        const measure = (points: ReturnType<typeof aperture>[], {hasBeam = false, settings = {}, info = {}} = {}) => {
+            show(points.map((_, i) => MakeFrame(i + 1, 59000 + i, {hasBeam})));
+            const measured = PhotometryStore.Instance.selectedSource;
+            measured.set(settings);
+            measured.update();
+            points.forEach((point, image) => {
+                measured.handleInfo(answers.length, {image, outcome: {}, imageUnit: "DN", ...info});
+                measured.handlePoints(answers.length, {image, points: [point]});
+            });
+            return measured;
+        };
+
+        test("is the automatic method if an image has no beam, with a ring as the background", () => {
+            show([MakeFrame(1, 59000), MakeFrame(2, 59001)]);
+            const measured = PhotometryStore.Instance.selectedSource;
+            expect([measured.method, measured.background]).toEqual([PhotometryMethod.PointSource, "none"]);
+            measured.set({chosenMethod: PhotometryMethod.Aperture});
+            measured.update();
+            expect(lastRequest().aperture).toEqual({backgroundStatistic: 0, isBackgroundSubtracted: false, isPositionFitted: true, leftOutRegions: []});
+
+            show([MakeFrame(1, 59000), MakeFrame(2, 59001, {hasBeam: false})]);
+            measured.set({chosenMethod: "automatic"});
+            measured.update();
+            expect([measured.method, measured.background, measured.name]).toEqual([PhotometryMethod.Aperture, "ring", "Region 1, Aperture"]);
+            expect(lastRequest().aperture?.isBackgroundSubtracted).toBe(true);
+            measured.set({chosenBackground: "none"});
+            measured.update();
+            expect(lastRequest().aperture?.isBackgroundSubtracted).toBe(false);
+        });
+
+        test("sends the ring, the statistic and the gain that the user chose, and leaves out only areas", () => {
+            show([MakeFrame(1, 59000, {hasBeam: false, regions: [MakeRegion(1), MakeRegion(2), MakeRegion(3, CARTA.RegionType.POINT)]})]);
+            const measured = PhotometryStore.Instance.selectedSource;
+            measured.set({regionId: 1, backgroundRing: [2, 4], backgroundStatistic: CARTA.BackgroundStatistic.BACKGROUND_MEAN, gain: 6.2, nearbyRegionIds: [2, 3], isPositionFitted: false});
+            measured.update();
+            const message = lastRequest().aperture!;
+            expect(message).toMatchObject({backgroundRing: {min: 2, max: 4}, backgroundStatistic: 1, gain: 6.2, isPositionFitted: false});
+            expect(message.leftOutRegions).toHaveLength(1);
+            expect(CARTA.LightCurveCalculation.verify(lastRequest())).toBeNull();
+        });
+
+        test("can have a region as the background, which is not the source while it is active", () => {
+            show([MakeFrame(1, 59000, {hasBeam: false})]);
+            const {regionSet} = activeFrame;
+            const measured = PhotometryStore.Instance.selectedSource;
+            measured.update();
+            regionSet.regions.push(MakeRegion(2));
+            measured.set({chosenBackground: "region"});
+            measured.update();
+            expect(measured.error).toBe("Choose the region of the background in the settings.");
+            regionSet.focusedRegion = regionSet.regions[1];
+            measured.set({regionId: 1, backgroundRegionId: 2});
+            measured.update();
+            expect(lastRequest().aperture).toMatchObject({backgroundRegion: {referenceFileId: 1}, isBackgroundSubtracted: true});
+            expect(lastRequest().aperture).not.toHaveProperty("backgroundRing");
+            expect(measured.region?.region.regionId).toBe(1);
+        });
+
+        test("has a flux density if the unit allows it, and else the sum in the unit of the image", () => {
+            const measured = measure([aperture(1000), aperture(2000, {flux: 0.5, fluxError: 0.01})], {info: {imageUnit: "mJy/beam"}});
+            expect(measured.samples.map(({value, error, unit}) => [value, error, unit])).toEqual([
+                [1, 0.002, "Jy/beam"],
+                [0.5, 0.01, "Jy"]
+            ]);
+            const widget = new PhotometryWidgetStore();
+            const [names, row] = widget.table
+                .trimEnd()
+                .split("\n")
+                .filter(line => line.includes("\t"))
+                .map(line => line.replace("# ", "").split("\t"));
+            expect(["sum", "background", "background_pixels", "ring_outer", "area_pixels", "x_pixel"].map(name => row[names.indexOf(name)])).toEqual(["1000", "10", "100", "2.5", "28.3", "11"]);
+        });
+
+        test("warns of missing pixels, of one value in most of the ring, and of errors without the noise of photons", () => {
+            const measured = measure([aperture(1, {coverage: 0.9}), aperture(1, {hasSameValues: true})]);
+            expect(warningsOf(measured)).toMatch(/^At 1 time \([^)]*\), a part of the aperture is outside/m);
+            expect(warningsOf(measured)).toMatch(/^At 1 time \([^)]*\), most pixels of the background have the same value/m);
+            expect(warningsOf(measured)).toContain("Without a gain");
+            // The level was taken out.
+            expect(warningsOf(measured)).not.toContain("the level around");
+            measured.set({gain: 2, backgroundStatistic: CARTA.BackgroundStatistic.BACKGROUND_MEAN});
+            expect(warningsOf(measured)).not.toContain("Without a gain");
+            expect(warningsOf(measured)).not.toContain("the same value");
+        });
+
+        test.each([
+            [10, "is above 0"],
+            [-10, "is below 0"],
+            [1.4, undefined]
+        ])("with a level of %d and an error of 0.5 that stays in the sum", (background, text) => {
+            const point = {...aperture(1, {background}), beam: {majorAxis: 2, minorAxis: 1, pa: 0}};
+            const measured = measure([point], {hasBeam: true, settings: {chosenMethod: PhotometryMethod.Aperture}});
+            const warnings = warningsOf(measured);
+            expect(warnings.includes("the level around the aperture")).toBe(!!text);
+            expect(warnings).toContain(text ?? "");
+            // The noise of an image with a beam is not that of photons.
+            expect(warnings).not.toContain("gain");
+            measured.set({chosenBackground: "ring"});
+            expect(warningsOf(measured)).not.toContain("the level around the aperture");
+        });
+
+        test("without any value, only the reason is a warning, and not the position", () => {
+            show([MakeFrame(1, 59000)]);
+            const measured = PhotometryStore.Instance.selectedSource;
+            measured.set({chosenMethod: PhotometryMethod.Aperture});
+            measured.update();
+            measured.handlePosition(1, {position: {x: 1, y: 2}, usedCount: 0});
+            measured.handleInfo(1, {image: 0, outcome: {code: CARTA.ErrorCode.ERROR_UNSUPPORTED, message: "Measure Q and U instead."}});
+            expect(warningsOf(measured)).toMatch(/^1 time [^\n]*Measure Q and U instead\.$/);
+        });
+
+        test("says how it is measured, and what the errors assume", () => {
+            const measured = measure([aperture(1)]);
+            const details = () => Object.fromEntries(new PhotometryWidgetStore().details);
+            expect(details()).toMatchObject({Measured: "Aperture: the sum in Region 1", Background: "Taken out: the median without pixels more than 3 sigma away in a ring of 1.5 to 2.5 times the region."});
+            expect(details().Edge).toContain("Statistics widget");
+            expect(details().Errors).toContain("each pixel has noise of its own");
+            expect(details().Errors).toContain("0.7 to 1.4 times");
+            expect(details().Errors).toContain("photons of the source is not included");
+            measured.set({gain: 6.2, chosenBackground: "none"});
+            expect(details().Errors).toContain("with a gain of 6.2");
+            expect(details().Background).toContain("Not taken out. Its level is");
+        });
+
+        test("a workspace keeps its settings, and leaves out those that are as usual", () => {
+            show([MakeFrame(1, 59000, {hasBeam: false, regions: [MakeRegion(1), MakeRegion(2)]})]);
+            const photometry = PhotometryStore.Instance;
+            const ids = {imageIdOf: (id: number) => id, fileIdOf: (id: number) => id, regionIdOf: (_: unknown, id: number) => id, wasActiveImageRestored: () => true};
+            expect(Object.keys(photometry.toWorkspace(ids).sources[0])).not.toContain("background");
+            expect(photometry.toWorkspace(ids).sources[0].method).toBe("automatic");
+            photometry.selectedSource.set({
+                regionId: 1,
+                chosenMethod: PhotometryMethod.Aperture,
+                chosenBackground: "region",
+                backgroundRegionId: 2,
+                backgroundRing: [2, 4],
+                backgroundStatistic: CARTA.BackgroundStatistic.BACKGROUND_MEAN,
+                gain: 6.2
+            });
+            const {settings} = photometry.selectedSource;
+            const saved = photometry.toWorkspace(ids);
+            expect(saved.sources[0]).toMatchObject({method: "aperture", background: "region", backgroundRegionId: 2, backgroundRing: [2, 4], backgroundStatistic: "mean", gain: 6.2});
+            expect(validate("workspace_schema_100", "photometry", saved)).toBeNull();
+            photometry.reset();
+            expect(photometry.applyWorkspace(saved, ids)).toBe(0);
+            expect(photometry.selectedSource.settings).toEqual(settings);
+            expect(photometry.applyWorkspace({sources: [{...saved.sources[0], backgroundRing: [4, 2], gain: -1}]}, ids)).toBe(0);
+            expect(photometry.selectedSource).toMatchObject({backgroundRing: [1.5, 2.5], gain: undefined});
+            expect(photometry.applyWorkspace(saved, {...ids, regionIdOf: (_: unknown, id: number) => (id === 2 ? undefined : id)})).toBe(1);
+        });
     });
 
     test.each([
@@ -459,7 +628,7 @@ describe("LightCurve", () => {
             curve.source.set({fitRadius: 2});
             photometry.addSource({});
             expect(widget.zoom.yMin).toBe(3);
-            curve.source.set({method: PhotometryMethod.Statistics});
+            curve.source.set({chosenMethod: PhotometryMethod.Statistics});
             expect(widget.zoom).toEqual({xMin: 1, xMax: 2, yMin: undefined, yMax: undefined});
             const cancelFit = rs.spyOn(curve, "cancel");
             widget.toggleSource(curve.source);
@@ -762,9 +931,9 @@ describe("LightCurve", () => {
         test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
             const {widget, curve, photometry} = open([source(1), source(2)]);
             widget.setLimits({max: 7});
-            curve.source.set({regionId: 1, method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
+            curve.source.set({regionId: 1, chosenMethod: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
             photometry.addSource(curve.source.settings);
-            widget.selectedCurve.source.set({method: PhotometryMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], isBackgroundFitted: true, isPositionFitted: false});
+            widget.selectedCurve.source.set({chosenMethod: PhotometryMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], isBackgroundFitted: true, isPositionFitted: false});
             widget.photometry.toggleUsed(curve.source.samples[1]);
             widget.photometry.setCalibrationPercent(5);
             widget.photometry.setImageCalibration(curve.source.samples[1].element.frame, 10);
@@ -1422,7 +1591,7 @@ describe("LightCurve", () => {
             photometry.addSource(curve.source.settings);
             expect(curve.name).toMatch(/, Point source$/);
             expect(widget.shortNameOf(curve)).toBe(curve.source.regionName);
-            widget.selectedCurve.source.set({method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Max});
+            widget.selectedCurve.source.set({chosenMethod: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Max});
             expect(widget.curves.map(each => widget.shortNameOf(each))).toEqual([`${curve.source.regionName}, Point source`, `${curve.source.regionName}, Maximum`]);
         });
 
@@ -1431,7 +1600,7 @@ describe("LightCurve", () => {
             photometry.removeSource(curve.source);
             expect(widget.curves).toHaveLength(1);
             for (let i = 0; i < 12; i++) {
-                photometry.addSource({method: PhotometryMethod.Statistics, regionId: 1});
+                photometry.addSource({chosenMethod: PhotometryMethod.Statistics, regionId: 1});
             }
             expect(widget.curves).toHaveLength(10);
             expect(new Set(widget.curves.map(({color}) => color)).size).toBe(10);
@@ -1492,7 +1661,7 @@ describe("LightCurve", () => {
         test("the photometry widget tells about the chosen source in all images, and about all sources in the current one", () => {
             const {curve, photometry} = open([source(1), source(2)], [{}, {frequencyHz: 345e9}]);
             const widget = new PhotometryWidgetStore();
-            const other = photometry.addSource({method: PhotometryMethod.Statistics, regionId: 7})!;
+            const other = photometry.addSource({chosenMethod: PhotometryMethod.Statistics, regionId: 7})!;
             expect(widget.source).toBe(other);
             photometry.selectSource(curve.source);
             photometry.toggleUsed(curve.source.samples[1]);

@@ -9,12 +9,21 @@ import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {pointsInImage} from "stores/ImageGeneration/ImageGenerationRequests";
 import {
+    APERTURE_BACKGROUNDS,
+    type ApertureBackground,
+    type ApertureSettings,
     calculationOf,
+    canFitPosition,
+    DEFAULT_BACKGROUND_RING,
     DEFAULT_FIT_RADIUS,
     DEFAULT_NOISE_RING,
+    hasErrors,
+    haveBeams,
+    isBackgroundRing,
     isMeasurable,
     keyOfElement,
     type LightCurvePosition,
+    MAX_BACKGROUND_RADIUS,
     MAX_NEARBY_REGIONS,
     type Measurement,
     measurementWarningsOf,
@@ -33,18 +42,18 @@ import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 import {closeWidget, type ScriptingWidget, showWidget} from "./WidgetTools";
 
-const METHODS: Record<string, PhotometryMethod> = {pointSource: PhotometryMethod.PointSource, statistics: PhotometryMethod.Statistics};
+const METHODS: Record<string, PhotometryMethod> = {pointSource: PhotometryMethod.PointSource, aperture: PhotometryMethod.Aperture, statistics: PhotometryMethod.Statistics};
 const STATISTICS: Record<string, CARTA.StatsType> = {
-    FluxDensity: CARTA.StatsType.FluxDensity,
-    Sum: CARTA.StatsType.Sum,
     Mean: CARTA.StatsType.Mean,
     Max: CARTA.StatsType.Max
 };
 
+const BACKGROUND_STATISTICS: Record<string, CARTA.BackgroundStatistic> = {median: CARTA.BackgroundStatistic.BACKGROUND_MEDIAN, mean: CARTA.BackgroundStatistic.BACKGROUND_MEAN};
+
 interface CurveSettings {
-    /** How the brightness is measured: "pointSource" fits a source with the shape of the beam in the region, and "statistics" uses the pixels in the region. There is no default. */
+    /** How the brightness is measured: "pointSource" fits a source with the shape of the beam in the region, "aperture" adds the pixels in the region, and "statistics" takes another number of them. There is no default. */
     method: string;
-    /** Only for "statistics": "FluxDensity", "Sum", "Mean" or "Max". The default is the flux density. */
+    /** Only for "statistics": "Mean" or "Max". The default is the mean. */
     statistic?: string;
     /** The images. The default is the time series if the image of the region is in it, or else the times of this image. */
     fileIds?: number[];
@@ -52,10 +61,20 @@ interface CurveSettings {
     stokes?: string;
     /** Only for "pointSource": fits a constant background too. The default is false. */
     isBackgroundFitted?: boolean;
-    /** Only for "pointSource": finds the position of the source in the region, from all images together. If false, it is the center of the region. The default is true. A point region is the position itself. */
+    /** Not for "statistics": finds the position of the source in the region, from all images together. If false, it is the center of the region. The default is true. A point region is the position itself. */
     isPositionFitted?: boolean;
-    /** Only for "pointSource": the regions of what is near the source, in the image of the region. A point is another point source, which is fitted too, and found near the point if `isPositionFitted` is true. The pixels of the others are left out. */
+    /** Not for "statistics": the regions of what is near the source, in the image of the region. An aperture leaves their pixels out of the background, and they must be closed. For "pointSource", a point is another point source, which is fitted too, and found near the point if `isPositionFitted` is true. The pixels of the others are left out. */
     nearbyRegionIds?: number[];
+    /** Only for "aperture": takes out the background in a "ring" around the region, or in another "region", or "none". The default is "none" if all images have a beam, and else "ring". */
+    background?: string;
+    /** Only for "aperture": where the ring begins and ends, in sizes of the region. The default is 1.5 to 2.5, or more for the area of 20 beams. Without a background, the ring gives the noise. */
+    backgroundRing?: [number, number];
+    /** Only for the background "region": a closed region in the image of the region */
+    backgroundRegionId?: number;
+    /** Only for "aperture": "median", without the pixels that are more than 3 sigma away, or "mean" of all pixels. The default is the median. */
+    backgroundStatistic?: string;
+    /** Only for "aperture": electrons for one unit of the image. Without it, the errors do not have the noise of the photons of the source. */
+    gain?: number;
 }
 
 export interface LightCurveJobSettings extends CurveSettings {
@@ -96,9 +115,11 @@ export interface LightCurveResult {
     isBackgroundFitted: boolean;
     /** As the setting */
     isPositionFitted: boolean;
-    /** The regions of what is near a point source */
+    /** The regions of what is near the source */
     nearbyRegionIds: number[];
-    /** Where a point source was measured, or the center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
+    /** Only for an aperture */
+    background: string | null;
+    /** Where the source was measured, or the center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
     position: {x: number; y: number} | null;
     /** How many times the position was found from. 0 if no source was bright enough, so that it is the center of the region. Null if it was not looked for */
     numPositionTimes: number | null;
@@ -113,6 +134,7 @@ interface Curve extends PhotometrySettings {
     methodName: string;
     statisticName: string | null;
     statistic: CARTA.StatsType;
+    background: ApertureBackground | null;
     stokes: string | null;
     elements: TimeSeriesElement[];
 }
@@ -147,6 +169,32 @@ function elementsToMeasure(appStore: AppStore, frame: FrameStore, fileIds: numbe
     return seriesOf(frames);
 }
 
+/** Returns the settings that only an aperture has. */
+function apertureOf(frame: FrameStore, regionId: number, settings: CurveSettings, elements: TimeSeriesElement[]): {background: ApertureBackground; aperture: ApertureSettings} {
+    const {backgroundRing: ring, backgroundRegionId, backgroundStatistic = "median", gain} = settings;
+    const background = (settings.background ?? (haveBeams(elements) ? "none" : "ring")) as ApertureBackground;
+    if (!APERTURE_BACKGROUNDS.includes(background)) {
+        throw new ScriptingError("invalid_settings", `The background must be one of: ${APERTURE_BACKGROUNDS.join(", ")}`, "settings.background");
+    }
+    if (ring != null && (background === "region" || !Array.isArray(ring) || ring.length !== 2 || !isBackgroundRing(ring))) {
+        throw new ScriptingError("invalid_settings", `Give the beginning and the end of the ring, from 1 to ${MAX_BACKGROUND_RADIUS}. The background "region" has no ring`, "settings.backgroundRing");
+    }
+    const region = background === "region" && backgroundRegionId != null ? frame.getRegion(backgroundRegionId) : undefined;
+    if (background === "region" ? !region || !isMeasurable(region) || !canFitPosition(region) || backgroundRegionId === regionId : backgroundRegionId != null) {
+        throw new ScriptingError("invalid_settings", 'The background "region" needs another closed region of the image, and the others have none', "settings.backgroundRegionId");
+    }
+    if (!Object.hasOwn(BACKGROUND_STATISTICS, backgroundStatistic)) {
+        throw new ScriptingError("invalid_settings", `The statistic of the background must be one of: ${Object.keys(BACKGROUND_STATISTICS).join(", ")}`, "settings.backgroundStatistic");
+    }
+    if (gain != null && !(typeof gain === "number" && gain > 0 && isFinite(gain))) {
+        throw new ScriptingError("invalid_settings", "The gain must be a number above 0", "settings.gain");
+    }
+    return {
+        background,
+        aperture: {ring: ring ?? undefined, region: region && {region, owner: frame.spatialReference ?? frame}, statistic: BACKGROUND_STATISTICS[backgroundStatistic], isSubtracted: background !== "none", gain: gain ?? undefined}
+    };
+}
+
 /** @throws A `ScriptingError` when the settings are not valid, or when there is nothing to measure. */
 function curveOf(appStore: AppStore, fileId: number, regionId: number, settings: CurveSettings): Curve {
     const frame = openFrameOf(appStore, fileId);
@@ -163,38 +211,45 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
     }
     const method = METHODS[methodName];
     const isPointSource = method === PhotometryMethod.PointSource;
-    if (isPointSource && settings.statistic != null) {
+    const isAperture = method === PhotometryMethod.Aperture;
+    if (method !== PhotometryMethod.Statistics && settings.statistic != null) {
         throw new ScriptingError("invalid_settings", "Only the method statistics has a statistic", "settings.statistic");
     }
     if (typeof isBackgroundFitted !== "boolean" || (!isPointSource && isBackgroundFitted)) {
         throw new ScriptingError("invalid_settings", "Only the method pointSource can fit a background. Give true or false", "settings.isBackgroundFitted");
     }
-    if (isPositionFitted != null && (typeof isPositionFitted !== "boolean" || !isPointSource)) {
-        throw new ScriptingError("invalid_settings", "Only the method pointSource has a position. Give true or false", "settings.isPositionFitted");
+    if (isPositionFitted != null && (typeof isPositionFitted !== "boolean" || !hasErrors(method))) {
+        throw new ScriptingError("invalid_settings", "The method statistics has no position. Give true or false", "settings.isPositionFitted");
     }
-    if (nearbyRegionIds != null && (!Array.isArray(nearbyRegionIds) || nearbyRegionIds.length > MAX_NEARBY_REGIONS || !isPointSource)) {
-        throw new ScriptingError("invalid_settings", `Only the method pointSource has nearby regions. Give a list of up to ${MAX_NEARBY_REGIONS} region IDs`, "settings.nearbyRegionIds");
+    if (nearbyRegionIds != null && (!Array.isArray(nearbyRegionIds) || nearbyRegionIds.length > MAX_NEARBY_REGIONS || !hasErrors(method))) {
+        throw new ScriptingError("invalid_settings", `The method statistics has no nearby regions. Give a list of up to ${MAX_NEARBY_REGIONS} region IDs`, "settings.nearbyRegionIds");
+    }
+    for (const name of ["background", "backgroundRing", "backgroundRegionId", "backgroundStatistic", "gain"] as const) {
+        if (!isAperture && settings[name] != null) {
+            throw new ScriptingError("invalid_settings", `Only the method aperture has ${name}`, `settings.${name}`);
+        }
     }
     const owner = frame.spatialReference ?? frame;
     const nearbyRegions = Array.from(new Set(nearbyRegionIds ?? []), id => {
         const nearby = frame.getRegion(id);
-        if (!nearby || !isMeasurable(nearby) || id === regionId) {
-            throw new ScriptingError("invalid_settings", `Image ${fileId} has no other point or closed region with the ID ${id}`, "settings.nearbyRegionIds");
+        if (!nearby || !isMeasurable(nearby) || (isAperture && !canFitPosition(nearby)) || id === regionId) {
+            throw new ScriptingError("invalid_settings", `Image ${fileId} has no other ${isAperture ? "" : "point or "}closed region with the ID ${id}`, "settings.nearbyRegionIds");
         }
         return {region: nearby, owner};
     });
-    const statisticName = settings.statistic ?? "FluxDensity";
+    const statisticName = settings.statistic ?? "Mean";
     if (!Object.hasOwn(STATISTICS, statisticName)) {
         throw new ScriptingError("invalid_settings", `The statistic must be one of: ${Object.keys(STATISTICS).join(", ")}`, "settings.statistic");
     }
     // The image of the region does not need to have a polarization that is asked for, because others can be measured.
     const stokes = settings.stokes ?? (frame.hasStokes ? stokesChoiceOf(frame).name : null);
+    const elements = elementsToMeasure(appStore, frame, settings.fileIds);
     return {
         frame,
         regionId,
         methodName,
         method,
-        statisticName: isPointSource ? null : statisticName,
+        statisticName: hasErrors(method) ? null : statisticName,
         statistic: STATISTICS[statisticName],
         stokes,
         coordinate: stokes === null ? "z" : `${stokes}z`,
@@ -202,10 +257,11 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
         noiseRing: DEFAULT_NOISE_RING,
         nearbyRegions,
         isBackgroundFitted,
-        isPositionFitted: isPointSource && (isPositionFitted ?? true),
+        isPositionFitted: hasErrors(method) && (isPositionFitted ?? true),
         region,
         owner,
-        elements: elementsToMeasure(appStore, frame, settings.fileIds)
+        elements,
+        ...(isAperture ? apertureOf(frame, regionId, settings, elements) : {background: null})
     };
 }
 
@@ -315,9 +371,9 @@ export class LightCurveJob extends ScriptingJob {
     }
 
     private makeResult(): LightCurveResult {
-        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, isPositionFitted, nearbyRegions, elements} = this.curve;
+        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, isPositionFitted, nearbyRegions, elements, background, aperture} = this.curve;
         const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.curve));
-        this.notes = measurementWarningsOf(method, samples, this.foundPosition);
+        this.notes = measurementWarningsOf(method, samples, this.foundPosition, undefined, undefined, aperture);
         return {
             fileId: frame.frameInfo.fileId,
             regionId,
@@ -327,6 +383,7 @@ export class LightCurveJob extends ScriptingJob {
             isBackgroundFitted,
             isPositionFitted,
             nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId),
+            background,
             position: this.position,
             numPositionTimes: this.foundPosition?.position ? (this.foundPosition.usedCount ?? 0) : null,
             notes: this.notes,
@@ -365,7 +422,7 @@ export class LightCurveJob extends ScriptingJob {
     }
 
     get settings() {
-        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, isPositionFitted, elements} = this.curve;
+        const {frame, regionId, methodName, statisticName, stokes, isBackgroundFitted, isPositionFitted, elements, background} = this.curve;
         return {
             fileId: frame.frameInfo.fileId,
             regionId,
@@ -374,6 +431,7 @@ export class LightCurveJob extends ScriptingJob {
             stokes,
             isBackgroundFitted,
             isPositionFitted,
+            background,
             channel: this.channel ?? null,
             fileIds: Array.from(new Set(elements.map(element => element.frame.frameInfo.fileId)))
         };
@@ -393,7 +451,7 @@ export class LightCurveJob extends ScriptingJob {
 export function showLightCurve(appStore: AppStore, fileId: number, regionId: number, settings: ShowLightCurveSettings): ScriptingWidget {
     const {timeSeriesStore} = appStore;
     const curve = curveOf(appStore, fileId, regionId, settings);
-    const {frame, elements, method, statistic, coordinate, isBackgroundFitted, nearbyRegions} = curve;
+    const {frame, elements, method, statistic, coordinate, isBackgroundFitted, nearbyRegions, aperture} = curve;
     const frames = new Set(elements.map(element => element.frame));
     const [first] = frames;
     const isSeries = frames.size === timeSeriesStore.members.length && timeSeriesStore.members.every(member => frames.has(member));
@@ -418,7 +476,14 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
         appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
     }
     const source = isUnused ? photometry.selectedSource : photometry.addSource({})!;
-    source.set({regionId, method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
+    const ofAperture = aperture && {
+        chosenBackground: (settings.background ?? undefined) as ApertureBackground | undefined,
+        backgroundRing: aperture.ring ?? DEFAULT_BACKGROUND_RING,
+        backgroundRegionId: aperture.region?.region.regionId,
+        backgroundStatistic: aperture.statistic,
+        gain: aperture.gain
+    };
+    source.set({...ofAperture, regionId, chosenMethod: method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
     store.showSources([source]);
     return widget;
 }

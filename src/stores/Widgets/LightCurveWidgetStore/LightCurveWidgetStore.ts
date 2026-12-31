@@ -14,7 +14,7 @@ import {periodText} from "stores/LightCurve/periodText";
 import {type DisplayUnit, displayUnitOf, formatEta} from "stores/LightCurve/valueText";
 import {type MeasuredValue, type Variability, variabilityOf} from "stores/LightCurve/variability";
 import {frequencyTextOf, measurementDetailsOf, outdatedWarningsOf, problemWarningsOf} from "stores/Photometry/description";
-import {listTimes, measurementWarningsOf, PhotometryMethod, type PhotometrySample, rangeOf, REGION_STATISTICS, timesText, timeTextOf} from "stores/Photometry/measurement";
+import {hasErrors, listTimes, measurementWarningsOf, PhotometryMethod, type PhotometrySample, rangeOf, REGION_STATISTICS, timesText, timeTextOf} from "stores/Photometry/measurement";
 import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {type Column, columnsOf, insertAfter, regionTextOf, tableTextOf} from "stores/Photometry/table";
@@ -774,6 +774,9 @@ export class LightCurveWidgetStore
         if (method === PhotometryMethod.PointSource) {
             return this.unit === "" || this.unit === "Jy" ? "Flux density" : "Peak";
         }
+        if (method === PhotometryMethod.Aperture) {
+            return this.unit === "Jy" ? "Flux density" : "Sum";
+        }
         return REGION_STATISTICS.find(({value}) => value === statistic)?.label ?? "";
     }
 
@@ -788,7 +791,7 @@ export class LightCurveWidgetStore
 
     /** Whether a curve has a method that gives errors */
     get hasErrors(): boolean {
-        return this.curves.some(({source}) => source.method === PhotometryMethod.PointSource);
+        return this.curves.some(({source}) => hasErrors(source.method));
     }
 
     /** The unit of the plot and of the texts. The table that is saved has `unit`. */
@@ -1229,7 +1232,7 @@ export class LightCurveWidgetStore
         if (!rows.length) {
             return [];
         }
-        const isPointSource = source.method === PhotometryMethod.PointSource;
+        const isWithErrors = hasErrors(source.method);
         const measured = samples.filter(({value}) => value !== undefined);
         const frequencies = measured.flatMap(sample => frequencyOf(sample) ?? []);
         if (this.bands.length > 1) {
@@ -1257,7 +1260,7 @@ export class LightCurveWidgetStore
                 .join(" ")
         ]);
         rows.push(["Scatter (V)", SCATTER_TEXT]);
-        if (isPointSource) {
+        if (isWithErrors) {
             rows.push(["η", ETA_TEXT]);
         }
         const fits = this.bands.flatMap(band => {
@@ -1269,7 +1272,7 @@ export class LightCurveWidgetStore
             return `${name}${timesText(result.count)}${result.errorScale > 1 && result.chance !== undefined ? `, errors multiplied by ${formatEta(result.errorScale)}` : ""}.`;
         });
         if (curve.fit.model && fits.length) {
-            const errors = isPointSource ? "An error that all images have in common, such as that of the flux scale, is not in the errors of the parameters." : NO_ERRORS_TEXT;
+            const errors = isWithErrors ? "An error that all images have in common, such as that of the flux scale, is not in the errors of the parameters." : NO_ERRORS_TEXT;
             rows.push(["Model", [`${MODELS[curve.fit.model].label}.`, ...new Set(fits), errors].join(" ")]);
         }
         return rows;
@@ -1282,7 +1285,7 @@ export class LightCurveWidgetStore
 
     private warningsOf(curve: LightCurve): string[] {
         const {samples} = curve;
-        const {method, position} = curve.source;
+        const {method, position, aperture} = curve.source;
         const warnings = outdatedWarningsOf(samples, this.timeTextOf);
         const inOtherUnit = samples.filter(({value, unit}) => value !== undefined && unit !== this.unit);
         if (inOtherUnit.length) {
@@ -1296,7 +1299,7 @@ export class LightCurveWidgetStore
         if (this.bandProblem) {
             warnings.push(this.bandProblem);
         }
-        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}), ...problemWarningsOf(samples, this.timeTextOf));
+        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}, aperture), ...problemWarningsOf(samples, this.timeTextOf));
         if (curve.fit.model) {
             warnings.push(...this.modelWarningsOf(curve));
         }

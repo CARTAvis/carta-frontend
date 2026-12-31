@@ -8,7 +8,20 @@ import {BackendService} from "services";
 import {AppStore, type TimeSeriesElement} from "stores";
 import type {FrameStore} from "stores/Frame";
 
-import {DEFAULT_FIT_RADIUS, isNoiseRing, keyOfElement, MAX_FIT_RADIUS, MAX_NEARBY_REGIONS, MIN_FIT_RADIUS, PhotometryMethod, type PhotometrySample} from "./measurement";
+import {
+    APERTURE_BACKGROUNDS,
+    AUTOMATIC_METHOD,
+    DEFAULT_BACKGROUND_RING,
+    DEFAULT_FIT_RADIUS,
+    isBackgroundRing,
+    isNoiseRing,
+    keyOfElement,
+    MAX_FIT_RADIUS,
+    MAX_NEARBY_REGIONS,
+    MIN_FIT_RADIUS,
+    PhotometryMethod,
+    type PhotometrySample
+} from "./measurement";
 import {PhotometrySource, type SourceSettings} from "./PhotometrySource";
 
 export const MAX_SOURCES = 10;
@@ -18,13 +31,33 @@ const UPDATE_DELAY = 300;
 
 const SOURCE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
 
-const METHOD_NAMES: readonly {name: WorkspacePhotometrySource["method"]; method: PhotometryMethod; statistic?: CARTA.StatsType}[] = [
+const METHOD_NAMES: readonly {name: WorkspacePhotometrySource["method"]; method: SourceSettings["chosenMethod"]; statistic?: CARTA.StatsType}[] = [
+    {name: "automatic", method: AUTOMATIC_METHOD},
     {name: "point-source", method: PhotometryMethod.PointSource},
-    {name: "flux-density", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.FluxDensity},
-    {name: "sum", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Sum},
+    {name: "aperture", method: PhotometryMethod.Aperture},
     {name: "mean", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean},
     {name: "maximum", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Max}
 ];
+
+/** What a workspace has of an aperture, only as far as it is not as usual */
+function apertureToWorkspace({chosenBackground, backgroundRegionId, backgroundRing, backgroundStatistic, gain}: PhotometrySource): Partial<WorkspacePhotometrySource> {
+    return {
+        ...(chosenBackground ? {background: chosenBackground} : {}),
+        ...(backgroundRegionId === undefined ? {} : {backgroundRegionId}),
+        ...(isEqual(backgroundRing, DEFAULT_BACKGROUND_RING) ? {} : {backgroundRing: [backgroundRing[0], backgroundRing[1]] as [number, number]}),
+        ...(backgroundStatistic === CARTA.BackgroundStatistic.BACKGROUND_MEAN ? {backgroundStatistic: "mean" as const} : {}),
+        ...(gain === undefined ? {} : {gain})
+    };
+}
+
+function apertureOfWorkspace({background, backgroundRing, backgroundStatistic, gain}: WorkspacePhotometrySource): Partial<SourceSettings> {
+    return {
+        ...(background && APERTURE_BACKGROUNDS.includes(background) ? {chosenBackground: background} : {}),
+        ...(Array.isArray(backgroundRing) && backgroundRing.length === 2 && isBackgroundRing(backgroundRing) ? {backgroundRing} : {}),
+        ...(backgroundStatistic === "mean" ? {backgroundStatistic: CARTA.BackgroundStatistic.BACKGROUND_MEAN} : {}),
+        ...(typeof gain === "number" && gain > 0 && isFinite(gain) ? {gain} : {})
+    };
+}
 
 const IsWithin = (value: unknown, min: number, max: number): value is number => typeof value === "number" && value >= min && value <= max;
 
@@ -220,17 +253,21 @@ export class PhotometryStore {
             return imageId === undefined ? [] : [{imageId, percent}];
         });
         return {
-            sources: this.sources.map(({id, regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted}) => ({
-                id,
-                ...(regionId > 0 ? {regionId} : {}),
-                method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
-                coordinate,
-                fitRadius,
-                noiseRing: [noiseRing[0], noiseRing[1]] as [number, number],
-                ...(nearbyRegionIds.length ? {nearbyRegionIds: Array.from(nearbyRegionIds)} : {}),
-                backgroundFitted: isBackgroundFitted,
-                positionFitted: isPositionFitted
-            })),
+            sources: this.sources.map(source => {
+                const {id, regionId, chosenMethod, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted} = source;
+                return {
+                    id,
+                    ...(regionId > 0 ? {regionId} : {}),
+                    method: METHOD_NAMES.find(entry => entry.method === chosenMethod && (entry.statistic === undefined || entry.statistic === statistic))!.name,
+                    coordinate,
+                    fitRadius,
+                    noiseRing: [noiseRing[0], noiseRing[1]] as [number, number],
+                    ...(nearbyRegionIds.length ? {nearbyRegionIds: Array.from(nearbyRegionIds)} : {}),
+                    backgroundFitted: isBackgroundFitted,
+                    positionFitted: isPositionFitted,
+                    ...apertureToWorkspace(source)
+                };
+            }),
             selectedSource: this.selectedSource.id,
             ...(unusedTimes.length ? {unusedTimes} : {}),
             ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
@@ -251,24 +288,29 @@ export class PhotometryStore {
         let lostCount = 0;
         const sources = uniqBy(saved.sources, "id")
             .slice(0, MAX_SOURCES)
-            .map(({id, regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted}) => {
+            .map(savedSource => {
+                const {id, regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundRegionId: savedBackgroundId} = savedSource;
+                const {backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted} = savedSource;
                 const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
                 const nearbyIds = (nearbyRegionIds ?? []).slice(0, MAX_NEARBY_REGIONS).map(nearbyId => ids.regionIdOf(undefined, nearbyId));
-                if ((regionId !== undefined && restoredId === undefined) || nearbyIds.includes(undefined)) {
+                const backgroundRegionId = savedBackgroundId === undefined ? undefined : ids.regionIdOf(undefined, savedBackgroundId);
+                if ((regionId !== undefined && restoredId === undefined) || (savedBackgroundId !== undefined && backgroundRegionId === undefined) || nearbyIds.includes(undefined)) {
                     lostCount++;
                 }
                 const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
                 const fitRadius = IsWithin(savedRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? savedRadius : DEFAULT_FIT_RADIUS;
                 const settings: Partial<SourceSettings> = {
                     regionId: restoredId ?? RegionId.ACTIVE,
-                    method: entry.method,
+                    chosenMethod: entry.method,
                     ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
                     ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
                     fitRadius,
                     ...(Array.isArray(noiseRing) && noiseRing.length === 2 && isNoiseRing(noiseRing, fitRadius) ? {noiseRing} : {}),
                     nearbyRegionIds: nearbyIds.filter(nearbyId => nearbyId !== undefined),
                     isBackgroundFitted: isBackgroundFitted === true,
-                    isPositionFitted: isPositionFitted !== false
+                    isPositionFitted: isPositionFitted !== false,
+                    backgroundRegionId,
+                    ...apertureOfWorkspace(savedSource)
                 };
                 return {id, settings};
             });

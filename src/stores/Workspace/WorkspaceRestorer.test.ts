@@ -2119,7 +2119,7 @@ describe("WorkspaceRestorer", () => {
                 photometry: {
                     sources: [
                         {id: 7, method: "point-source", fitRadius: 1},
-                        {id: 9, method: "sum", fitRadius: 2}
+                        {id: 9, method: "mean", fitRadius: 2}
                     ],
                     selectedSource: 9
                 }
@@ -2130,7 +2130,7 @@ describe("WorkspaceRestorer", () => {
         expect(photometry.addSource({})?.id).toBeGreaterThan(9);
         await restore(createWorkspace({}));
         expect(known[1]).toEqual([1.5]);
-        const issues = await restoreIssues(createWorkspace({photometry: {sources: [{id: 1, method: "sum", regionId: 99}]}}));
+        const issues = await restoreIssues(createWorkspace({photometry: {sources: [{id: 1, method: "mean", regionId: 99}]}}));
         expect(issues).toContainEqual(expect.objectContaining({subject: "Photometry", message: expect.stringMatching(/^A region of 1 source was not restored/)}));
     });
 

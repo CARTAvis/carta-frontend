@@ -37,7 +37,7 @@ const REGIONS = [MakeRegion(1, CARTA.RegionType.ELLIPSE), MakeRegion(2, CARTA.Re
 const MakeFrame = (fileId: number, more: object = {}) => ({
     id: fileId,
     filename: `image${fileId}.fits`,
-    frameInfo: {fileId, fileInfoExtended: {stokes: 1}},
+    frameInfo: {fileId, beamTable: [{majorAxis: 2}], fileInfoExtended: {stokes: 1}},
     isPreview: false,
     requiredChannel: 5,
     requiredStokes: 0,
@@ -263,7 +263,15 @@ describe("light curves of scripts", () => {
     test.each([
         [{}, 1, 1, "invalid_settings", "settings.method"],
         [undefined, 1, 1, "invalid_settings", "settings"],
-        [{method: "aperture"}, 1, 1, "invalid_settings", "settings.method"],
+        [{method: "photometry"}, 1, 1, "invalid_settings", "settings.method"],
+        [{method: "aperture", statistic: "Mean"}, 1, 1, "invalid_settings", "settings.statistic"],
+        [{method: "statistics", statistic: "Sum"}, 1, 1, "invalid_settings", "settings.statistic"],
+        [{method: "aperture", background: "annulus", fileIds: [1, 3]}, 1, 1, "invalid_settings", "settings.background"],
+        [{method: "aperture", backgroundRing: [0.5, 2], fileIds: [1, 3]}, 1, 1, "invalid_settings", "settings.backgroundRing"],
+        [{method: "aperture", background: "region", fileIds: [1, 3]}, 1, 1, "invalid_settings", "settings.backgroundRegionId"],
+        [{method: "aperture", backgroundStatistic: "mode", fileIds: [1, 3]}, 1, 1, "invalid_settings", "settings.backgroundStatistic"],
+        [{method: "aperture", gain: 0, fileIds: [1, 3]}, 1, 1, "invalid_settings", "settings.gain"],
+        [{method: "pointSource", gain: 2}, 1, 1, "invalid_settings", "settings.gain"],
         [{method: "pointSource", statistic: "Mean"}, 1, 1, "invalid_settings", "settings.statistic"],
         [{method: "statistics", statistic: "RMS"}, 1, 1, "invalid_settings", "settings.statistic"],
         [{method: "statistics", isBackgroundFitted: true}, 1, 1, "invalid_settings", "settings.isBackgroundFitted"],
@@ -282,6 +290,21 @@ describe("light curves of scripts", () => {
         expect(error).toMatchObject({reason});
         expect((error as {parameter?: string}).parameter).toBe(parameter);
         expect(backendService.requestLightCurve).not.toHaveBeenCalled();
+    });
+
+    test("of an aperture have its background and its warnings", async () => {
+        const {id} = await start({method: "aperture", backgroundRing: [2, 3], backgroundStatistic: "mean", gain: 5, fileIds: [1, 3]});
+        const [message] = backendService.requestLightCurve.mock.calls[0];
+        expect(message.aperture).toMatchObject({backgroundRing: {min: 2, max: 3}, backgroundStatistic: 1, isBackgroundSubtracted: false, isPositionFitted: true, gain: 5});
+        sendInfo(1, 0);
+        sendInfo(1, 1);
+        backendService.lightCurvePointsStream.next({requestId: 1, message: {image: 0, points: [{timeIndex: 0, outcome: {}, aperture: {flux: 3, fluxError: 0.5, sum: 1, background: 4, backgroundError: 1, coverage: 1}}]}});
+        answers[0].finish();
+        await settle();
+        const result = scripting.getJob(id).result as LightCurveResult;
+        expect(result).toMatchObject({method: "aperture", statistic: null, background: "none"});
+        expect(result.points.map(({value, error, unit}) => [value, error, unit])).toContainEqual([3, 0.5, "Jy"]);
+        expect(result.notes.join()).toContain("the level around the aperture is above 0");
     });
 
     test("count as reading, so the user can work meanwhile", () => {
