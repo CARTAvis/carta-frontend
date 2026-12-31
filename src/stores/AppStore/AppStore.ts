@@ -94,6 +94,7 @@ import {type WorkspaceLeftOutItems, type WorkspaceRepointedSources, WorkspaceRes
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
     Distinct,
+    downloadBlob,
     exportScreenshot,
     getColorForTheme,
     getExportFileName,
@@ -132,6 +133,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+// The longest wait for vector overlays in an image export, in ms. The backend sends no data when it cannot compute an overlay.
+const VECTOR_OVERLAY_TIMEOUT = 60000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -1294,7 +1297,7 @@ export class AppStore {
                 // that did not go through leaves the image loaded, and a workspace saved afterwards
                 // still has to be able to name it.
                 WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Image, fileId);
-                frame.clearSpatialReference();
+                frame.clearSpatialReference(false);
                 frame.clearSpectralReference();
                 frame.clearContours(false);
                 const removedIndex = this.frames.indexOf(frame);
@@ -2459,6 +2462,7 @@ export class AppStore {
                     break;
                 case ConnectionStatus.CLOSED:
                     this.catalogStore?.resetRequests("The server connection was lost while restoring catalog data");
+                    this.stopLoadingVectorOverlays();
                     if (this.previousConnectionStatus === ConnectionStatus.ACTIVE || this.previousConnectionStatus === ConnectionStatus.PENDING) {
                         AppToaster.show(ErrorToast("Disconnected from server"));
                         this.alertStore
@@ -2936,6 +2940,8 @@ export class AppStore {
         }
     };
 
+    @action private stopLoadingVectorOverlays = () => this.frames.forEach(frame => frame.vectorOverlayStore.stopLoading());
+
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
             const errorMessage = errorData.message || "The server reported an error while restoring catalog data";
@@ -2950,6 +2956,10 @@ export class AppStore {
                 if (Number.isInteger(catalogFileId) && catalogFileId >= 0) {
                     this.catalogStore.failRequest(catalogFileId, errorMessage);
                 }
+            }
+            // This error does not name the image, so it is only clear which overlay failed when one is loading
+            if (errorData.tags?.includes("vector field") && this.frames.filter(frame => frame.vectorOverlayStore.isLoading).length === 1) {
+                this.stopLoadingVectorOverlays();
             }
             const logEntry: LogEntry = {
                 level: errorData.severity,
@@ -2995,18 +3005,17 @@ export class AppStore {
         const images: CARTA.ImageProperties.$Properties[] = this.frames.map(frame => {
             const info = frame.frameInfo;
 
-            let regions = new Map<string, CARTA.RegionInfo.$Properties>();
-            // Spatially matched images don't have their own regions
-            if (!frame.spatialReference) {
-                regions = new Map<string, CARTA.RegionInfo.$Properties>();
-
-                for (const region of frame.regionSet.regions) {
-                    regions.set(region.regionId.toFixed(), {
-                        regionType: region.regionType,
-                        controlPoints: region.controlPoints,
-                        rotation: region.rotation
-                    });
+            // A matched image keeps its hidden regions. Its visible regions resume on the reference.
+            const regions = new Map<string, CARTA.RegionInfo.$Properties>();
+            for (const region of frame.frameRegionSet.regions) {
+                if (frame.spatialReference && region.regionId <= RegionIdType.CURSOR) {
+                    continue;
                 }
+                regions.set(region.regionId.toFixed(), {
+                    regionType: region.regionType,
+                    controlPoints: region.controlPoints,
+                    rotation: region.rotation
+                });
             }
 
             let contourSettings: CARTA.SetContourParameters.$Properties = {};
@@ -4202,11 +4211,8 @@ export class AppStore {
                         if (composedCanvas) {
                             composedCanvas.toBlob(blob => {
                                 if (blob) {
-                                    const link = document.createElement("a") as HTMLAnchorElement;
                                     const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                    link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                    link.href = URL.createObjectURL(blob);
-                                    link.dispatchEvent(new MouseEvent("click"));
+                                    downloadBlob(blob, `${getExportFileName(joinedNames, "image")}.png`);
                                 }
                             }, "image/png");
                         }
@@ -4256,35 +4262,28 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
+    // Waits for image data to be ready. This consists of four steps:
     // 1. Wait 500 ms to allow other commands that may request new data to execute
     // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
+    // 3. Use a MobX "when" to wait for the vector overlays that are shown, including those of matched images
+    // 4. Use a MobX "when" to wait for re-rendering of raster, contour and vector overlay canvas
     waitForImageData = async () => {
         await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
+        await when(() => {
+            const isLoadingTiles = this.tileService.remainingTiles > 0;
+            const isLoadingContours = this.imageViewConfigStore.visibleFrames.some(frame => frame.contourProgress >= 0 && frame.contourProgress < 1);
+            return !isLoadingTiles && !isLoadingContours;
         });
+        const shownOverlays = () => [...this.vectorOverlayFrames.values()].flat().map(frame => frame.vectorOverlayStore);
+        try {
+            await when(() => !shownOverlays().some(overlay => overlay.isLoading), {timeout: VECTOR_OVERLAY_TIMEOUT});
+        } catch {
+            AppToaster.show(WarningToast("The vector overlay did not load in time. The image is exported without waiting for it."));
+            shownOverlays().forEach(overlay => overlay.stopLoading());
+        }
+        this.setIsCanvasUpdated(false);
+        this.setCanvasUpdated();
+        await when(() => this.isCanvasUpdated);
     };
 
     setCanvasUpdated = () => {

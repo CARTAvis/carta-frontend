@@ -26,6 +26,7 @@ import {
     CatalogScatterSpatialIndex,
     clamp,
     computeHistogramBins,
+    downloadBlob,
     exportTsvFile,
     formatCatalogPlotTick,
     getCatalogScatterBorder,
@@ -849,14 +850,10 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     }
 
     private downloadCanvasAsPng(canvas: HTMLCanvasElement, imageName: string, content: string) {
-        const ownerDocument = canvas.ownerDocument;
-        const ownerWindow = ownerDocument.defaultView ?? window;
+        const ownerWindow = canvas.ownerDocument.defaultView ?? window;
         canvas.toBlob(blob => {
             if (blob) {
-                const link = ownerDocument.createElement("a");
-                link.download = `${getExportFileName(imageName, content)}.png`;
-                link.href = ownerWindow.URL.createObjectURL(blob);
-                link.dispatchEvent(new ownerWindow.MouseEvent("click"));
+                downloadBlob(blob, `${getExportFileName(imageName, content)}.png`, ownerWindow);
             }
         }, "image/png");
     }

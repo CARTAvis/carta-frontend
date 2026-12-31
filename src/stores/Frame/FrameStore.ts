@@ -248,7 +248,8 @@ export class FrameStore {
     public pointShapeCache: CARTA.PointAnnotationShape;
 
     // Region set for the current frame. Accessed via regionSet, to take into account region sharing
-    @observable private readonly frameRegionSet: RegionSetStore;
+    /** Regions owned by this image, including those hidden while spatially matched. */
+    @observable readonly frameRegionSet: RegionSetStore;
 
     @observable spectralType: SpectralType | null = null;
     @observable spectralUnit: SpectralUnit | null = null;
@@ -3274,6 +3275,7 @@ export class FrameStore {
 
     @action updateFromVectorOverlayData(vectorOverlayData: CARTA.VectorOverlayTileData.$Properties) {
         if (vectorOverlayData.progress != null && vectorOverlayData.intensityTiles && vectorOverlayData.angleTiles) {
+            this.vectorOverlayStore.setDataReceived(vectorOverlayData);
             if (!this.vectorOverlayStore.isComplete && vectorOverlayData.progress > 0) {
                 this.vectorOverlayStore.addData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
             } else {
@@ -3763,12 +3765,15 @@ export class FrameStore {
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
-        this.backendService.setVectorOverlayParameters(parameters);
+        if (this.backendService.setVectorOverlayParameters(parameters)) {
+            this.vectorOverlayStore.setRequested(parameters);
+        }
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.vectorOverlayStore.clearData();
+        this.vectorOverlayStore.clearRequest();
 
         if (shouldUpdateBackend) {
             // Send clearing vector overlay parameter message to the backend, to prevent overlay from being automatically updated
@@ -3809,6 +3814,7 @@ export class FrameStore {
         if (frame.spatialReference === this) {
             frame.clearSpatialReference();
         }
+        const isSameReference = this.spatialReference === frame;
         // Matching to the same reference again does not compute `spatialTransform` again, so its last valid result stays
         if (this.spatialReference !== frame) {
             this.spatialReference?.removeSecondarySpatialImage(this);
@@ -3884,13 +3890,15 @@ export class FrameStore {
             frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
-        const removedRegionNum = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
-        // Remove old regions after migration
+        const hiddenRegions = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
+        // Remove old regions after migration. The regions that the reference cannot show stay here, and are shown again after the image is unmatched.
         for (const region of this.frameRegionSet.regions) {
-            this.frameRegionSet.deleteRegion(region);
+            if (!hiddenRegions.includes(region)) {
+                this.frameRegionSet.deleteRegion(region);
+            }
         }
-        if (removedRegionNum > 0) {
-            AppToaster.show(WarningToast(`${removedRegionNum} region(s) of ${this.filename} were removed, because the reference image ${frame.filename} cannot show them.`));
+        if (hiddenRegions.length > 0 && !isSameReference) {
+            AppToaster.show(WarningToast(`${hiddenRegions.length} region(s) of ${this.filename} are hidden until it is unmatched, because the reference image ${frame.filename} cannot show them.`));
         }
 
         AppStore.Instance.widgetsStore.removeRegionsFromRegionWidgetsByFrame(this.frameInfo.fileId);
@@ -3909,7 +3917,10 @@ export class FrameStore {
         if (this.spatialReference) {
             if (this.spatialTransform && this.spatialTransformAST) {
                 if (shouldMoveRegions) {
-                    this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+                    const hiddenRegions = this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+                    if (hiddenRegions.length > 0) {
+                        AppToaster.show(WarningToast(`${hiddenRegions.length} region(s) of ${this.spatialReference.filename} were not copied to ${this.filename}, because it cannot show them.`));
+                    }
                 }
                 this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
                 // Keep the angular size of the view if the pixel sizes are different

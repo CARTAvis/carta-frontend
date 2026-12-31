@@ -89,7 +89,7 @@ const MakeFrame = () =>
 const MakeRegionSet = () => {
     const frame = MakeFrame();
     const regionSet = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
-    frame.regionSet = regionSet;
+    frame.frameRegionSet = regionSet;
     const first = regionSet.addRectangularRegion({x: 10, y: 10}, 4, 4, true);
     first.setRegionId(1);
     const second = regionSet.addRectangularRegion({x: 20, y: 20}, 4, 4, true);
@@ -515,7 +515,7 @@ describe("RegionSetStore migration to a matched image", () => {
         ]);
 
         // The two rectangles and the first line
-        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(3);
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toHaveLength(3);
 
         const lines = target.regions.filter(region => region.regionType === CARTA.RegionType.LINE);
         expect(lines.map(line => line.controlPoints.length)).toEqual([2]);
@@ -533,14 +533,56 @@ describe("RegionSetStore migration to a matched image", () => {
         });
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
         source.regions.forEach((region, index) => (region.modifiedTimestamp = index + 1));
-        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toEqual([]);
 
         (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
 
-        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
+        expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toEqual([]);
     });
 
-    test("does not copy a polygon with fewer than 3 valid vertices or a polyline with fewer than 2", () => {
+    test("keeps the sampling width of a line and a polyline", () => {
+        const {regionSet: source, third: polyline} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const line = source.addLineRegion([
+            {x: 20, y: 20},
+            {x: 30, y: 30}
+        ]);
+        line.setLineRegionSampleWidth(7);
+        polyline.setLineRegionSampleWidth(5);
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+
+        const widthOf = (type: CARTA.RegionType) => target.regions.find(region => region.regionType === type)?.lineRegionSampleWidth;
+        expect([widthOf(CARTA.RegionType.LINE), widthOf(CARTA.RegionType.POLYLINE)]).toEqual([7, 5]);
+
+        line.setLineRegionSampleWidth(9);
+        polyline.setLineRegionSampleWidth(5);
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions.filter(r => r.regionType === CARTA.RegionType.LINE).map(r => r.lineRegionSampleWidth)).toEqual([7, 9]);
+        expect(target.regions.filter(r => r.regionType === CARTA.RegionType.POLYLINE)).toHaveLength(1);
+    });
+
+    test("copies regions that are made on the same clock tick", () => {
+        rs.spyOn(performance, "now").mockReturnValue(2206.5);
+        const {regionSet: source} = MakeRegionSet();
+        const {regionSet: target} = MakeRegionSet();
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions).toHaveLength(1 + 3 + 3);
+
+        // The copies are not copied again
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions).toHaveLength(1 + 3 + 3);
+    });
+
+    test("does not copy a polygon or a polyline that has a vertex the image cannot show", () => {
         const {regionSet: source} = MakeRegionSet();
         const frame = MakeFrame();
         const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
@@ -551,18 +593,20 @@ describe("RegionSetStore migration to a matched image", () => {
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => (x > 100 ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {x, y}));
         source.addPolygonalRegion([
             {x: 10, y: 10},
-            {x: 20, y: 20},
-            {x: 200, y: 30}
+            {x: 20, y: 10},
+            {x: 200, y: 20},
+            {x: 10, y: 20}
         ]);
         source.addPolylineRegion([
             {x: 10, y: 10},
+            {x: 20, y: 20},
             {x: 200, y: 20}
         ]);
 
         target.migrateRegionsFromExistingSet(source, 1 as any, true);
 
         expect(target.regions.some(region => region.regionType === CARTA.RegionType.POLYGON)).toBe(false);
-        // Only the original valid polyline (id 3, points 30,30 & 40,40) is copied; the degenerate one is dropped
+        // Only the original valid polyline (id 3, points 30,30 & 40,40) is copied; the one with a bad vertex is not
         expect(target.regions.filter(region => region.regionType === CARTA.RegionType.POLYLINE)).toHaveLength(1);
     });
 });

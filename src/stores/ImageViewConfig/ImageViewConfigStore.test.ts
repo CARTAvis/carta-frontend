@@ -39,6 +39,7 @@ rs.mock("stores", () => {
         id;
         selectedFrames: any[] = [];
         alpha: number[] = [1];
+        dispose = rs.fn();
         public static readonly DEFAULT_LAYER_LIMIT = 10;
         constructor(id) {
             this.id = id;
@@ -232,6 +233,7 @@ describe("ImageViewConfigStore", () => {
             MockIsActiveImage.mockImplementationOnce(() => false);
             imageViewConfigStore.removeColorBlending(first);
             expect(imageViewConfigStore.colorBlendingImages).not.toContain(first);
+            expect(first?.dispose).toHaveBeenCalledTimes(1);
         });
 
         it("removes a active color blending image correctly", () => {
@@ -257,9 +259,11 @@ describe("ImageViewConfigStore", () => {
 
     describe("removeAllImages", () => {
         it("removes all images correctly", () => {
-            imageViewConfigStore.addFrame(mockFrame1);
+            const {first, second} = setupColorBlendings();
             imageViewConfigStore.removeAllImages();
             expect(imageViewConfigStore.imageNum).toBe(0);
+            expect(first?.dispose).toHaveBeenCalledTimes(1);
+            expect(second?.dispose).toHaveBeenCalledTimes(1);
         });
     });
 
