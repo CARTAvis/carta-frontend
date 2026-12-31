@@ -998,6 +998,19 @@ describe("LightCurve", () => {
                     widget.setModel(curve, "flare");
                     expect((await fitted(widget)).isTogether).toBe(true);
                 });
+
+                test("bands with one image each have too few times together", async () => {
+                    const {widget, curve} = open(
+                        frequencies.map((_, i) => source(0.01 * (i + 1), 0.0002)),
+                        frequencies.map(frequency => ({frequencyHz: frequency * 1e9}))
+                    );
+                    await finish();
+                    curve.fit.setModel("gaussian");
+                    widget.setFitTogether(curve, true);
+                    widget.updateFits();
+                    await rs.waitFor(() => expect(widget.warnings).toContain("No model of 50 GHz, 230 GHz, 345 GHz: it needs at least 2 times."));
+                    expect(widget.bands.map(band => widget.fitOf(curve, band))).toEqual([undefined, undefined, undefined]);
+                });
             });
 
             describe("periods", () => {

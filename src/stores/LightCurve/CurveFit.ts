@@ -213,6 +213,10 @@ export class CurveFit {
             });
             const settle = (outcomeOf: (band: string) => Partial<Outcome>) => runInAction(() => members.forEach(({band, running}) => this.outcomes.get(band) === running && this.outcomes.set(band, {...running, ...outcomeOf(band)})));
             const all = joint ? members.filter(({band}) => joint.bands.includes(band)) : members;
+            if (joint && !all.length) {
+                settle(() => ({answer: {refusal: "few-times", least: this.ownCount}}));
+                continue;
+            }
             const request = {
                 model: model!,
                 degree,
