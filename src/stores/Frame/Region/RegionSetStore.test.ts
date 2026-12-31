@@ -540,6 +540,23 @@ describe("RegionSetStore migration to a matched image", () => {
         expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toBe(0);
     });
 
+    test("copies regions that are made on the same clock tick", () => {
+        rs.spyOn(performance, "now").mockReturnValue(2206.5);
+        const {regionSet: source} = MakeRegionSet();
+        const {regionSet: target} = MakeRegionSet();
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true};
+        });
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions).toHaveLength(1 + 3 + 3);
+
+        // The copies are not copied again
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+        expect(target.regions).toHaveLength(1 + 3 + 3);
+    });
+
     test("does not copy a polygon with fewer than 3 valid vertices or a polyline with fewer than 2", () => {
         const {regionSet: source} = MakeRegionSet();
         const frame = MakeFrame();

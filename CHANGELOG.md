@@ -181,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed a region that the backend refused stopping a workspace from being saved ([#3041](https://github.com/CARTAvis/carta-frontend/issues/3041)).
 * Fixed regions having the wrong size and rotation after they move to another reference image ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed merging of polarization files loading before all the selected files are read, or with a file of an earlier selection ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
+* Fixed regions that are created at the same moment on two images being lost when the images are matched ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
 * Fixed a stack overflow when the spatial reference changes to an image matched to the old one ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed the center of offset coordinates being reset when images are matched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 * Fixed the moment generator showing Keep previous moment image(s) as off when it is on, and keeping Generate disabled after the selected region is deleted ([#3260](https://github.com/CARTAvis/carta-frontend/issues/3260)).
