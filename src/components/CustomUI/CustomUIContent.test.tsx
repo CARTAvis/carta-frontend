@@ -104,6 +104,48 @@ describe("CustomUIContent", () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    test.each([
+        [
+            "one choice",
+            {
+                enum: [
+                    {id: 1, x: 0},
+                    {id: 2, x: 0}
+                ]
+            },
+            {x: 0, id: 1},
+            {id: 2, x: 0}
+        ],
+        [
+            "several choices",
+            {
+                type: "array",
+                uniqueItems: true,
+                items: {
+                    enum: [
+                        {id: 1, x: 0},
+                        {id: 2, x: 0}
+                    ]
+                }
+            },
+            [{x: 0, id: 1}],
+            [{id: 2, x: 0}]
+        ]
+    ])("a list of objects shows what the form holds, for %s", (_, field, start, expected) => {
+        CustomUIStore.Instance.registerWidget("w", {schema: {type: "object", properties: {field}} as any, uiSchema: {field: {"ui:enumNames": ["one", "two"]}}, formData: {field: start}});
+        const {container} = render(<CustomUIContent id="w" />);
+        const select = container.querySelector("select")!;
+        const shown = () => Array.from(select.selectedOptions, option => option.text);
+        expect(shown()).toEqual(["one"]);
+
+        const [one, two] = Array.from(select.options).slice(-2);
+        one.selected = false;
+        two.selected = true;
+        fireEvent.change(select);
+        expect(CustomUIStore.Instance.getData("w").field).toEqual(expected);
+        expect(shown()).toEqual(["two"]);
+    });
+
     test("shows data that the snippet changed in its own object", () => {
         const formData = {name: "a"};
         CustomUIStore.Instance.registerWidget("w", {schema: nameSchema, formData});

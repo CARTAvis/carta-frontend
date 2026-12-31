@@ -5,6 +5,7 @@ import {
     ADDITIONAL_PROPERTY_FLAG,
     type BaseInputTemplateProps,
     canExpand,
+    deepEquals,
     type FieldTemplateProps,
     getInputProps,
     getSubmitButtonOptions,
@@ -99,11 +100,18 @@ function CheckboxWidget(props: WidgetProps) {
     return <Switch id={id} checked={!!value} disabled={disabled || readonly} label={label} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.currentTarget.checked)} />;
 }
 
+/** The value of the option for a choice. An object as text would be the same for each choice. */
+function toOptionValue(choice: unknown): string {
+    return typeof choice === "object" ? JSON.stringify(choice) : String(choice);
+}
+
 function SelectWidget(props: WidgetProps) {
     const {id, value, onChange, options, disabled, readonly, placeholder, multiple, schema} = props;
     const enumOptions = (options.enumOptions ?? []) as {value: any; label: string}[];
+    // The data can have the fields of an object in another order than the schema
+    const findOption = (choice: unknown) => enumOptions.find(opt => (typeof opt.value === "object" ? deepEquals(opt.value, choice) : String(opt.value) === String(choice)));
     const optionElements = enumOptions.map(opt => (
-        <option key={String(opt.value)} value={String(opt.value)}>
+        <option key={toOptionValue(opt.value)} value={toOptionValue(opt.value)}>
             {opt.label}
         </option>
     ));
@@ -116,7 +124,7 @@ function SelectWidget(props: WidgetProps) {
                 className={`${Classes.INPUT} ${Classes.FILL}`}
                 style={{height: "auto", overflowY: "auto"}}
                 multiple={true}
-                value={(value ?? []).map(String)}
+                value={(value ?? []).map((choice: unknown) => toOptionValue(findOption(choice)?.value))}
                 disabled={disabled || readonly}
                 onChange={e => {
                     const optionList = e.currentTarget.options;
@@ -129,13 +137,13 @@ function SelectWidget(props: WidgetProps) {
     }
 
     // Without an empty option, the browser shows the first option for a value that is not set
-    const isSet = enumOptions.some(opt => String(opt.value) === String(value));
-    const hasEmptyOption = !isSet || schema.default === undefined;
+    const chosenOption = findOption(value);
+    const hasEmptyOption = !chosenOption || schema.default === undefined;
     return (
         <HTMLSelect
             id={id}
             fill={true}
-            value={isSet ? String(value) : ""}
+            value={chosenOption ? toOptionValue(chosenOption.value) : ""}
             disabled={disabled || readonly}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(enumOptions[e.currentTarget.selectedIndex - (hasEmptyOption ? 1 : 0)]?.value)}
         >
