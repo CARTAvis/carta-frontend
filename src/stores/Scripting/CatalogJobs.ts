@@ -96,6 +96,7 @@ export function catalogDescriptionOf(catalogFileId: number): ScriptingCatalogDes
             filters[column] = text;
         }
     });
+    const isCountUnknown = (profileStore.isLoadingOntoImage || catalogStore.catalogRequests.isPending(catalogFileId)) && profileStore.rows.visibleRowCount === 0;
     return {
         catalogFileId,
         imageFileId: catalogStore.imageIdOf(catalogFileId) ?? null,
@@ -113,7 +114,8 @@ export function catalogDescriptionOf(catalogFileId: number): ScriptingCatalogDes
         maxRows: profileStore.isFileBasedCatalog ? profileStore.rows.rowLimit : profileStore.catalogInfo.dataSize,
         filters,
         // An online catalog holds every row, so it knows how many match at once.
-        numMatchingRows: profileStore.isFileBasedCatalog ? (profileStore.rows.filteredRowCount ?? null) : profileStore.rows.matchingRowCount,
+        // The backend says how many rows of a file match a new filter with the first of them.
+        numMatchingRows: profileStore.isFileBasedCatalog ? (isCountUnknown ? null : (profileStore.rows.filteredRowCount ?? null)) : profileStore.rows.matchingRowCount,
         overlay: imageOverlay ? {...imageOverlay, numDrawn: catalogStore.catalogCounts.get(catalogFileId) ?? 0} : null,
         style: rest,
         isLoading: profileStore.isLoadingOntoImage || catalogStore.catalogRequests.isPending(catalogFileId)
@@ -125,7 +127,7 @@ export function catalogDescriptionOf(catalogFileId: number): ScriptingCatalogDes
  *
  * @throws A `ScriptingError` when the catalog is busy.
  */
-function checkCatalogIdle(catalogFileId: number) {
+export function checkCatalogIdle(catalogFileId: number) {
     const {catalogStore, profileStore} = catalogOf(catalogFileId);
     if (profileStore.isLoadingOntoImage || catalogStore.catalogRequests.isPending(catalogFileId)) {
         throw new ScriptingError("catalog_busy", `Catalog ${catalogFileId} is reading rows`);
@@ -360,6 +362,9 @@ export class CatalogPlotJob extends ScriptingJob {
             for (const [column, text] of Object.entries(filters)) {
                 if (!profileStore.catalogControlHeader.has(column) || typeof text !== "string") {
                     throw new ScriptingError("invalid_settings", `The filter of "${column}" must be text, on a column of the catalog`);
+                }
+                if (text && !profileStore.getFilterConfig(column, text)) {
+                    throw new ScriptingError("invalid_settings", `"${text}" is not a filter for the column "${column}"`);
                 }
             }
         }

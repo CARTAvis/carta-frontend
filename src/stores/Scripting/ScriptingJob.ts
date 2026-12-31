@@ -16,7 +16,9 @@ export type ScriptingJobKind =
     | "catalogLoad"
     | "catalogPlot"
     | "catalogQuery"
-    | "vizierTableSearch";
+    | "vizierTableSearch"
+    | "catalogFilter"
+    | "catalogRows";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -56,6 +58,7 @@ export type ScriptingErrorCode =
     | "unknown_catalog"
     | "catalog_busy"
     | "catalog_closed"
+    | "catalog_changed"
     | "not_found"
     | "request_failed";
 

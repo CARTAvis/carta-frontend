@@ -110,6 +110,16 @@ export class InMemoryRowSource implements CatalogRowSource {
         return indices;
     }
 
+    /** Every row that passes the Active Query, in table order, as indices into {@link data}. The row limit does not apply. */
+    getPassingRows(): number[] {
+        const count = this.filterIndexMap.length;
+        if (this.sortedIndexMap.length === count) {
+            return this.sortedIndexMap;
+        }
+        const {sortColumn, sortingType} = this.activeQuery;
+        return getSortedIndexMap(this.table.catalogControlHeader, {columnName: sortColumn, sortingType}, getInitIndexMap(count), true, count, this.data);
+    }
+
     @action setRowLimit(rowLimit: number) {
         this.visibleRowCount = rowLimit;
     }
@@ -189,6 +199,8 @@ export class InMemoryRowSource implements CatalogRowSource {
             }
         });
         this.visibleRowCount = this.filterIndexMap.length;
+        // The earlier order has as many places as the rows that passed the earlier filters.
+        this.sortedIndexMap = getInitIndexMap(this.visibleRowCount);
         if (this.activeQuery.sortColumn !== null && this.activeQuery.sortingType !== null) {
             this.sortRows();
         }

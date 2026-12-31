@@ -143,10 +143,18 @@ export class CatalogStore {
             return;
         }
         const shouldSkipRequest = !profileStore.rows.isFetchingColumns && (profileStore.isLoadingOntoImage || !profileStore.shouldUpdateTableView || !profileStore.hasFilter);
-        if (shouldSkipRequest) {
+        if (!shouldSkipRequest) {
+            this.applyTableFilters(catalogFileId);
+        }
+    }
+
+    /** Ask for the rows that pass the filters in the table, also when the table has no filter any more. */
+    @action applyTableFilters(catalogFileId: number): void {
+        const profileStore = this.catalogProfileStores.get(catalogFileId);
+        const displayStore = this.getCatalogDisplayStore(catalogFileId);
+        if (!profileStore || !displayStore) {
             return;
         }
-
         this.clearSelectedRows(profileStore, displayStore);
         if (!this.shouldPreserveImageOverlayDuringColumnUpdate(profileStore, displayStore)) {
             this.removeImageOverlay(catalogFileId);
