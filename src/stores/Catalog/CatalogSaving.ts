@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 
 import {type WorkspaceCatalogSource} from "models";
 import {BackendService} from "services";
-import {toVotable} from "utilities";
+import {downloadBlob, toVotable} from "utilities";
 
 import {CatalogStore} from "./CatalogStore";
 import {InMemoryRowSource} from "./RowSource";
@@ -74,13 +74,7 @@ export function catalogFileNameOf(name: string): string {
 
 /** Downloads a catalog to the computer of the user. */
 export function downloadCatalog(catalog: CatalogToSave): void {
-    const url = URL.createObjectURL(new Blob([catalog.getContents() as BlobPart], {type: "application/x-votable+xml"}));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = catalogFileNameOf(catalog.name);
-    link.dispatchEvent(new MouseEvent("click"));
-    // The browser reads the file after the click.
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    downloadBlob(new Blob([catalog.getContents() as BlobPart], {type: "application/x-votable+xml"}), catalogFileNameOf(catalog.name));
 }
 
 /**

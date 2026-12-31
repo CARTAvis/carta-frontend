@@ -4,6 +4,7 @@ import {act, render} from "@testing-library/react";
 
 import {DragMode, InteractionMode, ZoomMode} from "enums";
 import {AppStore} from "stores";
+import * as exportUtilities from "utilities/export/export";
 
 import {ScatterPlotComponent} from "./ScatterPlotComponent";
 
@@ -43,20 +44,24 @@ test("exports the source overlay canvas from the mounted scatter container", () 
     container.querySelector(".scatter-plot-component")!.appendChild(overlayCanvas);
     componentRef.current!.onPlotRefUpdated({canvas: chartCanvas});
     const drawImage = rs.fn();
+    const blob = new Blob(["png"]);
     const appStore = rs.spyOn(AppStore, "Instance", "get").mockReturnValue({preferenceStore: {hasTransparentImageBackground: false}} as AppStore);
     const getContext = rs.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({fillRect: rs.fn(), drawImage} as unknown as CanvasRenderingContext2D);
-    const toBlob = rs.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(() => {});
+    const toBlob = rs.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(callback => callback(blob));
+    const downloadBlob = rs.spyOn(exportUtilities, "downloadBlob").mockImplementation(() => {});
 
     try {
         componentRef.current!.exportImage();
 
         expect(drawImage).toHaveBeenCalledWith(chartCanvas, 0, 0);
         expect(drawImage).toHaveBeenCalledWith(overlayCanvas, 0, 0);
+        expect(downloadBlob).toHaveBeenCalledWith(blob, expect.stringMatching(/^unknown-unknown-.*\.png$/), window);
     } finally {
         unmount();
         appStore.mockRestore();
         getContext.mockRestore();
         toBlob.mockRestore();
+        downloadBlob.mockRestore();
         window.ResizeObserver = originalResizeObserver;
         window.IntersectionObserver = originalIntersectionObserver;
     }

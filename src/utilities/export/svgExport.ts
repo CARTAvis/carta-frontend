@@ -1,3 +1,5 @@
+import {downloadBlob} from "./export";
+
 export const SVG_NS = "http://www.w3.org/2000/svg";
 const SVG_REFERENCE_ATTRIBUTES = new Set(["clip-path", "fill", "stroke", "filter", "mask", "marker", "marker-start", "marker-mid", "marker-end", "style", "cursor", "color-profile"]);
 const SVG_REFERENCE_SELECTOR = [...SVG_REFERENCE_ATTRIBUTES]
@@ -85,18 +87,6 @@ export function getSvgText(svgElement: SVGSVGElement): string {
 export function downloadSvg(svgElement: SVGSVGElement, filename: string): void {
     const blob = new Blob([getSvgText(svgElement)], {type: "image/svg+xml;charset=utf-8"});
     downloadBlob(blob, filename);
-}
-
-export function downloadBlob(blob: Blob, filename: string): void {
-    const link = document.createElement("a");
-    link.download = filename;
-    const url = URL.createObjectURL(blob);
-    link.href = url;
-    try {
-        link.click();
-    } finally {
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
 }
 
 export function createSvgElement(tag: string, attrs: Record<string, string | number>): SVGElement {

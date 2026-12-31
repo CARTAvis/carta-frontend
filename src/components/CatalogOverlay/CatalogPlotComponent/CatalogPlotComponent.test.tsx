@@ -7,6 +7,7 @@ import {CatalogOverlay, CatalogPlotType, DragMode, WorkspaceItemKind} from "enum
 import {type WorkspaceCatalogWidgetConfig} from "models";
 import {AppStore, CatalogStore, WidgetsStore, WorkspaceIdRegistry} from "stores";
 import {CatalogHistogramInteraction} from "utilities";
+import * as exportUtilities from "utilities/export/export";
 
 import {CatalogPlotComponent} from "./CatalogPlotComponent";
 
@@ -362,4 +363,18 @@ describe("CatalogPlotComponent linear fit", () => {
         expect(GSL.getFittingParameters).toHaveBeenCalledWith(new Float64Array([1, 2]), new Float64Array([2, 4]));
         expect(widgetStore.setFitting).toHaveBeenCalledWith(expect.objectContaining({slope: 1}));
     });
+});
+
+test("downloads a PNG file in the window of the plot, which can be popped out", () => {
+    const iframe = document.body.appendChild(document.createElement("iframe"));
+    const blob = new Blob(["png"]);
+    const canvas = iframe.contentWindow!.document.createElement("canvas");
+    rs.spyOn(canvas, "toBlob").mockImplementation(callback => callback(blob));
+    const downloadBlob = rs.spyOn(exportUtilities, "downloadBlob").mockImplementation(() => {});
+
+    (CatalogPlotComponent.prototype as any).downloadCanvasAsPng(canvas, "catalog", "histogram");
+
+    expect(downloadBlob).toHaveBeenCalledWith(blob, expect.stringMatching(/^catalog-histogram-.*\.png$/), iframe.contentWindow);
+    downloadBlob.mockRestore();
+    iframe.remove();
 });

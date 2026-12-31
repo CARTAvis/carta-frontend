@@ -136,6 +136,7 @@ import {
     CUSTOM_COLORMAP,
     type CustomColormap,
     Distinct,
+    downloadBlob,
     exportScreenshot,
     findNewReleases,
     getColorForTheme,
@@ -154,7 +155,7 @@ import {
     withServerSlashes
 } from "utilities";
 import * as Utils from "utilities";
-import {downloadBlob, downloadSvg} from "utilities/export/svgExport";
+import {downloadSvg} from "utilities/export/svgExport";
 import {histogramOf} from "utilities/histogram/histogram";
 import {RefusedRequestError} from "utilities/scripting/errors";
 

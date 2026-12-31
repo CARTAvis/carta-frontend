@@ -6,6 +6,7 @@ import {AppToaster} from "components/Shared";
 import {ImageType} from "enums/imageView";
 import {AppStore} from "stores";
 import {AxisPlaces} from "stores/Frame";
+import * as exportUtilities from "utilities/export/export";
 import * as svgExport from "utilities/export/imageViewSvgExport";
 import * as svgDownload from "utilities/export/svgExport";
 
@@ -97,7 +98,7 @@ describe("AppStore image export lifecycle", () => {
         expect(create).toHaveBeenCalledTimes(1);
         expect(click).toHaveBeenCalledTimes(1);
         expect(revoke).not.toHaveBeenCalled();
-        rs.advanceTimersByTime(1000);
+        rs.advanceTimersByTime(60000);
         expect(revoke).toHaveBeenCalledWith("blob:test");
         expect(store.isExportingImage).toBe(false);
     });
@@ -238,7 +239,7 @@ describe("AppStore image export lifecycle", () => {
         rs.spyOn(canvas, "toBlob").mockImplementation(callback => callback(new Blob(["png"])));
         rs.spyOn(imageView, "getImageViewCanvas").mockReturnValue(canvas);
         rs.spyOn(svgExport, "getImageViewSvg").mockReturnValue(null);
-        rs.spyOn(svgDownload, "downloadBlob").mockImplementation(() => {});
+        rs.spyOn(exportUtilities, "downloadBlob").mockImplementation(() => {});
         const ratios: number[] = [];
         rs.mocked(store.waitForExportData).mockImplementation(async () => {
             ratios.push(store.imageRatio);
