@@ -221,6 +221,43 @@ describe("readFrameSet", () => {
         expect(read([3, 9])).toBeNull();
     });
 
+    test.each([
+        ["a whole circle", 360, 181, 120, -1],
+        ["a whole circle of right ascensions", 360, 181, 120, -1, ["RA--", "DEC-"]],
+        ["a whole circle to the other side", 360, 181, 120, 1],
+        ["the part around the longitude 0", 40, 20, 0, -1],
+        ["the part around the longitude 180", 40, 20, 180, 1]
+    ])("converts the longitudes of %s back to pixels", (_, length, referencePixel, referenceValue, step, [longitude, latitude] = ["GLON", "GLAT"]) => {
+        const text = makeText([
+            "NAXIS   = 3",
+            `CTYPE1  = '${longitude}-CAR'`,
+            `CRPIX1  = ${referencePixel}`,
+            `CRVAL1  = ${referenceValue}`,
+            `CDELT1  = ${step}`,
+            `CTYPE2  = '${latitude}-CAR'`,
+            "CRPIX2  = 1",
+            "CRVAL2  = 0",
+            "CDELT2  = 1",
+            "CTYPE3  = 'FREQ'",
+            "CRPIX3  = 1",
+            "CRVAL3  = 1.0E9",
+            "CDELT3  = 1.0E6",
+            "CUNIT3  = 'Hz'"
+        ]);
+        const plane = AST.readPlaneFrameSet(text, [1, 3], [length, 5]);
+        // The first pixel of a whole circle has no position in AST, and the one beside it is at the end of the table.
+        for (let pixel = 2; pixel < length - 1; pixel++) {
+            const point = AST.transformPoint(plane, pixel, 2);
+            const expected = referenceValue + (pixel + 1 - referencePixel) * step;
+            // The same direction, also after whole turns
+            expect(Math.cos(point.x - radians(expected))).toBeCloseTo(1, 9);
+            const back = AST.transformPoint(plane, point.x, point.y, false);
+            expect(back.x).toBeCloseTo(pixel, 6);
+            expect(back.y).toBeCloseTo(2, 6);
+        }
+        AST.deleteObject(plane);
+    });
+
     test("takes the pixels of the other axes, which matter only if the axes depend on them", () => {
         const turned = [
             "NAXIS   = 3",

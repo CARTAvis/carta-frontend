@@ -167,14 +167,43 @@ export function readFrameSet(text: string | null | undefined, chosenAxes: number
     );
 }
 
+/**
+ * Lets the longitudes along an axis, in radians, go on where they jump by a whole turn, such as after 24 hours. A table with a jump cannot be
+ * converted back to pixels. Values without a position stay as they are.
+ */
+function removeTurns(longitudes: Float64Array) {
+    const turn = 2 * Math.PI;
+    let turns = 0;
+    let hasJump = false;
+    let previous = NaN;
+    let smallest = Infinity;
+    longitudes.forEach((value, i) => {
+        // AST has a very large number for a position that does not exist.
+        if (!(Math.abs(value) < 1e9)) {
+            return;
+        }
+        if (Math.abs(value - previous) >= Math.PI) {
+            turns -= Math.sign(value - previous);
+            hasJump = true;
+        }
+        previous = value;
+        longitudes[i] = value + turns * turn;
+        smallest = Math.min(smallest, longitudes[i]);
+    });
+    if (hasJump) {
+        // From 0 on, as people count them
+        const shift = Math.ceil(-smallest / turn) * turn;
+        longitudes.forEach((value, i) => (longitudes[i] = value + shift));
+    }
+}
+
 /** Returns the coordinate along one axis as a table, because a direction axis alone cannot be converted back to pixels. `pixelOf` gives the pixels of the other axes. */
 function tabulateAxis(frameSet: Ast.FrameSet, axis: number, sampleCount: number, pixelOf: (axis: number) => number): Ast.Mapping {
     const pixels = Array.from({length: frameSet.nin}, (_, i) => (i + 1 === axis ? new Float64Array(sampleCount).map((_, k) => k + 1) : new Float64Array(sampleCount).fill(pixelOf(i + 1))));
     const values = frameSet.tran(pixels)[axis - 1];
-    // A right ascension that passes 0 goes on after 24 hours.
-    const isCrossingZero = values.some((value, i) => i > 0 && value < 0 !== values[i - 1] < 0 && Math.abs(value - values[i - 1]) >= Math.PI);
-    if (isCrossingZero && /RA|LON/i.test(frameSet.get(`Symbol(${axis})`))) {
-        values.forEach((value, i) => (values[i] = value < 0 ? value + 2 * Math.PI : value));
+    // Not by its symbol, which is "RA", "l" or "Lambda"
+    if (getString(frameSet, `IsLonAxis(${axis})`) === "1") {
+        removeTurns(values);
     }
     return Ast.Mapping.lut(values, 1, 1);
 }
