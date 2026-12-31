@@ -38,7 +38,7 @@ export function configureAstOverlayWcs(wcs: AST.FrameSet, frame: FrameStore, set
         }
         const baseIndex = parseInt(AST.getString(wcs, "Nframe"), 10);
         AST.setI(wcs, "Base", baseIndex);
-        AST.setI(wcs, "Current", settings.isImgCoordinates ? baseIndex : currentIndex);
+        AST.setI(wcs, "Current", settings.isImgCoordinates && !frame.isMixedPlane ? baseIndex : currentIndex);
     }
 
     if (!(frame.isPVImage && frame.spectralAxis?.valid) && !(frame.isSwappedZ && frame.spectralAxis?.valid)) {
