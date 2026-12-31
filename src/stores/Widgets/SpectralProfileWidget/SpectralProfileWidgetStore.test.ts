@@ -1,8 +1,9 @@
-import {afterEach, describe, expect, type Mock, rs, test} from "@rstest/core";
+import {afterEach, beforeAll, describe, expect, type Mock, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import * as GSL from "gsl_wrapper";
 import {observable, runInAction} from "mobx";
 
+import {serveWasmFromDisk} from "../../../carta_wasm/loadForTests.testUtils";
 import {MomentSelectingMode, MultiProfileCategory, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SmoothingType, SpectralType, SpectralUnit, VelocityConvention} from "../../../enums";
 import {NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "../../../models/MomentDefinition/MomentDefinition";
 import {EXTRA_STATISTICS_TYPES, QUANTILE_STATISTICS_TYPES} from "../../../models/StatisticsDefinition/StatisticsDefinition";
@@ -671,6 +672,55 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         ]);
         expect(widgetStore.plotData?.fittingData?.x).toEqual([200, 220]);
         expect(Array.from(widgetStore.plotData?.fittingData?.y ?? [])).toEqual([4, 8]);
+    });
+
+    describe("with smoothing on a zoomed plot", () => {
+        const names = ["boxcarSmooth", "gaussianSmooth", "hanningSmooth", "decimation", "binning", "savitzkyGolaySmooth"] as const;
+        let wrapper: Record<string, (...args: unknown[]) => unknown>;
+
+        beforeAll(async () => {
+            // The module loads with the import.
+            serveWasmFromDisk();
+            wrapper = require("../../../carta_wasm/gsl_wrapper");
+            await require("../../../carta_wasm/module").onReady;
+        });
+
+        const createSmoothedStore = (type: SmoothingType) => {
+            names.forEach(name => (rs.spyOn(GSL, name) as Mock).mockImplementation((...args: unknown[]) => wrapper[name](...args)));
+            const {frame} = createWidgetStore();
+            frame.channelValues = Array.from({length: 16}, (_value, index) => index);
+            frame.channelSecondaryValues = frame.channelValues;
+            // The frame is not observable, so the store has to start with the new profile.
+            const profile = AppStore.Instance.spectralProfiles.get(7)?.get(0) as unknown as {getProfile: Mock};
+            profile.getProfile.mockReturnValue({progress: 1, values: Float32Array.from(frame.channelValues, x => x * x)});
+            const widgetStore = new SpectralProfileWidgetStore();
+            widgetStore.smoothingStore.setType(type);
+            return widgetStore;
+        };
+
+        test("bins the samples of the fit from the first channel of the profile", () => {
+            const widgetStore = createSmoothedStore(SmoothingType.BINNING);
+            widgetStore.smoothingStore.setBinWidth(4);
+            // The range starts and ends inside of a bin. The bins have the channels 4 to 7 and 8 to 11.
+            widgetStore.setXBounds(5, 10);
+            expect(Array.from(widgetStore.plotData?.fittingData?.x ?? [])).toEqual([5.5, 9.5]);
+            expect(Array.from(widgetStore.plotData?.fittingData?.y ?? [])).toEqual([31.5, 91.5]);
+            // No channel is in this range.
+            widgetStore.setXBounds(5.2, 5.8);
+            expect(widgetStore.plotData?.fittingData).toEqual({x: [], y: new Float64Array()});
+            widgetStore.dispose();
+        });
+
+        test.each([SmoothingType.BOXCAR, SmoothingType.GAUSSIAN, SmoothingType.HANNING, SmoothingType.BINNING, SmoothingType.SAVITZKY_GOLAY, SmoothingType.DECIMATION])("fits the plotted samples of %s smoothing", type => {
+            const widgetStore = createSmoothedStore(type);
+            widgetStore.setXBounds(5, 10);
+            const plotted = widgetStore.plotData?.smoothedData[0] ?? [];
+            const {x, y} = widgetStore.plotData?.fittingData ?? {};
+            expect(plotted.length).toBeGreaterThan(1);
+            expect(plotted.every(point => isFinite(point.y))).toBe(true);
+            expect([Array.from(x ?? []), Array.from(y ?? [])]).toEqual([plotted.map(point => point.x), plotted.map(point => point.y)]);
+            widgetStore.dispose();
+        });
     });
 
     test("applies the optional F_nu Jacobian consistently to plot data, statistics, fitting, labels, and export metadata", () => {
@@ -1497,6 +1547,42 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             frame.getRegion.mockReturnValue(undefined as never);
             widgetStore.selectMomentRegion(6);
             expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+        });
+
+        describe("when the image is matched or unmatched", () => {
+            const regionSetOf = (...regions: [regionId: number, modifiedTimestamp: number][]) => ({
+                focusedRegion: undefined,
+                regions: [[RegionId.CURSOR, 1], ...regions].map(([regionId, modifiedTimestamp]) => ({regionId, modifiedTimestamp, isClosedRegion: regionId !== RegionId.CURSOR, nameString: `Region ${regionId}`}))
+            });
+            /** An image with the regions 5 and 6, of which 5 is chosen */
+            const createMatchableStore = () => {
+                const {widgetStore, frame} = createFittingWidgetStore();
+                const image = observable({regionSet: regionSetOf([5, 50], [6, 60])});
+                Object.defineProperty(frame, "regionSet", {get: () => image.regionSet});
+                frame.getRegion.mockImplementation(((id: number) => image.regionSet.regions.find(({regionId}) => regionId === id)) as never);
+                // The first choice makes the store look up the regions above.
+                runInAction(() => widgetStore.selectMomentRegion(6));
+                runInAction(() => widgetStore.selectMomentRegion(5));
+                return {widgetStore, image};
+            };
+
+            test("makes the moment images from the copy of the chosen region", () => {
+                const {widgetStore, image} = createMatchableStore();
+                runInAction(() => (image.regionSet = regionSetOf([7, 60], [8, 50])));
+                expect([widgetStore.momentRegionId, widgetStore.isMomentRegionValid]).toEqual([8, true]);
+                runInAction(() => (image.regionSet = regionSetOf([9, 50], [10, 60])));
+                expect(widgetStore.momentRegionId).toBe(9);
+            });
+
+            test("uses the active region while the reference cannot show the chosen one", () => {
+                const {widgetStore, image} = createMatchableStore();
+                const own = image.regionSet;
+                runInAction(() => (image.regionSet = regionSetOf([7, 60])));
+                expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+                // The image gets its own region back when matching stops.
+                runInAction(() => (image.regionSet = own));
+                expect(widgetStore.momentRegionId).toBe(5);
+            });
         });
 
         test("saves the moment generator settings, with the region by its ID", () => {

@@ -92,6 +92,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed the region of the moment generator changing to Active when the image is matched or unmatched.
+* Fixed the fit of a zoomed and smoothed spectral profile, which used other samples than the plotted ones. The fit columns of an exported profile with Binning or Decimation were empty.
 * Fixed polarization files that could be merged before all of them were read. They keep the order of the selection, and the dialog names the files that cannot be read.
 * Fixed regions getting lost when an image is matched or unmatched, if they were made at the same moment, such as by an import. Lines and polylines also keep the width that their spatial profiles use.
 * Fixed the mean and RMS of smoothed spatial profiles along lines, which counted values outside the shown range. A profile without values shows N/A instead of 0, and an exported profile no longer has a pixel past the edge of the image.

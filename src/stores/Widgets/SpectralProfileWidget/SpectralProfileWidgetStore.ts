@@ -44,6 +44,7 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, ProfileFittingStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
+import type {FrameStore, RegionStore} from "stores/Frame";
 import {type MomentImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {addStatsTypes, type RequirementsMap, requirementsOfRegion, type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {RegionWidgetStore, type SpectralLine, SpectralProfileSelectionStore} from "stores/Widgets";
@@ -190,6 +191,9 @@ export class SpectralProfileWidgetStore
     readonly profileSelectionStore: SpectralProfileSelectionStore;
     readonly fittingStore: ProfileFittingStore;
 
+    /** The chosen region for the moment images, and the regions that it was found in */
+    private chosenMomentRegion: {region: RegionStore; regionSet: FrameStore["regionSet"] | undefined} | undefined;
+
     private readonly disposers: IReactionDisposer[] = [];
 
     /**
@@ -321,6 +325,27 @@ export class SpectralProfileWidgetStore
         const id = this.chosenMomentRegionId;
         return id > RegionId.CURSOR && this.effectiveFrame && !this.effectiveFrame.getRegion(id) ? RegionId.ACTIVE : id;
     }
+
+    /** Follows the chosen region for the moment images when the image is matched or unmatched. Its regions are then copies with new IDs. */
+    private followMomentRegion = () => {
+        const id = this.chosenMomentRegionId;
+        const frame = this.effectiveFrame;
+        const regionSet = frame?.regionSet;
+        const region = id > RegionId.CURSOR ? frame?.getRegion(id) : undefined;
+        if (region) {
+            this.chosenMomentRegion = {region, regionSet};
+            return;
+        }
+        const chosen = this.chosenMomentRegion;
+        if (chosen?.region.regionId !== id || regionSet === chosen.regionSet) {
+            return;
+        }
+        // A copy has the timestamp of its source.
+        const copy = regionSet?.regions?.find(({regionId, modifiedTimestamp}) => regionId > RegionId.CURSOR && modifiedTimestamp === chosen.region.modifiedTimestamp);
+        if (copy) {
+            this.selectMomentRegion(copy.regionId);
+        }
+    };
 
     @action setMomentRangeSelectingMode = (mode: MomentSelectingMode) => {
         if (mode) {
@@ -604,6 +629,8 @@ export class SpectralProfileWidgetStore
                 {fireImmediately: true}
             )
         );
+
+        this.disposers.push(autorun(() => this.followMomentRegion()));
 
         // Clear the fitting when the widget shows another profile. Do not clear it when more data of
         // the same profile arrives. Then the guesses that the user typed or that a workspace
@@ -1003,21 +1030,10 @@ export class SpectralProfileWidgetStore
 
         let fittingData: {x: number[]; y: Float32Array | Float64Array | undefined} | undefined;
         if (profiles.length === 1 && dataIndexes.length === 1) {
-            let x = this.convertObservedArrayToDisplay(profiles[0].channelValues).slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            const intensityValues = this.getDisplayIntensityValues(
-                profiles[0].data?.values,
-                profiles[0].intensityConfig,
-                isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit,
-                profiles[0].statsType,
-                profiles[0].isFluxDensityDerivedFromSum
-            );
-            let y: Float32Array | Float64Array | undefined = intensityValues?.slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            if (this.smoothingStore.type !== SmoothingType.NONE && y) {
-                const smoothedData = this.smoothingStore.getSmoothingValues(x, y);
-                x = Array.from(smoothedData.x);
-                y = smoothedData.y;
-            }
-            fittingData = {x: x, y: y};
+            // Fit the plotted samples, so that the model and the residual have the same x values as the profile.
+            // The smoothed samples cover the whole profile when no channel is in the zoomed range.
+            const samples = this.smoothingStore.type === SmoothingType.NONE || data[0].length === 0 ? data[0] : smoothedData[0];
+            fittingData = {x: samples.map(point => point.x), y: Float64Array.from(samples, point => point.y)};
         }
 
         let xMin: number | undefined = xBound.xMin;
