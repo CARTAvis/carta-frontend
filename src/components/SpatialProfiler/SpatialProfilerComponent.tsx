@@ -127,10 +127,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
             let yMin = Number.MAX_VALUE;
             let yMax = -Number.MAX_VALUE;
-            let yMean: number = 0;
-            let yRms: number = 0;
-            let ySmoothedMean: number = 0;
-            let ySmoothedRms: number = 0;
+            let ySmoothedMean: number = NaN;
+            let ySmoothedRms: number = NaN;
 
             // Variables for mean and RMS calculations
             const meanRms = new MeanRms();
@@ -189,7 +187,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     values[i] = {x, y};
                 }
             } else {
-                N = Math.floor(Math.min(xMax - xMin + 1, coordinateData.values.length));
+                // The range can end at the edge of the image, one past the last pixel.
+                const lastIndex = Math.min(xMax, coordinateData.values.length - 1);
+                N = lastIndex - xMin + 1;
                 if (N > 0) {
                     const xArray: number[] = new Array(coordinateData.values.length);
                     for (let i = 0; i < coordinateData.values.length; i++) {
@@ -224,14 +224,14 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                             }
                             fullResolutionValues[i] = {x, y: val};
                         }
-                        values = this.widgetStore.smoothingStore.getDecimatedPoint2DArray(xArray, coordinateData.values, decimationFactor, xMin, xMax);
+                        values = this.widgetStore.smoothingStore.getDecimatedPoint2DArray(xArray, coordinateData.values, decimationFactor, xMin, lastIndex);
                     }
-                    smoothingValues = this.widgetStore.smoothingStore.getSmoothingPoint2DArray(xArray, coordinateData.values, xMin, xMax);
+                    smoothingValues = this.widgetStore.smoothingStore.getSmoothingPoint2DArray(xArray, coordinateData.values, xMin, lastIndex);
                 }
             }
 
-            yMean = meanRms.result?.mean ?? 0;
-            yRms = meanRms.result?.rms ?? 0;
+            // NaN without any finite sample in the range
+            const {mean: yMean, rms: yRms} = meanRms.result ?? {mean: NaN, rms: NaN};
 
             if (yMin === Number.MAX_VALUE) {
                 yMin = 0;
@@ -246,9 +246,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             // Variables for smoothed mean and RMS calculations
             if (smoothingValues && this.widgetStore.smoothingStore.type !== SmoothingType.NONE) {
                 const smoothed = new MeanRms();
-                for (let i = 0; i < smoothingValues.length; i++) {
-                    const ySmoothed = smoothingValues[i].y;
-                    if (isFinite(ySmoothed)) {
+                for (const {x, y: ySmoothed} of smoothingValues) {
+                    if (x >= xMin && x <= xMax && isFinite(ySmoothed)) {
                         smoothed.add(ySmoothed);
                     }
                 }
@@ -508,6 +507,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         return formatNumber(value, (this.frame?.pixelValueDecimals(value) ?? 5) + 1);
     }
 
+    private static formatMeanRms(mean: number, rms: number): string {
+        return ` Mean/RMS: ${isFinite(mean) && isFinite(rms) ? `${formatNumber(mean, getPixelValueDecimals(mean, rms, 2) + 1)} / ${formatNumber(rms, 3)}` : "N/A"}`;
+    }
+
     private genProfilerInfo = (): string[] => {
         const profilerInfo: string[] = [];
         if (this.plotData) {
@@ -549,9 +552,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             }
             if (this.widgetStore.isMeanRmsVisible) {
                 if (this.widgetStore.smoothingStore.type === SmoothingType.NONE) {
-                    profilerInfo.push(` Mean/RMS: ${formatNumber(this.plotData.yMean, getPixelValueDecimals(this.plotData.yMean, this.plotData.yRms, 2) + 1) + " / " + formatNumber(this.plotData.yRms, 3)}`);
+                    profilerInfo.push(SpatialProfilerComponent.formatMeanRms(this.plotData.yMean, this.plotData.yRms));
                 } else if (!this.widgetStore.smoothingStore.isOverlayOn) {
-                    profilerInfo.push(` Mean/RMS: ${formatNumber(this.plotData.ySmoothedMean, getPixelValueDecimals(this.plotData.ySmoothedMean, this.plotData.ySmoothedRms, 2) + 1) + " / " + formatNumber(this.plotData.ySmoothedRms, 3)}`);
+                    profilerInfo.push(SpatialProfilerComponent.formatMeanRms(this.plotData.ySmoothedMean, this.plotData.ySmoothedRms));
                 }
             }
         }
@@ -711,8 +714,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     isMouseMove: true
                 });
 
-                if (widgetStore.isMeanRmsVisible && currentPlotData && isFinite(currentPlotData.yMean) && isFinite(currentPlotData.yRms)) {
-                    if (this.widgetStore.smoothingStore.type === SmoothingType.NONE) {
+                if (widgetStore.isMeanRmsVisible && currentPlotData) {
+                    const isSmoothed = this.widgetStore.smoothingStore.type !== SmoothingType.NONE;
+                    if (!isSmoothed && isFinite(currentPlotData.yMean) && isFinite(currentPlotData.yRms)) {
                         linePlotProps.markers.push({
                             value: currentPlotData.yMean,
                             id: "marker-mean",
@@ -731,7 +735,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                             opacity: 0.2,
                             color: appStore.isDarkTheme ? Colors.GREEN4 : Colors.GREEN2
                         });
-                    } else if (!this.widgetStore.smoothingStore.isOverlayOn) {
+                    } else if (isSmoothed && !this.widgetStore.smoothingStore.isOverlayOn && isFinite(currentPlotData.ySmoothedMean) && isFinite(currentPlotData.ySmoothedRms)) {
                         linePlotProps.markers.push({
                             value: currentPlotData.ySmoothedMean,
                             id: "marker-smoothed-mean",
