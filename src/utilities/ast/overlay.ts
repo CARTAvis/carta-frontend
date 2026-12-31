@@ -36,9 +36,13 @@ export function configureAstOverlayWcs(wcs: AST.FrameSet, frame: FrameStore, set
             AST.deleteObject(pixelFrame);
             AST.deleteObject(mapping);
         }
-        const baseIndex = parseInt(AST.getString(wcs, "Nframe"), 10);
-        AST.setI(wcs, "Base", baseIndex);
-        AST.setI(wcs, "Current", settings.isImgCoordinates && !frame.isMixedPlane ? baseIndex : currentIndex);
+        AST.setI(wcs, "Base", parseInt(AST.getString(wcs, "Nframe"), 10));
+        AST.setI(wcs, "Current", currentIndex);
+    }
+
+    if (settings.isImgCoordinates && !frame.isNormalImage) {
+        // These images keep their world coordinates for calculations in any system. The first frame has the pixels.
+        AST.setI(wcs, "Current", 1);
     }
 
     if (!(frame.isPVImage && frame.spectralAxis?.valid) && !(frame.isSwappedZ && frame.spectralAxis?.valid)) {
@@ -58,8 +62,10 @@ export function configureAstOverlayWcs(wcs: AST.FrameSet, frame: FrameStore, set
         AST.set(wcs, `Format(1)=${axis1.format}, Format(2)=${axis2.format}, Unit(1)=${settings.labels.hasCustomText ? '""' : axis1.unit}, Unit(2)=${settings.labels.hasCustomText ? '""' : axis2.unit}`);
     }
     if (settings.labels.hasCustomText) AST.set(wcs, 'Unit(1)="", Unit(2)=""');
-    // On one line, because the second line of a date would cover the title of the axis
-    frame.timeOrigins?.forEach((origin, i) => origin && AST.set(wcs, `Format(${i + 1})=iso.${origin.digits}T`));
+    if (settings.isWcsCoordinates) {
+        // On one line, because the second line of a date would cover the title of the axis
+        frame.timeOrigins?.forEach((origin, i) => origin && AST.set(wcs, `Format(${i + 1})=iso.${origin.digits}T`));
+    }
 }
 
 export function getAstOverlayStyle(style: string, frame: FrameStore, settings: OverlaySettings, titleSource: {filename: string; titleCustomText?: string}): string {
@@ -69,8 +75,10 @@ export function getAstOverlayStyle(style: string, frame: FrameStore, settings: O
     if (frame.isOffsetCoord) style += ", LabelUnits=1";
     // The label has the unit of the file, if it names one.
     if (frame.isSwappedZ && !frame.spectralType) style += `, LabelUnits(${frame.spectral})=0`;
-    // Every date is complete, because AST can leave out the hour of the next ones.
-    frame.timeOrigins?.forEach((origin, i) => (style += origin ? `, LabelUnits(${i + 1})=0, Abbrev(${i + 1})=0` : ""));
+    if (settings.isWcsCoordinates) {
+        // Every date is complete, because AST can leave out the hour of the next ones.
+        frame.timeOrigins?.forEach((origin, i) => (style += origin ? `, LabelUnits(${i + 1})=0, Abbrev(${i + 1})=0` : ""));
+    }
     return style;
 }
 

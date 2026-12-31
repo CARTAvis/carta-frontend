@@ -249,16 +249,18 @@ export class OverlayGlobalSettings {
 
         const labelFrameSet = frame?.isOffsetCoord ? (frame?.wcsInfoOffset ?? frame?.wcsInfo) : frame?.wcsInfo;
         if (!AppStore.Instance.overlaySettings.labels?.hasCustomText && labelFrameSet) {
+            // The frame set of these images stays in world coordinates.
+            const hasPixelLabels = this.system === SystemType.Image && !frame?.isNormalImage;
             const symbolX = AST.getString(labelFrameSet, "Symbol(1)");
             const symbolY = AST.getString(labelFrameSet, "Symbol(2)");
-            const labelX = AST.getString(labelFrameSet, "Label(1)");
-            const labelY = AST.getString(labelFrameSet, "Label(2)");
-            const hasUnitX = AST.getString(labelFrameSet, "Unit(1)") !== "";
-            const hasUnitY = AST.getString(labelFrameSet, "Unit(2)") !== "";
+            const labelX = hasPixelLabels ? "X coordinate" : AST.getString(labelFrameSet, "Label(1)");
+            const labelY = hasPixelLabels ? "Y coordinate" : AST.getString(labelFrameSet, "Label(2)");
+            const hasUnitX = !hasPixelLabels && AST.getString(labelFrameSet, "Unit(1)") !== "";
+            const hasUnitY = !hasPixelLabels && AST.getString(labelFrameSet, "Unit(2)") !== "";
 
             // The system belongs to all images. An image without world coordinates shows pixels in any system.
             const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && !frame?.isMixedPlane && (this.explicitSystem === undefined || !frame?.isValidWcs);
-            const isSysPixel = hasPixelAxes || this.explicitSystem === SystemType.Image;
+            const isSysPixel = hasPixelAxes || this.system === SystemType.Image;
             const getSystemName = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean, explicitSystem: SystemType) => {
                 if (isSysPixel) {
                     return hasUnit ? "" : " (pixel)";
@@ -1811,11 +1813,11 @@ export class OverlaySettings {
     }
 
     @computed get isWcsCoordinates() {
-        return this.global.explicitSystem !== SystemType.Image;
+        return this.global.system !== SystemType.Image;
     }
 
     @computed get isImgCoordinates() {
-        return this.global.explicitSystem === SystemType.Image;
+        return this.global.system === SystemType.Image;
     }
 }
 

@@ -4,10 +4,6 @@ import * as AST from "ast_wrapper";
 import {ImageType, SkyRefIs} from "enums/imageView";
 import {configureAstOverlayWcs, getAstOverlayStyle, plotAstOverlay} from "utilities/ast/overlay";
 
-import {loadAst} from "../../ast_wrapper/readCards.testUtils";
-import {nativeFrameSetOf} from "../../ast_wrapper/realAst.testUtils";
-import * as RealAST from "../../ast_wrapper/wrapper";
-
 import {renderAstOverlayToSvg} from "./astSvgExport";
 
 rs.mock("ast_wrapper", () => ({...rs.requireActual("ast_wrapper"), setCanvas: rs.fn(), plot: rs.fn()}));
@@ -15,7 +11,6 @@ rs.mock("ast_wrapper", () => ({...rs.requireActual("ast_wrapper"), setCanvas: rs
 describe("AST export coordinate parity", () => {
     let frame: any;
     let settings: any;
-    beforeAll(loadAst);
     beforeEach(() => {
         rs.clearAllMocks();
         rs.mocked(AST.getLastErrorMessage).mockReturnValue("");
@@ -26,6 +21,7 @@ describe("AST export coordinate parity", () => {
             aspectRatio: 1,
             effectiveZoomLevel: {x: 1, y: 1},
             isValidWcs: true,
+            isNormalImage: true,
             dirX: 1,
             dirY: 2,
             dirXLabel: "RA",
@@ -47,29 +43,8 @@ describe("AST export coordinate parity", () => {
         settings.isWcsCoordinates = !isImgCoordinates;
         configureAstOverlayWcs(1 as never, frame, settings, 2);
         expect(AST.setI).toHaveBeenCalledWith(1, "Base", 9);
-        expect(AST.setI).toHaveBeenCalledWith(1, "Current", isImgCoordinates ? 9 : 2);
-    });
-
-    test("shows the dates of a waterfall also while the system is Image", () => {
-        const cards = ["NAXIS   = 2", "NAXIS1  = 10", "NAXIS2  = 10", "CTYPE1  = 'FREQ'", "CUNIT1  = 'Hz'", "CRPIX1  = 1", "CRVAL1  = 1E9", "CDELT1  = 1E6", "CTYPE2  = 'TIME'", "CUNIT2  = 's'", "CRPIX2  = 1", "CRVAL2  = 0", "CDELT2  = 10"];
-        const timeOrigins = [undefined, {zeroMjd: 60000, unit: "s", digits: 0}];
-        const wcs = RealAST.readPlaneFrameSet(nativeFrameSetOf(cards), [1, 2], [10, 10], new Map(), timeOrigins)!;
-        const {getString, setI, set, addFrame, scaleMap2D} = RealAST;
-        const frameOf = RealAST.frame;
-        rs.mocked(AST.getString).mockImplementation(getString);
-        rs.mocked(AST.setI).mockImplementation(setI);
-        rs.mocked(AST.set).mockImplementation(set);
-        rs.mocked(AST.addFrame).mockImplementation(addFrame);
-        rs.mocked(AST.scaleMap2D).mockImplementation(scaleMap2D);
-        rs.mocked(AST.frame).mockImplementation(frameOf);
-        try {
-            Object.assign(frame, {hasSquarePixels: false, isValidWcs: false, isMixedPlane: true, timeOrigins});
-            Object.assign(settings, {isImgCoordinates: true, isWcsCoordinates: false});
-            configureAstOverlayWcs(wcs as never, frame, settings, 2);
-            expect(RealAST.format(wcs, 2, 60)).toBe("2023-02-25T00:01:00");
-        } finally {
-            [AST.getString, AST.setI, AST.set, AST.addFrame, AST.scaleMap2D, AST.frame].forEach(mock => rs.mocked(mock as any).mockReset());
-        }
+        // The added frame has scaled pixels. The current one has the offset coordinates, also those in pixels.
+        expect(rs.mocked(AST.setI).mock.calls.at(-1)).toEqual([1, "Current", 2]);
     });
 
     test("applies offset formatting after explicit coordinate formats", () => {

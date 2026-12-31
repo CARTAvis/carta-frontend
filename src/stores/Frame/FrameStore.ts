@@ -2166,6 +2166,8 @@ export class FrameStore {
                 const explicitSystem = overlaySettings?.global?.explicitSystem;
                 this.updateWcsSystem(formatStringX, formatStyingY, explicitSystem);
                 getNumberFormat();
+                // Without a sky image there is no explicit system, but the other images still change to pixels.
+                void overlaySettings?.isImgCoordinates;
                 // Show the cursor in the new system and format without waiting for the cursor to move.
                 untracked(() => this.refreshCursorInfo());
             })
@@ -2713,7 +2715,7 @@ export class FrameStore {
         let cursorPosWCS, cursorPosFormatted;
         let precisionX = 0;
         let precisionY = 0;
-        if (((this.isValidWcs || this.isYX) && AppStore.Instance.overlaySettings.isWcsCoordinates) || !this.isNormalImage) {
+        if (AppStore.Instance.overlaySettings.isWcsCoordinates && (this.isValidWcs || this.isYX || !this.isNormalImage)) {
             // We need to compare X and Y coordinates in both directions
             // to avoid a confusing drop in precision at rounding threshold
             const offsetBlock = [

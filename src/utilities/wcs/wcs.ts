@@ -314,7 +314,10 @@ export function getFormattedWCSPoint(astTransform: AST.FrameSet | null, pixelCoo
 /** Converts an image coordinate to a world coordinate in radians. Returns null when the point has no world coordinate. */
 export function getUnformattedWCSPoint(astTransform: AST.FrameSet | null, pixelCoords: Point2D) {
     if (astTransform) {
-        if (OverlaySettings.Instance.isImgCoordinates) {
+        const isImgCoordinates = OverlaySettings.Instance.isImgCoordinates;
+        // A PV image, for example, stays in world coordinates.
+        const currentIndex = isImgCoordinates ? parseInt(AST.getString(astTransform, "Current"), 10) : undefined;
+        if (isImgCoordinates) {
             // need second frame(WCS frame) in the frame to get WCS point
             AST.setI(astTransform, "Current", 2);
         }
@@ -322,8 +325,8 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet | null, pixelC
         const pointWCS = transformPoint(astTransform, pixelCoords);
         const normVals = AST.normalizeCoordinates(astTransform, pointWCS.x, pointWCS.y);
 
-        if (OverlaySettings.Instance.isImgCoordinates) {
-            AST.setI(astTransform, "Current", 1);
+        if (currentIndex !== undefined) {
+            AST.setI(astTransform, "Current", currentIndex);
         }
 
         if (!isAstBadPoint(normVals)) {
