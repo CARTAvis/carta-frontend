@@ -3809,6 +3809,7 @@ export class FrameStore {
         if (frame.spatialReference === this) {
             frame.clearSpatialReference();
         }
+        const isSameReference = this.spatialReference === frame;
         // Matching to the same reference again does not compute `spatialTransform` again, so its last valid result stays
         if (this.spatialReference !== frame) {
             this.spatialReference?.removeSecondarySpatialImage(this);
@@ -3884,13 +3885,15 @@ export class FrameStore {
             frame.setOffsetCenter(offsetCenter.x, offsetCenter.y);
         }
 
-        const removedRegionNum = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
-        // Remove old regions after migration
+        const hiddenRegions = this.spatialReference.frameRegionSet.migrateRegionsFromExistingSet(this.frameRegionSet, this.spatialTransformAST, true);
+        // Remove old regions after migration. The regions that the reference cannot show stay here, and are shown again after the image is unmatched.
         for (const region of this.frameRegionSet.regions) {
-            this.frameRegionSet.deleteRegion(region);
+            if (!hiddenRegions.includes(region)) {
+                this.frameRegionSet.deleteRegion(region);
+            }
         }
-        if (removedRegionNum > 0) {
-            AppToaster.show(WarningToast(`${removedRegionNum} region(s) of ${this.filename} were removed, because the reference image ${frame.filename} cannot show them.`));
+        if (hiddenRegions.length > 0 && !isSameReference) {
+            AppToaster.show(WarningToast(`${hiddenRegions.length} region(s) of ${this.filename} are hidden until it is unmatched, because the reference image ${frame.filename} cannot show them.`));
         }
 
         AppStore.Instance.widgetsStore.removeRegionsFromRegionWidgetsByFrame(this.frameInfo.fileId);
@@ -3909,7 +3912,10 @@ export class FrameStore {
         if (this.spatialReference) {
             if (this.spatialTransform && this.spatialTransformAST) {
                 if (shouldMoveRegions) {
-                    this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+                    const hiddenRegions = this.frameRegionSet.migrateRegionsFromExistingSet(this.spatialReference.frameRegionSet, this.spatialTransformAST);
+                    if (hiddenRegions.length > 0) {
+                        AppToaster.show(WarningToast(`${hiddenRegions.length} region(s) of ${this.spatialReference.filename} were not copied to ${this.filename}, because it cannot show them.`));
+                    }
                 }
                 this.center = this.spatialTransform.transformCoordinate(this.spatialReference.center, false);
                 // Keep the angular size of the view if the pixel sizes are different
