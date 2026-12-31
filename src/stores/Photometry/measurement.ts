@@ -9,13 +9,26 @@ import {basicStatistic, type BasicValues, basicValuesOf} from "utilities/statist
 
 export enum PhotometryMethod {
     PointSource = "point-source",
+    /** The sum in the region, with errors and a background */
+    Aperture = "aperture",
     Statistics = "statistics"
 }
 
-/** What can be drawn of the statistics of a region */
+/** Point source if all images have a beam, and else Aperture */
+export const AUTOMATIC_METHOD = "automatic";
+
+export const METHOD_LABELS: Record<PhotometryMethod.PointSource | PhotometryMethod.Aperture, string> = {
+    [PhotometryMethod.PointSource]: "Point source",
+    [PhotometryMethod.Aperture]: "Aperture"
+};
+
+/** Whether the values of a method have errors */
+export function hasErrors(method: PhotometryMethod): boolean {
+    return method !== PhotometryMethod.Statistics;
+}
+
+/** What can be drawn of the statistics of a region. The method Aperture gives the sum. */
 export const REGION_STATISTICS: readonly {value: CARTA.StatsType; label: string}[] = [
-    {value: CARTA.StatsType.FluxDensity, label: "Flux density"},
-    {value: CARTA.StatsType.Sum, label: "Sum"},
     {value: CARTA.StatsType.Mean, label: "Mean"},
     {value: CARTA.StatsType.Max, label: "Maximum"}
 ];
@@ -30,6 +43,38 @@ export const MAX_FIT_RADIUS = 2;
 export type NoiseRing = readonly [inner: number, outer: number];
 export const DEFAULT_NOISE_RING: NoiseRing = [2, 5];
 export const MAX_NOISE_RADIUS = 20;
+
+/** Where the background of an aperture comes from. Without one, the ring gives only the noise. */
+export type ApertureBackground = "ring" | "region" | "none";
+export const APERTURE_BACKGROUNDS: readonly ApertureBackground[] = ["ring", "region", "none"];
+
+/** Where the ring around an aperture begins and ends, in sizes of the region. The backend makes this one wider if it needs that for the area of 20 beams. */
+export const DEFAULT_BACKGROUND_RING: NoiseRing = [1.5, 2.5];
+export const MAX_BACKGROUND_RADIUS = 20;
+
+export function isBackgroundRing([inner, outer]: NoiseRing): boolean {
+    return inner >= 1 && inner < outer && outer <= MAX_BACKGROUND_RADIUS;
+}
+
+/** Whether all images have a beam. The usual method and the usual background depend on it. */
+export function haveBeams(elements: readonly TimeSeriesElement[]): boolean {
+    return elements.every(({frame}) => !!frame.frameInfo.beamTable?.length);
+}
+
+/** What only the method Aperture has */
+export interface ApertureSettings {
+    /** Undefined for the usual ring */
+    ring?: NoiseRing;
+    /** The background that the user drew, in place of a ring */
+    region?: RegionOfImage;
+    statistic: CARTA.BackgroundStatistic;
+    isSubtracted: boolean;
+    /** Electrons for one unit of the image */
+    gain?: number;
+}
+
+/** The radius of the aperture of a point, in FWHM of the beam */
+export const POINT_APERTURE_RADIUS = 1.5;
 
 /** The backend takes no more regions near a source. */
 export const MAX_NEARBY_REGIONS = 50;
@@ -51,6 +96,12 @@ const MAX_FREQUENCY_DIFFERENCE = 0.01;
 const MAX_RESIDUAL_RATIO = 1.5;
 const MAX_RESIDUAL_PART = 0.02;
 const NO_SINGLE_POINT = "source does not look like a single point, so its value can be wrong. There may be another source nearby, which you can choose in the settings, the position may be wrong, or the source may be extended.";
+/** A level that is farther from 0, in its errors, is more than noise. */
+const MAX_LEVEL_SIGMA = 3;
+/** Rounding makes a whole aperture a little smaller. */
+const WHOLE_COVERAGE = 1 - 1e-6;
+const CUT_APERTURE = "a part of the aperture is outside of the image or has no values, so the sum is too low.";
+const SAME_VALUES = "most pixels of the background have the same value, so their median can be wrong. Choose the statistic Mean in the settings.";
 /** A warning names so many times at most. */
 const MAX_LISTED_TIMES = 3;
 /** The backend takes the position from times with this S/N or more. */
@@ -113,8 +164,10 @@ export interface PhotometrySettings {
     /** What is near a point source: points are other sources, and the pixels of the others are left out. */
     nearbyRegions: readonly RegionOfImage[];
     isBackgroundFitted: boolean;
-    /** Whether the backend finds the position of a point source in the region. If not, it is the center of the region. */
+    /** Whether the backend finds the position of the source in the region. If not, it is the center of the region. */
     isPositionFitted: boolean;
+    /** Needed for the method Aperture */
+    aperture?: ApertureSettings;
 }
 
 /**
@@ -125,7 +178,7 @@ export interface PhotometrySettings {
  */
 export function calculationOf(
     elements: readonly TimeSeriesElement[],
-    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, isPositionFitted}: PhotometrySettings,
+    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, isPositionFitted, aperture}: PhotometrySettings,
     channelOf: (frame: FrameStore) => number = frame => frame.requiredChannel
 ): {images: ImageOfRequest[]; message: CARTA.LightCurveCalculation.$Properties; key: string} {
     const images: ImageOfRequest[] = [];
@@ -148,7 +201,22 @@ export function calculationOf(
     // The nearby points are found too, also if the source is at a known point.
     const isSearched = isPositionFitted && (canFitPosition(region) || nearbyRegions.some(nearby => !canFitPosition(nearby.region)));
     const nearby = nearbyRegions.map(({region, owner}) => regionShapeMessageOf(region, owner));
-    const method = chosenMethod === PhotometryMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isSearched, nearbyRegions: nearby}} : {statistics: {}};
+    const method: Pick<CARTA.LightCurveCalculation.$Properties, "pointSource" | "aperture" | "statistics"> =
+        chosenMethod === PhotometryMethod.PointSource
+            ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isSearched, nearbyRegions: nearby}}
+            : chosenMethod === PhotometryMethod.Aperture && aperture
+              ? {
+                    aperture: {
+                        ...(aperture.region ? {backgroundRegion: regionShapeMessageOf(aperture.region.region, aperture.region.owner)} : aperture.ring ? {backgroundRing: {min: aperture.ring[0], max: aperture.ring[1]}} : {}),
+                        backgroundStatistic: aperture.statistic,
+                        isBackgroundSubtracted: aperture.isSubtracted,
+                        isPositionFitted: isPositionFitted && canFitPosition(region),
+                        // A point has no pixels to leave out.
+                        leftOutRegions: nearbyRegions.filter(({region}) => canFitPosition(region)).map(({region, owner}) => regionShapeMessageOf(region, owner)),
+                        ...(aperture.gain === undefined ? {} : {gain: aperture.gain})
+                    }
+                }
+              : {statistics: {}};
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
 }
 
@@ -229,6 +297,14 @@ export function sampleOf(element: TimeSeriesElement, measurement: Measurement | 
         const scaled = withoutJanskyPrefix(1, info?.imageUnit ?? "");
         return {...sample, value: (peak ?? NaN) * scaled.value, error: peakError == null ? undefined : peakError * scaled.value, unit: scaled.unit};
     }
+    if (point.aperture) {
+        const {flux, fluxError, sum, sumError} = point.aperture;
+        if (flux != null) {
+            return {...sample, value: flux, error: fluxError ?? undefined, unit: "Jy"};
+        }
+        const scaled = withoutJanskyPrefix(1, info?.imageUnit ?? "");
+        return {...sample, value: (sum ?? NaN) * scaled.value, error: sumError == null ? undefined : sumError * scaled.value, unit: scaled.unit};
+    }
     const ownUnit = ownUnitOf(coordinate);
     const isFlux = statistic === CARTA.StatsType.FluxDensity;
     const statistics = point.statistics ? basicValuesOf(point.statistics as CARTA.BasicStatistics) : undefined;
@@ -256,11 +332,19 @@ const ONE_BAND: BandReader = {
 /**
  * Returns what can make the measured values wrong or misleading, for the user.
  *
- * @param position - of a point source, if the backend looked for it
+ * @param position - of the source, if the backend looked for it
  * @param textOf - writes the times in the text
  * @param bands - the default is one band for all
+ * @param aperture - needed for the method Aperture
  */
-export function measurementWarningsOf(method: PhotometryMethod, samples: readonly PhotometrySample[], position?: LightCurvePosition, textOf: TimeWriter = timeTextOf, {frequencyOf, bandOf}: BandReader = ONE_BAND): string[] {
+export function measurementWarningsOf(
+    method: PhotometryMethod,
+    samples: readonly PhotometrySample[],
+    position?: LightCurvePosition,
+    textOf: TimeWriter = timeTextOf,
+    {frequencyOf, bandOf}: BandReader = ONE_BAND,
+    aperture?: ApertureSettings
+): string[] {
     const measured = samples.filter(({value}) => value !== undefined);
     const warnings: string[] = [];
     const warn = (samplesOfWarning: readonly PhotometrySample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, textOf)));
@@ -293,9 +377,9 @@ export function measurementWarningsOf(method: PhotometryMethod, samples: readonl
         measured.filter(({info}) => !!info?.isPlacedByPixels),
         times => `${times} without coordinates of the sky. The same pixels are measured.`
     );
-    if (method === PhotometryMethod.PointSource) {
-        // It has no position if the region is a point.
-        if (position?.position && !position.usedCount) {
+    if (hasErrors(method)) {
+        // It has no position if the region is a point. Without a value, another warning says why.
+        if (measured.length && position?.position && !position.usedCount) {
             warnings.push(`No source in the region is bright enough to find its position, with S/N of ${LEAST_POSITION_SNR} at one time or more. The center of the region is used.`);
         }
         const faintCount = position?.nearbySources?.filter(({usedCount}) => !usedCount).length;
@@ -307,11 +391,35 @@ export function measurementWarningsOf(method: PhotometryMethod, samples: readonl
             warnings.push(`${timesText(position.otherCount)} with the brightest source at another place in the region. The curve is that of the common position.`);
         }
         warn(measured.filter(hasMuchLeft), times => `At ${times}, the ${NO_SINGLE_POINT}`);
+        warn(measured.filter(isApertureCut), times => `At ${times}, ${CUT_APERTURE}`);
+        if (aperture?.statistic === CARTA.BackgroundStatistic.BACKGROUND_MEDIAN) {
+            warn(
+                measured.filter(({point}) => !!point?.aperture?.hasSameValues),
+                times => `At ${times}, ${SAME_VALUES}`
+            );
+        }
+        if (aperture && !aperture.isSubtracted) {
+            const sigmaOf = ({point}: PhotometrySample) => (point?.aperture?.backgroundError ? (point.aperture.background ?? 0) / point.aperture.backgroundError : 0);
+            const levelText = (side: string, meaning: string) => (times: string) => `At ${times}, the level around the aperture is ${side} 0 by more than ${MAX_LEVEL_SIGMA} times its error, and is still in the sum. ${meaning}`;
+            warn(
+                measured.filter(sample => sigmaOf(sample) > MAX_LEVEL_SIGMA),
+                levelText("above", "Take a background out in the settings, unless it belongs to the source.")
+            );
+            warn(
+                measured.filter(sample => sigmaOf(sample) < -MAX_LEVEL_SIGMA),
+                levelText("below", "Some of the brightness can be missing, as in an image of an interferometer without short baselines.")
+            );
+        }
         warn(
-            measured.filter(({error}) => error === undefined),
+            measured.filter(({error, point}) => error === undefined && !(point?.aperture?.rms === 0)),
             times => `${times} without an error, because there are too few pixels around the source.`
         );
-    } else {
+        // In images with a beam, the noise is not that of photons.
+        if (aperture && aperture.gain === undefined && measured.some(({point}) => !point?.beam?.majorAxis)) {
+            warnings.push("Without a gain, the errors do not have the noise of the photons of the source, so they are too small for a bright source. Type the gain in the settings.");
+        }
+    }
+    if (method !== PhotometryMethod.PointSource) {
         const beams = measured.flatMap(({point}) => (point?.beam?.majorAxis ? [point.beam.majorAxis * (point.beam.minorAxis ?? 0)] : []));
         const [smallest, largest] = rangeOf(beams);
         if (largest > 1.2 * smallest) {
@@ -344,6 +452,11 @@ export function hasMuchLeft({point}: PhotometrySample): boolean {
     return residualRatio != null && rms != null && residualRatio > MAX_RESIDUAL_RATIO && residualRatio * rms > MAX_RESIDUAL_PART * Math.abs(peak ?? 0);
 }
 
+/** Whether some pixels of an aperture have no value */
+function isApertureCut({point}: PhotometrySample): boolean {
+    return (point?.aperture?.coverage ?? 1) < WHOLE_COVERAGE;
+}
+
 /** What the user should know about one value, or why there is none. Undefined if it is as it should be */
 export function noteOf(sample: PhotometrySample): string | undefined {
     if (sample.value === undefined) {
@@ -352,7 +465,7 @@ export function noteOf(sample: PhotometrySample): string | undefined {
     if (sample.isOutdated) {
         return "This value is from before the last change, until the new measurement is done.";
     }
-    return hasMuchLeft(sample) ? `The ${NO_SINGLE_POINT}` : undefined;
+    return hasMuchLeft(sample) ? `The ${NO_SINGLE_POINT}` : isApertureCut(sample) ? `A${CUT_APERTURE.slice(1)}` : undefined;
 }
 
 /** Whether a region has an inside, or is a point. The backend measures no annotation. */

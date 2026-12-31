@@ -4,7 +4,7 @@ import {observer} from "mobx-react";
 
 import {PointShapeIcon} from "components/Shared/LinePlot/PointShapeIcon";
 import {OptionalNumberInputComponent} from "components/Shared/OptionalNumberInput/OptionalNumberInputComponent";
-import {keyOfElement, PhotometryMethod, type PhotometrySample} from "stores/Photometry/measurement";
+import {hasErrors, keyOfElement, type PhotometrySample} from "stores/Photometry/measurement";
 import {TimeSeriesStore} from "stores/TimeSeriesStore/TimeSeriesStore";
 import type {PhotometryWidgetStore} from "stores/Widgets";
 import {getColorForTheme, toFixed} from "utilities";
@@ -25,7 +25,6 @@ export const PhotometryImagesComponent = observer(({widgetStore}: {widgetStore: 
     const {photometry, source, bands} = widgetStore;
     const {measuredElements, currentMeasuredIndex} = TimeSeriesStore.Instance;
     const current = measuredElements.at(currentMeasuredIndex < 0 ? measuredElements.length : currentMeasuredIndex);
-    const isPointSource = source.method === PhotometryMethod.PointSource;
 
     /** What the rows can be sorted by, other than the time */
     const sortValues: Record<string, (sample: PhotometrySample) => number | undefined> = {
@@ -84,7 +83,7 @@ export const PhotometryImagesComponent = observer(({widgetStore}: {widgetStore: 
                   }
               ]
             : []),
-        ...(source.isBackgroundFitted ? numbers("background", "Background", sample => levelOf(sample, "background")) : []),
+        ...(source.hasLevel ? numbers("background", "Background", sample => levelOf(sample, "background")) : []),
         ...numbers("noise", "Noise", sample => levelOf(sample, "rms")),
         ...(bands.length > 1
             ? [
@@ -108,7 +107,7 @@ export const PhotometryImagesComponent = observer(({widgetStore}: {widgetStore: 
                   }
               ]
             : []),
-        ...(isPointSource
+        ...(hasErrors(source.method)
             ? [
                   {
                       id: "calibration",

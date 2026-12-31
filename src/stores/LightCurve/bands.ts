@@ -73,7 +73,8 @@ export interface Band {
 /** The values of the header of each image, by their names. All times of a cube have the same header. */
 const HEADERS = new WeakMap<object, Map<string, string>>();
 
-function headerValueOf({frame}: TimeSeriesElement, keyword: string): string {
+/** Empty for an image without the keyword */
+export function headerValueOf({frame}: TimeSeriesElement, keyword: string): string {
     const entries = frame.frameInfo.fileInfoExtended.headerEntries ?? [];
     let header = HEADERS.get(entries);
     if (!header) {

@@ -7,7 +7,7 @@ import {OptionalNumberInputComponent} from "components/Shared/OptionalNumberInpu
 import {derivedRows, hasPeriod, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
 import {formatEta} from "stores/LightCurve/valueText";
 import {calibrationTextOf} from "stores/Photometry/description";
-import {PhotometryMethod} from "stores/Photometry/measurement";
+import {hasErrors as hasMethodErrors} from "stores/Photometry/measurement";
 import {type LightCurveWidgetStore, NO_ERRORS_TEXT, START_TEXT} from "stores/Widgets";
 import {formatMjdUtcAsIsoInScale} from "utilities";
 
@@ -30,7 +30,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const {model, degree} = fit;
     const bands = widgetStore.bands.filter(band => !widgetStore.isBandHidden(band));
     const band = bands.find(({key}) => key === widgetStore.fitBandKey) ?? bands.at(0);
-    const hasErrors = curve.source.method === PhotometryMethod.PointSource;
+    const hasErrors = hasMethodErrors(curve.source.method);
     const order = model && MODELS[model].order;
 
     const choices = (

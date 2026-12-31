@@ -5,7 +5,8 @@ import {observer} from "mobx-react";
 import {ScrollingRow} from "components/Shared/ScrollingRow/ScrollingRow";
 import {HelpType, RegionId} from "enums";
 import {AppStore, type DefaultWidgetConfig, PhotometryStore, type WidgetProps} from "stores";
-import {isMeasurable, noteOf, PhotometryMethod, REGION_STATISTICS} from "stores/Photometry/measurement";
+import {AUTOMATIC_METHOD, isMeasurable, METHOD_LABELS, noteOf, PhotometryMethod, REGION_STATISTICS} from "stores/Photometry/measurement";
+import type {SourceSettings} from "stores/Photometry/PhotometrySource";
 import {MAX_SOURCES} from "stores/Photometry/PhotometryStore";
 import {type PhotometryView, PhotometryWidgetStore} from "stores/Widgets";
 import {exportTsvFile} from "utilities";
@@ -30,7 +31,7 @@ export class PhotometryComponent extends React.Component<WidgetProps> {
             type: "photometry",
             minWidth: 400,
             minHeight: 200,
-            defaultWidth: 720,
+            defaultWidth: 840,
             defaultHeight: 300,
             title: "Photometry",
             isCloseable: true,
@@ -90,14 +91,17 @@ export class PhotometryComponent extends React.Component<WidgetProps> {
                 </FormGroup>
                 <FormGroup label="Method" inline={true}>
                     <HTMLSelect
-                        value={source.method === PhotometryMethod.PointSource ? source.method : source.statistic}
+                        value={source.chosenMethod === PhotometryMethod.Statistics ? source.statistic : source.chosenMethod}
                         onChange={ev => {
                             const {value} = ev.currentTarget;
-                            source.set(value === PhotometryMethod.PointSource ? {method: PhotometryMethod.PointSource} : {method: PhotometryMethod.Statistics, statistic: parseInt(value)});
+                            const isStatistic = REGION_STATISTICS.some(statistic => `${statistic.value}` === value);
+                            source.set(isStatistic ? {chosenMethod: PhotometryMethod.Statistics, statistic: parseInt(value)} : {chosenMethod: value as SourceSettings["chosenMethod"]});
                         }}
                         data-testid="photometry-method"
                     >
-                        <option value={PhotometryMethod.PointSource}>Point source</option>
+                        <option value={AUTOMATIC_METHOD}>Automatic ({METHOD_LABELS[source.automaticMethod].toLowerCase()})</option>
+                        <option value={PhotometryMethod.PointSource}>{METHOD_LABELS[PhotometryMethod.PointSource]}</option>
+                        <option value={PhotometryMethod.Aperture}>{METHOD_LABELS[PhotometryMethod.Aperture]}</option>
                         <optgroup label="Pixels of the region">
                             {REGION_STATISTICS.map(({value, label}) => (
                                 <option key={value} value={value}>

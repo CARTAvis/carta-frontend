@@ -26,4 +26,9 @@ test("the noise is in the unit of the image, and only a value has one", () => {
     expect(levelOf(sample, "rms")).toEqual({value: 0.002, unit: "Jy/beam"});
     expect(levelOf(sample, "background")).toBeUndefined();
     expect(levelOf({...sample, value: undefined}, "rms")).toBeUndefined();
+    const ofAperture = {...sample, point: {aperture: {rms: 2, background: 5, backgroundError: 1}}} as unknown as PhotometrySample;
+    expect([levelOf(ofAperture, "rms"), levelOf(ofAperture, "background")]).toEqual([
+        {value: 0.002, unit: "Jy/beam"},
+        {value: 0.005, error: 0.001, unit: "Jy/beam"}
+    ]);
 });

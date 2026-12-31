@@ -4,7 +4,7 @@ import {observer} from "mobx-react";
 import {PointShapeIcon} from "components/Shared/LinePlot/PointShapeIcon";
 import {FormatIntensityUnit} from "models";
 import {formatEta, formatMean, formatScatter} from "stores/LightCurve/valueText";
-import {PhotometryMethod} from "stores/Photometry/measurement";
+import {hasErrors as hasMethodErrors} from "stores/Photometry/measurement";
 import {ETA_TEXT, type LightCurveWidgetStore, MEAN_TEXT, SCATTER_TEXT} from "stores/Widgets";
 import {getColorForTheme} from "utilities";
 
@@ -28,7 +28,7 @@ export const LightCurveBandsComponent = observer(({widgetStore}: {widgetStore: L
         return null;
     }
     const hasBands = bands.length > 1;
-    const hasErrors = selectedCurve.source.method === PhotometryMethod.PointSource;
+    const hasErrors = hasMethodErrors(selectedCurve.source.method);
     return (
         <>
             <div className="light-curve-bands">

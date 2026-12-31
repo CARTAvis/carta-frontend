@@ -66,9 +66,9 @@ export const PhotometrySourcesComponent = observer(({widgetStore}: {widgetStore:
             const signal = signalOf(sample);
             return signal === undefined ? "" : toFixed(signal, 1);
         }),
-        ...numbers("background", "Background", (sample, row) => (sources[row].isBackgroundFitted ? levelOf(sample, "background") : undefined)),
+        ...numbers("background", "Background", (sample, row) => (sources[row].hasLevel ? levelOf(sample, "background") : undefined)),
         ...numbers("noise", "Noise", sample => levelOf(sample, "rms")),
-        ...texts("pixels", "Pixels", ({statistics, value: measured}) => (statistics && measured !== undefined ? `${statistics.validPixelCount}` : ""))
+        ...texts("pixels", "Pixels", ({statistics, point, value: measured}) => (measured === undefined ? "" : statistics ? `${statistics.validPixelCount}` : point?.aperture ? toFixed(point.aperture.area ?? 0, 1) : ""))
     ];
 
     return <PhotometryTableComponent columns={columns} rowCount={sources.length} isCurrent={row => sources[row] === selectedSource} onRowClick={row => photometry.selectSource(sources[row])} testId="photometry-sources" />;

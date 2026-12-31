@@ -32,8 +32,13 @@ export function valueOf({value, unit}: PhotometrySample, error: number | undefin
     return value === undefined ? undefined : {value, error, unit};
 }
 
-/** The background or the noise around a point source, in the unit of the image */
+/** The background or the noise around a source, in the unit of the image. The background of an aperture has an error. */
 export function levelOf({info, point, value: measured}: PhotometrySample, name: "background" | "rms"): Quantity | undefined {
-    const value = point?.pointSource?.[name];
-    return value == null || measured === undefined ? undefined : withoutJanskyPrefix(value, info?.imageUnit ?? "");
+    const value = (point?.pointSource ?? point?.aperture)?.[name];
+    if (value == null || measured === undefined) {
+        return undefined;
+    }
+    const scale = withoutJanskyPrefix(1, info?.imageUnit ?? "");
+    const error = name === "background" ? point?.aperture?.backgroundError : undefined;
+    return {value: value * scale.value, ...(error == null ? {} : {error: error * scale.value}), unit: scale.unit};
 }

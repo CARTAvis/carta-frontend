@@ -955,18 +955,29 @@ export interface WorkspacePhotometrySource {
     id: number;
     /** The ID that the region was saved with. Left out for the active region. */
     regionId?: number;
-    method: "point-source" | "flux-density" | "sum" | "mean" | "maximum";
+    /** `"automatic"` is a point source if all images have a beam, and else an aperture. */
+    method: "automatic" | "point-source" | "aperture" | "mean" | "maximum";
     /** The Stokes, such as `"Qz"`. `"z"` means the current Stokes of the image. */
     coordinate?: string;
     /** In FWHM of the beam */
     fitRadius?: number;
     /** Where the ring for the noise begins and ends, in FWHM of the beam. The default is 2 to 5. */
     noiseRing?: [number, number];
-    /** What is near a point source, by the IDs that the regions were saved with: points are other sources, and the pixels of the others are left out. */
+    /** What is near a point source, by the IDs that the regions were saved with: points are other sources, and the pixels of the others are left out. An aperture leaves the others out of its background. */
     nearbyRegionIds?: number[];
     backgroundFitted?: boolean;
     /** Whether the position of the source is found from the images. If not, it is the center of the region. The default is true. */
     positionFitted?: boolean;
+    /** Of an aperture. The default is a ring if an image has no beam, and none if all have one. */
+    background?: "ring" | "region" | "none";
+    /** The ID that the region of the background was saved with */
+    backgroundRegionId?: number;
+    /** Where the ring around an aperture begins and ends, in sizes of the region. The default is 1.5 to 2.5, or more for the area of 20 beams. */
+    backgroundRing?: [number, number];
+    /** The default is the median, without the pixels that are far from it. */
+    backgroundStatistic?: "median" | "mean";
+    /** Electrons for one unit of the image */
+    gain?: number;
 }
 
 /** The sources that the program measures */
