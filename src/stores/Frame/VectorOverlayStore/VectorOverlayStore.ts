@@ -47,6 +47,12 @@ export class VectorOverlayStore {
         }
     };
 
+    /** Stops waiting for data that the backend cannot send. Data that comes later still counts. */
+    @action stopLoading = () => {
+        this.isAwaitingData = false;
+        this.progress = this.isComplete ? 1 : NaN;
+    };
+
     /** Forgets the request, when the overlay is cleared. */
     @action clearRequest = () => {
         this.request = "";

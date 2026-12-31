@@ -87,6 +87,8 @@ describe("VectorOverlayStore requests", () => {
         store.setDataReceived(parameters);
         store.setData([], [], 0.5);
         expect(store.isLoading).toBe(true);
+        store.stopLoading();
+        expect(store.isLoading).toBe(false);
         store.addData([], [], 1);
         expect(store.isLoading).toBe(false);
     });

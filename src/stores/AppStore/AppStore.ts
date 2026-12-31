@@ -2462,6 +2462,7 @@ export class AppStore {
                     break;
                 case ConnectionStatus.CLOSED:
                     this.catalogStore?.resetRequests("The server connection was lost while restoring catalog data");
+                    this.stopLoadingVectorOverlays();
                     if (this.previousConnectionStatus === ConnectionStatus.ACTIVE || this.previousConnectionStatus === ConnectionStatus.PENDING) {
                         AppToaster.show(ErrorToast("Disconnected from server"));
                         this.alertStore
@@ -2939,6 +2940,8 @@ export class AppStore {
         }
     };
 
+    @action private stopLoadingVectorOverlays = () => this.frames.forEach(frame => frame.vectorOverlayStore.stopLoading());
+
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
             const errorMessage = errorData.message || "The server reported an error while restoring catalog data";
@@ -2953,6 +2956,10 @@ export class AppStore {
                 if (Number.isInteger(catalogFileId) && catalogFileId >= 0) {
                     this.catalogStore.failRequest(catalogFileId, errorMessage);
                 }
+            }
+            // This error does not name the image, so it is only clear which overlay failed when one is loading
+            if (errorData.tags?.includes("vector field") && this.frames.filter(frame => frame.vectorOverlayStore.isLoading).length === 1) {
+                this.stopLoadingVectorOverlays();
             }
             const logEntry: LogEntry = {
                 level: errorData.severity,
@@ -4267,10 +4274,12 @@ export class AppStore {
             const isLoadingContours = this.imageViewConfigStore.visibleFrames.some(frame => frame.contourProgress >= 0 && frame.contourProgress < 1);
             return !isLoadingTiles && !isLoadingContours;
         });
+        const shownOverlays = () => [...this.vectorOverlayFrames.values()].flat().map(frame => frame.vectorOverlayStore);
         try {
-            await when(() => ![...this.vectorOverlayFrames.values()].flat().some(frame => frame.vectorOverlayStore.isLoading), {timeout: VECTOR_OVERLAY_TIMEOUT});
+            await when(() => !shownOverlays().some(overlay => overlay.isLoading), {timeout: VECTOR_OVERLAY_TIMEOUT});
         } catch {
-            console.warn("The vector overlay did not load in time. The image is exported without waiting for it.");
+            AppToaster.show(WarningToast("The vector overlay did not load in time. The image is exported without waiting for it."));
+            shownOverlays().forEach(overlay => overlay.stopLoading());
         }
         this.setIsCanvasUpdated(false);
         this.setCanvasUpdated();

@@ -399,6 +399,17 @@ describe("AppStore.handleErrorStream", () => {
         catalogStore.catalogRequests.failAll("test cleanup");
     });
 
+    test("ends the wait for a vector overlay that failed, if only one is loading", () => {
+        const [failed, other] = [1, 2].map(() => ({isLoading: true, stopLoading: rs.fn()}));
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([failed, other].map(vectorOverlayStore => ({vectorOverlayStore})) as any);
+        const calls = [true, false].map(isLoading => {
+            other.isLoading = isLoading;
+            appStore.handleErrorStream({severity: 1, tags: ["vector field"], message: "error"} as any);
+            return failed.stopLoading.mock.calls.length;
+        });
+        expect(calls).toEqual([0, 1]);
+    });
+
     test("fails only the identified catalog restore for a fatal catalog error", async () => {
         const firstCompletion = startPendingRestore(7);
         startPendingRestore(8);
@@ -1621,10 +1632,7 @@ describe("AppStore.cancelRequestingPV", () => {
 });
 
 describe("AppStore.waitForImageData", () => {
-    beforeEach(() => {
-        rs.useFakeTimers();
-    });
-
+    beforeEach(() => void rs.useFakeTimers());
     afterEach(() => {
         rs.useRealTimers();
         rs.restoreAllMocks();
@@ -1632,7 +1640,7 @@ describe("AppStore.waitForImageData", () => {
 
     const startWaiting = () => {
         const appStore = AppStore.Instance;
-        const makeFrame = (isLoading: boolean) => ({contourProgress: 1, vectorOverlayStore: observable({isLoading})});
+        const makeFrame = (isLoading: boolean) => ({contourProgress: 1, vectorOverlayStore: Object.assign(observable({isLoading}, {}, {proxy: false}), {stopLoading: rs.fn()})});
         const [shown, matched] = [makeFrame(false), makeFrame(true)];
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([shown] as any);
         rs.spyOn(appStore, "vectorOverlayFrames", "get").mockReturnValue(new Map([[shown, [shown, matched]]]) as any);
@@ -1654,11 +1662,12 @@ describe("AppStore.waitForImageData", () => {
     });
 
     test("stops waiting for a vector overlay that never comes", async () => {
-        const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
-        const {onReady} = startWaiting();
+        const warn = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        const {matched, onReady} = startWaiting();
         await rs.advanceTimersByTimeAsync(62000);
         expect(onReady).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledTimes(1);
+        expect(matched.vectorOverlayStore.stopLoading).toHaveBeenCalledTimes(1);
     });
 });
 
