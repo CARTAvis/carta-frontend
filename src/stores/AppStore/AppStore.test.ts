@@ -1727,7 +1727,7 @@ describe("AppStore.waitForImageData", () => {
     });
 
     test("lists what the shown images still wait for", () => {
-        const frame = observable({requiredChannel: 3, channel: 0, requiredStokes: 0, stokes: 0, contourProgress: 0.5, vectorOverlayStore: {progress: 0}});
+        const frame = observable({requiredChannel: 3, channel: 0, requiredStokes: 0, stokes: 0, contourProgress: 0.5, vectorOverlayStore: {progress: 0, isAwaitingData: false}});
         const state = observable({isAnimationActive: false, isLoadingCatalog: true});
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
         rs.spyOn(appStore.catalogStore, "isLoadingShownCatalog", "get").mockImplementation(() => state.isLoadingCatalog);
@@ -1746,6 +1746,10 @@ describe("AppStore.waitForImageData", () => {
             frame.vectorOverlayStore.progress = 1;
         });
         expect(appStore.pendingDrawItems).toEqual([]);
+
+        // A new overlay was asked for, and the progress is still that of the one before.
+        runInAction(() => (frame.vectorOverlayStore.isAwaitingData = true));
+        expect(appStore.pendingDrawItems).toEqual(["vectorOverlay"]);
     });
 
     test("returns when the canvas has redrawn", async () => {
