@@ -161,6 +161,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the Spectral Line Query widget keeping lines that no longer pass the filter of the shifted frequency after the velocity or redshift changes ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
 * Fixed the mean and RMS of a smoothed profile in the Spatial Profiler including samples outside the shown range ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
 * Fixed the Spatial Profiler showing a mean and RMS of zero for a profile without valid values ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
+* Fixed the Spatial Profiler exporting a pixel past the edge of the image ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
 * Fixed the smoothed value of a Y profile being shown for another row than that of the point ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).
 * Fixed Savitzky-Golay smoothing with a high order of fitting giving a result of a lower order for spectral axes with large values ([#3272](https://github.com/CARTAvis/carta-frontend/issues/3272)).
 * Fixed the cursor value being that of another polarization than the one displayed ([#3192](https://github.com/CARTAvis/carta-frontend/pull/3192)).

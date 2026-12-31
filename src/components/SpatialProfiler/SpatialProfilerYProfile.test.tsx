@@ -101,6 +101,23 @@ describe("SpatialProfilerComponent", () => {
         expect(component.plotData?.ySmoothedRms).toBeCloseTo(Math.sqrt(2 / 3));
     });
 
+    test("ends a zoomed profile at the last pixel of the image", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        const {smoothingStore} = profiler.widgetStore;
+        const getSmoothing = rs.spyOn(smoothingStore, "getSmoothingValues").mockReturnValue({x: [], y: undefined});
+        smoothingStore.setType(SmoothingType.BOXCAR);
+        (component as any).onResize(200, 100);
+        profiler.widgetStore.setXBounds(95, 100);
+
+        expect(component.plotData?.values).toEqual([95, 96, 97, 98, 99].map(x => ({x, y: x})));
+        expect(getSmoothing).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), 95, 99);
+
+        // The points are averaged when there are more of them than pixels in the plot
+        (component as any).onResize(3, 100);
+        expect(component.plotData?.fullResolutionValues.at(-1)).toEqual({x: 99, y: 99});
+    });
+
     test("shows the smoothed value of a Y profile at the row of a point region", () => {
         const profiler = CreateProfiler();
         component = profiler.component;

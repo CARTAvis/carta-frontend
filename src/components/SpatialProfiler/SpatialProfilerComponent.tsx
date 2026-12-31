@@ -191,7 +191,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     values[i] = {x, y};
                 }
             } else {
-                N = Math.floor(Math.min(xMax - xMin + 1, coordinateData.values.length));
+                // The range can end at the edge of the image, one past the last pixel
+                const lastIndex = Math.min(xMax, coordinateData.values.length - 1);
+                N = lastIndex - xMin + 1;
                 if (N > 0) {
                     const xArray: number[] = new Array(coordinateData.values.length);
                     for (let i = 0; i < coordinateData.values.length; i++) {
@@ -230,9 +232,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                             }
                             fullResolutionValues[i] = {x, y: val};
                         }
-                        values = this.widgetStore.smoothingStore.getDecimatedPoint2DArray(xArray, coordinateData.values, decimationFactor, xMin, xMax);
+                        values = this.widgetStore.smoothingStore.getDecimatedPoint2DArray(xArray, coordinateData.values, decimationFactor, xMin, lastIndex);
                     }
-                    smoothingValues = this.widgetStore.smoothingStore.getSmoothingPoint2DArray(xArray, coordinateData.values, xMin, xMax);
+                    smoothingValues = this.widgetStore.smoothingStore.getSmoothingPoint2DArray(xArray, coordinateData.values, xMin, lastIndex);
                 }
             }
 
