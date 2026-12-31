@@ -462,15 +462,23 @@ export class ScriptingStore implements AnalysisNeedHost {
 
     /**
      * Returns the alerts and toasts shown since the last call, the oldest first. The session keeps
-     * the latest 200.
+     * the latest 200. All scripts of the session share the place of the last call.
      *
-     * @param options - `afterId` returns the notices after this ID instead.
+     * @param options - `afterId` returns the notices after this ID instead. `peek` leaves the place
+     *        of the last call as it is, so that the next call returns the same notices again.
      */
-    alerts = (options?: {afterId?: number}): {lastId: number; notices: Notice[]} => {
+    alerts = (options?: {afterId?: number; peek?: boolean}): {lastId: number; notices: Notice[]} => {
         const log = NoticeLog.Instance;
         const notices = log.since(options?.afterId ?? this.lastNoticeId);
-        this.lastNoticeId = log.lastId;
+        if (!options?.peek) {
+            this.lastNoticeId = log.lastId;
+        }
         return {lastId: log.lastId, notices};
+    };
+
+    /** Returns whether alerts open as dialogs. A script reads it before `setAlertsShown`, to put it back later. */
+    getAlertsShown = (): boolean => {
+        return NoticeLog.Instance.areAlertsShown;
     };
 
     /**
@@ -828,6 +836,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         deleteJob: {params: ["jobId"], job: false},
         waitForDrawn: {params: ["options"], job: false},
         alerts: {params: ["options"], job: false},
+        getAlertsShown: {params: [], job: false},
         setAlertsShown: {params: ["isShown"], job: false},
         listWorkspaces: {params: [], job: false},
         saveWorkspace: {params: ["name"], job: false},
