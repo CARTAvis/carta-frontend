@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added support for reading alerts and messages from scripts, and for turning alert dialogs off when a script drives the browser ([#3105](https://github.com/CARTAvis/carta-frontend/issues/3105)).
 - Added support for saving, opening, exporting, importing and deleting workspaces from scripts, and for taking a screenshot of the image viewer or the whole app from scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
 - Added support for reading the value of a pixel and the device pixel ratio from scripts ([#3104](https://github.com/CARTAvis/carta-frontend/issues/3104)).
+- Added support for opening, styling, filtering, plotting and closing catalog files from scripts without the catalog widget ([#3310](https://github.com/CARTAvis/carta-frontend/issues/3310)).
 - Fixed exported images that could miss a new channel or catalog markers that were still loading; scripts can also wait with a time limit ([#3105](https://github.com/CARTAvis/carta-frontend/issues/3105)).
 - Added optional Median, Q1, Q3, Quartile (Q3-Q1), and MedAbsDevMed statistics to the Statistics widget and Spectral Profiler. Enable them in Preferences → Statistics ([#2501](https://github.com/CARTAvis/carta-frontend/issues/2501)).
 
