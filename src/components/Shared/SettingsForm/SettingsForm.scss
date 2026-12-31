@@ -1,0 +1,114 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+// As in the settings of the Animator
+$choice-width: 210px;
+
+// The form of a settings panel with a label at the left of each input
+.settings-form-panel {
+    height: 100%;
+    padding: 10px;
+
+    .#{$ns}-form-group {
+        margin: 0 0 6px;
+
+        > .#{$ns}-label {
+            width: 11em;
+            flex-shrink: 0;
+            text-align: right;
+        }
+    }
+
+    .settings-form {
+        // The same width in each tab, so that the labels stay in their place. It is in the middle of a wide panel.
+        width: calc(11em + 12px + #{$choice-width});
+        margin: 0 auto;
+
+        // Choices and texts have one width, and numbers a smaller one.
+        .#{$ns}-html-select,
+        .#{$ns}-input-group,
+        .photometry-nearby {
+            width: $choice-width;
+        }
+
+        .#{$ns}-html-select select {
+            width: 100%;
+            text-overflow: ellipsis;
+        }
+
+        .#{$ns}-numeric-input {
+            width: 90px;
+
+            .#{$ns}-input-group {
+                flex: 1 1 0;
+                width: auto;
+                min-width: 0;
+            }
+
+            // The MJD of the reference has more digits, and no buttons.
+            &.#{$ns}-fill {
+                width: $choice-width;
+            }
+        }
+
+        .optional-number-input {
+            width: 90px;
+
+            .#{$ns}-input {
+                height: 30px;
+                padding: 0 10px;
+                font-size: 14px;
+                line-height: 30px;
+            }
+        }
+    }
+
+    .settings-form-section,
+    .settings-form-note {
+        margin: 0 0 6px;
+        padding-left: calc(11em + 12px);
+        font-size: 14px;
+    }
+
+    .settings-form-section {
+        margin-top: 10px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    .settings-form-note {
+        opacity: 0.75;
+
+        // The indent is that of the inputs, whose labels have a larger font.
+        padding-left: 166px;
+        font-size: 12px;
+        line-height: 17px;
+    }
+
+    .settings-form-subject {
+        margin: 0 0 8px;
+        overflow: hidden;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        .point-shape-icon {
+            vertical-align: -1px;
+        }
+    }
+
+    .settings-form-range {
+        display: flex;
+        align-items: center;
+        // It ends where the choices end.
+        justify-content: space-between;
+        width: $choice-width;
+    }
+
+    // As high as the inputs, so that it is in line with its label
+    .#{$ns}-switch {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        margin: 0;
+    }
+}

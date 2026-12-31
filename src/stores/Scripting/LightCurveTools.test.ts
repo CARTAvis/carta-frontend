@@ -7,6 +7,7 @@ import {ConnectionStatus, ImageType, Polarizations, SpectralType} from "enums";
 import {RequestError} from "services";
 import {AppStore, type LightCurveResult, ScriptingStore, TimeSeriesStore} from "stores";
 import {PhotometryMethod} from "stores/Photometry/measurement";
+import {PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
 
 import {isReadingAction} from "./ScriptActivity";
@@ -292,11 +293,24 @@ describe("light curves of scripts", () => {
         let widget: LightCurveWidgetStore;
 
         beforeEach(() => {
+            PhotometryStore.Instance.reset();
             widget = new LightCurveWidgetStore();
+            const lightCurveWidgets = new Map<string, LightCurveWidgetStore>();
             // Opens the widget as the real store does.
             const floatingWidgets: {id: string; type: string; title: string}[] = [];
-            const CARTAWidgets = new Map([["Light Curve", {widgetConfig: {type: "light-curve"}, onClick: () => floatingWidgets.push({id: "light-curve-0", type: "light-curve", title: "Light Curve"})}]]);
-            Object.assign(appStore, {layoutStore: {layoutModel: undefined}, widgetsStore: {floatingWidgets, CARTAWidgets, lightCurveWidgets: new Map([["light-curve-0", widget]])}});
+            const CARTAWidgets = new Map([
+                [
+                    "Light Curve",
+                    {
+                        widgetConfig: {type: "light-curve"},
+                        onClick: () => {
+                            lightCurveWidgets.set("light-curve-0", widget);
+                            floatingWidgets.push({id: "light-curve-0", type: "light-curve", title: "Light Curve"});
+                        }
+                    }
+                ]
+            ]);
+            Object.assign(appStore, {layoutStore: {layoutModel: undefined}, widgetsStore: {floatingWidgets, CARTAWidgets, lightCurveWidgets, photometryWidgets: new Map()}});
         });
 
         const show = (settings: object, fileId = 1) => scripting.showLightCurve(fileId, 1, {isFloating: true, ...settings} as never);
@@ -318,6 +332,16 @@ describe("light curves of scripts", () => {
             expect(other.curves.map(({source}) => source.method)).toEqual([PhotometryMethod.PointSource, PhotometryMethod.Statistics]);
             while (widget.photometry.addSource({}));
             expect(refusalOf(() => show({method: "pointSource"}))).toMatchObject({reason: "request_failed"});
+        });
+
+        test("take the only source if nobody set it, and else one of their own", () => {
+            TimeSeriesStore.Instance.setMembers([late, early] as any, true);
+            show({method: "pointSource"});
+            expect(widget.photometry.sources).toHaveLength(1);
+            appStore.widgetsStore.lightCurveWidgets.clear();
+            appStore.widgetsStore.floatingWidgets.length = 0;
+            show({method: "statistics", statistic: "Mean"});
+            expect(widget.photometry.sources.map(({method}) => method)).toEqual([PhotometryMethod.PointSource, PhotometryMethod.Statistics]);
         });
 
         test("leave the active image alone when it is one of them", () => {

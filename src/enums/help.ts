@@ -18,6 +18,7 @@ export enum HelpType {
     // Widgets
     ANIMATOR = "Animator",
     LIGHT_CURVE = "Light curve",
+    PHOTOMETRY = "Photometry",
     HISTOGRAM = "Histogram",
     HISTOGRAM_SETTINGS = "Histogram Settings",
     IMAGE_VIEW = "Image View",

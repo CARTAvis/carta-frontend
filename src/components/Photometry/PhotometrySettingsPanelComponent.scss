@@ -1,0 +1,10 @@
+// As in the form of the settings
+$choice-width: 210px;
+
+// The menu is in a popover, outside of the panel. It is as wide as its button, and wider for long names.
+.photometry-nearby-menu {
+    min-width: $choice-width;
+    max-width: 2 * $choice-width;
+    max-height: 300px;
+    overflow: auto;
+}

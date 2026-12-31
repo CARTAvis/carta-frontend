@@ -1,5 +1,5 @@
 import {CARTA} from "carta-protobuf";
-import {uniqBy} from "lodash";
+import {isEqual, uniqBy} from "lodash";
 import {action, computed, makeObservable, observable, reaction} from "mobx";
 
 import {RegionId} from "enums";
@@ -45,8 +45,6 @@ export class PhotometryStore {
     @observable calibrationPercent: number | undefined = undefined;
     /** The errors of the calibration of single images, by the ID of the frame. They count for all sources and all times of the image. */
     @observable readonly imageCalibrations = observable.map<number, number>();
-    /** The sources whose regions the last workspace could not bring back */
-    private sourcesWithoutRegion = new Set<number>();
     private lastId = 0;
     /** How many widgets need the measurements */
     private userCount = 0;
@@ -114,7 +112,6 @@ export class PhotometryStore {
             this.sources.push(this.newSource());
         }
         this.selectedSourceId = undefined;
-        this.sourcesWithoutRegion.clear();
     }
 
     isUsed({element}: Pick<PhotometrySample, "element">): boolean {
@@ -180,7 +177,16 @@ export class PhotometryStore {
         };
     }
 
+    /** Removes the sources whose regions were closed while no widget showed them. */
+    @action private dropLostSources() {
+        const kept = this.sources.filter(source => !source.isRegionLost);
+        if (kept.length < this.sources.length) {
+            this.sources = kept.length ? kept : [this.newSource()];
+        }
+    }
+
     private start() {
+        this.dropLostSources();
         const {lightCurvePositionStream, lightCurveInfoStream, lightCurvePointsStream, progressStream} = BackendService.Instance;
         const each = (handle: (source: PhotometrySource) => void) => action(() => this.sources.forEach(handle))();
         const subscriptions = [
@@ -232,20 +238,24 @@ export class PhotometryStore {
         };
     }
 
-    /** Replaces the sources with those of a workspace, which keep their numbers. Without any, the active region is the only source. */
-    @action applyWorkspace(saved: WorkspacePhotometry | undefined, ids: WorkspaceIdReader) {
+    /**
+     * Replaces the sources with those of a workspace, which keep their numbers. Without any, the active region is the only source.
+     *
+     * @returns how many sources did not get back all of their regions
+     */
+    @action applyWorkspace(saved: WorkspacePhotometry | undefined, ids: WorkspaceIdReader): number {
         this.reset();
         if (!Array.isArray(saved?.sources) || !saved.sources.length) {
-            return;
+            return 0;
         }
-        const sourcesWithoutRegion = new Set<number>();
+        let lostCount = 0;
         const sources = uniqBy(saved.sources, "id")
             .slice(0, MAX_SOURCES)
             .map(({id, regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted}) => {
                 const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
                 const nearbyIds = (nearbyRegionIds ?? []).slice(0, MAX_NEARBY_REGIONS).map(nearbyId => ids.regionIdOf(undefined, nearbyId));
                 if ((regionId !== undefined && restoredId === undefined) || nearbyIds.includes(undefined)) {
-                    sourcesWithoutRegion.add(id);
+                    lostCount++;
                 }
                 const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
                 const fitRadius = IsWithin(savedRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? savedRadius : DEFAULT_FIT_RADIUS;
@@ -263,7 +273,6 @@ export class PhotometryStore {
                 return {id, settings};
             });
         this.replaceSources(sources);
-        this.sourcesWithoutRegion = sourcesWithoutRegion;
         this.selectedSourceId = saved.selectedSource;
 
         const frameOf = (imageId: number) => {
@@ -283,10 +292,14 @@ export class PhotometryStore {
                 this.imageCalibrations.set(frame.id, percent);
             }
         }
+        return lostCount;
     }
 
-    /** Whether the last workspace could not bring back a region of a source */
-    isRegionMissing(sourceId: number): boolean {
-        return this.sourcesWithoutRegion.has(sourceId);
+    /** Whether the only source is the active region, measured as a new source is */
+    get isUntouched(): boolean {
+        const [first, ...others] = this.sources;
+        // A source takes the name of the polarization on the screen by itself.
+        const settingsOf = ({settings}: PhotometrySource) => ({...settings, coordinate: undefined});
+        return !others.length && isEqual(settingsOf(first), settingsOf(new PhotometrySource(0, "")));
     }
 }

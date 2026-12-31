@@ -4,6 +4,7 @@ import {observer} from "mobx-react";
 
 import {ScrollShadow} from "components/Shared";
 import {LinePlotComponent} from "components/Shared/LinePlot/LinePlotComponent";
+import {OptionalNumberInputComponent} from "components/Shared/OptionalNumberInput/OptionalNumberInputComponent";
 import {PlotType, TickType} from "enums";
 import {AppStore} from "stores";
 import {getLogTicks} from "stores/LightCurve/logTicks";
@@ -14,8 +15,7 @@ import type {LightCurveWidgetStore} from "stores/Widgets";
 import {exportTsvFile, getColorForTheme} from "utilities";
 
 import {CurveChoiceComponent} from "./CurveChoiceComponent";
-import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
-import {parsePeriod} from "./samplesTable";
+import {parsePeriod} from "./typedNumbers";
 
 import "./LightCurvePeriodComponent.scss";
 
@@ -116,7 +116,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
     if (!widgetStore.hasDates || !input) {
         const reason = !widgetStore.hasDates ? "A search for periods needs the dates of all times." : curve.source.progress !== undefined ? "The search can start when the measurement is done." : "There is no value to search.";
         return (
-            <div className="light-curve-settings-form">
+            <div className="settings-form">
                 <CurveChoiceComponent widgetStore={widgetStore} />
                 <p className="light-curve-fit-note">{reason}</p>
             </div>
@@ -149,7 +149,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
 
     return (
         <ScrollShadow>
-            <div className="light-curve-settings-form">
+            <div className="settings-form">
                 <CurveChoiceComponent widgetStore={widgetStore} />
                 <FormGroup label="Method" inline={true}>
                     <HTMLSelect
@@ -165,7 +165,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
                     </FormGroup>
                 )}
                 <FormGroup label="Periods" labelInfo="(d)" inline={true}>
-                    <div className="light-curve-range">
+                    <div className="settings-form-range">
                         {rangeInput("shortest", "Shortest period")}
                         <span>to</span>
                         {rangeInput("longest", "Longest period")}

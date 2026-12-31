@@ -1,11 +1,10 @@
 import {FormGroup, HTMLSelect} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
+import {PointShapeIcon} from "components/Shared/LinePlot/PointShapeIcon";
 import {PointShape} from "enums";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {getColorForTheme} from "utilities";
-
-import {PointShapeIcon} from "./PointShapeIcon";
 
 /** Chooses the curve whose settings are shown. With one curve, it only tells its name. */
 export const CurveChoiceComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
@@ -23,7 +22,7 @@ export const CurveChoiceComponent = observer(({widgetStore}: {widgetStore: Light
         );
     }
     return (
-        <p className="light-curve-settings-curve">
+        <p className="settings-form-subject">
             Settings of the curve <PointShapeIcon shape={PointShape.Circle} color={getColorForTheme(selectedCurve.color)} /> <b>{selectedCurve.name}</b>
         </p>
     );

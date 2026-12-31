@@ -1,13 +1,12 @@
 import {HTMLTable} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
+import {PointShapeIcon} from "components/Shared/LinePlot/PointShapeIcon";
 import {FormatIntensityUnit} from "models";
 import {formatEta, formatMean, formatScatter} from "stores/LightCurve/valueText";
 import {PhotometryMethod} from "stores/Photometry/measurement";
 import {ETA_TEXT, type LightCurveWidgetStore, SCATTER_TEXT} from "stores/Widgets";
 import {getColorForTheme} from "utilities";
-
-import {PointShapeIcon} from "./PointShapeIcon";
 
 import "./LightCurveBandsComponent.scss";
 
@@ -57,7 +56,7 @@ export const LightCurveBandsComponent = observer(({widgetStore}: {widgetStore: L
                     </tbody>
                 </HTMLTable>
             </div>
-            <p className="light-curve-bands-note">Times without a check mark are not in the plot, and not in the mean{hasErrors ? ", the scatter and η" : " and the scatter"}.</p>
+            <p className="light-curve-bands-note">Images that are not used in Photometry are not in the plot, and not in the mean{hasErrors ? ", the scatter and η" : " and the scatter"}.</p>
         </>
     );
 });

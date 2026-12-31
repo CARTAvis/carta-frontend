@@ -28,7 +28,7 @@ export const NearbyRegionsComponent = observer(({source, isDisabled}: {source: P
     );
 
     const menu = (
-        <Menu className="light-curve-nearby-menu">
+        <Menu className="photometry-nearby-menu">
             {options.length === 0 && <MenuItem disabled={true} text="No other point or closed region" />}
             {options.map(region => {
                 const isChosen = chosen.includes(region);
@@ -52,13 +52,13 @@ export const NearbyRegionsComponent = observer(({source, isDisabled}: {source: P
         <PopoverNext content={menu} placement="bottom-start" animation="minimal" arrow={false} disabled={isDisabled}>
             <Tooltip content={hint} disabled={isDisabled}>
                 <Button
-                    className="light-curve-nearby"
+                    className="photometry-nearby"
                     alignText="start"
                     endIcon="double-caret-vertical"
                     text={chosen.length ? chosen.map(({nameString}) => nameString).join(", ") : "None"}
                     ellipsizeText={true}
                     disabled={isDisabled}
-                    data-testid="light-curve-nearby"
+                    data-testid="photometry-nearby"
                 />
             </Tooltip>
         </PopoverNext>

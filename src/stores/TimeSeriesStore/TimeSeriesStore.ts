@@ -146,6 +146,12 @@ export class TimeSeriesStore {
         return !elements.length && activeFrame?.timeAxis && !activeFrame.isPreview ? timesOf(activeFrame) : elements;
     }
 
+    /** What is measured in a region: `measurableElements`, or the active image alone if there are none */
+    @computed get measuredElements(): TimeSeriesElement[] {
+        const {activeFrame, measurableElements} = this;
+        return !measurableElements.length && activeFrame && !activeFrame.isPreview ? elementsOf(activeFrame) : measurableElements;
+    }
+
     /** The times that the user can go to from the active image, in the order of the time slider. */
     @computed get elements(): TimeSeriesElement[] {
         const {source} = this;
@@ -216,10 +222,10 @@ export class TimeSeriesStore {
         }
     };
 
-    /** The element of `measurableElements` that the active image shows */
-    @computed get currentMeasurableIndex(): number {
+    /** The element of `measuredElements` that the active image shows */
+    @computed get currentMeasuredIndex(): number {
         const {activeFrame} = this;
-        return this.measurableElements.findIndex(({frame, timeIndex}) => frame === activeFrame && (timeIndex === undefined || timeIndex === frame.requiredTimeIndex));
+        return this.measuredElements.findIndex(({frame, timeIndex}) => frame === activeFrame && (timeIndex === undefined || timeIndex === frame.requiredTimeIndex));
     }
 
     /** Makes an image active when it has the plane of its new time. Otherwise the slider would tell this time while the picture is of the last one. */

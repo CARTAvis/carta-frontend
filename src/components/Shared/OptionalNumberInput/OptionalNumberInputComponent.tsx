@@ -42,7 +42,7 @@ export const OptionalNumberInputComponent = ({value, shownText, placeholder, isD
 
     return (
         <InputGroup
-            className="light-curve-number"
+            className="optional-number-input"
             size="small"
             inputMode="decimal"
             value={typed ?? saved}

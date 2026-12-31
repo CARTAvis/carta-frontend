@@ -583,6 +583,8 @@ describe("WorkspaceSnapshotter", () => {
         photometry.reset();
         photometry.addSource({fitRadius: 2});
         Object.assign(appStore.widgetsStore, {lightCurveWidgets: new Map([["light-curve-0", {}]])});
+        expect(new WorkspaceSnapshotter().capture().workspace.photometry?.sources).toHaveLength(2);
+        Object.assign(appStore.widgetsStore, {lightCurveWidgets: new Map(), photometryWidgets: new Map([["photometry-0", {}]])});
         const {workspace} = new WorkspaceSnapshotter().capture();
         expect(workspace.photometry?.sources.map(({id, fitRadius}) => [id, fitRadius])).toEqual(photometry.sources.map(({id, fitRadius}) => [id, fitRadius]));
         expect(workspace.photometry?.selectedSource).toBe(photometry.sources[1].id);

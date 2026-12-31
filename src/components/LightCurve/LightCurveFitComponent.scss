@@ -78,7 +78,7 @@
         opacity: 0.8;
     }
 
-    .light-curve-number {
+    .optional-number-input {
         width: 110px;
         margin-left: auto;
 
@@ -135,6 +135,6 @@
 }
 
 // The start time is a date with a time.
-.light-curve-settings .light-curve-settings-form .light-curve-fit-start .light-curve-number {
+.light-curve-settings .settings-form .light-curve-fit-start .optional-number-input {
     width: 210px;
 }

@@ -1,27 +1,23 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
-.light-curve-times {
+.photometry-table {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    width: 100%;
     height: 100%;
     font-size: 12px;
     // The widths of the columns count digits.
     font-variant-numeric: tabular-nums;
-    user-select: none;
 
-    .light-curve-times-header,
-    .light-curve-times-row {
+    .photometry-table-header,
+    .photometry-row {
         display: flex;
         width: 100%;
     }
 
-    .light-curve-times-header {
+    .photometry-table-header {
         flex-shrink: 0;
         overflow: hidden;
-        // The rows are below it without a gap.
-        margin-bottom: -6px;
         border-bottom: 1px solid $gray4;
 
         // The rows can have a scroll bar at the right, and then they scroll farther.
@@ -39,13 +35,13 @@
         }
     }
 
-    .light-curve-times-rows {
+    .photometry-table-rows {
         flex: 1 1 0;
         width: 100%;
         min-height: 0;
     }
 
-    .light-curve-times-row {
+    .photometry-row {
         min-width: max-content;
         cursor: pointer;
 
@@ -57,7 +53,7 @@
             background: rgba($blue3, 0.2);
         }
 
-        &.is-hidden .cell:not(.shown) {
+        &.is-pale .cell:not(.used) {
             opacity: 0.6;
         }
     }
@@ -73,33 +69,12 @@
         white-space: nowrap;
     }
 
-    .shown {
-        width: 28px;
+    .is-input {
+        cursor: default;
 
         .#{$ns}-checkbox {
             margin: 0;
         }
-    }
-
-    .time {
-        width: var(--time-width);
-    }
-
-    .value {
-        width: var(--value-width);
-    }
-
-    .band {
-        width: var(--band-width);
-    }
-
-    .signal {
-        width: 64px;
-    }
-
-    .calibration {
-        width: 72px;
-        cursor: default;
 
         .#{$ns}-input {
             height: 20px;
@@ -110,8 +85,7 @@
     }
 
     .image {
-        flex: 1 0 auto;
-        width: var(--image-width);
+        flex-grow: 1;
     }
 
     .text {
@@ -119,11 +93,15 @@
         text-overflow: ellipsis;
     }
 
-    &.#{$ns}-dark .light-curve-times-header {
+    .point-shape-icon {
+        flex-shrink: 0;
+    }
+
+    &.#{$ns}-dark .photometry-table-header {
         border-color: $dark-gray5;
     }
 }
 
-.light-curve-times-note {
+.photometry-note {
     max-width: 320px;
 }
