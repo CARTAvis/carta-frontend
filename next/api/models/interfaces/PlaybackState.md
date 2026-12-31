@@ -2,7 +2,7 @@
 
 # Interface: PlaybackState
 
-Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:5](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/AnimationPlayback/AnimationPlayback.ts#L5)
+Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:5](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AnimationPlayback/AnimationPlayback.ts#L5)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:5](https://github
 direction: PlaybackDirection;
 ```
 
-Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:7](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/AnimationPlayback/AnimationPlayback.ts#L7)
+Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:7](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AnimationPlayback/AnimationPlayback.ts#L7)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:7](https://github
 index: number;
 ```
 
-Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:6](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/AnimationPlayback/AnimationPlayback.ts#L6)
+Defined in: [src/models/AnimationPlayback/AnimationPlayback.ts:6](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AnimationPlayback/AnimationPlayback.ts#L6)

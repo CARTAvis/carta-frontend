@@ -226,6 +226,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed coordinate ticks extending outside the border of the image viewer ([#2337](https://github.com/CARTAvis/carta-frontend/issues/2337)).
 - Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
 - The moment generator now warns when the mask unit conversion varies across channels or fails at the middle channel ([#3219](https://github.com/CARTAvis/carta-frontend/issues/3219)).
+- Fixed the profile fitting of a zoomed and smoothed spectral profile using other samples than the plotted ones, which left out channels at the edges, and left the fit columns of the TSV export empty with Binning or Decimation ([#3323](https://github.com/CARTAvis/carta-frontend/pull/3323)).
 
 ### Changed
 

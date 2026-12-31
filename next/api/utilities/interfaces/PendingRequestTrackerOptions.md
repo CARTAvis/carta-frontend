@@ -2,7 +2,7 @@
 
 # Interface: PendingRequestTrackerOptions\<TKey>
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:8](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/requests/PendingRequestTracker.ts#L8)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:8](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/utilities/requests/PendingRequestTracker.ts#L8)
 
 ## Type Parameters
 
@@ -18,7 +18,7 @@ Defined in: [src/utilities/requests/PendingRequestTracker.ts:8](https://github.c
 onFailure?: (key) => void;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:16](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/requests/PendingRequestTracker.ts#L16)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:16](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/utilities/requests/PendingRequestTracker.ts#L16)
 
 Called when a request ends without succeeding, for whatever the caller has to put back.
 
@@ -40,7 +40,7 @@ Called when a request ends without succeeding, for whatever the caller has to pu
 supersededMessage: string;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:14](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/requests/PendingRequestTracker.ts#L14)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:14](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/utilities/requests/PendingRequestTracker.ts#L14)
 
 Reported when a second request for the same subject takes over from this one.
 
@@ -52,7 +52,7 @@ Reported when a second request for the same subject takes over from this one.
 timeoutMessage: string;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:12](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/requests/PendingRequestTracker.ts#L12)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:12](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/utilities/requests/PendingRequestTracker.ts#L12)
 
 Reported when nothing arrives within that time.
 
@@ -64,6 +64,6 @@ Reported when nothing arrives within that time.
 timeoutMs: number;
 ```
 
-Defined in: [src/utilities/requests/PendingRequestTracker.ts:10](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/utilities/requests/PendingRequestTracker.ts#L10)
+Defined in: [src/utilities/requests/PendingRequestTracker.ts:10](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/utilities/requests/PendingRequestTracker.ts#L10)
 
 How long to wait for the next response before giving up on a request.

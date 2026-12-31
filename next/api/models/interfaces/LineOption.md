@@ -2,7 +2,7 @@
 
 # Interface: LineOption
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:10](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L10)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:10](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L10)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:10](https://github.com/
 active?: boolean;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:13](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L13)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:13](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L13)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:13](https://github.com/
 disabled?: boolean;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:11](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L11)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:11](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L11)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:11](https://github.com/
 hightlight?: boolean;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:12](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L12)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:12](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L12)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:12](https://github.com/
 icon?: any;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:14](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L14)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:14](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L14)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:14](https://github.com/
 isAnnotation?: boolean;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:16](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L16)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:16](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L16)
 
 ***
 
@@ -66,4 +66,4 @@ Defined in: [src/models/TypeDefinition/TypeDefinition.ts:16](https://github.com/
 isCustomIcon?: boolean;
 ```
 
-Defined in: [src/models/TypeDefinition/TypeDefinition.ts:15](https://github.com/CARTAvis/carta-frontend/blob/d9bf86f63e25a0bac6485b201305bcf97b61a2d2/src/models/TypeDefinition/TypeDefinition.ts#L15)
+Defined in: [src/models/TypeDefinition/TypeDefinition.ts:15](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/TypeDefinition/TypeDefinition.ts#L15)
