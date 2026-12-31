@@ -1,10 +1,10 @@
 import * as React from "react";
-import {Button, ButtonGroup, Checkbox, Classes, Collapse, FormGroup, HTMLSelect, NonIdealState, Position, Switch, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Checkbox, Classes, Collapse, FormGroup, NonIdealState, Position, Switch, Tooltip} from "@blueprintjs/core";
 import classNames from "classnames";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 
-import {AutoColorPickerComponent, fontSelect, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
+import {AutoColorPickerComponent, fontSelect, ImageSelect, ResizeDetector, SafeNumericInput, ScrollShadow, Slider} from "components/Shared";
 import {HelpType, ImageType} from "enums";
 import {AppStore, ChannelMapStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {clamp, getDiscreteSliderTicks, SWATCH_COLORS} from "utilities";
@@ -116,7 +116,7 @@ export class ChannelMapControlComponent extends React.Component<WidgetProps> {
                             : undefined
                     }
                 >
-                    <HTMLSelect
+                    <ImageSelect
                         value={channelMapSettings.displayedImage ? appStore.imageViewConfigStore.getImageListIndex(channelMapSettings.displayedImage.type, channelMapSettings.displayedImage.store.id) : -1}
                         options={AppStore.Instance.imageViewConfigStore.imageNames.map((name, index) => ({value: index, label: `${index}: ${name}`}))}
                         onChange={ev => appStore.setActiveImageByIndex(parseInt(ev.currentTarget.value))}

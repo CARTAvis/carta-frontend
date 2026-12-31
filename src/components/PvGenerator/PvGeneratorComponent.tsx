@@ -5,7 +5,7 @@ import {computed, makeObservable} from "mobx";
 import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
-import {SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
+import {ImageSelect, SafeNumericInput, ScrollShadow, SpectralSettingsComponent} from "components/Shared";
 import {HelpType, PVAxis, RegionId, type SpectralSystem} from "enums";
 import {NONLINEAR_SPECTRAL_AXIS_MESSAGE, type Point2D} from "models";
 import {AppStore, type DefaultWidgetConfig, PreferenceStore, type WidgetProps} from "stores";
@@ -237,7 +237,7 @@ export class PvGeneratorComponent extends React.Component<WidgetProps> {
                         </span>
                     }
                 >
-                    <HTMLSelect value={this.widgetStore.fileId} options={this.widgetStore.frameOptions} onChange={this.handleFrameChanged} data-testid="pv-generator-image-dropdown" />
+                    <ImageSelect fill={true} value={this.widgetStore.fileId} options={this.widgetStore.frameOptions} onChange={this.handleFrameChanged} data-testid="pv-generator-image-dropdown" />
                 </FormGroup>
                 <FormGroup
                     className="label-info-group"

@@ -6,7 +6,7 @@ import {observer} from "mobx-react";
 import type {LineOption} from "models";
 
 import {SpectralProfilerComponent} from "components";
-import {ScrollingRow} from "components/Shared";
+import {ScrollingRow, ShortName} from "components/Shared";
 import {MultiProfileCategory, SpectralProfilerSettingsTabs} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {AppStore} from "stores";
@@ -56,6 +56,7 @@ class ProfileSelectionButtonComponent extends React.Component<ProfileSelectionBu
             }
         }
 
+        const isImage = this.props.categoryName === MultiProfileCategory.IMAGE && itemSelected?.length === 1;
         const className = classNames("category-set", {[Classes.DARK]: AppStore.Instance.isDarkTheme});
 
         return (
@@ -99,8 +100,8 @@ class ProfileSelectionButtonComponent extends React.Component<ProfileSelectionBu
                     <Tooltip disabled={!dropdownHelpText} content={dropdownHelpText} position={Position.TOP}>
                         <AnchorButton
                             text={
-                                <span className="overflow-text" title={dropdownText}>
-                                    {this.props.isSelectingSpecificItem ? <b>{dropdownText}</b> : dropdownText}
+                                <span className={classNames("overflow-text", {"image-text": isImage})} style={{fontWeight: this.props.isSelectingSpecificItem ? "bold" : undefined}} title={dropdownText}>
+                                    {isImage ? <ShortName name={dropdownText} others={itemOptions.map(({label}) => label ?? "")} /> : dropdownText}
                                 </span>
                             }
                             className="dropdown-button"

@@ -13,6 +13,7 @@ export * from "./CoordNumericInput/CoordNumericInput";
 export * from "./DataSourceSelect/DataSourceSelectComponent";
 export * from "./ExportImageMenu/ExportImageMenuComponent";
 export * from "./FontSelect/FontSelect";
+export * from "./ImageSelect/ImageSelect";
 export * from "./LinePlot/LinePlotComponent";
 export * from "./LinePlot/PlotSettings/LinePlotSettingsPanelComponent";
 export * from "./PlotTypeSelector/PlotTypeSelectorComponent";

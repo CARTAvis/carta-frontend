@@ -6,7 +6,7 @@ import classNames from "classnames";
 import {observer} from "mobx-react";
 
 import {TaskProgressDialogComponent} from "components/Dialogs";
-import {ClearableNumericInputComponent, SafeNumericInput, SpectralSettingsComponent} from "components/Shared";
+import {ClearableNumericInputComponent, ImageSelect, SafeNumericInput, SpectralSettingsComponent} from "components/Shared";
 import {FrequencyUnit, MomentSelectingMode} from "enums";
 import {FormatIntensityUnit, MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
 import {AppStore, type FrameStore} from "stores";
@@ -170,7 +170,14 @@ export class MomentGeneratorComponent extends React.Component<{widgetStore: Spec
                     }
                     disabled={!frame}
                 >
-                    <HTMLSelect value={widgetStore.fileId} options={widgetStore.frameOptions} onChange={ev => widgetStore.selectFrame(parseInt(ev.target.value))} disabled={!frame} data-testid="moment-generator-image-dropdown" />
+                    <ImageSelect
+                        fill={true}
+                        value={widgetStore.fileId}
+                        options={widgetStore.frameOptions}
+                        onChange={ev => widgetStore.selectFrame(parseInt(ev.target.value))}
+                        disabled={!frame}
+                        data-testid="moment-generator-image-dropdown"
+                    />
                 </FormGroup>
                 <FormGroup
                     className={"image-region-select"}

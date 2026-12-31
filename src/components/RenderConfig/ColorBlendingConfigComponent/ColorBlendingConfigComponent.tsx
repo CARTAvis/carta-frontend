@@ -1,10 +1,10 @@
 import * as React from "react";
-import {Button, ButtonGroup, Classes, FormGroup, H6, HTMLSelect, Menu, MenuItem, PopoverNext, Text, Tooltip} from "@blueprintjs/core";
+import {Button, ButtonGroup, Classes, FormGroup, H6, Menu, MenuItem, PopoverNext, Text, Tooltip} from "@blueprintjs/core";
 import Alpha from "@uiw/react-color-alpha";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
-import {ColormapBlock, ColormapComponent, SafeNumericInput} from "components/Shared";
+import {ColormapBlock, ColormapComponent, ImageSelect, SafeNumericInput} from "components/Shared";
 import {type ColormapSet, ImageType} from "enums";
 import {AppStore, ColorBlendingStore, type FrameStore, type RenderConfigStore} from "stores";
 import {CUSTOM_COLORMAP, type CustomColormap} from "utilities/color/colormapStyle";
@@ -254,7 +254,7 @@ export const ColorBlendingConfigComponent = observer(({widgetWidth}: {widgetWidt
             {colorBlendingStore.selectedFrames.map((f, i) => (
                 <FormGroup className="layer-config" label={`Layer ${i + 2}`} inline={true} key={i}>
                     <Tooltip content={selectedFrameTooltip}>
-                        <HTMLSelect className="image-column" value={f.id} options={getSetFrameOptions(f)} onChange={ev => setSelectedFrame(i, parseInt(ev.target.value))} />
+                        <ImageSelect className="image-column" value={f.id} options={getSetFrameOptions(f)} onChange={ev => setSelectedFrame(i, parseInt(ev.target.value))} />
                     </Tooltip>
                     {getLayerSettings(f, i + 1)}
                 </FormGroup>

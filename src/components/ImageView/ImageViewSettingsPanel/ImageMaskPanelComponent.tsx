@@ -2,6 +2,7 @@ import type * as React from "react";
 import {AnchorButton, Button, Classes, FormGroup, HTMLSelect, InputGroup, Intent, Position, Tooltip} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
+import {ImageSelect} from "components/Shared/ImageSelect/ImageSelect";
 import {AppStore} from "stores";
 
 const LIMIT_HINT = "Included in the range. Leave it empty for no limit.";
@@ -29,7 +30,7 @@ export const ImageMaskPanelComponent = observer(() => {
     return (
         <div className="panel-container image-mask-panel">
             <FormGroup inline={true} label="Image">
-                <HTMLSelect options={appStore.frameNames} value={frame.frameInfo.fileId} onChange={ev => maskEditor.selectImage(parseInt(ev.currentTarget.value))} data-testid="image-mask-image" />
+                <ImageSelect options={appStore.frameNames} value={frame.frameInfo.fileId} onChange={ev => maskEditor.selectImage(parseInt(ev.currentTarget.value))} data-testid="image-mask-image" />
             </FormGroup>
             {polarizations.length > 1 && (
                 <FormGroup inline={true} label="Polarization">

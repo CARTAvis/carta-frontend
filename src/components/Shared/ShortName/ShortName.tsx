@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import {distinctRanges, shortenName} from "utilities";
+import {distinctRanges, shortenName} from "utilities/parsing/shortenName";
 
 interface ShortNameProps {
     name: string;
