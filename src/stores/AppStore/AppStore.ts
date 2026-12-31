@@ -2800,7 +2800,7 @@ export class AppStore {
     @action handleFrameStream = ({frame: {requestId, planes}, showHeld}: {frame: CompleteFrame; showHeld: () => void}) => {
         const isAnimation = requestId === this.backendService.animationRequestId;
         let isShown = false;
-        for (const {fileId, channel, stokes, failure, histogram} of planes) {
+        for (const {fileId, channel, stokes, failure, isPartial, histogram} of planes) {
             const frame = this.getFrame(fileId);
             if (!frame || failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
                 continue;
@@ -2813,12 +2813,12 @@ export class AppStore {
             }
             isShown = true;
             const shownHistogram = histogram ? histogramOf(histogram) : undefined;
-            frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure});
+            frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure && !isPartial});
             if (shownHistogram) {
-                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, histogram: shownHistogram});
+                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, pixelsKey: frame.pixelsKey, histogram: shownHistogram});
             }
             if (failure) {
-                const message = `Channel ${channel} of ${frame.filename} cannot be shown: ${failure.message || "it could not be read"}`;
+                const message = `${isPartial ? "A part of channel" : "Channel"} ${channel} of ${frame.filename} cannot be shown: ${failure.message || "it could not be read"}`;
                 this.logStore.addError(message, ["server-sent"]);
                 // An animation would show one for each frame.
                 if (!isAnimation) {
@@ -3153,6 +3153,7 @@ export class AppStore {
     @action private showNewPixels(frame: FrameStore) {
         const {fileId} = frame.frameInfo;
         this.tileService.forgetTiles(fileId);
+        frame.expectNewPixels();
         this.expectNewResults(frame);
         if (!this.tileService.isPlaneShown(fileId)) {
             // The backend has cancelled the frame of the new plane.

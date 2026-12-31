@@ -37,6 +37,14 @@ import {AnalysisCache} from "./AnalysisCache";
 import {HistogramAxes} from "./HistogramAxes";
 import {DEFAULT_HISTOGRAM, type HistogramConfig, type SpatialConfig} from "./RegionRequirements";
 
+/** The plane of an image that a result is of */
+interface PlaneOfResult {
+    channel: number;
+    stokes: number;
+    /** `FrameStore.pixelsKey` when the result came */
+    pixelsKey: string;
+}
+
 /** The statistics of a region that the widgets show, and the plane that they are of */
 export interface ShownStatistics {
     channel: number;
@@ -45,9 +53,7 @@ export interface ShownStatistics {
 }
 
 /** The histogram of a region that the widgets show, and the plane that it is of */
-export interface ShownHistogram {
-    channel: number;
-    stokes: number;
+export interface ShownHistogram extends PlaneOfResult {
     histogram: HistogramWithQuartiles;
 }
 
@@ -799,12 +805,13 @@ export class RegionAnalysisStore {
     }
 
     private show(wish: AnalysisWish, result: AnalysisResult, stokes: number, channel: number) {
+        const {pixelsKey} = wish.frame;
         switch (wish.kind) {
             case "statistics":
-                this.showStatistics(wish, {basic: {channel, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
+                this.showStatistics(wish, {basic: {channel, pixelsKey, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
                 break;
             case "quantiles":
-                this.showStatistics(wish, {quantiles: {channel, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
+                this.showStatistics(wish, {quantiles: {channel, pixelsKey, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
                 break;
             case "spectrum":
                 this.showSpectrum(wish, type => basicSpectrum(type, result as SpectralValues, isAngle(wish.frame, stokes)));
@@ -813,7 +820,7 @@ export class RegionAnalysisStore {
                 this.showSpectrum(wish, type => quantileSpectrum(type, result as SpectralQuantileValues));
                 break;
             case "histogram":
-                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, histogram: result as CARTA.Histogram.$Properties});
+                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixelsKey, histogram: result as CARTA.Histogram.$Properties});
                 break;
             case "point":
                 this.showPoint(wish, result as CARTA.PointProfiles, stokes, channel);
@@ -843,8 +850,8 @@ export class RegionAnalysisStore {
                 }
             }
         }
-        // The quantiles need longer. Those of another channel or region are not shown next to the others, except while the user moves it.
-        if (quantiles && (!basic || (quantiles.channel === basic.channel && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
+        // The quantiles need longer. Those of another plane or region are not shown next to the others, except while the user moves it.
+        if (quantiles && (!basic || (quantiles.channel === basic.channel && quantiles.pixelsKey === basic.pixelsKey && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
             QUANTILE_TYPES.forEach(statsType => statistics.push({statsType, value: quantileStatistic(statsType, quantiles.values)}));
         }
         nestedMap(nestedMap(this.appStore.regionStats, fileId), regionId).set(stokes, {channel: (basic ?? quantiles)?.channel ?? 0, stokes, statistics});
@@ -889,7 +896,7 @@ export class RegionAnalysisStore {
         const isAnimatingStokes = animatorStore.isServerAnimationActive && animatorStore.animationMode === AnimationMode.STOKES;
         if (regionId === RegionId.CURSOR && ((isAnimatingStokes && wish.isFollowingStokes) || stokes === frame.requiredStokes)) {
             this.cursorImages.add(frame);
-            frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, channel, point.value ?? 0);
+            frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, {channel, stokes}, point.value ?? 0);
         }
     }
 
@@ -948,7 +955,7 @@ export class RegionAnalysisStore {
                 break;
             case "histogram":
                 // Without an entry, the widget would keep the last plot.
-                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel: frame.requiredChannel, stokes, histogram: {bins: []}});
+                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel: frame.requiredChannel, stokes, pixelsKey: frame.pixelsKey, histogram: {bins: []}});
                 break;
             case "spectrum":
             case "quantileSpectrum":
@@ -978,8 +985,7 @@ export class RegionAnalysisStore {
     }
 }
 
-interface ShownPart<T> {
-    channel: number;
+interface ShownPart<T> extends Omit<PlaneOfResult, "stokes"> {
     shapeKey: string;
     values: T;
 }
@@ -1086,7 +1092,9 @@ function typesKeyOf({statsTypes}: Pick<AnalysisWish, "statsTypes">): string {
 
 /** What is shown of a result. The widgets can ask for other statistics of the same spectrum. */
 function shownKeyOf(resultKey: string, wish: AnalysisWish): string {
-    return `${resultKey}|${typesKeyOf(wish)}`;
+    // The image can come to the polarization of a profile that is shown already. Then it needs the value under the cursor too.
+    const isCursorValue = wish.regionId === RegionId.CURSOR && wish.stokes === wish.frame.requiredStokes;
+    return `${resultKey}|${typesKeyOf(wish)}|${isCursorValue}`;
 }
 
 function profilesKeyOf(profiles: SpatialConfig[] | undefined): string {

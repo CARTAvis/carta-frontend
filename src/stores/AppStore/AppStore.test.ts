@@ -1241,10 +1241,15 @@ describe("AppStore.handleFrameStream", () => {
         expect(addError).toHaveBeenCalledWith(message, ["server-sent"]);
         expect(show.mock.calls).toEqual([[expect.objectContaining({message})]]);
 
+        // Only some tiles are missing.
+        arrive([{channel: 32, failure, isPartial: true}]);
+        expect(frame.show.mock.lastCall).toEqual([{channel: 32, stokes: 0, histogram: undefined, hasFailed: false}]);
+        expect(show).toHaveBeenLastCalledWith(expect.objectContaining({message: "A part of channel 32 of a.fits cannot be shown: The file is cut off"}));
+
         // An animation only writes it into the log.
         arrive([{channel: 33, failure}], animationRequest);
-        expect(addError).toHaveBeenCalledTimes(2);
-        expect(show).toHaveBeenCalledTimes(1);
+        expect(addError).toHaveBeenCalledTimes(3);
+        expect(show).toHaveBeenCalledTimes(2);
     });
 
     test("does not move an image to a plane that was dropped", () => {
