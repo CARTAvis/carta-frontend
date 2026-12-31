@@ -199,7 +199,7 @@ describe("FrameStore", () => {
 
         expect(frameWithoutWcs.isValidWcs).toBe(false);
         expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
-        expect(overlay.numbers.formatStringX).toBe("hms.*");
+        expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);
         overlay.clearDefaults();
     });
 

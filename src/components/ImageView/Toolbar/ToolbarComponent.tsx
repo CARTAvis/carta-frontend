@@ -201,7 +201,7 @@ export class ToolbarComponent extends React.Component<ToolbarComponentProps> {
         const coordinateSystem = overlay.global.getShownSystem(frame);
         const isFormatDisabled = !overlay.isWcsCoordinates || frame.isOffsetCoord || frame.hasOnlyOwnWorldCoordinates;
 
-        const isDegrees = overlay.numbers.formatTypeX === NumberFormatType.Degrees;
+        const isDegrees = frame.shownFormats?.x === NumberFormatType.Degrees;
         const coordinateSystemMenu = (
             <Menu>
                 {Array.from(ToolbarComponent.CoordinateSystemName, ([system, name]) => (

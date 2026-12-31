@@ -220,7 +220,7 @@ export const CompassAnnotation = observer((props: CompassRulerAnnotationProps) =
 
     // Dummy variables for triggering re-render
     /* eslint-disable @typescript-eslint/no-unused-vars */
-    const system = AppStore.Instance.overlaySettings.global.explicitSystem;
+    const sky = frame.shownSky;
     const isDarkTheme = AppStore.Instance.isDarkTheme;
     const title = frame.titleCustomText;
     const pixelRatio = AppStore.Instance.pixelRatio;
@@ -518,7 +518,7 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
 
     // Dummy variables for triggering re-render
     /* eslint-disable @typescript-eslint/no-unused-vars */
-    const system = AppStore.Instance.overlaySettings.global.explicitSystem;
+    const sky = frame.shownSky;
     const isDarkTheme = AppStore.Instance.isDarkTheme;
     const title = frame.titleCustomText;
     const pixelRatio = AppStore.Instance.pixelRatio;

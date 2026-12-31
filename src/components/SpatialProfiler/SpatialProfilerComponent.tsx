@@ -401,8 +401,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         }
 
         const astString = new ASTSettingsString();
-        const global = AppStore.Instance.overlaySettings.global;
-        setAstStringSystem(astString, global.explicitSystem, global);
+        const sky = this.frame.shownSky;
+        if (sky) {
+            setAstStringSystem(astString, sky.system, sky);
+        }
 
         if (this.widgetStore.isXProfile && this.profilePoint?.y != null) {
             for (let i = 0; i < ticks.length; i++) {
@@ -474,11 +476,12 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
     /** What the WCS labels depend on, besides the ticks */
     @computed private get wcsLabelKey(): string {
         const {isXProfile} = this.widgetStore;
-        const {global, numbers} = AppStore.Instance.overlaySettings;
+        const {numbers} = AppStore.Instance.overlaySettings;
+        const [sky, formats] = [this.frame?.shownSky, this.frame?.shownFormats];
         return [
             this.frame?.frameInfo.fileId,
-            global.explicitSystem,
-            isXProfile ? numbers.formatStringX : numbers.formatStringY,
+            sky?.system,
+            formats && numbers.withPrecision(isXProfile ? formats.x : formats.y),
             isXProfile ? this.pointInfo?.precision.x : this.pointInfo?.precision.y,
             isXProfile ? this.profilePoint?.y : this.profilePoint?.x
         ].join();

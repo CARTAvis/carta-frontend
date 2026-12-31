@@ -31,7 +31,8 @@ describe("RectangularRegionForm corners in world coordinates", () => {
     ])("moves only the %s edge of a text annotation", (_edge, placeholder, index, value, center, size) => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             imageRatio: 1,
-            overlaySettings: {isImgCoordinates: false, global: {getShownSystem: () => "AUTO", canChooseSystem: () => true}, numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}}
+            activeFrame: {shownFormats: {x: NumberFormatType.Degrees, y: NumberFormatType.Degrees}},
+            overlaySettings: {isImgCoordinates: false, global: {getShownSystem: () => "AUTO", canChooseSystem: () => true}}
         } as unknown as AppStore);
         const region = {
             regionType: CARTA.RegionType.ANNTEXT,
@@ -67,7 +68,8 @@ describe("RectangularRegionForm corners in world coordinates", () => {
     ])("updates text annotation %s when the new image-pixel size equals the stored screen-pixel size", (placeholder, expectedSize) => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             imageRatio: 1,
-            overlaySettings: {isImgCoordinates: false, global: {getShownSystem: () => "AUTO", canChooseSystem: () => true}, numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}}
+            activeFrame: {shownFormats: {x: NumberFormatType.Degrees, y: NumberFormatType.Degrees}},
+            overlaySettings: {isImgCoordinates: false, global: {getShownSystem: () => "AUTO", canChooseSystem: () => true}}
         } as unknown as AppStore);
         const region = {
             regionType: CARTA.RegionType.ANNTEXT,

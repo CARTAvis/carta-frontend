@@ -68,8 +68,9 @@ describe("SpatialProfilerComponent", () => {
         const profiler = CreateProfiler();
         component = profiler.component;
         const cursor = observable({precision: 2, text: "1"});
-        const overlaySettings = observable({global: {explicitSystem: "ICRS"}, numbers: {formatStringX: "hms.*", formatStringY: "dms.*"}});
-        Object.assign(AppStore.Instance, {overlaySettings});
+        const shown = observable({shownSky: {system: "ICRS"}, shownFormats: {x: "hms", y: "dms"}});
+        Object.assign(AppStore.Instance, {overlaySettings: {numbers: {withPrecision: (format: string) => `${format}.*`}}});
+        Object.defineProperties(profiler.frames[0], {shownSky: {get: () => shown.shownSky}, shownFormats: {get: () => shown.shownFormats}});
         Object.assign(profiler.frames[0], {isValidWcs: true, getCursorInfo: () => ({infoWCS: {x: cursor.text, y: cursor.text}, precision: {x: 0, y: cursor.precision}})});
         Object.assign(profiler.frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.POINT});
 
@@ -82,10 +83,10 @@ describe("SpatialProfilerComponent", () => {
         };
         expect(render()).toBeInstanceOf(Function);
         expect(isDrawnAgainAfter(() => (cursor.text = "2"))).toBe(false);
-        expect(isDrawnAgainAfter(() => (overlaySettings.numbers.formatStringX = "d.*"))).toBe(false);
+        expect(isDrawnAgainAfter(() => (shown.shownFormats.x = "d"))).toBe(false);
         expect(isDrawnAgainAfter(() => (cursor.precision = 3))).toBe(true);
-        expect(isDrawnAgainAfter(() => (overlaySettings.global.explicitSystem = "GALACTIC"))).toBe(true);
-        expect(isDrawnAgainAfter(() => (overlaySettings.numbers.formatStringY = "d.*"))).toBe(true);
+        expect(isDrawnAgainAfter(() => (shown.shownSky.system = "GALACTIC"))).toBe(true);
+        expect(isDrawnAgainAfter(() => (shown.shownFormats.y = "d"))).toBe(true);
     });
 
     test("zooms a Y profile past the width of the image", () => {

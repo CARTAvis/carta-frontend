@@ -360,9 +360,9 @@ export class CatalogOnlineQueryConfigStore {
             // The coordinates that are shown can be those of the image.
             const wcsCopy = AST.copy(frame.wcsInfoForTransformation ?? frame.wcsInfo);
             const astString = new ASTSettingsString();
-            const sys = system ? system : overlay.global.explicitSystem ? overlay.global.explicitSystem : SystemType.ICRS;
+            const sys = system ?? frame.shownSky?.system ?? SystemType.ICRS;
             if (frame.isXY || frame.isYX) {
-                setAstSystem(wcsCopy, sys, overlay.global);
+                setAstSystem(wcsCopy, sys, frame.shownSky ?? overlay.global);
                 astString.add(`Format(${frame.dirX})`, format);
                 astString.add(`Format(${frame.dirY})`, format);
             }

@@ -467,8 +467,8 @@ export class ImageFittingStore {
             const errorString = isFixed ? "" : " \u00b1 " + toExponential(error ?? NaN, 12);
             return `${param} = ${valueString}${errorString}${unit ? ` (${unit})` : ""}${isFixed ? " (fixed)" : ""}\n`;
         };
-        const formatTypeX = AppStore.Instance.overlaySettings.numbers?.formatTypeX;
-        const formatTypeY = AppStore.Instance.overlaySettings.numbers?.formatTypeY;
+        const formatTypeX = frame.shownFormats?.x;
+        const formatTypeY = frame.shownFormats?.y;
         const shouldShowIntegratedFlux = values.length > 0 && integratedFluxValues.length === values.length && integratedFluxErrors.length === values.length;
 
         for (let i = 0; i < values.length; i++) {
@@ -922,7 +922,7 @@ class ImageFittingIndividualStore {
     @computed get centerWcs(): WCSPoint2D | null {
         // re-calculate with different wcs system
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const system = AppStore.Instance.overlaySettings.global.explicitSystem;
+        const sky = AppStore.Instance.imageFittingStore?.effectiveFrame?.shownSky;
         const wcsInfo = AppStore.Instance.imageFittingStore?.effectiveFrame?.wcsInfoForTransformation;
         if (!wcsInfo || !isFinite(this.center.x) || !isFinite(this.center.y)) {
             return null;
@@ -972,7 +972,7 @@ class ImageFittingIndividualStore {
     };
 
     setCenterXWcs = (val: string): boolean => {
-        if (!isWCSStringFormatValid(val, AppStore.Instance.overlaySettings.numbers.formatTypeX)) {
+        if (!isWCSStringFormatValid(val, AppStore.Instance.imageFittingStore?.effectiveFrame?.shownFormats?.x)) {
             return false;
         }
         const wcsInfo = AppStore.Instance.imageFittingStore?.effectiveFrame?.wcsInfoForTransformation;
@@ -991,7 +991,7 @@ class ImageFittingIndividualStore {
     };
 
     setCenterYWcs = (val: string): boolean => {
-        if (!isWCSStringFormatValid(val, AppStore.Instance.overlaySettings.numbers.formatTypeY)) {
+        if (!isWCSStringFormatValid(val, AppStore.Instance.imageFittingStore?.effectiveFrame?.shownFormats?.y)) {
             return false;
         }
         const wcsInfo = AppStore.Instance.imageFittingStore?.effectiveFrame?.wcsInfoForTransformation;

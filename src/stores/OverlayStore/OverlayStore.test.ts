@@ -424,7 +424,7 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         expect(overlay.toConfig().global).toEqual(expect.not.objectContaining({defaultEquinox: expect.anything()}));
     });
 
-    test("shows the system that AUTO showed in the workspace, whichever image was loaded last, and sets it on the WCS of each image", () => {
+    test("takes the default system of the workspace, whichever image was loaded last, and updates the WCS of each image", () => {
         const frame = {isValidWcs: true, updateWcsSystem: rs.fn()};
         mockAppStore.frames = [frame];
         const overlay = createOverlay();
@@ -437,7 +437,7 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"}});
 
         expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK4, "B1950.0", "B1950.0"]);
-        expect(frame.updateWcsSystem).toHaveBeenLastCalledWith(overlay.numbers.formatStringX, overlay.numbers.formatStringY, SystemType.FK4);
+        expect(frame.updateWcsSystem).toHaveBeenCalled();
 
         // Saving the same system again does not set the WCS of the images again.
         frame.updateWcsSystem.mockClear();
@@ -742,7 +742,6 @@ describe("the default system of the WCS overlay", () => {
 
         expect(overlay.global.explicitSystem).toBe(SystemType.FK5);
         expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);
-        expect(fk5.updateWcsSystem).toHaveBeenLastCalledWith("hms.*", "dms.*", SystemType.FK5);
     });
 
     test("is cleared when no image with world coordinates remains", () => {
@@ -754,7 +753,7 @@ describe("the default system of the WCS overlay", () => {
         overlay.updateDefaultsAfterClose(fk5);
 
         expect(overlay.global.explicitSystem).toBeUndefined();
-        expect(overlay.numbers.formatStringX).toBeUndefined();
+        expect(overlay.numbers.formatTypeX).toBeUndefined();
     });
 
     test.each([

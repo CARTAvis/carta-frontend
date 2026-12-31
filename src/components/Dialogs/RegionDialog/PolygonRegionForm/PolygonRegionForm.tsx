@@ -39,7 +39,7 @@ export class PolygonRegionForm extends React.Component<{region: RegionStore; wcs
         return (wcsString: string): boolean => {
             const region = this.props.region;
             const pointWCS = getFormattedWCSPoint(this.props.wcsInfo, region.controlPoints[index]);
-            if (pointWCS && isWCSStringFormatValid(wcsString, isXCoordinate ? AppStore.Instance.overlaySettings.numbers.formatTypeX : AppStore.Instance.overlaySettings.numbers.formatTypeY)) {
+            if (pointWCS && isWCSStringFormatValid(wcsString, isXCoordinate ? AppStore.Instance.activeFrame?.shownFormats?.x : AppStore.Instance.activeFrame?.shownFormats?.y)) {
                 const newPoint = getPixelValueFromWCS(this.props.wcsInfo, isXCoordinate ? {x: wcsString, y: pointWCS.y} : {x: pointWCS.x, y: wcsString});
                 if (newPoint && hasPointMoved(newPoint, region.controlPoints[index], PolygonRegionForm.RegionPixelEps)) {
                     this.props.region.setControlPoint(index, newPoint);
@@ -54,9 +54,7 @@ export class PolygonRegionForm extends React.Component<{region: RegionStore; wcs
         const overlaySettings = AppStore.Instance.overlaySettings;
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = overlaySettings.global.explicitSystem;
-        const formatX = overlaySettings.numbers.formatTypeX;
-        const formatY = overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [AppStore.Instance.activeFrame?.shownSky, AppStore.Instance.activeFrame?.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
         const isImgCoordinates = overlaySettings.isImgCoordinates;
 

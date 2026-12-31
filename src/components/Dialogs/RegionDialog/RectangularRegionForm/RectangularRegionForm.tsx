@@ -113,7 +113,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleCenterWCSXChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
             if (newPoint && hasPointMoved(newPoint, this.props.region.center, RectangularRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
@@ -124,7 +124,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleCenterWCSYChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
             if (newPoint && hasPointMoved(newPoint, this.props.region.center, RectangularRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
@@ -243,7 +243,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleLeftWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.bottomLeftWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.bottomLeftWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.bottomLeftWCS.y});
             return this.moveBottomLeftCorner(newPoint, isFixedScreenSize);
         }
@@ -273,7 +273,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleBottomWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.bottomLeftWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.bottomLeftWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.bottomLeftWCS.x, y: wcsString});
             return this.moveBottomLeftCorner(newPoint, isFixedScreenSize);
         }
@@ -303,7 +303,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleRightWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.topRightWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.topRightWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.topRightWCS.y});
             return this.moveTopRightCorner(newPoint, isFixedScreenSize);
         }
@@ -333,7 +333,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
     };
 
     private handleTopWCSChange = (wcsString: string, isFixedScreenSize: boolean = false): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.topRightWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.topRightWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.topRightWCS.x, y: wcsString});
             return this.moveTopRightCorner(newPoint, isFixedScreenSize);
         }
@@ -353,9 +353,7 @@ export class RectangularRegionForm extends React.Component<{region: RegionStore;
         const overlaySettings = AppStore.Instance.overlaySettings;
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = overlaySettings.global.explicitSystem;
-        const formatX = overlaySettings.numbers.formatTypeX;
-        const formatY = overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [AppStore.Instance.activeFrame?.shownSky, AppStore.Instance.activeFrame?.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
         const isImgCoordinates = overlaySettings.isImgCoordinates;
 

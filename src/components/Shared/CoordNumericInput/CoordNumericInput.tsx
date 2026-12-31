@@ -2,11 +2,13 @@ import {Position, Tooltip} from "@blueprintjs/core";
 
 import {CoordinateMode, InputType} from "enums";
 import {AppStore} from "stores";
+import {type FrameStore} from "stores/Frame";
 import {NUMBER_FORMAT_LABEL} from "utilities";
 
 import {SafeNumericInput} from "..";
 
 type WcsCoordNumericInputProps = {
+    frame: FrameStore | null | undefined;
     inputType: InputType;
     valueWcs: string | null;
     onChangeWcs: (val: string) => boolean; // return success or not for resetting displayed value
@@ -15,7 +17,7 @@ type WcsCoordNumericInputProps = {
     "data-testid"?: string;
 };
 
-const WcsCoordNumericInput = ({inputType, valueWcs, onChangeWcs, disabled: isDisabled = false, customPlaceholder = "", "data-testid": testId}: WcsCoordNumericInputProps) => {
+const WcsCoordNumericInput = ({frame, inputType, valueWcs, onChangeWcs, disabled: isDisabled = false, customPlaceholder = "", "data-testid": testId}: WcsCoordNumericInputProps) => {
     const handleChange = ev => {
         if (ev.type === "keydown" && ev.key !== "Enter") {
             return;
@@ -34,12 +36,12 @@ const WcsCoordNumericInput = ({inputType, valueWcs, onChangeWcs, disabled: isDis
     let tooltipContent = "";
     switch (valueWcs && inputType) {
         case InputType.XCoord:
-            const formatX = AppStore.Instance.overlaySettings.numbers.formatTypeX;
+            const formatX = frame?.shownFormats?.x;
             const formatXLabel = formatX ? NUMBER_FORMAT_LABEL.get(formatX) : undefined;
             tooltipContent = `Format: ${formatXLabel ?? "Unknown"}`;
             break;
         case InputType.YCoord:
-            const formatY = AppStore.Instance.overlaySettings.numbers.formatTypeY;
+            const formatY = frame?.shownFormats?.y;
             const formatYLabel = formatY ? NUMBER_FORMAT_LABEL.get(formatY) : undefined;
             tooltipContent = `Format: ${formatYLabel ?? "Unknown"}`;
             break;
@@ -113,6 +115,8 @@ export const ImageCoordNumericInput = ({inputType, value, onChange, disabled: is
 };
 
 interface CoordNumericInputProps {
+    /** The image of the coordinate. The active image by default. */
+    frame?: FrameStore | null;
     coord: CoordinateMode;
     inputType: InputType;
     value: number;
@@ -125,13 +129,26 @@ interface CoordNumericInputProps {
     "data-testid"?: string;
 }
 
-export const CoordNumericInput = ({coord, inputType, value, onChange, valueWcs, onChangeWcs, disabled: isDisabled = false, wcsDisabled: isWcsDisabled = false, customPlaceholder = "", "data-testid": testId}: CoordNumericInputProps) => {
+export const CoordNumericInput = ({
+    frame = AppStore.Instance.activeFrame,
+    coord,
+    inputType,
+    value,
+    onChange,
+    valueWcs,
+    onChangeWcs,
+    disabled: isDisabled = false,
+    wcsDisabled: isWcsDisabled = false,
+    customPlaceholder = "",
+    "data-testid": testId
+}: CoordNumericInputProps) => {
     const isImgCoordinates = AppStore.Instance.overlaySettings.isImgCoordinates;
     if (coord === CoordinateMode.Image) {
         return <ImageCoordNumericInput data-testid={testId} inputType={inputType} value={value} onChange={onChange} disabled={isDisabled} customPlaceholder={customPlaceholder} />;
     } else {
         return (
             <WcsCoordNumericInput
+                frame={frame}
                 data-testid={testId}
                 inputType={inputType}
                 valueWcs={isImgCoordinates ? "" : valueWcs}

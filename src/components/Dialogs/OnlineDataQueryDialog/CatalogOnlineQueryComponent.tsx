@@ -102,8 +102,8 @@ export class CatalogQueryComponent extends React.Component {
         }
 
         const frame = appStore.activeFrame.spatialReference ?? appStore.activeFrame;
-        const formatX = appStore.overlaySettings.numbers.formatTypeX;
-        const formatY = appStore.overlaySettings.numbers.formatTypeY;
+        const formatX = frame.shownFormats?.x;
+        const formatY = frame.shownFormats?.y;
         const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : null;
         const centerWcsPoint = getFormattedWCSPoint(wcsInfo, configStore.centerPixelCoordAsPoint2D);
         const isVizier = configStore.catalogDB === CatalogDatabase.VIZIER;
@@ -771,7 +771,7 @@ export class CatalogQueryComponent extends React.Component {
         if (wcsString === centerWcsPoint.x) {
             return;
         }
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX)) {
+        if (isWCSStringFormatValid(wcsString, frame.shownFormats?.x)) {
             const newPoint = getPixelValueFromWCS(wcsInfo, {x: wcsString, y: centerWcsPoint.y});
             if (newPoint && isFinite(newPoint.x)) {
                 configStore.updateCenterPixelCoord(newPoint);
@@ -801,7 +801,7 @@ export class CatalogQueryComponent extends React.Component {
         if (wcsString === centerWcsPoint.y) {
             return;
         }
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY)) {
+        if (isWCSStringFormatValid(wcsString, frame.shownFormats?.y)) {
             const newPoint = getPixelValueFromWCS(wcsInfo, {x: centerWcsPoint.x, y: wcsString});
             if (newPoint && isFinite(newPoint.y)) {
                 configStore.updateCenterPixelCoord(newPoint);

@@ -670,7 +670,7 @@ export class ImageViewSettingsPanelComponent extends React.Component<WidgetProps
                     </FormGroup>
                 </Collapse>
                 <FormGroup inline={true} label="Custom format" disabled={isNumberFormatDisabled} helperText={numberFormatHelp}>
-                    <Switch checked={numbers.hasCustomFormat} disabled={isNumberFormatDisabled} onChange={ev => numbers.setCustomFormat(ev.currentTarget.checked)} />
+                    <Switch checked={numbers.hasCustomFormat} disabled={isNumberFormatDisabled} onChange={ev => numbers.setCustomFormat(ev.currentTarget.checked, frame?.shownFormats)} />
                 </FormGroup>
                 <Collapse isOpen={numbers.hasCustomFormat && !isNumberFormatDisabled}>
                     <FormGroup inline={true} label="Format" labelInfo="(X)">

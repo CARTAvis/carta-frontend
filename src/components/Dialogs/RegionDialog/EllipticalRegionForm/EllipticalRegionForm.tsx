@@ -66,7 +66,7 @@ export class EllipticalRegionForm extends React.Component<{region: RegionStore; 
     };
 
     private handleCenterWCSXChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
             if (newPoint && hasPointMoved(newPoint, this.props.region.center, EllipticalRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
@@ -77,7 +77,7 @@ export class EllipticalRegionForm extends React.Component<{region: RegionStore; 
     };
 
     private handleCenterWCSYChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
             if (newPoint && hasPointMoved(newPoint, this.props.region.center, EllipticalRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
@@ -144,9 +144,7 @@ export class EllipticalRegionForm extends React.Component<{region: RegionStore; 
         const overlaySettings = AppStore.Instance.overlaySettings;
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = overlaySettings.global.explicitSystem;
-        const formatX = overlaySettings.numbers.formatTypeX;
-        const formatY = overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [AppStore.Instance.activeFrame?.shownSky, AppStore.Instance.activeFrame?.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
         const isImgCoordinates = overlaySettings.isImgCoordinates;
 

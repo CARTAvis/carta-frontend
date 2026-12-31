@@ -94,7 +94,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     };
 
     private handleCenterWCSXChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
             if (newPoint && hasPointMoved(newPoint, this.props.region.center, LineRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
@@ -105,7 +105,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     };
 
     private handleCenterWCSYChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
             if (newPoint && hasPointMoved(newPoint, this.props.region.center, LineRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
@@ -176,7 +176,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     };
 
     private handleStartXWCSChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.startWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.startWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.startWCS.y});
             return this.moveEndPoint(0, newPoint);
         }
@@ -201,7 +201,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     };
 
     private handleStartYWCSChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.startWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.startWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.startWCS.x, y: wcsString});
             return this.moveEndPoint(0, newPoint);
         }
@@ -226,7 +226,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     };
 
     private handleEndXWCSChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.endWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.x) && this.endWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.endWCS.y});
             return this.moveEndPoint(1, newPoint);
         }
@@ -251,7 +251,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
     };
 
     private handleEndYWCSChange = (wcsString: string): boolean => {
-        if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.endWCS) {
+        if (isWCSStringFormatValid(wcsString, AppStore.Instance.activeFrame?.shownFormats?.y) && this.endWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.endWCS.x, y: wcsString});
             return this.moveEndPoint(1, newPoint);
         }
@@ -272,9 +272,7 @@ export class LineRegionForm extends React.Component<{region: RegionStore; frame:
         const overlaySettings = AppStore.Instance.overlaySettings;
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = overlaySettings.global.explicitSystem;
-        const formatX = overlaySettings.numbers.formatTypeX;
-        const formatY = overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [AppStore.Instance.activeFrame?.shownSky, AppStore.Instance.activeFrame?.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
         const isImgCoordinates = overlaySettings.isImgCoordinates;
 

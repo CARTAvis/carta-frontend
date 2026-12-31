@@ -4,12 +4,13 @@ import {runInAction} from "mobx";
 
 import {SystemType} from "enums";
 // Load the stores first, because of circular imports
-import {AppStore, OverlaySettings} from "stores";
-import {configureAstOverlayWcs, getAstOverlayStyle} from "utilities/ast/overlay";
+import {AppStore} from "stores";
 
 import {nativeFrameSetOf, useRealAst} from "../../ast_wrapper/realAst.testUtils";
 import * as AST from "../../ast_wrapper/wrapper";
 import {type FrameInfo, FrameStore} from "../index";
+
+import {drawnOverlay as drawn} from "./frame.testUtils";
 
 const {AXIS_LINEAR, AXIS_SPECTRAL, AXIS_LONGITUDE, AXIS_LATITUDE, AXIS_TIME} = CARTA.AxisKind;
 const SIZE = 10;
@@ -60,24 +61,6 @@ function openPv() {
 
 function openSky() {
     return openImage([RA, DEC], {spatialX: 1, spatialY: 2});
-}
-
-/** What the overlay draws: the labels of the pixel (4, 5), and the style */
-function drawn(frame: FrameStore) {
-    const settings = OverlaySettings.Instance;
-    const wcs = AST.copy(frame.wcsInfo!)!;
-    try {
-        configureAstOverlayWcs(wcs, frame, settings, frame.hasSquarePixels ? 1 : 2);
-        const position = AST.transformPoint(wcs, 4, frame.hasSquarePixels ? 5 : 2.5);
-        const style = getAstOverlayStyle(settings.global.styleString(frame), frame, settings, {filename: ""});
-        return {
-            ticks: [AST.format(wcs, 1, position.x), AST.format(wcs, 2, position.y)],
-            titles: [1, 2].map(axis => new RegExp(`Label\\(${axis}\\)="([^"]*)"`).exec(style)?.[1]),
-            style
-        };
-    } finally {
-        AST.deleteObject(wcs);
-    }
 }
 
 const PIXELS = {ticks: ["4", "5"], titles: ["X coordinate (pixel)", "Y coordinate (pixel)"]};

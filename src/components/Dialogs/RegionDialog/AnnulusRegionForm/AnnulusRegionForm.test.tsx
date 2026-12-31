@@ -3,11 +3,8 @@ import {rs} from "@rstest/core";
 rs.mock("stores", () => ({
     AppStore: {
         Instance: {
-            overlaySettings: {
-                isImgCoordinates: false,
-                global: {explicitSystem: "ICRS"},
-                numbers: {formatTypeX: "hms", formatTypeY: "dms"}
-            }
+            activeFrame: {shownFormats: {x: "hms", y: "dms"}},
+            overlaySettings: {isImgCoordinates: false}
         }
     }
 }));

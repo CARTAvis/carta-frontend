@@ -513,6 +513,16 @@ export class FrameStore {
         return !this.isPVImage && !this.isUVImage && !this.isSwappedZ && !this.isMixedPlane;
     }
 
+    /** The system that the image shows on the sky. See {@link OverlayGlobalSettings.getShownSky}. */
+    @computed.struct get shownSky() {
+        return AppStore.Instance.overlaySettings.global.getShownSky(this);
+    }
+
+    /** The formats of the shown coordinates on the sky. Undefined without them. */
+    @computed.struct get shownFormats() {
+        return this.shownSky && AppStore.Instance.overlaySettings.numbers.getFormats(this.shownSky.system);
+    }
+
     /** Whether the image has world coordinates that the sky systems do not change, such as those of a PV or UV image or a waterfall. It shows them, or its pixels. */
     get hasOnlyOwnWorldCoordinates(): boolean {
         return !this.isNormalImage && !this.hasNoCoordinates;
@@ -1919,9 +1929,7 @@ export class FrameStore {
     @computed get centerWCS(): WCSPoint2D | null {
         // re-calculate with different wcs system and format
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = AppStore.Instance.overlaySettings.global.explicitSystem;
-        const formatX = AppStore.Instance.overlaySettings.numbers.formatTypeX;
-        const formatY = AppStore.Instance.overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [this.shownSky, this.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
         if (!this.wcsInfoForTransformation) {
             return null;
@@ -2072,8 +2080,6 @@ export class FrameStore {
                 if (this.wcsInfo) {
                     // init 2D(Sky) wcs copy for the precision of region coordinate transformation
                     this.wcsInfoForTransformation = AST.copy(this.wcsInfo);
-                    AST.set(this.wcsInfoForTransformation, `Format(${this.dirX})=${overlaySettings.numbers.formatTypeX}.${WCS_PRECISION}`);
-                    AST.set(this.wcsInfoForTransformation, `Format(${this.dirY})=${overlaySettings.numbers.formatTypeY}.${WCS_PRECISION}`);
                     this.isValidWcs = true;
                     this.defaultWcsSystem = AST.getString(this.wcsInfo, "System") as SystemType;
                     this.defaultWcsEquinox = AST.getString(this.wcsInfo, "Equinox");
@@ -2083,7 +2089,7 @@ export class FrameStore {
             }
         }
 
-        this.updateWcsSystem(overlaySettings.numbers.formatStringX, overlaySettings.numbers.formatStringY, overlaySettings.global.explicitSystem); // for image coordinates selected
+        this.updateWcsSystem();
 
         if (!this.wcsInfo) {
             this.logStore.addWarning(`Problem processing headers in file ${this.filename} for AST`, ["ast"]);
@@ -2184,12 +2190,9 @@ export class FrameStore {
         this.disposers.push(
             autorun(() => {
                 const overlaySettings = AppStore.Instance.overlaySettings;
-                const formatStringX = overlaySettings?.numbers?.formatStringX;
-                const formatStyingY = overlaySettings?.numbers?.formatStringY;
-                const explicitSystem = overlaySettings?.global?.explicitSystem;
-                this.updateWcsSystem(formatStringX, formatStyingY, explicitSystem);
+                this.updateWcsSystem();
                 getNumberFormat();
-                // Without a sky image there is no explicit system, but the other images still change to pixels.
+                // The images without sky coordinates change to pixels, too.
                 void overlaySettings?.isImgCoordinates;
                 // Show the cursor in the new system and format without waiting for the cursor to move.
                 untracked(() => this.refreshCursorInfo());
@@ -2302,27 +2305,31 @@ export class FrameStore {
         Object.keys(owned).forEach(name => (this[name] = null));
     };
 
-    updateWcsSystem = (formatStringX: string | undefined, formatStyingY: string | undefined, explicitSystem: SystemType | undefined) => {
-        if (formatStringX !== undefined && formatStyingY !== undefined && explicitSystem !== undefined) {
-            if (!(this.isPVImage && this.spectralAxis?.valid) && !(this.isSwappedZ && this.spectralAxis?.valid) && this.isValidWcs && this.wcsInfo) {
-                if (explicitSystem === SystemType.Image) {
-                    // Use base frame for image coordinates
-                    AST.setI(this.wcsInfo, "Current", 1);
-                    if (this.wcsInfoOffset) {
-                        // Use third frame for offset image coordinates
-                        AST.setI(this.wcsInfoOffset, "Current", 3);
-                    }
-                } else {
-                    const global = AppStore.Instance.overlaySettings.global;
-                    AST.setI(this.wcsInfo, "Current", 2);
-                    AST.set(this.wcsInfo, `Format(${this.dirX})=${formatStringX}, Format(${this.dirY})=${formatStyingY}`);
-                    setAstSystem(this.wcsInfo, explicitSystem, global);
-
-                    if (this.wcsInfoOffset) {
-                        AST.setI(this.wcsInfoOffset, "Current", 2);
-                        AST.set(this.wcsInfoOffset, `Format(${this.dirX})=${formatStringX}, Format(${this.dirY})=${formatStyingY}`);
-                        setAstSystem(this.wcsInfoOffset, explicitSystem, global);
-                    }
+    /** Sets the shown system and number formats on the coordinates. A transform between two images needs both in the same system. */
+    updateWcsSystem = () => {
+        const [sky, formats] = [this.shownSky, this.shownFormats];
+        if (!sky || !formats || !this.wcsInfo) {
+            return;
+        }
+        const {numbers} = AppStore.Instance.overlaySettings;
+        const isImage = sky.system === SystemType.Image;
+        if (this.wcsInfoForTransformation) {
+            // It stays in the last system of the sky while the image shows pixels.
+            if (!isImage) {
+                setAstSystem(this.wcsInfoForTransformation, sky.system, sky);
+            }
+            AST.set(this.wcsInfoForTransformation, `Format(${this.dirX})=${formats.x}.${WCS_PRECISION}, Format(${this.dirY})=${formats.y}.${WCS_PRECISION}`);
+        }
+        // The first frame has the pixels, and the third one of offset coordinates the pixels from the offset center.
+        AST.setI(this.wcsInfo, "Current", isImage ? 1 : 2);
+        if (this.wcsInfoOffset) {
+            AST.setI(this.wcsInfoOffset, "Current", isImage ? 3 : 2);
+        }
+        if (!isImage) {
+            for (const wcs of [this.wcsInfo, this.wcsInfoOffset]) {
+                if (wcs) {
+                    AST.set(wcs, `Format(${this.dirX})=${numbers.withPrecision(formats.x)}, Format(${this.dirY})=${numbers.withPrecision(formats.y)}`);
+                    setAstSystem(wcs, sky.system, sky);
                 }
             }
         }
@@ -2764,12 +2771,12 @@ export class FrameStore {
             while (precisionX < FrameStore.CursorInfoMaxPrecision && precisionY < FrameStore.CursorInfoMaxPrecision) {
                 const astString = new ASTSettingsString();
                 const overlaySettings = AppStore.Instance.overlaySettings;
-                const system = this.isNormalImage ? (overlaySettings.global.explicitSystem ?? SystemType.Image) : SystemType.Image;
-                astString.add(`Format(${this.dirX})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringX(precisionX) : undefined);
-                astString.add(`Format(${this.dirY})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringY(precisionY) : undefined);
+                const formats = this.shownFormats;
+                astString.add(`Format(${this.dirX})`, formats && `${formats.x}.${precisionX}`);
+                astString.add(`Format(${this.dirY})`, formats && `${formats.y}.${precisionY}`);
                 // The two axes of a mixed plane have no common system.
                 if (!this.isMixedPlane) {
-                    setAstStringSystem(astString, system, overlaySettings.global);
+                    setAstStringSystem(astString, this.shownSky?.system ?? SystemType.Image, this.shownSky ?? overlaySettings.global);
                 }
 
                 const formattedNeighbourhood = normalizedNeighbourhood.map(pos => AST.getFormattedCoordinates(this.wcsInfo, pos.x, pos.y, astString.toString(), true));
@@ -2783,10 +2790,10 @@ export class FrameStore {
                     const extra = getNumberFormat().extraCoordinateDigits;
                     if (extra) {
                         const settings = new ASTSettingsString();
-                        settings.add(`Format(${this.dirX})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringX(precisionX + extra) : undefined);
-                        settings.add(`Format(${this.dirY})`, this.isNormalImage ? overlaySettings.numbers.cursorFormatStringY(precisionY + extra) : undefined);
+                        settings.add(`Format(${this.dirX})`, formats && `${formats.x}.${precisionX + extra}`);
+                        settings.add(`Format(${this.dirY})`, formats && `${formats.y}.${precisionY + extra}`);
                         if (!this.isMixedPlane) {
-                            setAstStringSystem(settings, system, overlaySettings.global);
+                            setAstStringSystem(settings, this.shownSky?.system ?? SystemType.Image, this.shownSky ?? overlaySettings.global);
                         }
                         cursorPosFormatted = AST.getFormattedCoordinates(this.wcsInfo, normalizedNeighbourhood[0].x, normalizedNeighbourhood[0].y, settings.toString(), true);
                     } else {
@@ -3035,9 +3042,9 @@ export class FrameStore {
 
         return getRegionWcsProperties(regionType, controlPoints, rotation, {
             wcsInfo: this.wcsInfoForTransformation,
-            system: `${overlay.global.explicitSystem}`,
-            isDegreesX: overlay.numbers.formatTypeX === NumberFormatType.Degrees,
-            isDegreesY: overlay.numbers.formatTypeY === NumberFormatType.Degrees,
+            system: `${this.shownSky?.system}`,
+            isDegreesX: this.shownFormats?.x === NumberFormatType.Degrees,
+            isDegreesY: this.shownFormats?.y === NumberFormatType.Degrees,
             pixelUnitSizeArcsec: this.pixelUnitSizeArcsec,
             precision: WCS_PRECISION,
             centerOverride: regionId === RegionId.CURSOR ? (this.cursorInfo?.infoWCS ?? {}) : undefined
@@ -3192,7 +3199,7 @@ export class FrameStore {
     @computed get offsetCenterWCS(): WCSPoint2D {
         // re-calculate with different wcs system
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const system = AppStore.Instance.overlaySettings.global.explicitSystem;
+        const sky = this.shownSky;
         if (!this.wcsInfoOffset) {
             return {x: "NaN", y: "NaN"};
         }
@@ -3250,7 +3257,7 @@ export class FrameStore {
      * @returns - false
      */
     @action setOffsetCenterWcs = (wcsX: string | null, wcsY: string | null): boolean => {
-        if (!isWCSStringFormatValid(wcsX, AppStore.Instance.overlaySettings.numbers.formatTypeX) || !isWCSStringFormatValid(wcsY, AppStore.Instance.overlaySettings.numbers.formatTypeY)) {
+        if (!isWCSStringFormatValid(wcsX, this.shownFormats?.x) || !isWCSStringFormatValid(wcsY, this.shownFormats?.y)) {
             return false;
         }
         if (wcsX && wcsY) {
@@ -3721,7 +3728,7 @@ export class FrameStore {
      * @returns - false
      */
     @action setCenterWcs = (wcsX: string | null, wcsY: string | null): boolean => {
-        if (!isWCSStringFormatValid(wcsX, AppStore.Instance.overlaySettings.numbers.formatTypeX) || !isWCSStringFormatValid(wcsY, AppStore.Instance.overlaySettings.numbers.formatTypeY)) {
+        if (!isWCSStringFormatValid(wcsX, this.shownFormats?.x) || !isWCSStringFormatValid(wcsY, this.shownFormats?.y)) {
             return false;
         }
         if (wcsX && wcsY) {
@@ -4021,6 +4028,7 @@ export class FrameStore {
     @action private leaveSpatialReference() {
         this.spatialReference?.removeSecondarySpatialImage(this);
         this.spatialReference = null;
+        this.updateWcsSystem();
         this.lastSpatialTransform = null;
         this.frameRegionSet.returnSetAsideRegions();
     }
@@ -4054,6 +4062,8 @@ export class FrameStore {
             this.lastSpatialTransform = null;
         }
         this.spatialReference = frame;
+        // The transform below needs both images in one system.
+        this.updateWcsSystem();
         console.log(`Setting spatial reference for file ${this.frameInfo.fileId} to ${frame.frameInfo.fileId}`);
 
         this.isOffsetCoord = frame.isOffsetCoord;
@@ -4164,6 +4174,7 @@ export class FrameStore {
             }
             this.spatialReference.removeSecondarySpatialImage(this);
             this.spatialReference = null;
+            this.updateWcsSystem();
         }
         this.frameRegionSet.returnSetAsideRegions();
 

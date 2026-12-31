@@ -195,9 +195,9 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
 
         if (!(frame.isPVImage && frame.spectralAxis?.valid) && !(frame.isSwappedZ && frame.spectralAxis?.valid)) {
             // Keep dummy variable reads for MobX dependency tracking
-            const formatStringX = this.props.overlaySettings.numbers.formatStringX;
-            const formatStringY = this.props.overlaySettings.numbers.formatStringY;
-            const explicitSystem = this.props.overlaySettings.global.explicitSystem;
+            const formats = frame.shownFormats;
+            const {hasCustomPrecision, precision} = this.props.overlaySettings.numbers;
+            const sky = frame.shownSky;
             const isWcsCoordinates = OverlaySettings.Instance.isWcsCoordinates;
         }
         /* eslint-enable @typescript-eslint/no-unused-vars */

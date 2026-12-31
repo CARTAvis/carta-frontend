@@ -1,7 +1,6 @@
 import * as AST from "ast_wrapper";
 
 import {CatalogSystemType, SystemType} from "enums";
-import {type OverlayGlobalSettings} from "stores/OverlayStore/OverlayStore";
 
 import {type CatalogCoordinateSystem} from "../catalog/types";
 
@@ -10,6 +9,13 @@ const SKY_SYSTEMS: readonly unknown[] = [SystemType.Ecliptic, SystemType.FK4, Sy
 
 export function isSkySystem(value: unknown): value is SystemType {
     return SKY_SYSTEMS.includes(value);
+}
+
+/** The system, equinox and epoch of the header of an image, which count when an image is shown in that system */
+export interface HeaderSky {
+    defaultSystem: SystemType;
+    defaultEquinox: string;
+    defaultEpoch: string;
 }
 
 export class ASTSettingsString {
@@ -68,23 +74,22 @@ function getValidAstEpoch(value: string | null | undefined): string | undefined 
  * Behavior:
  * - For image/pixel systems (`Image`, `Pixel0`, `Pixel1`): only `System` is added, and no `Equinox`/`Epoch` are appended.
  * - For other systems: `System` is added, and `Equinox`/`Epoch` are determined by the system and defaults.
- * - If `system` equals the `defaultSystem` in `overlayGlobalSettings`:
- *   - `FK4`: use `defaultEquinox` and `defaultEpoch` from `overlayGlobalSettings`.
+ * - If `system` equals the `defaultSystem` in `headerSky`:
+ *   - `FK4`: use `defaultEquinox` and `defaultEpoch` from `headerSky`.
  *   - `FK5`/`Ecliptic`: use `defaultEquinox` and the epoch from the standard values for the system.
  *   - Others: use the standard values returned by `getEquinoxEpochForSystem`.
  * - If `system` differs from `defaultSystem`: always use the standard values returned by `getEquinoxEpochForSystem`.
  *
  * @param astString - The AST settings string to update
  * @param system - The coordinate system to set and to use for Equinox/Epoch values
- * @param overlayGlobalSettings - The overlay global settings containing defaults
+ * @param headerSky - The system, equinox and epoch of a header
  */
-export function setAstStringSystem(astString: ASTSettingsString, system: SystemType | CatalogSystemType | undefined, overlayGlobalSettings: OverlayGlobalSettings): void {
+export function setAstStringSystem(astString: ASTSettingsString, system: SystemType | CatalogSystemType | undefined, headerSky: HeaderSky): void {
     if (system === undefined) {
         return;
     }
 
-    const global = overlayGlobalSettings;
-    const defaultSystem = global.defaultSystem;
+    const {defaultSystem, defaultEquinox, defaultEpoch} = headerSky;
 
     astString.add("System", system);
 
@@ -97,10 +102,10 @@ export function setAstStringSystem(astString: ASTSettingsString, system: SystemT
 
     if (system === defaultSystem) {
         if (system === SystemType.FK4) {
-            astString.add("Equinox", global.defaultEquinox);
-            astString.add("Epoch", global.defaultEpoch);
+            astString.add("Equinox", defaultEquinox);
+            astString.add("Epoch", defaultEpoch);
         } else if (system === SystemType.FK5 || system === SystemType.Ecliptic) {
-            astString.add("Equinox", global.defaultEquinox);
+            astString.add("Equinox", defaultEquinox);
             astString.add("Epoch", values?.epoch);
         } else {
             astString.add("Equinox", values?.equinox);
@@ -120,11 +125,11 @@ export function setAstStringSystem(astString: ASTSettingsString, system: SystemT
  *
  * @param astTransform - The AST `FrameSet` to configure
  * @param system - The coordinate system to set and to use for Equinox/Epoch values
- * @param overlayGlobalSettings - The overlay global settings containing defaults
+ * @param headerSky - The system, equinox and epoch of a header
  */
-export function setAstSystem(astTransform: AST.FrameSet, system: SystemType | CatalogSystemType, overlayGlobalSettings: OverlayGlobalSettings): void {
+export function setAstSystem(astTransform: AST.FrameSet, system: SystemType | CatalogSystemType, headerSky: HeaderSky): void {
     const astString = new ASTSettingsString();
-    setAstStringSystem(astString, system, overlayGlobalSettings);
+    setAstStringSystem(astString, system, headerSky);
     if (astString.toString().length > 0) {
         AST.set(astTransform, astString.toString());
     }

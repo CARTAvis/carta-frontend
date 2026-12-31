@@ -33,7 +33,7 @@ describe("AST export coordinate parity", () => {
             getWcsSizeInArcsec: () => ({x: 30, y: 30}),
             center: {x: 0, y: 0}
         };
-        settings = {isWcsCoordinates: true, isImgCoordinates: false, numbers: {formatStringX: "hms", formatStringY: "dms"}, global: {explicitSystem: undefined}, labels: {hasCustomText: false}, title: {hasCustomText: false}};
+        settings = {isWcsCoordinates: true, isImgCoordinates: false, numbers: {withPrecision: (format: string) => format}, labels: {hasCustomText: false}, title: {hasCustomText: false}};
     });
 
     test.each([true, false])("uses dynamic AST frame indices for non-square offset coordinates (image=%s)", isImgCoordinates => {
@@ -49,7 +49,8 @@ describe("AST export coordinate parity", () => {
 
     test("applies offset formatting after explicit coordinate formats", () => {
         frame.isOffsetCoord = true;
-        settings.global.explicitSystem = "ICRS";
+        frame.shownSky = {system: "ICRS"};
+        frame.shownFormats = {x: "hms", y: "dms"};
         configureAstOverlayWcs(1 as never, frame, settings, 1);
         const calls = rs.mocked(AST.set).mock.calls.map(call => call[1]);
         expect(calls[0]).toContain("Format(1)=hms");
@@ -67,7 +68,8 @@ describe("AST export coordinate parity", () => {
     test.each(["isPVImage", "isSwappedZ"])("preserves spectral formatting for %s", property => {
         frame[property] = true;
         frame.spectralAxis = {valid: true};
-        settings.global.explicitSystem = "ICRS";
+        frame.shownSky = {system: "ICRS"};
+        frame.shownFormats = {x: "hms", y: "dms"};
         configureAstOverlayWcs(1 as never, frame, settings, 1);
         expect(AST.set).not.toHaveBeenCalled();
     });

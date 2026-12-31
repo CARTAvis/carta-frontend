@@ -4,8 +4,8 @@ import {action, autorun, computed, makeObservable, observable, reaction} from "m
 import {AstColorsIndex, LabelType, NumberFormatType, PreferenceKeys, SystemType} from "enums";
 import {type Persisted, type WorkspaceWcsOverlayText} from "models";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
-import {type FrameStore, type OverlayBeamStore, type OverlayScaleBarStore, WCS_PRECISION} from "stores/Frame";
-import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, isSkySystem, setAstStringSystem, setAstSystem, toFixed} from "utilities";
+import {type FrameStore, type OverlayBeamStore, type OverlayScaleBarStore} from "stores/Frame";
+import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, type HeaderSky, isSkySystem, setAstStringSystem, toFixed} from "utilities";
 import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
 import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
@@ -237,9 +237,9 @@ export class OverlayGlobalSettings {
         // Convert to a fraction. Do not round it: AST can take minutes to draw the grid of a wide image with a tolerance of 0.
         astString.add("Tol", this.tolerance / 100, this.tolerance >= 0.001);
 
-        const isWcsFrameAndSystem = typeof this.explicitSystem !== "undefined" && this.explicitSystem !== SystemType.Image && frame?.isValidWcs;
-        if (isWcsFrameAndSystem) {
-            setAstStringSystem(astString, this.explicitSystem, this);
+        const sky = frame?.shownSky;
+        if (sky && sky.system !== SystemType.Image) {
+            setAstStringSystem(astString, sky.system, sky);
         }
 
         const labelFrameSet = frame?.isOffsetCoord ? (frame?.wcsInfoOffset ?? frame?.wcsInfo) : frame?.wcsInfo;
@@ -254,7 +254,7 @@ export class OverlayGlobalSettings {
             const hasUnitY = !hasPixelLabels && AST.getString(labelFrameSet, "Unit(2)") !== "";
 
             // The system belongs to all images. An image without world coordinates shows pixels in any system.
-            const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && !frame?.isMixedPlane && (this.explicitSystem === undefined || !frame?.isValidWcs);
+            const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && !frame?.isMixedPlane && !frame?.isValidWcs;
             const isSysPixel = hasPixelAxes || this.system === SystemType.Image;
             const system = this.getSystemName(frame);
             const getSystemSuffix = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean) => {
@@ -275,7 +275,7 @@ export class OverlayGlobalSettings {
         return astString.toString();
     }
 
-    // Get the current manually overridden system or the default saved from file if system is set to native
+    /** The chosen system, or in AUTO that of the image that was opened last. Each image shows its own one in AUTO, see {@link getShownSky}. */
     @computed get explicitSystem() {
         if (!this.isValidWcs) {
             return undefined;
@@ -331,12 +331,27 @@ export class OverlayGlobalSettings {
         this.labelType = labelType;
     }
 
+    /**
+     * The system of a sky image, with the equinox and epoch of the header that count for it. In AUTO, it is the one of the file, or that
+     * of the image that it is matched to. A system that the user chose is for all images. Undefined for an image without sky coordinates.
+     */
+    getShownSky(frame: FrameStore): (HeaderSky & {system: SystemType}) | undefined {
+        if (!frame.isValidWcs) {
+            return undefined;
+        }
+        if (this.system !== SystemType.Auto) {
+            return {system: this.system, defaultSystem: this.defaultSystem, defaultEquinox: this.defaultEquinox, defaultEpoch: this.defaultEpoch};
+        }
+        const {defaultWcsSystem, defaultWcsEquinox, defaultWcsEpoch} = frame.spatialReference ?? frame;
+        return {system: defaultWcsSystem, defaultSystem: defaultWcsSystem, defaultEquinox: defaultWcsEquinox, defaultEpoch: defaultWcsEpoch};
+    }
+
     /** The name of the system of the coordinates that the image shows, for texts. Undefined if it has none, or if it is not known. */
     getSystemName(frame: FrameStore | undefined): SystemType | undefined {
         if (frame?.hasOnlyOwnWorldCoordinates) {
             return this.system === SystemType.Image ? this.system : frame.ownSkySystem;
         }
-        return frame?.isValidWcs ? this.explicitSystem : undefined;
+        return frame?.shownSky?.system;
     }
 
     /** The system that the image shows. The chosen one can be a sky system that does not change the image. */
@@ -759,40 +774,13 @@ export class OverlayNumberSettings {
         return this.hasCustomFormat ? this.formatY : this.defaultFormatY;
     }
 
-    @computed get formatStringX() {
-        if (!this.isValidWcs) {
-            return undefined;
-        }
-
-        const precision = this.hasCustomPrecision ? this.precision : "*";
-        return `${this.formatTypeX}.${precision}`;
+    /** The formats of the numbers of an image in this system. The format that the user chose is for all images. */
+    getFormats(system: SystemType): {x: NumberFormatType; y: NumberFormatType} {
+        return this.hasCustomFormat ? {x: this.formatX, y: this.formatY} : getDefaultWcsFormats(PreferenceStore.Instance.wcsType, system);
     }
 
-    @computed get formatStringY() {
-        if (!this.isValidWcs) {
-            return undefined;
-        }
-
-        const precision = this.hasCustomPrecision ? this.precision : "*";
-        return `${this.formatTypeY}.${precision}`;
-    }
-
-    cursorFormatStringX(precision: number) {
-        if (!this.isValidWcs) {
-            return undefined;
-        }
-
-        const format = this.hasCustomFormat ? this.formatX : this.defaultFormatX;
-        return `${format}.${precision}`;
-    }
-
-    cursorFormatStringY(precision: number) {
-        if (!this.isValidWcs) {
-            return undefined;
-        }
-
-        const format = this.hasCustomFormat ? this.formatY : this.defaultFormatY;
-        return `${format}.${precision}`;
+    withPrecision(format: NumberFormatType): string {
+        return `${format}.${this.hasCustomPrecision ? this.precision : "*"}`;
     }
 
     @computed get styleString() {
@@ -831,7 +819,12 @@ export class OverlayNumberSettings {
         AST.setColor(getColorForTheme(color), AstColorsIndex.NUMBER);
     };
 
-    @action setCustomFormat(hasCustomFormat: boolean) {
+    /** @param startFormats - the formats to start with when the custom format is turned on */
+    @action setCustomFormat(hasCustomFormat: boolean, startFormats?: {x: NumberFormatType; y: NumberFormatType}) {
+        if (hasCustomFormat && !this.hasCustomFormat && startFormats) {
+            this.formatX = startFormats.x;
+            this.formatY = startFormats.y;
+        }
         this.hasCustomFormat = hasCustomFormat;
     }
 
@@ -1388,33 +1381,13 @@ export class OverlaySettings {
         // The settings start with the preferences.
         this.recordPreferences();
 
-        // if the system is manually selected, or another format is preferred, set new default formats & update active frame's wcs settings
         autorun(() => {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const _ = [this.global.system, PreferenceStore.Instance.wcsType];
             this.setFormatsFromSystem();
-            AppStore.Instance.frames.forEach(frame => {
-                if (frame?.isValidWcs && frame?.wcsInfoForTransformation && this.global.explicitSystem && this.global.explicitSystem !== SystemType.Image) {
-                    setAstSystem(frame.wcsInfoForTransformation, this.global.explicitSystem, this.global);
-                }
-            });
         });
-
-        autorun(() => {
-            AppStore.Instance.frames.forEach(frame => {
-                if (frame?.isValidWcs && frame?.wcsInfoForTransformation && this.numbers.formatTypeX) {
-                    AST.set(frame.wcsInfoForTransformation, `Format(${frame.dirX})=${this.numbers.formatTypeX}.${WCS_PRECISION}`);
-                }
-            });
-        });
-
-        autorun(() => {
-            AppStore.Instance.frames.forEach(frame => {
-                if (frame?.isValidWcs && frame?.wcsInfoForTransformation && this.numbers.formatTypeY) {
-                    AST.set(frame.wcsInfoForTransformation, `Format(${frame.dirY})=${this.numbers.formatTypeY}.${WCS_PRECISION}`);
-                }
-            });
-        });
+        // Here and not only in each image, so that the coordinates change before a widget reads them.
+        autorun(() => this.updateFrameSystems());
 
         reaction(
             () => this.isLabelsHidden,
@@ -1619,15 +1592,15 @@ export class OverlaySettings {
     }
 
     /**
-     * Shows the system that AUTO showed when the workspace was saved, with its equinox and epoch.
-     * AUTO takes the system of the image loaded last. A restore can open the images in another
-     * order, or fail to open one, so the image loaded last can have another system.
+     * Takes the system of the image that was opened last when the workspace was saved, with its equinox
+     * and epoch. A restore can open the images in another order, or fail to open one. In AUTO, each
+     * image shows the system of its own file.
      *
      * A workspace restore calls this as soon as the images are open, before it restores what uses
-     * the system, such as the offset coordinates and the cursor. The images then show the system.
+     * the system, such as the offset coordinates and the cursor.
      *
      * @param global - the global settings of the overlay, as the layout copy of the workspace saved them
-     * @returns whether the saved system is shown. It is not shown when no open image has world coordinates.
+     * @returns whether the saved system is taken. It is not taken when no open image has world coordinates.
      */
     @action applySavedDefaults(global: Persisted<OverlayGlobalConfig> | undefined): boolean {
         if (!hasImageWithWcs() || !isSkySystem(global?.defaultSystem)) {
@@ -1650,12 +1623,9 @@ export class OverlaySettings {
         return true;
     }
 
-    /** Sets the system and the number formats of the overlay on the WCS of every image. */
-    @action private updateFrameSystems() {
-        const formatStringX = this.numbers.formatStringX;
-        const formatStringY = this.numbers.formatStringY;
-        const explicitSystem = this.global.explicitSystem;
-        AppStore.Instance.frames.forEach(frame => frame?.updateWcsSystem(formatStringX, formatStringY, explicitSystem));
+    /** Sets the system and the number formats that each image shows on its WCS. Not an action, because an autorun follows what it reads. */
+    private updateFrameSystems() {
+        AppStore.Instance.frames.forEach(frame => frame?.isValidWcs && frame.updateWcsSystem());
     }
 
     /**
@@ -1753,17 +1723,6 @@ export class OverlaySettings {
         this.global.setDefaultEpoch(frame.defaultWcsEpoch);
 
         this.setFormatsFromSystem();
-
-        if (this.global.system === SystemType.Auto) {
-            const formatStringX = this.numbers.formatStringX;
-            const formatStyingY = this.numbers.formatStringY;
-            const explicitSystem = this.global.explicitSystem;
-            AppStore.Instance.frames.forEach(frame => {
-                if (frame) {
-                    frame.updateWcsSystem(formatStringX, formatStyingY, explicitSystem);
-                }
-            });
-        }
     }
 
     /** Visibility of the title, labels and numbers before the toggle-labels button hid them. */

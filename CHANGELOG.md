@@ -341,6 +341,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the image of a popped-out image viewer not following zooming, panning and resizing while the main window is hidden, such as on another macOS desktop ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 ### Changed
+* With the coordinate system Auto, each image is shown in the system of its own file, with its equinox and number format. Before, all images changed to the system of the image that was opened last. A matched image is shown in the system of its reference image.
 * For images that the sky systems do not change, such as PV and UV images, the lists of coordinate systems offer only the coordinates of the image and pixels. The system chosen for the sky images is kept.
 * Widgets, settings windows and dialogs that are too narrow for their content fade out at the side where more can be scrolled to. The lists above a plot keep their width and scroll in the same way.
 * The Image List shortens long file names in the middle, and keeps the parts that differ between the images, such as the band. Its column for the name is wider.

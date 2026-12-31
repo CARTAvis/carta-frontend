@@ -54,6 +54,7 @@ export class FittingDialogComponent extends React.Component {
     private renderParamCoordInput = (inputType: InputType, value: number, customPlaceholder: string, onValueChange, valueWcs: string, onValueChangeWcs) => {
         return (
             <CoordNumericInput
+                frame={AppStore.Instance.imageFittingStore.effectiveFrame}
                 coord={AppStore.Instance.imageFittingStore.coordinate}
                 inputType={inputType}
                 value={value}

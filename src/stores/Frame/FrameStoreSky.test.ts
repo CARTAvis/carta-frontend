@@ -1,7 +1,6 @@
 import {afterEach, describe, expect, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
-import type {Point2D} from "models";
 
 import {Polarizations, SystemType} from "enums";
 import {GetIntensityConversion, GetIntensityOptions} from "models/Spectral/SpectralDefinition";
@@ -9,73 +8,11 @@ import {GetIntensityConversion, GetIntensityOptions} from "models/Spectral/Spect
 import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
 import {getRulerDistanceText} from "utilities/region/ruler";
 
-import {nativeFrameSetOf, useRealAst} from "../../ast_wrapper/realAst.testUtils";
+import {useRealAst} from "../../ast_wrapper/realAst.testUtils";
 import * as AST from "../../ast_wrapper/wrapper";
 import {CompassAnnotationStore, type FrameInfo, FrameStore} from "../index";
 
-const SIZE = 101;
-const PIXEL_ARCSEC = 2;
-
-interface ImageOptions {
-    declination?: number;
-    /** From 0. The middle of the image if it is left out */
-    referencePixel?: Point2D;
-    /** The sizes of the pixels in arcsec. The east is to the left if the first one is negative. */
-    steps?: [number, number];
-    isDeclinationFirst?: boolean;
-    unit?: string;
-    depth?: number;
-    beamTable?: CARTA.Beam.$Properties[];
-}
-
-function openImage({declination = 30, referencePixel = {x: 50, y: 50}, steps = [-PIXEL_ARCSEC, PIXEL_ARCSEC], isDeclinationFirst = false, unit = "Jy/beam", depth = 1, beamTable = []}: ImageOptions = {}): FrameStore {
-    const pixels = [referencePixel.x, referencePixel.y];
-    const sky = [
-        {type: "RA---TAN", value: 40, kind: CARTA.AxisKind.AXIS_LONGITUDE},
-        {type: "DEC--TAN", value: declination, kind: CARTA.AxisKind.AXIS_LATITUDE}
-    ];
-    const axes = [
-        ...(isDeclinationFirst ? sky.reverse() : sky).map((axis, i) => ({...axis, unit: "deg", pixel: pixels[i], step: steps[i] / 3600, length: SIZE})),
-        ...(depth > 1 ? [{type: "FREQ", value: 1e11, kind: CARTA.AxisKind.AXIS_SPECTRAL, unit: "Hz", pixel: 0, step: 1e9, length: depth}] : [])
-    ];
-    const cards = [
-        `NAXIS   = ${axes.length}`,
-        ...axes.flatMap(({type, unit: axisUnit, pixel, value, step, length}, i) => [
-            `NAXIS${i + 1}  = ${length}`,
-            `CTYPE${i + 1}  = '${type}'`,
-            `CUNIT${i + 1}  = '${axisUnit}'`,
-            `CRPIX${i + 1}  = ${pixel + 1}`,
-            `CRVAL${i + 1}  = ${value}`,
-            `CDELT${i + 1}  = ${step}`
-        ]),
-        "RADESYS = 'ICRS'"
-    ];
-    return new FrameStore({
-        fileId: 0,
-        directory: "",
-        hdu: "",
-        fileInfo: {name: "", type: CARTA.FileType.FITS},
-        fileInfoExtended: {
-            dimensions: axes.length,
-            width: SIZE,
-            height: SIZE,
-            depth,
-            stokes: 1,
-            axesNumbers: {spatialX: isDeclinationFirst ? 2 : 1, spatialY: isDeclinationFirst ? 1 : 2, spectral: depth > 1 ? 3 : 0, stokes: 0, depth: depth > 1 ? 3 : 0},
-            astFrameSet: nativeFrameSetOf(cards),
-            description: {
-                axes: axes.map(axis => ({kind: axis.kind, type: axis.type, unit: axis.unit, length: axis.length, referencePixel: axis.pixel, referenceValue: axis.value})),
-                unit,
-                isSpectralAxisLinear: true
-            }
-        },
-        fileFeatureFlags: 0,
-        renderMode: 0,
-        beamTable,
-        lelExpr: false,
-        generated: false
-    } as unknown as FrameInfo);
-}
+import {openSkyImage as openImage, PIXEL_ARCSEC, type SkyImageOptions as ImageOptions} from "./frame.testUtils";
 
 function setSystem(system: SystemType) {
     runInAction(() => (AppStore.Instance.overlaySettings.global.system = system));
@@ -107,10 +44,8 @@ describe("an image on the sky", () => {
 
         test("has the pixel of an object that a catalog query found", () => {
             runInAction(() => AppStore.Instance.imageViewConfigStore.addFrame(openImage()));
-            const frame = AppStore.Instance.frames[0];
             AppStore.Instance.setActiveImage(AppStore.Instance.imageViewConfigStore.getImage(0));
             setSystem(SystemType.Image);
-            frame.updateWcsSystem("d", "d", SystemType.Image);
             const pixel = CatalogOnlineQueryConfigStore.Instance.convertToPixel({x: 40, y: 30});
             runInAction(() => AppStore.Instance.imageViewConfigStore.removeAllImages());
             expect(pixel).toEqual({x: expect.closeTo(50, 4), y: expect.closeTo(50, 4)});
@@ -132,7 +67,6 @@ describe("an image on the sky", () => {
             frame.requiredFrameViewForRegionRender = {xMin: 0, xMax: 100, yMin: 0, yMax: 100, mip: 1};
             const before = arrows();
             setSystem(SystemType.Image);
-            frame.updateWcsSystem("d", "d", SystemType.Image);
             expect(lengthOf(before.northApproximatePoints)).toBeGreaterThan(90);
             expect(lengthOf(arrows().northApproximatePoints)).toBeCloseTo(lengthOf(before.northApproximatePoints), 3);
         });
@@ -197,7 +131,8 @@ describe("an image on the sky", () => {
 
     test("has distances in pixels while the system is Image", () => {
         const frame = openImage();
-        frame.updateWcsSystem("d", "d", SystemType.Image);
+        setSystem(SystemType.Image);
+        frame.updateWcsSystem();
         expect(getRulerDistanceText(frame.wcsInfo, {x: 50, y: 50}, {x: 60, y: 50}, 2)).toBe("10.00pix");
     });
 

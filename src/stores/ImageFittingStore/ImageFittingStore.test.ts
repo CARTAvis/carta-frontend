@@ -257,6 +257,7 @@ describe("ImageFittingStore center errors", () => {
             filename: "test.fits",
             requiredUnit: "K",
             wcsInfoForTransformation: 1,
+            shownFormats: {x: NumberFormatType.HMS, y: NumberFormatType.DMS},
             pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
             hasSquarePixels,
             getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
@@ -264,8 +265,7 @@ describe("ImageFittingStore center errors", () => {
             setFittingLog,
             setFittingResultRegionParams: rs.fn()
         } as unknown as FrameStore;
-        const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null} as unknown as AppStore);
         const value = {center: {x: 0, y: 0}, amp: 1, ...shape};
         new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [{...value, center: error}]});
         shownResults = setFittingResult.mock.calls[0][0];
@@ -329,6 +329,7 @@ describe("ImageFittingStore center errors", () => {
             filename: "test.fits",
             requiredUnit: "K",
             wcsInfoForTransformation: 1,
+            shownFormats: {x: NumberFormatType.HMS, y: NumberFormatType.DMS},
             pixelUnitSizeArcsec: {x: 3.6, y: 3.6},
             hasSquarePixels: true,
             getWcsSizeInArcsec: (size: {x: number; y: number}) => ({x: size.x * 3.6, y: size.y * 3.6}),
@@ -336,8 +337,7 @@ describe("ImageFittingStore center errors", () => {
             setFittingLog: rs.fn(),
             setFittingResultRegionParams: rs.fn()
         } as unknown as FrameStore;
-        const numbers = {formatTypeX: NumberFormatType.HMS, formatTypeY: NumberFormatType.DMS};
-        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({overlaySettings: {numbers}, frames: [], activeFrame: null} as unknown as AppStore);
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({frames: [], activeFrame: null} as unknown as AppStore);
         const value = {center: {x: 0, y: 0}, amp: 1, fwhm: {x: 2, y: 2}, pa: 0};
 
         new ImageFittingStore().setResultString(frame, REQUEST, {resultValues: [value], resultErrors: [{...value, center: {x: 1, y: 0.5}}]});
@@ -368,10 +368,9 @@ describe("ImageFittingStore world center in an image whose corner is outside the
         rs.spyOn(AST, "normalizeCoordinates").mockImplementation((_transform: unknown, x: number, y: number) => ({x, y}));
         rs.spyOn(AST, "getFormattedCoordinates").mockImplementation((_transform: unknown, x: number, y: number) => ({x: `${x}`, y: `${y}`}));
         rs.spyOn(AST, "getWCSValueFromFormattedString").mockImplementation((_transform: unknown, point: {x: string; y: string}) => ({x: Number(point.x), y: Number(point.y)}));
-        const effectiveFrame = {wcsInfoForTransformation: 1, frameInfo: {fileInfoExtended: {width: 101, height: 101}}};
+        const effectiveFrame = {wcsInfoForTransformation: 1, shownFormats: {x: NumberFormatType.Degrees, y: NumberFormatType.Degrees}, frameInfo: {fileInfoExtended: {width: 101, height: 101}}};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            imageFittingStore: {effectiveFrame},
-            overlaySettings: {numbers: {formatTypeX: NumberFormatType.Degrees, formatTypeY: NumberFormatType.Degrees}, global: {}}
+            imageFittingStore: {effectiveFrame}
         } as unknown as AppStore);
     });
 

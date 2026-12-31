@@ -789,12 +789,11 @@ export class RegionCenter extends React.Component<{region: RegionStore; frame: F
     public render() {
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const {explicitSystem, system} = AppStore.Instance.overlaySettings.global;
-        const formatX = AppStore.Instance.overlaySettings.numbers.formatTypeX;
-        const formatY = AppStore.Instance.overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [this.props.frame.shownSky, this.props.frame.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
 
         const {region, frame} = this.props;
+        const system = AppStore.Instance.overlaySettings.global.system;
         const center = region.center;
         if (!center || !(isFinite(center.x) && isFinite(center.y))) {
             return "Invalid";

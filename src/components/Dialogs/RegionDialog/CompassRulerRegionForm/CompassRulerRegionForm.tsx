@@ -74,7 +74,7 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
                 if (!wcsInfo) {
                     return false;
                 }
-                if (isX && isWCSStringFormatValid(value, appStore.overlaySettings.numbers.formatTypeX)) {
+                if (isX && isWCSStringFormatValid(value, appStore.activeFrame?.shownFormats?.x)) {
                     if (isFinished) {
                         const finishPixelFromWCS = getPixelValueFromWCS(wcsInfo, {...WCSFinish, x: value});
                         if (!finishPixelFromWCS) {
@@ -89,7 +89,7 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
                         region?.setControlPoint(0, startPixelFromWCS);
                     }
                     return true;
-                } else if (!isX && isWCSStringFormatValid(value, appStore.overlaySettings.numbers.formatTypeY)) {
+                } else if (!isX && isWCSStringFormatValid(value, appStore.activeFrame?.shownFormats?.y)) {
                     if (isFinished) {
                         const finishPixelFromWCS = getPixelValueFromWCS(wcsInfo, {...WCSFinish, y: value});
                         if (!finishPixelFromWCS) {
@@ -142,9 +142,7 @@ export class CompassRulerRegionForm extends React.Component<{region: RegionStore
         const overlaySettings = AppStore.Instance.overlaySettings;
         // dummy variables related to wcs to trigger re-render
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        const system = overlaySettings.global.explicitSystem;
-        const formatX = overlaySettings.numbers.formatTypeX;
-        const formatY = overlaySettings.numbers.formatTypeY;
+        const [sky, formats] = [AppStore.Instance.activeFrame?.shownSky, AppStore.Instance.activeFrame?.shownFormats];
         /* eslint-enable @typescript-eslint/no-unused-vars */
         const isImgCoordinates = overlaySettings.isImgCoordinates;
 

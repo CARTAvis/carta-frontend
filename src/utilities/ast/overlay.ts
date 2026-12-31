@@ -46,11 +46,11 @@ export function configureAstOverlayWcs(wcs: AST.FrameSet, frame: FrameStore, set
     }
 
     if (!(frame.isPVImage && frame.spectralAxis?.valid) && !(frame.isSwappedZ && frame.spectralAxis?.valid)) {
-        const {formatStringX, formatStringY} = settings.numbers;
-        if (formatStringX !== undefined && formatStringY !== undefined && settings.global.explicitSystem !== undefined && settings.isWcsCoordinates && frame.isValidWcs) {
+        const {shownSky, shownFormats} = frame;
+        if (shownSky && shownFormats && settings.isWcsCoordinates) {
             const labels = `${frame.dirX > 2 || frame.dirXLabel === "" ? "" : `Label(${frame.dirX})=${frame.dirXLabel},`} ${frame.dirY > 2 || frame.dirYLabel === "" ? "" : `Label(${frame.dirY})=${frame.dirYLabel},`}`;
-            AST.set(wcs, `Format(${frame.dirX})=${formatStringX}, Format(${frame.dirY})=${formatStringY},${labels}`);
-            setAstSystem(wcs, settings.global.explicitSystem, settings.global);
+            AST.set(wcs, `Format(${frame.dirX})=${settings.numbers.withPrecision(shownFormats.x)}, Format(${frame.dirY})=${settings.numbers.withPrecision(shownFormats.y)},${labels}`);
+            setAstSystem(wcs, shownSky.system, shownSky);
         }
     }
 
