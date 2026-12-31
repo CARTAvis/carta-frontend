@@ -317,10 +317,10 @@ describe("ScriptingStore", () => {
             get progress() {
                 return 0;
             }
-            get result() {
+            get result(): unknown {
                 return null;
             }
-            get settings() {
+            get settings(): unknown {
                 return null;
             }
             cancel() {}
