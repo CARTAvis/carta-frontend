@@ -95,6 +95,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 * Fixed images that are opened while the overlay shows image coordinates having wrong sizes on the sky: the beam, the scale bar, the sizes of regions and the units per beam and per pixel.
 * Fixed PV and UV images, and cubes with a sky axis as their channels, showing world coordinates on their axes and under the cursor while the overlay shows image coordinates. It works also without a sky image, and the numbers of images whose pixels are not square are now pixels.
+* Fixed the title of the right ascension, for a cube with the declination as its channels, and the Cursor Info widget, for PV images and such cubes, naming the chosen sky system although the image does not use it.
+* Fixed a beam that belongs to one channel only being shown and used for all channels.
 * Fixed the compass annotation disappearing while the overlay shows image coordinates, and its east arrow being too short at high declinations.
 * Fixed the search for an object in the online catalog query giving a wrong center while the overlay shows image coordinates.
 * Fixed ruler annotations showing a number without a unit when the first axis has the format D:M:S.
