@@ -15,6 +15,10 @@ export class VectorOverlayStore {
     @observable tiles: VectorOverlayTile[] = [];
     @observable intensityMin: number | undefined = undefined;
     @observable intensityMax: number | undefined = undefined;
+    /** Whether the overlay was asked for, and none of its data has come yet. `progress` is then that of the overlay before, if any. */
+    @observable isAwaitingData: boolean = false;
+    /** The request that the backend has, or an empty string after the overlay is cleared. */
+    private request: string = "";
 
     private readonly gl: WebGL2RenderingContext | null;
     private readonly frame: FrameStore;
@@ -40,6 +44,28 @@ export class VectorOverlayStore {
             max: Number.isFinite(config.intensityMax) ? config.intensityMax : this.intensityMax
         };
     }
+
+    /** Marks the overlay as asked for. The backend sends no data for a request that is the same as the one it has. */
+    @action setRequested = (parameters: CARTA.SetVectorOverlayParameters.$Properties) => {
+        const request = JSON.stringify(parameters);
+        if (request !== this.request) {
+            this.request = request;
+            this.isAwaitingData = true;
+        }
+    };
+
+    /** Forgets the request, when the overlay is cleared. */
+    @action clearRequest = () => {
+        this.request = "";
+        this.isAwaitingData = false;
+    };
+
+    /** Marks that data of the overlay came. The backend answers a cleared overlay with empty data without sources, which can come after a new request. */
+    @action setDataReceived = ({stokesIntensity, stokesAngle}: CARTA.VectorOverlayTileData.$Properties) => {
+        if (!(Number(stokesIntensity) < 0 && Number(stokesAngle) < 0)) {
+            this.isAwaitingData = false;
+        }
+    };
 
     @action clearData = () => {
         if (this.gl && this.tiles) {

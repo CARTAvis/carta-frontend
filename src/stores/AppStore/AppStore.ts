@@ -4345,7 +4345,7 @@ export class AppStore {
         if (frames.some(frame => isPending(frame.contourProgress))) {
             items.push("contours");
         }
-        if (frames.some(frame => isPending(frame.vectorOverlayStore.progress))) {
+        if (frames.some(frame => frame.vectorOverlayStore.isAwaitingData || isPending(frame.vectorOverlayStore.progress))) {
             items.push("vectorOverlay");
         }
         if (this.catalogStore.isLoadingShownCatalog) {
