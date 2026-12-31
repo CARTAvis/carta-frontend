@@ -21,6 +21,7 @@ import {
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {ImageFittingJob, type ImageFittingSettings} from "./FittingJobs";
 import {ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
+import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {ScriptingError, type ScriptingJob, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 
 /** The options of every `start...` method. */
@@ -168,6 +169,17 @@ export class ScriptingStore implements AnalysisNeedHost {
      */
     startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
         return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+    };
+
+    /**
+     * Starts a job that searches Splatalogue for the spectral lines in a range of rest frequencies,
+     * in MHz. It does not open or change the Spectral Line Query widget. Cancelling the job aborts the
+     * request.
+     *
+     * @throws A `ScriptingError` when the job cannot start.
+     */
+    startLineSearch = (settings: LineSearchSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(LineSearchJob.start(this.nextId++, settings)), options);
     };
 
     /**
@@ -401,6 +413,7 @@ export class ScriptingStore implements AnalysisNeedHost {
         startHistogram: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startImageFitting: {params: ["fileId", "regionId", "settings", "options"], job: true},
         startSaveFile: {params: ["fileId", "settings", "options"], job: true, cancellable: false},
+        startLineSearch: {params: ["settings", "options"], job: true},
         getJob: {params: ["jobId"], job: false},
         listJobs: {params: [], job: false},
         cancelJob: {params: ["jobId"], job: false},
