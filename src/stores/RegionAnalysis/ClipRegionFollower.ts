@@ -12,6 +12,12 @@ export function hasPixels({bins}: CARTA.Histogram.$Properties): boolean {
     return !!bins?.some(count => count > 0);
 }
 
+/** Returns the histogram of the clip region in the plane that the image shows. Undefined until it is there. It has no pixels if the region has none, or if it failed. */
+export function clipRegionHistogramOf({regionHistograms}: AppStore, {frameInfo: {fileId}, renderConfig: {clipRegionId}, shown}: FrameStore): HistogramWithQuartiles | undefined {
+    const ofRegion = clipRegionId !== null && shown ? regionHistograms.get(fileId)?.get(clipRegionId)?.get(histogramKey(shown.stokes)) : undefined;
+    return ofRegion && ofRegion.channel === shown?.channel && ofRegion.pixelsKey === shown.pixelsKey ? ofRegion.histogram : undefined;
+}
+
 /** Gives the histogram of the clip region to each image that has one, also while the region is dragged. `RegionAnalysisStore` asks the backend for it. */
 export class ClipRegionFollower {
     constructor(private readonly appStore: AppStore) {}
@@ -40,11 +46,7 @@ export class ClipRegionFollower {
 
     /** Returns nothing while the range has to stay as it is. An animation would flicker with another range for each channel. */
     private histogramOf(frame: FrameStore): HistogramWithQuartiles | undefined {
-        const {clipRegionId} = frame.renderConfig;
-        if (clipRegionId === null || this.appStore.animatorStore.isAnimationActive) {
-            return undefined;
-        }
-        const shown = this.appStore.regionHistograms.get(frame.frameInfo.fileId)?.get(clipRegionId)?.get(histogramKey(frame.shownStokes));
-        return shown?.channel === frame.shownChannel && hasPixels(shown.histogram) ? shown.histogram : undefined;
+        const histogram = this.appStore.animatorStore.isAnimationActive ? undefined : clipRegionHistogramOf(this.appStore, frame);
+        return histogram && hasPixels(histogram) ? histogram : undefined;
     }
 }

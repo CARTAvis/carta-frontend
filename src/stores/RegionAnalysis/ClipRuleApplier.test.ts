@@ -44,7 +44,7 @@ function createSession() {
 function show(frame: FrameStore, channel: number, quartiles?: {median: number; q1: number}) {
     runInAction(() => {
         const histogram = {...HISTOGRAM, ...(quartiles && {quartiles})};
-        frame.shown = {channel, stokes: 0, placeKey: "", histogram};
+        frame.shown = {channel, stokes: 0, pixelsKey: "", histogram};
         frame.renderConfig.applyChannelHistogram();
     });
 }
@@ -91,8 +91,35 @@ describe("ClipRuleApplier", () => {
         const {frame, renderConfig, sent, stop} = createSession();
         renderConfig.setClipRule(ClipRule.ZSCALE);
         show(frame, 2, {median: 100, q1: 100 - 0.6745});
-        runInAction(() => (frame.shown = {channel: 3, stokes: 0, placeKey: "", histogram: undefined}));
+        runInAction(() => (frame.shown = {channel: 3, stokes: 0, pixelsKey: "", histogram: undefined}));
         expect([renderConfig.isClipRulePending, sent.length]).toEqual([false, 0]);
+        stop();
+    });
+
+    test("does not wait when the first plane could not be read", () => {
+        const {frame, renderConfig, stop} = createSession();
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        expect(renderConfig.isClipRulePending).toBe(true);
+        runInAction(() => (frame.shown = {channel: 0, stokes: 0, pixelsKey: "", histogram: undefined}));
+        expect(renderConfig.isClipRulePending).toBe(false);
+        // The user chooses a rule for it.
+        renderConfig.setClipRule(ClipRule.AUTO);
+        expect(renderConfig.isClipRulePending).toBe(false);
+        stop();
+    });
+
+    test("does not wait when the user chooses the same rule again", async () => {
+        const {frame, renderConfig, sent, stop} = createSession();
+        show(frame, 2, {median: 100, q1: 100 - 0.6745});
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        expect(renderConfig.isClipRulePending).toBe(false);
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        expect(renderConfig.isClipRulePending).toBe(false);
+        show(frame, 3);
+        renderConfig.setClipRule(ClipRule.ZSCALE);
+        expect([renderConfig.isClipRulePending, sent.length]).toEqual([true, 1]);
+        await sent[0].answer(200);
+        expect(renderConfig.isClipRulePending).toBe(false);
         stop();
     });
 

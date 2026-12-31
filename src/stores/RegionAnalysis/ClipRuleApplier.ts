@@ -5,6 +5,8 @@ import {type AppStore} from "stores";
 import type {FrameStore} from "stores/Frame";
 import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
+import {clipRegionHistogramOf, hasPixels} from "./ClipRegionFollower";
+
 /** What the clip range of an image is chosen from */
 interface Plane {
     rule: string;
@@ -17,19 +19,20 @@ interface Plane {
     isOfHistogram: boolean;
 }
 
+/** "waiting": what the range is chosen from is not here yet. "none": it is here, and has no pixels, so the range stays as it is. */
+type PlaneState = Plane | "waiting" | "none";
+
 /** Applies the clip rule of each image that has one, whenever the image shows another plane. The rules need quartiles. They come with the histogram, or the backend calculates them on request. */
 export class ClipRuleApplier {
     private readonly planes = new WeakMap<FrameStore, Plane>();
     private readonly cancels = new Map<FrameStore, () => void>();
-    /** The images that show another plane, and still have the histogram of the clip region in the one before */
-    private readonly moving = new WeakSet<FrameStore>();
 
     constructor(private readonly appStore: AppStore) {}
 
     /** @returns a function that stops it */
     follow(): () => void {
         return reaction(
-            () => this.appStore.frames.map(frame => ({frame, plane: this.planeOf(frame)})),
+            () => this.appStore.frames.map(frame => ({frame, plane: this.planeOf(frame), isPending: frame.renderConfig.isClipRulePending})),
             images => {
                 for (const {frame, plane} of images) {
                     this.update(frame, plane);
@@ -46,7 +49,7 @@ export class ClipRuleApplier {
     }
 
     /** Returns nothing while there is no rule, or while the range has to stay as it is. An animation would flicker with another range for each channel. */
-    private planeOf(frame: FrameStore): Plane | undefined {
+    private planeOf(frame: FrameStore): PlaneState | undefined {
         const {appStore} = this;
         const {clipRule: rule, isUsingCubeHistogram, cubeHistogram, cubeHistogramProgress, clipRegionId, clipRegionHistogram} = frame.renderConfig;
         const {shown} = frame;
@@ -54,40 +57,44 @@ export class ClipRuleApplier {
             return undefined;
         }
         if (clipRegionId !== null) {
-            // A region that moves gives another histogram.
-            return clipRegionHistogram && shown && frame.getRegion(clipRegionId) ? {rule, channel: shown.channel, stokes: shown.stokes, regionId: clipRegionId, histogram: clipRegionHistogram, isOfHistogram: true} : undefined;
+            const histogram = clipRegionHistogramOf(appStore, frame);
+            if (histogram && !hasPixels(histogram)) {
+                return "none";
+            }
+            // `ClipRegionFollower` gives it to the image. A region that moves gives another histogram.
+            return shown && histogram && histogram === clipRegionHistogram && frame.getRegion(clipRegionId) ? {rule, channel: shown.channel, stokes: shown.stokes, regionId: clipRegionId, histogram, isOfHistogram: true} : "waiting";
         }
         if (isUsingCubeHistogram) {
             // The range of a whole cube must not depend on the channel that is shown, so the noise is that of the middle channel.
             const channel = Math.floor((frame.frameInfo.fileInfoExtended.depth || 1) / 2);
-            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.requiredStokes, regionId: null, histogram: cubeHistogram, isOfHistogram: false} : undefined;
+            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.requiredStokes, regionId: null, histogram: cubeHistogram, isOfHistogram: false} : "waiting";
         }
-        return shown?.histogram && {rule, channel: shown.channel, stokes: shown.stokes, regionId: null, histogram: shown.histogram, isOfHistogram: true};
+        if (!shown) {
+            return "waiting";
+        }
+        return shown.histogram ? {rule, channel: shown.channel, stokes: shown.stokes, regionId: null, histogram: shown.histogram, isOfHistogram: true} : "none";
     }
 
-    @action private update(frame: FrameStore, plane: Plane | undefined) {
+    @action private update(frame: FrameStore, plane: PlaneState | undefined) {
+        const {renderConfig} = frame;
         const previous = this.planes.get(frame);
-        const isMoving = !!plane?.isOfHistogram && plane.histogram === previous?.histogram && (plane.channel !== previous.channel || plane.stokes !== previous.stokes);
-        if (isMoving) {
-            // The new histogram often brings the quartiles.
-            this.moving.add(frame);
-            this.cancels.get(frame)?.();
-            this.cancels.delete(frame);
-            frame.renderConfig.markClipRulePending();
-            return;
-        }
-        const hasMoved = this.moving.delete(frame);
-        if (!hasMoved && plane && previous && plane.rule === previous.rule && plane.channel === previous.channel && plane.stokes === previous.stokes && plane.histogram === previous.histogram) {
+        const isKnown = isPlane(plane) && previous && plane.rule === previous.rule && plane.channel === previous.channel && plane.stokes === previous.stokes && plane.histogram === previous.histogram;
+        // The user can choose the same rule again, and then it has to be applied again.
+        if (isKnown && (this.cancels.has(frame) || !renderConfig.isClipRulePending)) {
             return;
         }
         this.cancels.get(frame)?.();
         this.cancels.delete(frame);
-        if (!plane) {
+        if (!isPlane(plane)) {
             this.planes.delete(frame);
+            if (plane === "waiting") {
+                renderConfig.markClipRulePending();
+            } else if (plane === "none") {
+                renderConfig.keepClipRange();
+            }
             return;
         }
         this.planes.set(frame, plane);
-        const {renderConfig} = frame;
         if (plane.isOfHistogram && plane.histogram.quartiles) {
             renderConfig.applyClipRule(plane.histogram.quartiles);
             return;
@@ -97,7 +104,7 @@ export class ClipRuleApplier {
         this.cancels.set(frame, cancel);
         const finish = (quantiles?: QuantileValues) => {
             // The image can show another plane by now, or the user has chosen another range.
-            if (this.planes.get(frame) === plane && !this.moving.has(frame) && renderConfig.clipRule === plane.rule) {
+            if (this.planes.get(frame) === plane && renderConfig.clipRule === plane.rule) {
                 this.cancels.delete(frame);
                 renderConfig.applyClipRule(quantiles);
             }
@@ -110,4 +117,8 @@ export class ClipRuleApplier {
             }
         );
     }
+}
+
+function isPlane(state: PlaneState | undefined): state is Plane {
+    return typeof state === "object";
 }

@@ -344,6 +344,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.isClipRulePending = this.clipRule !== null;
     };
 
+    /** The rule has nothing to choose a range from, such as in a region without pixels. */
+    @action keepClipRange = () => {
+        this.isClipRulePending = false;
+    };
+
     /**
      * Applies the rule to the shown plane.
      *
