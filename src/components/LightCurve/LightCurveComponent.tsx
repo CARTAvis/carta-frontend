@@ -14,7 +14,7 @@ import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
 import type {LightCurve} from "stores/LightCurve/LightCurve";
-import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample, timeTextOf} from "stores/LightCurve/measurement";
+import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/measurement";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {type LightCurvePlotPoint, LightCurveWidgetStore, MAX_LIGHT_CURVES} from "stores/Widgets";
 import {exportTsvFile, getColorForTheme, toFixed} from "utilities";
@@ -88,6 +88,10 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 () => this.widgetStore.curves.map(({id, wish, isUpdateNeeded}) => `${id}:${isUpdateNeeded}:${typeof wish === "string" ? wish : wish.key}`).join("\n"),
                 () => this.widgetStore.curves.forEach(curve => curve.update()),
                 {delay: UPDATE_DELAY, fireImmediately: true}
+            ),
+            reaction(
+                () => this.widgetStore.axisKey,
+                () => this.widgetStore.resetZoomX()
             ),
             reaction(
                 () => this.widgetStore.timePositions,
@@ -268,7 +272,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const isHidden = this.widgetStore.hiddenKeys.has(keyOfElement(element));
         const measured = value === undefined ? (problem ?? "Not calculated yet") : `${formatMeasured(value, error)} ${FormatIntensityUnit(unit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
         const isDoubtful = value !== undefined && hasMuchLeft(sample);
-        return [timeTextOf(element), measured, ...(isDoubtful ? ["does not look like a single point"] : []), element.frame.filename, ...(isHidden ? ["hidden"] : [])].join(" · ");
+        return [this.widgetStore.timeTextOf(element), measured, ...(isDoubtful ? ["does not look like a single point"] : []), element.frame.filename, ...(isHidden ? ["hidden"] : [])].join(" · ");
     }
 
     private renderStatus() {

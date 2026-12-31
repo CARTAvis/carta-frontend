@@ -9,9 +9,10 @@ interface AstTimeScale {
     offsetDays: number;
 }
 
-const SECONDS_PER_DAY = 86400;
+export const SECONDS_PER_DAY = 86400;
 const DAYS_PER_JULIAN_YEAR = 365.25;
-const JD_MJD_OFFSET = 2400000.5;
+export const JD_MJD_OFFSET = 2400000.5;
+const MJD_OF_UNIX_EPOCH = 40587;
 
 export interface TimeLabelValue {
     mjdUtc: number;
@@ -366,6 +367,20 @@ function getZonedDateParts(date: Date, timeZoneMode: TimeZoneMode, ianaTimeZone:
     };
 }
 
+/** The time zone of the settings. UTC for a name that is none */
+export function timeZoneNameOf({timeZoneMode, ianaTimeZone}: Pick<TimeLabelSettings, "timeZoneMode" | "ianaTimeZone">): string {
+    if (timeZoneMode === TimeZoneMode.LOCAL) {
+        return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    }
+    return timeZoneMode === TimeZoneMode.IANA && isValidIanaTimeZone(ianaTimeZone) ? ianaTimeZone! : "UTC";
+}
+
+/** Returns how far the clocks of a time zone are ahead of UTC at a time, in days. */
+export function timeZoneOffset(mjdUtc: number, timeZone: string): number {
+    const date = new Date((mjdUtc - MJD_OF_UNIX_EPOCH) * SECONDS_PER_DAY * 1000);
+    return timeZone === "UTC" || isNaN(date.getTime()) ? 0 : getZonedDateParts(date, TimeZoneMode.IANA, timeZone).offsetMinutes / 1440;
+}
+
 /** A time-series value with its zoned date parts resolved once, so labels at any precision are pure string work. */
 interface IsoLabelSource {
     mjdUtc: number;
@@ -436,7 +451,8 @@ function hasDistinctValueLabelCollisions(values: readonly number[], labels: read
     });
 }
 
-function resolveNumericPrecision(values: readonly number[], configuredPrecision: number | null | undefined): number {
+/** Returns the decimal places that tell the values apart, unless the number of them is configured. */
+export function resolveNumericPrecision(values: readonly number[], configuredPrecision: number | null | undefined): number {
     if (configuredPrecision !== null && configuredPrecision !== undefined && Number.isInteger(configuredPrecision) && configuredPrecision >= 0 && configuredPrecision <= 9) {
         return configuredPrecision;
     }
@@ -461,11 +477,12 @@ export function convertMjdUtcToScale(mjdUtc: number, scale: TimeScale): number {
     return isFinite(converted) ? converted : mjdUtc;
 }
 
-function resolveRelativeTimeUnit(values: readonly number[], configuredUnit: RelativeTimeUnit): RelativeTimeUnit {
+/** Chooses the largest unit in which the values, in days, reach 2 if the unit is automatic. */
+export function resolveRelativeTimeUnit(values: readonly number[], configuredUnit: RelativeTimeUnit): RelativeTimeUnit {
     if (configuredUnit !== RelativeTimeUnit.AUTO) {
         return configuredUnit;
     }
-    const maximumSeconds = Math.max(...values.map(Math.abs)) * SECONDS_PER_DAY;
+    const maximumSeconds = values.reduce((largest, value) => Math.max(largest, Math.abs(value)), 0) * SECONDS_PER_DAY;
     if (maximumSeconds >= 2 * DAYS_PER_JULIAN_YEAR * SECONDS_PER_DAY) {
         return RelativeTimeUnit.YEAR;
     }
@@ -481,7 +498,7 @@ function resolveRelativeTimeUnit(values: readonly number[], configuredUnit: Rela
     return RelativeTimeUnit.SECOND;
 }
 
-function getRelativeUnitInfo(unit: RelativeTimeUnit): {seconds: number; suffix: string} {
+export function getRelativeUnitInfo(unit: RelativeTimeUnit): {seconds: number; suffix: string} {
     switch (unit) {
         case RelativeTimeUnit.YEAR:
             return {seconds: DAYS_PER_JULIAN_YEAR * SECONDS_PER_DAY, suffix: "yr"};
@@ -515,7 +532,8 @@ function getJulianDateLabels(values: readonly TimeLabelValue[], settings: TimeLa
     return numericValues.map(value => value.toFixed(decimalPlaces));
 }
 
-function getRelativeReferenceMjd(values: readonly TimeLabelValue[], settings: TimeLabelSettings): number {
+/** Returns what the times are relative to, as MJD in UTC. It is the first value if the settings have no other one. */
+export function getRelativeReferenceMjd(values: readonly Pick<TimeLabelValue, "mjdUtc">[], settings: Pick<TimeLabelSettings, "relativeTimeReference" | "relativeReferenceMjdUtc">): number {
     const configuredReference = settings.relativeReferenceMjdUtc;
     if (typeof configuredReference !== "number" || !isFinite(configuredReference)) {
         return values[0].mjdUtc;

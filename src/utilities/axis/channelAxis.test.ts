@@ -77,6 +77,17 @@ describe("getDateTicks", () => {
         expect(labels(50000, 60000)).toEqual(["2000-01-01", "2005-01-01", "2010-01-01", "2015-01-01", "2020-01-01"]);
     });
 
+    test("are at round times of the clocks of a time zone", () => {
+        const ticksIn = (offsetAt: (mjdUtc: number) => number, min: number, max: number) => getDateTicks(min, max, undefined, offsetAt);
+        const taipei = ticksIn(() => 8 / 24, 59000, 59004);
+        expect(taipei.map(({label}) => label)).toEqual(["2020-06-01", "2020-06-02", "2020-06-03", "2020-06-04"]);
+        expect(taipei[0].value).toBeCloseTo(59000 + 16 / 24, 9);
+        // The clocks of New York go from 02:00 to 03:00 on 2020-03-08, which is 07:00 UTC.
+        const newYork = ticksIn(mjdUtc => (mjdUtc < 58916 + 7 / 24 - 1e-9 ? -5 : -4) / 24, 58916 + 5 / 24, 58916 + 10 / 24);
+        expect(newYork.map(({label}) => label)).toEqual(["2020-03-08 00:00", "01:00", "03:00", "04:00", "05:00", "06:00"]);
+        newYork.forEach(({value}, i) => expect(value).toBeCloseTo(58916 + (5 + i) / 24, 9));
+    });
+
     test("are none for an empty range", () => {
         expect([labels(5, 5), labels(NaN, 5)]).toEqual([[], []]);
     });

@@ -14,7 +14,7 @@ import {
     type WorkspaceLightCurve,
     type WorkspaceLightCurveWidgetConfig
 } from "models";
-import {AppStore, TimeSeriesStore} from "stores";
+import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {
     DEFAULT_FIT_RADIUS,
@@ -28,11 +28,26 @@ import {
     measurementWarningsOf,
     MIN_FIT_RADIUS,
     rangeOf,
-    timesText
+    timesText,
+    timeTextOf
 } from "stores/LightCurve/measurement";
-import {formatMjdUtcAsIso, toFixed} from "utilities";
+import {
+    convertMjdUtcToScale,
+    formatMjdUtcAsIso,
+    formatMjdUtcAsIsoInScale,
+    getRelativeReferenceMjd,
+    getRelativeUnitInfo,
+    JD_MJD_OFFSET,
+    resolveNumericPrecision,
+    resolveRelativeTimeUnit,
+    SECONDS_PER_DAY,
+    timeZoneNameOf,
+    timeZoneOffset,
+    toFixed
+} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
 
+import {type TimeDisplayConfig, TimeDisplayStore} from "../TimeDisplayStore/TimeDisplayStore";
 import {isWorkspaceRange} from "../WorkspacePlotRange";
 
 export enum LightCurveTimeFormat {
@@ -49,14 +64,6 @@ export const MAX_LIGHT_CURVES = 10;
 export const DETECTION_LIMIT = 3;
 
 const CURVE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
-
-const RELATIVE_UNITS: readonly {unit: string; days: number}[] = [
-    {unit: "yr", days: 365.25},
-    {unit: "d", days: 1},
-    {unit: "h", days: 1 / 24},
-    {unit: "min", days: 1 / 1440},
-    {unit: "s", days: 1 / 86400}
-];
 
 export interface LightCurvePlotPoint {
     x: number;
@@ -76,7 +83,7 @@ const METHOD_NAMES: readonly {name: WorkspaceLightCurve["method"]; method: Light
 ];
 
 /** What a regular layout saves of a light curve widget */
-export interface LightCurveWidgetConfig {
+export interface LightCurveWidgetConfig extends TimeDisplayConfig {
     timeFormat: LightCurveTimeFormat;
     plotType: PlotType;
     linePlotPointSize: number;
@@ -90,6 +97,7 @@ export interface LightCurveWorkspaceLayoutConfig extends LightCurveWidgetConfig 
 const IsWithin = (value: unknown, min: number, max: number): value is number => typeof value === "number" && value >= min && value <= max;
 
 export class LightCurveWidgetStore
+    extends TimeDisplayStore
     implements ConfigurableStore<LightCurveWidgetConfig, Persisted<LightCurveWidgetConfig>>, WorkspaceLayoutConfigurable<LightCurveWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceLightCurveWidgetConfig>
 {
     widgetId: string = "";
@@ -107,6 +115,7 @@ export class LightCurveWidgetStore
     private curveCount = 0;
 
     constructor() {
+        super();
         this.curves.push(this.newCurve());
         makeObservable(this);
     }
@@ -150,7 +159,7 @@ export class LightCurveWidgetStore
 
     @action setTimeFormat = (format: LightCurveTimeFormat) => {
         this.timeFormat = format;
-        this.zoom = {...this.zoom, xMin: undefined, xMax: undefined};
+        this.resetZoomX();
     };
 
     @action setPlotType = (plotType: PlotType) => {
@@ -190,9 +199,10 @@ export class LightCurveWidgetStore
         this.hiddenKeys.clear();
     };
 
-    toConfig = (): LightCurveWidgetConfig => ({timeFormat: this.timeFormat, plotType: this.plotType, linePlotPointSize: this.pointSize, lineWidth: this.lineWidth});
+    toConfig = (): LightCurveWidgetConfig => ({...this.toTimeDisplayConfig(), timeFormat: this.timeFormat, plotType: this.plotType, linePlotPointSize: this.pointSize, lineWidth: this.lineWidth});
 
     @action applyConfig = (config: Persisted<LightCurveWidgetConfig>) => {
+        this.applyTimeDisplayConfig(config ?? {});
         const {timeFormat, plotType, linePlotPointSize, lineWidth} = config ?? {};
         if (Object.values(LightCurveTimeFormat).includes(timeFormat as LightCurveTimeFormat)) {
             this.timeFormat = timeFormat as LightCurveTimeFormat;
@@ -303,9 +313,27 @@ export class LightCurveWidgetStore
         return TimeSeriesStore.Instance.measurableElements.reduce((first, {mjdUtc}) => Math.min(first, mjdUtc ?? Infinity), Infinity);
     }
 
-    @computed private get relativeUnit(): {unit: string; days: number} {
-        const range = TimeSeriesStore.Instance.measurableElements.reduce((last, {mjdUtc}) => Math.max(last, mjdUtc ?? -Infinity), -Infinity) - this.firstDate;
-        return RELATIVE_UNITS.find(({days}) => range >= 2 * days) ?? RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
+    /** What relative times are relative to, as MJD in UTC */
+    @computed private get referenceDate(): number {
+        const dated = TimeSeriesStore.Instance.measurableElements.filter((element): element is DatedElement => element.mjdUtc !== undefined);
+        return getRelativeReferenceMjd([{mjdUtc: this.firstDate}, ...dated], this);
+    }
+
+    @computed private get relativeUnit(): {seconds: number; suffix: string} {
+        const days = TimeSeriesStore.Instance.measurableElements.map(({mjdUtc}) => (mjdUtc ?? this.referenceDate) - this.referenceDate);
+        return getRelativeUnitInfo(resolveRelativeTimeUnit(days, this.relativeTimeUnit));
+    }
+
+    /** The time zone of dates, such as "UTC" or "Asia/Taipei" */
+    @computed get timeZone(): string {
+        return timeZoneNameOf(this);
+    }
+
+    /** What a place on the X axis means. A zoomed range of another axis means nothing. */
+    @computed get axisKey(): string {
+        const {effectiveTimeFormat: format, timeScale} = this;
+        const isRelative = format === LightCurveTimeFormat.Relative;
+        return [format, timeScale, ...(isRelative ? [this.referenceDate, this.relativeUnit.suffix] : [])].join();
     }
 
     /** Where the times are on the X axis, also those without a value */
@@ -322,15 +350,22 @@ export class LightCurveWidgetStore
         }
     };
 
+    /** Shows all times after the X axis got another meaning. */
+    @action resetZoomX = () => {
+        this.zoom = {...this.zoom, xMin: undefined, xMax: undefined};
+    };
+
     /** Where a time is on the X axis */
     positionOf = (mjdUtc: number | undefined, index: number): number => {
         switch (this.effectiveTimeFormat) {
             case LightCurveTimeFormat.Index:
                 return index;
             case LightCurveTimeFormat.Jd:
-                return mjdUtc! + 2400000.5;
+                return convertMjdUtcToScale(mjdUtc!, this.timeScale) + JD_MJD_OFFSET;
+            case LightCurveTimeFormat.Mjd:
+                return convertMjdUtcToScale(mjdUtc!, this.timeScale);
             case LightCurveTimeFormat.Relative:
-                return (mjdUtc! - this.firstDate) / this.relativeUnit.days;
+                return ((convertMjdUtcToScale(mjdUtc!, this.timeScale) - convertMjdUtcToScale(this.referenceDate, this.timeScale)) * SECONDS_PER_DAY) / this.relativeUnit.seconds;
             default:
                 return mjdUtc!;
         }
@@ -340,20 +375,57 @@ export class LightCurveWidgetStore
         switch (this.effectiveTimeFormat) {
             case LightCurveTimeFormat.Index:
                 return "Index";
-            case LightCurveTimeFormat.Mjd:
-                return "MJD (UTC)";
-            case LightCurveTimeFormat.Jd:
-                return "JD (UTC)";
             case LightCurveTimeFormat.Relative:
-                return `Time since ${formatMjdUtcAsIso(this.firstDate, 0).replace("T", " ")} UTC (${this.relativeUnit.unit})`;
+                return `Time since ${formatMjdUtcAsIsoInScale(this.referenceDate, this.timeScale, 0).replace("T", " ")} ${this.timeScale} (${this.relativeUnit.suffix})`;
             default:
-                return "Time (UTC)";
+                return this.timeName;
         }
     }
 
+    /** The name of what `timeTextOf` writes, for a narrow column */
+    get timeName(): string {
+        switch (this.effectiveTimeFormat) {
+            case LightCurveTimeFormat.Index:
+                return this.hasDates ? "Time (UTC)" : "Time";
+            case LightCurveTimeFormat.Mjd:
+                return `MJD (${this.timeScale})`;
+            case LightCurveTimeFormat.Jd:
+                return `JD (${this.timeScale})`;
+            case LightCurveTimeFormat.Relative:
+                return "Relative time";
+            default:
+                return `Time (${this.timeZone})`;
+        }
+    }
+
+    /** The decimal places of the times that are numbers */
+    @computed private get timeDigits(): number {
+        const isRelative = this.effectiveTimeFormat === LightCurveTimeFormat.Relative;
+        return Math.max(isRelative ? 3 : 5, resolveNumericPrecision(this.timePositions, null));
+    }
+
+    /** Writes a time as the X axis has it. The index says nothing about a time, so its date is written instead. */
+    timeTextOf = (element: TimeSeriesElement): string => {
+        const {effectiveTimeFormat: format} = this;
+        const {mjdUtc} = element;
+        if (mjdUtc === undefined || format === LightCurveTimeFormat.Index || (format === LightCurveTimeFormat.Date && this.timeZone === "UTC")) {
+            return timeTextOf(element);
+        }
+        if (format === LightCurveTimeFormat.Date) {
+            return timeTextOf({isoUtc: formatMjdUtcAsIso(mjdUtc + timeZoneOffset(mjdUtc, this.timeZone), 6)});
+        }
+        const position = this.positionOf(mjdUtc, 0);
+        const text = position.toFixed(this.timeDigits);
+        return format === LightCurveTimeFormat.Relative ? `${position > 0 ? "+" : ""}${text} ${this.relativeUnit.suffix}` : text;
+    };
+
     /** The marks of an axis of dates. Undefined for numbers */
-    get getTimeTicks(): ((min: number, max: number) => {value: number; label: string}[]) | undefined {
-        return this.effectiveTimeFormat === LightCurveTimeFormat.Date ? getDateTicks : undefined;
+    @computed get getTimeTicks(): ((min: number, max: number) => {value: number; label: string}[]) | undefined {
+        const {effectiveTimeFormat, timeZone} = this;
+        if (effectiveTimeFormat !== LightCurveTimeFormat.Date) {
+            return undefined;
+        }
+        return timeZone === "UTC" ? getDateTicks : (min, max) => getDateTicks(min, max, undefined, mjdUtc => timeZoneOffset(mjdUtc, timeZone));
     }
 
     /** The unit that the curves are drawn in. Curves with another one are not drawn. */
@@ -425,7 +497,7 @@ export class LightCurveWidgetStore
         const {method, samples, position} = this.selectedCurve;
         const measured = samples.filter(({value}) => value !== undefined);
         const warnings: string[] = [];
-        const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning)));
+        const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, this.timeTextOf)));
 
         warn(
             measured.filter(({isOutdated}) => !!isOutdated),
@@ -436,7 +508,7 @@ export class LightCurveWidgetStore
             measured.filter(({unit}) => unit !== this.unit),
             times => `${times} not shown, because the unit is another one.`
         );
-        warnings.push(...measurementWarningsOf(method, samples, position));
+        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf));
 
         const problems = new Set(samples.flatMap(({problem}) => problem ?? []));
         problems.forEach(problem =>

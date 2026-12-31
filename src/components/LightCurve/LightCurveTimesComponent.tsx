@@ -6,7 +6,7 @@ import {observer} from "mobx-react";
 
 import {FormatIntensityUnit} from "models";
 import {AppStore} from "stores";
-import {keyOfElement, type LightCurveSample, noteOf, timeTextOf} from "stores/LightCurve/measurement";
+import {keyOfElement, type LightCurveSample, noteOf} from "stores/LightCurve/measurement";
 import {TimeSeriesStore} from "stores/TimeSeriesStore/TimeSeriesStore";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {toFixed} from "utilities";
@@ -19,7 +19,7 @@ const ROW_HEIGHT = 26;
 
 /** What the rows can be sorted by. The first click on a column gives its first order here. */
 const COLUMNS: {name: string; className: string; valueIn?: (sample: LightCurveSample) => number | undefined; isDescendingFirst?: boolean}[] = [
-    {name: "Time (UTC)", className: "time"},
+    {name: "Time", className: "time"},
     {name: "Value", className: "value", valueIn: ({value}) => value, isDescendingFirst: true},
     {name: "S/N", className: "signal", valueIn: signalOf},
     {name: "Image", className: "image"}
@@ -40,7 +40,7 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages}: Row
     const isHidden = widgetStore.hiddenKeys.has(keyOfElement(element));
     const signal = signalOf(sample);
     const note = noteOf(sample);
-    const time = timeTextOf(element);
+    const time = widgetStore.timeTextOf(element);
     return (
         <div
             className={classNames("light-curve-times-row", {current: current && keyOfElement(current) === keyOfElement(element), "is-hidden": isHidden})}
@@ -51,8 +51,8 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages}: Row
             <div className="cell shown" onClick={ev => ev.stopPropagation()}>
                 <Checkbox checked={!isHidden} onChange={() => widgetStore.toggleHidden(sample)} aria-label={`Show ${time}`} />
             </div>
-            <div className="cell time" title={time}>
-                <span className="text">{time.replace(/\.\d+$/, "")}</span>
+            <div className="cell time" title={element.isoUtc ? `${element.isoUtc.replace("T", " ")} UTC` : time}>
+                <span className="text">{time.replace(/(:\d\d)\.\d+$/, "$1")}</span>
                 {note && (
                     <Tooltip content={<div className="light-curve-times-note">{note}</div>}>
                         <Icon icon="warning-sign" intent="warning" size={12} />
@@ -93,7 +93,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
                 {COLUMNS.map(({name, className, valueIn}, column) =>
                     className === "image" && !hasImages ? null : valueIn || column === 0 ? (
                         <button key={name} type="button" className={`cell ${className}`} onClick={() => changeOrder(column)}>
-                            {className === "value" && unit ? `${name} (${FormatIntensityUnit(unit)})` : name}
+                            {column === 0 ? widgetStore.timeName : className === "value" && unit ? `${name} (${FormatIntensityUnit(unit)})` : name}
                             {order.column === column && <Icon icon={order.isDescending ? "chevron-down" : "chevron-up"} size={12} />}
                         </button>
                     ) : (

@@ -26,6 +26,16 @@
         }
     }
 
+    // The times of the images are longer than the panel.
+    .reference-image-select {
+        width: 200px;
+
+        select {
+            width: 100%;
+            text-overflow: ellipsis;
+        }
+    }
+
     .light-curve-noise-ring {
         display: flex;
         align-items: center;

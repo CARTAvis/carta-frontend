@@ -94,8 +94,23 @@ function getMonthTicks(min: number, max: number, months: number): {value: number
     return ticks;
 }
 
-/** Returns the marks of an axis of dates. The first mark has the date and the time, and the next ones have the date only when it is another. */
-export function getDateTicks(min: number, max: number, maxCount: number = 6): {value: number; label: string}[] {
+/**
+ * Returns the marks of an axis of dates. The first mark has the date and the time, and the next ones have the date only when it is another.
+ *
+ * @param offsetAt - how far the clocks are ahead of UTC at a time, in days. The marks are at round times of these clocks. The default is UTC.
+ */
+export function getDateTicks(min: number, max: number, maxCount: number = 6, offsetAt?: (mjdUtc: number) => number): {value: number; label: string}[] {
+    if (!offsetAt) {
+        return getClockTicks(min, max, maxCount);
+    }
+    return getClockTicks(min + offsetAt(min), max + offsetAt(max), maxCount).flatMap(({value: clock, label}) => {
+        const value = clock - offsetAt(clock - offsetAt(clock));
+        // The clocks skip some times when they are put forward.
+        return Math.abs(value + offsetAt(value) - clock) < SECOND ? [{value, label}] : [];
+    });
+}
+
+function getClockTicks(min: number, max: number, maxCount: number): {value: number; label: string}[] {
     const range = max - min;
     if (!(range > 0) || !isFinite(range)) {
         return [];

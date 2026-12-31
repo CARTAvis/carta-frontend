@@ -16,7 +16,8 @@ import {
     normalizeDateObsString,
     parseIsoInScaleToMjdUtc,
     parseIsoUtcToMjdUtc,
-    parseObsDateToMjdUtc
+    parseObsDateToMjdUtc,
+    timeZoneOffset
 } from "./time";
 
 const SECONDS_PER_DAY = 86400;
@@ -572,5 +573,17 @@ describe("formatTimeSeriesTickLabels", () => {
                 relativeTimeUnit: RelativeTimeUnit.AUTO
             })
         ).toEqual({labels: ["2020-05-31T00:00Z", "2020-05-31T00:00Z"], hasCollisions: true});
+    });
+});
+
+describe("timeZoneOffset", () => {
+    test.each([
+        ["UTC", 59000, 0],
+        ["Asia/Taipei", 59000, 8],
+        ["America/New_York", 58916 + 6.99 / 24, -5],
+        ["America/New_York", 58916 + 7.01 / 24, -4],
+        ["Asia/Kolkata", 59000, 5.5]
+    ])("of %s at MJD %d is %d hours", (timeZone, mjdUtc, hours) => {
+        expect(24 * timeZoneOffset(mjdUtc, timeZone)).toBeCloseTo(hours, 9);
     });
 });

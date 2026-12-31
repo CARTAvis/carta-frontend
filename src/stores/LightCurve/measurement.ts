@@ -143,6 +143,9 @@ export function timeTextOf({isoUtc, label}: Pick<TimeSeriesElement, "isoUtc" | "
     return isoUtc.replace("T", " ").replace(/\.(\d*?)0+$/, (_, digits) => (digits ? `.${digits}` : "")) || label || "";
 }
 
+/** Writes the time of an element for the user */
+export type TimeWriter = (element: TimeSeriesElement) => string;
+
 /** Whether a source can be looked for in a region. A point is the position itself. */
 export function canFitPosition({regionType}: Pick<RegionStore, "regionType">): boolean {
     return regionType !== CARTA.RegionType.POINT;
@@ -227,11 +230,12 @@ export function sampleOf(element: TimeSeriesElement, measurement: Measurement | 
  * Returns what can make the measured values wrong or misleading, for the user.
  *
  * @param position - of a point source, if the backend looked for it
+ * @param textOf - writes the times in the text
  */
-export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition): string[] {
+export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition, textOf: TimeWriter = timeTextOf): string[] {
     const measured = samples.filter(({value}) => value !== undefined);
     const warnings: string[] = [];
-    const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning)));
+    const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, textOf)));
     const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz]));
     const [lowest, highest] = rangeOf(frequencies);
     if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
@@ -275,8 +279,8 @@ export function timesText(number: number): string {
 }
 
 /** Such as "1 time (2019-06-06 01:02:03)". It names only the first ones of many. */
-export function listTimes(samples: readonly LightCurveSample[]): string {
-    const names = samples.slice(0, MAX_LISTED_TIMES).map(({element}) => timeTextOf(element));
+export function listTimes(samples: readonly LightCurveSample[], textOf: TimeWriter = timeTextOf): string {
+    const names = samples.slice(0, MAX_LISTED_TIMES).map(({element}) => textOf(element));
     const more = samples.length - names.length;
     return `${timesText(samples.length)} (${names.join(", ")}${more ? `, and ${more} more` : ""})`;
 }

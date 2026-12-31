@@ -1,0 +1,19 @@
+@import "~@blueprintjs/core/lib/scss/variables.scss";
+
+.time-label-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.iana-time-zone-select {
+    .#{$ns}-popover-content {
+        .#{$ns}-menu {
+            max-height: 300px;
+            overflow: auto;
+        }
+    }
+}

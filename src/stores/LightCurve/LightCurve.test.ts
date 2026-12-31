@@ -3,7 +3,7 @@ import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
-import {ConnectionStatus, ImageType, Polarizations, RegionId} from "enums";
+import {ConnectionStatus, ImageType, Polarizations, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
 import {BackendService, RequestError} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
@@ -495,6 +495,32 @@ describe("LightCurve", () => {
             expect(places(LightCurveTimeFormat.Index)).toEqual([0, 1, 2]);
         });
 
+        test("writes the times relative to a time of the user, and in a time zone", () => {
+            const {widget, curve} = open([source(1), source(2)]);
+            const places = () => widget.pointsOf(curve).map(({x}) => x);
+            const texts = () => curve.samples.map(({element}) => widget.timeTextOf(element));
+
+            widget.setTimeFormat(LightCurveTimeFormat.Relative);
+            const {axisKey} = widget;
+            widget.setRelativeTimeReference(RelativeTimeReference.CUSTOM);
+            widget.setRelativeReferenceMjdUtc(59010);
+            expect(widget.axisKey).not.toBe(axisKey);
+            expect([places(), texts()]).toEqual([
+                [-10, 90],
+                ["-10.000 d", "+90.000 d"]
+            ]);
+            widget.setRelativeTimeUnit(RelativeTimeUnit.HOUR);
+            expect(places()).toEqual([-240, 2160]);
+            expect(widget.timeLabel).toMatch(/^Time since .* UTC \(h\)$/);
+
+            widget.setTimeFormat(LightCurveTimeFormat.Date);
+            widget.setIanaTimeZone("Asia/Taipei");
+            widget.setTimeZoneMode(TimeZoneMode.IANA);
+            expect([widget.timeLabel, places()[0]]).toEqual(["Time (Asia/Taipei)", 59000]);
+            widget.setIanaTimeZone("Asia/Tai");
+            expect(widget.timeLabel).toBe("Time (UTC)");
+        });
+
         test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
             const {widget, curve} = open([source(1), source(2)]);
             curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
@@ -503,6 +529,7 @@ describe("LightCurve", () => {
             widget.toggleHidden(curve.samples[1]);
             widget.setZoom({xMin: 1, xMax: 2});
             widget.setTimeFormat(LightCurveTimeFormat.Mjd);
+            widget.setTimeScale(TimeScale.TAI);
             widget.setZoom({yMin: 1, yMax: 2});
             const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId + 10});
             expect(saved).toEqual({
@@ -516,14 +543,25 @@ describe("LightCurve", () => {
                 maxY: 2
             });
             const layout = widget.toConfig();
-            expect(layout).toEqual({timeFormat: "mjd", plotType: "Points", linePlotPointSize: 3, lineWidth: 1});
+            expect(layout).toEqual({
+                timeZoneMode: "utc",
+                ianaTimeZone: null,
+                timeScale: "TAI",
+                relativeTimeReference: "first",
+                relativeReferenceMjdUtc: null,
+                relativeTimeUnit: "auto",
+                timeFormat: "mjd",
+                plotType: "Points",
+                linePlotPointSize: 3,
+                lineWidth: 1
+            });
             expect(validate("layout_schema_2", "light-curve", {type: "component", id: "light-curve", widgetSettings: layout})).toBeNull();
             expect(validate("workspace_schema_100", "layout-light-curve", {type: "component", id: "light-curve", widgetSettings: {...widget.toWorkspaceLayoutConfig(), widgetId: "a"}})).toBeNull();
             expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
 
             const restored = new LightCurveWidgetStore();
             restored.applyConfig({...layout, linePlotPointSize: 1000});
-            expect([restored.timeFormat, restored.pointSize]).toEqual(["mjd", 3]);
+            expect([restored.timeFormat, restored.timeScale, restored.pointSize]).toEqual(["mjd", "TAI", 3]);
             const ids = {fileIdOf: (imageId: number) => imageId - 10, regionIdOf: (_: unknown, regionId: number) => regionId, wasActiveImageRestored: () => true};
             expect([restored.applyWorkspaceBinding(saved, ids), restored.applyWorkspaceConfig(saved, ids)]).toEqual([[], []]);
             restored.applyWorkspaceView(saved);

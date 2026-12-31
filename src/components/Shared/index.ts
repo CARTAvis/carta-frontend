@@ -36,5 +36,6 @@ export * from "./SmoothingSettings/SmoothingSettingsComponent";
 export * from "./SpectralSettings/SpectralSettingsComponent";
 export * from "./Tables/FilterableTableComponent";
 export * from "./Tables/SimpleTableComponent";
+export * from "./TimeSettings/TimeSettingsComponent";
 export * from "./toaster";
 export * from "./WholePixelText/WholePixelText";
