@@ -164,7 +164,7 @@ describe("light curves of scripts", () => {
             {fileId: 2, fileName: "image2.fits", timeIndex: 1, mjdUtc: 13, channel: 5, frequencyHz: 2e11, value: -4, error: 0.1, unit: "Jy", problem: null}
         ]);
         // Each point says its own problem.
-        expect(job.notes).toEqual(["The images have different frequencies. The spectrum of the source can look like a change in time."]);
+        expect(job.notes).toEqual(["The images have different frequencies. A source can be brighter at one frequency than at another, even if it does not change in time."]);
         expect(backendService.cancelRequest).not.toHaveBeenCalled();
         // The state goes to the script as JSON.
         expect(JSON.parse(JSON.stringify(job.result))).toEqual(result);

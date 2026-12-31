@@ -216,7 +216,7 @@ export function measurementWarningsOf(method: LightCurveMethod, samples: readonl
     const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz]));
     const [lowest, highest] = rangeOf(frequencies);
     if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
-        warnings.push("The images have different frequencies. The spectrum of the source can look like a change in time.");
+        warnings.push("The images have different frequencies. A source can be brighter at one frequency than at another, even if it does not change in time.");
     }
     warn(frequencies.length ? measured.length - frequencies.length : 0, times => `The frequency of ${times} is unknown.`);
     warn(
