@@ -230,6 +230,10 @@ describe("RegionDataRequests", () => {
     test("a region that the backend would not answer for is refused", async () => {
         await expect(requests.requestStats(frame, POINT_ID, [MEAN])).rejects.toThrow();
         await expect(requests.requestStats(frame, 99, [MEAN])).rejects.toThrow();
+        const text = {regionId: 6, isClosedRegion: true, isAnnotation: true, regionType: CARTA.RegionType.ANNTEXT};
+        runInAction(() => state.regions.push(text));
+        await expect(requests.requestStats(frame, 6, [MEAN])).rejects.toThrow("annotation");
+        await expect(requests.requestSpectralProfile(frame, 6, MEAN, "z")).rejects.toThrow("annotation");
         await expect(requests.requestStats(frame, REGION_ID, [])).rejects.toThrow();
         await expect(requests.requestSpectralProfile(frame, REGION_ID, MEAN, "Qz")).rejects.toThrow("Qz");
         await expect(requests.requestSpectralProfile(frame, RegionId.IMAGE, MEAN, "z")).rejects.toThrow();

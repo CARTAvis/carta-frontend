@@ -4,7 +4,7 @@ import {autorun, runInAction, when} from "mobx";
 import {RegionId} from "enums";
 import {FULL_POLARIZATIONS} from "models";
 import {BackendService} from "services";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, type RegionStore} from "stores/Frame";
 import {type SpectralProfileStore} from "stores/SpectralProfileStore/SpectralProfileStore";
 
 /** A calculation for a large image can take minutes before the first result. */
@@ -25,6 +25,11 @@ interface DataRequest {
 interface StatsRequest extends DataRequest {
     /** The statistics that the backend was asked for since the request, in their order. */
     sentTypes: Set<string>;
+}
+
+/** Whether the backend can measure the region. It never answers for an annotation, although a text annotation counts as closed. */
+function hasArea(region: RegionStore | undefined): boolean {
+    return !!region?.isClosedRegion && !region.isAnnotation;
 }
 
 /** Returns the items in another order for each index, up to the number of possible orders. */
@@ -102,8 +107,8 @@ export class RegionDataRequests {
         if (requestedRegionId !== undefined) {
             await this.untilRegionIsSet(frame, regionId);
         }
-        if (regionId !== RegionId.IMAGE && !frame.getRegion(regionId)?.isClosedRegion) {
-            throw new Error(`Region ${regionId} does not exist, or is not a closed shape`);
+        if (regionId !== RegionId.IMAGE && !hasArea(frame.getRegion(regionId))) {
+            throw new Error(`Region ${regionId} does not exist, or is an annotation or not a closed shape`);
         }
         this.host.updateChannel(frame);
         const request: StatsRequest = {fileId, regionId, coordinate: "z", statsTypes, sentTypes: new Set()};
@@ -137,8 +142,8 @@ export class RegionDataRequests {
         if (!(frame.frameInfo.fileInfoExtended.depth > 1)) {
             throw new Error("The image has no spectral axis");
         }
-        if (!isPoint && !region?.isClosedRegion) {
-            throw new Error(`Region ${regionId} does not exist, or is not a point or a closed shape`);
+        if (!isPoint && !hasArea(region)) {
+            throw new Error(`Region ${regionId} does not exist, or is an annotation or not a point or a closed shape`);
         }
         if (requestedCoordinate !== "z" && !frame.coordinateOptionsZ.some(({value}) => value === requestedCoordinate)) {
             throw new Error(`The image has no profile ${requestedCoordinate}`);
