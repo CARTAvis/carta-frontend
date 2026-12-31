@@ -236,6 +236,43 @@ describe("SpectralLineQueryWidgetStore in a workspace", () => {
             return store.toWorkspaceConfig();
         };
 
+        test("applies a filter of the shifted frequency again when the redshift changes", async () => {
+            const headers = [SpectralLineHeaders.Species, SpectralLineHeaders.ChemicalName, SpectralLineHeaders.ShiftedFrequency].map((name, columnIndex) => ({name, dataType: CARTA.ColumnType.Double, columnIndex}));
+            query.mockResolvedValue({dataSize: 2, headers, spectralLineData: {rows: 2}});
+            (MOCK_UTILITIES.ProtobufProcessing as {processCatalogData?: Mock}).processCatalogData = rs.fn(() => new Map([0, 1, 2].map(index => [index, {dataType: CARTA.ColumnType.Double, data: [100, 200]}])));
+            // The filter "<75"
+            MOCK_UTILITIES.numericFiltering.mockImplementation(((data: number[], rows: number[], filter: string) => rows.filter(row => data[row] < Number(filter.slice(1)))) as never);
+            const getShiftedFrequencies = () => store.filterResult.get(3)?.data;
+            store.setQueryRange([90, 210]);
+            store.setQueryUnit(SpectralLineQueryUnit.MHz);
+            await store.query();
+
+            store.setRedshiftType(RedshiftType.Z);
+            store.setRedshiftInput(1);
+            store.setColumnFilter("<75", SpectralLineHeaders.ShiftedFrequency);
+            store.filter();
+            expect(getShiftedFrequencies()).toEqual([50]);
+
+            // This filter is typed, but not applied
+            store.setColumnFilter("<0", SpectralLineHeaders.Species);
+            store.setRedshiftInput(3);
+            expect(getShiftedFrequencies()).toEqual([25, 50]);
+
+            store.setRedshiftInput(0);
+            expect(getShiftedFrequencies()).toEqual([]);
+
+            // The value of 0 is valid for both types, but 3 as a velocity in km/s hardly shifts a line.
+            store.setRedshiftInput(3);
+            store.setRedshiftType(RedshiftType.V);
+            expect(getShiftedFrequencies()).toEqual([]);
+            store.setRedshiftType(RedshiftType.Z);
+            expect(getShiftedFrequencies()).toEqual([25, 50]);
+
+            store.resetFilter();
+            store.setRedshiftInput(1);
+            expect(getShiftedFrequencies()).toEqual([50, 100]);
+        });
+
         test("saves the query of the result and the table settings, and queries again on restore", async () => {
             const config = await showResult();
 
