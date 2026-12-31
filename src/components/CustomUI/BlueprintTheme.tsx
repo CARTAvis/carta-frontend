@@ -31,13 +31,20 @@ function countDecimals(value: number): number {
     return Math.max(0, (mantissa.split(".")[1]?.length ?? 0) - Number(exponent));
 }
 
+/** Shows a value outside the limits as it is. Blueprint shows the limit when it opens, while the form keeps the value. */
+class UnclampedNumericInput extends NumericInput {
+    static getDerivedStateFromProps(...args: Parameters<typeof NumericInput.getDerivedStateFromProps>) {
+        return {...NumericInput.getDerivedStateFromProps(...args), value: String(args[0].value ?? "")};
+    }
+}
+
 function NumberInput({id, value, onChange, disabled, readonly, placeholder, schema, type, options}: BaseInputTemplateProps) {
     // Keep the text as typed, because "0." and "0.0" are both the number 0
     const [text, setText] = React.useState("");
     const {min, max, step} = getInputProps(schema, type, options);
     const stepSize = typeof step === "number" ? step : 1;
     return (
-        <NumericInput
+        <UnclampedNumericInput
             id={id}
             fill={true}
             value={parseNumber(text) === (value ?? undefined) ? text : String(value ?? "")}

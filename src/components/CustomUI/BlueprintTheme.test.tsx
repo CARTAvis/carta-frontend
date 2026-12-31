@@ -58,6 +58,14 @@ describe("BlueprintForm theme", () => {
         expect(lastValue()).toBe(expected);
     });
 
+    test("a number outside the limits is shown as it is, and an arrow takes it to the limit", () => {
+        const lastValue = renderField({type: "number", maximum: 1, default: 5});
+        expect((screen.getByRole("spinbutton") as HTMLInputElement).value).toBe("5");
+        fireEvent.mouseDown(screen.getByRole("button", {name: "decrement"}));
+        fireEvent.mouseUp(document);
+        expect(lastValue()).toBe(1);
+    });
+
     test("a select without a value shows an empty option, and gives the type of the enum", () => {
         const lastValue = renderField({type: "integer", enum: [1, 2, 3]});
         const select = screen.getByRole("combobox") as HTMLSelectElement;
