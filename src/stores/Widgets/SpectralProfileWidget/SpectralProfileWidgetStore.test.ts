@@ -1524,6 +1524,71 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
         });
 
+        describe("when the image is matched or unmatched", () => {
+            const createRegionSet = (regions: {regionId: number; modifiedTimestamp: number}[]) => ({
+                focusedRegion: undefined,
+                regions: [{regionId: RegionId.CURSOR, isClosedRegion: false, nameString: "Cursor", modifiedTimestamp: 1}, ...regions.map(region => ({...region, isClosedRegion: true, nameString: "Region"}))]
+            });
+            /** An image with the regions 5 and 6. Region 5 is chosen. */
+            const createMatchableStore = () => {
+                const {widgetStore, frame} = createFittingWidgetStore();
+                const image = observable({
+                    regionSet: createRegionSet([
+                        {regionId: 5, modifiedTimestamp: 50},
+                        {regionId: 6, modifiedTimestamp: 60}
+                    ])
+                });
+                Object.defineProperty(frame, "regionSet", {get: () => image.regionSet});
+                frame.getRegion.mockImplementation(((regionId: number) => image.regionSet.regions.find(region => region.regionId === regionId)) as any);
+                // Choose Active first, so that the store looks up the region above
+                runInAction(() => widgetStore.selectMomentRegion(RegionId.ACTIVE));
+                runInAction(() => widgetStore.selectMomentRegion(5));
+                return {widgetStore, image};
+            };
+
+            test("chooses the copy of the region once the backend replies with its ID", () => {
+                const {widgetStore, image} = createMatchableStore();
+
+                // The copy of region 6 comes first, and has the same temporary ID as RegionId.IMAGE
+                runInAction(() => {
+                    image.regionSet = createRegionSet([
+                        {regionId: -1, modifiedTimestamp: 60},
+                        {regionId: -2, modifiedTimestamp: 50}
+                    ]);
+                });
+                expect(widgetStore.isMomentRegionValid).toBe(false);
+
+                runInAction(() => (image.regionSet.regions[1].regionId = 7));
+                expect(widgetStore.isMomentRegionValid).toBe(false);
+                runInAction(() => (image.regionSet.regions[2].regionId = 8));
+                expect(widgetStore.momentRegionId).toBe(8);
+                expect(widgetStore.isMomentRegionValid).toBe(true);
+            });
+
+            test("chooses a copy that the other image already has", () => {
+                const {widgetStore, image} = createMatchableStore();
+                runInAction(() => (image.regionSet = createRegionSet([{regionId: 9, modifiedTimestamp: 50}])));
+                expect(widgetStore.momentRegionId).toBe(9);
+            });
+
+            test("makes moments from the active region if the other image cannot show the region", () => {
+                const {widgetStore, image} = createMatchableStore();
+                runInAction(() => (image.regionSet = createRegionSet([{regionId: 9, modifiedTimestamp: 60}])));
+                expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+            });
+        });
+
+        test("does not make moments from the active region until the backend replies with its ID", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const focusedRegion = observable({regionId: -1, isClosedRegion: true, nameString: "Region ..."});
+            Object.assign(frame.regionSet, {focusedRegion});
+            runInAction(() => widgetStore.selectMomentRegion(RegionId.ACTIVE));
+            expect(widgetStore.isMomentRegionValid).toBe(false);
+
+            runInAction(() => (focusedRegion.regionId = 1));
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+        });
+
         test("uses the image region instead of the active region when switching to a frame without the chosen region", () => {
             const {frame, widgetStore: createdStore} = createFittingWidgetStore();
             createdStore.dispose();

@@ -1,6 +1,6 @@
 import type {NumberRange, OptionProps} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
+import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {VERTICAL_RANGE_PADDING} from "components/Shared";
@@ -44,6 +44,7 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, ProfileFittingStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
+import type {FrameStore, RegionStore} from "stores/Frame";
 import {RegionWidgetStore, type SpectralLine, SpectralProfileSelectionStore} from "stores/Widgets";
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "stores/Widgets/LinePlotDataRange";
 import {
@@ -190,6 +191,7 @@ export class SpectralProfileWidgetStore
     readonly profileSelectionStore: SpectralProfileSelectionStore;
     readonly fittingStore: ProfileFittingStore;
 
+    private chosenMomentRegion: {regionId: number; region: RegionStore; regionSet: FrameStore["regionSet"] | undefined} | undefined;
     private readonly disposers: IReactionDisposer[] = [];
 
     /**
@@ -503,6 +505,35 @@ export class SpectralProfileWidgetStore
     }
 
     /**
+     * Keeps the choice of the region for moments valid. Matching or unmatching the image replaces its regions with copies,
+     * which have new IDs. Until the backend replies with the new ID, the old ID stays, which is not a valid region.
+     */
+    private updateMomentRegion = () => {
+        const regionId = this.momentRegionId;
+        const regionSet = this.effectiveFrame?.regionSet;
+        // Only positive IDs are regions to choose: a new region has a negative ID until the backend replies, which can equal RegionId.IMAGE.
+        const region = regionId > RegionId.CURSOR ? this.effectiveFrame?.getRegion(regionId) : undefined;
+        if (region) {
+            this.chosenMomentRegion = {regionId, region, regionSet};
+            return;
+        }
+
+        const chosen = this.chosenMomentRegion;
+        if (chosen?.regionId !== regionId) {
+            this.chosenMomentRegion = undefined;
+            return;
+        }
+
+        // A copy has the same timestamp as its source
+        const copy = regionSet !== chosen.regionSet ? regionSet?.regions.find(r => r.regionId !== RegionId.CURSOR && r.modifiedTimestamp === chosen.region.modifiedTimestamp) : undefined;
+        if (!copy) {
+            this.selectMomentRegion(RegionId.ACTIVE);
+        } else if (copy.regionId > RegionId.CURSOR) {
+            this.selectMomentRegion(copy.regionId);
+        }
+    };
+
+    /**
      * Request the moment maps.
      */
     @action requestMoment = () => {
@@ -750,19 +781,8 @@ export class SpectralProfileWidgetStore
             })
         );
 
-        // Make moments from the active region if the chosen region is deleted.
-        // Only positive IDs are regions to choose: a new region has a negative ID until the backend replies, which can equal RegionId.IMAGE.
-        this.disposers.push(
-            reaction(
-                () => ({regionId: this.momentRegionId, exists: this.momentRegionId > RegionId.CURSOR && this.effectiveFrame?.getRegion(this.momentRegionId) !== undefined}),
-                (current, previous) => {
-                    if (previous?.exists && !current.exists && previous.regionId === current.regionId) {
-                        this.selectMomentRegion(RegionId.ACTIVE);
-                    }
-                },
-                {equals: comparer.structural}
-            )
-        );
+        // Follow the chosen region when matching or unmatching the image copies it, and make moments from the active region if it is deleted.
+        this.disposers.push(autorun(() => this.updateMomentRegion()));
 
         // Update boundaries
         this.disposers.push(
@@ -1185,14 +1205,14 @@ export class SpectralProfileWidgetStore
 
     // Valid region for moments:
     // 1. cursor, request moments of whole image
-    // 2. closed region
+    // 2. closed region, once the backend replies with its ID
     @computed get isMomentRegionValid(): boolean {
         if (this.effectiveFrame) {
             if (this.momentRegionId === RegionId.IMAGE) {
                 return true;
             } else if (this.momentRegionId === RegionId.ACTIVE) {
                 const region = this.effectiveFrame.regionSet?.focusedRegion;
-                return !region || region?.regionId === RegionId.CURSOR ? true : region?.isClosedRegion;
+                return !region || region.regionId === RegionId.CURSOR || (region.regionId > RegionId.CURSOR && region.isClosedRegion);
             } else {
                 const region = this.effectiveFrame.getRegion(this.momentRegionId);
                 return region?.isClosedRegion ?? false;
