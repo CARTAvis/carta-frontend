@@ -54,7 +54,7 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^selectCatalogRows/, "Selected rows of a catalog"],
     [/^(showCatalogTable|showCatalogPlot|showSpectralProfile|showPhotometry|showLightCurve)/, "Opened a widget"],
     [/^saveCatalog/, "Saved a catalog"],
-    [/^removeCatalog/, "Removed a catalog"],
+    [/^removeCatalog/, "Closed a catalog"],
     [/^(createColorBlending|addSelectedFrame|setSelectedFrame|deleteSelectedFrame)/, "Changed a color blending"],
     [/^startSaveFile/, "Saved an image"],
     [/^saveWorkspace/, "Saved a workspace"],
