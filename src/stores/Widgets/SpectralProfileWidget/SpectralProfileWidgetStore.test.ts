@@ -1509,6 +1509,21 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             expect(widgetStore.isMomentRegionValid).toBe(true);
         });
 
+        test("keeps making moments from the whole image when a new region gets its ID from the backend", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const regions = observable([{regionId: RegionId.CURSOR, isClosedRegion: false, nameString: "Cursor"}]);
+            frame.getRegion.mockImplementation(((regionId: number) => regions.find(region => region.regionId === regionId)) as any);
+            // Choose Image after another choice, so that the store looks it up in the regions above
+            runInAction(() => widgetStore.selectMomentRegion(RegionId.ACTIVE));
+            runInAction(() => widgetStore.selectMomentRegion(RegionId.IMAGE));
+
+            // A new region has the temporary ID -1, the same as RegionId.IMAGE, until the backend replies
+            runInAction(() => regions.push({regionId: -1, isClosedRegion: true, nameString: "Region 1"}));
+            expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
+            runInAction(() => (regions[1].regionId = 1));
+            expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
+        });
+
         test("uses the image region instead of the active region when switching to a frame without the chosen region", () => {
             const {frame, widgetStore: createdStore} = createFittingWidgetStore();
             createdStore.dispose();

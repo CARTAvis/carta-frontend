@@ -750,10 +750,11 @@ export class SpectralProfileWidgetStore
             })
         );
 
-        // Make moments from the active region if the chosen region is deleted
+        // Make moments from the active region if the chosen region is deleted.
+        // Only positive IDs are regions to choose: a new region has a negative ID until the backend replies, which can equal RegionId.IMAGE.
         this.disposers.push(
             reaction(
-                () => ({regionId: this.momentRegionId, exists: this.effectiveFrame?.getRegion(this.momentRegionId) !== undefined}),
+                () => ({regionId: this.momentRegionId, exists: this.momentRegionId > RegionId.CURSOR && this.effectiveFrame?.getRegion(this.momentRegionId) !== undefined}),
                 (current, previous) => {
                     if (previous?.exists && !current.exists && previous.regionId === current.regionId) {
                         this.selectMomentRegion(RegionId.ACTIVE);
