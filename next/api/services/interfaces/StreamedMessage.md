@@ -2,7 +2,7 @@
 
 # Interface: StreamedMessage\<T>
 
-Defined in: [src/services/BackendService.ts:37](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/BackendService.ts#L37)
+Defined in: [src/services/BackendService.ts:37](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/services/BackendService.ts#L37)
 
 A streamed message together with the ID of the request it answers.
 
@@ -25,7 +25,7 @@ protobuf that knows nothing about it.
 message: T;
 ```
 
-Defined in: [src/services/BackendService.ts:39](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/BackendService.ts#L39)
+Defined in: [src/services/BackendService.ts:39](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/services/BackendService.ts#L39)
 
 ***
 
@@ -35,4 +35,4 @@ Defined in: [src/services/BackendService.ts:39](https://github.com/CARTAvis/cart
 requestId: number;
 ```
 
-Defined in: [src/services/BackendService.ts:38](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/services/BackendService.ts#L38)
+Defined in: [src/services/BackendService.ts:38](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/services/BackendService.ts#L38)

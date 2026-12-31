@@ -2,7 +2,7 @@
 
 # Enumeration: FittingFunction
 
-Defined in: [src/enums/plot.ts:68](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/plot.ts#L68)
+Defined in: [src/enums/plot.ts:68](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L68)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:68](https://github.com/CARTAvis/carta-frontend/bl
 GAUSSIAN: 0;
 ```
 
-Defined in: [src/enums/plot.ts:69](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/plot.ts#L69)
+Defined in: [src/enums/plot.ts:69](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L69)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/plot.ts:69](https://github.com/CARTAvis/carta-frontend/bl
 LORENTZIAN: 1;
 ```
 
-Defined in: [src/enums/plot.ts:70](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/plot.ts#L70)
+Defined in: [src/enums/plot.ts:70](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L70)

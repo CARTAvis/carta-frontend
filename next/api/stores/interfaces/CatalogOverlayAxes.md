@@ -2,7 +2,7 @@
 
 # Interface: CatalogOverlayAxes
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:14](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/RowSource/CatalogRowSource.ts#L14)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:14](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/stores/Catalog/RowSource/CatalogRowSource.ts#L14)
 
 The overlay axes a filter is applied with. The backend does not read them.
 
@@ -14,7 +14,7 @@ The overlay axes a filter is applied with. The backend does not read them.
 xColumnName: string;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:15](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/RowSource/CatalogRowSource.ts#L15)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:15](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/stores/Catalog/RowSource/CatalogRowSource.ts#L15)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:15](https://github
 yColumnName: string;
 ```
 
-Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:16](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/stores/Catalog/RowSource/CatalogRowSource.ts#L16)
+Defined in: [src/stores/Catalog/RowSource/CatalogRowSource.ts:16](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/stores/Catalog/RowSource/CatalogRowSource.ts#L16)

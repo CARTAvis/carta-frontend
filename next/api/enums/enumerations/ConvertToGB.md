@@ -2,7 +2,7 @@
 
 # Enumeration: ConvertToGB
 
-Defined in: [src/enums/dataSizeConverter.ts:1](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/dataSizeConverter.ts#L1)
+Defined in: [src/enums/dataSizeConverter.ts:1](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/dataSizeConverter.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/dataSizeConverter.ts:1](https://github.com/CARTAvis/carta
 B: 1e-9;
 ```
 
-Defined in: [src/enums/dataSizeConverter.ts:6](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/dataSizeConverter.ts#L6)
+Defined in: [src/enums/dataSizeConverter.ts:6](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/dataSizeConverter.ts#L6)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/dataSizeConverter.ts:6](https://github.com/CARTAvis/carta
 GB: 1;
 ```
 
-Defined in: [src/enums/dataSizeConverter.ts:3](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/dataSizeConverter.ts#L3)
+Defined in: [src/enums/dataSizeConverter.ts:3](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/dataSizeConverter.ts#L3)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/dataSizeConverter.ts:3](https://github.com/CARTAvis/carta
 kB: 0.000001;
 ```
 
-Defined in: [src/enums/dataSizeConverter.ts:5](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/dataSizeConverter.ts#L5)
+Defined in: [src/enums/dataSizeConverter.ts:5](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/dataSizeConverter.ts#L5)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/dataSizeConverter.ts:5](https://github.com/CARTAvis/carta
 MB: 0.001;
 ```
 
-Defined in: [src/enums/dataSizeConverter.ts:4](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/dataSizeConverter.ts#L4)
+Defined in: [src/enums/dataSizeConverter.ts:4](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/dataSizeConverter.ts#L4)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/enums/dataSizeConverter.ts:4](https://github.com/CARTAvis/carta
 TB: 1000;
 ```
 
-Defined in: [src/enums/dataSizeConverter.ts:2](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/enums/dataSizeConverter.ts#L2)
+Defined in: [src/enums/dataSizeConverter.ts:2](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/dataSizeConverter.ts#L2)

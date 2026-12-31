@@ -2,7 +2,7 @@
 
 # Class: ContourDialogComponent
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L28)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L28)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:28]
 new ContourDialogComponent(props): ContourDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:48](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L48)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:48](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L48)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:48]
 levels: number[] = [];
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L30)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:30]
 shouldShowCubeHistogramAlert: boolean = false;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L29)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:29](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L29)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:29]
 smoothingFactor: number = 0;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L32)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:32](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L32)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:32]
 smoothingMode: SmoothingMode = CARTA.SmoothingMode.NoSmoothing;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L31)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:31](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L31)
 
 ## Accessors
 
@@ -106,7 +106,7 @@ get currentContourConfig():
 };
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:189](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L189)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:189](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L189)
 
 ##### Returns
 
@@ -143,7 +143,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:189
 get hasContourConfigChanged(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:217](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L217)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:217](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L217)
 
 ##### Returns
 
@@ -161,7 +161,7 @@ get plotData():
   | null;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:237](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L237)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:237](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L237)
 
 ##### Returns
 
@@ -176,7 +176,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:237
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:114](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L114)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:114](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L114)
 
 #### Returns
 
@@ -190,7 +190,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:114
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:365](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L365)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:365](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L365)
 
 #### Returns
 
@@ -204,7 +204,7 @@ Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:365
 setDefaultContourParameters(): void;
 ```
 
-Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:175](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L175)
+Defined in: [src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx:175](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/components/Dialogs/ContourDialog/ContourDialogComponent.tsx#L175)
 
 #### Returns
 

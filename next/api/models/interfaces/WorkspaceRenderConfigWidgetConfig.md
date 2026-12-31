@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRenderConfigWidgetConfig
 
-Defined in: [src/models/Workspace.ts:790](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L790)
+Defined in: [src/models/Workspace.ts:790](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Workspace.ts#L790)
 
 The zoom range of a line plot, in the units that the plot showed. An axis that was not zoomed is left out.
 
@@ -18,7 +18,7 @@ The zoom range of a line plot, in the units that the plot showed. An axis that w
 biasContrastOpen?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:792](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L792)
+Defined in: [src/models/Workspace.ts:792](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Workspace.ts#L792)
 
 Whether the Bias / Contrast section is open. Left out when it is closed.
 
@@ -30,7 +30,7 @@ Whether the Bias / Contrast section is open. Left out when it is closed.
 maxX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L785)
+Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Workspace.ts#L785)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [src/models/Workspace.ts:785](https://github.com/CARTAvis/carta-fron
 maxY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L787)
+Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Workspace.ts#L787)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [src/models/Workspace.ts:787](https://github.com/CARTAvis/carta-fron
 minX?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L784)
+Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Workspace.ts#L784)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [src/models/Workspace.ts:784](https://github.com/CARTAvis/carta-fron
 minY?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/fcb326dc63b0126c85640790a55e700bfa3e82b3/src/models/Workspace.ts#L786)
+Defined in: [src/models/Workspace.ts:786](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Workspace.ts#L786)
 
 #### Inherited from
 
