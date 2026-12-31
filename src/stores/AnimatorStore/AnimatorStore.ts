@@ -374,6 +374,11 @@ export class AnimatorStore {
             return true;
         }
 
+        // While the session is restored, the steps would come without the masks of the image.
+        if (!this.isFrontendAnimationMode && frame.spectralGroup.some(image => !AppStore.Instance.isImageAvailable(image))) {
+            return true;
+        }
+
         // An image export waits for the canvas to be still, which it never is while an animation plays.
         if (AppStore.Instance.isExportingImage) {
             return true;

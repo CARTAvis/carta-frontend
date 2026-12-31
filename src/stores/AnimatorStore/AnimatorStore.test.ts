@@ -12,6 +12,7 @@ const {MOCK_APP_STORE, MOCK_TIME_SERIES_STORE} = rs.hoisted(() => ({
         activeImageIndex: 3,
         imageViewConfigStore: {imageNum: 5},
         isExportingImage: false,
+        isImageAvailable: rs.fn((_image: unknown) => true),
         setActiveImageByIndex: rs.fn()
     },
     MOCK_TIME_SERIES_STORE: {
@@ -117,10 +118,10 @@ describe("AnimatorStore animation mode", () => {
         MOCK_TIME_SERIES_STORE.elements = [{}, {}];
         store.setAnimationMode(AnimationMode.TIME_SERIES);
         MOCK_TIME_SERIES_STORE.source = "series";
-        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [], frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
         void store.startAnimation();
         // Another member of the series
-        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [], frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
         store.followSliders();
         expect(store.isAnimationActive).toBe(true);
         MOCK_TIME_SERIES_STORE.source = MOCK_APP_STORE.activeFrame;
@@ -210,10 +211,29 @@ describe("AnimatorStore animation mode", () => {
     });
 });
 
+describe("AnimatorStore while the session is restored", () => {
+    test("does not start an animation of an image that the backend does not have with its masks yet", () => {
+        // Also if it is only one of the images that are matched to it
+        const matched = {};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [{}, matched], frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
+        const store = new AnimatorStore();
+        store.setAnimationMode(AnimationMode.CHANNEL);
+        MOCK_APP_STORE.isImageAvailable.mockImplementation(image => image !== matched);
+        try {
+            expect(store.shouldStartAnimationDisable).toBe(true);
+            store.startAnimation();
+            expect(store.isAnimationActive).toBe(false);
+        } finally {
+            MOCK_APP_STORE.isImageAvailable.mockImplementation(() => true);
+            MOCK_APP_STORE.activeFrame = null;
+        }
+    });
+});
+
 describe("AnimatorStore during an image export", () => {
     // An export waits for the canvas to be still, which it never is while an animation plays.
     test("does not start an animation while an image is exported", () => {
-        MOCK_APP_STORE.activeFrame = {frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
+        MOCK_APP_STORE.activeFrame = {spectralGroup: [], frameInfo: {fileInfoExtended: {depth: 10, stokes: 1}}};
         const store = new AnimatorStore();
         store.setAnimationMode(AnimationMode.CHANNEL);
         expect(store.shouldStartAnimationDisable).toBe(false);
