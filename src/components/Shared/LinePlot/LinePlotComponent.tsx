@@ -1146,7 +1146,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
             const top = chartArea.top * devicePixelRatio;
             const bottom = chartArea.bottom * devicePixelRatio;
             this.props.markers?.forEach(marker => {
-                if (marker?.id.match(/^marker-mean/)) {
+                if (marker?.id.match(/^marker-(smoothed-)?mean/)) {
                     const color = marker.color || Colors.GREEN4;
                     const dash = marker.dash || [2, 2];
                     if (marker.horizontal) {
@@ -1161,7 +1161,7 @@ export class LinePlotComponent extends React.Component<LinePlotComponentProps> {
                         }
                     }
                 }
-                if (marker?.id.match(/^marker-rms/)) {
+                if (marker?.id.match(/^marker-(smoothed-)?rms/)) {
                     const color = marker.color || Colors.GREEN4;
                     const opacity = marker.opacity ?? 0.15;
                     if (marker.horizontal) {
