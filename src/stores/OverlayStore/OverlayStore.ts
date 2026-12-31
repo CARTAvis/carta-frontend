@@ -5,7 +5,7 @@ import {AstColorsIndex, LabelType, NumberFormatType, PreferenceKeys, SystemType}
 import {type Persisted, type WorkspaceWcsOverlayText} from "models";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
 import {type FrameStore, type OverlayBeamStore, type OverlayScaleBarStore, WCS_PRECISION} from "stores/Frame";
-import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, setAstStringSystem, setAstSystem, toFixed} from "utilities";
+import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, isSkySystem, setAstStringSystem, setAstSystem, toFixed} from "utilities";
 import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
 import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
@@ -34,13 +34,6 @@ function savedOr<T>(value: unknown, isValid: (value: unknown) => value is T, fal
 /** Returns the saved value when the setting can have it, or else the fallback. */
 function validOr<T>(value: unknown, rule: SettingRule<T>, fallback: T): T {
     return isValidSetting(rule, value) ? (value as T) : fallback;
-}
-
-/** The sky systems that AUTO can show, as a workspace saves them. */
-const SKY_SYSTEMS = [SystemType.Ecliptic, SystemType.FK4, SystemType.FK5, SystemType.Galactic, SystemType.ICRS] as const;
-
-function isSkySystem(value: unknown): value is SystemType {
-    return isOneOf<SystemType>(SKY_SYSTEMS)(value);
 }
 
 /** Returns whether the value is an equinox or an epoch that AST gives, such as "2000.0" or "B1950.0". */
@@ -263,17 +256,18 @@ export class OverlayGlobalSettings {
             // The system belongs to all images. An image without world coordinates shows pixels in any system.
             const hasPixelAxes = !frame?.isPVImage && !frame?.isSwappedZ && !frame?.isMixedPlane && (this.explicitSystem === undefined || !frame?.isValidWcs);
             const isSysPixel = hasPixelAxes || this.system === SystemType.Image;
-            const getSystemName = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean, explicitSystem: SystemType) => {
+            const system = this.getSystemName(frame);
+            const getSystemSuffix = (symbolXY: string, isSysPixel: boolean, hasUnit: boolean) => {
                 if (isSysPixel) {
                     return hasUnit ? "" : " (pixel)";
                 } else if (!frame?.isMixedPlane && (symbolXY === "RA" || symbolXY === "Dec") && AppStore.Instance.overlaySettings.labels?.hasRaDecReference) {
-                    return ` (${explicitSystem})`;
+                    return system ? ` (${system})` : "";
                 } else {
                     return "";
                 }
             };
-            const systemNameX = getSystemName(symbolX, isSysPixel, hasUnitX, this?.explicitSystem ?? SystemType.Image);
-            const systemNameY = getSystemName(symbolY, isSysPixel, hasUnitY, this?.explicitSystem ?? SystemType.Image);
+            const systemNameX = getSystemSuffix(symbolX, isSysPixel, hasUnitX);
+            const systemNameY = getSystemSuffix(symbolY, isSysPixel, hasUnitY);
             astString.add("Label(1)", `"${labelX.replace(/%/g, "%%%%").replace(/"/g, "”")}${systemNameX}"`, labelX !== undefined);
             astString.add("Label(2)", `"${labelY.replace(/%/g, "%%%%").replace(/"/g, "”")}${systemNameY}"`, labelY !== undefined);
         }
@@ -335,6 +329,14 @@ export class OverlayGlobalSettings {
 
     @action setLabelType(labelType: LabelType) {
         this.labelType = labelType;
+    }
+
+    /** The name of the system of the coordinates that the image shows, for texts. Undefined if it has none, or if it is not known. */
+    getSystemName(frame: FrameStore | undefined): SystemType | undefined {
+        if (frame?.hasOnlyOwnWorldCoordinates) {
+            return this.system === SystemType.Image ? this.system : frame.ownSkySystem;
+        }
+        return frame?.isValidWcs ? this.explicitSystem : undefined;
     }
 
     /** The system that the image shows. The chosen one can be a sky system that does not change the image. */

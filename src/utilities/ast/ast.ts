@@ -5,6 +5,13 @@ import {type OverlayGlobalSettings} from "stores/OverlayStore/OverlayStore";
 
 import {type CatalogCoordinateSystem} from "../catalog/types";
 
+/** The sky systems that AUTO can show, as a workspace saves them. */
+const SKY_SYSTEMS: readonly unknown[] = [SystemType.Ecliptic, SystemType.FK4, SystemType.FK5, SystemType.Galactic, SystemType.ICRS];
+
+export function isSkySystem(value: unknown): value is SystemType {
+    return SKY_SYSTEMS.includes(value);
+}
+
 export class ASTSettingsString {
     stringList: Array<string>;
 

@@ -91,6 +91,7 @@ import {
     isAstBad,
     isAstBadPoint,
     isRestFrameSpectralType,
+    isSkySystem,
     isValidRedshift,
     isWCSStringFormatValid,
     minMax2D,
@@ -515,6 +516,19 @@ export class FrameStore {
     /** Whether the image has world coordinates that the sky systems do not change, such as those of a PV or UV image or a waterfall. It shows them, or its pixels. */
     get hasOnlyOwnWorldCoordinates(): boolean {
         return !this.isNormalImage && !this.hasNoCoordinates;
+    }
+
+    /** The system of the sky axis of an image that keeps its own coordinates, such as the right ascension by frequency. Undefined if it has none, or if the file does not name it. */
+    @computed get ownSkySystem(): SystemType | undefined {
+        const skyAxes = [this.dirXNumber, this.dirYNumber];
+        if (!this.hasOnlyOwnWorldCoordinates || !this.renderedAxesNumbers.some(axis => skyAxes.includes(axis))) {
+            return undefined;
+        }
+        // One axis alone loses its system in AST.
+        const sky = AST.readFrameSet(this.frameInfo.fileInfoExtended.astFrameSet, skyAxes);
+        const system = sky && AST.getString(sky, "System");
+        AST.deleteObject(sky);
+        return isSkySystem(system) ? system : undefined;
     }
 
     /** Whether the pixels are square. Those of an image without coordinates are, because it is shown so. Regions can be rotated only on such an image. */

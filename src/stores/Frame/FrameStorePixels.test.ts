@@ -132,6 +132,16 @@ describe("the coordinate system Image", () => {
         });
     });
 
+    test("names the system of the file for images that keep their own coordinates", async () => {
+        const [sky, pv, turned, plane] = [openSky(), ...[0, 1, 3].map(i => planes[i][1]())];
+        const systems = () => [sky, pv, turned, plane].map(frame => global.getSystemName(frame));
+        await global.setSystem(SystemType.FK5);
+        expect(systems()).toEqual([SystemType.FK5, undefined, SystemType.ICRS, SystemType.ICRS]);
+        expect(drawn(turned).titles[0]).toBe("Right ascension (ICRS)");
+        await global.setSystem(SystemType.Image);
+        expect(systems()).toEqual(Array(4).fill(SystemType.Image));
+    });
+
     test("shows a sky image with pixels that are not square in pixels", async () => {
         const frame = openImage([RA, {...DEC, step: 0.002}], {spatialX: 1, spatialY: 2});
         expect(frame.hasSquarePixels).toBe(false);
