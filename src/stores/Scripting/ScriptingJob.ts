@@ -1,7 +1,7 @@
 import {action, makeObservable, observable} from "mobx";
 
 /** The kinds of work that a script can start as a job. */
-export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram" | "imageFitting" | "saveFile" | "lineSearch" | "pvPreview";
+export type ScriptingJobKind = "moment" | "pv" | "regionStatistics" | "spectralProfile" | "spatialProfile" | "histogram" | "imageFitting" | "saveFile" | "lineSearch" | "pvPreview" | "workspaceLoad";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -27,6 +27,12 @@ export type ScriptingErrorCode =
     | "connection_lost"
     | "channel_changed"
     | "read_only"
+    | "save_blocked"
+    | "invalid_name"
+    | "invalid_workspace"
+    | "newer_workspace"
+    | "workspace_not_found"
+    | "storage_failed"
     | "file_exists"
     | "unsupported_image"
     | "offline"
