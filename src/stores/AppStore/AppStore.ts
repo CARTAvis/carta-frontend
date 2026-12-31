@@ -2468,6 +2468,7 @@ export class AppStore {
                 });
                 this.widgetsStore.addFloatingWidget(config);
             },
+            renameWidget: (id, def) => this.widgetsStore.setWidgetTitle(toCustomUIHostId(id), def.title ?? "Custom"),
             closeWidget: id => {
                 this.widgetsStore.removeFloatingWidget(toCustomUIHostId(id));
                 this.layoutStore.closeTab(toCustomUIHostId(id));

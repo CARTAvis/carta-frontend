@@ -45,6 +45,19 @@ describe("BlueprintForm theme", () => {
         expect(lastValue()).toBe(expected);
     });
 
+    test.each([
+        ["steps by multipleOf", {type: "number", multipleOf: 0.05}, 0.5, "increment", 0.55],
+        ["stops at the maximum", {type: "number", maximum: 1}, 0.5, "increment", 1],
+        ["stops at the minimum", {type: "integer", minimum: 0, multipleOf: 200}, 100, "decrement", 0],
+        ["keeps the decimals", {type: "number"}, 0.0035, "increment", 1.0035],
+        ["keeps the decimals of a very small number", {type: "number", multipleOf: 1e-7}, 2.5e-7, "increment", 3.5e-7]
+    ])("the arrow of a number field %s", (_, schema, start, arrow, expected) => {
+        const lastValue = renderField({...schema, default: start});
+        fireEvent.mouseDown(screen.getByRole("button", {name: arrow}));
+        fireEvent.mouseUp(document);
+        expect(lastValue()).toBe(expected);
+    });
+
     test("a select without a value shows an empty option, and gives the type of the enum", () => {
         const lastValue = renderField({type: "integer", enum: [1, 2, 3]});
         const select = screen.getByRole("combobox") as HTMLSelectElement;

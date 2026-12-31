@@ -7,6 +7,7 @@ describe("CustomUIStore", () => {
     const handlers = {
         isShown: rs.fn(() => true),
         floatWidget: rs.fn(),
+        renameWidget: rs.fn(),
         closeWidget: rs.fn(),
         openDialog: rs.fn(),
         closeDialog: rs.fn()

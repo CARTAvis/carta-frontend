@@ -1,5 +1,5 @@
 import {rs} from "@rstest/core";
-import {Actions, DockLocation, Model} from "flexlayout-react";
+import {Actions, DockLocation, Model, type TabNode} from "flexlayout-react";
 import {runInAction} from "mobx";
 
 import {DialogId} from "enums";
@@ -61,6 +61,19 @@ describe("app.ui facade", () => {
         ui.close("w");
         expect(model.getNodeById("custom-ui-w")).toBeUndefined();
         expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    test("registering an open widget again changes the title of its window or tab", () => {
+        const {ui, widgetsStore} = AppStore.Instance;
+        ui.registerWidget("w", {title: "Region 1", schema: {type: "object"}});
+        ui.open("w");
+        ui.registerWidget("w", {title: "Region 2", schema: {type: "object"}});
+        expect(widgetsStore.floatingWidgets.map(widget => widget.title)).toEqual(["Region 2"]);
+        ui.close("w");
+
+        const model = dockWidget(rs.fn());
+        ui.registerWidget("w", {title: "Region 3", schema: {type: "object"}});
+        expect((model.getNodeById("custom-ui-w") as TabNode).getName()).toBe("Region 3");
     });
 
     test("a snippet that picks the ID of a CARTA widget or dialog leaves that one alone", () => {

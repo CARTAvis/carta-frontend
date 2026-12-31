@@ -39,6 +39,7 @@ export interface CustomUIDefinition extends CustomUIDefinitionInput {
 export interface CustomUIHostHandlers {
     isShown: (id: string, surface: "widget" | "dialog") => boolean;
     floatWidget: (id: string, def: CustomUIDefinition) => void;
+    renameWidget: (id: string, def: CustomUIDefinition) => void;
     closeWidget: (id: string) => void;
     openDialog: (id: string) => void;
     closeDialog: (id: string) => void;
@@ -108,6 +109,10 @@ export class CustomUIStore {
             def = {...def, render: undefined};
         }
         this.definitions.set(id, def);
+        // A dialog takes its title from the definition, but a widget or its tab has its own
+        if (surface === "widget" && this.openIds.has(id)) {
+            this.handlers?.renameWidget(id, def);
+        }
     }
 
     open = (id: string): CustomUIHandle | undefined => {

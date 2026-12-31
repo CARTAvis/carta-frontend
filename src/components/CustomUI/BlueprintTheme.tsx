@@ -26,9 +26,16 @@ function parseNumber(text: string): number | undefined {
     return text.trim() === "" || Number.isNaN(Number(text)) ? undefined : Number(text);
 }
 
-function NumberInput({id, value, onChange, disabled, readonly, placeholder}: BaseInputTemplateProps) {
+function countDecimals(value: number): number {
+    const [mantissa, exponent = "0"] = String(value).split("e");
+    return Math.max(0, (mantissa.split(".")[1]?.length ?? 0) - Number(exponent));
+}
+
+function NumberInput({id, value, onChange, disabled, readonly, placeholder, schema, type, options}: BaseInputTemplateProps) {
     // Keep the text as typed, because "0." and "0.0" are both the number 0
     const [text, setText] = React.useState("");
+    const {min, max, step} = getInputProps(schema, type, options);
+    const stepSize = typeof step === "number" ? step : 1;
     return (
         <NumericInput
             id={id}
@@ -36,6 +43,12 @@ function NumberInput({id, value, onChange, disabled, readonly, placeholder}: Bas
             value={parseNumber(text) === (value ?? undefined) ? text : String(value ?? "")}
             disabled={disabled || readonly}
             placeholder={placeholder}
+            min={min}
+            max={max}
+            stepSize={stepSize}
+            majorStepSize={10 * stepSize}
+            // The arrows round to the decimals of this step. Blueprint can't count more than 22 of them reliably.
+            minorStepSize={Number(`1e-${Math.min(22, Math.max(countDecimals(stepSize), countDecimals(Number(value ?? 0))))}`)}
             onValueChange={(_value, newText) => {
                 setText(newText);
                 onChange(parseNumber(newText));
