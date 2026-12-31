@@ -3,6 +3,73 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tsdocPlugin from "eslint-plugin-tsdoc";
 import bpEslintPlugin from "@blueprintjs/eslint-plugin";
 
+/**
+ * The folders of `src` from the lowest layer to the highest. A file may import from its own layer and from lower ones. An import from a
+ * higher layer makes a cycle, and the files in it can be changed and tested only together. Imports of types only are allowed.
+ */
+const LAYERS = ["enums", "utilities", "models", "services", "stores", "icons", "components", "HotkeyWrapper", "App"];
+
+/**
+ * The files that already imported from a higher layer when the rule was added. Do not add a file: pass the value as a parameter, or move
+ * the shared part to a lower layer. Remove a file when it no longer needs to be here.
+ */
+const KNOWN_LAYER_EXCEPTIONS: Record<string, string[]> = {
+    models: ["AbstractCatalogProfile/AbstractCatalogProfile.ts", "ControlMap/CatalogControlMap.ts", "Layout/LayoutConfig.ts", "Widget/Widget.ts"],
+    services: ["ApiService.ts", "BackendService.ts", "CatalogApiService.ts", "PlaneFrames.ts", "ScriptingService.ts", "TelemetryService.ts", "TileService.ts"],
+    stores: [
+        "AppStore/AppStore.ts",
+        "AxesDialogStore/AxesDialogStore.ts",
+        "DesktopUpdate/DesktopUpdateStore.ts",
+        "DynamicLayoutStore/DynamicLayoutStore.ts",
+        "FileBrowserStore/FileBrowserStore.ts",
+        "Frame/FrameStore.ts",
+        "ImageFittingStore/ImageFittingStore.ts",
+        "ImageMaskEditor/ImageMaskEditorStore.ts",
+        "LastSession/LastSessionStore.ts",
+        "LayoutStore/LayoutStore.ts",
+        "ProfileFittingStore/ProfileFittingStore.ts",
+        "Scripting/PreferenceTools.ts",
+        "Snippet/SnippetStore.ts",
+        "Widgets/PvGeneratorWidgetStore/PvGeneratorWidgetStore.ts",
+        "Widgets/SpectralProfileWidget/SpectralProfileWidgetStore.ts",
+        "Widgets/WidgetsStore.ts"
+    ],
+    utilities: [
+        "CatalogApiProcessed/CatalogApiProcessed.ts",
+        "color/color.ts",
+        "export/catalogLayerSvgExport.ts",
+        "export/imageExportDom.ts",
+        "export/imageViewSvgExport.ts",
+        "export/regionSvgExport.ts",
+        "export/scaleBarSvgExport.ts",
+        "fitting_heuristics/fitting_heuristics.ts",
+        "region/region.ts",
+        "tiling/tiling.ts",
+        "units/units.ts",
+        "wcs/wcs.ts",
+        "webgl/webgl.ts"
+    ]
+};
+
+const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
+    files: [`src/${layer}/**/*.{ts,tsx}`],
+    ignores: ["**/*.test.{ts,tsx}", ...(KNOWN_LAYER_EXCEPTIONS[layer] ?? []).map(file => `src/${layer}/${file}`)],
+    rules: {
+        "@typescript-eslint/no-restricted-imports": [
+            "error",
+            {
+                patterns: [
+                    {
+                        regex: `^(\\.\\./)*(${LAYERS.slice(index + 1).join("|")})(/|$)`,
+                        allowTypeImports: true,
+                        message: `Files in src/${layer} do not import values from higher layers. See LAYERS in rslint.config.mts.`
+                    }
+                ]
+            }
+        ]
+    }
+}));
+
 export default defineConfig([
     globalIgnores(["node_modules/**", "docs_website/**", "protobuf/**"]),
     // Rslint's built-in plugins and third-party ESLint plugins cannot share one `plugins` field:
@@ -139,30 +206,7 @@ export default defineConfig([
             "simple-import-sort/imports": [
                 "error",
                 {
-                    groups: [
-                        [
-                            "^react",
-                            "^@?\\w"
-                        ],
-                        [
-                            "^(components|enums|icons|models|services|stores|utilities)(/.*|$)"
-                        ],
-                        [
-                            "^\\u0000"
-                        ],
-                        [
-                            "^\\.\\.(?!/?$)",
-                            "^\\.\\./?$"
-                        ],
-                        [
-                            "^\\./(?=.*/)(?!/?$)",
-                            "^\\.(?!/?$)",
-                            "^\\./?$"
-                        ],
-                        [
-                            "^.+\\.?(css)$"
-                        ]
-                    ]
+                    groups: [["^react", "^@?\\w"], ["^(components|enums|icons|models|services|stores|utilities)(/.*|$)"], ["^\\u0000"], ["^\\.\\.(?!/?$)", "^\\.\\./?$"], ["^\\./(?=.*/)(?!/?$)", "^\\.(?!/?$)", "^\\./?$"], ["^.+\\.?(css)$"]]
                 }
             ],
             "simple-import-sort/exports": "error",
@@ -177,5 +221,6 @@ export default defineConfig([
     {
         files: ["**/*.{test,spec}.{js,jsx,ts,tsx}"],
         rules: {"no-restricted-globals": ["error", {name: "jest", message: "Use rs from @rstest/core."}]}
-    }
+    },
+    ...layerRules
 ]);
