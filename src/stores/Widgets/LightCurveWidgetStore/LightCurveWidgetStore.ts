@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {IsoTimePrecision, LineSettings, PlotType, RegionId, TimeLabelFormat} from "enums";
+import {IsoTimePrecision, LineSettings, PlotType, PointShape, RegionId, TimeLabelFormat} from "enums";
 import {
     type ConfigurableStore,
     type Persisted,
@@ -687,6 +687,12 @@ export class LightCurveWidgetStore
     bandOf(sample: LightCurveSample): Band | undefined {
         const key = bandKeyOf(sample, this.bandMode, this.bandKeyword);
         return this.bands.find(band => band.key === key);
+    }
+
+    /** With several curves, the color is that of the curve, and the shape that of the band. With one, each band has a color too. */
+    styleOf(curve: LightCurve, band: Band): {color: string; shape: PointShape} {
+        const {curves, bands} = this;
+        return {color: curves.length > 1 || bands.length === 1 ? curve.color : band.color, shape: bands.length === 1 ? PointShape.Circle : band.shape};
     }
 
     /** Such as "92–108 GHz". Empty if there is only one band */

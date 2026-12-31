@@ -3,18 +3,17 @@ import {FormGroup, H6, HTMLSelect, InputGroup, Switch, Tab, Tabs, Tooltip} from 
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow, TimeSettingsComponent} from "components/Shared";
-import {HelpType, LineSettings, PlotType, PointShape} from "enums";
+import {HelpType, LineSettings, PlotType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps, WidgetsStore} from "stores";
 import {BandMode} from "stores/LightCurve/bands";
 import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing} from "stores/LightCurve/measurement";
-import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, type LightCurveWidgetStore, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL} from "stores/Widgets";
-import {getColorForTheme} from "utilities";
+import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL} from "stores/Widgets";
 
+import {CurveChoiceComponent} from "./CurveChoiceComponent";
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
 import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
-import {PointShapeIcon} from "./PointShapeIcon";
 import {parseOptionalNumber, parsePercent} from "./samplesTable";
 
 import "./LightCurveSettingsPanelComponent.scss";
@@ -52,28 +51,6 @@ const KeywordInputComponent = ({value, onChange}: {value: string; onChange: (key
     };
     return <InputGroup value={typed ?? value} maxLength={MAX_KEYWORD_LENGTH} aria-label="Keyword" onValueChange={setTyped} onBlur={commit} onKeyDown={ev => ev.key === "Enter" && commit()} data-testid="light-curve-band-keyword" />;
 };
-
-/** Chooses the curve whose settings are shown. With one curve, it only tells its name. */
-export const CurveChoiceComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
-    const {curves, selectedCurve} = widgetStore;
-    if (curves.length > 1) {
-        return (
-            <FormGroup label="Curve" inline={true}>
-                <HTMLSelect
-                    value={selectedCurve.id}
-                    options={curves.map(({id, name}) => ({value: id, label: name}))}
-                    onChange={ev => widgetStore.selectCurve(curves.find(({id}) => id === Number(ev.currentTarget.value)) ?? selectedCurve)}
-                    data-testid="light-curve-chosen"
-                />
-            </FormGroup>
-        );
-    }
-    return (
-        <p className="light-curve-settings-curve">
-            Settings of the curve <PointShapeIcon shape={PointShape.Circle} color={getColorForTheme(selectedCurve.color)} /> <b>{selectedCurve.name}</b>
-        </p>
-    );
-});
 
 @observer
 export class LightCurveSettingsPanelComponent extends React.Component<WidgetProps> {

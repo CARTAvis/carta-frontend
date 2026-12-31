@@ -10,9 +10,12 @@ import {keyOfElement, LightCurveMethod, type LightCurveSample, noteOf} from "sto
 import {type DisplayUnit, formatMeasured} from "stores/LightCurve/valueText";
 import {TimeSeriesStore} from "stores/TimeSeriesStore/TimeSeriesStore";
 import type {LightCurveWidgetStore} from "stores/Widgets";
-import {toFixed} from "utilities";
+import {getColorForTheme, toFixed} from "utilities";
 
+import {CurveChoiceComponent} from "./CurveChoiceComponent";
+import {LightCurveBandsComponent} from "./LightCurveBandsComponent";
 import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
+import {PointShapeIcon} from "./PointShapeIcon";
 import {parsePercent, signalOf, sortSamples} from "./samplesTable";
 
 import "./LightCurveTimesComponent.scss";
@@ -23,10 +26,17 @@ const CELL_PADDING = 12;
 /** The arrow of the order in a header, or the warning beside a time */
 const ICON_WIDTH = 18;
 
+/** The place of the band in the table of the bands. Undefined without a value */
+function bandIndexOf(sample: LightCurveSample, widgetStore: LightCurveWidgetStore): number | undefined {
+    const band = sample.value === undefined ? undefined : widgetStore.bandOf(sample);
+    return band && widgetStore.bands.indexOf(band);
+}
+
 /** What the rows can be sorted by. The first click on a column gives its first order here. */
-const COLUMNS: {name: string; className: string; valueIn?: (sample: LightCurveSample) => number | undefined; isDescendingFirst?: boolean}[] = [
+const COLUMNS: {name: string; className: string; valueIn?: (sample: LightCurveSample, widgetStore: LightCurveWidgetStore) => number | undefined; isDescendingFirst?: boolean}[] = [
     {name: "Time", className: "time"},
     {name: "Value", className: "value", valueIn: ({value}) => value, isDescendingFirst: true},
+    {name: "Band", className: "band", valueIn: (sample, widgetStore) => bandIndexOf(sample, widgetStore)},
     {name: "S/N", className: "signal", valueIn: signalOf},
     {name: "Cal. (%)", className: "calibration"},
     {name: "Image", className: "image"}
@@ -37,7 +47,7 @@ interface Order {
     isDescending: boolean;
 }
 
-type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean};
+type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean; hasBands: boolean};
 
 /** The unit of the plot, such as mJy, if the values are in its unit */
 function shownUnitOf(unit: string, widgetStore: LightCurveWidgetStore): DisplayUnit {
@@ -59,7 +69,7 @@ function widthOf(texts: readonly string[], more = 0): string {
     return `calc(${texts.reduce((longest, {length}) => Math.max(longest, length), 0)}ch + ${more + CELL_PADDING}px)`;
 }
 
-const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasErrors}: RowComponentProps<RowProps>) => {
+const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasErrors, hasBands}: RowComponentProps<RowProps>) => {
     const sample = samples[index];
     const {element} = sample;
     const {measurableElements, currentMeasurableIndex} = TimeSeriesStore.Instance;
@@ -67,6 +77,8 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
     const isHidden = widgetStore.hiddenKeys.has(keyOfElement(element));
     const signal = signalOf(sample);
     const note = noteOf(sample);
+    const band = sample.value === undefined ? undefined : widgetStore.bandOf(sample);
+    const bandStyle = band && widgetStore.styleOf(widgetStore.selectedCurve, band);
     const time = widgetStore.timeTextOf(element);
     return (
         <div
@@ -87,6 +99,16 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
                 )}
             </div>
             <div className="cell value">{valueTextOf(sample, widgetStore, hasErrors, unit)}</div>
+            {hasBands && (
+                <div className="cell band">
+                    {band && bandStyle && (
+                        <>
+                            <PointShapeIcon shape={bandStyle.shape} color={getColorForTheme(bandStyle.color)} /> {band.label}
+                            {band.unit}
+                        </>
+                    )}
+                </div>
+            )}
             <div className="cell signal">{signal === undefined ? "" : toFixed(signal, 1)}</div>
             {hasErrors && (
                 <div className="cell calibration" title={element.frame.filename} onClick={ev => ev.stopPropagation()}>
@@ -113,8 +135,10 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
 /** All times of the selected curve. The user finds the doubtful ones here, hides them from the plot, and goes to their images. */
 export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
     const [order, setOrder] = React.useState<Order>({column: 0, isDescending: false});
-    const {selectedCurve, hiddenKeys} = widgetStore;
-    const samples = sortSamples(selectedCurve.samples, COLUMNS[order.column].valueIn, order.isDescending);
+    const {selectedCurve, hiddenKeys, curves, bands} = widgetStore;
+    const hasBands = bands.length > 1;
+    const {valueIn: orderedValueIn} = COLUMNS[order.column];
+    const samples = sortSamples(selectedCurve.samples, orderedValueIn && (sample => orderedValueIn(sample, widgetStore)), order.isDescending);
 
     const units = new Set(samples.flatMap(({value, unit}) => (value === undefined ? [] : [unit])));
     // It is in the header if it is the same for all.
@@ -126,6 +150,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
     const widths = {
         "--time-width": widthOf([headerOf("Time"), ...samples.map(({element}) => widgetStore.timeTextOf(element))], ICON_WIDTH),
         "--value-width": widthOf([headerOf("Value"), ...samples.map(sample => valueTextOf(sample, widgetStore, hasErrors, unit))], ICON_WIDTH),
+        "--band-width": widthOf(["Band", ...bands.map(({label, unit: bandUnit}) => label + bandUnit)], ICON_WIDTH),
         "--image-width": widthOf(samples.map(({element}) => element.frame.filename))
     } as React.CSSProperties;
 
@@ -144,10 +169,16 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
 
     return (
         <div className={classNames("light-curve-times", {[Classes.DARK]: AppStore.Instance.isDarkTheme})} style={widths}>
+            {curves.length > 1 && (
+                <div className="light-curve-settings-form">
+                    <CurveChoiceComponent widgetStore={widgetStore} />
+                </div>
+            )}
+            <LightCurveBandsComponent widgetStore={widgetStore} />
             <div className="light-curve-times-header" ref={headerRef}>
                 <div className="cell shown" />
                 {COLUMNS.map(({name, className, valueIn}, column) =>
-                    (className === "image" && !hasImages) || (className === "calibration" && !hasErrors) ? null : valueIn || column === 0 ? (
+                    (className === "image" && !hasImages) || (className === "band" && !hasBands) || (className === "calibration" && !hasErrors) ? null : valueIn || column === 0 ? (
                         <button key={name} type="button" className={`cell ${className}`} onClick={() => changeOrder(column)}>
                             <b>{headerOf(name)}</b>
                             {order.column === column && <Icon icon={order.isDescending ? "chevron-down" : "chevron-up"} size={12} />}
@@ -159,7 +190,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
                     )
                 )}
             </div>
-            <List className="light-curve-times-rows" onScroll={handleScroll} rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages, hasErrors}} />
+            <List className="light-curve-times-rows" onScroll={handleScroll} rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages, hasErrors, hasBands}} />
             {hiddenKeys.size > 0 && <Button size="small" text={`Show ${hiddenKeys.size} hidden`} onClick={widgetStore.showAll} />}
         </div>
     );
