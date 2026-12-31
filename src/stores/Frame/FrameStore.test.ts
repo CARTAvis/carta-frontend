@@ -2583,6 +2583,18 @@ describe("FrameStore.show", () => {
         expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|3:1", histogram: undefined});
     });
 
+    test("a plane of another place does not wait for a histogram that failed after its first tiles", () => {
+        const frame = createFrame();
+        frame.show({channel: 1, stokes: 0, histogram});
+        // Only more tiles of the plane are missing.
+        frame.show({channel: 1, stokes: 0, isPartial: true});
+        expect(frame.shown?.histogram).toEqual(histogram);
+
+        frame.axisPlaces.confirm(new Map([[3, 1]]));
+        frame.show({channel: 1, stokes: 0, isPartial: true});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|3:1", histogram: undefined});
+    });
+
     test("tells whether the chosen plane is on the screen, and which plane is", () => {
         const frame = createFrame();
         frame.setChannels(2, 1, false);

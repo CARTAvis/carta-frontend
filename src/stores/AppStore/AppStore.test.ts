@@ -1206,7 +1206,7 @@ describe("AppStore.handleFrameStream", () => {
         const frame = makeFrame();
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         arrive([{channel: 3, histogram}]);
-        expect(frame.show.mock.calls).toEqual([[{channel: 3, stokes: 0, histogram: shown, hasFailed: false}]]);
+        expect(frame.show.mock.calls).toEqual([[{channel: 3, stokes: 0, histogram: shown, hasFailed: false, isPartial: undefined}]]);
         expect(showHeld).toHaveBeenCalledTimes(1);
     });
 
@@ -1248,14 +1248,14 @@ describe("AppStore.handleFrameStream", () => {
         const failure = {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is cut off"};
 
         arrive([{channel: 32, failure}]);
-        expect(frame.show.mock.calls).toEqual([[{channel: 32, stokes: 0, histogram: undefined, hasFailed: true}]]);
+        expect(frame.show.mock.calls).toEqual([[{channel: 32, stokes: 0, histogram: undefined, hasFailed: true, isPartial: undefined}]]);
         const message = "Channel 32 of a.fits cannot be shown: The file is cut off";
         expect(addError).toHaveBeenCalledWith(message, ["server-sent"]);
         expect(show.mock.calls).toEqual([[expect.objectContaining({message})]]);
 
         // Only some tiles are missing.
         arrive([{channel: 32, failure, isPartial: true}]);
-        expect(frame.show.mock.lastCall).toEqual([{channel: 32, stokes: 0, histogram: undefined, hasFailed: false}]);
+        expect(frame.show.mock.lastCall).toEqual([{channel: 32, stokes: 0, histogram: undefined, hasFailed: false, isPartial: true}]);
         expect(show).toHaveBeenLastCalledWith(expect.objectContaining({message: "A part of channel 32 of a.fits cannot be shown: The file is cut off"}));
 
         // An animation only writes it into the log.

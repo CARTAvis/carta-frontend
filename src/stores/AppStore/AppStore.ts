@@ -2819,7 +2819,7 @@ export class AppStore {
             }
             isShown = true;
             const shownHistogram = histogram ? histogramOf(histogram) : undefined;
-            frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure && !isPartial});
+            frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure && !isPartial, isPartial});
             if (shownHistogram) {
                 this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, pixelsKey: frame.pixelsKey, histogram: shownHistogram});
             }

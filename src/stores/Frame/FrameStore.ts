@@ -1843,13 +1843,13 @@ export class FrameStore {
      *
      * @param plane - The plane. It has no `histogram` if only more tiles of the shown plane have arrived, and if the plane could not be read.
      */
-    @action show({channel, stokes, histogram, hasFailed}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean}) {
+    @action show({channel, stokes, histogram, hasFailed, isPartial}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean; isPartial?: boolean}) {
         const {shown, renderConfig, pixelsKey} = this;
         const plane = {channel, stokes, pixelsKey};
         this.request(plane);
         renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));
-        // Tiles of the new pixels can come before their histogram.
-        const isWaiting = shown?.channel === channel && shown.stokes === stokes && shown.pixelsKey !== pixelsKey;
+        // Tiles of the new pixels can come before their histogram. After a failure it may not come at all.
+        const isWaiting = !isPartial && shown?.channel === channel && shown.stokes === stokes && shown.pixelsKey !== pixelsKey;
         if (histogram || hasFailed || !(shown && (isSamePlane(shown, plane) || isWaiting))) {
             this.shown = {...plane, histogram};
             renderConfig.applyChannelHistogram();
