@@ -858,6 +858,7 @@ export class FrameStore {
         return this.getBeamsForStokes(this.requiredStokes);
     }
 
+    /** Returns the beam of each channel. Its axes are NaN in a channel without a beam. */
     private getBeamsForStokes = (stokes: number): CARTA.Beam.$Properties[] => {
         const channels = this.channelInfo?.indexes ?? (this.frameInfo.fileInfoExtended.depth === 1 ? [0] : []);
         const globalBeam = this.frameInfo.beamTable[0];
@@ -869,7 +870,7 @@ export class FrameStore {
         const hasStokes = this.frameInfo.fileInfoExtended.stokes > 1;
         const beamLookup = this.beamLookup;
         const beams = channels.map(channelIndex => beamLookup.get(this.getBeamKey(channelIndex, stokes, hasChannels, hasStokes)));
-        return beams.filter(beam => beam !== undefined);
+        return beams.some(beam => beam) ? beams.map(beam => beam ?? {majorAxis: NaN, minorAxis: NaN, pa: NaN}) : [];
     };
 
     private getBeamKey = (channel: number, stokes: number, hasChannels: boolean, hasStokes: boolean): string => {

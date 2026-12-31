@@ -4,6 +4,7 @@ import {runInAction} from "mobx";
 import type {Point2D} from "models";
 
 import {SystemType} from "enums";
+import {GetIntensityConversion, GetIntensityOptions} from "models/Spectral/SpectralDefinition";
 // Load the stores first, because of circular imports
 import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
 
@@ -133,5 +134,29 @@ describe("an image on the sky", () => {
             expect(lengthOf(before.northApproximatePoints)).toBeGreaterThan(90);
             expect(lengthOf(arrows().northApproximatePoints)).toBeCloseTo(lengthOf(before.northApproximatePoints), 3);
         });
+    });
+});
+
+describe("a cube with a channel without a beam", () => {
+    useRealAst();
+
+    const beamOf = (channel: number, axis: number) => ({channel, stokes: 0, majorAxis: axis, minorAxis: axis, pa: 0});
+    const openCube = () => openImage({depth: 4, beamTable: [beamOf(0, 10), beamOf(2, 20), beamOf(3, 40)]});
+
+    test("keeps the beam of each channel", () => {
+        const {bmaj, bmin} = openCube().intensityConfig;
+        expect(bmaj).toEqual([10, NaN, 20, 40]);
+        expect(bmin).toEqual([10, NaN, 20, 40]);
+    });
+
+    test("converts the other channels", () => {
+        const config = openCube().intensityConfig;
+        expect(GetIntensityOptions(config)).toEqual(expect.arrayContaining(["K", "Jy/arcsec^2"]));
+        const values = GetIntensityConversion(config, "Jy/arcsec^2")!(new Float64Array(4).fill(1));
+        expect(Array.from(values, value => value / values[0])).toEqual([1, NaN, expect.closeTo(1 / 4), expect.closeTo(1 / 16)]);
+    });
+
+    test("cannot be converted if no channel has a beam", () => {
+        expect(GetIntensityOptions({nativeIntensityUnit: "Jy/beam", bmaj: [NaN, NaN], bmin: [NaN, NaN]})).not.toContain("Jy/sr");
     });
 });

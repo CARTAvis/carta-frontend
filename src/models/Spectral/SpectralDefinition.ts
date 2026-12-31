@@ -337,6 +337,9 @@ const HasFluxFactors = (unit: OtherFluxUnit, config: IntensityConfig): boolean =
     return !unit.isPerWavelength || (!!config.wavelengths?.length && Array.from(config.wavelengths).every(x => isFinite(x) && x > 0));
 };
 
+/** Whether some channel has a beam. The values of a channel without one become NaN. */
+const HasBeam = (config: IntensityConfig): boolean => !!config?.bmaj?.some((bmaj, i) => isFinite(bmaj) && isFinite(config.bmin?.[i] ?? NaN));
+
 const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitType[] => {
     const options: IntensityUnitType[] = [];
     const type = FindIntensityUnitType(config?.nativeIntensityUnit);
@@ -345,14 +348,14 @@ const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitTy
             options.push(IntensityUnitType.Jy);
         } else if (type === IntensityUnitType.Kelvin) {
             options.push(IntensityUnitType.Kelvin);
-            if (config?.bmaj?.every(x => isFinite(x)) && config?.bmin?.every(x => isFinite(x)) && config?.freqGHz?.every(x => isFinite(x))) {
+            if (HasBeam(config) && config?.freqGHz?.every(x => isFinite(x))) {
                 options.push(IntensityUnitType.JyBeam);
                 options.push(IntensityUnitType.JySr);
                 options.push(IntensityUnitType.JyArcsec2);
             }
         } else if (type === IntensityUnitType.JyBeam) {
             options.push(IntensityUnitType.JyBeam);
-            if (config?.bmaj?.every(x => isFinite(x)) && config?.bmin?.every(x => isFinite(x))) {
+            if (HasBeam(config)) {
                 options.push(IntensityUnitType.JySr);
                 options.push(IntensityUnitType.JyArcsec2);
                 if (config?.freqGHz?.every(x => isFinite(x))) {
@@ -362,7 +365,7 @@ const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitTy
         } else if (type === IntensityUnitType.JySr || type === IntensityUnitType.JyArcsec2) {
             options.push(IntensityUnitType.JySr);
             options.push(IntensityUnitType.JyArcsec2);
-            if (config?.bmaj?.every(x => isFinite(x)) && config?.bmin?.every(x => isFinite(x))) {
+            if (HasBeam(config)) {
                 options.push(IntensityUnitType.JyBeam);
                 if (config?.freqGHz?.every(x => isFinite(x))) {
                     options.push(IntensityUnitType.Kelvin);
