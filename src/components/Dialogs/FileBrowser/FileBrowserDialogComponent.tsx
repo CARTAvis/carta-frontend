@@ -20,7 +20,8 @@ import "./FileBrowserDialogComponent.scss";
 
 @observer
 export class FileBrowserDialogComponent extends React.Component {
-    @observable isOverwriteExistingFileAlertVisible: boolean = false;
+    /** The file that exists, and the request that replaces it. It does not change with the fields of the dialog. */
+    @observable.ref overwrite: {filename: string; save: () => Promise<void>} | undefined = undefined;
     @observable fileFilterString: string = "";
     @observable debouncedFilterString: string = "";
     @observable isImageArithmeticEnabled: boolean = false;
@@ -260,8 +261,8 @@ export class FileBrowserDialogComponent extends React.Component {
         return frame;
     }
 
-    /// Prepare parameters for send saveFile
-    private handleSaveFile = async (shouldOverwrite: boolean = false) => {
+    /** Takes the settings of the dialog, and returns the request that saves the active image with them. */
+    private prepareSaveFile = (): {filename: string; save: (shouldOverwrite: boolean) => Promise<void>} => {
         const appStore = AppStore.Instance;
         const fileBrowserStore = FileBrowserStore.Instance;
         const activeFrame = appStore.activeFrame;
@@ -299,31 +300,37 @@ export class FileBrowserDialogComponent extends React.Component {
             throw new Error("No directory selected");
         }
 
-        await appStore.saveFile(
-            directory,
-            filename,
-            fileBrowserStore.saveFileType,
-            fileBrowserStore.saveRegionId,
-            saveChannels,
-            saveStokes,
-            fileBrowserStore.shouldDropDegenerateAxes,
-            restFreq,
-            shouldOverwrite,
-            fileBrowserStore.isSaveMaskIgnored,
-            fileBrowserStore.saveAxisRangeMessages
-        );
+        const {saveFileType, saveRegionId, shouldDropDegenerateAxes, isSaveMaskIgnored, saveAxisRangeMessages} = fileBrowserStore;
+        const save = async (shouldOverwrite: boolean) => {
+            await appStore.saveFile(directory, filename, saveFileType, saveRegionId, saveChannels, saveStokes, shouldDropDegenerateAxes, restFreq, shouldOverwrite, isSaveMaskIgnored, saveAxisRangeMessages, activeFrame);
+        };
+        return {filename, save};
+    };
+
+    /** Saves a file. If it exists, asks about this file, and a yes sends the same request again. */
+    private saveOrAsk = async (filename: string, save: (shouldOverwrite: boolean) => Promise<void>) => {
+        try {
+            await save(false);
+        } catch (err) {
+            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
+                runInAction(() => (this.overwrite = {filename, save: () => save(true)}));
+            } else {
+                this.showSaveError(err);
+            }
+        }
+    };
+
+    private showSaveError = (err: Error) => {
+        console.error(err.message);
+        AppToaster.show(ErrorToast(err.message));
     };
 
     private handleSaveFileClicked = async () => {
         try {
-            await this.handleSaveFile();
+            const {filename, save} = this.prepareSaveFile();
+            await this.saveOrAsk(filename, save);
         } catch (err) {
-            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
-                this.isOverwriteExistingFileAlertVisible = true;
-            } else {
-                console.error(err.message);
-                AppToaster.show({icon: "warning-sign", message: err.message, intent: "danger", timeout: 3000});
-            }
+            this.showSaveError(err);
         }
     };
 
@@ -333,73 +340,34 @@ export class FileBrowserDialogComponent extends React.Component {
     };
 
     private handleExportRegionsClicked = async () => {
-        try {
-            const fileBrowserStore = FileBrowserStore.Instance;
-            const exportFilename = fileBrowserStore.exportFilename;
-            if (!exportFilename) {
-                throw new Error("No export filename specified");
-            }
-            const filename = exportFilename.trim();
-            const directory = fileBrowserStore.fileList?.directory;
-            if (directory == null) {
-                throw new Error("No directory selected");
-            }
-            await this.exportRegion(directory, filename);
-        } catch (err) {
-            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
-                this.isOverwriteExistingFileAlertVisible = true;
-            } else {
-                console.error(err.message);
-                AppToaster.show(ErrorToast(err.message));
-            }
-        }
-    };
-
-    private exportRegion = async (directory: string, filename: string, shouldOverwrite: boolean = false) => {
-        if (!filename) {
+        const appStore = AppStore.Instance;
+        const {exportFilename, fileList, exportCoordinateType, exportFileType, exportRegionIndexes} = FileBrowserStore.Instance;
+        const filename = exportFilename?.trim();
+        const directory = fileList?.directory;
+        if (!filename || directory == null) {
+            this.showSaveError(new Error(filename ? "No directory selected" : "No export filename specified"));
             return;
         }
-
-        filename = filename.trim();
-        const appStore = AppStore.Instance;
-        const fileBrowserStore = FileBrowserStore.Instance;
-        console.log(`Exporting regions to ${directory}/${filename}`);
-        await appStore.exportRegions(directory, filename, fileBrowserStore.exportCoordinateType, fileBrowserStore.exportFileType, fileBrowserStore.exportRegionIndexes, shouldOverwrite);
+        const {activeFrame} = appStore;
+        const regionIndexes = exportRegionIndexes.slice();
+        await this.saveOrAsk(filename, async shouldOverwrite => {
+            console.log(`Exporting regions to ${directory}/${filename}`);
+            await appStore.exportRegions(directory, filename, exportCoordinateType, exportFileType, regionIndexes, shouldOverwrite, activeFrame ?? undefined);
+        });
     };
 
     private handleOverwriteAlertConfirmed = async () => {
-        this.isOverwriteExistingFileAlertVisible = false;
-        const fileBrowserStore = FileBrowserStore.Instance;
-        if (fileBrowserStore.browserMode === BrowserMode.RegionExport) {
-            try {
-                const exportFilename = fileBrowserStore.exportFilename;
-                if (!exportFilename) {
-                    throw new Error("No export filename specified");
-                }
-                const filename = exportFilename.trim();
-                const directory = fileBrowserStore.fileList?.directory;
-                if (directory == null) {
-                    throw new Error("No directory selected");
-                }
-                await this.exportRegion(directory, filename, true);
-            } catch (err) {
-                console.error(err.message);
-                AppToaster.show(ErrorToast(err.message));
-            }
-        } else if (fileBrowserStore.browserMode === BrowserMode.CatalogSave) {
-            await this.handleSaveCatalog(true);
-        } else if (fileBrowserStore.browserMode === BrowserMode.SaveFile) {
-            try {
-                await this.handleSaveFile(true);
-            } catch (err) {
-                console.error(err.message);
-                AppToaster.show({icon: "warning-sign", message: err.message, intent: "danger", timeout: 3000});
-            }
+        const {overwrite} = this;
+        this.handleOverwriteAlertDismissed();
+        try {
+            await overwrite?.save();
+        } catch (err) {
+            this.showSaveError(err);
         }
     };
 
     private handleOverwriteAlertDismissed = () => {
-        this.isOverwriteExistingFileAlertVisible = false;
+        runInAction(() => (this.overwrite = undefined));
     };
 
     private handleExportInputChanged = (ev: React.ChangeEvent<HTMLInputElement>) => {
@@ -848,26 +816,20 @@ export class FileBrowserDialogComponent extends React.Component {
         );
     }
 
-    private handleSaveCatalog = async (shouldOverwrite: boolean = false) => {
+    private handleSaveCatalog = async () => {
         const {catalogSave, catalogFileList, exportFilename} = FileBrowserStore.Instance;
         const typedName = exportFilename?.trim();
         // The server writes only these types.
         const name = typedName && !/\.(vot|xml)$/i.test(typedName) ? `${typedName}.vot` : typedName;
-        if (!catalogSave || !name || catalogFileList?.directory == null) {
+        const directory = catalogFileList?.directory;
+        if (!catalogSave || !name || directory == null) {
             return;
         }
-        try {
-            await catalogSave.save(catalogFileList.directory, name, shouldOverwrite);
+        await this.saveOrAsk(name, async shouldOverwrite => {
+            await catalogSave.save(directory, name, shouldOverwrite);
             FileBrowserStore.Instance.saveStartingDirectory();
             FileBrowserStore.Instance.hideFileBrowser();
-        } catch (err) {
-            if (err.code === CARTA.ErrorCode.ERROR_FILE_EXISTS) {
-                this.isOverwriteExistingFileAlertVisible = true;
-            } else {
-                console.error(err.message);
-                AppToaster.show(ErrorToast(err.message));
-            }
-        }
+        });
     };
 
     private renderOpenFilenameInput(browserMode: BrowserMode) {
@@ -1136,7 +1098,7 @@ export class FileBrowserDialogComponent extends React.Component {
                 </div>
                 <Alert
                     className={classNames({[Classes.DARK]: appStore.isDarkTheme})}
-                    isOpen={this.isOverwriteExistingFileAlertVisible}
+                    isOpen={!!this.overwrite}
                     confirmButtonText="Yes"
                     cancelButtonText="Cancel"
                     intent={Intent.DANGER}
@@ -1144,7 +1106,7 @@ export class FileBrowserDialogComponent extends React.Component {
                     onCancel={this.handleOverwriteAlertDismissed}
                     canEscapeKeyCancel={true}
                 >
-                    This file exists. Are you sure to overwrite it?
+                    This file exists. Are you sure to overwrite {this.overwrite?.filename}?
                 </Alert>
                 <TaskProgressDialogComponent
                     isOpen={fileBrowserStore.isImportingRegions && fileBrowserStore.isLoadingDialogOpen && fileBrowserStore.loadingProgress < 1}

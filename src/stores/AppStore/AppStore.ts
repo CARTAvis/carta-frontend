@@ -1262,18 +1262,20 @@ export class AppStore {
         restFreq?: number,
         shouldOverwrite: boolean = false,
         isMaskIgnored: boolean = false,
-        axisRanges: CARTA.AxisRange.$Properties[] = []
+        axisRanges: CARTA.AxisRange.$Properties[] = [],
+        targetFrame?: FrameStore
     ) {
-        if (!this.activeFrame) {
+        const frame = targetFrame ?? this.activeFrame;
+        if (!frame) {
             throw new Error("No active image");
         }
-        if (this.activeFrame.isSpectralAxisNonlinear) {
+        if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
         this.startFileSaving();
-        const fileId = this.activeFrame.frameInfo.fileId;
+        const fileId = frame.frameInfo.fileId;
         try {
-            const region = regionId === undefined ? undefined : shownRegionShapeMessageOf(this.activeFrame, regionId);
+            const region = regionId === undefined ? undefined : shownRegionShapeMessageOf(frame, regionId);
             const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, region, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite, isMaskIgnored, axisRanges);
             AppToaster.show({icon: "saved", message: `${filename} saved.`, intent: "success", timeout: 3000});
             this.fileBrowserStore.hideFileBrowser();

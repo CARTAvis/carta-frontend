@@ -1,6 +1,7 @@
 import {type Mock, rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
+import {AppToaster} from "components/Shared";
 import {BrowserMode, FrequencyUnit} from "enums";
 import {AppStore, FileBrowserStore, type ISelectedFile, StreamingRowSource} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -18,7 +19,9 @@ interface TestableFileBrowserDialogComponent {
     loadFile: (file: ISelectedFile) => Promise<FrameStore | undefined>;
     loadExpression: () => Promise<FrameStore>;
     loadComplexImage: (filename: string, expression: string) => Promise<FrameStore>;
-    handleSaveFile: (shouldOverwrite?: boolean) => Promise<void>;
+    overwrite: {filename: string} | undefined;
+    handleSaveFileClicked: () => Promise<void>;
+    handleSaveCatalog: () => Promise<void>;
     handleExportRegionsClicked: () => Promise<void>;
     handleOverwriteAlertConfirmed: () => Promise<void>;
 }
@@ -124,12 +127,35 @@ describe("FileBrowserDialogComponent", () => {
             expect(appStore.openFile).toHaveBeenCalledWith("", 'AMPLITUDE("image.fits")', "", true);
         });
 
-        test.each([false, true])("saves an image with overwrite=%s", async shouldOverwrite => {
+        test("saves an image", async () => {
             const ranges = [{axis: 3, bounds: {min: 1, max: 2}, stride: 1}];
             Object.assign(fileBrowserStore, {saveAxisRangeMessages: ranges});
-            await component.handleSaveFile(shouldOverwrite);
+            await component.handleSaveFileClicked();
 
-            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, [], [], false, 1, shouldOverwrite, false, ranges);
+            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, [], [], false, 1, false, false, ranges, appStore.activeFrame);
+        });
+
+        test.each<[string, "saveFile" | "exportRegions" | "save", () => Promise<void>, string, number]>([
+            ["an image", "saveFile", () => component.handleSaveFileClicked(), "image.fits", 8],
+            ["regions", "exportRegions", () => component.handleExportRegionsClicked(), "regions.crtf", 5],
+            ["a catalog", "save", () => component.handleSaveCatalog(), "regions.crtf.vot", 2]
+        ])("overwrites the file that the question was about, with the same request, for %s", async (_name, method, click, filename, overwriteIndex) => {
+            const save = rs.fn();
+            Object.assign(fileBrowserStore, {catalogSave: {save}, hideFileBrowser: rs.fn()});
+            const send = (method === "save" ? save : appStore[method]) as Mock;
+            send.mockRejectedValueOnce(Object.assign(new Error("exists"), {code: CARTA.ErrorCode.ERROR_FILE_EXISTS}));
+            await click();
+            expect(component.overwrite?.filename).toBe(filename);
+
+            // The dialog and the session change while the question is open.
+            Object.assign(fileBrowserStore, {saveFilename: "other.fits", exportFilename: "other.crtf", fileList: {directory: "other"}, catalogFileList: {directory: "other"}, saveRegionId: 5, exportRegionIndexes: [2]});
+            appStore.activeFrame = {numChannels: 1, headerRestFreq: 3} as unknown as FrameStore;
+            await component.handleOverwriteAlertConfirmed();
+            const [first, second] = send.mock.calls;
+            expect(first[overwriteIndex]).toBe(false);
+            expect(second).toEqual(first.map((value, index) => (index === overwriteIndex ? true : value)));
+            expect(send).toHaveBeenCalledTimes(2);
+            expect(component.overwrite).toBeUndefined();
         });
 
         test.each([
@@ -141,20 +167,15 @@ describe("FileBrowserDialogComponent", () => {
             // Five channels from -10 to 10 km/s
             appStore.activeFrame = {numChannels: 5, headerRestFreq: 2, isSpectralChannel, findChannelIndexByValue: (value: number) => value / 5 + 2} as unknown as FrameStore;
             Object.assign(fileBrowserStore, {saveSpectralStart: start, saveSpectralEnd: end, saveSpectralStride: 1});
-            await component.handleSaveFile();
+            await component.handleSaveFileClicked();
 
-            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, expected, [], false, 1, false, false, undefined);
+            expect(appStore.saveFile).toHaveBeenCalledWith("", "image.fits", CARTA.FileType.FITS, 0, expected, [], false, 1, false, false, undefined, appStore.activeFrame);
         });
 
-        test.each([false, true])("exports regions with overwrite=%s", async shouldOverwrite => {
-            fileBrowserStore.browserMode = BrowserMode.RegionExport;
-            if (shouldOverwrite) {
-                await component.handleOverwriteAlertConfirmed();
-            } else {
-                await component.handleExportRegionsClicked();
-            }
+        test("exports regions", async () => {
+            await component.handleExportRegionsClicked();
 
-            expect(appStore.exportRegions).toHaveBeenCalledWith("", "regions.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], shouldOverwrite);
+            expect(appStore.exportRegions).toHaveBeenCalledWith("", "regions.crtf", CARTA.CoordinateType.WORLD, CARTA.FileType.CRTF, [1], false, appStore.activeFrame);
         });
 
         test.each<string | null | undefined>([null, undefined])("rejects a missing image directory (%s)", async directory => {
@@ -173,13 +194,15 @@ describe("FileBrowserDialogComponent", () => {
         });
     });
 
-    test("handleSaveFile refuses a cube with a nonlinear spectral axis", async () => {
+    test("refuses to save a cube with a nonlinear spectral axis", async () => {
         const saveFile = rs.fn();
         const activeFrame = {isSpectralAxisNonlinear: true, restFreqStore: {customRestFreq: {value: NaN, unit: FrequencyUnit.HZ}}};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({activeFrame, saveFile} as unknown as AppStore);
 
         const component = new FileBrowserDialogComponent({}) as unknown as TestableFileBrowserDialogComponent;
-        await expect(component.handleSaveFile()).rejects.toThrow("Not available for nonlinear spectral axes");
+        const show = rs.spyOn(AppToaster, "show").mockReturnValue("");
+        await component.handleSaveFileClicked();
+        expect(show).toHaveBeenCalledWith(expect.objectContaining({message: "Not available for nonlinear spectral axes"}));
         expect(saveFile).not.toHaveBeenCalled();
     });
 
