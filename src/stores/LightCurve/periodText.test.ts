@@ -2,6 +2,8 @@ import type {PeriodResult} from "analysis_wrapper";
 
 import {meaningText, nearestPeak, peakLabels, periodTableOf, periodText, reducePeriodogram, roughPeriod, searchText, warningsOfPeriods} from "./periodText";
 
+const MJY = {unit: "mJy", factor: 1000};
+
 /** The power is 0 but for some frequencies. The frequencies are 0.01, 0.02, … 1 per day. */
 const MakeResult = (powers: Record<number, number>, change: Partial<PeriodResult> = {}): PeriodResult => {
     const power = new Float64Array(100);
@@ -36,10 +38,12 @@ test("says what a peak may be", () => {
 
 test("says how sure the highest peak is", () => {
     const peaks = [{period: 10, power: 0.9, meaning: {kind: "highest"} as const}];
-    expect(searchText(MakeResult({}, {peaks, falseAlarm: 1.44e-13}))).toBe("Highest peak: false alarm probability below 1.4 × 10⁻¹³ · 100 periods tried");
-    expect(searchText(MakeResult({}, {peaks, falseAlarm: 0.1234}))).toBe("Highest peak: false alarm probability below 0.12 · 100 periods tried");
-    expect(searchText(MakeResult({}, {peaks, falseAlarm: 0}))).toContain("below 1.0 × 10⁻⁹⁹");
-    expect(searchText(MakeResult({}, {peaks}))).toBe("100 periods tried");
+    expect(searchText(MakeResult({}, {peaks, falseAlarm: 1.44e-13}), MJY)).toBe("Highest peak: false alarm probability below 1.4 × 10⁻¹³ · 100 periods tried");
+    expect(searchText(MakeResult({}, {peaks, falseAlarm: 0.1234}), MJY)).toBe("Highest peak: false alarm probability below 0.12 · 100 periods tried");
+    expect(searchText(MakeResult({}, {peaks, falseAlarm: 0}), MJY)).toContain("below 1.0 × 10⁻⁹⁹");
+    expect(searchText(MakeResult({}, {peaks}), MJY)).toBe("100 periods tried");
+    const dip = {depth: 0.0123, length: 0.1234, signal: 20.64};
+    expect(searchText(MakeResult({}, {peaks, dip}), MJY)).toBe("Highest peak: depth 12.3 mJy · length 0.12 d · signal 20.6 · 100 periods tried");
 });
 
 test("warns of what can mislead", () => {
@@ -51,6 +55,11 @@ test("warns of what can mislead", () => {
     expect(warnings({higherEnd: 1})).toEqual([expect.stringContaining("higher at the shortest period, 1 d")]);
     expect(warnings({isBetterAtTwice: true})).toEqual([expect.stringContaining("the highest peak, 20.0 d. Try × 2.")]);
     expect(warnings({peaks: [highest, {period: 1.1, power: 0.8, meaning: {kind: "alias", samplingDays: 1}}]})).toEqual([expect.stringContaining("(aliases)")]);
+    const dip = {depth: 1, length: 1, signal: 5.9};
+    expect(warnings({dip})).toEqual(["The dip is weak. With 100 periods tried, a signal below 6 can be noise."]);
+    expect(warnings({dip: {...dip, signal: 6}})).toEqual([]);
+    const grid = {first: 0.01, step: 1e-5, count: 100001, isCoarse: false, automatic: [1, 100] as [number, number]};
+    expect(warnings({dip: {...dip, signal: 6.9}, grid})).toEqual([expect.stringContaining("a signal below 7 can be noise")]);
     expect(warnings({peaks: []})).toEqual(["There is no peak in this range."]);
     expect(warningsOfPeriods({refusal: "few-times", least: 5}, 4, 1)).toEqual(["The search needs at least 5 times. The curve has 4."]);
     expect(warningsOfPeriods({refusal: "range"}, 4, 1)).toHaveLength(1);

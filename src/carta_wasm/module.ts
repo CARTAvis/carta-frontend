@@ -19,9 +19,9 @@ interface Exports {
     fit(x: number, y: number, count: number, isLorentzian: number, starts: number, components: number): number;
     curve_fit(measured: number, count: number, model: number, order: number, start: number, reference: number, starts: number, parameters: number): number;
     curve_values(times: number, count: number, model: number, order: number, start: number, reference: number, parameters: number, parameterCount: number): number;
-    curve_frequencies(times: number, count: number, shortest: number, longest: number): number;
-    curve_power(measured: number, count: number, terms: number, first: number, step: number, from: number, to: number): number;
-    curve_peaks(measured: number, count: number, terms: number, first: number, step: number, power: number, frequencies: number): number;
+    curve_frequencies(times: number, count: number, method: number, shortest: number, longest: number): number;
+    curve_power(measured: number, count: number, method: number, first: number, step: number, from: number, to: number): number;
+    curve_peaks(measured: number, count: number, method: number, first: number, step: number, power: number, frequencies: number): number;
 }
 
 type NumberArray = Uint8Array | Int32Array | Uint32Array | Float32Array | Float64Array;

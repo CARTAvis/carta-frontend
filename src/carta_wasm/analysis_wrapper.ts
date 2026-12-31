@@ -1,6 +1,6 @@
 export type {CurveFitAnswer, CurveFitRequest, CurveFitResult, CurveModel, FittedNumber} from "./curve_fit";
 export {curveValues, NUMBERS_PER_TIME} from "./curve_fit";
-export type {FrequencyGrid, PeakMeaning, PeriodAnswer, PeriodPeak, PeriodRequest, PeriodResult} from "./curve_periods";
+export type {Dip, FrequencyGrid, PeakMeaning, PeriodAnswer, PeriodMethod, PeriodPeak, PeriodRequest, PeriodResult} from "./curve_periods";
 export {frequencyGridOf} from "./curve_periods";
 export {onReady} from "./module";
 

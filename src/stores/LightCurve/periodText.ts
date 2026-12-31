@@ -1,6 +1,20 @@
-import type {PeakMeaning, PeriodAnswer, PeriodPeak, PeriodResult} from "analysis_wrapper";
+import type {PeakMeaning, PeriodAnswer, PeriodMethod, PeriodPeak, PeriodResult} from "analysis_wrapper";
 
-import {ToSuperscript} from "models/Spectral/SpectralDefinition";
+import {FormatIntensityUnit, ToSuperscript} from "models/Spectral/SpectralDefinition";
+
+import {type DisplayUnit, formatMeasured} from "./valueText";
+
+/** In the order of the menu, with what the user has to know of a result */
+export const PERIOD_METHODS: Record<PeriodMethod, {label: string; hint: string}> = {
+    "lomb-scargle": {label: "Lomb-Scargle", hint: "The probability is for noise that is independent from image to image. Slow changes without a period can give a peak too."},
+    box: {label: "Box (transits, eclipses)", hint: "Eclipsing binaries often show at half their period. Try × 2 and look at the folded curve."},
+    "phase-dispersion": {label: "Phase dispersion", hint: "The power is high where times of the same phase have similar values. It suits curves of any shape, and does not use the errors. No false alarm probability is known for it."}
+};
+
+/** The paper of the method expects a signal of at least 6 for a dip that is real (Kovács et al. 2002). */
+const LEAST_SIGNAL = 6;
+/** Noise is often above 6 when more periods than this are tried, but seldom above 7. */
+const MANY_PERIODS = 1e5;
 
 /** Fewer cycles than this can be chance. */
 const FEW_CYCLES = 5;
@@ -63,9 +77,12 @@ function chanceText(chance: number): string {
     return `${digits} × 10${ToSuperscript(power)}`;
 }
 
-/** Such as "Highest peak: false alarm probability below 1.4 × 10⁻¹³ · 58,065 periods tried" */
-export function searchText({falseAlarm, peaks, grid}: PeriodResult): string {
+/** Such as "Highest peak: false alarm probability below 1.4 × 10⁻¹³ · 58,065 periods tried", or what the dip is */
+export function searchText({falseAlarm, peaks, grid, dip}: PeriodResult, {unit, factor}: DisplayUnit): string {
     const tried = `${grid.count.toLocaleString("en")} periods tried`;
+    if (dip) {
+        return `Highest peak: depth ${formatMeasured(dip.depth * factor, undefined)} ${FormatIntensityUnit(unit)}`.trim() + ` · length ${roughPeriod(dip.length)} d · signal ${dip.signal.toFixed(1)} · ${tried}`;
+    }
     return falseAlarm === undefined || !peaks.length ? tried : `Highest peak: false alarm probability below ${chanceText(falseAlarm)} · ${tried}`;
 }
 
@@ -74,11 +91,12 @@ export function warningsOfPeriods(answer: PeriodAnswer, count: number, span: num
     if ("refusal" in answer) {
         return [answer.refusal === "few-times" ? `The search needs at least ${answer.least} times. The curve has ${count}.` : "There is no period to search in this range."];
     }
-    const {peaks, isBetterAtTwice, higherEnd, grid} = answer;
+    const {peaks, isBetterAtTwice, higherEnd, grid, dip} = answer;
     if (!peaks.length && higherEnd === undefined) {
         return ["There is no peak in this range."];
     }
     const [highest] = peaks;
+    const leastSignal = grid.count > MANY_PERIODS ? LEAST_SIGNAL + 1 : LEAST_SIGNAL;
     const cycles = highest ? span / highest.period : Infinity;
     const isLongEnd = higherEnd !== undefined && Math.abs(higherEnd * grid.first - 1) < 1e-6;
     return [
@@ -87,6 +105,7 @@ export function warningsOfPeriods(answer: PeriodAnswer, count: number, span: num
             : isLongEnd
               ? `The power is higher at the longest period, ${roughPeriod(higherEnd)} d. The curve also changes slowly, without a period or with a longer one.`
               : `The power is higher at the shortest period, ${roughPeriod(higherEnd)} d. Search shorter ones too.`,
+        dip && dip.signal < leastSignal ? `The dip is weak. With ${grid.count.toLocaleString("en")} periods tried, a signal below ${leastSignal} can be noise.` : "",
         peaks.some(({meaning}) => meaning.kind === "alias") ? "The times repeat, so the true period also shows at other periods (aliases). The highest peak can be an alias too." : "",
         cycles < FEW_CYCLES ? `The data cover only ${cycles.toFixed(1)} cycles of the highest peak.` : "",
         isBetterAtTwice ? `The curve repeats better at twice the period of the highest peak, ${periodText(2 * highest.period, span)} d. Try × 2.` : "",

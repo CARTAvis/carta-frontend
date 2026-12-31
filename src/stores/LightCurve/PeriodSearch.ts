@@ -1,17 +1,20 @@
-import {type FrequencyGrid, frequencyGridOf, onReady, type PeriodAnswer, type PeriodResult} from "analysis_wrapper";
+import {type FrequencyGrid, frequencyGridOf, onReady, type PeriodAnswer, type PeriodMethod, type PeriodResult} from "analysis_wrapper";
 import {action, makeObservable, observable, runInAction} from "mobx";
 import type {WorkspaceLightCurvePeriodSearch} from "models";
 
 import {AnalysisQueue} from "./AnalysisQueue";
 import type {FitInput} from "./CurveFit";
+import {PERIOD_METHODS} from "./periodText";
 
 export const MAX_TERMS = 6;
 
 /** The settings of a search. The same object means the same settings. */
 export interface PeriodSettings {
+    readonly method: PeriodMethod;
     /** In days. Undefined for an automatic value */
     readonly shortest?: number;
     readonly longest?: number;
+    /** Only the Lomb-Scargle method uses them. */
     readonly terms: number;
 }
 
@@ -25,6 +28,8 @@ interface Outcome {
     error?: string;
 }
 
+const DEFAULT_SETTINGS: PeriodSettings = {method: "lomb-scargle", terms: 1};
+
 let searchCount = 0;
 
 function isPeriod(value: unknown): value is number {
@@ -33,7 +38,7 @@ function isPeriod(value: unknown): value is number {
 
 /** The search for periods in a band of a curve */
 export class PeriodSearch {
-    @observable.ref settings: PeriodSettings = {terms: 1};
+    @observable.ref settings: PeriodSettings = DEFAULT_SETTINGS;
     /** The key of the band. Undefined for the first one */
     @observable band: string | undefined = undefined;
     /** The period that the user chose, in days. Undefined for that of the highest peak */
@@ -51,8 +56,9 @@ export class PeriodSearch {
     }
 
     /** Which periods can be searched without a range from the user. Undefined if all times are the same */
-    gridOf({measured}: FitInput, settings: Omit<PeriodSettings, "terms"> = {}): FrequencyGrid | undefined {
-        return this.isReady ? frequencyGridOf(measured, settings.shortest, settings.longest) : undefined;
+    automaticGridOf({measured}: FitInput): FrequencyGrid | undefined {
+        const {method, terms} = this.settings;
+        return this.isReady ? frequencyGridOf({measured, method, terms}) : undefined;
     }
 
     /** What the last search found. Undefined if it was for other points or settings */
@@ -65,7 +71,7 @@ export class PeriodSearch {
         return answer && !("refusal" in answer) ? answer : undefined;
     }
 
-    /** Whether there was a search for other points than the present ones */
+    /** Whether there was a search for other points than the present ones, or for another band */
     isOutdated(input: FitInput | undefined): boolean {
         return !!this.outcome && this.outcome.input !== input;
     }
@@ -117,8 +123,9 @@ export class PeriodSearch {
     /** Undefined if all is automatic */
     toWorkspace(): WorkspaceLightCurvePeriodSearch | undefined {
         const {settings, band, chosenPeriod} = this;
-        const {shortest, longest, terms} = settings;
+        const {method, shortest, longest, terms} = settings;
         const saved: WorkspaceLightCurvePeriodSearch = {
+            ...(method === DEFAULT_SETTINGS.method ? {} : {method}),
             ...(band === undefined ? {} : {band}),
             ...(shortest === undefined ? {} : {shortestDays: shortest}),
             ...(longest === undefined ? {} : {longestDays: longest}),
@@ -129,11 +136,15 @@ export class PeriodSearch {
     }
 
     @action applyWorkspace(saved: WorkspaceLightCurvePeriodSearch | undefined) {
-        const {band, shortestDays, longestDays, terms = 1, periodDays} = saved ?? {};
+        const {method, band, shortestDays, longestDays, terms = 1, periodDays} = saved ?? {};
         const [shortest, longest] = [shortestDays, longestDays].map(days => (isPeriod(days) ? days : undefined));
         this.cancel();
         const isInOrder = shortest === undefined || longest === undefined || shortest < longest;
-        this.settings = {...(isInOrder ? {shortest, longest} : {}), terms: Number.isInteger(terms) && terms >= 1 && terms <= MAX_TERMS ? terms : 1};
+        this.settings = {
+            method: method !== undefined && Object.hasOwn(PERIOD_METHODS, method) ? (method as PeriodMethod) : DEFAULT_SETTINGS.method,
+            ...(isInOrder ? {shortest, longest} : {}),
+            terms: Number.isInteger(terms) && terms >= 1 && terms <= MAX_TERMS ? terms : 1
+        };
         this.band = typeof band === "string" ? band : undefined;
         this.chosenPeriod = isPeriod(periodDays) ? periodDays : undefined;
     }

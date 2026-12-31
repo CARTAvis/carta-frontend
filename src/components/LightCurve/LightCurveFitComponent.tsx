@@ -3,7 +3,7 @@ import type {CurveModel} from "analysis_wrapper";
 import {observer} from "mobx-react";
 
 import {copyToClipboardWithToast, ScrollShadow} from "components/Shared";
-import {derivedRows, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
+import {derivedRows, hasPeriod, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
 import {LightCurveMethod} from "stores/LightCurve/measurement";
 import {formatEta} from "stores/LightCurve/valueText";
 import {type LightCurveWidgetStore, NO_ERRORS_TEXT, START_TEXT} from "stores/Widgets";
@@ -145,8 +145,8 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const {startMjdUtc} = fit;
     const canShowPowerLaws = !!MODELS[model].needsStart && startMjdUtc !== undefined && !widgetStore.showsPowerLaws(startMjdUtc);
 
-    // The period and the time of the maximum of a sine
-    const [period, maximum] = model === "sine" && result ? [result.parameters.at(-1)!.value, result.derived[1].value] : [NaN, NaN];
+    // The period, and the time of the maximum of a sine or of the middle of a transit
+    const [period, epoch] = hasPeriod(model) && result ? [result.parameters.at(-1)!.value, model === "sine" ? result.derived[1].value : result.parameters[2].value] : [NaN, NaN];
 
     const trials = fit.trialsOf(band.key, input);
     const present = trials.find(trial => trial.result === result);
@@ -245,13 +245,13 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                         data-testid="light-curve-fit-axes"
                     />
                 )}
-                {period > 0 && maximum > 0 && !widgetStore.isFoldedAt(period, maximum) && (
+                {period > 0 && epoch > 0 && !widgetStore.isFoldedAt(period, epoch) && (
                     <Button
                         className="light-curve-fit-axes"
                         size="small"
                         icon="timeline-line-chart"
-                        text="Fold at this period, with the maximum at phase 0"
-                        onClick={() => widgetStore.foldAt(period, maximum)}
+                        text={`Fold at this period, with the ${model === "sine" ? "maximum" : "middle of the transit"} at phase 0`}
+                        onClick={() => widgetStore.foldAt(period, epoch)}
                         data-testid="light-curve-fit-fold"
                     />
                 )}

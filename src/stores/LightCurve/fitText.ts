@@ -5,7 +5,7 @@ import {FormatIntensityUnit, ToSuperscript} from "models/Spectral/SpectralDefini
 import {type DisplayUnit, formatEta, formatMeasured} from "./valueText";
 
 /** What a number of a model is. It says its unit. */
-type NumberKind = "value" | "rate" | "area" | "time" | "duration" | "yearly-change" | "daily-change" | "magnitude" | "plain";
+type NumberKind = "value" | "rate" | "area" | "time" | "duration" | "yearly-change" | "daily-change" | "magnitude" | "percent" | "plain";
 
 export interface NumberInfo {
     label: string;
@@ -115,8 +115,33 @@ export const MODELS: Record<CurveModel, ModelInfo> = {
         ],
         hasReference: true,
         order: {name: "Terms", min: 1, max: 6}
+    },
+    transit: {
+        label: "Transit",
+        parameters: () => [{label: "Level", kind: "value"}, {label: "Depth", kind: "value"}, {label: "Time of mid-transit", kind: "time"}, {label: "Duration", kind: "duration"}, {label: "Ingress", kind: "duration"}, PERIOD],
+        derived: () => [{label: "Relative depth", kind: "percent"}]
     }
 };
+
+/** Whether a model repeats. Its last parameter is the period. */
+export function hasPeriod(model: CurveModel | undefined): model is "sine" | "transit" {
+    return model === "sine" || model === "transit";
+}
+
+/** The times between two others where the slope of a transit changes. Between them it is a straight line, so nothing more is needed to draw it. */
+export function transitCorners(parameters: readonly FittedNumber[], first: number, last: number): number[] {
+    const [, , middle, duration, ingress, period] = parameters.map(({value}) => value);
+    const half = duration / 2;
+    const from = Math.floor((first - middle) / period);
+    const count = Math.ceil((last - middle) / period) - from + 1;
+    // More dips than this are not told apart on a screen.
+    if (!(count < 1000)) {
+        return [];
+    }
+    return Array.from({length: count}, (_, i) => middle + (from + i) * period)
+        .flatMap(center => [-half, ingress - half, half - ingress, half].map(shift => center + shift))
+        .filter(time => time > first && time < last);
+}
 
 /** The number that a model starts with, such as the degree of a polynomial */
 export function leastOrderOf(model: CurveModel | undefined): number {
@@ -146,6 +171,8 @@ export function unitOf({kind, power = 1}: NumberInfo, {unit, factor}: DisplayUni
             return {unit: "% per day", factor: 100};
         case "magnitude":
             return {unit: "mag", factor: 1};
+        case "percent":
+            return {unit: "%", factor: 100};
         case "plain":
             return {unit: "", factor: 1};
     }
@@ -196,7 +223,8 @@ export function shortResult(model: CurveModel, degree: number, result: CurveFitR
         "broken-power-law": () => `break after ${textOf("Break")}${isShort ? "" : ` · slopes ${textOf("Slope before")} and ${textOf("Slope after")}`}`,
         bazin: transient,
         villar: transient,
-        sine: () => `period ${textOf("Period")}${isShort ? "" : ` · range ${textOf("Range")}`}`
+        sine: () => `period ${textOf("Period")}${isShort ? "" : ` · range ${textOf("Range")}`}`,
+        transit: () => `period ${textOf("Period")}${isShort ? "" : ` · depth ${textOf("Depth")}`}`
     };
     return texts[model]();
 }

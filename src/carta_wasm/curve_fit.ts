@@ -1,7 +1,7 @@
 import {copyOf, withArrays} from "./module";
 
 /** The places are the numbers of the models in the module. */
-const MODELS = ["constant", "line", "polynomial", "gaussian", "exponential", "flare", "power-law", "broken-power-law", "bazin", "villar", "sine"] as const;
+const MODELS = ["constant", "line", "polynomial", "gaussian", "exponential", "flare", "power-law", "broken-power-law", "bazin", "villar", "sine", "transit"] as const;
 
 export type CurveModel = (typeof MODELS)[number];
 
@@ -58,7 +58,7 @@ export interface CurveFitResult {
     isPlateauUncertain: boolean;
     /** Few times are on one side of the break of a power law. */
     isBreakUncertain: boolean;
-    /** The data cover fewer than two cycles of a sine. */
+    /** The data cover fewer than two cycles of a model that repeats. */
     hasFewCycles: boolean;
     /** More than 0.3 of the cycle of a sine has no times. */
     hasGapInPhase: boolean;

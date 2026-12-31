@@ -1,5 +1,5 @@
 import {Button, Colors, FormGroup, HTMLSelect, HTMLTable, Icon, ProgressBar} from "@blueprintjs/core";
-import {NUMBERS_PER_TIME, type PeriodResult} from "analysis_wrapper";
+import {NUMBERS_PER_TIME, type PeriodMethod, type PeriodResult} from "analysis_wrapper";
 import {observer} from "mobx-react";
 
 import {ScrollShadow} from "components/Shared";
@@ -9,7 +9,7 @@ import {AppStore} from "stores";
 import {getLogTicks} from "stores/LightCurve/logTicks";
 import {rangeOf} from "stores/LightCurve/measurement";
 import {MAX_TERMS} from "stores/LightCurve/PeriodSearch";
-import {meaningText, nearestPeak, peakLabels, periodTableOf, periodText, reducePeriodogram, roughPeriod, searchText, warningsOfPeriods} from "stores/LightCurve/periodText";
+import {meaningText, nearestPeak, peakLabels, PERIOD_METHODS, periodTableOf, periodText, reducePeriodogram, roughPeriod, searchText, warningsOfPeriods} from "stores/LightCurve/periodText";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {exportTsvFile, getColorForTheme} from "utilities";
 
@@ -96,7 +96,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
     const outcome = search.outcomeOf(input);
     const result = search.resultOf(input);
     const period = search.periodOf(input);
-    const automatic = input && search.gridOf(input)?.automatic;
+    const automatic = input && search.automaticGridOf(input)?.automatic;
     const rangeInput = (end: "shortest" | "longest", label: string) => (
         <OptionalNumberInputComponent
             value={settings[end]}
@@ -140,14 +140,25 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
         }
     };
     const bandName = band && widgetStore.bands.length > 1 ? `${band.label}${band.unit}` : "";
-    const comments = [[curve.name, bandName].filter(part => part).join(", "), `Lomb-Scargle, ${settings.terms} ${settings.terms === 1 ? "term" : "terms"}`, `${input.indices.length} times`];
-    const exportData = () => result && exportTsvFile(AppStore.Instance.activeFrame?.filename ?? "images", "periodogram", periodTableOf(result, [...comments, searchText(result)], span));
+    const {label, hint} = PERIOD_METHODS[settings.method];
+    const isSines = settings.method === "lomb-scargle";
+    const foundText = result && searchText(result, widgetStore.displayUnit);
+    const comments = [[curve.name, bandName].filter(part => part).join(", "), `${label}${isSines ? `, ${settings.terms} ${settings.terms === 1 ? "term" : "terms"}` : ""}`, `${input.indices.length} times`];
+    const exportData = () => result && foundText && exportTsvFile(AppStore.Instance.activeFrame?.filename ?? "images", "periodogram", periodTableOf(result, [...comments, foundText], span));
     const warnings = outcome?.error ? [outcome.error] : outcome?.answer ? warningsOfPeriods(outcome.answer, input.indices.length, span) : [];
 
     return (
         <ScrollShadow>
             <div className="light-curve-settings-form">
                 <CurveChoiceComponent widgetStore={widgetStore} />
+                <FormGroup label="Method" inline={true}>
+                    <HTMLSelect
+                        value={settings.method}
+                        options={Object.entries(PERIOD_METHODS).map(([value, method]) => ({value, label: method.label}))}
+                        onChange={ev => search.change({method: ev.currentTarget.value as PeriodMethod}, input)}
+                        data-testid="light-curve-period-method"
+                    />
+                </FormGroup>
                 {bands.length > 1 && band && (
                     <FormGroup label="Band" inline={true}>
                         <HTMLSelect value={band.key} options={bands.map(({key, label, unit}) => ({value: key, label: `${label}${unit}`}))} onChange={ev => search.setBand(ev.currentTarget.value)} data-testid="light-curve-period-band" />
@@ -160,15 +171,17 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
                         {rangeInput("longest", "Longest period")}
                     </div>
                 </FormGroup>
-                <FormGroup label="Terms" inline={true}>
-                    <HTMLSelect
-                        value={settings.terms}
-                        options={TERMS}
-                        title="How many sines the search fits at each period: that of the period, and its harmonics. More terms suit a curve that is not like a sine."
-                        onChange={ev => search.change({terms: Number(ev.currentTarget.value)}, input)}
-                        data-testid="light-curve-period-terms"
-                    />
-                </FormGroup>
+                {isSines && (
+                    <FormGroup label="Terms" inline={true}>
+                        <HTMLSelect
+                            value={settings.terms}
+                            options={TERMS}
+                            title="How many sines the search fits at each period: that of the period, and its harmonics. More terms suit a curve that is not like a sine."
+                            onChange={ev => search.change({terms: Number(ev.currentTarget.value)}, input)}
+                            data-testid="light-curve-period-terms"
+                        />
+                    </FormGroup>
+                )}
             </div>
             <div className="light-curve-fit light-curve-period">
                 {automatic && (
@@ -186,7 +199,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
                         </span>
                     )}
                 </div>
-                {!outcome && search.isOutdated(input) && <p>The points are others now. Press Find to search them.</p>}
+                {!outcome && search.isOutdated(input) && <p>The points or the band changed. Press Find to search again.</p>}
                 {input.indices.length < input.total && (
                     <p>
                         The search uses {input.indices.length} of {input.total} times: those in the view.
@@ -216,12 +229,8 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
                                 ))}
                             </tbody>
                         </HTMLTable>
-                        <p data-testid="light-curve-period-statistics">{searchText(result)}</p>
-                        <p className="hint">
-                            {result.falseAlarm === undefined
-                                ? "The false alarm probability is only known for 1 term."
-                                : "The probability is for noise that is independent from image to image. Slow changes without a period can give a peak too."}
-                        </p>
+                        <p data-testid="light-curve-period-statistics">{foundText}</p>
+                        <p className="hint">{isSines && settings.terms > 1 ? "The false alarm probability is only known for 1 term." : hint}</p>
                     </>
                 )}
                 {warnings.map(warning => (
@@ -255,16 +264,16 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
                     />
                     <Button
                         size="small"
-                        text="Fit a sine"
+                        text={settings.method === "box" ? "Fit a transit" : "Fit a sine"}
                         disabled={period === undefined}
                         onClick={() => {
-                            widgetStore.fitSineTo(curve, period!, settings.terms);
+                            widgetStore.fitPeriodTo(curve, period!);
                             if (band) {
                                 widgetStore.setFitBand(band.key);
                             }
                             widgetStore.setSettingsTab("fit");
                         }}
-                        data-testid="light-curve-period-sine"
+                        data-testid="light-curve-period-fit"
                     />
                     <Button size="small" text="Export" title="Save the power of all periods as a table" disabled={!result} onClick={exportData} data-testid="light-curve-period-export" />
                 </div>

@@ -1,6 +1,6 @@
 import type {CurveFitResult, FittedNumber} from "analysis_wrapper";
 
-import {derivedRows, MODELS, numberText, reportOf, shortResult, statisticsText, trialName, warningsOfFit} from "./fitText";
+import {derivedRows, MODELS, numberText, reportOf, shortResult, statisticsText, transitCorners, trialName, warningsOfFit} from "./fitText";
 
 const MJY = {unit: "mJy", factor: 1000};
 const MakeNumber = (value: number, error?: number, state: FittedNumber["state"] = "free"): FittedNumber => ({value, error, state});
@@ -145,4 +145,20 @@ test("a sine is told by its period, and its coefficients are hidden", () => {
         "Reference time (MJD): 58600.00000",
         expect.stringMatching(/^χ²/)
     ]);
+});
+
+test("a transit is told by its period and its depth", () => {
+    const transit = MakeResult({
+        parameters: [MakeNumber(0.005, 0.0001), MakeNumber(0.0005, 0.0001), MakeNumber(58603.25, 0.01), MakeNumber(0.5, 0.02), MakeNumber(0.1, 0.02), MakeNumber(3.7, 0.01)],
+        derived: [MakeNumber(0.1, 0.02)]
+    });
+    expect(shortResult("transit", 1, transit, MJY)).toBe("period 3.700 ± 0.010 d · depth 0.50 ± 0.10 mJy");
+    expect(shortResult("transit", 1, transit, MJY, true)).toBe("period 3.700 d");
+    expect(reportOf("transit", 1, transit, MJY)).toContain("Relative depth (%): 10.0 ± 2.0");
+});
+
+test("the corners of a transit are in each dip between two times", () => {
+    const parameters = [5, 1, 100, 4, 1, 10].map(value => MakeNumber(value, 1));
+    expect(transitCorners(parameters, 95, 111)).toEqual([98, 99, 101, 102, 108, 109]);
+    expect(transitCorners(parameters, 0, 1e6)).toEqual([]);
 });

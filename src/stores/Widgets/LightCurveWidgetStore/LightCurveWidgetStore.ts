@@ -21,7 +21,7 @@ import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} fr
 import type {FrameStore} from "stores/Frame";
 import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, MAX_BANDS, UNKNOWN_BAND} from "stores/LightCurve/bands";
 import type {FitInput} from "stores/LightCurve/CurveFit";
-import {leastOrderOf, MODELS, reportOf, warningsOfFit} from "stores/LightCurve/fitText";
+import {hasPeriod, leastOrderOf, MODELS, reportOf, transitCorners, warningsOfFit} from "stores/LightCurve/fitText";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {getLogTicks} from "stores/LightCurve/logTicks";
 import {
@@ -330,9 +330,11 @@ export class LightCurveWidgetStore
         }
     };
 
-    /** Fits a sine to all bands of a curve, from a period in days. */
-    @action fitSineTo = ({fit}: LightCurve, period: number, terms: number) => {
-        fit.fitSine(terms, this.unit, new Map(this.bands.map(({key}) => [key, period])));
+    /** Fits what suits the method of the search to all bands of a curve, from a period in days: a transit to dips, or else sines. */
+    @action fitPeriodTo = ({fit, periods}: LightCurve, period: number) => {
+        const {method, terms} = periods.settings;
+        const model = method === "box" ? "transit" : "sine";
+        fit.fitPeriodic(model, method === "lomb-scargle" ? terms : 1, this.unit, new Map(this.bands.map(({key}) => [key, period])));
     };
 
     /** Whether the curves are folded at a period, with a phase of 0 at a time of any cycle */
@@ -341,21 +343,23 @@ export class LightCurveWidgetStore
         return this.isFolded && Math.abs(this.foldPeriod! / days - 1) < 1e-9 && Math.abs(cycles - Math.round(cycles)) < 1e-6;
     }
 
-    /** Fits another model to a curve. A sine starts from the period that is known already. */
+    /** Fits another model to a curve. A sine and a transit start from the period that is known already. */
     @action setModel = (curve: LightCurve, model: CurveModel | undefined, degree?: number) => {
         const {fit, periods} = curve;
-        if (model !== "sine") {
+        if (!hasPeriod(model)) {
             fit.setModel(model, degree);
             return;
         }
-        const isSine = fit.model === "sine";
-        const chosen = periods.periodOf(this.searchInputOf(curve));
+        const isSame = fit.model === model;
+        // The highest peak of dips can be far from that of sines.
+        const isSuited = (periods.settings.method === "box") === (model === "transit");
+        const chosen = isSuited ? periods.periodOf(this.searchInputOf(curve)) : periods.chosenPeriod;
         const known = this.bands.flatMap((band): [string, number][] => {
-            const parameters = isSine ? this.fitOf(curve, band)?.parameters : undefined;
+            const parameters = isSame ? this.fitOf(curve, band)?.parameters : undefined;
             const period = parameters?.at(-1)?.value ?? chosen;
             return period === undefined ? [] : [[band.key, period]];
         });
-        fit.fitSine(degree ?? leastOrderOf(model), this.unit, new Map(known));
+        fit.fitPeriodic(model, degree ?? leastOrderOf(model), this.unit, new Map(known));
     };
 
     /** The time axis follows the start time if it counted from the old one. */
@@ -1218,7 +1222,7 @@ export class LightCurveWidgetStore
             return true;
         }
         const {foldPeriod, foldSpan} = this;
-        if (fit.model !== "sine" || foldPeriod === undefined) {
+        if (!hasPeriod(fit.model) || foldPeriod === undefined) {
             return false;
         }
         const ratio = foldPeriod / parameters.at(-1)!.value;
@@ -1239,6 +1243,7 @@ export class LightCurveWidgetStore
         const {model, degree} = curve.fit;
         const {measured, indices} = this.fitInputOf(curve, band)!;
         const steps = Array.from({length: MODEL_STEPS + 1}, (_, i) => i / MODEL_STEPS);
+        const cornersBetween = (first: number, last: number) => (model === "transit" ? transitCorners(result.parameters, first, last) : []);
         let places: {mjdUtc: number; x: number}[];
         if (this.effectiveTimeFormat === LightCurveTimeFormat.Index) {
             const [first, last] = rangeOf(indices);
@@ -1252,15 +1257,17 @@ export class LightCurveWidgetStore
             // The cycle in the middle of the data, where a small difference of the periods counts least
             const {foldEpoch, phaseCycles} = this;
             const period = this.foldPeriod!;
-            const start = foldEpoch + period * Math.round((result.reference - foldEpoch) / period);
-            places = steps.map(step => ({mjdUtc: start + step * phaseCycles * period, x: step * phaseCycles}));
+            const middle = model === "transit" ? result.parameters[2].value : result.reference;
+            const start = foldEpoch + period * Math.round((middle - foldEpoch) / period);
+            const end = start + phaseCycles * period;
+            places = [...steps.map(step => ({mjdUtc: start + step * (end - start), x: step * phaseCycles})), ...cornersBetween(start, end).map(mjdUtc => ({mjdUtc, x: (mjdUtc - start) / period}))].sort((a, b) => a.x - b.x);
         } else {
             const [first, last] = rangeOf(indices.map((_, i) => measured[NUMBERS_PER_TIME * i]));
             // A narrow peak can be between two steps.
             const peaks = MODELS[model!].parameters(degree).flatMap(({kind}, i) => (kind === "time" ? [result.parameters[i].value] : []));
             const {referenceDate, isTimeLogarithmic} = this;
             const timeAt = (step: number) => (isTimeLogarithmic ? referenceDate + (first - referenceDate) * ((last - referenceDate) / (first - referenceDate)) ** step : first + step * (last - first));
-            const times = [...steps.map(timeAt), ...peaks.filter(time => time > first && time < last)].sort((a, b) => a - b);
+            const times = [...steps.map(timeAt), ...peaks.filter(time => time > first && time < last), ...cornersBetween(first, last)].sort((a, b) => a - b);
             places = times.map(mjdUtc => ({mjdUtc, x: this.positionOf(mjdUtc, 0)}));
         }
         const values = curveValues(

@@ -945,7 +945,7 @@ describe("LightCurve", () => {
                     widget.setZoom({xMin: 0.2, xMax: 0.3});
                     expect([widget.isPhaseZoomed, widget.searchInputOf(curve)!.indices.length]).toEqual([true, 24]);
 
-                    widget.fitSineTo(curve, 372, 1);
+                    widget.fitPeriodTo(curve, 372);
                     const result = await fitted(widget);
                     const [mean, , , fittedPeriod] = result.parameters;
                     expect(fittedPeriod.value).toBeCloseTo(period, 3);
@@ -977,9 +977,53 @@ describe("LightCurve", () => {
                     expect([left.length, left[1].x - left[0].x, left[1].y - left[0].y]).toEqual([48, 1, 0]);
                 });
 
+                test("finds dips with a box, and fits a transit to them", async () => {
+                    // A dip of 3 mJy, two images long, in every eighth one
+                    const {widget, curve} = await openFit(Array.from({length: 24}, (_, i) => 0.01 - ([1, 2].includes(i % 8) ? 0.003 : 0) + 1e-5 * Math.sin(7 * i)));
+                    const {periods} = curve;
+                    await found(widget, curve);
+                    periods.change({method: "box", shortest: 500, longest: 1150}, widget.searchInputOf(curve));
+                    await rs.waitFor(() => expect(periods.resultOf(widget.searchInputOf(curve))?.dip).toBeDefined());
+                    const {peaks, dip, falseAlarm} = periods.resultOf(widget.searchInputOf(curve))!;
+                    expect(Math.abs(peaks[0].period / 800 - 1)).toBeLessThan(0.05);
+                    expect([dip!.depth, falseAlarm]).toEqual([expect.closeTo(0.003, 4), undefined]);
+                    expect(dip!.signal).toBeGreaterThan(100);
+
+                    widget.fitPeriodTo(curve, 800);
+                    expect(curve.fit.model).toBe("transit");
+                    const result = await fitted(widget);
+                    // The slopes of a dip have no image, so its depth stays that of the images.
+                    expect([result.parameters[0].value, result.parameters[1].value]).toEqual([expect.closeTo(0.01, 4), expect.closeTo(0.003, 4)]);
+                    expect(result.derived[0].value).toBeCloseTo(0.3, 2);
+                    // Each dip has its bottom in the line, also between the steps.
+                    const lowest = () => Math.min(...widget.modelLines[0].points.map(({y}) => y));
+                    expect(lowest()).toBeCloseTo(0.007, 4);
+                    widget.foldAt(result.parameters[5].value, result.parameters[2].value);
+                    expect(widget.canDraw(curve, result)).toBe(true);
+                    expect(lowest()).toBeCloseTo(0.007, 4);
+                    expect(widget.modelLines[0].points.every(({x}, i, points) => !i || x >= points[i - 1].x)).toBe(true);
+
+                    periods.change({method: "phase-dispersion"}, undefined);
+                    expect(widget.toWorkspaceConfig({imageIdOf: fileId => fileId})).toMatchObject({curves: [{fit: {model: "transit"}, periodSearch: {method: "phase-dispersion"}}]});
+                    periods.applyWorkspace({method: "box"});
+                    expect(periods.settings.method).toBe("box");
+                    periods.applyWorkspace({method: "another"});
+                    expect(periods.settings.method).toBe("lomb-scargle");
+                });
+
+                test("the scatter of the phases finds the period too", async () => {
+                    const {widget, curve} = await openPeriodic();
+                    curve.periods.change({method: "phase-dispersion", shortest: 300, longest: 1000}, undefined);
+                    const result = await found(widget, curve);
+                    expect(Math.abs(result!.peaks[0].period / period - 1)).toBeLessThan(0.05);
+                    expect([result!.dip, result!.falseAlarm]).toEqual([undefined, undefined]);
+                    widget.fitPeriodTo(curve, result!.peaks[0].period);
+                    expect([curve.fit.model, curve.fit.degree]).toEqual(["sine", 1]);
+                });
+
                 test("another number of terms starts from the fitted period", async () => {
                     const {widget, curve} = await openPeriodic();
-                    widget.fitSineTo(curve, 365, 1);
+                    widget.fitPeriodTo(curve, 365);
                     await fitted(widget);
                     widget.setModel(curve, "sine", 3);
                     const {parameters} = await fitted(widget);
@@ -993,7 +1037,7 @@ describe("LightCurve", () => {
                     const {widget, curve} = await openPeriodic();
                     curve.periods.change({shortest: 250, longest: 1000, terms: 2}, undefined);
                     curve.periods.choosePeriod(period);
-                    widget.fitSineTo(curve, period, 2);
+                    widget.fitPeriodTo(curve, period);
                     widget.foldAt(period, 59000);
                     widget.setFoldPeriodUnit(RelativeTimeUnit.HOUR);
                     const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId});
@@ -1082,7 +1126,7 @@ describe("LightCurve", () => {
                 await rs.waitFor(() => expect(copy.fit.resultOf(key, other)?.freeCount).toBe(4));
                 expect(result.freeCount).toBe(3);
                 // A model of a later version
-                copy.fit.applyWorkspace({model: "transit"});
+                copy.fit.applyWorkspace({model: "another"});
                 expect(copy.fit.model).toBeUndefined();
             });
 

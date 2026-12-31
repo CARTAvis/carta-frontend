@@ -95,11 +95,11 @@ export class CurveFit {
         this.edits.clear();
     }
 
-    /** Fits a sine to each band, from the periods in days that are known. */
-    @action fitSine(terms: number, unit: string, periods: ReadonlyMap<string, number>) {
-        this.setModel("sine", terms);
+    /** Fits a model that repeats to each band, from the periods in days that are known. */
+    @action fitPeriodic(model: "sine" | "transit", degree: number, unit: string, periods: ReadonlyMap<string, number>) {
+        this.setModel(model, degree);
         for (const [band, period] of Array.from(periods)) {
-            this.starts.set(band, {unit, parameters: MODELS.sine.parameters(terms).map(({label}) => ({value: label === PERIOD.label ? period : undefined, isFixed: false}))});
+            this.starts.set(band, {unit, parameters: MODELS[model].parameters(degree).map(({label}) => ({value: label === PERIOD.label ? period : undefined, isFixed: false}))});
         }
     }
 
