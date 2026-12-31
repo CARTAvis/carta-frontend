@@ -123,12 +123,25 @@ export function initWebGL() {
     return gl;
 }
 
+/** Several contexts are lost at the same time. The user needs one message. */
+let isContextLossShown = false;
+
+function showContextLoss() {
+    if (!isContextLossShown) {
+        isContextLossShown = true;
+        AlertStore.Instance.showAlert("The browser has stopped the graphics of this page, so images can be blank. Save a workspace if you want to keep your work, and load the page again.", "issue");
+    }
+}
+
 export function initWebGL2() {
-    const gl = document.createElement("canvas").getContext("webgl2");
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2");
     if (!gl) {
         AlertStore.Instance.showAlert(TEMPLATE_NODES.WebGL2ErrorMessage, "issue");
         return null;
     }
+    // The data of the tiles, contours and vectors are only on the graphics card, so they cannot be drawn again here.
+    canvas.addEventListener("webglcontextlost", showContextLoss);
     return gl;
 }
 
