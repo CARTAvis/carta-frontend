@@ -50,14 +50,15 @@ describe("SpatialProfilerComponent", () => {
         rs.restoreAllMocks();
     });
 
+    const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string; markers: {id: string}[]}> | undefined => {
+        if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
+            return undefined;
+        }
+        return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
+    };
+
     test("names the image of the profile in the export, not the active image", () => {
         component = CreateProfiler().component;
-        const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string}> | undefined => {
-            if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
-                return undefined;
-            }
-            return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
-        };
         expect(findPlot(component.render())?.props.imageName).toBe("cube.fits");
     });
 
@@ -66,6 +67,21 @@ describe("SpatialProfilerComponent", () => {
         component = profiler.component;
         profiler.widgetStore.setXBounds(40, 90);
         expect(component.plotData).toMatchObject({xMin: 40, xMax: 90});
+    });
+
+    test.each([
+        ["blank", NaN, "N/A", []],
+        ["constant", 0.1, "1.0e-1 / 0.0", ["marker-mean", "marker-rms"]]
+    ])("shows the mean and RMS of a %s profile", (_name, value, text, markerIds) => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        profiler.profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values: new Float32Array(100).fill(value)} as any);
+        profiler.widgetStore.setXBounds(0, 99);
+        profiler.widgetStore.setMeanRmsVisible(true);
+
+        expect((component as any).genProfilerInfo()).toEqual([` Mean/RMS: ${text}`]);
+        const markers = findPlot(component.render())?.props.markers.map(marker => marker.id);
+        expect(markers?.filter(id => /mean|rms/.test(id))).toEqual(markerIds);
     });
 
     test("computes the mean and RMS of a smoothed line profile over the shown samples", () => {

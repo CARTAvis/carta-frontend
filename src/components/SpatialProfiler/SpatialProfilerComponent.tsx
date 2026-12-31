@@ -122,10 +122,11 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
             let yMin = Number.MAX_VALUE;
             let yMax = -Number.MAX_VALUE;
-            let yMean: number = 0;
-            let yRms: number = 0;
-            let ySmoothedMean: number = 0;
-            let ySmoothedRms: number = 0;
+            // The mean and RMS are NaN when no shown sample is finite
+            let yMean: number = NaN;
+            let yRms: number = NaN;
+            let ySmoothedMean: number = NaN;
+            let ySmoothedRms: number = NaN;
 
             // Variables for mean and RMS calculations
             let ySum = 0;
@@ -237,7 +238,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
             if (yCount > 0) {
                 yMean = ySum / yCount;
-                yRms = Math.sqrt(ySum2 / yCount - yMean * yMean);
+                yRms = Math.sqrt(Math.max(ySum2 / yCount - yMean * yMean, 0));
             }
 
             if (yMin === Number.MAX_VALUE) {
@@ -265,7 +266,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
 
                 if (ySmoothedCount > 0) {
                     ySmoothedMean = ySmoothedSum / ySmoothedCount;
-                    ySmoothedRms = Math.sqrt(ySmoothedSum2 / ySmoothedCount - ySmoothedMean * ySmoothedMean);
+                    ySmoothedRms = Math.sqrt(Math.max(ySmoothedSum2 / ySmoothedCount - ySmoothedMean * ySmoothedMean, 0));
                 }
             }
 
@@ -494,6 +495,10 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         return this.cachedFormattedCoordinates[i];
     };
 
+    private static formatMeanRms(mean: number, rms: number): string {
+        return ` Mean/RMS: ${isFinite(mean) && isFinite(rms) ? `${formattedExponential(mean, 2)} / ${formattedExponential(rms, 2)}` : "N/A"}`;
+    }
+
     private genProfilerInfo = (): string[] => {
         const profilerInfo: string[] = [];
         if (this.plotData) {
@@ -536,9 +541,9 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
             }
             if (this.widgetStore.isMeanRmsVisible) {
                 if (this.widgetStore.smoothingStore.type === SmoothingType.NONE) {
-                    profilerInfo.push(` Mean/RMS: ${formattedExponential(this.plotData.yMean, 2) + " / " + formattedExponential(this.plotData.yRms, 2)}`);
+                    profilerInfo.push(SpatialProfilerComponent.formatMeanRms(this.plotData.yMean, this.plotData.yRms));
                 } else if (!this.widgetStore.smoothingStore.isOverlayOn) {
-                    profilerInfo.push(` Mean/RMS: ${formattedExponential(this.plotData.ySmoothedMean, 2) + " / " + formattedExponential(this.plotData.ySmoothedRms, 2)}`);
+                    profilerInfo.push(SpatialProfilerComponent.formatMeanRms(this.plotData.ySmoothedMean, this.plotData.ySmoothedRms));
                 }
             }
         }
@@ -699,8 +704,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                     isMouseMove: true
                 });
 
-                if (widgetStore.isMeanRmsVisible && currentPlotData && isFinite(currentPlotData.yMean) && isFinite(currentPlotData.yRms)) {
-                    if (this.widgetStore.smoothingStore.type === SmoothingType.NONE) {
+                if (widgetStore.isMeanRmsVisible && currentPlotData) {
+                    if (this.widgetStore.smoothingStore.type === SmoothingType.NONE && isFinite(currentPlotData.yMean) && isFinite(currentPlotData.yRms)) {
                         linePlotProps.markers.push({
                             value: currentPlotData.yMean,
                             id: "marker-mean",
@@ -719,7 +724,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                             opacity: 0.2,
                             color: appStore.isDarkTheme ? Colors.GREEN4 : Colors.GREEN2
                         });
-                    } else if (!this.widgetStore.smoothingStore.isOverlayOn) {
+                    } else if (this.widgetStore.smoothingStore.type !== SmoothingType.NONE && !this.widgetStore.smoothingStore.isOverlayOn && isFinite(currentPlotData.ySmoothedMean) && isFinite(currentPlotData.ySmoothedRms)) {
                         linePlotProps.markers.push({
                             value: currentPlotData.ySmoothedMean,
                             id: "marker-smoothed-mean",
