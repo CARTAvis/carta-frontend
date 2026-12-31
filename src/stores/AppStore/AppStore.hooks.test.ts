@@ -105,6 +105,8 @@ describe("AppStore curated file hooks", () => {
             rs.spyOn(AppStore.Instance.backendService, "closeFile").mockReturnValue(true);
             rs.spyOn(AppStore.Instance.tileService, "handleFileClosed").mockImplementation(() => {});
             rs.spyOn(AppStore.Instance.tileService, "requestTiles").mockImplementation(() => {});
+            // A channel change is sent after a delay, when the test may have closed the image
+            rs.spyOn(AppStore.Instance.tileService, "updateHiddenFileChannels").mockImplementation(() => {});
         });
 
         // An image that stays open requests its tiles after the test has ended
