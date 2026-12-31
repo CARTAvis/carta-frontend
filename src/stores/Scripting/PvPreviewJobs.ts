@@ -2,9 +2,10 @@ import {CARTA} from "carta-protobuf";
 import {makeObservable, observable, reaction, runInAction, when} from "mobx";
 
 import {ConnectionStatus, ImageType, RegionId} from "enums";
+import {type WorkspacePlotWidgetConfig} from "models/Workspace";
 import {type AppStore, PreferenceStore, PvGeneratorWidgetStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
-import {PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 import {ImageGenerationJobs, type PvJobSettings} from "./ImageGenerationJobs";
 import {reasonOf, ScriptingError, ScriptingJob} from "./ScriptingJob";
@@ -158,16 +159,23 @@ export class PvPreviews {
             throw new ScriptingError("invalid_settings", "The PV settings are not valid");
         }
 
-        const generators = this.appStore.widgetsStore.pvGeneratorWidgets;
-        while (generators.has(`${PV_GENERATOR_TYPE}-${this.nextPreviewId}`)) {
-            this.nextPreviewId++;
-        }
-        const previewId = this.nextPreviewId++;
-        const generatorId = this.appStore.widgetsStore.addWidget(PV_GENERATOR_TYPE, `${PV_GENERATOR_TYPE}-${previewId}`);
-        const generator = generatorId ? generators.get(generatorId) : undefined;
-        if (!generatorId || !generator) {
+        const added = this.addGenerator();
+        if (!added) {
             throw new ScriptingError("request_failed", "The PV generator for the preview could not be made");
         }
+        const {previewId, generatorId, generator} = added;
+        // A workspace saves the preview with this request, and a restore makes the preview again with it.
+        generator.setPreviewRequest({
+            fileId,
+            regionId: settings.regionId,
+            width,
+            spectralRange: channelRange ? {min: channelRange.min, max: channelRange.max} : null,
+            reverse: isReverse === true,
+            previewRegionId,
+            xyRebin,
+            zRebin,
+            plane: requestPlaneOf(frame)
+        });
         message.previewSettings = {
             previewId,
             regionId: previewRegionId,
@@ -188,6 +196,89 @@ export class PvPreviews {
             hasEnded: false,
             updates: observable({isFollowing: false, sent: 0, received: 0, sentState: "", finalUpdateCount: 0})
         };
+        this.keep(preview);
+        return {preview, message};
+    }
+
+    /**
+     * Makes the PV generator stores of the previews that scripts started before the workspace was
+     * saved. The saved layout does not have them. The restore then makes the previews again as it
+     * does for a PV generator widget. A preview that is made again gets a new ID, and scripts can
+     * list and stop it.
+     *
+     * @returns a function to call after the restore asked for the previews. It removes the stores of
+     *          the previews that were not made again.
+     */
+    restoreGenerators(plotWidgets: Record<string, WorkspacePlotWidgetConfig> | undefined): () => void {
+        const openIds = new Set(Array.from(this.appStore.widgetsStore.pvGeneratorWidgets.values()).map(generator => generator.widgetId));
+        const pending: {generatorId: string; generator: PvGeneratorWidgetStore; stopWaiting: () => void}[] = [];
+        Object.entries(plotWidgets ?? {}).forEach(([widgetId, config]) => {
+            const isOfScript = Number(new RegExp(`^${PV_GENERATOR_TYPE}-(\\d+)`).exec(widgetId)?.[1]) >= FIRST_SCRIPT_PREVIEW_ID;
+            if (!isOfScript || openIds.has(widgetId) || config?.type !== PV_GENERATOR_TYPE || !config.preview?.request) {
+                return;
+            }
+            const added = this.addGenerator(widgetId);
+            if (added) {
+                // The preview can also come after the restore stopped waiting for it.
+                const stopWaiting = when(
+                    () => !!added.generator.previewFrame,
+                    () => this.adopt(added)
+                );
+                pending.push({...added, stopWaiting});
+            }
+        });
+        return () =>
+            pending
+                .filter(({generatorId, generator}) => !generator.previewFrame && this.appStore.widgetsStore.pvGeneratorWidgets.get(generatorId) === generator)
+                .forEach(({generatorId, stopWaiting}) => {
+                    stopWaiting();
+                    this.appStore.widgetsStore.removeWidget(generatorId, PV_GENERATOR_TYPE);
+                });
+    }
+
+    /**
+     * Adds a PV generator store that is not in the layout, with a preview ID that was never used.
+     *
+     * @param widgetId - the own ID of the widget in the workspace that is restored.
+     */
+    private addGenerator(widgetId?: string): {previewId: number; generatorId: string; generator: PvGeneratorWidgetStore} | undefined {
+        const {widgetsStore} = this.appStore;
+        while (widgetsStore.pvGeneratorWidgets.has(`${PV_GENERATOR_TYPE}-${this.nextPreviewId}`)) {
+            this.nextPreviewId++;
+        }
+        const previewId = this.nextPreviewId++;
+        const newId = `${PV_GENERATOR_TYPE}-${previewId}`;
+        const generatorId = widgetId === undefined ? widgetsStore.addWidget(PV_GENERATOR_TYPE, newId) : widgetsStore.addWidget(PV_GENERATOR_TYPE, newId, {widgetId}, "workspace");
+        const generator = generatorId ? widgetsStore.pvGeneratorWidgets.get(generatorId) : undefined;
+        return generatorId && generator ? {previewId, generatorId, generator} : undefined;
+    }
+
+    /** Lets scripts read and stop a preview that a restored workspace made again. */
+    private adopt({previewId, generatorId, generator}: {previewId: number; generatorId: string; generator: PvGeneratorWidgetStore}): void {
+        const request = generator.sentPreviewRequest;
+        const frame = request && this.appStore.getFrame(request.fileId);
+        if (!request || !frame) {
+            return;
+        }
+        const {regionId, width, spectralRange, reverse: isReverse, previewRegionId, xyRebin, zRebin} = request;
+        this.keep({
+            previewId,
+            generatorId,
+            generator,
+            frame,
+            regionId,
+            settings: {width, channelRange: spectralRange ? {...spectralRange} : null, reverse: isReverse, previewRegionId, xyRebin, zRebin},
+            wasShown: false,
+            hasEnded: false,
+            updates: observable({isFollowing: false, sent: 0, received: 0, sentState: "", finalUpdateCount: 0})
+        });
+        this.shown(previewId);
+    }
+
+    /** Keeps a preview for scripts, and ends it when its image or its viewer closes. */
+    private keep(preview: ScriptedPreview): void {
+        const {previewId, frame} = preview;
+        const fileId = frame.frameInfo.fileId;
         this.previews.set(previewId, preview);
         // End the preview when its image closes, or when its viewer closes after it was shown. Read the
         // preview frames first. `wasShown` is not observable, so the watch must track the map already.
@@ -199,7 +290,6 @@ export class PvPreviews {
                 }
             }
         );
-        return {preview, message};
     }
 
     /**

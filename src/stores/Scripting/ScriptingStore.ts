@@ -1,5 +1,6 @@
 import {type CARTA} from "carta-protobuf";
 
+import {type WorkspacePlotWidgetConfig} from "models";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
@@ -243,6 +244,14 @@ export class ScriptingStore implements AnalysisNeedHost {
     stopPvPreview = (previewId: number): void => {
         this.pvPreviews.stop(previewId);
     };
+
+    /**
+     * Prepares the PV previews that scripts started for the restore of a workspace. The restore calls
+     * it, not a script. See {@link PvPreviews.restoreGenerators}.
+     */
+    restorePvPreviewGenerators(plotWidgets: Record<string, WorkspacePlotWidgetConfig> | undefined): () => void {
+        return this.pvPreviews.restoreGenerators(plotWidgets);
+    }
 
     /**
      * Returns the status, progress and result of a job.

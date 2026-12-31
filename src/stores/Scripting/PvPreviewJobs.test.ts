@@ -44,7 +44,14 @@ function createSession() {
         {getRegion: false, resetPvRequestState: false, setIsRequestingPV: false}
     );
     const previewFrame = observable({frameInfo: {fileInfoExtended: {width: 71, height: 10}}, isUpdatingPreview: true, previewUpdateCount: 0});
-    const generators = new Map<string, {previewFrame: typeof previewFrame | null; removePreviewFrame: ReturnType<typeof rs.fn>}>();
+    interface FakeGenerator {
+        widgetId: string;
+        previewFrame: typeof previewFrame | null;
+        sentPreviewRequest: unknown;
+        setPreviewRequest: (request: unknown) => void;
+        removePreviewFrame: ReturnType<typeof rs.fn>;
+    }
+    const generators = new Map<string, FakeGenerator>();
     const state = observable({connectionStatus: ConnectionStatus.ACTIVE, activeImageType: ImageType.FRAME as ImageType, isImageOpen: true});
     const previewFrames = observable.map<number, typeof previewFrame>();
     let answer: () => void = () => {};
@@ -67,11 +74,18 @@ function createSession() {
         },
         widgetsStore: {
             pvGeneratorWidgets: generators,
-            addWidget: rs.fn((_type: string, id: string) => {
-                generators.set(id, {
-                    previewFrame: null,
-                    removePreviewFrame: rs.fn((previewId: number) => runInAction(() => previewFrames.delete(previewId)))
-                });
+            addWidget: rs.fn((_type: string, id: string, settings?: {widgetId: string}, _persistence?: string) => {
+                const generator: FakeGenerator = observable(
+                    {
+                        widgetId: settings?.widgetId ?? id,
+                        previewFrame: null,
+                        sentPreviewRequest: undefined as unknown,
+                        setPreviewRequest: (request: unknown) => runInAction(() => (generator.sentPreviewRequest = request)),
+                        removePreviewFrame: rs.fn((previewId: number) => runInAction(() => previewFrames.delete(previewId)))
+                    },
+                    {previewFrame: observable.ref, sentPreviewRequest: observable.ref, setPreviewRequest: false, removePreviewFrame: false}
+                );
+                generators.set(id, generator);
                 return id;
             }),
             removeWidget: rs.fn((id: string) => generators.delete(id))
@@ -83,8 +97,8 @@ function createSession() {
                     answer = () => {
                         const generator = generators.get(generatorId);
                         if (generator) {
-                            generator.previewFrame = previewFrame;
                             runInAction(() => {
+                                generator.previewFrame = previewFrame;
                                 previewFrames.set(parseInt(generatorId.split("-")[2]), previewFrame);
                                 state.activeImageType = ImageType.PV_PREVIEW;
                             });
@@ -322,5 +336,104 @@ describe("PV preview scripting", () => {
         runInAction(() => (session.frame.isRequestingPV = true));
         expect(() => store.startPvPreview(1, {regionId: LINE_REGION})).toThrow("[image_busy]");
         expect(appStore.widgetsStore.addWidget).not.toHaveBeenCalled();
+    });
+
+    test("keeps the request of a preview with its generator, so that a workspace saves it", async () => {
+        const {store, generators, frame} = createSession();
+        Object.assign(frame, {requiredChannel: 4, requiredStokes: 0});
+
+        await store.startPvPreview(1, {regionId: LINE_REGION, channels: {min: 2, max: 8}, width: 5, previewRegionId: RECTANGLE_REGION, xyRebin: 2, zRebin: 3, reverse: true});
+
+        expect(generators.get("pv-generator-1000")?.sentPreviewRequest).toEqual({
+            fileId: 1,
+            regionId: LINE_REGION,
+            width: 5,
+            spectralRange: {min: 2, max: 8},
+            reverse: true,
+            previewRegionId: RECTANGLE_REGION,
+            xyRebin: 2,
+            zRebin: 3,
+            plane: {channel: 4, stokes: 0}
+        });
+    });
+
+    describe("in a restored workspace", () => {
+        const saved = {type: "pv-generator", preview: {request: {imageId: 1}}};
+        const request = {fileId: 1, regionId: LINE_REGION, width: 5, spectralRange: {min: 2, max: 8}, reverse: false, previewRegionId: RegionId.IMAGE, xyRebin: 1, zRebin: 1};
+
+        /** The restore makes the preview of a generator again. */
+        function remake(session: ReturnType<typeof createSession>, generatorId: string) {
+            const generator = session.generators.get(generatorId);
+            generator?.setPreviewRequest(request);
+            runInAction(() => {
+                session.previewFrame.isUpdatingPreview = false;
+                session.previewFrames.set(parseInt(generatorId.split("-")[2]), session.previewFrame);
+                if (generator) {
+                    generator.previewFrame = session.previewFrame;
+                }
+            });
+        }
+
+        test("gives a preview that is made again back to scripts, which can stop it", async () => {
+            const session = createSession();
+            const {store, appStore, generators} = session;
+
+            const removeUnused = store.restorePvPreviewGenerators({"pv-generator-1003": saved} as never);
+            expect(appStore.widgetsStore.addWidget).toHaveBeenCalledWith("pv-generator", "pv-generator-1000", {widgetId: "pv-generator-1003"}, "workspace");
+            expect(store.listPvPreviews()).toEqual([]);
+
+            remake(session, "pv-generator-1000");
+            removeUnused();
+            expect(store.listPvPreviews()).toEqual([
+                expect.objectContaining({
+                    previewId: 1000,
+                    fileId: 1,
+                    regionId: LINE_REGION,
+                    isRunning: true,
+                    isUpdating: false,
+                    settings: {width: 5, channelRange: {min: 2, max: 8}, reverse: false, previewRegionId: RegionId.IMAGE, xyRebin: 1, zRebin: 1}
+                })
+            ]);
+            moveLine(session);
+            expect(store.getPvPreview(1000).isUpdating).toBe(true);
+
+            store.stopPvPreview(1000);
+            expect(store.listPvPreviews()).toEqual([]);
+            expect(generators.size).toBe(0);
+        });
+
+        test("ends a preview that is made again when its viewer closes", () => {
+            const session = createSession();
+            session.store.restorePvPreviewGenerators({"pv-generator-1000": saved} as never);
+            remake(session, "pv-generator-1000");
+
+            runInAction(() => session.previewFrames.delete(1000));
+
+            expect(session.store.getPvPreview(1000).isRunning).toBe(false);
+            expect(session.generators.size).toBe(0);
+        });
+
+        test("removes the generator of a preview that is not made again", () => {
+            const {store, generators} = createSession();
+            const removeUnused = store.restorePvPreviewGenerators({"pv-generator-1000": saved} as never);
+            expect(generators.size).toBe(1);
+
+            removeUnused();
+
+            expect(generators.size).toBe(0);
+            expect(store.listPvPreviews()).toEqual([]);
+        });
+
+        test("leaves out PV generator widgets, widgets that are open and generators without a preview request", () => {
+            const {store, appStore, generators} = createSession();
+            appStore.widgetsStore.addWidget("pv-generator", "pv-generator-1000");
+            appStore.widgetsStore.addWidget.mockClear();
+
+            store.restorePvPreviewGenerators({"pv-generator-0": saved, "pv-generator-1000": saved, "pv-generator-1001": {type: "pv-generator", preview: {}}, "histogram-1002": {type: "histogram"}} as never)();
+            store.restorePvPreviewGenerators(undefined)();
+
+            expect(appStore.widgetsStore.addWidget).not.toHaveBeenCalled();
+            expect(generators.size).toBe(1);
+        });
     });
 });

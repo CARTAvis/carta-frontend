@@ -3213,6 +3213,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * fetch again the results of online queries, such as the spectral line query.
      */
     private *restoreViews(): Generator<Promise<unknown>, void, any> {
+        // The PV previews of scripts have no widget in the layout. Make their stores first, so that the steps below restore them too.
+        const removeUnusedGenerators = this.appStore.scripting.restorePvPreviewGenerators(this.workspace.plotWidgets);
         this.issues.push(...this.appStore.catalogStore.widgetBindings.restore(this.workspace.catalogWidgets, this.workspace.catalogs, this.catalogIds));
         this.issues.push(...this.withImageCauses(this.appStore.widgetsStore.restorePlotWidgetBindings(this.workspace.plotWidgets, this)));
         yield* awaited(Promise.resolve());
@@ -3242,6 +3244,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             );
         } else {
             this.issues.push(...outcome);
+            removeUnusedGenerators();
         }
     }
 
