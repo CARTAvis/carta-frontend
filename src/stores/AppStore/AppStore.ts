@@ -132,6 +132,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+// The longest wait for vector overlays in an image export, in ms. The backend sends no data when it cannot compute an overlay.
+const VECTOR_OVERLAY_TIMEOUT = 60000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -4256,35 +4258,26 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
+    // Waits for image data to be ready. This consists of four steps:
     // 1. Wait 500 ms to allow other commands that may request new data to execute
     // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
+    // 3. Use a MobX "when" to wait for the vector overlays that are shown, including those of matched images
+    // 4. Use a MobX "when" to wait for re-rendering of raster, contour and vector overlay canvas
     waitForImageData = async () => {
         await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
+        await when(() => {
+            const isLoadingTiles = this.tileService.remainingTiles > 0;
+            const isLoadingContours = this.imageViewConfigStore.visibleFrames.some(frame => frame.contourProgress >= 0 && frame.contourProgress < 1);
+            return !isLoadingTiles && !isLoadingContours;
         });
+        try {
+            await when(() => ![...this.vectorOverlayFrames.values()].flat().some(frame => frame.vectorOverlayStore.isLoading), {timeout: VECTOR_OVERLAY_TIMEOUT});
+        } catch {
+            console.warn("The vector overlay did not load in time. The image is exported without waiting for it.");
+        }
+        this.setIsCanvasUpdated(false);
+        this.setCanvasUpdated();
+        await when(() => this.isCanvasUpdated);
     };
 
     setCanvasUpdated = () => {

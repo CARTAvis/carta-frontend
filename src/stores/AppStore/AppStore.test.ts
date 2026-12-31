@@ -1611,6 +1611,48 @@ describe("AppStore.cancelRequestingPV", () => {
     });
 });
 
+describe("AppStore.waitForImageData", () => {
+    beforeEach(() => {
+        rs.useFakeTimers();
+    });
+
+    afterEach(() => {
+        rs.useRealTimers();
+        rs.restoreAllMocks();
+    });
+
+    const startWaiting = () => {
+        const appStore = AppStore.Instance;
+        const makeFrame = (isLoading: boolean) => ({contourProgress: 1, vectorOverlayStore: observable({isLoading})});
+        const [shown, matched] = [makeFrame(false), makeFrame(true)];
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([shown] as any);
+        rs.spyOn(appStore, "vectorOverlayFrames", "get").mockReturnValue(new Map([[shown, [shown, matched]]]) as any);
+        const onReady = rs.fn();
+        appStore.waitForImageData().then(onReady);
+        return {matched, onReady};
+    };
+
+    test("waits for the vector overlay of a matched image and its repaint", async () => {
+        const {matched, onReady} = startWaiting();
+        await rs.advanceTimersByTimeAsync(5000);
+        expect(onReady).not.toHaveBeenCalled();
+
+        runInAction(() => (matched.vectorOverlayStore.isLoading = false));
+        await rs.advanceTimersByTimeAsync(400);
+        expect(onReady).not.toHaveBeenCalled();
+        await rs.advanceTimersByTimeAsync(200);
+        expect(onReady).toHaveBeenCalledTimes(1);
+    });
+
+    test("stops waiting for a vector overlay that never comes", async () => {
+        const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+        const {onReady} = startWaiting();
+        await rs.advanceTimersByTimeAsync(62000);
+        expect(onReady).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe("AppStore.exportImage", () => {
     afterEach(() => rs.restoreAllMocks());
 

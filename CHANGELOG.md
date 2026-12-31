@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed dashed contours having longer or shorter dashes in 200% and 400% image exports than on the screen ([#3152](https://github.com/CARTAvis/carta-frontend/issues/3152)).
 * Fixed the fitted profile in TSV exports having a header column without data when the residual is hidden ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
 * Fixed slow TSV exports of long profiles with a fit ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
+* Fixed image exports missing a vector overlay that is still loading, such as that of a matched image ([#3318](https://github.com/CARTAvis/carta-frontend/issues/3318)).
 * Fixed the top WCS axis of the Spatial Profiler sometimes labelling every tick, so the labels ran together ([#3123](https://github.com/CARTAvis/carta-frontend/issues/3123)).
 * Fixed slow animation playback while the Spectral Profiler shows a profile with many channels ([#3093](https://github.com/CARTAvis/carta-frontend/issues/3093)).
 * Fixed repeated adjacent velocity slices appearing periodically in PV preview images ([#2562](https://github.com/CARTAvis/carta-frontend/issues/2562)).

@@ -3274,6 +3274,7 @@ export class FrameStore {
 
     @action updateFromVectorOverlayData(vectorOverlayData: CARTA.VectorOverlayTileData.$Properties) {
         if (vectorOverlayData.progress != null && vectorOverlayData.intensityTiles && vectorOverlayData.angleTiles) {
+            this.vectorOverlayStore.setDataReceived(vectorOverlayData);
             if (!this.vectorOverlayStore.isComplete && vectorOverlayData.progress > 0) {
                 this.vectorOverlayStore.addData(vectorOverlayData.intensityTiles, vectorOverlayData.angleTiles, vectorOverlayData.progress);
             } else {
@@ -3763,12 +3764,15 @@ export class FrameStore {
             compressionType: CARTA.CompressionType.NONE,
             compressionQuality: preferenceStore.contourCompressionLevel
         };
-        this.backendService.setVectorOverlayParameters(parameters);
+        if (this.backendService.setVectorOverlayParameters(parameters)) {
+            this.vectorOverlayStore.setRequested(parameters);
+        }
     };
 
     @action clearVectorOverlay = (shouldUpdateBackend: boolean = true) => {
         // Clear up GPU resources
         this.vectorOverlayStore.clearData();
+        this.vectorOverlayStore.clearRequest();
 
         if (shouldUpdateBackend) {
             // Send clearing vector overlay parameter message to the backend, to prevent overlay from being automatically updated

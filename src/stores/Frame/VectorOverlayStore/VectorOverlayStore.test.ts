@@ -69,3 +69,38 @@ describe("VectorOverlayStore intensity range", () => {
         expect(store.intensityRange).toEqual({min: 0.5, max: 3});
     });
 });
+
+describe("VectorOverlayStore requests", () => {
+    const parameters = {fileId: 1, stokesIntensity: 0, stokesAngle: -1, threshold: 0.1};
+
+    test("loads from a new request until its last data comes", () => {
+        const {store} = createStores();
+        expect(store.isLoading).toBe(false);
+
+        store.setRequested(parameters);
+        expect(store.isLoading).toBe(true);
+        // The answer to an overlay that was cleared before the request
+        store.setDataReceived({stokesIntensity: -1, stokesAngle: -1});
+        store.setData([], [], 1);
+        expect(store.isLoading).toBe(true);
+
+        store.setDataReceived(parameters);
+        store.setData([], [], 0.5);
+        expect(store.isLoading).toBe(true);
+        store.addData([], [], 1);
+        expect(store.isLoading).toBe(false);
+    });
+
+    test("does not wait for a repeated request, until the overlay is cleared", () => {
+        const {store} = createStores();
+        store.setRequested(parameters);
+        store.setDataReceived(parameters);
+
+        store.setRequested({...parameters});
+        expect(store.isLoading).toBe(false);
+
+        store.clearRequest();
+        store.setRequested({...parameters});
+        expect(store.isLoading).toBe(true);
+    });
+});
