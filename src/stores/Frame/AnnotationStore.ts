@@ -395,8 +395,11 @@ export class CompassAnnotationStore extends RegionStore {
         const angularWidth = Math.abs(xPixelSizeRad * width);
         const angularHeight = Math.abs(yPixelSizeRad * height);
 
-        const eastApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, this.activeFrame.dirX, transformed.x, transformed.y, angularWidth);
-        const northApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, this.activeFrame.dirY, transformed.x, transformed.y, angularHeight);
+        const {dirX, dirY} = this.activeFrame;
+        // The same longitudes are closer together near a pole. A whole turn is the longest way.
+        const longitudeWidth = Math.min(angularWidth / Math.cos(dirY === 1 ? transformed.x : transformed.y), 2 * Math.PI);
+        const eastApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, dirX, transformed.x, transformed.y, longitudeWidth);
+        const northApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, dirY, transformed.x, transformed.y, angularHeight);
         return {northApproximatePoints: getValidPath(northApproximatePoints, true), eastApproximatePoints: getValidPath(eastApproximatePoints, true)};
     }
 

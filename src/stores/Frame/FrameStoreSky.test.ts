@@ -165,6 +165,25 @@ describe("an image on the sky", () => {
         });
     });
 
+    test.each([30, 85, 89.99])("has arrows of a compass that are as long to the east as to the north, at a declination of %s degrees", declination => {
+        const frame = openImage({declination});
+        frame.requiredFrameViewForRegionRender = {xMin: 45, xMax: 55, yMin: 45, yMax: 55, mip: 1};
+        const compass = new CompassAnnotationStore(
+            0,
+            frame,
+            [
+                {x: 50, y: 50},
+                {x: 60, y: 60}
+            ],
+            CARTA.RegionType.ANNCOMPASS,
+            1
+        );
+        const {northApproximatePoints, eastApproximatePoints} = compass.getCompassApproximation(frame.wcsInfoForTransformation);
+        // Near a pole, the way to the east is a part of a circle.
+        const pathLength = (path: number[]) => path.reduce((sum, _, i) => (i >= 2 && i % 2 === 0 ? sum + Math.hypot(path[i] - path[i - 2], path[i + 1] - path[i - 1]) : sum), 0);
+        expect(pathLength(eastApproximatePoints) / pathLength(northApproximatePoints)).toBeCloseTo(1, 2);
+    });
+
     test.each([
         ["degrees", "Format(1)=d.*"],
         ["hours", "Format(1)=hms.*"],
