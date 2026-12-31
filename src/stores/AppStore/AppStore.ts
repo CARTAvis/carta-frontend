@@ -94,6 +94,7 @@ import {type WorkspaceLeftOutItems, type WorkspaceRepointedSources, WorkspaceRes
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
     Distinct,
+    downloadBlob,
     exportScreenshot,
     getColorForTheme,
     getExportFileName,
@@ -4204,11 +4205,8 @@ export class AppStore {
                         if (composedCanvas) {
                             composedCanvas.toBlob(blob => {
                                 if (blob) {
-                                    const link = document.createElement("a") as HTMLAnchorElement;
                                     const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                    link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                    link.href = URL.createObjectURL(blob);
-                                    link.dispatchEvent(new MouseEvent("click"));
+                                    downloadBlob(blob, `${getExportFileName(joinedNames, "image")}.png`);
                                 }
                             }, "image/png");
                         }

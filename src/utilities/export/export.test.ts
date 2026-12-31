@@ -2,7 +2,7 @@ import {Classes} from "@blueprintjs/core";
 import {type Mock, rs} from "@rstest/core";
 import html2canvas from "html2canvas-pro";
 
-import {exportScreenshot, exportTsvFile, getExportFileName} from "./export";
+import {downloadBlob, exportScreenshot, exportTsvFile, getExportFileName} from "./export";
 
 rs.mock("html2canvas-pro", () => rs.fn());
 
@@ -38,6 +38,31 @@ describe("export file names", () => {
         });
         exportTsvFile("image IQU.fits", "Q profile", "# x\ty\n");
         expect(downloadName).toBe("image__IQU.fits-Q-profile-2026-09-23-21-40-14.tsv");
+    });
+});
+
+describe("downloadBlob", () => {
+    afterEach(() => {
+        rs.useRealTimers();
+        rs.restoreAllMocks();
+    });
+
+    test("downloads in the given window, and frees the URL after the download starts", () => {
+        rs.useFakeTimers();
+        const revokeObjectURL = rs.fn();
+        let downloaded: string[] = [];
+        rs.spyOn(HTMLAnchorElement.prototype, "dispatchEvent").mockImplementation(function (this: HTMLAnchorElement) {
+            downloaded = [this.download, this.href];
+            return true;
+        });
+        const ownerWindow = {document, MouseEvent, URL: {createObjectURL: () => "blob:plot", revokeObjectURL}} as unknown as Window & typeof globalThis;
+
+        downloadBlob(new Blob(["png"]), "plot.png", ownerWindow);
+        expect(downloaded).toEqual(["plot.png", "blob:plot"]);
+        expect(revokeObjectURL).not.toHaveBeenCalled();
+
+        rs.runAllTimers();
+        expect(revokeObjectURL.mock.calls).toEqual([["blob:plot"]]);
     });
 });
 

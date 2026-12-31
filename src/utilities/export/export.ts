@@ -20,6 +20,26 @@ export function getExportFileName(imageName: string, content: string): string {
     return `${name}-${getTimestamp()}`;
 }
 
+// Browsers can still read the URL for a moment after the click
+const REVOKE_URL_DELAY = 1000;
+
+/**
+ * Downloads data as a file, and frees the data after the download starts.
+ *
+ * @param blob - The data.
+ * @param fileName - The name of the file, with its extension.
+ * @param ownerWindow - The window that downloads the file, such as the window of a popped out widget.
+ */
+export function downloadBlob(blob: Blob, fileName: string, ownerWindow: Window & typeof globalThis = window) {
+    const url = ownerWindow.URL.createObjectURL(blob);
+    const link = ownerWindow.document.createElement("a");
+    link.download = fileName;
+    link.href = url;
+    link.dispatchEvent(new ownerWindow.MouseEvent("click"));
+    // The timer of the main window also runs after the other window is closed
+    window.setTimeout(() => ownerWindow.URL.revokeObjectURL(url), REVOKE_URL_DELAY);
+}
+
 export function exportTsvFile(imageName: string, plotName: string, content: string) {
     const tsvData = `data:text/tab-separated-values;charset=utf-8,${content}\n`.trim();
     const dataURL = encodeURI(tsvData).replace(/#/g, "%23");
