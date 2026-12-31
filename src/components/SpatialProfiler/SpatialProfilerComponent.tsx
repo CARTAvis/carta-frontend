@@ -255,9 +255,8 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
                 let ySmoothedSum = 0;
                 let ySmoothedSum2 = 0;
                 let ySmoothedCount = 0;
-                for (let i = 0; i < smoothingValues.length; i++) {
-                    const ySmoothed = smoothingValues[i].y;
-                    if (isFinite(ySmoothed)) {
+                for (const {x, y: ySmoothed} of smoothingValues) {
+                    if (x >= xMin && x <= xMax && isFinite(ySmoothed)) {
                         ySmoothedCount++;
                         ySmoothedSum += ySmoothed;
                         ySmoothedSum2 += ySmoothed * ySmoothed;

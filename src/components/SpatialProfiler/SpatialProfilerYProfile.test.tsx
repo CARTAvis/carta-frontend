@@ -68,6 +68,23 @@ describe("SpatialProfilerComponent", () => {
         expect(component.plotData).toMatchObject({xMin: 40, xMax: 90});
     });
 
+    test("computes the mean and RMS of a smoothed line profile over the shown samples", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        const {widgetStore, frames, profile} = profiler;
+        Object.assign(frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.LINE});
+        const values = Float32Array.from([500, 1, 2, 3, 500]);
+        profile.setProfile("y", {coordinate: "y", start: 0, end: 4, mip: 1, values, lineAxis: {axisType: CARTA.ProfileAxisType.Offset, crpix: 0, cdelt: 1, unit: "arcsec"}} as any);
+        rs.spyOn(widgetStore.smoothingStore, "getSmoothingValues").mockImplementation((x, y) => ({x, y: y as Float32Array}));
+        widgetStore.smoothingStore.setType(SmoothingType.BOXCAR);
+
+        widgetStore.setXBounds(0, 4);
+        expect(component.plotData?.ySmoothedMean).toBeCloseTo(201.2);
+        widgetStore.setXBounds(1, 3);
+        expect(component.plotData?.ySmoothedMean).toBeCloseTo(2);
+        expect(component.plotData?.ySmoothedRms).toBeCloseTo(Math.sqrt(2 / 3));
+    });
+
     test("shows the smoothed value of a Y profile at the row of a point region", () => {
         const profiler = CreateProfiler();
         component = profiler.component;
