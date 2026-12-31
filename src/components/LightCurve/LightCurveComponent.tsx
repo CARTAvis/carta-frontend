@@ -9,19 +9,22 @@ import tinycolor from "tinycolor2";
 
 import {LinePlotComponent, type LinePlotComponentProps} from "components/Shared/LinePlot/LinePlotComponent";
 import type {MultiPlotProps} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
+import type {PlotStrip} from "components/Shared/LinePlot/PlotContainer/plotStrip";
 import {ResizeDetector} from "components/Shared/ResizeDetector/ResizeDetector";
 import {ScrollingRow} from "components/Shared/ScrollingRow/ScrollingRow";
 import {HelpType, PlotType, PointShape, RegionId, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {BackendService} from "services";
 import {AppStore, type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps} from "stores";
+import type {Band} from "stores/LightCurve/bands";
+import {MODELS, ratioText, shortResult} from "stores/LightCurve/fitText";
 import type {LightCurve} from "stores/LightCurve/LightCurve";
 import {hasMuchLeft, isMeasurable, keyOfElement, LIGHT_CURVE_STATISTICS, LightCurveMethod, type LightCurveSample} from "stores/LightCurve/measurement";
 import {nearestPoint, type PlotRange, plotRangeOf, withLimits} from "stores/LightCurve/plotRange";
 import {reducePoints} from "stores/LightCurve/plotReduction";
 import {formatEta, formatMean, formatMeasured, formatScatter} from "stores/LightCurve/valueText";
-import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetStore, MAX_LIGHT_CURVES, SCATTER_TEXT} from "stores/Widgets";
-import {exportTsvFile, getColorForTheme, toFixed} from "utilities";
+import {ETA_TEXT, type LightCurvePlotPoint, LightCurveScale, LightCurveWidgetStore, MAX_LIGHT_CURVES, type ModelLine, type ModelPoint, SCATTER_TEXT} from "stores/Widgets";
+import {exportTsvFile, formatMjdUtcAsIso, getColorForTheme, toFixed} from "utilities";
 
 import {LightCurveDetailsComponent} from "./LightCurveDetailsComponent";
 import {PointShapeIcon} from "./PointShapeIcon";
@@ -35,6 +38,16 @@ const UPDATE_DELAY = 300;
 const FAINT_OPACITY = 0.35;
 /** In a narrower widget, in pixels, the texts leave out what is not needed. */
 const LEAST_WIDE = 560;
+/** The pointer is at a model if its line is nearer than this, in pixels, and no point is nearer. */
+const MODEL_REACH = 12;
+/** The model can make the vertical axis longer by this part, at each end. */
+const MODEL_PADDING = 0.25;
+const MODEL_WIDTH = 1.5;
+/** The height of the residuals, in pixels, also in a narrow widget */
+const RESIDUAL_HEIGHT = 62;
+const RESIDUAL_HEIGHT_NARROW = 44;
+/** With the residuals, the plot and its axis need this height, in pixels. A lower widget leaves the residuals out. */
+const LEAST_PLOT_HEIGHT = 140;
 
 /** Where the pointer is in the plot, in the values of the curves. `chartArea` has the size of the plot. */
 interface Place {
@@ -48,6 +61,30 @@ interface Reading {
     curve: LightCurve;
     sample: LightCurveSample;
     point?: LightCurvePlotPoint;
+}
+
+/** A place on the line of a model */
+interface ModelReading extends Pick<ModelLine, "curve" | "band"> {
+    point: ModelPoint;
+}
+
+/** Returns the range with the lines of the models, but not all of a very high one. */
+function withModel(range: PlotRange, lines: readonly ModelLine[], isLogY: boolean): PlotRange {
+    const toPosition = (value: number) => (isLogY ? Math.log10(value) : value);
+    const toValue = (position: number) => (isLogY ? 10 ** position : position);
+    let [low, high] = [toPosition(range.yMin), toPosition(range.yMax)];
+    const more = MODEL_PADDING * (high - low);
+    const [least, most] = [low - more, high + more];
+    for (const {points} of lines) {
+        for (const {y} of points) {
+            const position = toPosition(y);
+            if (isFinite(position)) {
+                low = Math.min(low, Math.max(position, least));
+                high = Math.max(high, Math.min(position, most));
+            }
+        }
+    }
+    return {...range, yMin: toValue(low), yMax: toValue(high)};
 }
 
 /** How the brightness in a region changes with time, over the images of a time series or the times of a cube */
@@ -74,6 +111,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
 
     @observable.ref private cursor: Place | undefined = undefined;
     @observable private plotWidth: number = 0;
+    @observable private plotHeight: number = 0;
 
     constructor(props: WidgetProps) {
         super(props);
@@ -111,6 +149,12 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 {delay: UPDATE_DELAY, fireImmediately: true}
             ),
             reaction(
+                // A new array each time, so that a fit that is still needed after the points change again starts.
+                () => [this.widgetStore.isFitNeeded, this.widgetStore.fitInputs],
+                () => this.widgetStore.updateFits(),
+                {fireImmediately: true}
+            ),
+            reaction(
                 () => this.widgetStore.axisKey,
                 () => this.widgetStore.resetZoomX()
             ),
@@ -124,11 +168,12 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     componentWillUnmount() {
         this.subscriptions.forEach(subscription => subscription.unsubscribe());
         this.disposers.forEach(disposer => disposer());
-        this.widgetStore.curves.forEach(curve => curve.cancel());
+        this.widgetStore.cancel();
     }
 
-    @action private handleResized = (width: number) => {
+    @action private handleResized = (width: number, height: number) => {
         this.plotWidth = width;
+        this.plotHeight = height;
     };
 
     @action private handleCursorMoved = (x: number, y?: number, chartArea?: ChartArea) => {
@@ -141,7 +186,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     }
 
     /** The drawn point of any curve that is nearest to a place in the plot */
-    private nearest({x, y, chartArea}: Place): Reading | undefined {
+    private nearest({x, y, chartArea}: Place): (Reading & {distance: number}) | undefined {
         const {range, widgetStore} = this;
         if (!range) {
             return undefined;
@@ -155,8 +200,27 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         );
         // Without the size of the plot, only the time counts.
         const [width, height] = chartArea ? [chartArea.right - chartArea.left, chartArea.bottom - chartArea.top] : [1, 1];
-        const point = nearestPoint(points, x, chartArea && y, range, width, height, widgetStore.isLogarithmic);
-        return point && {curve: point.curve, sample: point.sample, point};
+        const nearest = nearestPoint(points, x, chartArea && y, range, width, height, widgetStore.isLogarithmic);
+        return nearest && {curve: nearest.point.curve, sample: nearest.point.sample, point: nearest.point, distance: nearest.distance};
+    }
+
+    /** The model under the pointer, if no point is nearer */
+    @computed private get modelReading(): ModelReading | undefined {
+        const {cursor, range, widgetStore} = this;
+        if (!cursor?.chartArea || cursor.y === undefined || !range) {
+            return undefined;
+        }
+        const {left, right, top, bottom} = cursor.chartArea;
+        let shortest = Math.min(MODEL_REACH, this.nearest(cursor)?.distance ?? Infinity);
+        let reading: ModelReading | undefined;
+        for (const {curve, band, points} of widgetStore.modelLines) {
+            const nearest = nearestPoint(points, cursor.x, cursor.y, range, right - left, bottom - top, widgetStore.isLogarithmic);
+            if (nearest && nearest.distance < shortest) {
+                shortest = nearest.distance;
+                reading = {curve, band, point: nearest.point};
+            }
+        }
+        return reading;
     }
 
     /** What the lines below the plot tell: the point under the pointer, or else the selected curve at the current time */
@@ -230,6 +294,19 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 });
             }
         }
+        for (const {curve, band, isPale, points} of this.widgetStore.modelLines) {
+            const color = getColorForTheme(this.widgetStore.styleOf(curve, band).color);
+            plots.set(`${curve.id}-${band.key}-model`, {
+                imageName: "",
+                plotName: `${curve.name}, model`,
+                data: points.map(({x, y}) => ({x, y: y * factor})),
+                type: PlotType.LINES,
+                borderColor: isPale ? tinycolor(color).setAlpha(FAINT_OPACITY).toRgbString() : color,
+                borderWidth: MODEL_WIDTH,
+                // Above the points
+                order: -1
+            });
+        }
         return plots;
     }
 
@@ -239,7 +316,29 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             curves.flatMap(curve => this.widgetStore.pointsOf(curve)),
             isLogarithmic
         );
-        return range && withLimits(range, limits, isLogarithmic);
+        return range && withLimits(withModel(range, this.widgetStore.modelLines, isLogarithmic), limits, isLogarithmic);
+    }
+
+    /** The residuals of all models, for the strip below the plot */
+    @computed private get residualStrip(): PlotStrip | undefined {
+        const {widgetStore, range, isNarrow} = this;
+        const {residuals, hasResiduals, isLogarithmic, pointSize, displayUnit} = widgetStore;
+        const height = isNarrow ? RESIDUAL_HEIGHT_NARROW : RESIDUAL_HEIGHT;
+        if (!hasResiduals || !range || !residuals.length || this.plotHeight < LEAST_PLOT_HEIGHT + height) {
+            return undefined;
+        }
+        return {
+            height,
+            label: isLogarithmic ? "Value / model" : `Residuals${displayUnit.unit && ` (${FormatIntensityUnit(displayUnit.unit)})`}`,
+            middle: isLogarithmic ? 1 : 0,
+            series: residuals.map(({curve, band, points}) => {
+                const {color: autoColor, shape} = widgetStore.styleOf(curve, band);
+                const color = getColorForTheme(autoColor);
+                const faint = tinycolor(color).setAlpha(FAINT_OPACITY).toRgbString();
+                const shown = reducePoints(points, range.xMin, range.xMax, Math.floor(this.plotWidth)).points;
+                return {shape, radius: Math.max(1, pointSize * 0.75), points: shown.map(({x, y, isDetected}) => ({x, y: isLogarithmic ? y : y * displayUnit.factor, color: isDetected ? color : faint}))};
+            })
+        };
     }
 
     /** The limits of the axes as they are shown */
@@ -316,7 +415,8 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const {widgetStore, isNarrow} = this;
         const {curves, selectedCurve, selectCurve, removeCurve, bands} = widgetStore;
         const [hasCurves, hasBands] = [curves.length > 1, bands.length > 1];
-        if (!hasCurves && !hasBands) {
+        const {hasModel} = widgetStore;
+        if (!hasCurves && !hasBands && !hasModel) {
             return null;
         }
         const {isDarkTheme} = AppStore.Instance;
@@ -362,6 +462,32 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                         );
                     })}
                 {unit && hasBands && <span className="light-curve-list-unit">{unit.trim()}</span>}
+                {hasModel && (hasCurves || hasBands) && <span className="light-curve-list-divider" />}
+                {curves.map(curve => {
+                    const {model, isShown, toggleShown} = curve.fit;
+                    return (
+                        model && (
+                            <Tag
+                                key={`model-${curve.id}`}
+                                className={classNames("light-curve-band", {"is-hidden": !isShown})}
+                                minimal={true}
+                                interactive={true}
+                                title={`Click to ${isShown ? "hide" : "show"} the model`}
+                                aria-pressed={isShown}
+                                onClick={toggleShown}
+                                data-testid="light-curve-model"
+                            >
+                                <svg className="point-shape-icon" width={16} height={12} aria-hidden={true}>
+                                    <line x1={0} x2={16} y1={6} y2={6} stroke={isShown && hasCurves ? getColorForTheme(curve.color) : neutral} strokeWidth={1.5} />
+                                </svg>{" "}
+                                <span>
+                                    {hasCurves ? `${widgetStore.shortNameOf(curve)}: ` : ""}
+                                    {MODELS[model].label}
+                                </span>
+                            </Tag>
+                        )
+                    );
+                })}
             </div>
         );
     }
@@ -372,14 +498,21 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
     }
 
     /** Which curve and which band the lines below the plot are for. Empty if there is only one */
-    private nameOf(curve: LightCurve, sample?: LightCurveSample): string {
+    private nameOf(curve: LightCurve, band?: Band): string {
         const {widgetStore} = this;
-        return [widgetStore.curves.length > 1 ? widgetStore.shortNameOf(curve) : "", sample ? widgetStore.bandNameOf(sample) : ""].filter(part => part).join(", ");
+        return [widgetStore.curves.length > 1 ? widgetStore.shortNameOf(curve) : "", band && widgetStore.bands.length > 1 ? `${band.label}${band.unit}` : ""].filter(part => part).join(", ");
     }
 
     /** The first line below the plot */
     private renderSample() {
-        const {widgetStore, reading} = this;
+        const {widgetStore, reading, modelReading} = this;
+        if (modelReading) {
+            const {curve, band, point} = modelReading;
+            const {unit, factor} = widgetStore.displayUnit;
+            const value = `model ${formatMean(point.y * factor)} ${FormatIntensityUnit(unit)}`.trim();
+            const parts = [widgetStore.dateTextOf(point.mjdUtc, formatMjdUtcAsIso(point.mjdUtc, 6)), this.nameOf(curve, band), value];
+            return <span>{parts.filter(part => part).join(" · ")}</span>;
+        }
         if (!reading) {
             return null;
         }
@@ -394,7 +527,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                 : `${formatMeasured(value * factor, totalError === undefined ? undefined : totalError * factor)} ${FormatIntensityUnit(shownUnit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
         const parts = [
             widgetStore.timeTextOf(element),
-            this.nameOf(curve, sample),
+            this.nameOf(curve, value === undefined ? undefined : band),
             measured,
             reading.point?.isDetected === false ? `below ${widgetStore.detectionLimit} sigma` : "",
             value !== undefined && hasMuchLeft(sample) ? "does not look like a single point" : "",
@@ -404,18 +537,30 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         return <span>{parts.filter(part => part).join(" · ")}</span>;
     }
 
-    /** The mean of the curve and the band of the first line, and how much it changes */
-    private renderVariability() {
-        const {widgetStore} = this;
-        const {curve, sample} = this.reading ?? {curve: widgetStore.selectedCurve};
-        const band = (sample && widgetStore.bandOf(sample)) ?? widgetStore.bands.at(0);
+    /** The model of the curve and the band of the first line, or else the mean and how much the brightness changes */
+    private renderSummary() {
+        const {widgetStore, reading, modelReading, isNarrow} = this;
+        const curve = (modelReading ?? reading)?.curve ?? widgetStore.selectedCurve;
+        const band = modelReading?.band ?? (reading && widgetStore.bandOf(reading.sample)) ?? widgetStore.bands.at(0);
+        const {model, degree} = curve.fit;
+        const result = band && widgetStore.fitOf(curve, band);
+        if (model && band && result) {
+            const name = this.nameOf(curve, band);
+            const parts = [MODELS[model].label, shortResult(model, degree, result, widgetStore.displayUnit, isNarrow), result.chance === undefined || isNarrow ? "" : `χ² ratio ${ratioText(result)}`];
+            return (
+                <span className="light-curve-variability" data-testid="light-curve-fit-result">
+                    {name && `${name}: `}
+                    {parts.filter(part => part).join(" · ")}
+                </span>
+            );
+        }
         const variability = band && widgetStore.variabilityOf(curve, band);
         if (!variability) {
             return null;
         }
         const {count, mean, scatter, eta} = variability;
         const {unit, factor} = widgetStore.displayUnit;
-        const name = this.isNarrow ? "" : this.nameOf(curve, sample);
+        const name = isNarrow ? "" : this.nameOf(curve, band);
         return (
             <span className="light-curve-variability" data-testid="light-curve-variability">
                 {name && `${name}: `}
@@ -457,7 +602,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
                         </Tag>
                     </Tooltip>
                 )}
-                {this.renderVariability()}
+                {this.renderSummary()}
                 <LightCurveDetailsComponent widgetStore={this.widgetStore} />
             </div>
         );
@@ -482,7 +627,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         const current = measurableElements[currentIndex];
         // A narrow widget is also low, and has no place for more.
         const label = this.isNarrow ? widgetStore.valueLabel.replace(" density", "") : widgetStore.valueLabel;
-        const point = this.reading?.point;
+        const point = this.modelReading ? undefined : this.reading?.point;
         const props: LinePlotComponentProps = {
             xLabel: widgetStore.timeLabel,
             yLabel: unit ? `${label} (${FormatIntensityUnit(unit)})` : label,
@@ -497,6 +642,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
             yMin: range.yMin * factor,
             yMax: range.yMax * factor,
             isLogY: isLogarithmic,
+            strip: this.residualStrip,
             ringedPoint: point && {x: point.x, y: point.y * factor},
             graphZoomedX: (xMin, xMax) => widgetStore.setZoom({...widgetStore.zoom, xMin, xMax}),
             graphZoomedY: (yMin, yMax) => widgetStore.setZoom({...widgetStore.zoom, yMin: yMin / factor, yMax: yMax / factor}),

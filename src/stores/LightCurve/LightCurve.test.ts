@@ -812,6 +812,159 @@ describe("LightCurve", () => {
             expect(new LightCurveWidgetStore().applyWorkspaceBinding(saved, {...ids, regionIdOf: () => undefined})).toHaveLength(1);
         });
 
+        describe("with a model", () => {
+            /** A Gaussian on a constant. The numbers beside it are not random, but as large as the errors. */
+            const gaussian = Array.from({length: 24}, (_, i) => 0.002 + 0.01 * Math.exp(-4 * Math.LN2 * ((i - 11) / 6) ** 2) + 0.0002 * [1, -1, 0.5, -0.8, 0.9, -0.4][i % 6]);
+            const openFit = async (values = gaussian) => {
+                const opened = open(values.map(value => source(value, 0.0002)));
+                await finish();
+                return opened;
+            };
+            const finish = async () => {
+                answers.at(-1)!.finish();
+                await new Promise(resolve => setTimeout(resolve));
+            };
+            const fitted = async (widget: LightCurveWidgetStore) => {
+                expect(widget.isFitNeeded).toBe(true);
+                widget.updateFits();
+                await rs.waitFor(() => expect(widget.fitOf(widget.selectedCurve, widget.bands[0])).toBeDefined());
+                return widget.fitOf(widget.selectedCurve, widget.bands[0])!;
+            };
+            const rowsOf = (widget: LightCurveWidgetStore) =>
+                widget
+                    .tableOf(widget.selectedCurve)
+                    .split("\n")
+                    .filter(line => line && !line.startsWith("# Fitted model") && !/^# [^\t]*$/.test(line))
+                    .map(line => line.replace("# ", "").split("\t"));
+
+            test("finds the peak, and saves the model and what is left with the table", async () => {
+                const {widget, curve} = await openFit();
+                expect([widget.isFitNeeded, widget.modelLines, widget.hasModel]).toEqual([false, [], false]);
+                curve.fit.setModel("gaussian");
+                const {parameters, count, freeCount} = await fitted(widget);
+                const start = curve.samples[0].element.mjdUtc!;
+                expect((parameters[2].value - start) / 100).toBeCloseTo(11, 1);
+                expect(parameters[3].value / 100).toBeCloseTo(6, 0);
+                expect([count, freeCount]).toEqual([24, 4]);
+                expect(detail(widget, "Model")).toMatch(/^Gaussian\. 24 times/);
+
+                const [{points}] = widget.modelLines;
+                expect([points[0].x, points.at(-1)!.x]).toEqual([start, start + 2300]);
+                expect(Math.max(...points.map(({y}) => y))).toBeCloseTo(0.012, 3);
+                const rows = rowsOf(widget);
+                const [model, residual, value] = ["model", "residual", "value"].map(name => rows[0].indexOf(name));
+                expect(Number(rows[12][model]) + Number(rows[12][residual])).toBeCloseTo(Number(rows[12][value]), 12);
+                expect(Math.abs(Number(rows[12][residual]))).toBeLessThan(0.0005);
+                expect(widget.residuals[0].points.map(({y}) => y)).toEqual(rows.slice(1).map(row => Number(row[residual])));
+                expect(widget.tableOf(curve)).toContain("# Fitted model: Gaussian\n# Fitted model: Constant (Jy): 0.0020");
+                widget.setValueScale(LightCurveScale.Logarithmic);
+                expect(widget.residuals[0].points[11].y).toBeCloseTo(1, 1);
+            });
+
+            test("never shows a result of other points, and uses only the times in the view", async () => {
+                const {widget, curve} = await openFit();
+                const [band] = widget.bands;
+                curve.fit.setModel("constant");
+                const all = await fitted(widget);
+                // The old result is gone at once, not after the next fit.
+                widget.toggleHidden(curve.samples[11]);
+                expect([widget.fitOf(curve, band), widget.modelLines]).toEqual([undefined, []]);
+                expect((await fitted(widget)).count).toBe(23);
+                const start = curve.samples[0].element.mjdUtc!;
+                widget.setZoom({xMin: start - 50, xMax: start + 450});
+                expect(widget.fitOf(curve, band)).toBeUndefined();
+                const some = await fitted(widget);
+                expect([some.count, widget.fitInputOf(curve, band)?.total]).toEqual([5, 23]);
+                expect(some.parameters[0].value).toBeLessThan(all.parameters[0].value);
+                widget.setZoom({xMin: start - 50, xMax: start + 150});
+                widget.updateFits();
+                await rs.waitFor(() => expect(widget.fitWarningsOf(curve, band)).toEqual(["This model needs at least 3 times. The curve has 2 in the view."]));
+                // The vertical zoom and the look of the points change nothing.
+                widget.setZoom({});
+                await fitted(widget);
+                widget.setZoom({yMin: 0, yMax: 1});
+                widget.setPointSize(5);
+                expect(widget.isFitNeeded).toBe(false);
+                // While the curve is measured again, there is no model.
+                curve.set({fitRadius: 2});
+                curve.update();
+                expect([widget.fitOf(curve, band), widget.isFitNeeded]).toEqual([undefined, false]);
+            });
+
+            test("a late answer for old points is dropped", async () => {
+                const {widget, curve} = await openFit();
+                curve.fit.setModel("constant");
+                widget.updateFits();
+                widget.toggleHidden(curve.samples[11]);
+                widget.updateFits();
+                await rs.waitFor(() => expect(widget.fitOf(curve, widget.bands[0])?.count).toBe(23));
+            });
+
+            test("starts from the table, keeps fixed values, and goes back to automatic ones", async () => {
+                const {widget, curve} = await openFit();
+                const {fit} = curve;
+                const [{key}] = widget.bands;
+                const input = () => widget.fitInputOf(curve, widget.bands[0]);
+                fit.setModel("gaussian");
+                const free = await fitted(widget);
+                fit.edit(key, 0, {value: 0.001, isFixed: true});
+                expect([fit.hasEdits(key), fit.parametersOf(key, input())[0], widget.isFitNeeded]).toEqual([true, {value: 0.001, isFixed: true}, false]);
+                fit.fitFromTable(key, input()!);
+                const fixed = await fitted(widget);
+                expect([fixed.parameters[0], fixed.freeCount, fit.hasEdits(key)]).toEqual([{value: 0.001, error: undefined, state: "fixed"}, 3, false]);
+                expect(fixed.parameters[3].value).toBeGreaterThan(free.parameters[3].value);
+
+                const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId});
+                expect(saved.curves![0].fit).toMatchObject({model: "gaussian", unit: "Jy", bandFits: [{band: key, parameters: [{name: "constant", value: 0.001, fixed: true}, {name: "amplitude"}, {name: "center"}, {name: "fwhm"}]}]});
+                expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
+
+                fit.fitAutomatically(key, input()!);
+                expect((await fitted(widget)).parameters[0].state).toBe("fixed");
+                fit.edit(key, 0, {isFixed: false});
+                fit.fitFromTable(key, input()!);
+                await fitted(widget);
+                fit.fitAutomatically(key, input()!);
+                expect(await fitted(widget)).toEqual(free);
+            });
+
+            test("a workspace brings back the model with the same result", async () => {
+                const {widget, curve} = await openFit();
+                const [{key}] = widget.bands;
+                curve.fit.setModel("polynomial", 3);
+                await fitted(widget);
+                curve.fit.edit(key, 1, {value: 0, isFixed: true});
+                curve.fit.fitFromTable(key, widget.fitInputOf(curve, widget.bands[0])!);
+                const result = await fitted(widget);
+                curve.fit.toggleShown();
+                widget.setHasResiduals(false);
+                const saved = widget.toWorkspaceConfig({imageIdOf: fileId => fileId});
+                expect(saved).toMatchObject({residualsVisible: false, curves: [{fit: {model: "polynomial", degree: 3, visible: false}}]});
+                expect(validate("workspace_schema_100", "plot-widget-config", {type: "light-curve", ...saved})).toBeNull();
+
+                const ids = {fileIdOf: (imageId: number) => imageId, regionIdOf: (_: unknown, regionId: number) => regionId, wasActiveImageRestored: () => true};
+                const restored = new LightCurveWidgetStore();
+                restored.applyWorkspaceBinding(saved, ids);
+                restored.applyWorkspaceConfig(saved, ids);
+                expect(restored.toWorkspaceConfig({imageIdOf: fileId => fileId})).toEqual(saved);
+                const [copy] = restored.curves;
+                copy.fit.update(new Map([[key, {...widget.fitInputOf(curve, widget.bands[0])!}]]));
+                const input = (copy.fit as any).outcomes.get(key).input;
+                await rs.waitFor(() => expect(copy.fit.resultOf(key, input)).toEqual(result));
+                // A model of a later version
+                copy.fit.applyWorkspace({model: "bazin"});
+                expect(copy.fit.model).toBeUndefined();
+            });
+
+            test("values without errors have the errors of the parameters from their scatter", async () => {
+                const values = gaussian.map(value => source(value, null as any));
+                const {widget, curve} = open(values);
+                await finish();
+                curve.fit.setModel("gaussian");
+                const {chance, parameters} = await fitted(widget);
+                expect([chance, parameters[1].error! > 0]).toEqual([undefined, true]);
+            });
+        });
+
         test("a short name of a curve has the region, and what differs from the other curves", () => {
             const {widget, curve} = open([source(1)]);
             widget.addCurve();

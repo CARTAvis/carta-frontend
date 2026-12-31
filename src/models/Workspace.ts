@@ -958,6 +958,26 @@ export interface WorkspaceLightCurve {
     backgroundFitted?: boolean;
     /** Whether the position of the source is found from the images. If not, it is the center of the region. The default is true. */
     positionFitted?: boolean;
+    fit?: WorkspaceLightCurveFit;
+}
+
+/** The model that is fitted to a curve. The results are not saved, because the fit runs again from these values. */
+export interface WorkspaceLightCurveFit {
+    model: string;
+    /** Of a polynomial */
+    degree?: number;
+    /** The default is true. */
+    visible?: boolean;
+    /** The unit of the values of the curve, without a prefix. The parameters do not count for values in another unit. */
+    unit?: string;
+    /** The values that the user gave, for each band by its key as in `hiddenBands`, or `"all"` for a curve without bands */
+    bandFits?: {
+        band: string;
+        /** The time that the parameters count from */
+        referenceMjdUtc: number;
+        /** Times are MJD in UTC, and durations are in days. */
+        parameters: {name: string; value: number; fixed?: boolean}[];
+    }[];
 }
 
 /** The ends of the Y axis that the user typed. One that is left out is automatic. */
@@ -979,6 +999,8 @@ export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     /** The errors of the calibration of single images, in percent of the value */
     imageCalibrations?: {imageId: number; percent: number}[];
     valueLimits?: WorkspaceLightCurveLimits;
+    /** Whether the differences from the fitted models are drawn below the plot. The default is true. */
+    residualsVisible?: boolean;
     /** What divides the curves into bands: the frequency or the filter, nothing, or a keyword of the header. The default is "automatic". */
     bandMode?: "automatic" | "none" | "keyword";
     bandKeyword?: string;

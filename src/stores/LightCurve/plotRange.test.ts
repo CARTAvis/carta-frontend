@@ -76,25 +76,25 @@ describe("nearestPoint", () => {
     ];
 
     test("uses the distance on the screen in both directions", () => {
-        expect(nearestPoint(points, 51, 800, range, 100, 100)).toBe(points[1]);
-        expect(nearestPoint(points, 53, 0, range, 100, 100)).toBe(points[2]);
+        expect(nearestPoint(points, 51, 800, range, 100, 100)?.point).toBe(points[1]);
+        expect(nearestPoint(points, 53, 0, range, 100, 100)?.point).toBe(points[2]);
         // In a high plot, the vertical distance counts more.
         const pair = [
             {x: 40, y: 500},
             {x: 50, y: 600}
         ];
-        expect(nearestPoint(pair, 50, 500, range, 1000, 100)).toBe(pair[1]);
-        expect(nearestPoint(pair, 50, 500, range, 100, 1000)).toBe(pair[0]);
+        expect(nearestPoint(pair, 50, 500, range, 1000, 100)?.point).toBe(pair[1]);
+        expect(nearestPoint(pair, 50, 500, range, 100, 1000)?.point).toBe(pair[0]);
     });
 
     test("uses the distance on a logarithmic axis, without the values that it does not show", () => {
-        expect(nearestPoint(points, 50, 90, range, 100, 100, true)).toBe(points[0]);
-        expect(nearestPoint(points, 50, 100, range, 100, 100, true)).toBe(points[1]);
-        expect(nearestPoint(points, 52, 1, range, 100, 100, true)).toBe(points[0]);
+        expect(nearestPoint(points, 50, 90, range, 100, 100, true)?.point).toBe(points[0]);
+        expect(nearestPoint(points, 50, 100, range, 100, 100, true)?.point).toBe(points[1]);
+        expect(nearestPoint(points, 52, 1, range, 100, 100, true)?.point).toBe(points[0]);
     });
 
     test("uses only the horizontal distance without y", () => {
-        expect(nearestPoint(points, 53, undefined, range, 100, 100)).toBe(points[2]);
+        expect(nearestPoint(points, 53, undefined, range, 100, 100)).toEqual({point: points[2], distance: 1});
         expect(nearestPoint([], 53, undefined, range, 100, 100)).toBeUndefined();
     });
 });

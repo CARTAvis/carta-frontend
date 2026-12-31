@@ -1,0 +1,8 @@
+export type {CurveFitAnswer, CurveFitRequest, CurveFitResult, CurveModel, FittedNumber} from "./curve_fit";
+export {curveValues, NUMBERS_PER_TIME} from "./curve_fit";
+export {onReady} from "./module";
+
+/** Starts a worker that analyses light curves. It answers in the order of the messages. */
+export function startAnalysisWorker(): Worker {
+    return new Worker(new URL("./analysisWorker.ts", import.meta.url));
+}

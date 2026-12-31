@@ -25,9 +25,7 @@ export default defineConfig({
     tools: {
         // An alias cannot replace these modules, because their paths in tsconfig.json come first
         rspack: (_config, {appendPlugins, rspack}) =>
-            appendPlugins(
-                ["ast_wrapper", "carta_computation", "gsl_wrapper", "zfp_wrapper"].map(name => new rspack.NormalModuleReplacementPlugin(new RegExp(`^${name}$`), fromRoot(`src/__mocks__/${name}.js`)))
-            )
+            appendPlugins(["analysis_wrapper", "ast_wrapper", "carta_computation", "gsl_wrapper", "zfp_wrapper"].map(name => new rspack.NormalModuleReplacementPlugin(new RegExp(`^${name}$`), fromRoot(`src/__mocks__/${name}.js`))))
     },
     resolve: {
         alias: {

@@ -1,0 +1,84 @@
+import type {CurveFitResult, FittedNumber} from "analysis_wrapper";
+
+import {derivedRows, numberText, reportOf, shortResult, statisticsText, warningsOfFit} from "./fitText";
+
+const MJY = {unit: "mJy", factor: 1000};
+const MakeNumber = (value: number, error?: number, state: FittedNumber["state"] = "free"): FittedNumber => ({value, error, state});
+const MakeResult = (change: Partial<CurveFitResult>): CurveFitResult => ({
+    parameters: [],
+    derived: [],
+    reference: 58600,
+    chiSquared: 40,
+    count: 46,
+    freeCount: 5,
+    chance: 0.5,
+    errorScale: 1,
+    bic: 60,
+    hasConverged: true,
+    isNarrow: false,
+    isNearlyStraight: false,
+    isRiseUnresolved: false,
+    ...change
+});
+
+test("the short result has the unit of the plot, and a time as MJD", () => {
+    const gaussian = MakeResult({parameters: [MakeNumber(0, 1e-5), MakeNumber(0.00814, 0.00014), MakeNumber(58617.8612, 0.32), MakeNumber(12.34, 0.56)]});
+    expect(shortResult("gaussian", 2, gaussian, MJY)).toBe("peak at MJD 58617.86 ± 0.32 · FWHM 12.34 ± 0.56 d");
+    expect(shortResult("gaussian", 2, gaussian, MJY, true)).toBe("peak at MJD 58617.86");
+    expect(shortResult("line", 2, MakeResult({parameters: [MakeNumber(0.004, 1e-5), MakeNumber(-1.234e-4, 2e-6)], derived: [MakeNumber(-0.03, 0.001)]}), MJY)).toBe("slope -0.1234 ± 0.0020 mJy/d");
+    const parabola = (...derived: FittedNumber[]) => shortResult("polynomial", 2, MakeResult({parameters: [1, 1, 1].map(value => MakeNumber(value)), derived}), MJY);
+    const none = MakeNumber(NaN);
+    expect(parabola(MakeNumber(58618.8, 0.2), MakeNumber(0.0081, 0.0001), none, none)).toBe("maximum 8.10 ± 0.10 mJy at MJD 58618.80 ± 0.20");
+    expect(parabola(none, none, MakeNumber(58618.8, 0.2), MakeNumber(0.0081, 0.0001))).toMatch(/^minimum 8\.10/);
+    expect(parabola(none, none, none, none)).toBe("degree 2");
+});
+
+test("χ² is only for values with errors", () => {
+    expect(statisticsText(MakeResult({chiSquared: 857.4}))).toBe("χ² = 857 for 46 points and 5 parameters: ratio 20.9");
+    expect(statisticsText(MakeResult({chance: undefined, freeCount: 1}))).toBe("46 points and 1 parameter");
+});
+
+test("warns of a model that does not follow the points, and of errors that are too large", () => {
+    const of = (change: Partial<CurveFitResult>) => warningsOfFit(MakeResult(change), 46, false);
+    expect(of({})).toEqual([]);
+    expect(of({chiSquared: 857.4, chance: 1e-150, errorScale: 4.57})).toEqual(["The model does not follow the points within their errors (ratio 20.9, expected about 1). The errors are multiplied by 4.6, but they can still be too small."]);
+    expect(of({chance: 0.9999})[0]).toMatch(/closer to the model/);
+    expect(of({hasConverged: false, isNarrow: true, isNearlyStraight: true, isRiseUnresolved: true})).toHaveLength(4);
+    expect(warningsOfFit({refusal: "few-times", least: 6}, 4, false)).toEqual(["This model needs at least 6 times. The curve has 4."]);
+    expect(warningsOfFit({refusal: "degree"}, 4, false)).toEqual(["The degree is too high for these times."]);
+});
+
+test("the report has each number with its unit, and says which ones have no error", () => {
+    const flare = MakeResult({
+        parameters: [MakeNumber(0.001, 1e-4), MakeNumber(0.02, 1e-3), MakeNumber(58600.5, 0.1), MakeNumber(0.25, undefined, "fixed"), MakeNumber(12, undefined, "limit")],
+        derived: [MakeNumber(8.5, 0.5), MakeNumber(0.245, 0.01)]
+    });
+    expect(reportOf("flare", 2, flare, MJY)).toEqual([
+        "Flare",
+        "Constant (mJy): 1.00 ± 0.10",
+        "Amplitude (mJy): 20.0 ± 1.0",
+        "Time of peak (MJD): 58600.50 ± 0.10",
+        "Rise time (d): 0.25 (fixed)",
+        "Decay time (d): 12 (at limit)",
+        "Width at half height (d): 8.50 ± 0.50",
+        "Area (mJy d): 245 ± 10",
+        "χ² = 40 for 46 points and 5 parameters: ratio 1.0"
+    ]);
+    expect(reportOf("polynomial", 2, MakeResult({parameters: [MakeNumber(1, 0.1), MakeNumber(1, 0.1), MakeNumber(1, 0.1)], derived: [NaN, NaN, NaN, NaN].map(value => MakeNumber(value))}), {unit: "K", factor: 1})).toEqual([
+        "Polynomial, degree 2",
+        "Value at the reference time (K): 1.00 ± 0.10",
+        "Coefficient 1 (K/d): 1.00 ± 0.10",
+        "Coefficient 2 (K/d²): 1.00 ± 0.10",
+        "Reference time (MJD): 58600.00000",
+        expect.stringMatching(/^χ²/)
+    ]);
+});
+
+test("the change of a line is for a year, or for a day if it is fast", () => {
+    const textOf = (rate: number) => {
+        const [{info, number}] = derivedRows("line", MakeResult({derived: [MakeNumber(rate, rate / 10)]}));
+        return `${numberText(info, number, MJY)} ${info.kind}`;
+    };
+    expect(textOf(0.0004)).toBe("14.6 ± 1.5 yearly-change");
+    expect(textOf(0.05)).toBe("5.00 ± 0.50 daily-change");
+});

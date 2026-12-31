@@ -63,8 +63,8 @@ export function withLimits(range: PlotRange, {min, max}: {min?: number; max?: nu
     return min === undefined ? {...range, yMin: far(yMax, -1), yMax} : {...range, yMin, yMax: far(yMin, 1)};
 }
 
-/** Returns the point that is nearest to a place in a plot of `width` by `height` pixels, on the screen. Without `y`, only the horizontal distance counts. */
-export function nearestPoint<T extends {x: number; y: number}>(points: readonly T[], x: number, y: number | undefined, range: PlotRange, width: number, height: number, isLogY = false): T | undefined {
+/** Returns the point that is nearest to a place in a plot of `width` by `height` pixels, on the screen, and its distance in pixels. Without `y`, only the horizontal distance counts. */
+export function nearestPoint<T extends {x: number; y: number}>(points: Iterable<T>, x: number, y: number | undefined, range: PlotRange, width: number, height: number, isLogY = false): {point: T; distance: number} | undefined {
     const toPosition = (value: number) => (isLogY ? Math.log10(value) : value);
     const scaleX = width / (range.xMax - range.xMin);
     const scaleY = height / (toPosition(range.yMax) - toPosition(range.yMin));
@@ -81,5 +81,5 @@ export function nearestPoint<T extends {x: number; y: number}>(points: readonly 
             shortest = distance;
         }
     }
-    return nearest;
+    return nearest && {point: nearest, distance: shortest};
 }

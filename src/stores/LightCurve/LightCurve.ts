@@ -7,6 +7,7 @@ import {BackendService, IsCancelledRequest} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 
+import {CurveFit} from "./CurveFit";
 import {
     calculationOf,
     canFitPosition,
@@ -65,6 +66,7 @@ export class LightCurve {
     @observable progress: number | undefined = undefined;
     /** Why there is no curve, for the user */
     @observable error: string | undefined = undefined;
+    readonly fit = new CurveFit();
 
     /** By `keyOfElement`. The points of the last request stay until those of the new one come. */
     @observable private readonly measured = observable.map<string, Measured>({}, {deep: false});

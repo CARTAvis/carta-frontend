@@ -135,6 +135,8 @@ export class LinePlotComponentProps {
     multiPlotPropsMap?: Map<string, MultiPlotProps>;
     fullResolutionData?: Point2D[];
     exportCommentsGenerator?: (plotKey: string, plot: MultiPlotProps) => string[] | undefined;
+    /** A low second plot between the plot and its X axis */
+    strip?: PlotContainerProps["strip"];
     /** Saves the table of the plot. Left out for the x and y values */
     exportData?: () => void;
 }

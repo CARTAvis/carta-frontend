@@ -1,4 +1,6 @@
+import {type CurveFitResult, curveValues, NUMBERS_PER_TIME} from "analysis_wrapper";
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {IsoTimePrecision, LineSettings, PlotType, PointShape, RegionId, TimeLabelFormat} from "enums";
@@ -18,6 +20,8 @@ import {
 import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
 import type {FrameStore} from "stores/Frame";
 import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, MAX_BANDS, UNKNOWN_BAND} from "stores/LightCurve/bands";
+import type {FitInput} from "stores/LightCurve/CurveFit";
+import {MODELS, reportOf, warningsOfFit} from "stores/LightCurve/fitText";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {
     DEFAULT_FIT_RADIUS,
@@ -35,7 +39,7 @@ import {
     timesText,
     timeTextOf
 } from "stores/LightCurve/measurement";
-import {type DisplayUnit, displayUnitOf} from "stores/LightCurve/valueText";
+import {type DisplayUnit, displayUnitOf, formatEta} from "stores/LightCurve/valueText";
 import {type MeasuredValue, type Variability, variabilityOf} from "stores/LightCurve/variability";
 import {
     convertMjdUtcToScale,
@@ -86,6 +90,25 @@ export enum BelowLimitStyle {
 }
 
 const CURVE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
+
+export const NO_ERRORS_TEXT = "This method has no errors. The errors of the parameters come from the scatter around the model.";
+
+/** How many pieces the line of a model has */
+const MODEL_STEPS = 1000;
+
+export interface ModelPoint {
+    mjdUtc: number;
+    x: number;
+    y: number;
+}
+
+export interface ModelLine {
+    curve: LightCurve;
+    band: Band;
+    /** Whether the fit did not end, so that the line can be wrong */
+    isPale: boolean;
+    points: ModelPoint[];
+}
 
 export interface LightCurvePlotPoint {
     x: number;
@@ -165,6 +188,10 @@ export class LightCurveWidgetStore
     @observable bandKeyword: string = DEFAULT_BAND_KEYWORD;
     /** The keys of the bands that the user hid, in all curves */
     @observable readonly hiddenBands = observable.set<string>();
+    /** Whether the differences from the models are drawn below the plot */
+    @observable hasResiduals: boolean = true;
+    /** The band whose fit the settings show. Another one is shown if it has no points. */
+    @observable fitBandKey: string | undefined = undefined;
     /** The range that the user zoomed to, in the values of the axes */
     @observable.ref zoom: {xMin?: number; xMax?: number; yMin?: number; yMax?: number} = {};
     private curveCount = 0;
@@ -202,11 +229,20 @@ export class LightCurveWidgetStore
             return;
         }
         curve.cancel();
+        curve.fit.cancel();
         this.curves.splice(index, 1);
         if (this.selectedCurveId === curve.id) {
             this.selectedCurveId = this.curves[Math.max(0, index - 1)].id;
         }
     };
+
+    /** Stops all that the curves calculate. */
+    cancel() {
+        this.curves.forEach(curve => {
+            curve.cancel();
+            curve.fit.cancel();
+        });
+    }
 
     @action selectCurve = (curve: LightCurve) => {
         this.selectedCurveId = curve.id;
@@ -262,6 +298,14 @@ export class LightCurveWidgetStore
         if (!this.hiddenBands.delete(key)) {
             this.hiddenBands.add(key);
         }
+    };
+
+    @action setHasResiduals = (hasResiduals: boolean) => {
+        this.hasResiduals = hasResiduals;
+    };
+
+    @action setFitBand = (key: string) => {
+        this.fitBandKey = key;
     };
 
     get isLogarithmic(): boolean {
@@ -385,7 +429,7 @@ export class LightCurveWidgetStore
     };
 
     toWorkspaceConfig = (ids: WorkspaceIdWriter): WorkspaceLightCurveWidgetConfig => {
-        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted}) => ({
+        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted, fit}) => ({
             ...(regionId > 0 ? {regionId} : {}),
             method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
             coordinate,
@@ -393,7 +437,8 @@ export class LightCurveWidgetStore
             noiseRing: [noiseRing[0], noiseRing[1]] as [number, number],
             ...(nearbyRegionIds.length ? {nearbyRegionIds: Array.from(nearbyRegionIds)} : {}),
             backgroundFitted: isBackgroundFitted,
-            positionFitted: isPositionFitted
+            positionFitted: isPositionFitted,
+            ...(fit.model ? {fit: fit.toWorkspace()} : {})
         }));
         const hiddenTimes = Array.from(this.hiddenKeys).flatMap(key => {
             const [frameId, timeIndex] = key.split(":").map(Number);
@@ -414,6 +459,7 @@ export class LightCurveWidgetStore
             ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
             ...(imageCalibrations.length ? {imageCalibrations} : {}),
             ...(this.typedLimits ? {valueLimits: this.typedLimits} : {}),
+            ...(this.hasResiduals ? {} : {residualsVisible: false}),
             ...(this.bandMode === BandMode.Automatic ? {} : {bandMode: this.bandMode}),
             ...(this.bandMode === BandMode.Keyword ? {bandKeyword: this.bandKeyword} : {}),
             ...(this.hiddenBands.size ? {hiddenBands: Array.from(this.hiddenBands)} : {}),
@@ -427,9 +473,9 @@ export class LightCurveWidgetStore
             return [];
         }
         const problems = new Set<string>();
-        this.curves.forEach(curve => curve.cancel());
+        this.cancel();
         this.curves = [];
-        for (const {regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted} of curves.slice(0, MAX_LIGHT_CURVES)) {
+        for (const {regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted, fit} of curves.slice(0, MAX_LIGHT_CURVES)) {
             const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
             if (regionId !== undefined && restoredId === undefined) {
                 problems.add(REGION_NOT_RESTORED);
@@ -440,24 +486,27 @@ export class LightCurveWidgetStore
             }
             const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
             const fitRadius = IsWithin(savedRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? savedRadius : DEFAULT_FIT_RADIUS;
-            this.curves.push(
-                this.newCurve({
-                    regionId: restoredId ?? RegionId.ACTIVE,
-                    method: entry.method,
-                    ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
-                    ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
-                    fitRadius,
-                    ...(Array.isArray(noiseRing) && noiseRing.length === 2 && isNoiseRing(noiseRing, fitRadius) ? {noiseRing} : {}),
-                    nearbyRegionIds: nearbyIds.filter(id => id !== undefined),
-                    isBackgroundFitted: isBackgroundFitted === true,
-                    isPositionFitted: isPositionFitted !== false
-                })
-            );
+            const curve = this.newCurve({
+                regionId: restoredId ?? RegionId.ACTIVE,
+                method: entry.method,
+                ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
+                ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
+                fitRadius,
+                ...(Array.isArray(noiseRing) && noiseRing.length === 2 && isNoiseRing(noiseRing, fitRadius) ? {noiseRing} : {}),
+                nearbyRegionIds: nearbyIds.filter(id => id !== undefined),
+                isBackgroundFitted: isBackgroundFitted === true,
+                isPositionFitted: isPositionFitted !== false
+            });
+            curve.fit.applyWorkspace(fit);
+            this.curves.push(curve);
         }
         return Array.from(problems);
     };
 
-    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits, bandMode, bandKeyword, hiddenBands}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
+    @action applyWorkspaceConfig = (
+        {selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits, residualsVisible: hasResiduals, bandMode, bandKeyword, hiddenBands}: WorkspaceLightCurveWidgetConfig,
+        ids: WorkspaceIdReader
+    ): string[] => {
         this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
         this.hiddenKeys.clear();
         for (const {imageId, timeIndex} of hiddenTimes ?? []) {
@@ -468,6 +517,7 @@ export class LightCurveWidgetStore
             }
         }
         this.calibrationPercent = IsWithin(calibrationPercent, 0, 100) ? calibrationPercent : undefined;
+        this.hasResiduals = hasResiduals !== false;
         this.bandMode = Object.values(BandMode).find(mode => mode === bandMode) ?? BandMode.Automatic;
         this.bandKeyword = (typeof bandKeyword === "string" && bandKeyword.trim()) || DEFAULT_BAND_KEYWORD;
         this.hiddenBands.replace(Array.isArray(hiddenBands) ? hiddenBands.filter(key => typeof key === "string") : []);
@@ -608,23 +658,24 @@ export class LightCurveWidgetStore
 
     /** Writes a time as the X axis has it. The index says nothing about a time, so its date is written instead. */
     timeTextOf = (element: TimeSeriesElement): string => {
+        return element.mjdUtc === undefined ? timeTextOf(element) : this.dateTextOf(element.mjdUtc, element.isoUtc);
+    };
+
+    /** As `timeTextOf`, for any time */
+    dateTextOf(mjdUtc: number, isoUtc: string): string {
         const {effectiveTimeFormat: format} = this;
-        const {mjdUtc} = element;
-        if (mjdUtc === undefined) {
-            return timeTextOf(element);
-        }
         if (format === LightCurveTimeFormat.Auto || format === LightCurveTimeFormat.Index) {
-            return cutSeconds(element.isoUtc, this.secondDigits).replace("T", " ");
+            return cutSeconds(isoUtc, this.secondDigits).replace("T", " ");
         }
         if (format === LightCurveTimeFormat.Date) {
             const precision = this.isoTimePrecision === IsoTimePrecision.AUTO ? SECOND_PRECISIONS[this.secondDigits] : this.isoTimePrecision;
             const {timeZoneMode, ianaTimeZone, relativeTimeUnit} = this;
-            return formatTimeSeriesTickLabels([{mjdUtc, isoUtc: element.isoUtc}], {timeLabelFormat: TimeLabelFormat.ISO, timeZoneMode, ianaTimeZone, isoTimePrecision: precision, relativeTimeUnit})[0];
+            return formatTimeSeriesTickLabels([{mjdUtc, isoUtc}], {timeLabelFormat: TimeLabelFormat.ISO, timeZoneMode, ianaTimeZone, isoTimePrecision: precision, relativeTimeUnit})[0];
         }
         const position = this.positionOf(mjdUtc, 0);
         const text = position.toFixed(this.timeDigits);
         return format === LightCurveTimeFormat.Relative ? `${position > 0 ? "+" : ""}${text} ${this.relativeUnit.suffix}` : text;
-    };
+    }
 
     /** The marks of an axis of dates. Undefined for numbers */
     @computed get getTimeTicks(): ((min: number, max: number) => {value: number; label: string}[]) | undefined {
@@ -773,12 +824,15 @@ export class LightCurveWidgetStore
         return this.points.get(curve) ?? [];
     }
 
+    /** The calibration cannot make a source that is there vanish, so only the noise counts for a detection. */
+    private isDetected({value, error}: LightCurveSample, curve: LightCurve): boolean {
+        return error === undefined || value === undefined || value >= this.detectionLimit * error || isSigned(curve);
+    }
+
     private findPoints(curve: LightCurve): LightCurvePlotPoint[] {
-        const isCurveSigned = isSigned(curve);
         return this.shownSamplesOf(curve).map(({index, ...sample}) => {
             const {value, error, element} = sample;
-            // The calibration cannot make a source that is there vanish, so only the noise counts for a detection.
-            const isDetected = error === undefined || value >= this.detectionLimit * error || isCurveSigned;
+            const isDetected = this.isDetected(sample, curve);
             const isUpperLimit = !isDetected && this.hasArrows;
             return {
                 x: this.positionOf(element.mjdUtc, index),
@@ -792,10 +846,172 @@ export class LightCurveWidgetStore
         });
     }
 
-    /** How much of the errors comes from the calibration of the images with a value */
-    private get calibrationText(): string {
-        const [low, high] = rangeOf(this.selectedCurve.samples.filter(({value}) => value !== undefined).map(({element}) => this.calibrationOf(element) ?? 0));
-        return high > 0 ? `, and ${low < high ? `${low} to ${high}` : high}% for the calibration` : ". The calibration error is not included.";
+    get hasModel(): boolean {
+        return this.curves.some(({fit}) => fit.model);
+    }
+
+    /** What the fits get: the drawn measurements inside the horizontal zoom, also those below the detection limit with what was measured. There is nothing while a curve is measured. */
+    @computed get fitInputs(): Map<LightCurve, Map<string, FitInput>> {
+        const {xMin = -Infinity, xMax = Infinity} = this.zoom;
+        const inputs = new Map<LightCurve, Map<string, FitInput>>();
+        for (const curve of this.curves) {
+            const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number}>();
+            const samples = curve.fit.model && curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
+            // A value without an error among others with one cannot be weighted, and a warning tells about it.
+            const withErrors = samples.filter(({error}) => !!error);
+            const hasErrors = withErrors.length > 0;
+            const used = samples.some(({isOutdated}) => isOutdated) ? [] : hasErrors ? withErrors : samples;
+            for (const sample of used) {
+                const {value, error, element, index} = sample;
+                const key = this.bandKeyOf(sample);
+                const input = byBand.get(key) ?? {numbers: [], indices: [], total: 0};
+                byBand.set(key, input);
+                input.total++;
+                const x = this.positionOf(element.mjdUtc, index);
+                if (x >= xMin && x <= xMax) {
+                    input.numbers.push(element.mjdUtc!, value, hasErrors ? error! : 0, (this.calibrationOf(element) ?? 0) / 100, element.frame.id);
+                    input.indices.push(index);
+                }
+            }
+            const known = this.knownInputs.get(curve);
+            const ofCurve = new Map(
+                Array.from(byBand, ([key, {numbers, indices, total}]) => {
+                    const input: FitInput = {measured: Float64Array.from(numbers), unit: this.unit, indices, total};
+                    const last = known?.get(key);
+                    return [key, last && isEqual(last, input) ? last : input];
+                })
+            );
+            this.knownInputs.set(curve, ofCurve);
+            inputs.set(curve, ofCurve);
+        }
+        return inputs;
+    }
+
+    /** The same points stay the same object, so that they are not fitted again. */
+    private readonly knownInputs = new WeakMap<LightCurve, Map<string, FitInput>>();
+
+    fitInputOf(curve: LightCurve, {key}: Band): FitInput | undefined {
+        return this.fitInputs.get(curve)?.get(key);
+    }
+
+    /** Whether some fit is for other points or start values than the present ones */
+    get isFitNeeded(): boolean {
+        return this.curves.some(curve => curve.fit.outdatedBands(this.fitInputs.get(curve)!).length > 0);
+    }
+
+    updateFits() {
+        this.curves.forEach(curve => curve.fit.update(this.fitInputs.get(curve)!));
+    }
+
+    /** What the fit of a band found. Undefined if there is no result for the present points */
+    fitOf(curve: LightCurve, band: Band): CurveFitResult | undefined {
+        return curve.fit.resultOf(band.key, this.fitInputOf(curve, band));
+    }
+
+    /** Why a band has no fit, or what can be wrong with it */
+    fitWarningsOf(curve: LightCurve, band: Band): string[] {
+        if (!this.hasDates) {
+            return ["A fit needs the dates of all times."];
+        }
+        const input = this.fitInputOf(curve, band);
+        const {answer, error} = curve.fit.outcomeOf(band.key, input) ?? {};
+        const count = input?.indices.length ?? 0;
+        return error ? [error] : answer ? warningsOfFit(answer, count, count < input!.total) : [];
+    }
+
+    /** The warnings of the fits of all bands. Those without enough times are in one. */
+    private modelWarningsOf(curve: LightCurve): string[] {
+        const {bands} = this;
+        if (bands.length === 1 || !this.hasDates) {
+            return bands.slice(0, 1).flatMap(band => this.fitWarningsOf(curve, band).map(warning => `Model: ${warning}`));
+        }
+        const small: string[] = [];
+        let least = 0;
+        const warnings: string[] = [];
+        for (const band of bands) {
+            const name = `${band.label}${band.unit}`;
+            const answer = curve.fit.outcomeOf(band.key, this.fitInputOf(curve, band))?.answer;
+            if (answer && "refusal" in answer && answer.refusal === "few-times") {
+                small.push(name);
+                ({least} = answer);
+            } else {
+                warnings.push(...this.fitWarningsOf(curve, band).map(warning => `Model of ${name}: ${warning}`));
+            }
+        }
+        return small.length ? [...warnings, `No model of ${small.join(", ")}: it needs at least ${least} times.`] : warnings;
+    }
+
+    /** The values of the model at the times of its fit, with their places on the time axis */
+    private fittedValuesOf(curve: LightCurve, band: Band): {index: number; model: number}[] {
+        const {model, degree} = curve.fit;
+        const input = this.fitInputOf(curve, band);
+        const result = this.fitOf(curve, band);
+        if (!model || !input || !result) {
+            return [];
+        }
+        const times = Float64Array.from(input.indices, (_, i) => input.measured[NUMBERS_PER_TIME * i]);
+        const values = curveValues(model, degree, result, times);
+        return input.indices.map((index, i) => ({index, model: values[i]}));
+    }
+
+    /** The models as they are drawn, in the unit of the curves */
+    @computed get modelLines(): ModelLine[] {
+        return this.curves.flatMap(curve =>
+            curve.fit.isShown
+                ? this.bands.flatMap(band => {
+                      const result = this.fitOf(curve, band);
+                      return result ? [{curve, band, isPale: !result.hasConverged, points: this.modelPointsOf(curve, band, result)}] : [];
+                  })
+                : []
+        );
+    }
+
+    private modelPointsOf(curve: LightCurve, band: Band, result: CurveFitResult): ModelPoint[] {
+        const {model, degree} = curve.fit;
+        const {measured, indices} = this.fitInputOf(curve, band)!;
+        const steps = Array.from({length: MODEL_STEPS + 1}, (_, i) => i / MODEL_STEPS);
+        let places: {mjdUtc: number; x: number}[];
+        if (this.effectiveTimeFormat === LightCurveTimeFormat.Index) {
+            const [first, last] = rangeOf(indices);
+            const {measurableElements} = TimeSeriesStore.Instance;
+            places = steps.map(step => {
+                const x = first + step * (last - first);
+                const [before, after] = [Math.floor(x), Math.ceil(x)].map(index => measurableElements[index].mjdUtc!);
+                return {mjdUtc: before + (x % 1) * (after - before), x};
+            });
+        } else {
+            const [first, last] = rangeOf(indices.map((_, i) => measured[NUMBERS_PER_TIME * i]));
+            // A narrow peak can be between two steps.
+            const peaks = MODELS[model!].parameters(degree).flatMap(({kind}, i) => (kind === "time" ? [result.parameters[i].value] : []));
+            const times = [...steps.map(step => first + step * (last - first)), ...peaks.filter(time => time > first && time < last)].sort((a, b) => a - b);
+            places = times.map(mjdUtc => ({mjdUtc, x: this.positionOf(mjdUtc, 0)}));
+        }
+        const values = curveValues(
+            model!,
+            degree,
+            result,
+            Float64Array.from(places, ({mjdUtc}) => mjdUtc)
+        );
+        return places.map((place, i) => ({...place, y: values[i]}));
+    }
+
+    /** What is left of the measurements without the models: the difference, or on a logarithmic axis the ratio */
+    @computed get residuals(): {curve: LightCurve; band: Band; points: {x: number; y: number; isDetected: boolean}[]}[] {
+        return this.modelLines.map(({curve, band}) => ({
+            curve,
+            band,
+            points: this.fittedValuesOf(curve, band).map(({index, model}) => {
+                const sample = curve.samples[index];
+                const value = sample.value!;
+                return {x: this.positionOf(sample.element.mjdUtc, index), y: this.isLogarithmic ? value / model : value - model, isDetected: this.isDetected(sample, curve)};
+            })
+        }));
+    }
+
+    /** The error of the calibration of the images with a value, such as "5%". Empty without one */
+    calibrationTextOf(curve: LightCurve): string {
+        const [low, high] = rangeOf(curve.samples.filter(({value}) => value !== undefined).map(({element}) => this.calibrationOf(element) ?? 0));
+        return high > 0 ? `${low < high ? `${low} to ${high}` : high}%` : "";
     }
 
     private get bandsText(): string {
@@ -815,7 +1031,11 @@ export class LightCurveWidgetStore
 
     /** How the selected curve is measured: names with their texts */
     @computed get details(): [name: string, text: string][] {
-        const {selectedCurve: curve, detectionLimit, isLogarithmic, hasArrows} = this;
+        return this.detailsOf(this.selectedCurve);
+    }
+
+    private detailsOf(curve: LightCurve): [name: string, text: string][] {
+        const {detectionLimit, isLogarithmic, hasArrows} = this;
         const {method, samples, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, hasPositionChoice, position, region, regionName, polarizationName} = curve;
         if (!region) {
             return [];
@@ -838,7 +1058,8 @@ export class LightCurveWidgetStore
             }
             rows.push(["Beam", "The beam of each image"]);
             rows.push(["Fit", `Within ${fitRadius} beams, ${isBackgroundFitted ? "with a constant background" : "background 0"}`]);
-            rows.push(["Errors", `From the noise at ${noiseRing.join(" to ")} beams${this.calibrationText}`]);
+            const calibration = this.calibrationTextOf(curve);
+            rows.push(["Errors", `From the noise at ${noiseRing.join(" to ")} beams${calibration ? `, and ${calibration} for the calibration` : ". The calibration error is not included."}`]);
         } else {
             rows.push(["Errors", "This method has none."]);
         }
@@ -871,12 +1092,28 @@ export class LightCurveWidgetStore
         if (isPointSource) {
             rows.push(["η", ETA_TEXT]);
         }
+        const fits = this.bands.flatMap(band => {
+            const result = this.fitOf(curve, band);
+            if (!result) {
+                return [];
+            }
+            const name = this.bands.length > 1 ? `${band.label}${band.unit}: ` : "";
+            return `${name}${timesText(result.count)}${result.errorScale > 1 && result.chance !== undefined ? `, errors multiplied by ${formatEta(result.errorScale)}` : ""}.`;
+        });
+        if (curve.fit.model && fits.length) {
+            const errors = isPointSource ? "An error that all images have in common, such as that of the flux scale, is not in the errors of the parameters." : NO_ERRORS_TEXT;
+            rows.push(["Model", [`${MODELS[curve.fit.model].label}.`, ...fits, errors].join(" ")]);
+        }
         return rows;
     }
 
     /** What can make the selected curve wrong or misleading */
     @computed get warnings(): string[] {
-        const {method, samples, position} = this.selectedCurve;
+        return this.warningsOf(this.selectedCurve);
+    }
+
+    private warningsOf(curve: LightCurve): string[] {
+        const {method, samples, position} = curve;
         const measured = samples.filter(({value}) => value !== undefined);
         const warnings: string[] = [];
         const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, this.timeTextOf)));
@@ -907,6 +1144,9 @@ export class LightCurveWidgetStore
                 times => `${times} without a value: ${problem}`
             )
         );
+        if (curve.fit.model) {
+            warnings.push(...this.modelWarningsOf(curve));
+        }
         return warnings;
     }
 
@@ -916,6 +1156,7 @@ export class LightCurveWidgetStore
         // A value from before the last change belongs to another region or other settings.
         const samples = curve.samples.map(sample => (sample.isOutdated ? {element: sample.element, unit: "", problem: "Not measured again yet"} : sample));
         const isPointSource = method === LightCurveMethod.PointSource;
+        const modelValues = new Map(this.bands.flatMap(band => this.fittedValuesOf(curve, band).map(({index, model}): [number, number] => [index, model])));
         const columns: [string, (sample: LightCurveSample, index: number) => string | number | null | undefined][] = [
             ["index", (_, index) => index],
             ["image", ({element}) => element.frame.filename],
@@ -933,6 +1174,12 @@ export class LightCurveWidgetStore
                   ]
                 : []) as [string, (sample: LightCurveSample) => number | undefined][]),
             ["unit", ({unit}) => unit.replace(/\s/g, "")],
+            ...((curve.fit.model
+                ? [
+                      ["model", (_, index) => modelValues.get(index)],
+                      ["residual", ({value}, index) => (value === undefined || !modelValues.has(index) ? undefined : value - modelValues.get(index)!)]
+                  ]
+                : []) as [string, (sample: LightCurveSample, index: number) => number | undefined][]),
             ["hidden", ({element}) => (this.hiddenKeys.has(keyOfElement(element)) ? 1 : 0)],
             ["frequency_hz", ({info}) => info?.frequencyHz],
             ["band", sample => (sample.value === undefined ? undefined : this.bandNameOf(sample))],
@@ -958,7 +1205,12 @@ export class LightCurveWidgetStore
         ];
         const cell = (value: string | number | null | undefined) => (value == null || value === "" ? "N/A" : `${value}`.replace(/[\t\n]/g, " "));
         const region = curve.region?.owner.getRegionProperties(curve.region.region.regionId) ?? [];
-        const comments = [curve.name, ...this.details.map(([name, text]) => `${name}: ${text}`), ...region, ...this.warnings.map(warning => `Warning: ${warning}`)];
+        const fits = this.bands.flatMap(band => {
+            const result = this.fitOf(curve, band);
+            const name = this.bands.length > 1 ? ` of ${band.label}${band.unit}` : "";
+            return result && curve.fit.model ? reportOf(curve.fit.model, curve.fit.degree, result, {unit: this.unit, factor: 1}).map(line => `Fitted model${name}: ${line}`) : [];
+        });
+        const comments = [curve.name, ...this.detailsOf(curve).map(([name, text]) => `${name}: ${text}`), ...region, ...fits, ...this.warningsOf(curve).map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
 }

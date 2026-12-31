@@ -4,6 +4,8 @@ import {InputGroup} from "@blueprintjs/core";
 interface OptionalNumberInputProps {
     /** Undefined for an empty field */
     value: number | undefined;
+    /** How the value is written. Left out for all of its digits */
+    shownText?: string;
     /** What an empty field shows */
     placeholder: string;
     isDisabled: boolean;
@@ -15,8 +17,8 @@ interface OptionalNumberInputProps {
 }
 
 /** A number, or nothing. It counts after Enter or when the field loses the focus. Escape and other text bring the old one back. */
-export const OptionalNumberInputComponent = ({value, placeholder, isDisabled, label, testId, parse, onChange}: OptionalNumberInputProps) => {
-    const saved = value === undefined ? "" : `${value}`;
+export const OptionalNumberInputComponent = ({value, shownText, placeholder, isDisabled, label, testId, parse, onChange}: OptionalNumberInputProps) => {
+    const saved = shownText ?? (value === undefined ? "" : `${value}`);
     // Undefined while the user does not type
     const [typed, setTyped] = React.useState<string>();
 

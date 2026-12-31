@@ -1,4 +1,4 @@
-import {SHAPE_CORNERS} from "components/Shared/LinePlot/PlotContainer/PlotContainerComponent";
+import {SHAPE_CORNERS} from "components/Shared/LinePlot/PlotContainer/pointShapes";
 import {PointShape} from "enums";
 
 /** A point as the plot draws it */

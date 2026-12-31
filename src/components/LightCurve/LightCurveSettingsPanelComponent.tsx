@@ -11,6 +11,7 @@ import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL} from "stores/Widgets";
 
 import {CurveChoiceComponent} from "./CurveChoiceComponent";
+import {LightCurveFitComponent} from "./LightCurveFitComponent";
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
 import {OptionalNumberInputComponent} from "./OptionalNumberInputComponent";
@@ -321,6 +322,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                     <Tab id="plot" title="Plot" panel={plot} data-testid="light-curve-plot-tab" />
                     <Tab id="time-axis" title="Time axis" panel={timeAxis} data-testid="light-curve-time-axis-tab" />
                     <Tab id="times" title="Times" panel={<LightCurveTimesComponent widgetStore={widgetStore} />} data-testid="light-curve-times-tab" />
+                    <Tab id="fit" title="Fit" panel={<LightCurveFitComponent widgetStore={widgetStore} />} data-testid="light-curve-fit-tab" />
                 </Tabs>
             </div>
         );

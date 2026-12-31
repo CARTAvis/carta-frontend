@@ -2,6 +2,9 @@
   "compilerOptions": {
     "target": "es6",
     "paths": {
+      "analysis_wrapper": [
+        "./src/carta_wasm/analysis_wrapper"
+      ],
       "ast_wrapper": [
         "./src/ast_wrapper/index"
       ],

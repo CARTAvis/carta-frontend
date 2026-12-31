@@ -10,6 +10,9 @@ import tinycolor from "tinycolor2";
 import {PlotType, PointShape, TickType} from "enums";
 import {clamp, formatTicks, type NumberFormat, toFixed} from "utilities";
 
+import {createStripPlugin, type PlotStrip} from "./plotStrip";
+import {SHAPE_CORNERS} from "./pointShapes";
+
 Chart.register(Legend, LinearScale, LineElement, LogarithmicScale, PointElement, Annotation);
 
 export class PlotContainerProps {
@@ -59,6 +62,8 @@ export class PlotContainerProps {
     multiPlotPropsMap?: Map<string, MultiPlotProps>;
     shouldAlignChartAreaRight?: boolean;
     extraPluginOptions?: ChartOptions<"scatter">["plugins"];
+    /** A low second plot between the plot and its X axis */
+    strip?: PlotStrip;
 }
 
 /** The errors of all points of one column of pixels */
@@ -96,46 +101,6 @@ export class MultiPlotProps {
 }
 
 type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errorRanges" | "errorColumns" | "upperLimits"> & {pointShape?: PointShape; symbolRadius?: number};
-
-/** The corners of each shape, for a radius of 1. All shapes look about as large as the circle. */
-export const SHAPE_CORNERS: Record<Exclude<PointShape, PointShape.Circle>, [number, number][]> = {
-    [PointShape.Square]: [
-        [-0.88, -0.88],
-        [0.88, -0.88],
-        [0.88, 0.88],
-        [-0.88, 0.88]
-    ],
-    [PointShape.Triangle]: [
-        [0, -1.25],
-        [1.15, 0.85],
-        [-1.15, 0.85]
-    ],
-    [PointShape.Diamond]: [
-        [0, -1.35],
-        [1.35, 0],
-        [0, 1.35],
-        [-1.35, 0]
-    ],
-    [PointShape.Plus]: [
-        [-0.4, -1.2],
-        [0.4, -1.2],
-        [0.4, -0.4],
-        [1.2, -0.4],
-        [1.2, 0.4],
-        [0.4, 0.4],
-        [0.4, 1.2],
-        [-0.4, 1.2],
-        [-0.4, 0.4],
-        [-1.2, 0.4],
-        [-1.2, -0.4],
-        [-0.4, -0.4]
-    ],
-    [PointShape.Star]: Array.from({length: 10}, (_, i) => {
-        const radius = i % 2 ? 0.62 : 1.45;
-        const angle = (i * Math.PI) / 5;
-        return [radius * Math.sin(angle), -radius * Math.cos(angle)];
-    })
-};
 
 /** The length of the arrow of an upper limit, in pixels */
 export const UPPER_LIMIT_LENGTH = 12;
@@ -332,6 +297,7 @@ const SYMBOLS: Plugin = {
 export class PlotContainerComponent extends React.Component<PlotContainerProps> {
     private plotRef: Chart;
     private chartArea: ChartArea;
+    private readonly stripPlugin = createStripPlugin(() => this.props);
 
     // Chart.js 4.5.1 exposes no public setter for the pixel range used by scale conversion.
     // Keep this compatibility workaround isolated so a future Chart.js upgrade has one place to revisit.
@@ -704,6 +670,10 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             return true;
         }
 
+        if (!_.isEqual(props.strip, nextProps.strip)) {
+            return true;
+        }
+
         // Skip any other changes
         return false;
     }
@@ -956,7 +926,8 @@ export class PlotContainerComponent extends React.Component<PlotContainerProps> 
             },
             ISOLATED_SAMPLES,
             ERROR_BARS,
-            SYMBOLS
+            SYMBOLS,
+            this.stripPlugin
         ];
 
         // https://github.com/reactchartjs/react-chartjs-2/issues/734 fixed in v3.1.1
