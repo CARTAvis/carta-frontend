@@ -185,6 +185,13 @@ enum Kelvin {
 }
 
 const Jys = Object.values(Jansky);
+const SUPPORTED_INTENSITY_UNITS_MAP = new Map<IntensityUnitType, string[]>([
+    [IntensityUnitType.Kelvin, Object.values(Kelvin).map(unit => unit.toLowerCase())],
+    [IntensityUnitType.JyBeam, Jys.map(jy => `${jy}/beam`.toLowerCase())],
+    [IntensityUnitType.JySr, Jys.map(jy => `${jy}/sr`.toLowerCase())],
+    [IntensityUnitType.JyArcsec2, Jys.map(jy => `${jy}/arcsec^2`.toLowerCase())],
+    [IntensityUnitType.JyPixel, Jys.map(jy => `${jy}/pixel`.toLowerCase())]
+]);
 const INTENSITY_OPTIONS_MAP = new Map<IntensityUnitType, string[]>([
     [IntensityUnitType.Kelvin, Object.values(Kelvin)],
     [IntensityUnitType.JyBeam, Jys.filter(jy => jy !== Jansky.MJy).map(jy => `${jy}/beam`)],
@@ -194,32 +201,18 @@ const INTENSITY_OPTIONS_MAP = new Map<IntensityUnitType, string[]>([
 ]);
 
 export const FindIntensityUnitType = (unitStr: string): IntensityUnitType => {
-    const lowercaseJyBeam = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.JyBeam)?.map(unit => {
-        return unit.toLowerCase();
-    });
-    const lowercaseJySr = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.JySr)?.map(unit => {
-        return unit.toLowerCase();
-    });
-    const lowercaseJyArcsec2 = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.JyArcsec2)?.map(unit => {
-        return unit.toLowerCase();
-    });
-    const lowercaseJyPixel = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.JyPixel)?.map(unit => {
-        return unit.toLowerCase();
-    });
-    const lowercaseKelvins = INTENSITY_OPTIONS_MAP.get(IntensityUnitType.Kelvin)?.map(unit => {
-        return unit.toLowerCase();
-    });
-    const lowercaseUnitStr = unitStr?.toLowerCase();
+    // The backend sends the unit without the caret
+    const lowercaseUnitStr = unitStr?.toLowerCase().replace("/arcsec2", "/arcsec^2");
 
-    if (lowercaseJyBeam?.includes(lowercaseUnitStr)) {
+    if (SUPPORTED_INTENSITY_UNITS_MAP.get(IntensityUnitType.JyBeam)?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JyBeam;
-    } else if (lowercaseJySr?.includes(lowercaseUnitStr)) {
+    } else if (SUPPORTED_INTENSITY_UNITS_MAP.get(IntensityUnitType.JySr)?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JySr;
-    } else if (lowercaseJyArcsec2?.includes(lowercaseUnitStr)) {
+    } else if (SUPPORTED_INTENSITY_UNITS_MAP.get(IntensityUnitType.JyArcsec2)?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JyArcsec2;
-    } else if (lowercaseJyPixel?.includes(lowercaseUnitStr)) {
+    } else if (SUPPORTED_INTENSITY_UNITS_MAP.get(IntensityUnitType.JyPixel)?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.JyPixel;
-    } else if (lowercaseKelvins?.includes(lowercaseUnitStr)) {
+    } else if (SUPPORTED_INTENSITY_UNITS_MAP.get(IntensityUnitType.Kelvin)?.includes(lowercaseUnitStr)) {
         return IntensityUnitType.Kelvin;
     } else {
         return IntensityUnitType.Unsupported;
@@ -281,19 +274,36 @@ const FindConvertibleIntensityTypes = (config: IntensityConfig): IntensityUnitTy
     return options;
 };
 
+/** Whether two supported intensity units are the same unit, however they are written (such as Jy/arcsec2 and Jy/arcsec^2). */
+const IsSameIntensityUnit = (unitA: string, unitB: string): boolean => {
+    return unitA === unitB || (IsIntensitySupported(unitA) && FindIntensityUnitType(unitA) === FindIntensityUnitType(unitB) && GetUnitScale(unitA) === GetUnitScale(unitB));
+};
+
+/** Get the units that the intensity can be shown in. The native unit is always one of them, as it is written in the header. */
 export const GetIntensityOptions = (config: IntensityConfig): string[] => {
-    const convertibleTypes = FindConvertibleIntensityTypes(config);
-    const supportedOptions: string[] = [];
-    convertibleTypes?.forEach(type => {
-        supportedOptions.push(...(INTENSITY_OPTIONS_MAP.get(type) ?? []));
+    const nativeUnit = config?.nativeIntensityUnit;
+    const nativeType = FindIntensityUnitType(nativeUnit);
+    return FindConvertibleIntensityTypes(config).flatMap(type => {
+        const options = INTENSITY_OPTIONS_MAP.get(type) ?? [];
+        if (type !== nativeType) {
+            return options;
+        }
+        return options.some(option => IsSameIntensityUnit(option, nativeUnit)) ? options.map(option => (IsSameIntensityUnit(option, nativeUnit) ? nativeUnit : option)) : [nativeUnit, ...options];
     });
-    return supportedOptions;
+};
+
+export const FindMatchingIntensityOption = (options: string[], unit: string): string | undefined => {
+    return options.find(option => IsSameIntensityUnit(option, unit));
+};
+
+export const HasIntensityOption = (config: IntensityConfig, unit: string): boolean => {
+    return GetIntensityOptions(config).some(option => IsSameIntensityUnit(option, unit));
 };
 
 export const GetCommonIntensityOptions = (intensityConfigs: IntensityConfig[]): string[] => {
     if ((intensityConfigs as IntensityConfig[]).length !== undefined && intensityConfigs[0]) {
         const intensityOptionsArray = intensityConfigs.map(intensityConfig => GetIntensityOptions(intensityConfig));
-        return intensityOptionsArray.reduce((prevFrameOptions, currentFrameOptions) => prevFrameOptions.filter(option => currentFrameOptions.includes(option)));
+        return intensityOptionsArray.reduce((prevFrameOptions, currentFrameOptions) => prevFrameOptions.filter(option => currentFrameOptions.some(currentOption => IsSameIntensityUnit(option, currentOption))));
     } else {
         return [];
     }

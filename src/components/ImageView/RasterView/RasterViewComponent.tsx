@@ -10,7 +10,7 @@ import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "mode
 import {type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, GetRequiredTiles, GL2, LayerToMip, multiply2D, smoothStep} from "utilities";
+import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, getOwnerWindow, GetRequiredTiles, GL2, LayerToMip, multiply2D, smoothStep} from "utilities";
 
 import "./RasterViewComponent.scss";
 
@@ -30,7 +30,8 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     private sub: Subscription;
     private canvas: HTMLCanvasElement;
     private gl: WebGL2RenderingContext;
-    private updateCanvasFrame: number | undefined;
+    /** The animation frame that waits to draw the canvas, and the window that gives it. */
+    private pendingFrame: {id: number; window: Window} | undefined;
     private static readonly Float32Max = 3.402823466e38;
 
     @observable private channels: number[] | undefined;
@@ -84,20 +85,27 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         if (this.sub) {
             this.sub.unsubscribe();
         }
-        if (this.updateCanvasFrame !== undefined) {
-            cancelAnimationFrame(this.updateCanvasFrame);
-            this.updateCanvasFrame = undefined;
-        }
+        this.cancelCanvasUpdate();
+    }
+
+    private cancelCanvasUpdate() {
+        this.pendingFrame?.window.cancelAnimationFrame(this.pendingFrame.id);
+        this.pendingFrame = undefined;
     }
 
     private scheduleCanvasUpdate = () => {
-        if (this.updateCanvasFrame !== undefined) {
+        // The canvas moves to another window when the image viewer is popped out or put back. The window
+        // it left may be hidden or closed, and never give the frame.
+        const ownerWindow = getOwnerWindow(this.canvas);
+        if (this.pendingFrame?.window === ownerWindow) {
             return;
         }
-        this.updateCanvasFrame = requestAnimationFrame(() => {
-            this.updateCanvasFrame = undefined;
+        this.cancelCanvasUpdate();
+        const id = ownerWindow.requestAnimationFrame(() => {
+            this.pendingFrame = undefined;
             this.updateCanvas();
         });
+        this.pendingFrame = {id, window: ownerWindow};
     };
 
     private renderMultipleCanvas = (frame: FrameStore) => {

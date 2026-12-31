@@ -86,7 +86,7 @@ import {
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
-import {HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
+import {AUTO_HISTOGRAM_CONFIG_KEY, getHistogramConfigKey, HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {type WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
@@ -94,6 +94,7 @@ import {type WorkspaceLeftOutItems, type WorkspaceRepointedSources, WorkspaceRes
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
     Distinct,
+    downloadBlob,
     exportScreenshot,
     getColorForTheme,
     getExportFileName,
@@ -132,6 +133,8 @@ interface ChannelUpdate {
 
 const IMPORT_REGION_BATCH_SIZE = 1000;
 const EXPORT_IMAGE_DELAY = 500;
+// The longest wait for vector overlays in an image export, in ms. The backend sends no data when it cannot compute an overlay.
+const VECTOR_OVERLAY_TIMEOUT = 60000;
 export const PREVIEW_PV_FILEID = -2;
 
 export function scaleZoomForImageRatio(frame: Pick<FrameStore, "effectiveZoomLevel" | "isAxisZoomable" | "zoomLevel">, imageRatioScale: number): Point2D {
@@ -318,7 +321,8 @@ export class AppStore {
     @observable spatialProfiles: Map<string, SpatialProfileStore> = new Map();
     @observable spectralProfiles: Map<FileId, ObservableMap<RegionId, SpectralProfileStore>> = new Map();
     @observable regionStats: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>> = new Map();
-    @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>> = new Map();
+    /** The histograms by file ID, region ID, Stokes and the key of their configuration. Widgets can ask for several configurations of one region. */
+    @observable regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>>> = new Map();
     @observable regionClipboard: RegionClipboardData | null = null;
 
     // Reference images
@@ -1293,7 +1297,7 @@ export class AppStore {
                 // that did not go through leaves the image loaded, and a workspace saved afterwards
                 // still has to be able to name it.
                 WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Image, fileId);
-                frame.clearSpatialReference();
+                frame.clearSpatialReference(false);
                 frame.clearSpectralReference();
                 frame.clearContours(false);
                 const removedIndex = this.frames.indexOf(frame);
@@ -1999,7 +2003,8 @@ export class AppStore {
         const frame = this.getFrame(fileId);
         if (frame && frame.requestingPVProgress < 1.0) {
             this.backendService.cancelRequestingPV(fileId);
-            if (previewId && this.backendService.stopPvPreview(previewId)) {
+            // The ID of the first preview is 0.
+            if (previewId !== undefined && isFinite(previewId) && this.backendService.stopPvPreview(previewId)) {
                 frame.resetPvRequestState();
             }
         }
@@ -2395,7 +2400,7 @@ export class AppStore {
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
         this.spectralProfiles = new Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>();
         this.regionStats = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>>();
-        this.regionHistograms = new Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>>();
+        this.regionHistograms = new Map<number, ObservableMap<number, ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>>>();
         this.pendingChannelHistograms = new Map<string, CARTA.RegionHistogramData.$Properties>();
         this.initRequirements();
         this.shouldMatchMoment = true;
@@ -2457,6 +2462,7 @@ export class AppStore {
                     break;
                 case ConnectionStatus.CLOSED:
                     this.catalogStore?.resetRequests("The server connection was lost while restoring catalog data");
+                    this.stopLoadingVectorOverlays();
                     if (this.previousConnectionStatus === ConnectionStatus.ACTIVE || this.previousConnectionStatus === ConnectionStatus.PENDING) {
                         AppToaster.show(ErrorToast("Disconnected from server"));
                         this.alertStore
@@ -2733,18 +2739,24 @@ export class AppStore {
 
         let frameHistogramMap = this.regionHistograms.get(regionHistogramData.fileId);
         if (!frameHistogramMap) {
-            frameHistogramMap = new ObservableMap<number, ObservableMap<number, CARTA.RegionHistogramData.$Properties>>();
+            frameHistogramMap = new ObservableMap<number, ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>>();
             this.regionHistograms.set(regionHistogramData.fileId, frameHistogramMap);
         }
 
         let regionHistogramMap = frameHistogramMap.get(regionHistogramData.regionId);
 
         if (!regionHistogramMap) {
-            regionHistogramMap = new ObservableMap<number, CARTA.RegionHistogramData.$Properties>();
+            regionHistogramMap = new ObservableMap<number, ObservableMap<string, CARTA.RegionHistogramData.$Properties>>();
             frameHistogramMap.set(regionHistogramData.regionId, regionHistogramMap);
         }
 
-        regionHistogramMap.set(regionHistogramData.stokes, regionHistogramData);
+        let configHistogramMap = regionHistogramMap.get(regionHistogramData.stokes);
+        if (!configHistogramMap) {
+            configHistogramMap = new ObservableMap<string, CARTA.RegionHistogramData.$Properties>();
+            regionHistogramMap.set(regionHistogramData.stokes, configHistogramMap);
+        }
+
+        configHistogramMap.set(getHistogramConfigKey(regionHistogramData.config), regionHistogramData);
         // TODO: update histograms directly if the image is not active!
 
         // Add histogram to pending histogram list
@@ -2928,6 +2940,8 @@ export class AppStore {
         }
     };
 
+    @action private stopLoadingVectorOverlays = () => this.frames.forEach(frame => frame.vectorOverlayStore.stopLoading());
+
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
             const errorMessage = errorData.message || "The server reported an error while restoring catalog data";
@@ -2942,6 +2956,10 @@ export class AppStore {
                 if (Number.isInteger(catalogFileId) && catalogFileId >= 0) {
                     this.catalogStore.failRequest(catalogFileId, errorMessage);
                 }
+            }
+            // This error does not name the image, so it is only clear which overlay failed when one is loading
+            if (errorData.tags?.includes("vector field") && this.frames.filter(frame => frame.vectorOverlayStore.isLoading).length === 1) {
+                this.stopLoadingVectorOverlays();
             }
             const logEntry: LogEntry = {
                 level: errorData.severity,
@@ -2987,18 +3005,17 @@ export class AppStore {
         const images: CARTA.ImageProperties.$Properties[] = this.frames.map(frame => {
             const info = frame.frameInfo;
 
-            let regions = new Map<string, CARTA.RegionInfo.$Properties>();
-            // Spatially matched images don't have their own regions
-            if (!frame.spatialReference) {
-                regions = new Map<string, CARTA.RegionInfo.$Properties>();
-
-                for (const region of frame.regionSet.regions) {
-                    regions.set(region.regionId.toFixed(), {
-                        regionType: region.regionType,
-                        controlPoints: region.controlPoints,
-                        rotation: region.rotation
-                    });
+            // A matched image keeps its hidden regions. Its visible regions resume on the reference.
+            const regions = new Map<string, CARTA.RegionInfo.$Properties>();
+            for (const region of frame.frameRegionSet.regions) {
+                if (frame.spatialReference && region.regionId <= RegionIdType.CURSOR) {
+                    continue;
                 }
+                regions.set(region.regionId.toFixed(), {
+                    regionType: region.regionType,
+                    controlPoints: region.controlPoints,
+                    rotation: region.rotation
+                });
             }
 
             let contourSettings: CARTA.SetContourParameters.$Properties = {};
@@ -4186,24 +4203,26 @@ export class AppStore {
 
             this.setIsExportingImage(true);
             this.setImageRatio(imageRatio);
-            this.waitForImageData().then(() => {
-                const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
-                if (this.activeFrame) {
-                    const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
-                    if (composedCanvas) {
-                        composedCanvas.toBlob(blob => {
-                            if (blob) {
-                                const link = document.createElement("a") as HTMLAnchorElement;
-                                const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
-                                link.download = `${getExportFileName(joinedNames, "image")}.png`;
-                                link.href = URL.createObjectURL(blob);
-                                link.dispatchEvent(new MouseEvent("click"));
-                            }
-                        }, "image/png");
+            this.waitForImageData()
+                .then(() => {
+                    const backgroundColor = this.preferenceStore.hasTransparentImageBackground ? "rgba(255, 255, 255, 0)" : this.isDarkTheme ? "rgba(0, 0, 0, 1)" : Colors.WHITE;
+                    if (this.activeFrame) {
+                        const composedCanvas = getImageViewCanvas(this.activeFrame.overlayStore.padding, this.overlaySettings.colorbar.position, backgroundColor);
+                        if (composedCanvas) {
+                            composedCanvas.toBlob(blob => {
+                                if (blob) {
+                                    const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
+                                    downloadBlob(blob, `${getExportFileName(joinedNames, "image")}.png`);
+                                }
+                            }, "image/png");
+                        }
                     }
-                }
-                this.setIsExportingImage(false);
-            });
+                })
+                .catch(err => console.error(err))
+                .finally(() => {
+                    this.setIsExportingImage(false);
+                    this.resetImageRatio();
+                });
         }
     };
 
@@ -4243,35 +4262,28 @@ export class AppStore {
         });
     }
 
-    // Waits for image data to be ready. This consists of three steps:
+    // Waits for image data to be ready. This consists of four steps:
     // 1. Wait 500 ms to allow other commands that may request new data to execute
     // 2. Use a MobX "when" to wait until no tiles or contours are required
-    // 3. Use a MobX "when" to wait for re-rendering of raster and contour canvas
+    // 3. Use a MobX "when" to wait for the vector overlays that are shown, including those of matched images
+    // 4. Use a MobX "when" to wait for re-rendering of raster, contour and vector overlay canvas
     waitForImageData = async () => {
         await this.delay(500);
-        return new Promise<void>(resolve => {
-            when(
-                () => {
-                    const isLoadingTiles = this.tileService.remainingTiles > 0;
-                    let isLoadingContours = false;
-                    for (const frame of this.imageViewConfigStore.visibleFrames) {
-                        if (frame.contourProgress >= 0 && frame.contourProgress < 1) {
-                            isLoadingContours = true;
-                            break;
-                        }
-                    }
-                    return !isLoadingTiles && !isLoadingContours;
-                },
-                () => {
-                    this.setIsCanvasUpdated(false);
-                    this.setCanvasUpdated();
-                    when(
-                        () => this.isCanvasUpdated,
-                        async () => resolve()
-                    );
-                }
-            );
+        await when(() => {
+            const isLoadingTiles = this.tileService.remainingTiles > 0;
+            const isLoadingContours = this.imageViewConfigStore.visibleFrames.some(frame => frame.contourProgress >= 0 && frame.contourProgress < 1);
+            return !isLoadingTiles && !isLoadingContours;
         });
+        const shownOverlays = () => [...this.vectorOverlayFrames.values()].flat().map(frame => frame.vectorOverlayStore);
+        try {
+            await when(() => !shownOverlays().some(overlay => overlay.isLoading), {timeout: VECTOR_OVERLAY_TIMEOUT});
+        } catch {
+            AppToaster.show(WarningToast("The vector overlay did not load in time. The image is exported without waiting for it."));
+            shownOverlays().forEach(overlay => overlay.stopLoading());
+        }
+        this.setIsCanvasUpdated(false);
+        this.setCanvasUpdated();
+        await when(() => this.isCanvasUpdated);
     };
 
     setCanvasUpdated = () => {
@@ -4340,8 +4352,63 @@ export class AppStore {
         if (diffList.length) {
             for (const requirements of diffList) {
                 this.backendService.setHistogramRequirements(requirements);
+                this.removeUnrequiredHistograms(requirements);
             }
         }
+    }
+
+    /**
+     * Removes the histograms that no widget asks for any more. The backend does not update them, so a
+     * widget that asks for one later would show the channel or the region that it was made for. The
+     * backend always updates the automatic histogram of an image.
+     */
+    @action private removeUnrequiredHistograms({fileId, regionId, histograms}: CARTA.SetHistogramRequirements) {
+        const regionMap = this.regionHistograms.get(fileId)?.get(regionId);
+        if (!regionMap) {
+            return;
+        }
+        const frame = this.getFrame(fileId);
+        if (!frame) {
+            const requiredKeys = new Set(histograms.map(getHistogramConfigKey));
+            if (regionId === RegionIdType.IMAGE) {
+                requiredKeys.add(AUTO_HISTOGRAM_CONFIG_KEY);
+            }
+            regionMap.forEach(configHistogramMap => {
+                for (const key of [...configHistogramMap.keys()]) {
+                    if (!requiredKeys.has(key)) {
+                        configHistogramMap.delete(key);
+                    }
+                }
+            });
+            return;
+        }
+        const requiredKeysByStokes = new Map<number, Set<string>>();
+        const addRequired = (stokes: number, key: string) => {
+            let keys = requiredKeysByStokes.get(stokes);
+            if (!keys) {
+                keys = new Set<string>();
+                requiredKeysByStokes.set(stokes, keys);
+            }
+            keys.add(key);
+        };
+        for (const histogram of histograms) {
+            const coordinate = histogram.coordinate ?? "z";
+            const stokesIndex = frame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
+            const mappedStokes = stokesIndex >= frame.frameInfo.fileInfoExtended.stokes ? frame.polarizations[stokesIndex] : stokesIndex;
+            const stokes = mappedStokes === -1 ? frame.requiredStokes : mappedStokes;
+            addRequired(stokes, getHistogramConfigKey(histogram));
+        }
+        if (regionId === RegionIdType.IMAGE) {
+            addRequired(frame.requiredStokes, AUTO_HISTOGRAM_CONFIG_KEY);
+        }
+        regionMap.forEach((configHistogramMap, stokes) => {
+            const requiredKeys = requiredKeysByStokes.get(stokes);
+            for (const key of [...configHistogramMap.keys()]) {
+                if (!requiredKeys?.has(key)) {
+                    configHistogramMap.delete(key);
+                }
+            }
+        });
     }
 
     private recalculateSpectralRequirements() {

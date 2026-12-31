@@ -1,4 +1,6 @@
 import {rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
+import {CARTA} from "carta-protobuf";
 
 import {ZoomPoint} from "models/Zoom/ZoomPoint" with {rstest: "importActual"};
 
@@ -83,6 +85,26 @@ describe("RegionViewComponent", () => {
 
     afterEach(() => {
         component.componentWillUnmount();
+    });
+
+    test("listens to drags in the popout window that it moved to when the pointer enters", () => {
+        const popoutWindow = {addEventListener: rs.fn(), removeEventListener: rs.fn()};
+        let ownerWindow: unknown = window;
+        (component as any).stageRef.current.container = () => ({ownerDocument: {defaultView: ownerWindow}});
+        (component as any).syncStage = rs.fn();
+        (component as any).frame.regionSet.regions = [];
+        component.componentDidMount();
+        ownerWindow = popoutWindow;
+
+        const {onPointerEnter} = (component.render() as any).props;
+        onPointerEnter();
+        const added = popoutWindow.addEventListener.mock.calls;
+        expect(added.map(([type]) => type)).toEqual(expect.arrayContaining(["mousemove", "mouseup", "touchmove", "touchend"]));
+
+        // Entering again must not leave each listener there twice.
+        const numAdded = added.length;
+        onPointerEnter();
+        expect(popoutWindow.removeEventListener).toHaveBeenCalledTimes(numAdded);
     });
 
     test("ends the movement of the reference that a drag of a matched image starts", () => {
@@ -376,6 +398,22 @@ describe("RegionComponents", () => {
         expect(new RegionComponents(makeProps(false)).render()).toHaveLength(1);
     });
 
+    test.each([
+        ["point region", CARTA.RegionType.POINT],
+        ["point annotation", CARTA.RegionType.ANNPOINT],
+        ["compass annotation", CARTA.RegionType.ANNCOMPASS],
+        ["ruler annotation", CARTA.RegionType.ANNRULER],
+        ["rectangle", CARTA.RegionType.RECTANGLE],
+        ["line", CARTA.RegionType.LINE]
+    ])("a %s takes the mouse only while no region is created", (_name, regionType) => {
+        const props = makeProps(false);
+        props.regions = [{regionId: 1, regionType}];
+        const isListening = () => (new RegionComponents(props).render() as any)[0].props.listening;
+        expect(isListening()).toBe(true);
+        props.frame.regionSet.mode = RegionMode.CREATING;
+        expect(isListening()).toBe(false);
+    });
+
     test("draws nothing for a closed image", () => {
         expect(new RegionComponents(makeProps(true)).render()).toBeNull();
     });
@@ -416,6 +454,84 @@ describe("RegionViewComponent stretched image resize", () => {
             view.syncStage({x: movement.x + 1, y: movement.y + 1}, zoom);
             expect(origin.x - initial.x).toBeCloseTo((zoom.x * width) / height);
             expect(origin.y - initial.y).toBeCloseTo(-zoom.y);
+        } finally {
+            component.componentWillUnmount();
+        }
+    });
+});
+
+describe("RegionViewComponent matched image outside-sky handling", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    test("zooms the stage around canvas center when wheel cursor cannot map to the spatial reference", () => {
+        const bad = -Number.MAX_VALUE;
+        rs.spyOn(AST, "transformPoint").mockReturnValue({x: bad, y: bad});
+        const viewBox = {xMin: 0, xMax: 800, yMin: 0, yMax: 600, mip: 1};
+        const zoomToPoint = rs.fn();
+        const frame = {
+            aspectRatio: 1,
+            zoomLevel: 1,
+            centerMovement: {x: 0, y: 0},
+            effectiveZoomLevel: {x: 1, y: 1},
+            isAxisZoomable: false,
+            requiredFrameView: viewBox,
+            spatialReference: {effectiveZoomLevel: {x: 1, y: 1}, requiredFrameView: viewBox},
+            spatialTransform: {rotation: 0, scale: 1, transformCoordinate: (p: {x: number; y: number}) => p},
+            spatialTransformAST: 1,
+            regionSet: {mode: RegionMode.MOVING, isLocked: false, regionsAndAnnotationsForRender: [], selectedRegionIds: new Set()},
+            zoomToPoint
+        };
+        const component = new RegionViewComponent({frame, width: 800, height: 600, dragPanningEnabled: true, docked: false, left: 0, top: 0, onClickToCenter: rs.fn()} as any);
+        const stageZoomSpy = rs.spyOn(component, "stageZoomToPoint").mockImplementation(() => {});
+        try {
+            component.handleWheel({evt: {offsetX: 50, offsetY: 50, deltaY: -100, deltaMode: 0, shiftKey: false}} as any);
+            expect(stageZoomSpy).toHaveBeenCalledWith(400, 300, expect.anything());
+        } finally {
+            component.componentWillUnmount();
+        }
+    });
+
+    test("still draws the polyline rubber-band from the last point when the first point is off-sky", () => {
+        const bad = -Number.MAX_VALUE;
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform, x: number, y: number) => (x === 10 ? {x: bad, y: bad} : {x, y}));
+        const viewBox = {xMin: 0, xMax: 800, yMin: 0, yMax: 600, mip: 1};
+        const frame = {
+            aspectRatio: 1,
+            zoomLevel: 1,
+            centerMovement: {x: 0, y: 0},
+            effectiveZoomLevel: {x: 1, y: 1},
+            isAxisZoomable: false,
+            isPreview: false,
+            requiredFrameView: viewBox,
+            requiredFrameViewForRegionRender: viewBox,
+            spatialReference: {effectiveZoomLevel: {x: 1, y: 1}, requiredFrameView: viewBox, requiredFrameViewForRegionRender: viewBox, unitFrameView: viewBox},
+            spatialTransform: {rotation: 0, scale: 1, transformCoordinate: (p: {x: number; y: number}) => p},
+            spatialTransformAST: 1,
+            regionSet: {mode: RegionMode.CREATING, isLocked: false, regionsAndAnnotationsForRender: [], selectedRegionIds: new Set()}
+        };
+        const component = new RegionViewComponent({frame, width: 800, height: 600, dragPanningEnabled: true, docked: false, left: 0, top: 0, onClickToCenter: rs.fn()} as any);
+        (component as any).stageRef.current = {getPosition: () => ({x: 0, y: 0}), scaleX: () => 1, scaleY: () => 1};
+        (component as any).currentCursorPos = {x: 300, y: 400};
+        (component as any).creatingRegion = {
+            regionType: CARTA.RegionType.POLYLINE,
+            isPolygonalRegion: true,
+            isValid: true,
+            color: "#fff",
+            lineWidth: 1,
+            controlPoints: [
+                {x: 10, y: 10},
+                {x: 200, y: 200}
+            ]
+        };
+        try {
+            const tree = component.render() as any;
+            const stage = tree.props.children;
+            const layer = stage.props.children;
+            const creatingLine = layer.props.children[2];
+            expect(creatingLine).toBeTruthy();
+            expect(creatingLine.props.points).toHaveLength(4);
         } finally {
             component.componentWillUnmount();
         }

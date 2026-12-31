@@ -15,6 +15,7 @@ import {
     getCoordinateDescriptorFromUnits,
     getDegreesPerCatalogUnit,
     getHasFilter,
+    isAstBadPoint,
     isCatalogLatitudeAxis,
     isCatalogNumericDataType,
     minMaxArray,
@@ -566,7 +567,8 @@ export abstract class AbstractCatalogProfileStore {
     }
 
     @computed get hasFilter(): boolean {
-        return getHasFilter(this.catalogControlHeader, this.rows.data);
+        // The headers have the data types even if no row passes the filters
+        return getHasFilter(this.catalogControlHeader, new Map(this.catalogHeader.map((header, index) => [index, header])));
     }
 
     /** Whether rows are on their way, for the table or to be drawn. */
@@ -741,30 +743,37 @@ export abstract class AbstractCatalogProfileStore {
                 const frame = catalogStore.frameOf(this.catalogFileId);
                 const activeFrame = appStore.activeFrame;
                 const selectedDataLength = selectedX.length;
+                if (!selectedDataLength || !activeFrame) {
+                    return;
+                }
                 let positionImageSpace = {x: selectedX[0], y: selectedY[0]};
-                if (activeFrame) {
-                    if (selectedDataLength > 1) {
-                        const minMaxX = minMaxArray(selectedX);
-                        const minMaxY = minMaxArray(selectedY);
-                        const width = minMaxX.maxVal - minMaxX.minVal;
-                        const height = minMaxY.maxVal - minMaxY.minVal;
-                        positionImageSpace = {x: width / 2 + minMaxX.minVal, y: height / 2 + minMaxY.minVal};
-                        const zoomLevel = Math.min(activeFrame.renderWidth / width, activeFrame.renderHeight / height);
-                        // Rows at the same position have no extent to fit, so only the center moves.
-                        if (isFinite(zoomLevel)) {
-                            activeFrame.setZoom(zoomLevel);
-                        }
-                    }
+                let zoomLevel: number | undefined;
+                if (selectedDataLength > 1) {
+                    const minMaxX = minMaxArray(selectedX);
+                    const minMaxY = minMaxArray(selectedY);
+                    const width = minMaxX.maxVal - minMaxX.minVal;
+                    const height = minMaxY.maxVal - minMaxY.minVal;
+                    positionImageSpace = {x: width / 2 + minMaxX.minVal, y: height / 2 + minMaxY.minVal};
+                    zoomLevel = Math.min(activeFrame.renderWidth / width, activeFrame.renderHeight / height);
+                }
 
-                    if (frame?.spatialReference && frame !== activeFrame && frame.spatialTransformAST) {
-                        positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
-                    }
+                if (frame?.spatialReference && frame !== activeFrame && frame.spatialTransformAST) {
+                    positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+                }
 
-                    if (activeFrame.spatialReference && frame && !frame.spatialReference) {
-                        activeFrame.setCenter(positionImageSpace.x, positionImageSpace.y, false);
-                    } else {
-                        activeFrame.setCenter(positionImageSpace.x, positionImageSpace.y);
-                    }
+                if (isAstBadPoint(positionImageSpace)) {
+                    return;
+                }
+
+                // Rows at the same position have no extent to fit, so only the center moves.
+                if (zoomLevel !== undefined && isFinite(zoomLevel)) {
+                    activeFrame.setZoom(zoomLevel);
+                }
+
+                if (activeFrame.spatialReference && frame && !frame.spatialReference) {
+                    activeFrame.setCenter(positionImageSpace.x, positionImageSpace.y, false);
+                } else {
+                    activeFrame.setCenter(positionImageSpace.x, positionImageSpace.y);
                 }
             }
         }

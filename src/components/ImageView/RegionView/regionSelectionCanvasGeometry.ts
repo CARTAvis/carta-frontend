@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type CompassAnnotationStore, type FrameStore, type RegionStore, type RulerAnnotationStore} from "stores/Frame";
-import {doSelectionRectAndRegionPointsIntersect, doSelectionRectAndRulerPathsIntersect, getRegionSelectionPoints, getRegionSelectionSegments, type Rect2D, transformPoint} from "utilities";
+import {doSelectionRectAndRegionPointsIntersect, doSelectionRectAndRulerPathsIntersect, getRegionSelectionPoints, getRegionSelectionSegments, isAstBadPoint, type Rect2D, transformPoint} from "utilities";
 
 import {getCanvasPathAtScreenDistance, getZoomInvariantCanvasOffset, transformedImageToCanvasPos} from "./shared";
 
@@ -17,16 +17,16 @@ interface RegionSelectionGeometryContext {
 function imagePointToSelectionCanvas(point: Point2D, context: RegionSelectionGeometryContext): Point2D {
     const {frame, layerWidth, layerHeight, stage} = context;
     const transformedPoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, point, false) : point;
-    return transformedImageToCanvasPos(transformedPoint, frame, layerWidth, layerHeight, stage);
+    // A matched image cannot show every point of the reference
+    return isAstBadPoint(transformedPoint) ? {x: NaN, y: NaN} : transformedImageToCanvasPos(transformedPoint, frame, layerWidth, layerHeight, stage);
 }
 
 function getTextSelectionCanvasPoints(region: RegionStore, context: RegionSelectionGeometryContext): Point2D[] {
-    const {frame, layerWidth, layerHeight, stage} = context;
+    const {frame, stage} = context;
     const halfWidth = ((region.size.x / devicePixelRatio) * frame.aspectRatio) / 2;
     const halfHeight = region.size.y / devicePixelRatio / 2;
     const rotation = frame.spatialReference && frame.spatialTransform ? (-frame.spatialTransform.rotation * 180) / Math.PI - region.rotation : -region.rotation;
-    const center = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.center, false) : region.center;
-    const centerCanvas = transformedImageToCanvasPos(center, frame, layerWidth, layerHeight, stage);
+    const centerCanvas = imagePointToSelectionCanvas(region.center, context);
     return [
         {x: -halfWidth, y: -halfHeight},
         {x: halfWidth, y: -halfHeight},
@@ -40,8 +40,10 @@ function getTextSelectionCanvasPoints(region: RegionStore, context: RegionSelect
 
 function getCompassSelectionCanvasPoints(region: CompassAnnotationStore, context: RegionSelectionGeometryContext): Point2D[] {
     const {frame, layerWidth, layerHeight, stage} = context;
-    const controlPoint = frame.spatialReference && frame.spatialTransformAST ? transformPoint(frame.spatialTransformAST, region.controlPoints[0], false) : region.controlPoints[0];
-    const originPoint = transformedImageToCanvasPos(controlPoint, frame, layerWidth, layerHeight, stage);
+    const originPoint = imagePointToSelectionCanvas(region.controlPoints[0], context);
+    if (!isFinite(originPoint.x) || !isFinite(originPoint.y)) {
+        return [];
+    }
 
     if (!frame.isValidWcs) {
         const northOffset = getZoomInvariantCanvasOffset({x: 0, y: -region.length}, stage);
@@ -105,6 +107,11 @@ export function isRegionInSelectionRect(region: RegionStore, selectionRect: Rect
     }
 
     const points = getSelectionCanvasPoints(region, context);
-    const segments = getRegionSelectionSegments(region, points);
-    return doSelectionRectAndRegionPointsIntersect(selectionRect, points, segments);
+    const isShown = (point: Point2D) => isFinite(point.x) && isFinite(point.y);
+    const shownPoints = points.filter(isShown);
+    if (!shownPoints.length) {
+        return false;
+    }
+    const segments = getRegionSelectionSegments(region, points).filter(([start, end]) => isShown(start) && isShown(end));
+    return doSelectionRectAndRegionPointsIntersect(selectionRect, shownPoints, segments);
 }

@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 
 import {MultiProfileCategory, Polarizations, RegionId} from "enums";
-import {GetFluxDensityFromSum, GetIntensityOptions, type IntensityConfig, type LineKey, type LineOption, POLARIZATION_LABELS, ShouldUseSumForFluxDensity, VALID_COORDINATES} from "models";
+import {GetFluxDensityFromSum, HasIntensityOption, type IntensityConfig, type LineKey, type LineOption, POLARIZATION_LABELS, ShouldUseSumForFluxDensity, VALID_COORDINATES} from "models";
 import {EXTRA_STATISTICS_TYPES, STATISTICS_NAME_MAP, type StatsDisplayType, StatsTypeString, SUPPORTED_STATISTICS_TYPES} from "models/StatisticsDefinition/StatisticsDefinition";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -143,7 +143,7 @@ export class SpectralProfileSelectionStore {
                     this.selectedFileIds?.forEach(fileId => {
                         const frame = appStore.getFrame(fileId);
                         if (frame) {
-                            const hasCommonIntensityUnit = this.widgetStore.intensityUnit && GetIntensityOptions(frame.intensityConfig).includes(this.widgetStore.intensityUnit);
+                            const hasCommonIntensityUnit = this.widgetStore.intensityUnit && HasIntensityOption(frame.intensityConfig, this.widgetStore.intensityUnit);
                             if (profileConfigs.length < MAXIMUM_PROFILES && (hasCommonIntensityUnit || fileId === this.selectedFrameFileId)) {
                                 profileConfigs.push({
                                     fileId: fileId,
@@ -342,7 +342,7 @@ export class SpectralProfileSelectionStore {
             options.forEach(option => {
                 const frame = appStore.getFrame(option.value as number);
                 if (frame) {
-                    const hasCommonIntensityUnit = this.widgetStore.intensityUnit && GetIntensityOptions(frame.intensityConfig).includes(this.widgetStore.intensityUnit);
+                    const hasCommonIntensityUnit = this.widgetStore.intensityUnit && HasIntensityOption(frame.intensityConfig, this.widgetStore.intensityUnit);
                     option.label += !((option.value as number) === ACTIVE_FILE_ID) && !hasCommonIntensityUnit && !((option.value as number) === this.selectedFrameFileId) ? " (hidden)" : "";
                 }
             });

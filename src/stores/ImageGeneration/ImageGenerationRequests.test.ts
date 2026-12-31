@@ -197,6 +197,8 @@ describe("pvProblemOf for an image that is matched to another image", () => {
         );
         (AST.transformPoint as Mock).mockImplementation(() => ({x: NaN, y: NaN}));
         expect(pvProblemOf(cube, LINE_REGION)).toBeUndefined();
+        (AST.transformPoint as Mock).mockImplementation(() => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}));
+        expect(pvProblemOf(cube, LINE_REGION)).toBeUndefined();
         // An image that shares no spatial reference with the cube.
         const unrelated = referenceOf([]);
         const shape = {
@@ -277,6 +279,19 @@ describe("line checks", () => {
         expect(isLineOnImage(lineOf(-20, 50, 120, 50), frame)).toBe(true);
         expect(isLineOnImage(lineOf(-20, -20, -10, 120), frame)).toBe(false);
         expect(isLineOnImage(lineOf(-20, 50, -10, 50), frame)).toBe(false);
+    });
+
+    const polylineOf = (...points: [number, number][]) => ({controlPoints: points.map(([x, y]) => ({x, y}))});
+
+    test("find a polyline that crosses the image with any of its segments", () => {
+        expect(isLineOnImage(polylineOf([-50, -20], [-20, 50], [50, 50]), frame)).toBe(true);
+        expect(isLineOnImage(polylineOf([-50, -20], [-20, 50], [-20, 90]), frame)).toBe(false);
+    });
+
+    test("find a polyline in one pixel only when all of its points are in it", () => {
+        expect(isLineInOnePixel(polylineOf([10, 10], [10.2, 10.2], [50, 50]))).toBe(false);
+        expect(isLineInOnePixel(polylineOf([10, 10], [50, 50], [10, 10]))).toBe(false);
+        expect(isLineInOnePixel(polylineOf([10, 10], [10.2, 10.2], [9.8, 10]))).toBe(true);
     });
 
     test("find no crossing without a region or without the size of the image", () => {

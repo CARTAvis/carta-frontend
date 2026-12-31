@@ -399,6 +399,17 @@ describe("AppStore.handleErrorStream", () => {
         catalogStore.catalogRequests.failAll("test cleanup");
     });
 
+    test("ends the wait for a vector overlay that failed, if only one is loading", () => {
+        const [failed, other] = [1, 2].map(() => ({isLoading: true, stopLoading: rs.fn()}));
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([failed, other].map(vectorOverlayStore => ({vectorOverlayStore})) as any);
+        const calls = [true, false].map(isLoading => {
+            other.isLoading = isLoading;
+            appStore.handleErrorStream({severity: 1, tags: ["vector field"], message: "error"} as any);
+            return failed.stopLoading.mock.calls.length;
+        });
+        expect(calls).toEqual([0, 1]);
+    });
+
     test("fails only the identified catalog restore for a fatal catalog error", async () => {
         const firstCompletion = startPendingRestore(7);
         startPendingRestore(8);
@@ -1360,6 +1371,7 @@ describe("AppStore closing one image", () => {
     test("forgets the image under the mouse when that image closes", () => {
         const frame = frameOf(4);
         expect(closeWith(frame, frame, true)).toBeUndefined();
+        expect(frame.clearSpatialReference).toHaveBeenCalledWith(false);
     });
 
     test("keeps the image under the mouse when another image closes, or when the backend does not close the image", () => {
@@ -1554,6 +1566,15 @@ describe("AppStore.resumeSession", () => {
         expect(resumeSession.mock.calls[0][0].images?.[0]).toMatchObject({file: "vis.image", directory: "data", lelExpr: false});
     });
 
+    test("resumes hidden regions on the matched image without repeating the reference regions", async () => {
+        const point = (regionId: number) => ({regionId, regionType: CARTA.RegionType.POINT, controlPoints: [{x: 10, y: 32}], rotation: 0});
+        const reference = createFrame(0, {frameRegionSet: {regions: [point(1)]}});
+        const matched = createFrame(1, {spatialReference: reference, frameRegionSet: {regions: [point(0), point(2)]}});
+        const resumeSession = await resume([reference, matched], Promise.resolve());
+
+        expect(resumeSession.mock.calls[0][0].images?.map(image => Object.keys(image.regions ?? {}))).toEqual([["1"], ["2"]]);
+    });
+
     test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {
         const resumeSession = await resume([createFrame(0), createFrame(3)], Promise.resolve());
 
@@ -1586,5 +1607,124 @@ describe("AppStore.resumeSession", () => {
         expect(ask).toHaveBeenCalledTimes(2);
         expect(resumeSession).toHaveBeenCalledTimes(2);
         expect(appStore.isResumingSession).toBe(false);
+    });
+});
+
+describe("AppStore.cancelRequestingPV", () => {
+    const appStore = AppStore.Instance;
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test.each([
+        ["the first preview", 0, [[0]]],
+        ["a later preview", 2, [[2]]],
+        ["a PV image", undefined, []]
+    ])("stops %s", (_name, previewId, stopped) => {
+        const frame = {requestingPVProgress: 0.5, resetPvRequestState: rs.fn()};
+        rs.spyOn(appStore, "getFrame").mockReturnValue(frame as any);
+        rs.spyOn(appStore.backendService, "cancelRequestingPV").mockReturnValue(true);
+        const stopPvPreview = rs.spyOn(appStore.backendService, "stopPvPreview").mockReturnValue(true);
+
+        appStore.cancelRequestingPV(1, previewId);
+
+        expect(stopPvPreview.mock.calls).toEqual(stopped);
+        expect(frame.resetPvRequestState).toHaveBeenCalledTimes(stopped.length);
+    });
+});
+
+describe("AppStore.waitForImageData", () => {
+    beforeEach(() => void rs.useFakeTimers());
+    afterEach(() => {
+        rs.useRealTimers();
+        rs.restoreAllMocks();
+    });
+
+    const startWaiting = () => {
+        const appStore = AppStore.Instance;
+        const makeFrame = (isLoading: boolean) => ({contourProgress: 1, vectorOverlayStore: Object.assign(observable({isLoading}, {}, {proxy: false}), {stopLoading: rs.fn()})});
+        const [shown, matched] = [makeFrame(false), makeFrame(true)];
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([shown] as any);
+        rs.spyOn(appStore, "vectorOverlayFrames", "get").mockReturnValue(new Map([[shown, [shown, matched]]]) as any);
+        const onReady = rs.fn();
+        appStore.waitForImageData().then(onReady);
+        return {matched, onReady};
+    };
+
+    test("waits for the vector overlay of a matched image and its repaint", async () => {
+        const {matched, onReady} = startWaiting();
+        await rs.advanceTimersByTimeAsync(5000);
+        expect(onReady).not.toHaveBeenCalled();
+
+        runInAction(() => (matched.vectorOverlayStore.isLoading = false));
+        await rs.advanceTimersByTimeAsync(400);
+        expect(onReady).not.toHaveBeenCalled();
+        await rs.advanceTimersByTimeAsync(200);
+        expect(onReady).toHaveBeenCalledTimes(1);
+    });
+
+    test("stops waiting for a vector overlay that never comes", async () => {
+        const warn = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+        const {matched, onReady} = startWaiting();
+        await rs.advanceTimersByTimeAsync(62000);
+        expect(onReady).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(matched.vectorOverlayStore.stopLoading).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("AppStore.exportImage", () => {
+    afterEach(() => rs.restoreAllMocks());
+
+    test("restores the image ratio and the zoom level when the export ends", async () => {
+        const appStore = AppStore.Instance;
+        const frame = {
+            zoomLevel: 1,
+            effectiveZoomLevel: {x: 1, y: 1},
+            setZoom: rs.fn((zoom: number) => {
+                frame.zoomLevel = zoom;
+            })
+        };
+        rs.spyOn(appStore, "waitForImageData").mockResolvedValue(undefined);
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore, "activeFrame", "get")
+            .mockReturnValueOnce(frame as any)
+            .mockReturnValueOnce(frame as any)
+            .mockReturnValue(undefined as any);
+
+        appStore.exportImage(2);
+        expect(appStore.imageRatio).toBe(2);
+        expect(frame.setZoom).toHaveBeenCalledWith(2, true);
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+
+        expect(appStore.isExportingImage).toBe(false);
+        expect(appStore.imageRatio).toBe(1);
+        expect(frame.setZoom).toHaveBeenLastCalledWith(1, true);
+        expect(frame.zoomLevel).toBe(1);
+    });
+
+    test("restores the image ratio and exporting state when waiting for image data fails", async () => {
+        const appStore = AppStore.Instance;
+        const errorSpy = rs.spyOn(console, "error").mockImplementation(() => {});
+        const frame = {
+            zoomLevel: 1,
+            effectiveZoomLevel: {x: 1, y: 1},
+            setZoom: rs.fn((zoom: number) => {
+                frame.zoomLevel = zoom;
+            })
+        };
+        rs.spyOn(appStore, "waitForImageData").mockRejectedValue(new Error("boom"));
+        rs.spyOn(appStore, "frames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as any);
+        rs.spyOn(appStore, "activeFrame", "get").mockReturnValue(frame as any);
+
+        appStore.exportImage(2);
+        expect(appStore.imageRatio).toBe(2);
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+
+        expect(appStore.isExportingImage).toBe(false);
+        expect(appStore.imageRatio).toBe(1);
+        expect(frame.zoomLevel).toBe(1);
+        expect(errorSpy).toHaveBeenCalledTimes(1);
     });
 });

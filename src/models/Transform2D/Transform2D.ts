@@ -1,13 +1,15 @@
 import type * as AST from "ast_wrapper";
 
 import {type Point2D} from "models";
-import {add2D, length2D, scaleAndRotateAboutPoint2D, subtract2D, transformPoint} from "utilities";
+import {add2D, isAstBadPoint, length2D, scaleAndRotateAboutPoint2D, subtract2D, transformPoint} from "utilities";
 
 export class Transform2D {
     translation: Point2D;
     rotation: number;
     scale: number;
     origin: Point2D;
+    /** Whether AST could convert the reference pixel and the points around it. If not, the other values have no meaning. */
+    isValid: boolean;
 
     constructor(astTransform: AST.Mapping, refPixel: Point2D) {
         const transformedRef = transformPoint(astTransform, refPixel, true);
@@ -22,6 +24,8 @@ export class Transform2D {
         this.rotation = Math.atan2(transformedNorthVector.y, transformedNorthVector.x) - Math.atan2(northVector.y, northVector.x);
         this.translation = subtract2D(transformedRef, refPixel);
         this.origin = {x: refPixel.x, y: refPixel.y};
+        this.isValid =
+            ![refPixel, transformedRef, transformedRefTop, transformedRefBottom].some(isAstBadPoint) && isFinite(this.scale) && this.scale > 0 && isFinite(this.rotation) && isFinite(this.translation.x) && isFinite(this.translation.y);
     }
 
     transformCoordinate(point: Point2D, isForward: boolean = true) {

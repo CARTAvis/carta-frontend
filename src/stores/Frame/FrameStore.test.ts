@@ -1,11 +1,11 @@
 import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, type Mock, rs, test} from "@rstest/core";
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import {runInAction} from "mobx";
+import {autorun, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 
-import {NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
+import {FrequencyUnit, NumberFormatType, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SkyRefIs, SpectralSystem, SpectralType, SpectralUnit, SystemType, VelocityConvention} from "../../enums";
 import type {Point2D, WCSPoint2D} from "../../models";
 import * as SpectralDefinition from "../../models/Spectral/SpectralDefinition";
 import {TileService} from "../../services";
@@ -248,6 +248,71 @@ describe("FrameStore", () => {
             reference.setSpatialReference(secondary);
             expect(secondary.offsetCenter).toEqual({x: -8, y: 3});
             expect(reference.offsetCenter).toEqual({x: 2, y: 3});
+        });
+
+        test("keeps the size of the view when an image with smaller pixels is unmatched", () => {
+            // The pixels of the matched image are half the size of the pixels of the reference
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            expect(secondary.spatialTransform?.scale).toBeCloseTo(0.5);
+
+            secondary.clearSpatialReference();
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(reference.axisZoomLevel.x / 2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(reference.axisZoomLevel.y / 2);
+        });
+
+        test("keeps the size of the view when an image with smaller pixels becomes the spatial reference", () => {
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            // Simulate promoting the secondary image to spatial reference
+            secondary.clearSpatialReference();
+            expect(reference.setSpatialReference(secondary)).toBe(true);
+
+            expect(secondary.zoomLevel).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.x).toBeCloseTo(2);
+            expect(secondary.axisZoomLevel.y).toBeCloseTo(2);
+        });
+
+        test("falls back to scale 1 when unmatching with a non-finite or zero transform scale", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            reference.setZoom(4);
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+            const spy = rs.spyOn(FrameStore.prototype, "spatialTransform", "get").mockReturnValue({
+                scale: 0,
+                transformCoordinate: (coord: {x: number; y: number}) => coord
+            } as any);
+
+            try {
+                secondary.clearSpatialReference();
+            } finally {
+                spy.mockRestore();
+            }
+
+            expect(secondary.zoomLevel).toBe(4);
+            expect(secondary.axisZoomLevel).toEqual(reference.axisZoomLevel);
+        });
+
+        test("requests the value at the cursor of the reference when an image is matched", () => {
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 11, y: 1}} as any));
+            const updateCursor = rs.spyOn(secondary.frameRegionSet, "updateCursorRegionPosition").mockImplementation(() => {});
+
+            secondary.setSpatialReference(reference);
+            expect(updateCursor.mock.calls).toEqual([[{x: 1, y: 1}]]);
+
+            // The cursor is outside the image
+            secondary.clearSpatialReference();
+            runInAction(() => (reference.cursorInfo = {posImageSpace: {x: 30, y: 1}} as any));
+            updateCursor.mockClear();
+            secondary.setSpatialReference(reference);
+            expect(updateCursor).not.toHaveBeenCalled();
         });
 
         test("swaps the reference and the matched image when offset coordinates are shown", () => {
@@ -533,6 +598,48 @@ describe("FrameStore", () => {
             expect(config["bmaj"]).toEqual([0.9315811991691589, 0.9315744042396545, 0.9315680265426636]);
             expect(config["bmin"]).toEqual([0.8433393239974976, 0.8433324098587036, 0.843326985836029]);
             expect(config["freqGHz"]).toEqual([90.73634849111, 90.73631797353188, 90.73628745595375]);
+        });
+
+        test.each([
+            ["m/s", 1e6],
+            ["km/s", 1e3]
+        ])("uses the frequency of a velocity axis in %s", (unit, velocity) => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit}});
+            mockChannelInfo.mockReturnValue({values: [velocity]});
+            const previousImpl = mockGetFreqInGHz.getMockImplementation();
+            mockGetFreqInGHz.mockImplementation((unitStr: string, val: number) => {
+                if (unitStr === "GHz") {
+                    return val;
+                }
+                if (unitStr === "Hz") {
+                    return val * 1e-9;
+                }
+                return NaN;
+            });
+            try {
+                const frame = new FrameStore(EMPTYFRAME_INFO);
+                frame.restFreqStore.setCustomVal(102);
+                frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+                // 102 GHz * (1 - 1000 km/s / c)
+                expect(frame.intensityConfig.freqGHz?.[0]).toBeCloseTo(101.65976, 5);
+            } finally {
+                if (previousImpl) {
+                    mockGetFreqInGHz.mockImplementation(previousImpl);
+                }
+            }
+        });
+
+        test("returns NaN frequency for an unrecognized velocity unit", () => {
+            mockBeamAllChannels.mockReturnValue([{majorAxis: 4, minorAxis: 2}]);
+            mockSpectralAxis.mockReturnValue({type: {code: "VRAD", unit: "cm/s"}});
+            mockChannelInfo.mockReturnValue({values: [1e8]});
+            const frame = new FrameStore(EMPTYFRAME_INFO);
+            frame.restFreqStore.setCustomVal(102);
+            frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+
+            expect(frame.intensityConfig.freqGHz?.[0]).toBeNaN();
         });
 
         test("returns the beam config for the requested polarization", () => {
@@ -1325,6 +1432,100 @@ describe("FrameStore.getRegionProperties", () => {
     });
 });
 
+describe("FrameStore.previewCursorValue", () => {
+    test("shows a blank pixel of a PV preview as NaN", () => {
+        const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, preview: true} as FrameInfo);
+        // The decoder writes -FLT_MAX for a blank pixel
+        frame.setPreviewPVRasterData(new Float32Array([1, -3.4028234663852886e38, 3, 4]), true);
+        runInAction(() => (frame.cursorInfo = {posImageSpace: {x: 0, y: 0}} as any));
+        expect(frame.previewCursorValue?.value).toBe(1);
+        runInAction(() => (frame.cursorInfo = {posImageSpace: {x: 1, y: 0}} as any));
+        expect(frame.previewCursorValue?.value).toBeNaN();
+    });
+});
+
+describe("FrameStore spectral text of a channel", () => {
+    // A frame of which the spectral axis has the given header cards. The frame has a WCS, and AST converts every value to 7.
+    const makeFrame = (cards: {name: string; value: string}[], axesNumbers: object = {}): FrameStore => {
+        const names = cards.map(card => card.name);
+        const {fileInfoExtended} = STOKES_CUBEFRAME_INFO;
+        const frame = new FrameStore({
+            ...STOKES_CUBEFRAME_INFO,
+            fileInfoExtended: {
+                ...fileInfoExtended,
+                axesNumbers: {...fileInfoExtended.axesNumbers, ...axesNumbers},
+                headerEntries: [...fileInfoExtended.headerEntries.filter(entry => !names.includes(entry.name ?? "")), ...cards]
+            }
+        } as FrameInfo);
+        runInAction(() => {
+            frame.wcsInfo3D = 1 as AST.FrameSet;
+            frame.spectralFrame = 1 as AST.SpecFrame;
+        });
+        rs.spyOn(AST, "transformSpectralPoint").mockReturnValue(7);
+        return frame;
+    };
+
+    afterEach(() => rs.restoreAllMocks());
+
+    test("shows no velocity for a frequency axis without a rest frequency", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [1e11]} as any);
+        const frame = makeFrame([]);
+        expect(frame.getFreqWithChannel(0).velocityString).toBe("");
+
+        frame.restFreqStore.setCustomVal(102);
+        expect(frame.getFreqWithChannel(0).velocityString).toBe("Velocity: 7.0000 km/s");
+    });
+
+    test("shows no frequency for a velocity axis without a rest frequency", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [1000]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "VRAD"},
+            {name: "CUNIT3", value: "km/s"}
+        ]);
+        expect(frame.getFreqWithChannel(0)).toMatchObject({spectralString: "Radio velocity: 1000.0000 km/s", freqString: ""});
+
+        frame.restFreqStore.setCustomVal(102);
+        expect(frame.getFreqWithChannel(0).freqString).toBe("Frequency: 7.0000 GHz");
+    });
+
+    test("keeps the digits of a wavelength in m", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [5e-7, 5.01e-7]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "WAVE"},
+            {name: "CUNIT3", value: "m"}
+        ]);
+        expect(frame.getFreqWithChannel(0).spectralString).toBe("Vacuum wavelength: 5.000000e-7 m");
+        expect(frame.getFreqWithChannel(1).spectralString).toBe("Vacuum wavelength: 5.010000e-7 m");
+    });
+
+    test("keeps fixed notation on a zero-crossing velocity axis in km/s", () => {
+        rs.spyOn(FrameStore.prototype, "channelInfo", "get").mockReturnValue({fromWCS: true, values: [-10, -0.05, 1.7763568394002505e-15, 10]} as any);
+        const frame = makeFrame([
+            {name: "CTYPE3", value: "VRAD"},
+            {name: "CUNIT3", value: "km/s"}
+        ]);
+        expect(frame.getFreqWithChannel(1).spectralString).toBe("Radio velocity: -0.0500 km/s");
+        expect(frame.getFreqWithChannel(2).spectralString).toBe("Radio velocity: 0.0000 km/s");
+    });
+
+    test("returns empty strings without calling AST for a non-finite channel", () => {
+        const frame = makeFrame([]);
+        (AST.transformSpectralPoint as Mock).mockClear();
+        expect(frame.getFreqWithChannel(NaN)).toEqual({spectralString: "", velocityString: "", freqString: ""});
+        expect(AST.transformSpectralPoint).not.toHaveBeenCalled();
+    });
+
+    test("shows the frequency at the cursor if the frequency is on the x axis", () => {
+        // Pixel n of the x axis has the frequency 100 + n Hz. The image has 3 planes.
+        rs.spyOn(AST, "transform3DPointArrays").mockImplementation((_transform: unknown, x: Float64Array, y: Float64Array, z: Float64Array) => ({x: x.map(pixel => 100 + pixel), y, z}));
+        rs.spyOn(FrameStore.prototype, "spectralAxis", "get").mockReturnValue({valid: true, type: {name: "Frequency", code: "FREQ", unit: "Hz"}, ctype: "FREQ", specsys: "", value: 0});
+        rs.spyOn(FrameStore.prototype, "isSpectralCoordinateConvertible", "get").mockReturnValue(false);
+        const frame = makeFrame([], {spatialX: 3, spatialY: 2, spectral: 1, depth: 3});
+        expect(frame.isSwappedZ).toBe(true);
+        expect(frame.getFreqWithChannel(50).spectralString).toBe("Frequency: 150.0000 Hz");
+    });
+});
+
 describe("FrameStore cursor info", () => {
     const {global: overlay, numbers} = AppStore.Instance.overlaySettings;
     let previousSystem: SystemType;
@@ -1847,6 +2048,99 @@ describe("FrameStore with points outside the sky", () => {
             expect(zoomToPointAxis).toHaveBeenCalledWith("x", {x: 3, y: 4}, 2);
         });
 
+        test("keeps the last valid transform when the view moves to a part of the sky that the image cannot show", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 1, y: 2};
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+            const transform = frame.spatialTransform;
+            expect(transform?.scale).toBe(1);
+
+            runInAction(() => (reference.center = {x: 11, y: 0}));
+
+            expect(frame.spatialTransform).toEqual(transform);
+        });
+
+        test("keeps the last valid transform after it is matched to the same reference again", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 1, y: 2};
+                reference.isValidWcs = true;
+                frame.isValidWcs = true;
+            });
+            // The image view observes the transform
+            const stopObserving = autorun(() => frame.spatialTransform);
+            frame.setSpatialReference(reference);
+            frame.setSpatialReference(reference);
+            expect(frame.spatialTransform?.scale).toBe(1);
+
+            runInAction(() => (reference.center = {x: 11, y: 0}));
+
+            expect(frame.spatialTransform?.scale).toBe(1);
+            stopObserving();
+        });
+
+        test("is not matched when neither center has a place in the other image", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 11, y: 0};
+                reference.isValidWcs = true;
+                frame.isValidWcs = true;
+            });
+
+            expect(frame.setSpatialReference(reference)).toBe(false);
+
+            expect(frame.spatialReference).toBeNull();
+            expect(frame.spatialTransform).toBeNull();
+            expect(reference.secondarySpatialImages).toEqual([]);
+        });
+
+        test("keeps the regions that the reference cannot show, hides them and says how many they are", () => {
+            const show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+            const getCenters = (frame: FrameStore) => frame.regionSet.regions.filter(region => region.regionId !== RegionId.CURSOR).map(region => region.center);
+            const match = (points: Point2D[]) => {
+                const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+                const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1});
+                runInAction(() => {
+                    reference.center = {x: 1, y: 2};
+                    reference.isValidWcs = true;
+                    frame.isValidWcs = true;
+                });
+                const [first] = points.map(point => frame.frameRegionSet.addPointRegion(point));
+                frame.frameRegionSet.selectSingleRegion(first);
+                expect(frame.setSpatialReference(reference)).toBe(true);
+                first.setRegionId(7);
+                expect(frame.frameRegionSet.selectedRegionIds.has(7)).toBe(frame.frameRegionSet.regions.includes(first));
+                // A second match to the same reference changes nothing, and does not warn again
+                expect(frame.setSpatialReference(reference)).toBe(true);
+                const copied = getCenters(reference);
+                frame.clearSpatialReference();
+                return {copied, unmatched: getCenters(frame)};
+            };
+
+            expect(match([{x: 1, y: 1}])).toEqual({copied: [{x: 1, y: 1}], unmatched: [{x: 1, y: 1}]});
+            expect(show).not.toHaveBeenCalled();
+
+            const {copied, unmatched} = match([
+                {x: 11, y: 0},
+                {x: 2, y: 2},
+                {x: 0, y: 12}
+            ]);
+            expect(copied).toEqual([{x: 2, y: 2}]);
+            expect(unmatched).toEqual([
+                {x: 11, y: 0},
+                {x: 0, y: 12},
+                {x: 2, y: 2}
+            ]);
+            expect(show).toHaveBeenCalledTimes(1);
+            expect(show.mock.calls[0][0]).toMatchObject({message: expect.stringMatching(/^2 region\(s\) of .* are hidden/)});
+        });
+
         test("keeps its own cursor when the reference has no such point", () => {
             const {frame} = makeMatched();
             frame.setCursorPosition({x: 11, y: 0});
@@ -1866,6 +2160,61 @@ describe("FrameStore with points outside the sky", () => {
 
             expect(updatePosition).toHaveBeenCalledWith({x: 11, y: 0});
         });
+
+        test("leaves center and zoom alone when fitting a matched image whose center is outside the reference sky", () => {
+            const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1, fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, width: 40, height: 40}});
+            runInAction(() => {
+                reference.center = {x: 1, y: 2};
+                reference.zoomLevel = 3;
+                frame.center = {x: 1, y: 2};
+                frame.spatialReference = reference;
+                frame.spatialTransformAST = 1 as unknown as AST.FrameSet;
+            });
+
+            // width=40, height=40 -> midpoint (19.5, 19.5) is outside the sky (hypot >= 10)
+            frame.fitZoom();
+
+            expect(frame.center).toEqual({x: 1, y: 2});
+            expect(reference.center).toEqual({x: 1, y: 2});
+            expect(reference.zoomLevel).toBe(3);
+        });
+
+        test("detaches from the previous reference when matching to another fails or when clearing without a valid transform", () => {
+            const refA = new FrameStore(STOKES_CUBEFRAME_INFO);
+            const refB = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 2});
+            const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1});
+            runInAction(() => {
+                refA.center = {x: 1, y: 2};
+                refA.isValidWcs = true;
+                refB.center = {x: 11, y: 0};
+                refB.isValidWcs = false;
+                frame.isValidWcs = true;
+            });
+            expect(frame.setSpatialReference(refA)).toBe(true);
+            expect(refA.secondarySpatialImages).toContain(frame);
+
+            expect(frame.setSpatialReference(refB)).toBe(false);
+            expect(frame.spatialReference).toBeNull();
+            expect(refA.secondarySpatialImages).not.toContain(frame);
+
+            // Also verify clearSpatialReference detaches even when spatialTransform is null
+            runInAction(() => {
+                frame.spatialReference = refA;
+                frame.spatialTransformAST = null;
+                refA.addSecondarySpatialImage(frame);
+            });
+            frame.clearSpatialReference(false);
+            expect(frame.spatialReference).toBeNull();
+            expect(refA.secondarySpatialImages).not.toContain(frame);
+        });
+    });
+
+    test("gives NaN for a spectral index outside the valid domain", () => {
+        rs.spyOn(AST, "transform3DPoint").mockReturnValue({x: bad, y: bad, z: bad});
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        const getIndex = (frame as unknown as {getSpectralIndexFromNativeWcs: (value: number) => number}).getSpectralIndexFromNativeWcs;
+        expect(getIndex(100)).toBeNaN();
     });
 
     test("gives NaN for a channel with no spectral value", () => {

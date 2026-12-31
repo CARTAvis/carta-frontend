@@ -2,10 +2,15 @@ import {IntensityUnitType, SpectralType, SpectralUnit} from "../../enums";
 
 import {
     FindIntensityUnitType,
+    FindMatchingIntensityOption,
+    GetCommonIntensityOptions,
     GetComputedEntriesForDisplay,
     GetFluxDensityFromSum,
     GetInitialSpectralUnit,
+    GetIntensityConversion,
+    GetIntensityOptions,
     GetSpectralTypeCode,
+    HasIntensityOption,
     HasNonlinearSpectralAlgorithm,
     HasNonlinearSpectralAxis,
     IsFrequencyDensityUnit,
@@ -180,5 +185,32 @@ describe("spectral intensity units", () => {
     test("does not classify unrelated units as frequency density", () => {
         expect(FindIntensityUnitType("erg")).toBe(IntensityUnitType.Unsupported);
         expect(IsFrequencyDensityUnit("erg")).toBe(false);
+    });
+
+    test.each(["Jy/beam", "MJy/beam", "mJy/sr", "Jy/sr", "uJy/sr", "MJy/sr", "Jy/arcsec2", "Jy/arcsec^2", "MJy/arcsec^2", "K", "Jy/pixel"])("offers the native unit %s once, along with other units", unit => {
+        const options = GetIntensityOptions(GetConfig(unit));
+        expect(options.filter(option => option === unit)).toHaveLength(1);
+        expect(options.length).toBeGreaterThan(3);
+        expect(new Set(options).size).toBe(options.length);
+    });
+
+    test("finds a matching unit option regardless of notation", () => {
+        expect(FindMatchingIntensityOption(["Jy/beam", "Jy/arcsec^2"], "Jy/arcsec2")).toBe("Jy/arcsec^2");
+        expect(FindMatchingIntensityOption(["Jy/beam", "Jy/arcsec2"], "Jy/arcsec^2")).toBe("Jy/arcsec2");
+        expect(FindMatchingIntensityOption(["Jy/beam", "mJy/beam"], "MJy/beam")).toBeUndefined();
+    });
+
+    test("treats Jy/arcsec2, as the backend sends it, as Jy/arcsec^2", () => {
+        const options = GetIntensityOptions(GetConfig("Jy/arcsec2"));
+        expect(options).toEqual(expect.arrayContaining(["MJy/sr", "mJy/arcsec^2", "Jy/beam", "K"]));
+        expect(options).not.toContain("Jy/arcsec^2");
+        expect(GetIntensityConversion(GetConfig("Jy/arcsec2"), "mJy/arcsec^2")?.(new Float64Array([2]))[0]).toBeCloseTo(2000);
+    });
+
+    test("finds the common units of images that write a unit differently", () => {
+        const common = GetCommonIntensityOptions([GetConfig("Jy/arcsec2"), GetConfig("Jy/beam")]);
+        expect(common).toContain("Jy/arcsec2");
+        expect(HasIntensityOption(GetConfig("Jy/beam"), "Jy/arcsec2")).toBe(true);
+        expect(HasIntensityOption(GetConfig("Jy/beam"), "MJy/beam")).toBe(false);
     });
 });

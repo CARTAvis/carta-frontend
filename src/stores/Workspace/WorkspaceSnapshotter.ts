@@ -428,17 +428,18 @@ export class WorkspaceSnapshotter {
 
         if (frame.spatialReference) {
             workspaceFile.references.spatial = this.imageIdOf(frame.spatialReference);
-        } else if (frame.regionSet) {
-            // Regions are only the image's own while it is not matched to another one.
+        }
+        // A matched image owns only the regions that its reference cannot show.
+        const regionSet = frame.spatialReference ? frame.frameRegionSet : frame.regionSet;
+        if (regionSet && (!frame.spatialReference || regionSet.regions.some(region => region.regionId !== CURSOR_REGION_ID))) {
             // A region without an ID from the backend is not saved, so it is not saved as selected either.
-            const regionSet = frame.regionSet;
             const isSaved = (regionId: number | undefined) => regionId !== undefined && regionId > CURSOR_REGION_ID;
             const selectedRegions = Array.from(regionSet.selectedRegionIds ?? []).filter(isSaved);
             const focusedRegionId = regionSet.focusedRegion?.regionId;
             workspaceFile.regionsSet = {
                 newRegionType: regionSet.newRegionType,
                 regionMode: regionSet.mode,
-                ...(regionSet.regions?.length ? {selectedRegion: isSaved(focusedRegionId) ? focusedRegionId : undefined, ...(selectedRegions.length > 1 ? {selectedRegions} : {}), regions: this.captureRegions(frame)} : {})
+                ...(regionSet.regions?.length ? {selectedRegion: isSaved(focusedRegionId) ? focusedRegionId : undefined, ...(selectedRegions.length > 1 ? {selectedRegions} : {}), regions: this.captureRegions(frame, regionSet)} : {})
             };
         }
 
@@ -538,7 +539,8 @@ export class WorkspaceSnapshotter {
 
     /** Reports each region of an image that the backend has not accepted. Such a region has no ID from the backend, and a workspace saves each region by its ID. */
     private reportUnacceptedRegions(frame: FrameStore): void {
-        frame.regionSet.regions
+        const regionSet = frame.spatialReference ? frame.frameRegionSet : frame.regionSet;
+        regionSet?.regions
             .filter(region => region.regionId < CURSOR_REGION_ID)
             .forEach(region => {
                 const imageName = frame.frameInfo.fileInfo?.name ?? "";
@@ -556,9 +558,9 @@ export class WorkspaceSnapshotter {
      * reports it. Such a region was refused by the backend, or the backend has not answered for it
      * yet. A workspace saves each region by its ID.
      */
-    private captureRegions(frame: FrameStore): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
+    private captureRegions(frame: FrameStore, regionSet: FrameStore["regionSet"]): NonNullable<NonNullable<WorkspaceFile["regionsSet"]>["regions"]> {
         this.reportUnacceptedRegions(frame);
-        return frame.regionSet.regions
+        return regionSet.regions
             .filter(region => region.regionId > CURSOR_REGION_ID)
             .map(region => ({
                 id: region.regionId,
