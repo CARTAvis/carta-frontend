@@ -98,7 +98,7 @@ export class MultiPlotProps {
 type DatasetWithErrors = ChartDataset<"scatter"> & Pick<MultiPlotProps, "errorRanges" | "errorColumns" | "upperLimits"> & {pointShape?: PointShape; symbolRadius?: number};
 
 /** The corners of each shape, for a radius of 1. All shapes look about as large as the circle. */
-const SHAPE_CORNERS: Record<Exclude<PointShape, PointShape.Circle>, [number, number][]> = {
+export const SHAPE_CORNERS: Record<Exclude<PointShape, PointShape.Circle>, [number, number][]> = {
     [PointShape.Square]: [
         [-0.88, -0.88],
         [0.88, -0.88],

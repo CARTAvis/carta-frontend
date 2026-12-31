@@ -240,22 +240,51 @@ export function sampleOf(element: TimeSeriesElement, measurement: Measurement | 
     return {...sample, statistics, ...withoutJanskyPrefix(value, unit)};
 }
 
+/** How the measurements are divided into bands */
+export interface BandReader {
+    /** In GHz. Undefined if it is not known */
+    frequencyOf: (sample: LightCurveSample) => number | undefined;
+    /** The name of the band, and whether it is the one of measurements without a frequency or another value */
+    bandOf: (sample: LightCurveSample) => {name: string; isUnknown: boolean};
+}
+
+const ONE_BAND: BandReader = {
+    frequencyOf: ({info}) => (info?.frequencyHz == null ? undefined : info.frequencyHz / 1e9),
+    bandOf: sample => ({name: "", isUnknown: sample.info?.frequencyHz == null})
+};
+
 /**
  * Returns what can make the measured values wrong or misleading, for the user.
  *
  * @param position - of a point source, if the backend looked for it
  * @param textOf - writes the times in the text
+ * @param bands - the default is one band for all
  */
-export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition, textOf: TimeWriter = timeTextOf): string[] {
+export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition, textOf: TimeWriter = timeTextOf, {frequencyOf, bandOf}: BandReader = ONE_BAND): string[] {
     const measured = samples.filter(({value}) => value !== undefined);
     const warnings: string[] = [];
     const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, textOf)));
-    const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz]));
-    const [lowest, highest] = rangeOf(frequencies);
-    if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
-        warnings.push("The images have different frequencies. A source can be brighter at one frequency than at another, even if it does not change in time.");
+    const frequencies = new Map<string, number[]>();
+    for (const sample of measured) {
+        const frequency = frequencyOf(sample);
+        if (frequency !== undefined) {
+            const {name} = bandOf(sample);
+            const ofBand = frequencies.get(name) ?? [];
+            ofBand.push(frequency);
+            frequencies.set(name, ofBand);
+        }
     }
-    warn(frequencies.length ? measured.filter(({info}) => info?.frequencyHz == null) : [], times => `The frequency of ${times} is unknown.`);
+    for (const [name, ofBand] of frequencies) {
+        const [lowest, highest] = rangeOf(ofBand);
+        if (highest > (1 + MAX_FREQUENCY_DIFFERENCE) * lowest) {
+            warnings.push(
+                name
+                    ? `${name}: the images have different frequencies. A change can come from the frequency, not from the source.`
+                    : "The images have different frequencies. A source can be brighter at one frequency than at another, even if it does not change in time."
+            );
+        }
+    }
+    warn(frequencies.size ? measured.filter(sample => bandOf(sample).isUnknown) : [], times => `The frequency of ${times} is unknown.`);
     warn(
         measured.filter(({info}) => !!info?.hasValueMask),
         times => `${times} with a mask by value. It hides faint pixels, so a faint source seems brighter.`

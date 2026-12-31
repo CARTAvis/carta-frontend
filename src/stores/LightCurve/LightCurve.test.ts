@@ -9,6 +9,7 @@ import {BackendService, RequestError} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
 
+import {BandMode} from "./bands";
 import {LightCurve} from "./LightCurve";
 import {LightCurveMethod, withoutJanskyPrefix} from "./measurement";
 
@@ -508,17 +509,44 @@ describe("LightCurve", () => {
             const {widget, curve} = open([source(1), source(3), source(-0.2), source(50)]);
             widget.toggleHidden(curve.samples[3]);
             widget.setValueScale(LightCurveScale.Logarithmic);
-            const {count, mean} = widget.variabilityOf(curve)!;
+            const {count, mean} = widget.variabilityOf(curve, widget.bands[0])!;
             expect([count, mean]).toEqual([3, 3.8 / 3]);
-            const before = widget.variabilityOf(curve)!.eta!;
+            const before = widget.variabilityOf(curve, widget.bands[0])!.eta!;
             widget.setCalibrationPercent(50);
-            expect(widget.variabilityOf(curve)!.eta).toBeLessThan(before);
+            expect(widget.variabilityOf(curve, widget.bands[0])!.eta).toBeLessThan(before);
         });
 
         test("small values are drawn in mJy, and saved in Jy", () => {
             const {widget, curve} = open([source(0.0123, 0.001), source(0.05, 0.001)]);
             expect([widget.unit, widget.displayUnit]).toEqual(["Jy", {unit: "mJy", factor: 1000}]);
             expect(widget.tableOf(curve)).toContain("\t0.0123\t");
+        });
+
+        test("a hidden band is not drawn, but its mean stays, and the last band cannot be hidden", () => {
+            const {widget, curve} = open([source(1), source(3), source(0.02)], [{frequencyHz: 97e9}, {frequencyHz: 98e9}, {frequencyHz: 345e9}]);
+            expect(widget.bands.map(({key}) => key)).toEqual(["frequency:67", "frequency:275"]);
+            const [low, high] = widget.bands;
+            expect([low, high].map(band => widget.variabilityOf(curve, band)!.mean)).toEqual([2, 0.02]);
+            expect(widget.unit + widget.displayUnit.unit).toBe("JyJy");
+            widget.toggleBand(low);
+            expect(widget.pointsOf(curve).map(({bandKey}) => bandKey)).toEqual(["frequency:275"]);
+            // Only what is drawn counts for the unit.
+            expect(widget.displayUnit.unit).toBe("mJy");
+            expect(widget.variabilityOf(curve, low)!.mean).toBe(2);
+            expect(detail(widget, "Bands")).toBe("2, from 97 to 345 GHz. The limits between bands are fixed. 1 is hidden.");
+            widget.toggleBand(low);
+            expect(widget.pointsOf(curve)).toHaveLength(3);
+            widget.toggleBand(low);
+            widget.setBandMode(BandMode.None);
+            expect([widget.hiddenBands.size, widget.pointsOf(curve).length, detail(widget, "Bands")]).toEqual([0, 3, undefined]);
+            widget.toggleBand(widget.bands[0]);
+            expect(widget.pointsOf(curve)).toHaveLength(3);
+        });
+
+        test("warns of different frequencies in one band, and not between bands", () => {
+            const values = [source(1), source(1), source(1)];
+            expect(open(values, [{frequencyHz: 97e9}, {frequencyHz: 97.1e9}, {frequencyHz: 345e9}]).widget.warnings).toEqual([]);
+            expect(open(values, [{frequencyHz: 92e9}, {frequencyHz: 108e9}, {frequencyHz: 345e9}]).widget.warnings).toEqual([expect.stringMatching(/^92–108 GHz: the images have different frequencies/)]);
         });
 
         test("typed limits count for their unit, and only if the axis can have them", () => {
@@ -707,6 +735,9 @@ describe("LightCurve", () => {
             widget.setTimeScale(TimeScale.TAI);
             widget.setZoom({yMin: 1, yMax: 2});
             widget.setValueScale(LightCurveScale.Logarithmic);
+            widget.setBandMode(BandMode.Keyword);
+            widget.setBandKeyword("TELESCOP");
+            widget.hiddenBands.add("value:ALMA");
             widget.setDetectionLimit(5);
             widget.setBelowLimitStyle(BelowLimitStyle.Arrows);
             widget.setUpperLimitLevel(2);
@@ -721,6 +752,9 @@ describe("LightCurve", () => {
                 calibrationPercent: 5,
                 imageCalibrations: [{imageId: 12, percent: 10}],
                 valueLimits: {max: 7, unit: "Jy"},
+                bandMode: "keyword",
+                bandKeyword: "TELESCOP",
+                hiddenBands: ["value:ALMA"],
                 minY: 1,
                 maxY: 2
             });

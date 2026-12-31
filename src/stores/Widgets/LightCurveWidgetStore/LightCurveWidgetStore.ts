@@ -17,6 +17,7 @@ import {
 } from "models";
 import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
 import type {FrameStore} from "stores/Frame";
+import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, UNKNOWN_BAND} from "stores/LightCurve/bands";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {
     DEFAULT_FIT_RADIUS,
@@ -94,6 +95,7 @@ export interface LightCurvePlotPoint {
     /** Whether the value is above the noise. True without an error */
     isDetected: boolean;
     isUpperLimit: boolean;
+    bandKey: string;
     sample: LightCurveSample;
 }
 
@@ -158,6 +160,11 @@ export class LightCurveWidgetStore
     @observable calibrationPercent: number | undefined = undefined;
     /** The errors of the calibration of single images, by the ID of the frame. They count for all curves and all times of the image. */
     @observable readonly imageCalibrations = observable.map<number, number>();
+    @observable bandMode: BandMode = BandMode.Automatic;
+    /** The keyword of the header for the mode "keyword" */
+    @observable bandKeyword: string = DEFAULT_BAND_KEYWORD;
+    /** The keys of the bands that the user hid, in all curves */
+    @observable readonly hiddenBands = observable.set<string>();
     /** The range that the user zoomed to, in the values of the axes */
     @observable.ref zoom: {xMin?: number; xMax?: number; yMin?: number; yMax?: number} = {};
     private curveCount = 0;
@@ -239,6 +246,22 @@ export class LightCurveWidgetStore
 
     @action setUpperLimitLevel = (sigmas: number) => {
         this.upperLimitLevel = sigmas;
+    };
+
+    @action setBandMode = (mode: BandMode) => {
+        this.bandMode = mode;
+        this.hiddenBands.clear();
+    };
+
+    @action setBandKeyword = (keyword: string) => {
+        this.bandKeyword = keyword;
+        this.hiddenBands.clear();
+    };
+
+    @action toggleBand = ({key}: Band) => {
+        if (!this.hiddenBands.delete(key)) {
+            this.hiddenBands.add(key);
+        }
     };
 
     get isLogarithmic(): boolean {
@@ -391,6 +414,9 @@ export class LightCurveWidgetStore
             ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
             ...(imageCalibrations.length ? {imageCalibrations} : {}),
             ...(this.typedLimits ? {valueLimits: this.typedLimits} : {}),
+            ...(this.bandMode === BandMode.Automatic ? {} : {bandMode: this.bandMode}),
+            ...(this.bandMode === BandMode.Keyword ? {bandKeyword: this.bandKeyword} : {}),
+            ...(this.hiddenBands.size ? {hiddenBands: Array.from(this.hiddenBands)} : {}),
             ...(isWorkspaceRange(xMin, xMax) ? {minX: xMin, maxX: xMax} : {}),
             ...(isWorkspaceRange(yMin, yMax) ? {minY: yMin, maxY: yMax} : {})
         };
@@ -431,7 +457,7 @@ export class LightCurveWidgetStore
         return Array.from(problems);
     };
 
-    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
+    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits, bandMode, bandKeyword, hiddenBands}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
         this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
         this.hiddenKeys.clear();
         for (const {imageId, timeIndex} of hiddenTimes ?? []) {
@@ -442,6 +468,9 @@ export class LightCurveWidgetStore
             }
         }
         this.calibrationPercent = IsWithin(calibrationPercent, 0, 100) ? calibrationPercent : undefined;
+        this.bandMode = Object.values(BandMode).find(mode => mode === bandMode) ?? BandMode.Automatic;
+        this.bandKeyword = (typeof bandKeyword === "string" && bandKeyword.trim()) || DEFAULT_BAND_KEYWORD;
+        this.hiddenBands.replace(Array.isArray(hiddenBands) ? hiddenBands.filter(key => typeof key === "string") : []);
         const {min, max, unit} = valueLimits ?? {};
         const isInOrder = min === undefined || max === undefined || min < max;
         this.typedLimits = valueLimits && typeof unit === "string" && isInOrder ? valueLimits : undefined;
@@ -649,17 +678,48 @@ export class LightCurveWidgetStore
         );
     }
 
+    /** The bands of all curves together. There is always one if there is a value. */
+    @computed get bands(): Band[] {
+        const measured = this.curves.flatMap(({samples}) => samples.filter(({value}) => value !== undefined));
+        return bandsOf(measured, this.bandMode, this.bandKeyword);
+    }
+
+    bandOf(sample: LightCurveSample): Band | undefined {
+        const key = bandKeyOf(sample, this.bandMode, this.bandKeyword);
+        return this.bands.find(band => band.key === key);
+    }
+
+    /** Such as "92–108 GHz". Empty if there is only one band */
+    bandNameOf(sample: LightCurveSample): string {
+        const band = this.bands.length > 1 ? this.bandOf(sample) : undefined;
+        return band ? `${band.label}${band.unit}` : "";
+    }
+
+    /** One band has no label to show it again, so it is never hidden. */
+    isBandHidden({key}: Band): boolean {
+        return this.bands.length > 1 && this.hiddenBands.has(key);
+    }
+
+    /** Returns the measurements that are drawn, with their places in the time axis. */
+    private shownSamplesOf(curve: LightCurve) {
+        const {bands, bandMode, bandKeyword} = this;
+        const hidden = new Set(bands.filter(band => this.isBandHidden(band)).map(({key}) => key));
+        const samples = this.usedSamplesOf(curve);
+        return hidden.size ? samples.filter(sample => !hidden.has(bandKeyOf(sample, bandMode, bandKeyword))) : samples;
+    }
+
     /** Returns the measurements with a value that the user did not hide, with their places in the time axis. Those in another unit are left out. */
-    shownSamplesOf(curve: LightCurve): (LightCurveSample & {value: number; index: number})[] {
+    private usedSamplesOf(curve: LightCurve): (LightCurveSample & {value: number; index: number})[] {
         return curve.samples.flatMap((sample, index) => {
             const {value, unit, element} = sample;
             return value === undefined || !isFinite(value) || unit !== this.unit || this.hiddenKeys.has(keyOfElement(element)) ? [] : [{...sample, value, index}];
         });
     }
 
-    /** The mean of a curve, and how much it changes. Undefined without a value */
-    variabilityOf(curve: LightCurve): Variability | undefined {
-        const values = this.shownSamplesOf(curve).map(({value, error, element}) => ({value, error, calibration: (this.calibrationOf(element) ?? 0) / 100, calibratedWith: element.frame}));
+    /** The mean of a band of a curve, and how much it changes. Undefined without a value */
+    variabilityOf(curve: LightCurve, {key}: Band): Variability | undefined {
+        const samples = this.usedSamplesOf(curve).filter(sample => bandKeyOf(sample, this.bandMode, this.bandKeyword) === key);
+        const values = samples.map(({value, error, element}) => ({value, error, calibration: (this.calibrationOf(element) ?? 0) / 100, calibratedWith: element.frame}));
         return variabilityOf(values, isSigned(curve));
     }
 
@@ -674,6 +734,7 @@ export class LightCurveWidgetStore
 
     private findPoints(curve: LightCurve): LightCurvePlotPoint[] {
         const isCurveSigned = isSigned(curve);
+        const {bandMode, bandKeyword} = this;
         return this.shownSamplesOf(curve).map(({index, ...sample}) => {
             const {value, error, element} = sample;
             // The calibration cannot make a source that is there vanish, so only the noise counts for a detection.
@@ -685,6 +746,7 @@ export class LightCurveWidgetStore
                 error: isUpperLimit ? undefined : this.totalErrorOf(sample),
                 isDetected,
                 isUpperLimit,
+                bandKey: bandKeyOf(sample, bandMode, bandKeyword),
                 sample
             };
         });
@@ -694,6 +756,21 @@ export class LightCurveWidgetStore
     private get calibrationText(): string {
         const [low, high] = rangeOf(this.selectedCurve.samples.filter(({value}) => value !== undefined).map(({element}) => this.calibrationOf(element) ?? 0));
         return high > 0 ? `, and ${low < high ? `${low} to ${high}` : high}% for the calibration` : ". The calibration error is not included.";
+    }
+
+    private get bandsText(): string {
+        const {bands, bandMode, bandKeyword} = this;
+        const frequencies = bands.filter(({unit}) => unit);
+        const ends = [frequencies.at(0)?.label.split("–")[0], frequencies.at(-1)?.label.split("–").at(-1)];
+        const hiddenCount = bands.filter(band => this.isBandHidden(band)).length;
+        return [
+            frequencies.length > 1
+                ? `${bands.length}, from ${ends.join(" to ")} GHz. The limits between bands are fixed.`
+                : `${bands.length}, from ${frequencies.length ? "the frequency and " : ""}the keyword ${bandMode === BandMode.Keyword ? bandKeyword : DEFAULT_BAND_KEYWORD} in the headers.`,
+            hiddenCount ? `${hiddenCount} ${hiddenCount === 1 ? "is" : "are"} hidden.` : ""
+        ]
+            .filter(part => part)
+            .join(" ");
     }
 
     /** How the selected curve is measured: names with their texts */
@@ -726,9 +803,11 @@ export class LightCurveWidgetStore
             rows.push(["Errors", "This method has none."]);
         }
 
-        const frequencies = measured.flatMap(({info}) => (info?.frequencyHz == null ? [] : [info.frequencyHz / 1e9]));
+        const frequencies = measured.flatMap(sample => frequencyOf(sample) ?? []);
         const [low, high] = rangeOf(frequencies);
-        if (frequencies.length) {
+        if (this.bands.length > 1) {
+            rows.push(["Bands", this.bandsText]);
+        } else if (frequencies.length) {
             rows.push(["Frequency", high - low > 1e-4 * low ? `${toFixed(low, 3)} to ${toFixed(high, 3)} GHz` : `${toFixed(low, 3)} GHz`]);
         }
 
@@ -771,7 +850,12 @@ export class LightCurveWidgetStore
             measured.filter(({unit}) => unit !== this.unit),
             times => `${times} not shown, because the unit is another one.`
         );
-        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf));
+        const bandOf = (sample: LightCurveSample) => {
+            const band = this.bandOf(sample);
+            const isUnknown = this.bandMode === BandMode.Automatic ? band?.key === UNKNOWN_BAND : frequencyOf(sample) === undefined;
+            return {name: band && this.bands.length > 1 ? `${band.label}${band.unit}` : "", isUnknown};
+        };
+        warnings.push(...measurementWarningsOf(method, samples, position, this.timeTextOf, {frequencyOf, bandOf}));
 
         const problems = new Set(samples.flatMap(({problem}) => problem ?? []));
         problems.forEach(problem =>
@@ -808,6 +892,7 @@ export class LightCurveWidgetStore
             ["unit", ({unit}) => unit.replace(/\s/g, "")],
             ["hidden", ({element}) => (this.hiddenKeys.has(keyOfElement(element)) ? 1 : 0)],
             ["frequency_hz", ({info}) => info?.frequencyHz],
+            ["band", sample => (sample.value === undefined ? undefined : this.bandNameOf(sample))],
             ["beam_major_arcsec", ({point}) => point?.beam?.majorAxis],
             ["beam_minor_arcsec", ({point}) => point?.beam?.minorAxis],
             ["beam_pa_deg", ({point}) => point?.beam?.pa],

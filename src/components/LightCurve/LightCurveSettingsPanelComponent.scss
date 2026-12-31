@@ -103,9 +103,8 @@ $choice-width: 210px;
         text-overflow: ellipsis;
         white-space: nowrap;
 
-        .#{$ns}-icon {
-            margin: 0 2px;
-            vertical-align: 1px;
+        .point-shape-icon {
+            vertical-align: -1px;
         }
     }
 
