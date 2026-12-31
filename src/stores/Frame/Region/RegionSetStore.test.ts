@@ -540,6 +540,25 @@ describe("RegionSetStore migration to a matched image", () => {
         expect(target.migrateRegionsFromExistingSet(source, 1 as any, true)).toEqual([]);
     });
 
+    test("keeps the sampling width of a line and a polyline", () => {
+        const {regionSet: source, third: polyline} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const line = source.addLineRegion([
+            {x: 20, y: 20},
+            {x: 30, y: 30}
+        ]);
+        line.setLineRegionSampleWidth(7);
+        polyline.setLineRegionSampleWidth(5);
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, true);
+
+        const widthOf = (type: CARTA.RegionType) => target.regions.find(region => region.regionType === type)?.lineRegionSampleWidth;
+        expect([widthOf(CARTA.RegionType.LINE), widthOf(CARTA.RegionType.POLYLINE)]).toEqual([7, 5]);
+    });
+
     test("copies regions that are made on the same clock tick", () => {
         rs.spyOn(performance, "now").mockReturnValue(2206.5);
         const {regionSet: source} = MakeRegionSet();

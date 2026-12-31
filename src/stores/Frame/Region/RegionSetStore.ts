@@ -968,6 +968,7 @@ export class RegionSetStore {
                     }
                     newRegion.setLocked(region.isLocked);
                     newRegion.setOpacity(region.opacity);
+                    newRegion.setLineRegionSampleWidth(region.lineRegionSampleWidth);
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
                     newId--;
