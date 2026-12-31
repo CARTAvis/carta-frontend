@@ -1371,6 +1371,7 @@ describe("AppStore closing one image", () => {
     test("forgets the image under the mouse when that image closes", () => {
         const frame = frameOf(4);
         expect(closeWith(frame, frame, true)).toBeUndefined();
+        expect(frame.clearSpatialReference).toHaveBeenCalledWith(false);
     });
 
     test("keeps the image under the mouse when another image closes, or when the backend does not close the image", () => {
