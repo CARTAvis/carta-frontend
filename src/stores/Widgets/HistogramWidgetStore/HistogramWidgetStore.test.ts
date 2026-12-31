@@ -26,6 +26,13 @@ describe("HistogramWidgetStore mean/RMS setting", () => {
     });
 });
 
+test("HistogramWidgetStore clears the range of one axis, and not that of the other one", () => {
+    const store = new HistogramWidgetStore();
+    store.setXYBounds(1, 2, 3, 4);
+    store.clearYBounds();
+    expect([store.minX, store.maxX, store.minY, store.maxY]).toEqual([1, 2, undefined, undefined]);
+});
+
 describe("HistogramWidgetStore maximum number of bins", () => {
     afterEach(() => {
         rs.restoreAllMocks();

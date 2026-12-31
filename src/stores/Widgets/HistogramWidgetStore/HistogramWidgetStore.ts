@@ -146,8 +146,8 @@ export class HistogramWidgetStore
     };
 
     @action clearYBounds = () => {
-        this.minX = undefined;
-        this.maxX = undefined;
+        this.minY = undefined;
+        this.maxY = undefined;
     };
 
     @action setXYBounds = (minX: number, maxX: number, minY: number, maxY: number) => {
