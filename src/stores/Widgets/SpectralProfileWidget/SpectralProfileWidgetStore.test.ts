@@ -680,6 +680,64 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         expect(Array.from(widgetStore.plotData?.fittingData?.y ?? [])).toEqual([4, 8]);
     });
 
+    describe("with smoothing on a zoomed plot", () => {
+        const realGsl = require("../../../../wasm_src/gsl_wrapper/build/index.js");
+
+        beforeAll(async () => {
+            while (!realGsl.filterBinning) {
+                await new Promise(resolve => setTimeout(resolve, 5));
+            }
+        });
+
+        beforeEach(() => {
+            for (const name of ["boxcarSmooth", "gaussianSmooth", "hanningSmooth", "decimation", "binning", "savitzkyGolaySmooth"] as const) {
+                (rs.spyOn(GSL, name) as Mock).mockImplementation((...args: unknown[]) => realGsl[name](...args));
+            }
+        });
+
+        const createSmoothedStore = (type: SmoothingType) => {
+            const {frame} = createWidgetStore();
+            frame.channelValues = Array.from({length: 16}, (_value, index) => index);
+            frame.channelSecondaryValues = frame.channelValues;
+            const values = Float32Array.from(frame.channelValues, x => x * x);
+            const profile = AppStore.Instance.spectralProfiles.get(7)?.get(0) as unknown as {getProfile: Mock};
+            profile.getProfile.mockReturnValue({progress: 1, values});
+            // The frame is not observable, so the store has to start with the new profile
+            widgetStore?.dispose();
+            widgetStore = new SpectralProfileWidgetStore();
+            widgetStore.smoothingStore.setType(type);
+            return widgetStore;
+        };
+
+        test("bins the fitting data from the first channel of the profile", () => {
+            const widgetStore = createSmoothedStore(SmoothingType.BINNING);
+            widgetStore.smoothingStore.setBinWidth(4);
+            // The range starts and ends inside a bin
+            widgetStore.setXBounds(5, 10);
+
+            // The bins hold channels 4 to 7 and 8 to 11
+            expect(Array.from(widgetStore.plotData?.fittingData?.x ?? [])).toEqual([5.5, 9.5]);
+            expect(Array.from(widgetStore.plotData?.fittingData?.y ?? [])).toEqual([31.5, 91.5]);
+
+            // No channel is in this range
+            widgetStore.setXBounds(5.2, 5.8);
+            expect(widgetStore.plotData?.data[0]).toEqual([]);
+            expect(widgetStore.plotData?.fittingData).toEqual({x: [], y: new Float64Array()});
+        });
+
+        test.each([SmoothingType.BOXCAR, SmoothingType.GAUSSIAN, SmoothingType.HANNING, SmoothingType.BINNING, SmoothingType.SAVITZKY_GOLAY, SmoothingType.DECIMATION])("fits the plotted samples of %s smoothing", type => {
+            const widgetStore = createSmoothedStore(type);
+            widgetStore.setXBounds(5, 10);
+
+            const plotted = widgetStore.plotData?.smoothedData[0] ?? [];
+            const {x, y} = widgetStore.plotData?.fittingData ?? {};
+            expect(plotted.length).toBeGreaterThan(1);
+            expect(plotted.every(point => isFinite(point.y))).toBe(true);
+            expect(Array.from(x ?? [])).toEqual(plotted.map(point => point.x));
+            expect(Array.from(y ?? [])).toEqual(plotted.map(point => point.y));
+        });
+    });
+
     test("applies the optional F_nu Jacobian consistently to plot data, statistics, fitting, labels, and export metadata", () => {
         const {widgetStore} = createWidgetStore(SpectralType.FREQ);
         widgetStore.setRestFrameRedshift(1);

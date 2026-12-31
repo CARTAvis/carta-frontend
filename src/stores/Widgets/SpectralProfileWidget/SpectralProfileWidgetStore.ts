@@ -1072,21 +1072,10 @@ export class SpectralProfileWidgetStore
 
         let fittingData: {x: number[]; y: Float32Array | Float64Array | undefined} | undefined;
         if (profiles.length === 1 && dataIndexes.length === 1) {
-            let x = this.convertObservedArrayToDisplay(profiles[0].channelValues).slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            const intensityValues = this.getDisplayIntensityValues(
-                profiles[0].data?.values,
-                profiles[0].intensityConfig,
-                isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit,
-                profiles[0].statsType,
-                profiles[0].isFluxDensityDerivedFromSum
-            );
-            let y: Float32Array | Float64Array | undefined = intensityValues?.slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            if (this.smoothingStore.type !== SmoothingType.NONE && y) {
-                const smoothedData = this.smoothingStore.getSmoothingValues(x, y);
-                x = smoothedData.x;
-                y = smoothedData.y;
-            }
-            fittingData = {x: x, y: y};
+            // Fit the plotted samples, so that the model and the residual have the same x values as the profile.
+            // The smoothed samples cover the whole profile when no channel is in the zoomed range.
+            const samples = this.smoothingStore.type === SmoothingType.NONE || data[0].length === 0 ? data[0] : smoothedData[0];
+            fittingData = {x: samples.map(point => point.x), y: Float64Array.from(samples, point => point.y)};
         }
 
         let xMin: number | undefined = xBound.xMin;
