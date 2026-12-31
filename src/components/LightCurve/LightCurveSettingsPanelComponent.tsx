@@ -294,6 +294,11 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                             <KeywordInputComponent value={widgetStore.bandKeyword} onChange={widgetStore.setBandKeyword} />
                         </FormGroup>
                     )}
+                    {widgetStore.bandProblem && (
+                        <p className="light-curve-settings-note" data-testid="light-curve-band-problem">
+                            {widgetStore.bandProblem}
+                        </p>
+                    )}
                     <H6 className="light-curve-settings-section">Points and lines</H6>
                     <FormGroup label="Line style" inline={true}>
                         <PlotTypeSelectorComponent value={plotType} onValueChanged={widgetStore.setPlotType} />

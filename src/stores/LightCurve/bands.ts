@@ -54,6 +54,9 @@ const STYLES: readonly {color: string; shape: PointShape}[] = [
     {color: "auto-turquoise", shape: PointShape.Star}
 ];
 
+/** A curve with more bands is not divided: a keyword such as DATE-OBS differs in each image, and would give each point a band of its own. */
+export const MAX_BANDS = 24;
+
 export const ONLY_BAND = "all";
 export const UNKNOWN_BAND = "unknown";
 
@@ -123,6 +126,12 @@ function preferredStyleOf(key: string): number {
     return FILTER_STYLES[letter] ?? Array.from(key).reduce((sum, character) => sum + character.charCodeAt(0), 0) % STYLES.length;
 }
 
+/** The first styles are those of `STYLES`. The next ones have the same colors with the shapes of other bands. */
+function styleAt(style: number): {color: string; shape: PointShape} {
+    const color = style % STYLES.length;
+    return {color: STYLES[color].color, shape: STYLES[(color + Math.floor(style / STYLES.length)) % STYLES.length].shape};
+}
+
 /** Returns the bands of some measurements: first those of frequencies, then those of other values, and last the unknown one. */
 export function bandsOf(samples: readonly Pick<LightCurveSample, "element" | "info">[], mode: BandMode, keyword: string): Band[] {
     /** The lowest and the highest frequency of each band */
@@ -140,13 +149,13 @@ export function bandsOf(samples: readonly Pick<LightCurveSample, "element" | "in
     return keys.map(key => {
         // The style of a band is its own, not that of its place. Another one is taken only if two bands would look the same.
         let style = preferredStyleOf(key);
-        for (let i = 0; i < STYLES.length && usedStyles.has(style); i++) {
-            style = (style + 1) % STYLES.length;
+        for (let i = 1; i < STYLES.length ** 2 && usedStyles.has(style); i++) {
+            style = STYLES.length * Math.floor(i / STYLES.length) + ((preferredStyleOf(key) + i) % STYLES.length);
         }
         usedStyles.add(style);
         const [low, high] = ranges.get(key)!;
         const [first, last] = low <= high ? [frequencyText(low), frequencyText(high)] : ["", ""];
         const label = first ? (first === last ? first : `${first}–${last}`) : key === UNKNOWN_BAND ? (mode === BandMode.Keyword ? `No ${keyword}` : "Unknown frequency") : key.replace(/^value:/, "");
-        return {key, label, unit: first ? " GHz" : "", ...STYLES[style]};
+        return {key, label, unit: first ? " GHz" : "", ...styleAt(style)};
     });
 }
