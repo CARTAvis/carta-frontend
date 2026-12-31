@@ -6,11 +6,12 @@ import {observer} from "mobx-react";
 
 import {FormatIntensityUnit} from "models";
 import {AppStore} from "stores";
-import {keyOfElement, type LightCurveSample, noteOf} from "stores/LightCurve/measurement";
+import {keyOfElement, LightCurveMethod, type LightCurveSample, noteOf} from "stores/LightCurve/measurement";
 import {TimeSeriesStore} from "stores/TimeSeriesStore/TimeSeriesStore";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {toFixed} from "utilities";
 
+import {PercentInputComponent} from "./PercentInputComponent";
 import {formatMeasured, signalOf, sortSamples} from "./samplesTable";
 
 import "./LightCurveTimesComponent.scss";
@@ -22,6 +23,7 @@ const COLUMNS: {name: string; className: string; valueIn?: (sample: LightCurveSa
     {name: "Time", className: "time"},
     {name: "Value", className: "value", valueIn: ({value}) => value, isDescendingFirst: true},
     {name: "S/N", className: "signal", valueIn: signalOf},
+    {name: "Cal. (%)", className: "calibration"},
     {name: "Image", className: "image"}
 ];
 
@@ -30,11 +32,11 @@ interface Order {
     isDescending: boolean;
 }
 
-type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean};
+type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean};
 
-const Row = observer(({index, style, samples, widgetStore, unit, hasImages}: RowComponentProps<RowProps>) => {
+const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasErrors}: RowComponentProps<RowProps>) => {
     const sample = samples[index];
-    const {element, value, error} = sample;
+    const {element, value} = sample;
     const {measurableElements, currentMeasurableIndex} = TimeSeriesStore.Instance;
     const current = measurableElements[currentMeasurableIndex];
     const isHidden = widgetStore.hiddenKeys.has(keyOfElement(element));
@@ -59,8 +61,20 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages}: Row
                     </Tooltip>
                 )}
             </div>
-            <div className="cell value">{value === undefined ? "" : `${formatMeasured(value, error)}${unit === undefined ? ` ${FormatIntensityUnit(sample.unit)}` : ""}`}</div>
+            <div className="cell value">{value === undefined ? "" : `${formatMeasured(value, hasErrors ? widgetStore.totalErrorOf(sample) : undefined)}${unit === undefined ? ` ${FormatIntensityUnit(sample.unit)}` : ""}`}</div>
             <div className="cell signal">{signal === undefined ? "" : toFixed(signal, 1)}</div>
+            {hasErrors && (
+                <div className="cell calibration" title={element.frame.filename} onClick={ev => ev.stopPropagation()}>
+                    <PercentInputComponent
+                        value={widgetStore.imageCalibrations.get(element.frame.id)}
+                        placeholder={`${widgetStore.calibrationPercent ?? ""}`}
+                        isDisabled={false}
+                        label={`Calibration error of ${element.frame.filename}`}
+                        testId="light-curve-image-calibration"
+                        onChange={percent => widgetStore.setImageCalibration(element.frame, percent)}
+                    />
+                </div>
+            )}
             {hasImages && (
                 <div className="cell image" title={element.frame.filename}>
                     <span className="text">{element.frame.filename}</span>
@@ -79,6 +93,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
     const units = new Set(samples.flatMap(({value, unit}) => (value === undefined ? [] : [unit])));
     // It is in the header if it is the same for all.
     const unit = units.size === 1 ? Array.from(units)[0] : undefined;
+    const hasErrors = selectedCurve.method === LightCurveMethod.PointSource;
     const hasImages = new Set(samples.map(({element}) => element.frame)).size > 1;
 
     const changeOrder = (column: number) => {
@@ -91,7 +106,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
             <div className="light-curve-times-header">
                 <div className="cell shown" />
                 {COLUMNS.map(({name, className, valueIn}, column) =>
-                    className === "image" && !hasImages ? null : valueIn || column === 0 ? (
+                    (className === "image" && !hasImages) || (className === "calibration" && !hasErrors) ? null : valueIn || column === 0 ? (
                         <button key={name} type="button" className={`cell ${className}`} onClick={() => changeOrder(column)}>
                             {column === 0 ? widgetStore.timeName : className === "value" && unit ? `${name} (${FormatIntensityUnit(unit)})` : name}
                             {order.column === column && <Icon icon={order.isDescending ? "chevron-down" : "chevron-up"} size={12} />}
@@ -103,7 +118,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
                     )
                 )}
             </div>
-            <List className="light-curve-times-rows" rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages}} />
+            <List className="light-curve-times-rows" rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages, hasErrors}} />
             {hiddenKeys.size > 0 && <Button size="small" text={`Show ${hiddenKeys.size} hidden`} onClick={widgetStore.showAll} />}
         </div>
     );

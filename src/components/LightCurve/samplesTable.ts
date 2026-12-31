@@ -25,3 +25,13 @@ export function sortSamples(samples: readonly LightCurveSample[], valueIn: ((sam
         return first === undefined || second === undefined ? Number(first === undefined) - Number(second === undefined) : sign * (first - second);
     });
 }
+
+/** Reads a percentage from 0 to 100. Empty text means no value. Returns undefined for other text. */
+export function parsePercent(text: string): {value: number | undefined} | undefined {
+    const plain = text.trim().replace(/\s*%$/, "");
+    if (!plain) {
+        return {value: undefined};
+    }
+    const value = /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN;
+    return value >= 0 && value <= 100 ? {value} : undefined;
+}

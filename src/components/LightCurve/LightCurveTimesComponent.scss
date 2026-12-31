@@ -65,7 +65,7 @@
     }
 
     .shown {
-        width: 26px;
+        width: 24px;
 
         .#{$ns}-checkbox {
             margin: 0;
@@ -73,15 +73,27 @@
     }
 
     .time {
-        width: 142px;
+        width: 140px;
     }
 
     .value {
-        width: 114px;
+        width: 104px;
     }
 
     .signal {
-        width: 52px;
+        width: 48px;
+    }
+
+    .calibration {
+        width: 56px;
+        cursor: default;
+
+        .#{$ns}-input {
+            height: 20px;
+            padding: 0 4px;
+            font-size: 12px;
+            text-align: right;
+        }
     }
 
     .image {

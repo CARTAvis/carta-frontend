@@ -270,7 +270,7 @@ export class LightCurveComponent extends React.Component<WidgetProps> {
         }
         const {element, value, error, unit, problem} = sample;
         const isHidden = this.widgetStore.hiddenKeys.has(keyOfElement(element));
-        const measured = value === undefined ? (problem ?? "Not calculated yet") : `${formatMeasured(value, error)} ${FormatIntensityUnit(unit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
+        const measured = value === undefined ? (problem ?? "Not calculated yet") : `${formatMeasured(value, this.widgetStore.totalErrorOf(sample))} ${FormatIntensityUnit(unit)}${error ? `, S/N ${toFixed(value / error, 1)}` : ""}`;
         const isDoubtful = value !== undefined && hasMuchLeft(sample);
         return [this.widgetStore.timeTextOf(element), measured, ...(isDoubtful ? ["does not look like a single point"] : []), element.frame.filename, ...(isHidden ? ["hidden"] : [])].join(" · ");
     }

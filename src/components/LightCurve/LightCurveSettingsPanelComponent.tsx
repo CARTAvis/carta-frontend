@@ -1,5 +1,5 @@
 import * as React from "react";
-import {FormGroup, HTMLSelect, Switch, Tab, Tabs} from "@blueprintjs/core";
+import {FormGroup, HTMLSelect, Switch, Tab, Tabs, Tooltip} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {PlotTypeSelectorComponent, SafeNumericInput, ScrollShadow, TimeSettingsComponent} from "components/Shared";
@@ -10,6 +10,7 @@ import {LightCurveTimeFormat} from "stores/Widgets";
 
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
 import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
+import {PercentInputComponent} from "./PercentInputComponent";
 
 import "./LightCurveSettingsPanelComponent.scss";
 
@@ -49,6 +50,13 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         const [innerRadius, outerRadius] = selectedCurve.noiseRing;
         const setNoiseRing = (noiseRing: NoiseRing) => isNoiseRing(noiseRing, selectedCurve.fitRadius) && selectedCurve.set({noiseRing});
         const {effectiveTimeFormat: timeFormat} = widgetStore;
+        const calibrationHint = (
+            <>
+                Added to the error from the noise, as if it were independent in each image.
+                <br />
+                Single images can have another one in the tab Times.
+            </>
+        );
         const measurement = (
             <ScrollShadow>
                 <div className="light-curve-settings-form">
@@ -105,6 +113,18 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                     </FormGroup>
                     <FormGroup label="Nearby sources" inline={true} disabled={!isPointSource}>
                         <NearbyRegionsComponent curve={selectedCurve} isDisabled={!isPointSource} />
+                    </FormGroup>
+                    <FormGroup label="Calibration error" labelInfo="(%)" inline={true} disabled={!isPointSource}>
+                        <Tooltip content={calibrationHint} placement="top" disabled={!isPointSource}>
+                            <PercentInputComponent
+                                value={widgetStore.calibrationPercent}
+                                placeholder="None"
+                                isDisabled={!isPointSource}
+                                label="Calibration error"
+                                testId="light-curve-calibration"
+                                onChange={widgetStore.setCalibrationPercent}
+                            />
+                        </Tooltip>
                     </FormGroup>
                     <FormGroup label="Fit a background" inline={true} disabled={!isPointSource}>
                         <Switch checked={selectedCurve.isBackgroundFitted} disabled={!isPointSource} onChange={ev => selectedCurve.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />

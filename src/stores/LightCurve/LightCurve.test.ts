@@ -389,7 +389,7 @@ describe("LightCurve", () => {
                 .split("\n")
                 .filter(line => line && !line.startsWith("#"))
                 .map(line => line.split("\t"));
-            expect(rows.map(row => [row[1], row[5], row[9]])).toEqual([
+            expect(rows.map(row => [row[1], row[5], row[11]])).toEqual([
                 ["image1.fits", "1", "0"],
                 ["image2.fits", "-0.1", "1"],
                 ["image3.fits", "0.2", "0"]
@@ -556,12 +556,42 @@ describe("LightCurve", () => {
             expect(widget.warnings.join()).not.toContain("bright enough");
         });
 
+        test("the error of the calibration is added to that of the noise, but does not count for a detection", () => {
+            const {widget, curve} = open([source(10), source(10), source(0.5)]);
+            const errors = () => widget.pointsOf(curve).map(({error}) => Number(error?.toFixed(4)));
+            expect(errors()).toEqual([0.1, 0.1, 0.1]);
+            expect(widget.summary).toContain("without the calibration");
+            widget.setCalibrationPercent(5);
+            expect(errors()).toEqual([0.5099, 0.5099, 0.1031]);
+            expect(widget.summary).toContain("and 5% for the calibration");
+            const [, {element}] = curve.samples;
+            widget.setImageCalibration(element.frame, 50);
+            expect(errors()[1]).toBe(5.001);
+            expect(widget.summary).toContain("and 5 to 50% for the calibration");
+            expect(widget.pointsOf(curve).every(({isDetected}) => isDetected)).toBe(true);
+            const names = widget
+                .tableOf(curve)
+                .split("\n")
+                .findLast(line => line.startsWith("#"))!
+                .slice(2)
+                .split("\t");
+            const row = widget.tableOf(curve).trimEnd().split("\n").at(-2)!.split("\t");
+            expect(["error", "calibration_percent", "snr"].map(name => Number(row[names.indexOf(name)]))).toEqual([0.1, 50, 100]);
+            // An image can be without an error, also if the others have one.
+            widget.setImageCalibration(element.frame, 0);
+            expect(errors()[1]).toBe(0.1);
+            widget.setImageCalibration(element.frame, undefined);
+            expect(errors()[1]).toBe(0.5099);
+        });
+
         test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
             const {widget, curve} = open([source(1), source(2)]);
             curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
             widget.addCurve();
             widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], isBackgroundFitted: true, isPositionFitted: false});
             widget.toggleHidden(curve.samples[1]);
+            widget.setCalibrationPercent(5);
+            widget.setImageCalibration(curve.samples[1].element.frame, 10);
             widget.setZoom({xMin: 1, xMax: 2});
             widget.setTimeFormat(LightCurveTimeFormat.Mjd);
             widget.setTimeScale(TimeScale.TAI);
@@ -574,6 +604,8 @@ describe("LightCurve", () => {
                 ],
                 selectedCurve: 1,
                 hiddenTimes: [{imageId: 12, timeIndex: 0}],
+                calibrationPercent: 5,
+                imageCalibrations: [{imageId: 12, percent: 10}],
                 minY: 1,
                 maxY: 2
             });

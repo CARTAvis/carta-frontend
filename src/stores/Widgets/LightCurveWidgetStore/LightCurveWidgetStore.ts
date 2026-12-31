@@ -15,6 +15,7 @@ import {
     type WorkspaceLightCurveWidgetConfig
 } from "models";
 import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
+import type {FrameStore} from "stores/Frame";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {
     DEFAULT_FIT_RADIUS,
@@ -111,6 +112,10 @@ export class LightCurveWidgetStore
     @observable lineWidth: number = 1;
     /** The points that the user hid, by `keyOfElement`. The table still has them. */
     @observable readonly hiddenKeys = observable.set<string>();
+    /** The error of the calibration of each image without an own one, in percent of the value. Undefined if it is not known */
+    @observable calibrationPercent: number | undefined = undefined;
+    /** The errors of the calibration of single images, by the ID of the frame. They count for all curves and all times of the image. */
+    @observable readonly imageCalibrations = observable.map<number, number>();
     /** The range that the user zoomed to, in the values of the axes */
     @observable.ref zoom: {xMin?: number; xMax?: number; yMin?: number; yMax?: number} = {};
     private curveCount = 0;
@@ -196,6 +201,29 @@ export class LightCurveWidgetStore
         }
     };
 
+    @action setCalibrationPercent = (percent: number | undefined) => {
+        this.calibrationPercent = percent;
+    };
+
+    /** Without a percentage, the image has that of all images again. */
+    @action setImageCalibration = (frame: FrameStore, percent: number | undefined) => {
+        if (percent === undefined) {
+            this.imageCalibrations.delete(frame.id);
+        } else {
+            this.imageCalibrations.set(frame.id, percent);
+        }
+    };
+
+    calibrationOf({frame}: TimeSeriesElement): number | undefined {
+        return this.imageCalibrations.get(frame.id) ?? this.calibrationPercent;
+    }
+
+    /** The error of a value from the noise and the calibration together. Undefined without an error from the noise */
+    totalErrorOf({element, value, error}: LightCurveSample): number | undefined {
+        const percent = this.calibrationOf(element);
+        return error === undefined || value === undefined || !percent ? error : Math.hypot(error, (value * percent) / 100);
+    }
+
     @action showAll = () => {
         this.hiddenKeys.clear();
     };
@@ -245,11 +273,18 @@ export class LightCurveWidgetStore
             const imageId = frame && ids.imageIdOf(frame.frameInfo.fileId);
             return imageId === undefined ? [] : [{imageId, timeIndex}];
         });
+        const imageCalibrations = Array.from(this.imageCalibrations).flatMap(([frameId, percent]) => {
+            const frame = AppStore.Instance.frames.find(({id}) => id === frameId);
+            const imageId = frame && ids.imageIdOf(frame.frameInfo.fileId);
+            return imageId === undefined ? [] : [{imageId, percent}];
+        });
         const {xMin, xMax, yMin, yMax} = this.zoom;
         return {
             curves,
             selectedCurve: this.curves.indexOf(this.selectedCurve),
             ...(hiddenTimes.length ? {hiddenTimes} : {}),
+            ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
+            ...(imageCalibrations.length ? {imageCalibrations} : {}),
             ...(isWorkspaceRange(xMin, xMax) ? {minX: xMin, maxX: xMax} : {}),
             ...(isWorkspaceRange(yMin, yMax) ? {minY: yMin, maxY: yMax} : {})
         };
@@ -290,7 +325,7 @@ export class LightCurveWidgetStore
         return Array.from(problems);
     };
 
-    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
+    @action applyWorkspaceConfig = ({selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
         this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
         this.hiddenKeys.clear();
         for (const {imageId, timeIndex} of hiddenTimes ?? []) {
@@ -298,6 +333,15 @@ export class LightCurveWidgetStore
             const frame = fileId === undefined ? undefined : AppStore.Instance.getFrame(fileId);
             if (frame) {
                 this.hiddenKeys.add(keyOfElement({frame, timeIndex}));
+            }
+        }
+        this.calibrationPercent = IsWithin(calibrationPercent, 0, 100) ? calibrationPercent : undefined;
+        this.imageCalibrations.clear();
+        for (const {imageId, percent} of imageCalibrations ?? []) {
+            const fileId = ids.fileIdOf(imageId);
+            const frame = fileId === undefined ? undefined : AppStore.Instance.getFrame(fileId);
+            if (frame && IsWithin(percent, 0, 100)) {
+                this.imageCalibrations.set(frame.id, percent);
             }
         }
         return [];
@@ -471,8 +515,15 @@ export class LightCurveWidgetStore
             if (value === undefined || !isFinite(value) || unit !== this.unit || this.hiddenKeys.has(keyOfElement(element))) {
                 return [];
             }
-            return [{x: this.positionOf(element.mjdUtc, index), y: value, error, isDetected: error === undefined || value >= DETECTION_LIMIT * error || isCurveSigned, sample}];
+            // The calibration cannot make a source that is there vanish, so only the noise counts for a detection.
+            return [{x: this.positionOf(element.mjdUtc, index), y: value, error: this.totalErrorOf(sample), isDetected: error === undefined || value >= DETECTION_LIMIT * error || isCurveSigned, sample}];
         });
+    }
+
+    /** How much of the errors comes from the calibration of the images with a value */
+    private get calibrationText(): string {
+        const [low, high] = rangeOf(this.selectedCurve.samples.filter(({value}) => value !== undefined).map(({element}) => this.calibrationOf(element) ?? 0));
+        return high > 0 ? `and ${low < high ? `${low} to ${high}` : high}% for the calibration` : "without the calibration";
     }
 
     /** How the selected curve is measured, in one line. So a picture of the widget says it too. */
@@ -496,7 +547,7 @@ export class LightCurveWidgetStore
                       isBackgroundFitted ? "background fitted" : "background 0",
                       sourceCount ? `with ${sourceCount} nearby ${sourceCount === 1 ? "source" : "sources"}` : "",
                       leftOutCount ? `${leftOutCount} ${leftOutCount === 1 ? "region" : "regions"} left out` : "",
-                      `errors from the noise at ${noiseRing.join(" to ")} beams, without the calibration`
+                      `errors from the noise at ${noiseRing.join(" to ")} beams, ${this.calibrationText}`
                   ]
                 : [`Pixels of ${regionName}`];
         const pale = this.pointsOf(this.selectedCurve).some(({isDetected}) => !isDetected) ? `pale: below ${DETECTION_LIMIT} sigma` : "";
@@ -548,6 +599,8 @@ export class LightCurveWidgetStore
             ...((isPointSource
                 ? [
                       ["error", ({error}) => error],
+                      ["calibration_percent", ({element}) => this.calibrationOf(element)],
+                      ["total_error", (sample: LightCurveSample) => this.totalErrorOf(sample)],
                       ["snr", ({value, error}) => (value !== undefined && error ? value / error : undefined)]
                   ]
                 : []) as [string, (sample: LightCurveSample) => number | undefined][]),

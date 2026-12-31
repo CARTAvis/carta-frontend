@@ -966,6 +966,10 @@ export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     selectedCurve?: number;
     /** The times that are not drawn, by the place on the time axis of the image */
     hiddenTimes?: {imageId: number; timeIndex: number}[];
+    /** The error of the calibration of the images without an own one, in percent of the value */
+    calibrationPercent?: number;
+    /** The errors of the calibration of single images, in percent of the value */
+    imageCalibrations?: {imageId: number; percent: number}[];
 }
 
 /** The zoom ranges of the plots of a Stokes analysis widget. */
