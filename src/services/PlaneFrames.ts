@@ -12,6 +12,8 @@ export interface PlaneOfImage {
 export interface PlaneOfFrame extends PlaneOfImage {
     /** Why the plane has no pixels. Left out if all is well. */
     failure?: CARTA.Outcome.$Properties;
+    /** Whether some pixels of a plane with a `failure` are there. */
+    isPartial?: boolean;
     histogram?: CARTA.LargeHistogram.$Properties;
 }
 
