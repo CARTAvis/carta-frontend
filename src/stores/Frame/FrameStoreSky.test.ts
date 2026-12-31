@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, test} from "@rstest/core";
+import {afterEach, describe, expect, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 import type {Point2D} from "models";
@@ -9,6 +9,7 @@ import {GetIntensityConversion, GetIntensityOptions} from "models/Spectral/Spect
 import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
 
 import {nativeFrameSetOf, useRealAst} from "../../ast_wrapper/realAst.testUtils";
+import * as AST from "../../ast_wrapper/wrapper";
 import {CompassAnnotationStore, type FrameInfo, FrameStore} from "../index";
 
 const SIZE = 101;
@@ -161,6 +162,20 @@ describe("an image on the sky", () => {
         test("with the north up at a pole itself", () => {
             expect(degreesOf(openImage({declination: 90}), 0)).toBeCloseTo(90, 6);
         });
+    });
+
+    test("frees its coordinates once when it is closed, and not those of another image", () => {
+        const [frame, other] = [openImage({depth: 3}), openImage({depth: 3})] as any[];
+        const owned = [frame.wcsInfo, frame.wcsInfoForTransformation, frame.wcsInfo3D, frame.spectralFrame];
+        expect(owned.every(object => object && !object.__freed)).toBe(true);
+        const frees = owned.map(object => rs.spyOn(object, "free"));
+        frame.dispose();
+        frame.dispose();
+        expect(owned.every(object => object.__freed)).toBe(true);
+        frees.forEach(free => expect(free).toHaveBeenCalledTimes(1));
+        expect(AST.transformPoint(other.wcsInfo, 50, 50).y).toBeCloseTo(Math.PI / 6, 6);
+        // What still asks the closed image gets no coordinates, and no error.
+        expect(frame.copyDefaultSkyFrameSet()).toBeUndefined();
     });
 });
 
