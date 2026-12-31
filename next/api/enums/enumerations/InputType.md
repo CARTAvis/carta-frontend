@@ -2,7 +2,7 @@
 
 # Enumeration: InputType
 
-Defined in: [src/enums/input.ts:1](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/input.ts#L1)
+Defined in: [src/enums/input.ts:1](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/input.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/input.ts:1](https://github.com/CARTAvis/carta-frontend/bl
 Size: "Size";
 ```
 
-Defined in: [src/enums/input.ts:4](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/input.ts#L4)
+Defined in: [src/enums/input.ts:4](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/input.ts#L4)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/input.ts:4](https://github.com/CARTAvis/carta-frontend/bl
 XCoord: "XCoord";
 ```
 
-Defined in: [src/enums/input.ts:2](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/input.ts#L2)
+Defined in: [src/enums/input.ts:2](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/input.ts#L2)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/input.ts:2](https://github.com/CARTAvis/carta-frontend/bl
 YCoord: "YCoord";
 ```
 
-Defined in: [src/enums/input.ts:3](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/input.ts#L3)
+Defined in: [src/enums/input.ts:3](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/input.ts#L3)

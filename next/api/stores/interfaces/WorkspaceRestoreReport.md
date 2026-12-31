@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceRestoreReport
 
-Defined in: [src/stores/AppStore/AppStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/AppStore/AppStore.ts#L188)
+Defined in: [src/stores/AppStore/AppStore.ts:188](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/AppStore/AppStore.ts#L188)
 
 What the last workspace restore could not bring back as saved.
 
@@ -14,7 +14,7 @@ What the last workspace restore could not bring back as saved.
 issues: WorkspaceIssue[];
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/AppStore/AppStore.ts#L191)
+Defined in: [src/stores/AppStore/AppStore.ts:191](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/AppStore/AppStore.ts#L191)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/stores/AppStore/AppStore.ts:191](https://github.com/CARTAvis/ca
 name: string;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/AppStore/AppStore.ts#L190)
+Defined in: [src/stores/AppStore/AppStore.ts:190](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/AppStore/AppStore.ts#L190)
 
 The name of the workspace, as the user knows it.
 
@@ -36,7 +36,7 @@ The name of the workspace, as the user knows it.
 newerVersion?: number;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:201](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/AppStore/AppStore.ts#L201)
+Defined in: [src/stores/AppStore/AppStore.ts:201](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/AppStore/AppStore.ts#L201)
 
 The version of the workspace, when a newer version of CARTA saved it.
 
@@ -48,7 +48,7 @@ The version of the workspace, when a newer version of CARTA saved it.
 repointed?: WorkspaceRepointedSources;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:193](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/AppStore/AppStore.ts#L193)
+Defined in: [src/stores/AppStore/AppStore.ts:193](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/AppStore/AppStore.ts#L193)
 
 The files that the user chose during the restore, for the images and catalogs that opened from them.
 
@@ -60,7 +60,7 @@ The files that the user chose during the restore, for the images and catalogs th
 storedName?: string;
 ```
 
-Defined in: [src/stores/AppStore/AppStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/AppStore/AppStore.ts#L199)
+Defined in: [src/stores/AppStore/AppStore.ts:199](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/AppStore/AppStore.ts#L199)
 
 The name that the workspace is stored under, when the new locations can be written to it. It
 is set when the user opened the workspace by this name and may change it. It is not set for a

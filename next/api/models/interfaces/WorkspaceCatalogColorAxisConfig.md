@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceCatalogColorAxisConfig
 
-Defined in: [src/models/Workspace.ts:178](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L178)
+Defined in: [src/models/Workspace.ts:178](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L178)
 
 What every mapped catalog axis holds: the column it maps, its clipped range, and its scaling.
 
@@ -18,7 +18,7 @@ What every mapped catalog axis holds: the column it maps, its clipped range, and
 colorMap?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:179](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L179)
+Defined in: [src/models/Workspace.ts:179](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L179)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [src/models/Workspace.ts:179](https://github.com/CARTAvis/carta-fron
 columnMaxClip?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:162](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L162)
+Defined in: [src/models/Workspace.ts:162](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L162)
 
 Upper end of the mapped data range, as clipped by the user. Absent while it follows the data.
 
@@ -44,7 +44,7 @@ Upper end of the mapped data range, as clipped by the user. Absent while it foll
 columnMinClip?: number;
 ```
 
-Defined in: [src/models/Workspace.ts:160](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L160)
+Defined in: [src/models/Workspace.ts:160](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L160)
 
 Lower end of the mapped data range, as clipped by the user. Absent while it follows the data.
 
@@ -60,7 +60,7 @@ Lower end of the mapped data range, as clipped by the user. Absent while it foll
 inverted?: boolean;
 ```
 
-Defined in: [src/models/Workspace.ts:180](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L180)
+Defined in: [src/models/Workspace.ts:180](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L180)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/models/Workspace.ts:180](https://github.com/CARTAvis/carta-fron
 mapColumn?: string;
 ```
 
-Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L158)
+Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L158)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [src/models/Workspace.ts:158](https://github.com/CARTAvis/carta-fron
 scalingParameters?: ScalingParameters;
 ```
 
-Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L164)
+Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L164)
 
 #### Inherited from
 
@@ -98,7 +98,7 @@ Defined in: [src/models/Workspace.ts:164](https://github.com/CARTAvis/carta-fron
 scalingType?: FrameScaling;
 ```
 
-Defined in: [src/models/Workspace.ts:163](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/Workspace.ts#L163)
+Defined in: [src/models/Workspace.ts:163](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/Workspace.ts#L163)
 
 #### Inherited from
 

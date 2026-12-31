@@ -2,7 +2,7 @@
 
 # Interface: CatalogInfo
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:32](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L32)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:32](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L32)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:32](htt
 dataSize: number;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:35](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L35)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:35](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L35)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:35](htt
 directory: string;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:36](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L36)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:36](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L36)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:36](htt
 fileId: number;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:33](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L33)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:33](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L33)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:33](htt
 fileInfo: $Properties;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:34](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L34)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:34](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L34)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:34](htt
 query?: WorkspaceCatalogQuerySource;
 ```
 
-Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:37](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L37)
+Defined in: [src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts:37](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/models/AbstractCatalogProfile/AbstractCatalogProfile.ts#L37)

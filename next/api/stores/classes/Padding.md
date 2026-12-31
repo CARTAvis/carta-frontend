@@ -2,7 +2,7 @@
 
 # Class: Padding
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/OverlayStore/OverlayStore.ts#L256)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:256](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/OverlayStore/OverlayStore.ts#L256)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new Padding(): Padding;
 bottom: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/OverlayStore/OverlayStore.ts#L260)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:260](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/OverlayStore/OverlayStore.ts#L260)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:260](https://github.com/CAR
 left: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/OverlayStore/OverlayStore.ts#L257)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:257](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/OverlayStore/OverlayStore.ts#L257)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:257](https://github.com/CAR
 right: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/OverlayStore/OverlayStore.ts#L258)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:258](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/OverlayStore/OverlayStore.ts#L258)
 
 ***
 
@@ -54,4 +54,4 @@ Defined in: [src/stores/OverlayStore/OverlayStore.ts:258](https://github.com/CAR
 top: number;
 ```
 
-Defined in: [src/stores/OverlayStore/OverlayStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/stores/OverlayStore/OverlayStore.ts#L259)
+Defined in: [src/stores/OverlayStore/OverlayStore.ts:259](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/stores/OverlayStore/OverlayStore.ts#L259)

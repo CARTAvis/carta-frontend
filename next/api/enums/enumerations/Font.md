@@ -2,7 +2,7 @@
 
 # Enumeration: Font
 
-Defined in: [src/enums/region.ts:50](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/region.ts#L50)
+Defined in: [src/enums/region.ts:50](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/region.ts#L50)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:50](https://github.com/CARTAvis/carta-frontend/
 COURIER: "Courier";
 ```
 
-Defined in: [src/enums/region.ts:53](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/region.ts#L53)
+Defined in: [src/enums/region.ts:53](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/region.ts#L53)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/region.ts:53](https://github.com/CARTAvis/carta-frontend/
 HELVETICA: "Helvetica";
 ```
 
-Defined in: [src/enums/region.ts:51](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/region.ts#L51)
+Defined in: [src/enums/region.ts:51](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/region.ts#L51)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/region.ts:51](https://github.com/CARTAvis/carta-frontend/
 TIMES: "Times";
 ```
 
-Defined in: [src/enums/region.ts:52](https://github.com/CARTAvis/carta-frontend/blob/9d6642ea701b70a60779e1b5256c6d2321ab03b2/src/enums/region.ts#L52)
+Defined in: [src/enums/region.ts:52](https://github.com/CARTAvis/carta-frontend/blob/d08d99d6ad69252757d17407f8da2be13fa9a235/src/enums/region.ts#L52)
