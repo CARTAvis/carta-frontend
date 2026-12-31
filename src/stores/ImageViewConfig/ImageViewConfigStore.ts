@@ -184,6 +184,7 @@ export class ImageViewConfigStore implements ConfigurableStore<ImageViewLayoutCo
      */
     @action removeColorBlending = (image: ColorBlendingStore) => {
         const id = image?.id;
+        image?.dispose();
         this.imageList = this.imageList.filter(imageItem => (imageItem?.type === ImageType.COLOR_BLENDING ? imageItem?.store?.id !== id : true));
 
         if (AppStore.Instance.isActiveImage({type: ImageType.COLOR_BLENDING, store: image})) {
@@ -237,6 +238,7 @@ export class ImageViewConfigStore implements ConfigurableStore<ImageViewLayoutCo
 
     /** Removes all images from the image list. */
     @action removeAllImages = () => {
+        this.colorBlendingImages.forEach(image => image.dispose());
         this.imageList = [];
     };
 
