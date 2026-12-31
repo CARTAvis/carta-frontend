@@ -859,13 +859,13 @@ export class RegionSetStore {
     /**
      * Copies the regions of a matched image to this set.
      *
-     * @returns the number of regions that are not copied because this image cannot show them.
+     * @returns the regions that are not copied, because this image cannot show all of their points.
      */
-    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false): number => {
+    @action migrateRegionsFromExistingSet = (sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false): RegionStore[] => {
         if (sourceRegionSet?.regions?.length <= 1) {
-            return 0;
+            return [];
         }
-        let hiddenRegionNum = 0;
+        const hiddenRegions: RegionStore[] = [];
 
         const dstRegionTimestamps = this.regions.map(r => r.modifiedTimestamp);
         let newId = -1;
@@ -942,14 +942,8 @@ export class RegionSetStore {
                                 newControlPoints.push(pointNewFrame);
                             }
                         }
-                        const minControlPoints = region.isLineLikeRegion
-                            ? region.controlPoints.length
-                            : region.regionType === CARTA.RegionType.POLYGON || region.regionType === CARTA.RegionType.ANNPOLYGON
-                              ? 3
-                              : region.regionType === CARTA.RegionType.POLYLINE || region.regionType === CARTA.RegionType.ANNPOLYLINE
-                                ? 2
-                                : 1;
-                        if (newControlPoints.length < minControlPoints) {
+                        // A region without some of its points has another shape
+                        if (newControlPoints.length < region.controlPoints.length) {
                             newControlPoints = [];
                         }
                         break;
@@ -974,15 +968,16 @@ export class RegionSetStore {
                     }
                     newRegion.setLocked(region.isLocked);
                     newRegion.setOpacity(region.opacity);
+                    newRegion.setLineRegionSampleWidth(region.lineRegionSampleWidth);
                     // Link the two regions together
                     newRegion.modifiedTimestamp = region.modifiedTimestamp;
                     newId--;
                 } else {
-                    hiddenRegionNum++;
+                    hiddenRegions.push(region);
                 }
             }
         }
-        return hiddenRegionNum;
+        return hiddenRegions;
     };
 
     @action setLocked(shouldLock?: boolean) {

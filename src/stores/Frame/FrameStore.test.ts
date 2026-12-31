@@ -2100,8 +2100,9 @@ describe("FrameStore with points outside the sky", () => {
             expect(reference.secondarySpatialImages).toEqual([]);
         });
 
-        test("says how many regions are removed because the reference cannot show them", () => {
+        test("keeps the regions that the reference cannot show, hides them and says how many they are", () => {
             const show = rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+            const getCenters = (frame: FrameStore) => frame.regionSet.regions.filter(region => region.regionId !== RegionId.CURSOR).map(region => region.center);
             const match = (points: Point2D[]) => {
                 const reference = new FrameStore(STOKES_CUBEFRAME_INFO);
                 const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, fileId: 1});
@@ -2110,23 +2111,34 @@ describe("FrameStore with points outside the sky", () => {
                     reference.isValidWcs = true;
                     frame.isValidWcs = true;
                 });
-                points.forEach(point => frame.frameRegionSet.addPointRegion(point));
+                const [first] = points.map(point => frame.frameRegionSet.addPointRegion(point));
+                frame.frameRegionSet.selectSingleRegion(first);
                 expect(frame.setSpatialReference(reference)).toBe(true);
-                expect(frame.frameRegionSet.regions.filter(region => region.regionId !== RegionId.CURSOR)).toEqual([]);
-                return reference.frameRegionSet.regions.filter(region => region.regionId !== RegionId.CURSOR).map(region => region.center);
+                first.setRegionId(7);
+                expect(frame.frameRegionSet.selectedRegionIds.has(7)).toBe(frame.frameRegionSet.regions.includes(first));
+                // A second match to the same reference changes nothing, and does not warn again
+                expect(frame.setSpatialReference(reference)).toBe(true);
+                const copied = getCenters(reference);
+                frame.clearSpatialReference();
+                return {copied, unmatched: getCenters(frame)};
             };
 
-            expect(match([{x: 1, y: 1}])).toEqual([{x: 1, y: 1}]);
+            expect(match([{x: 1, y: 1}])).toEqual({copied: [{x: 1, y: 1}], unmatched: [{x: 1, y: 1}]});
             expect(show).not.toHaveBeenCalled();
 
-            const copied = match([
+            const {copied, unmatched} = match([
                 {x: 11, y: 0},
                 {x: 2, y: 2},
                 {x: 0, y: 12}
             ]);
             expect(copied).toEqual([{x: 2, y: 2}]);
+            expect(unmatched).toEqual([
+                {x: 11, y: 0},
+                {x: 0, y: 12},
+                {x: 2, y: 2}
+            ]);
             expect(show).toHaveBeenCalledTimes(1);
-            expect(show.mock.calls[0][0]).toMatchObject({message: expect.stringMatching(/^2 region\(s\) of .* were removed/)});
+            expect(show.mock.calls[0][0]).toMatchObject({message: expect.stringMatching(/^2 region\(s\) of .* are hidden/)});
         });
 
         test("keeps its own cursor when the reference has no such point", () => {

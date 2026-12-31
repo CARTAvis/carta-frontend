@@ -50,14 +50,15 @@ describe("SpatialProfilerComponent", () => {
         rs.restoreAllMocks();
     });
 
+    const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string; markers: {id: string}[]}> | undefined => {
+        if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
+            return undefined;
+        }
+        return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
+    };
+
     test("names the image of the profile in the export, not the active image", () => {
         component = CreateProfiler().component;
-        const findPlot = (node: React.ReactNode): React.ReactElement<{imageName: string}> | undefined => {
-            if (!React.isValidElement<{children?: React.ReactNode; plotName?: string}>(node)) {
-                return undefined;
-            }
-            return node.props.plotName ? (node as any) : React.Children.toArray(node.props.children).map(findPlot).find(Boolean);
-        };
         expect(findPlot(component.render())?.props.imageName).toBe("cube.fits");
     });
 
@@ -66,6 +67,55 @@ describe("SpatialProfilerComponent", () => {
         component = profiler.component;
         profiler.widgetStore.setXBounds(40, 90);
         expect(component.plotData).toMatchObject({xMin: 40, xMax: 90});
+    });
+
+    test.each([
+        ["blank", NaN, "N/A", []],
+        ["constant", 0.1, "1.0e-1 / 0.0", ["marker-mean", "marker-rms"]]
+    ])("shows the mean and RMS of a %s profile", (_name, value, text, markerIds) => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        profiler.profile.setProfile("y", {coordinate: "y", start: 0, end: 100, mip: 1, values: new Float32Array(100).fill(value)} as any);
+        profiler.widgetStore.setXBounds(0, 99);
+        profiler.widgetStore.setMeanRmsVisible(true);
+
+        expect((component as any).genProfilerInfo()).toEqual([` Mean/RMS: ${text}`]);
+        const markers = findPlot(component.render())?.props.markers.map(marker => marker.id);
+        expect(markers?.filter(id => /mean|rms/.test(id))).toEqual(markerIds);
+    });
+
+    test("computes the mean and RMS of a smoothed line profile over the shown samples", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        const {widgetStore, frames, profile} = profiler;
+        Object.assign(frames[0].regionSet.regions[0], {regionType: CARTA.RegionType.LINE});
+        const values = Float32Array.from([500, 1, 2, 3, 500]);
+        profile.setProfile("y", {coordinate: "y", start: 0, end: 4, mip: 1, values, lineAxis: {axisType: CARTA.ProfileAxisType.Offset, crpix: 0, cdelt: 1, unit: "arcsec"}} as any);
+        rs.spyOn(widgetStore.smoothingStore, "getSmoothingValues").mockImplementation((x, y) => ({x, y: y as Float32Array}));
+        widgetStore.smoothingStore.setType(SmoothingType.BOXCAR);
+
+        widgetStore.setXBounds(0, 4);
+        expect(component.plotData?.ySmoothedMean).toBeCloseTo(201.2);
+        widgetStore.setXBounds(1, 3);
+        expect(component.plotData?.ySmoothedMean).toBeCloseTo(2);
+        expect(component.plotData?.ySmoothedRms).toBeCloseTo(Math.sqrt(2 / 3));
+    });
+
+    test("ends a zoomed profile at the last pixel of the image", () => {
+        const profiler = CreateProfiler();
+        component = profiler.component;
+        const {smoothingStore} = profiler.widgetStore;
+        const getSmoothing = rs.spyOn(smoothingStore, "getSmoothingValues").mockReturnValue({x: [], y: undefined});
+        smoothingStore.setType(SmoothingType.BOXCAR);
+        (component as any).onResize(200, 100);
+        profiler.widgetStore.setXBounds(95, 100);
+
+        expect(component.plotData?.values).toEqual([95, 96, 97, 98, 99].map(x => ({x, y: x})));
+        expect(getSmoothing).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), 95, 99);
+
+        // The points are averaged when there are more of them than pixels in the plot
+        (component as any).onResize(3, 100);
+        expect(component.plotData?.fullResolutionValues.at(-1)).toEqual({x: 99, y: 99});
     });
 
     test("shows the smoothed value of a Y profile at the row of a point region", () => {
