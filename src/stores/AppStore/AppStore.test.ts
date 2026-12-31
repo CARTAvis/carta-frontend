@@ -1873,11 +1873,15 @@ describe("AppStore after a reconnect", () => {
             rs.spyOn(tileService, "isPlaneShown").mockReturnValue(isPlaneShown);
             rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame]);
 
-            await appStore.applyMasks(frame, [mask]);
+            const newestRequestId = rs.spyOn(backendService, "newestRequestId", "get").mockReturnValue(7);
+            const applied = appStore.applyMasks(frame, [mask]);
+            newestRequestId.mockReturnValue(9);
+            await applied;
 
             expect(setImageMask).toHaveBeenCalledWith(0, [{stokes: {index: 0}, min: 0.5, isInsideHidden: false}]);
             expect(frame.masks).toEqual([mask]);
-            expect(forgetTiles).toHaveBeenCalledWith(0);
+            // What was asked for after the mask still comes.
+            expect(forgetTiles).toHaveBeenCalledWith(0, 7);
             expect(appStore.regionAnalyses.forgetPixelResults).toHaveBeenCalledWith(frame);
             expect(frame.contourStores.get(1)?.expectNew).toHaveBeenCalled();
             // The backend sends the histogram of the shown plane by itself.

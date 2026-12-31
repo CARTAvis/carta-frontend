@@ -3064,10 +3064,12 @@ export class AppStore {
                 return;
             }
         }
-        await this.sendMasks(frame, masks);
+        const isSet = this.sendMasks(frame, masks);
+        const maskRequestId = this.backendService.newestRequestId;
+        await isSet;
         if (this.getFrame(frame.frameInfo.fileId) === frame) {
             frame.setMasks(masks);
-            this.showNewPixels(frame);
+            this.showNewPixels(frame, maskRequestId);
         }
     };
 
@@ -3098,10 +3100,12 @@ export class AppStore {
         const other = {...own, ...(masks ? {masks} : {}), ...(axisPositions ? {axisPositions} : {})};
         const isSet = Promise.all(setters.map(set => set(other)));
         const answer = send();
-        const isBack = Promise.all(setters.map(set => set(own))).then(() => {
+        const areSentBack = setters.map(set => set(own));
+        const lastRequestId = this.backendService.newestRequestId;
+        const isBack = Promise.all(areSentBack).then(() => {
             // Some tiles can have come with the other pixels.
             if (this.isOpenOnBackend(frame)) {
-                this.showNewPixels(frame);
+                this.showNewPixels(frame, lastRequestId);
             }
         });
         return (await Promise.all([answer, isSet, isBack]))[0];
@@ -3163,10 +3167,10 @@ export class AppStore {
         });
     }
 
-    /** Asks for the tiles of an image again, because it has another mask. */
-    @action private showNewPixels(frame: FrameStore) {
+    /** Asks for the tiles of an image again, because it has another mask since the request with this ID. */
+    @action private showNewPixels(frame: FrameStore, maskRequestId: number) {
         const {fileId} = frame.frameInfo;
-        this.tileService.forgetTiles(fileId);
+        this.tileService.forgetTiles(fileId, maskRequestId);
         frame.expectNewPixels();
         this.expectNewResults(frame);
         if (!this.tileService.isPlaneShown(fileId)) {

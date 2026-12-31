@@ -380,6 +380,22 @@ describe("TileService", () => {
             expect(BACKEND.setChannelMapView.mock.lastCall?.[0]).toMatchObject({newChannels: [4, 5], newTiles: codesOf(coarse)});
         });
 
+        test("are only those of the requests before the new mask", () => {
+            view(0, [coarse]);
+            const maskRequest = nextRequest++;
+            // The backend has the new mask already, but its answer is still on its way.
+            const request = view(1, [coarse, right], true);
+            service.forgetTiles(fileId, maskRequest);
+            expect(service.remainingTiles).toBe(2);
+            service.requestChannelMapTiles(imageAt(1), {tiles: [coarse, right], focusPoint, quality}, [1, 2]);
+            expect(BACKEND.setChannelMapView.mock.calls.map(([{newChannels}]) => newChannels)).toEqual([[2]]);
+
+            // Those that the first request does not bring are not waited for.
+            start(request, [planeMessage(1)])({code: codes.ERROR_READ_FAILED, message: "Some tiles failed"});
+            service.requestChannelMapTiles(imageAt(1), {tiles: [coarse, right], focusPoint, quality}, [1]);
+            expect(service.remainingTiles).toBe(0);
+        });
+
         test("are the only ones that are given up when a part of a plane failed", () => {
             const failure = {code: codes.ERROR_READ_FAILED, message: "Some tiles failed"};
             start(view(0, [coarse]), [planeMessage(0)])();

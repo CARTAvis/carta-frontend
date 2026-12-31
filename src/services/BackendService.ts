@@ -695,6 +695,11 @@ export class BackendService {
         this.failPendingRequests(this.incompatibility);
     }
 
+    /** The ID of the last message that was sent. Later messages have higher ones. */
+    get newestRequestId(): number {
+        return this.eventCounter - 1;
+    }
+
     /** Sends a request and waits for its answer. */
     private async request<T>(eventType: CARTA.EventType, messageClass: {encode: (message: any) => protobuf.Writer}, message: object): Promise<T> {
         if (this.connectionStatus !== ConnectionStatus.ACTIVE) {

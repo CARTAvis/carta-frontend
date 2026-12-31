@@ -580,9 +580,13 @@ export class TileService {
         return !!image?.isPlaneSent && image.shownPlane === this.keyOf({...image, fileId});
     }
 
-    /** Forgets the tiles of an image, because it has another mask. The backend has forgotten those that it still owed. The image still shows the same plane. */
-    forgetTiles(fileId: number) {
-        this.forgetOwedTiles(owed => owed.fileId === fileId);
+    /**
+     * Forgets the tiles of an image, because it has another mask. The backend has forgotten those that it still owed. The image still shows the same plane.
+     *
+     * @param maskRequestId - The request with the mask. What was asked for after it still comes, and has the mask.
+     */
+    forgetTiles(fileId: number, maskRequestId: number = Infinity) {
+        this.forgetOwedTiles((owed, _tile, requestId) => owed.fileId === fileId && requestId < maskRequestId);
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
         for (const [key, planeNumber] of this.planeNumbers) {
