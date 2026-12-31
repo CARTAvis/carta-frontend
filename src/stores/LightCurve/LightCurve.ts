@@ -23,6 +23,7 @@ import {
     type LightCurveSample,
     type Measurement,
     type NoiseRing,
+    type RegionOfImage,
     sampleOf
 } from "./measurement";
 
@@ -36,13 +37,13 @@ interface Wish {
     key: string;
     /** What the curve is about. Points of another subject are not shown any more. */
     subject: string;
-    /** The image whose pixels the region is in */
-    owner: FrameStore;
+    /** The images whose pixels the regions are in */
+    owners: FrameStore[];
     images: ImageOfRequest[];
     message: CARTA.LightCurveCalculation.$Properties;
 }
 
-type LightCurveChange = Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "noiseRing" | "isBackgroundFitted" | "isPositionFitted">>;
+type LightCurveChange = Partial<Pick<LightCurve, "regionId" | "method" | "statistic" | "coordinate" | "fitRadius" | "noiseRing" | "nearbyRegionIds" | "isBackgroundFitted" | "isPositionFitted">>;
 
 /** One curve: a region, a way to measure it, and a polarization, over the times that the time slider goes through. */
 export class LightCurve {
@@ -53,6 +54,8 @@ export class LightCurve {
     @observable coordinate: string = "z";
     @observable fitRadius: number = DEFAULT_FIT_RADIUS;
     @observable.ref noiseRing: NoiseRing = DEFAULT_NOISE_RING;
+    /** What is near the source and does not belong to it. The curve does not measure these regions, also if one of them is active. */
+    @observable.ref nearbyRegionIds: readonly number[] = [];
     @observable isBackgroundFitted: boolean = false;
     /** Whether the position of a point source is looked for in the region. If not, it is the center of the region. */
     @observable isPositionFitted: boolean = true;
@@ -70,8 +73,11 @@ export class LightCurve {
     @observable private measuredKey: string | undefined = undefined;
     @observable private subject: string | undefined = undefined;
     private hasChosenCoordinate: boolean;
-    /** The region that was active last. The curve keeps it while the user looks at another image that has no active region. */
-    @observable.ref private lastActive: {region: RegionStore; owner: FrameStore} | undefined = undefined;
+    /**
+     * The regions that were active, the last one first. The curve keeps the last one while the user looks at another image that has no active
+     * region, and goes back to the one before when the last one is chosen as a nearby region.
+     */
+    @observable.ref private activeRegions: readonly RegionOfImage[] = [];
 
     constructor(
         readonly id: number,
@@ -95,26 +101,49 @@ export class LightCurve {
         }
     }
 
-    /** The region that is measured, in the pixels of `owner` */
-    @computed get region(): {region: RegionStore; owner: FrameStore} | undefined {
+    private findRegion(id: number): RegionOfImage | undefined {
         const {activeFrame, frames} = AppStore.Instance;
+        // No two regions of the session have the same number, also in different images.
+        const frame = [activeFrame, ...frames].find(candidate => candidate?.regionSet?.regions.some(({regionId}) => regionId === id));
+        const region = frame?.getRegion(id);
+        return region && isMeasurable(region) ? {region, owner: frame!.spatialReference ?? frame!} : undefined;
+    }
+
+    /** The regions of `nearbyRegionIds` that exist */
+    @computed get nearbyRegions(): RegionOfImage[] {
+        return this.nearbyRegionIds.flatMap(id => (id === this.regionId ? [] : (this.findRegion(id) ?? [])));
+    }
+
+    /** Those of `activeRegions` that can still be measured */
+    @computed private get earlierRegions(): RegionOfImage[] {
+        const {frames} = AppStore.Instance;
+        const isUsed = ({region, owner}: RegionOfImage) => frames.includes(owner) && owner.regionSet.regions.includes(region) && !this.nearbyRegions.some(nearby => nearby.region === region);
+        return this.activeRegions.filter(isUsed);
+    }
+
+    /** Whether the curve has a region to go back to when the active one is chosen as a nearby region */
+    get hasEarlierRegion(): boolean {
+        return this.regionId === RegionId.ACTIVE && this.earlierRegions.some(({region}) => region !== this.region?.region);
+    }
+
+    /** The region that is measured, in the pixels of `owner` */
+    @computed get region(): RegionOfImage | undefined {
+        const {activeFrame} = AppStore.Instance;
         if (!activeFrame) {
             return undefined;
         }
         if (this.regionId !== RegionId.ACTIVE) {
-            // No two regions of the session have the same number, also in different images.
-            const frame = [activeFrame, ...frames].find(({regionSet}) => regionSet?.regions.some(({regionId}) => regionId === this.regionId));
-            const region = frame?.getRegion(this.regionId);
-            return region && isMeasurable(region) ? {region, owner: frame!.spatialReference ?? frame!} : undefined;
+            return this.findRegion(this.regionId);
         }
         const region = activeFrame.regionSet?.focusedRegion;
+        const isNearby = ({regionId}: RegionStore) => this.nearbyRegions.some(nearby => nearby.region.regionId === regionId);
         // An image without an active region has the one of the cursor.
-        if (region && region.regionId !== RegionId.CURSOR) {
+        if (region && region.regionId !== RegionId.CURSOR && !isNearby(region)) {
             return isMeasurable(region) ? {region, owner: activeFrame.spatialReference ?? activeFrame} : undefined;
         }
-        const {lastActive} = this;
-        const isElsewhere = lastActive && lastActive.owner.regionSet !== activeFrame.regionSet && frames.includes(lastActive.owner);
-        return isElsewhere && lastActive.owner.regionSet.regions.includes(lastActive.region) ? lastActive : undefined;
+        const [last] = this.earlierRegions;
+        const isElsewhere = last && last.owner.regionSet !== activeFrame.regionSet;
+        return isElsewhere || (region && isNearby(region)) ? last : undefined;
     }
 
     /** Whether the user can choose how the position is found */
@@ -165,6 +194,7 @@ export class LightCurve {
         if (!region.isValid || region.isCreating) {
             return "The region is not finished.";
         }
+        const nearbyRegions = this.nearbyRegions.filter(nearby => nearby.region.isValid && !nearby.region.isCreating);
         const {images, message, key} = calculationOf(elements, {
             region,
             owner,
@@ -172,6 +202,7 @@ export class LightCurve {
             method: this.method,
             fitRadius: this.fitRadius,
             noiseRing: this.noiseRing,
+            nearbyRegions,
             isBackgroundFitted: this.isBackgroundFitted,
             isPositionFitted: this.isPositionFitted
         });
@@ -179,19 +210,28 @@ export class LightCurve {
             return "No image has this polarization.";
         }
         const subject = JSON.stringify([region.regionId, this.method, this.effectiveCoordinate]);
-        return {key, subject, owner, images, message};
+        return {key, subject, owners: [owner, ...nearbyRegions.map(nearby => nearby.owner)], images, message};
     }
 
     /** Whether the backend has the images of the wish. It has none while the connection is lost. */
     @computed get isAvailable(): boolean {
         const {wish} = this;
-        return typeof wish === "string" || (BackendService.Instance.connectionStatus === ConnectionStatus.ACTIVE && [wish.owner, ...wish.images.map(({frame}) => frame)].every(frame => AppStore.Instance.isImageAvailable(frame)));
+        return typeof wish === "string" || (BackendService.Instance.connectionStatus === ConnectionStatus.ACTIVE && [...wish.owners, ...wish.images.map(({frame}) => frame)].every(frame => AppStore.Instance.isImageAvailable(frame)));
     }
 
     /** Whether `update` would ask the backend now */
     get isUpdateNeeded(): boolean {
         const {wish} = this;
         return typeof wish !== "string" && this.isAvailable && this.measuredKey !== wish.key;
+    }
+
+    private rememberActive() {
+        const {region, activeRegions} = this;
+        if (region && region.region !== activeRegions[0]?.region) {
+            this.activeRegions = [region, ...activeRegions.filter(active => active.region !== region.region && active.owner.regionSet?.regions.includes(active.region))];
+        } else if (!region && !this.nearbyRegions.length) {
+            this.activeRegions = [];
+        }
     }
 
     /** Measures again if it has points of an image whose pixels are others now. */
@@ -216,7 +256,7 @@ export class LightCurve {
             return;
         }
         if (this.regionId === RegionId.ACTIVE) {
-            this.lastActive = this.region;
+            this.rememberActive();
         }
         if (!this.isUpdateNeeded) {
             return;

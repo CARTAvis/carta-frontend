@@ -118,7 +118,7 @@ describe("LightCurve", () => {
         expect(request).toHaveBeenCalledTimes(1);
         const [message] = request.mock.calls[0] as any[];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
-        expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: false, isPositionFitted: true});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: false, isPositionFitted: true, nearbyRegions: []});
         // In the order of time. The place on the time axis is not sent as a fixed one.
         expect(message.images).toEqual([
             {plane: {fileId: 2, channel: 5, stokes: {index: 0}}, positions: [{axis: 4, index: 2}], times: {axis: 3, bounds: {min: 0, max: 1}}},
@@ -521,11 +521,34 @@ describe("LightCurve", () => {
             expect(widget.timeLabel).toBe("Time (UTC)");
         });
 
+        test("goes back to the region that was active before when the active one is near the source", () => {
+            const {widget, curve} = open([source(1)]);
+            const {regionSet} = activeFrame;
+            const {regions} = regionSet;
+            regions.push(MakeRegion(2, CARTA.RegionType.POINT), MakeRegion(3));
+            const activate = (index: number) => {
+                regionSet.focusedRegion = regions[index];
+                curve.update();
+            };
+            activate(0);
+            expect(curve.region?.region.regionId).toBe(1);
+            expect(curve.hasEarlierRegion).toBe(false);
+            activate(1);
+            expect(curve.region?.region.regionId).toBe(2);
+            expect(curve.hasEarlierRegion).toBe(true);
+            curve.set({nearbyRegionIds: [2, 3, 99]});
+            curve.update();
+            expect(curve.region?.region.regionId).toBe(1);
+            const {pointSource} = request.mock.lastCall![0] as CARTA.LightCurveCalculation.$Properties;
+            expect(pointSource?.nearbyRegions?.map(({regionType}) => regionType)).toEqual([CARTA.RegionType.POINT, CARTA.RegionType.ELLIPSE]);
+            expect(widget.summary).toContain("with 1 nearby source · 1 region left out");
+        });
+
         test("a workspace saves what is measured, by the IDs of the workspace, and a layout only the look", () => {
             const {widget, curve} = open([source(1), source(2)]);
             curve.set({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean, coordinate: "Iz"});
             widget.addCurve();
-            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], isBackgroundFitted: true, isPositionFitted: false});
+            widget.selectedCurve.set({method: LightCurveMethod.PointSource, regionId: RegionId.ACTIVE, fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], isBackgroundFitted: true, isPositionFitted: false});
             widget.toggleHidden(curve.samples[1]);
             widget.setZoom({xMin: 1, xMax: 2});
             widget.setTimeFormat(LightCurveTimeFormat.Mjd);
@@ -535,7 +558,7 @@ describe("LightCurve", () => {
             expect(saved).toEqual({
                 curves: [
                     {regionId: 1, method: "mean", coordinate: "Iz", fitRadius: 1.5, noiseRing: [2, 5], backgroundFitted: false, positionFitted: true},
-                    {method: "point-source", coordinate: "Iz", fitRadius: 2, noiseRing: [3, 6], backgroundFitted: true, positionFitted: false}
+                    {method: "point-source", coordinate: "Iz", fitRadius: 2, noiseRing: [3, 6], nearbyRegionIds: [1], backgroundFitted: true, positionFitted: false}
                 ],
                 selectedCurve: 1,
                 hiddenTimes: [{imageId: 12, timeIndex: 0}],

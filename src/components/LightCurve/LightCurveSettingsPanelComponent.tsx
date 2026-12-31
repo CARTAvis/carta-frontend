@@ -9,6 +9,7 @@ import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT
 import {LightCurveTimeFormat} from "stores/Widgets";
 
 import {LightCurveTimesComponent} from "./LightCurveTimesComponent";
+import {NearbyRegionsComponent} from "./NearbyRegionsComponent";
 
 import "./LightCurveSettingsPanelComponent.scss";
 
@@ -101,6 +102,9 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                                 data-testid="light-curve-noise-outer"
                             />
                         </div>
+                    </FormGroup>
+                    <FormGroup label="Nearby sources" inline={true} disabled={!isPointSource}>
+                        <NearbyRegionsComponent curve={selectedCurve} isDisabled={!isPointSource} />
                     </FormGroup>
                     <FormGroup label="Fit a background" inline={true} disabled={!isPointSource}>
                         <Switch checked={selectedCurve.isBackgroundFitted} disabled={!isPointSource} onChange={ev => selectedCurve.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />

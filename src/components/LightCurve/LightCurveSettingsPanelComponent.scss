@@ -46,7 +46,15 @@
         }
     }
 
+    // As high as the inputs, so that it is in line with its label
     .#{$ns}-switch {
+        display: flex;
+        align-items: center;
+        height: 30px;
         margin: 0;
+    }
+
+    .light-curve-nearby {
+        width: 200px;
     }
 }

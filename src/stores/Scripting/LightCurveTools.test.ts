@@ -129,12 +129,18 @@ describe("light curves of scripts", () => {
         backendService.lightCurvePointsStream.next({requestId, message: {image, points: [{timeIndex, outcome: {code: ERROR_NONE}, pointSource: {flux, fluxError: 0.1, peak: flux, peakError: 0.1, rms: 0.1, residualRatio: 1}, ...more}]}});
     const sentImages = () => backendService.requestLightCurve.mock.calls[0][0].images;
 
+    test("take the regions near a source, which must be others of the image", async () => {
+        expect(refusalOf(() => start({method: "pointSource", nearbyRegionIds: [1]}))).toMatchObject({parameter: "settings.nearbyRegionIds"});
+        expect(refusalOf(() => start({method: "pointSource", nearbyRegionIds: [77]}))).toMatchObject({parameter: "settings.nearbyRegionIds"});
+        expect(refusalOf(() => start({method: "statistics", nearbyRegionIds: []}))).toMatchObject({parameter: "settings.nearbyRegionIds"});
+    });
+
     test("measure given images, which are no time series, and return the points in the order of time", async () => {
         const {id, kind, status} = await start({method: "pointSource", isBackgroundFitted: true, fileIds: [1, 2, 3, 3]});
         expect([kind, status]).toEqual(["lightCurve", "running"]);
         const [message] = backendService.requestLightCurve.mock.calls[0];
         expect(message.region).toMatchObject({regionType: CARTA.RegionType.ELLIPSE, referenceFileId: 1});
-        expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: true, isPositionFitted: true});
+        expect(message.pointSource).toEqual({fitRadius: 1.5, noiseRing: {min: 2, max: 5}, isBackgroundFitted: true, isPositionFitted: true, nearbyRegions: []});
         backendService.lightCurvePositionStream.next({requestId: 9, message: {position: {x: 1, y: 1}, usedCount: 1}});
         backendService.lightCurvePositionStream.next({requestId: 1, message: {position: {x: 11, y: 22}, usedCount: 3}});
         expect(message.images.map(({plane}: any) => plane.fileId)).toEqual([3, 2, 1]);

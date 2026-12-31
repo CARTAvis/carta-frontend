@@ -19,6 +19,7 @@ import {
     type LightCurvePosition,
     LightCurveReceiver,
     type LightCurveSettings,
+    MAX_NEARBY_REGIONS,
     type Measurement,
     measurementWarningsOf,
     sampleOf
@@ -53,6 +54,8 @@ interface CurveSettings {
     isBackgroundFitted?: boolean;
     /** Only for "pointSource": finds the position of the source in the region, from all images together. If false, it is the center of the region. The default is true. A point region is the position itself. */
     isPositionFitted?: boolean;
+    /** Only for "pointSource": the regions of what is near the source, in the image of the region. A point is another point source, which is fitted too. The pixels of the others are left out. */
+    nearbyRegionIds?: number[];
 }
 
 export interface LightCurveJobSettings extends CurveSettings {
@@ -91,6 +94,8 @@ export interface LightCurveResult {
     /** Null for images without polarizations */
     stokes: string | null;
     isBackgroundFitted: boolean;
+    /** The regions of what is near a point source */
+    nearbyRegionIds: number[];
     /** Where a point source was measured, or the center of the region, in the pixels of the image `fileId`. Null if it has no place there. */
     position: {x: number; y: number} | null;
     /** How many times the position was found from. 0 if no source was bright enough, so that it is the center of the region. Null if it was not looked for */
@@ -150,7 +155,7 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
     if (!region || !isMeasurable(region)) {
         throw new ScriptingError("unsupported_region", `Image ${fileId} has no point or closed region with the ID ${regionId}`, region ? "regionId" : undefined);
     }
-    const {method: methodName, isBackgroundFitted = false, isPositionFitted} = settings;
+    const {method: methodName, isBackgroundFitted = false, isPositionFitted, nearbyRegionIds} = settings;
     if (typeof methodName !== "string" || !Object.hasOwn(METHODS, methodName)) {
         throw new ScriptingError("invalid_settings", `Give the method, one of: ${Object.keys(METHODS).join(", ")}`, "settings.method");
     }
@@ -165,6 +170,17 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
     if (isPositionFitted != null && (typeof isPositionFitted !== "boolean" || !isPointSource)) {
         throw new ScriptingError("invalid_settings", "Only the method pointSource has a position. Give true or false", "settings.isPositionFitted");
     }
+    if (nearbyRegionIds != null && (!Array.isArray(nearbyRegionIds) || nearbyRegionIds.length > MAX_NEARBY_REGIONS || !isPointSource)) {
+        throw new ScriptingError("invalid_settings", `Only the method pointSource has nearby regions. Give a list of up to ${MAX_NEARBY_REGIONS} region IDs`, "settings.nearbyRegionIds");
+    }
+    const owner = frame.spatialReference ?? frame;
+    const nearbyRegions = Array.from(new Set(nearbyRegionIds ?? []), id => {
+        const nearby = frame.getRegion(id);
+        if (!nearby || !isMeasurable(nearby) || id === regionId) {
+            throw new ScriptingError("invalid_settings", `Image ${fileId} has no other point or closed region with the ID ${id}`, "settings.nearbyRegionIds");
+        }
+        return {region: nearby, owner};
+    });
     const statisticName = settings.statistic ?? "FluxDensity";
     if (!Object.hasOwn(STATISTICS, statisticName)) {
         throw new ScriptingError("invalid_settings", `The statistic must be one of: ${Object.keys(STATISTICS).join(", ")}`, "settings.statistic");
@@ -182,10 +198,11 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
         coordinate: stokes === null ? "z" : `${stokes}z`,
         fitRadius: DEFAULT_FIT_RADIUS,
         noiseRing: DEFAULT_NOISE_RING,
+        nearbyRegions,
         isBackgroundFitted,
         isPositionFitted: isPointSource && (isPositionFitted ?? true) && canFitPosition(region),
         region,
-        owner: frame.spatialReference ?? frame,
+        owner,
         elements: elementsToMeasure(appStore, frame, settings.fileIds)
     };
 }
@@ -296,7 +313,7 @@ export class LightCurveJob extends ScriptingJob {
     }
 
     private makeResult(): LightCurveResult {
-        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, elements} = this.curve;
+        const {frame, regionId, methodName, method, statisticName, stokes, isBackgroundFitted, nearbyRegions, elements} = this.curve;
         const samples = elements.map(element => sampleOf(element, this.measurements.get(keyOfElement(element)), this.curve));
         this.notes = measurementWarningsOf(method, samples, this.foundPosition);
         return {
@@ -306,6 +323,7 @@ export class LightCurveJob extends ScriptingJob {
             statistic: statisticName,
             stokes,
             isBackgroundFitted,
+            nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId),
             position: this.position,
             numPositionTimes: this.foundPosition ? (this.foundPosition.usedCount ?? 0) : null,
             notes: this.notes,
@@ -372,7 +390,7 @@ export class LightCurveJob extends ScriptingJob {
 export function showLightCurve(appStore: AppStore, fileId: number, regionId: number, settings: ShowLightCurveSettings): ScriptingWidget {
     const {timeSeriesStore} = appStore;
     const curve = curveOf(appStore, fileId, regionId, settings);
-    const {frame, elements, method, statistic, coordinate, isBackgroundFitted} = curve;
+    const {frame, elements, method, statistic, coordinate, isBackgroundFitted, nearbyRegions} = curve;
     const frames = new Set(elements.map(element => element.frame));
     const [first] = frames;
     const isSeries = frames.size === timeSeriesStore.members.length && timeSeriesStore.members.every(member => frames.has(member));
@@ -389,6 +407,6 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
     if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
         appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
     }
-    store.changeCurve({regionId, method, statistic, coordinate, isBackgroundFitted, isPositionFitted: settings.isPositionFitted ?? true});
+    store.changeCurve({regionId, method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
     return widget;
 }

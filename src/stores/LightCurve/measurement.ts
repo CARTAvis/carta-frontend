@@ -31,6 +31,15 @@ export type NoiseRing = readonly [inner: number, outer: number];
 export const DEFAULT_NOISE_RING: NoiseRing = [2, 5];
 export const MAX_NOISE_RADIUS = 20;
 
+/** The backend takes no more regions near a source. */
+export const MAX_NEARBY_REGIONS = 50;
+
+/** A region with the image whose pixels it is in */
+export interface RegionOfImage {
+    region: RegionStore;
+    owner: FrameStore;
+}
+
 /** Whether the ring is outside of the fitted pixels, so that the source is not in the noise */
 export function isNoiseRing([inner, outer]: NoiseRing, fitRadius: number): boolean {
     return inner >= fitRadius && inner < outer && outer <= MAX_NOISE_RADIUS;
@@ -41,7 +50,7 @@ const MAX_FREQUENCY_DIFFERENCE = 0.01;
 /** What is left after the fit is more than the noise, and more than a small part of the source. The last one is for bright sources, where the errors of the beam are always more than the noise. */
 const MAX_RESIDUAL_RATIO = 1.5;
 const MAX_RESIDUAL_PART = 0.02;
-const NO_SINGLE_POINT = "source does not look like a single point, so its value can be wrong. There may be another source nearby, the position may be wrong, or the source may be extended.";
+const NO_SINGLE_POINT = "source does not look like a single point, so its value can be wrong. There may be another source nearby, which you can choose in the settings, the position may be wrong, or the source may be extended.";
 /** A warning names so many times at most. */
 const MAX_LISTED_TIMES = 3;
 /** The backend takes the position from times with this S/N or more. */
@@ -101,6 +110,8 @@ export interface LightCurveSettings {
     method: LightCurveMethod;
     fitRadius: number;
     noiseRing: NoiseRing;
+    /** What is near a point source: points are other sources, and the pixels of the others are left out. */
+    nearbyRegions: readonly RegionOfImage[];
     isBackgroundFitted: boolean;
     /** Whether the backend finds the position of a point source in the region. If not, it is the center of the region. */
     isPositionFitted: boolean;
@@ -114,7 +125,7 @@ export interface LightCurveSettings {
  */
 export function calculationOf(
     elements: readonly TimeSeriesElement[],
-    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, isBackgroundFitted, isPositionFitted}: LightCurveSettings,
+    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, isPositionFitted}: LightCurveSettings,
     channelOf: (frame: FrameStore) => number = frame => frame.requiredChannel
 ): {images: ImageOfRequest[]; message: CARTA.LightCurveCalculation.$Properties; key: string} {
     const images: ImageOfRequest[] = [];
@@ -134,7 +145,9 @@ export function calculationOf(
     }
     const shape = regionShapeMessageOf(region, owner);
     const [min, max] = noiseRing;
-    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isPositionFitted && canFitPosition(region)}} : {statistics: {}};
+    const nearby = nearbyRegions.map(({region, owner}) => regionShapeMessageOf(region, owner));
+    const method =
+        chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isPositionFitted && canFitPosition(region), nearbyRegions: nearby}} : {statistics: {}};
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
 }
 
