@@ -185,7 +185,7 @@ export class InMemoryRowSource implements CatalogRowSource {
                     this.filterIndexMap = this.filterIndexMap.filter(i => values[i]?.includes(filterConfig.subString));
                 }
             } else {
-                this.filterIndexMap = this.filterNumbers(column?.data as (number | null)[], filterConfig);
+                this.filterIndexMap = this.filterNumbers(column?.data as (number | boolean | null)[], filterConfig);
             }
         });
         this.visibleRowCount = this.filterIndexMap.length;
@@ -199,12 +199,13 @@ export class InMemoryRowSource implements CatalogRowSource {
         this.sortedIndexMap = getSortedIndexMap(this.table.catalogControlHeader, {columnName: sortColumn, sortingType}, this.sortedIndexMap, this.table.hasFilter, this.visibleRowCount, this.data);
     }
 
-    private filterNumbers(values: (number | null)[], filterConfig: CARTA.FilterConfig): number[] {
+    private filterNumbers(values: (number | boolean | null)[], filterConfig: CARTA.FilterConfig): number[] {
         const {value, secondaryValue} = filterConfig;
         // A comparison reads null as 0. A missing value passes no filter.
         const passes = (test: (rowValue: number) => boolean) =>
             this.filterIndexMap.filter(i => {
-                const rowValue = values[i];
+                // The filter of a true/false column asks for 1 or 0
+                const rowValue = typeof values[i] === "boolean" ? Number(values[i]) : values[i];
                 return rowValue !== null && rowValue !== undefined && !Number.isNaN(rowValue) && test(rowValue);
             });
         switch (filterConfig.comparisonOperator) {
