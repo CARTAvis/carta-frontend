@@ -7,6 +7,8 @@
     gap: 6px;
     height: 100%;
     font-size: 12px;
+    // The widths of the columns count digits.
+    font-variant-numeric: tabular-nums;
     user-select: none;
 
     .light-curve-times-header,
@@ -17,10 +19,16 @@
 
     .light-curve-times-header {
         flex-shrink: 0;
+        overflow: hidden;
         // The rows are below it without a gap.
         margin-bottom: -6px;
         border-bottom: 1px solid $gray4;
-        font-weight: bold;
+
+        // The rows can have a scroll bar at the right, and then they scroll farther.
+        &::after {
+            content: "";
+            flex: 0 0 20px;
+        }
 
         button {
             border: none;
@@ -38,6 +46,7 @@
     }
 
     .light-curve-times-row {
+        min-width: max-content;
         cursor: pointer;
 
         &:hover {
@@ -60,12 +69,12 @@
         gap: 4px;
         min-width: 0;
         height: 26px;
-        padding: 0 4px;
+        padding: 0 6px;
         white-space: nowrap;
     }
 
     .shown {
-        width: 24px;
+        width: 28px;
 
         .#{$ns}-checkbox {
             margin: 0;
@@ -73,31 +82,32 @@
     }
 
     .time {
-        width: 140px;
+        width: var(--time-width);
     }
 
     .value {
-        width: 104px;
+        width: var(--value-width);
     }
 
     .signal {
-        width: 48px;
+        width: 64px;
     }
 
     .calibration {
-        width: 56px;
+        width: 72px;
         cursor: default;
 
         .#{$ns}-input {
             height: 20px;
             padding: 0 4px;
             font-size: 12px;
-            text-align: right;
+            line-height: 20px;
         }
     }
 
     .image {
-        flex: 1 1 0;
+        flex: 1 0 auto;
+        width: var(--image-width);
     }
 
     .text {

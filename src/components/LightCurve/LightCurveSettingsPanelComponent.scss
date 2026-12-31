@@ -1,5 +1,8 @@
 @import "~@blueprintjs/core/lib/scss/variables.scss";
 
+// As in the settings of the Animator
+$choice-width: 210px;
+
 .light-curve-settings {
     height: 100%;
     padding: 10px;
@@ -22,28 +25,61 @@
 
         > .#{$ns}-label {
             width: 11em;
+            flex-shrink: 0;
             text-align: right;
         }
     }
 
-    // The times of the images are longer than the panel.
-    .reference-image-select {
-        width: 200px;
+    .light-curve-settings-form {
+        // The same width in each tab, so that the labels stay in their place. It is in the middle of a wide panel.
+        width: calc(11em + 12px + #{$choice-width});
+        margin: 0 auto;
 
-        select {
+        // Choices and texts have one width, and numbers a smaller one.
+        .#{$ns}-html-select,
+        .#{$ns}-input-group,
+        .light-curve-nearby {
+            width: $choice-width;
+        }
+
+        .#{$ns}-html-select select {
             width: 100%;
             text-overflow: ellipsis;
+        }
+
+        .#{$ns}-numeric-input {
+            width: 90px;
+
+            .#{$ns}-input-group {
+                flex: 1 1 0;
+                width: auto;
+                min-width: 0;
+            }
+
+            // The MJD of the reference has more digits, and no buttons.
+            &.#{$ns}-fill {
+                width: $choice-width;
+            }
+        }
+
+        .light-curve-percent {
+            width: 90px;
+
+            .#{$ns}-input {
+                height: 30px;
+                padding: 0 10px;
+                font-size: 14px;
+                line-height: 30px;
+            }
         }
     }
 
     .light-curve-noise-ring {
         display: flex;
         align-items: center;
-        gap: 6px;
-
-        .#{$ns}-input-group {
-            width: 50px;
-        }
+        // It ends where the choices end.
+        justify-content: space-between;
+        width: $choice-width;
     }
 
     // As high as the inputs, so that it is in line with its label
@@ -53,12 +89,12 @@
         height: 30px;
         margin: 0;
     }
+}
 
-    .light-curve-percent {
-        width: 70px;
-    }
-
-    .light-curve-nearby {
-        width: 200px;
-    }
+// The menu is in a popover, outside of the panel. It is as wide as its button, and wider for long names.
+.light-curve-nearby-menu {
+    min-width: $choice-width;
+    max-width: 2 * $choice-width;
+    max-height: 300px;
+    overflow: auto;
 }

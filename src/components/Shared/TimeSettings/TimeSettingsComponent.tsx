@@ -4,7 +4,7 @@ import {type ItemPredicate, type ItemRenderer, Suggest} from "@blueprintjs/selec
 import {observer} from "mobx-react";
 import type {DatedElement, TimeSeriesElement} from "stores";
 
-import {RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
+import {IsoTimePrecision, RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
 import type {TimeDisplayStore} from "stores/Widgets";
 import {convertMjdToUtc, convertMjdUtcToScale, formatMjdUtcAsIsoInScale, isValidIanaTimeZone, parseIsoInScaleToMjdUtc} from "utilities";
 
@@ -64,12 +64,30 @@ const RELATIVE_UNIT_OPTIONS = [
     {value: RelativeTimeUnit.YEAR, label: "Years"}
 ];
 
+const ISO_PRECISION_OPTIONS = [
+    {value: IsoTimePrecision.AUTO, label: "Automatic"},
+    {value: IsoTimePrecision.YEAR, label: "Years"},
+    {value: IsoTimePrecision.MONTH, label: "Months"},
+    {value: IsoTimePrecision.DAY, label: "Days"},
+    {value: IsoTimePrecision.HOUR, label: "Hours"},
+    {value: IsoTimePrecision.MINUTE, label: "Minutes"},
+    {value: IsoTimePrecision.SECOND, label: "Seconds"},
+    {value: IsoTimePrecision.MILLISECOND, label: "Milliseconds"},
+    {value: IsoTimePrecision.MICROSECOND, label: "Microseconds"}
+];
+
+const NUMERIC_PRECISION_OPTIONS = [{value: "auto", label: "Automatic"}, ...Array.from({length: 10}, (_, value) => ({value: value.toString(), label: value.toString()}))];
+
 interface TimeSettingsProps {
     store: TimeDisplayStore;
-    /** Dates have a time zone, and numbers a scale. Relative times have a reference and a unit too. */
-    kind: "date" | "number" | "relative";
+    /** Automatic times have nothing to choose. Dates have a time zone, and numbers a scale. Relative times have a reference and a unit too. */
+    kind: "automatic" | "date" | "number" | "relative";
     /** The times that the user can choose as the reference */
     times: readonly TimeSeriesElement[];
+    /** Whether different times are written in the same way */
+    hasCollisions: boolean;
+    collisionText?: string;
+    precisionHint?: string;
     /** The start of the test IDs, such as "animator" */
     testId: string;
 }
@@ -291,8 +309,47 @@ export class TimeSettingsComponent extends React.Component<TimeSettingsProps, Ti
         );
     }
 
-    render() {
+    private handleNumericPrecisionChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        const {value} = event.currentTarget;
+        this.props.store.setNumericTimePrecision(value === "auto" ? null : Number(value));
+    };
+
+    private renderPrecision() {
+        const {store, kind, precisionHint, testId} = this.props;
+        const tooltip = {title: precisionHint};
+        if (kind === "automatic") {
+            return (
+                <FormGroup inline={true} label="Precision">
+                    <InputGroup value="Automatic" disabled={true} data-testid={`${testId}-compact-precision`} />
+                </FormGroup>
+            );
+        }
+        return kind === "date" ? (
+            <FormGroup inline={true} label="Precision">
+                <HTMLSelect
+                    {...tooltip}
+                    options={ISO_PRECISION_OPTIONS}
+                    value={store.isoTimePrecision}
+                    onChange={event => store.setIsoTimePrecision(event.currentTarget.value as IsoTimePrecision)}
+                    data-testid={`${testId}-iso-time-precision`}
+                />
+            </FormGroup>
+        ) : (
+            <FormGroup inline={true} label="Decimal places">
+                <HTMLSelect {...tooltip} options={NUMERIC_PRECISION_OPTIONS} value={store.numericTimePrecision?.toString() ?? "auto"} onChange={this.handleNumericPrecisionChange} data-testid={`${testId}-numeric-time-precision`} />
+            </FormGroup>
+        );
+    }
+
+    private renderScale() {
         const {store, kind, testId} = this.props;
+        if (kind === "automatic") {
+            return (
+                <FormGroup inline={true} label="Scale">
+                    <InputGroup value="UTC" disabled={true} data-testid={`${testId}-compact-time-scale`} />
+                </FormGroup>
+            );
+        }
         if (kind === "date") {
             return this.renderZone();
         }
@@ -302,6 +359,24 @@ export class TimeSettingsComponent extends React.Component<TimeSettingsProps, Ti
                     <HTMLSelect options={TIME_SCALE_OPTIONS} value={store.timeScale} onChange={this.handleTimeScaleChange} data-testid={`${testId}-time-scale`} />
                 </FormGroup>
                 {kind === "relative" && this.renderReference()}
+            </React.Fragment>
+        );
+    }
+
+    render() {
+        const {hasCollisions, testId} = this.props;
+        return (
+            <React.Fragment>
+                <section data-testid={`${testId}-time-scale-section`}>{this.renderScale()}</section>
+                <section data-testid={`${testId}-precision-section`}>
+                    {this.renderPrecision()}
+                    {hasCollisions && (
+                        <div className="time-label-warning">
+                            <Icon icon="warning-sign" intent={Intent.WARNING} />
+                            <span>{this.props.collisionText ?? "Some observations share a tick label. Increase the precision."}</span>
+                        </div>
+                    )}
+                </section>
             </React.Fragment>
         );
     }

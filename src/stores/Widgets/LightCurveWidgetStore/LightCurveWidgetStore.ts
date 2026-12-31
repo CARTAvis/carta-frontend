@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {LineSettings, PlotType, RegionId} from "enums";
+import {IsoTimePrecision, LineSettings, PlotType, RegionId, TimeLabelFormat} from "enums";
 import {
     type ConfigurableStore,
     type Persisted,
@@ -35,8 +35,8 @@ import {
 } from "stores/LightCurve/measurement";
 import {
     convertMjdUtcToScale,
-    formatMjdUtcAsIso,
     formatMjdUtcAsIsoInScale,
+    formatTimeSeriesTickLabels,
     getRelativeReferenceMjd,
     getRelativeUnitInfo,
     JD_MJD_OFFSET,
@@ -53,6 +53,9 @@ import {type TimeDisplayConfig, TimeDisplayStore} from "../TimeDisplayStore/Time
 import {isWorkspaceRange} from "../WorkspacePlotRange";
 
 export enum LightCurveTimeFormat {
+    /** Dates in UTC, with the digits that tell the times apart */
+    Auto = "auto",
+    /** ISO 8601 in a time zone */
     Date = "date",
     Mjd = "mjd",
     Jd = "jd",
@@ -84,6 +87,14 @@ const METHOD_NAMES: readonly {name: WorkspaceLightCurve["method"]; method: Light
     {name: "maximum", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Max}
 ];
 
+const SECOND_PRECISIONS = {0: IsoTimePrecision.SECOND, 3: IsoTimePrecision.MILLISECOND, 6: IsoTimePrecision.MICROSECOND} as const;
+
+/** Leaves some decimal places of the seconds of a date with a time. */
+function cutSeconds(iso: string, digits: number): string {
+    const [whole, fraction = ""] = iso.split(".");
+    return digits ? `${whole}.${fraction.slice(0, digits).padEnd(digits, "0")}` : whole;
+}
+
 /** What a regular layout saves of a light curve widget */
 export interface LightCurveWidgetConfig extends TimeDisplayConfig {
     timeFormat: LightCurveTimeFormat;
@@ -106,7 +117,7 @@ export class LightCurveWidgetStore
     /** Never empty */
     @observable.shallow curves: LightCurve[] = [];
     @observable selectedCurveId: number = 1;
-    @observable timeFormat: LightCurveTimeFormat = LightCurveTimeFormat.Date;
+    @observable timeFormat: LightCurveTimeFormat = LightCurveTimeFormat.Auto;
     @observable plotType: PlotType = PlotType.POINTS;
     @observable pointSize: number = 3;
     @observable lineWidth: number = 1;
@@ -377,7 +388,7 @@ export class LightCurveWidgetStore
 
     /** The time zone of dates, such as "UTC" or "Asia/Taipei" */
     @computed get timeZone(): string {
-        return timeZoneNameOf(this);
+        return this.timeFormat === LightCurveTimeFormat.Date ? timeZoneNameOf(this) : "UTC";
     }
 
     /** What a place on the X axis means. A zoomed range of another axis means nothing. */
@@ -449,21 +460,39 @@ export class LightCurveWidgetStore
         }
     }
 
+    /** The decimal places of the seconds that tell the dates apart */
+    @computed private get secondDigits(): 0 | 3 | 6 {
+        const dates = new Set(TimeSeriesStore.Instance.measurableElements.map(({isoUtc}) => isoUtc));
+        const isEnough = (digits: number) => new Set(Array.from(dates, date => cutSeconds(date, digits))).size === dates.size;
+        return isEnough(0) ? 0 : isEnough(3) ? 3 : 6;
+    }
+
+    /** Whether different times are written in the same way */
+    @computed get hasTimeCollisions(): boolean {
+        const elements = TimeSeriesStore.Instance.measurableElements.filter(({mjdUtc}) => mjdUtc !== undefined);
+        return new Set(elements.map(this.timeTextOf)).size < new Set(elements.map(({mjdUtc}) => mjdUtc)).size;
+    }
+
     /** The decimal places of the times that are numbers */
     @computed private get timeDigits(): number {
         const isRelative = this.effectiveTimeFormat === LightCurveTimeFormat.Relative;
-        return Math.max(isRelative ? 3 : 5, resolveNumericPrecision(this.timePositions, null));
+        return this.numericTimePrecision ?? Math.max(isRelative ? 3 : 5, resolveNumericPrecision(this.timePositions, null));
     }
 
     /** Writes a time as the X axis has it. The index says nothing about a time, so its date is written instead. */
     timeTextOf = (element: TimeSeriesElement): string => {
         const {effectiveTimeFormat: format} = this;
         const {mjdUtc} = element;
-        if (mjdUtc === undefined || format === LightCurveTimeFormat.Index || (format === LightCurveTimeFormat.Date && this.timeZone === "UTC")) {
+        if (mjdUtc === undefined) {
             return timeTextOf(element);
         }
+        if (format === LightCurveTimeFormat.Auto || format === LightCurveTimeFormat.Index) {
+            return cutSeconds(element.isoUtc, this.secondDigits).replace("T", " ");
+        }
         if (format === LightCurveTimeFormat.Date) {
-            return timeTextOf({isoUtc: formatMjdUtcAsIso(mjdUtc + timeZoneOffset(mjdUtc, this.timeZone), 6)});
+            const precision = this.isoTimePrecision === IsoTimePrecision.AUTO ? SECOND_PRECISIONS[this.secondDigits] : this.isoTimePrecision;
+            const {timeZoneMode, ianaTimeZone, relativeTimeUnit} = this;
+            return formatTimeSeriesTickLabels([{mjdUtc, isoUtc: element.isoUtc}], {timeLabelFormat: TimeLabelFormat.ISO, timeZoneMode, ianaTimeZone, isoTimePrecision: precision, relativeTimeUnit})[0];
         }
         const position = this.positionOf(mjdUtc, 0);
         const text = position.toFixed(this.timeDigits);
@@ -473,7 +502,7 @@ export class LightCurveWidgetStore
     /** The marks of an axis of dates. Undefined for numbers */
     @computed get getTimeTicks(): ((min: number, max: number) => {value: number; label: string}[]) | undefined {
         const {effectiveTimeFormat, timeZone} = this;
-        if (effectiveTimeFormat !== LightCurveTimeFormat.Date) {
+        if (effectiveTimeFormat !== LightCurveTimeFormat.Date && effectiveTimeFormat !== LightCurveTimeFormat.Auto) {
             return undefined;
         }
         return timeZone === "UTC" ? getDateTicks : (min, max) => getDateTicks(min, max, undefined, mjdUtc => timeZoneOffset(mjdUtc, timeZone));

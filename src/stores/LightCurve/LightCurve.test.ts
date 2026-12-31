@@ -1,9 +1,10 @@
 import {rs} from "@rstest/core";
 import Ajv from "ajv";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 
-import {ConnectionStatus, ImageType, Polarizations, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
+import {ConnectionStatus, ImageType, IsoTimePrecision, Polarizations, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
 import {BackendService, RequestError} from "services";
 import {AppStore, TimeSeriesStore} from "stores";
 import {LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
@@ -521,6 +522,39 @@ describe("LightCurve", () => {
             expect(widget.timeLabel).toBe("Time (UTC)");
         });
 
+        test("writes the times with the digits that tell them apart, or that the user chose", () => {
+            rs.spyOn(AST, "formatMJDToDate").mockImplementation((mjd: number, _scale: string, digits: number) =>
+                new Date(Math.round((mjd - 40587) * 86400000))
+                    .toISOString()
+                    .slice(0, 23)
+                    .padEnd(20 + digits, "0")
+            );
+            const {widget} = open([source(1)]);
+            const second = 1 / 86400;
+            const texts = (days: number[]) => {
+                show([MakeFrame(1, 59000, {times: days})]);
+                return TimeSeriesStore.Instance.measurableElements.map(widget.timeTextOf);
+            };
+            const seconds = [0, 10 * second];
+            expect(widget.timeFormat).toBe(LightCurveTimeFormat.Auto);
+            expect(texts(seconds)).toEqual(["2020-05-31 00:00:00", "2020-05-31 00:00:10"]);
+            expect(texts([0, 0.25 * second])).toEqual(["2020-05-31 00:00:00.000", "2020-05-31 00:00:00.250"]);
+            // The time zone belongs to ISO 8601.
+            widget.setIanaTimeZone("Asia/Taipei");
+            widget.setTimeZoneMode(TimeZoneMode.IANA);
+            expect([texts(seconds)[1], widget.timeName]).toEqual(["2020-05-31 00:00:10", "Time (UTC)"]);
+
+            widget.setTimeFormat(LightCurveTimeFormat.Date);
+            expect([texts(seconds)[1], widget.timeName, widget.hasTimeCollisions]).toEqual(["2020-05-31T08:00:10+08:00", "Time (Asia/Taipei)", false]);
+            widget.setIsoTimePrecision(IsoTimePrecision.MINUTE);
+            expect([texts(seconds)[1], widget.hasTimeCollisions]).toEqual(["2020-05-31T08:00+08:00", true]);
+
+            widget.setTimeFormat(LightCurveTimeFormat.Mjd);
+            expect([texts(seconds)[1], widget.hasTimeCollisions]).toEqual(["59000.00012", false]);
+            widget.setNumericTimePrecision(2);
+            expect([texts(seconds)[1], widget.hasTimeCollisions]).toEqual(["59000.00", true]);
+        });
+
         test("goes back to the region that was active before when the active one is near the source", () => {
             const {widget, curve} = open([source(1)]);
             const {regionSet} = activeFrame;
@@ -614,6 +648,8 @@ describe("LightCurve", () => {
                 timeZoneMode: "utc",
                 ianaTimeZone: null,
                 timeScale: "TAI",
+                isoTimePrecision: "auto",
+                numericTimePrecision: null,
                 relativeTimeReference: "first",
                 relativeReferenceMjdUtc: null,
                 relativeTimeUnit: "auto",

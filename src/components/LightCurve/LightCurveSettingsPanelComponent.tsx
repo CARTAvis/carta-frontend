@@ -15,12 +15,21 @@ import {PercentInputComponent} from "./PercentInputComponent";
 import "./LightCurveSettingsPanelComponent.scss";
 
 const TIME_FORMATS: {value: LightCurveTimeFormat; label: string}[] = [
-    {value: LightCurveTimeFormat.Date, label: "Date"},
-    {value: LightCurveTimeFormat.Mjd, label: "MJD"},
-    {value: LightCurveTimeFormat.Jd, label: "JD"},
+    {value: LightCurveTimeFormat.Auto, label: "Automatic (UTC)"},
+    {value: LightCurveTimeFormat.Date, label: "ISO 8601"},
+    {value: LightCurveTimeFormat.Mjd, label: "Modified Julian Date (MJD)"},
+    {value: LightCurveTimeFormat.Jd, label: "Julian Date (JD)"},
     {value: LightCurveTimeFormat.Relative, label: "Relative"},
     {value: LightCurveTimeFormat.Index, label: "Index"}
 ];
+
+const SETTINGS_KINDS = {
+    [LightCurveTimeFormat.Auto]: "automatic",
+    [LightCurveTimeFormat.Date]: "date",
+    [LightCurveTimeFormat.Mjd]: "number",
+    [LightCurveTimeFormat.Jd]: "number",
+    [LightCurveTimeFormat.Relative]: "relative"
+} as const;
 
 @observer
 export class LightCurveSettingsPanelComponent extends React.Component<WidgetProps> {
@@ -28,9 +37,9 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         return {
             id: "light-curve-floating-settings",
             type: "floating-settings",
-            minWidth: 320,
+            minWidth: 400,
             minHeight: 225,
-            defaultWidth: 400,
+            defaultWidth: 560,
             defaultHeight: 365,
             title: "light-curve-settings",
             isCloseable: true,
@@ -147,8 +156,11 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                     {timeFormat !== LightCurveTimeFormat.Index && (
                         <TimeSettingsComponent
                             store={widgetStore}
-                            kind={timeFormat === LightCurveTimeFormat.Date ? "date" : timeFormat === LightCurveTimeFormat.Relative ? "relative" : "number"}
+                            kind={SETTINGS_KINDS[timeFormat]}
                             times={TimeSeriesStore.Instance.measurableElements}
+                            hasCollisions={widgetStore.hasTimeCollisions}
+                            collisionText="Some times are written in the same way. Increase the precision."
+                            precisionHint="For the times in the table and below the plot. The marks of the axis have the digits that they need."
                             testId="light-curve"
                         />
                     )}

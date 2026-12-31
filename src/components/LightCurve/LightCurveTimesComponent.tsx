@@ -17,6 +17,10 @@ import {formatMeasured, signalOf, sortSamples} from "./samplesTable";
 import "./LightCurveTimesComponent.scss";
 
 const ROW_HEIGHT = 26;
+/** At both sides of a cell together */
+const CELL_PADDING = 12;
+/** The arrow of the order in a header, or the warning beside a time */
+const ICON_WIDTH = 18;
 
 /** What the rows can be sorted by. The first click on a column gives its first order here. */
 const COLUMNS: {name: string; className: string; valueIn?: (sample: LightCurveSample) => number | undefined; isDescendingFirst?: boolean}[] = [
@@ -34,9 +38,19 @@ interface Order {
 
 type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean};
 
+function valueTextOf(sample: LightCurveSample, widgetStore: LightCurveWidgetStore, hasErrors: boolean, unit: string | undefined): string {
+    const {value} = sample;
+    return value === undefined ? "" : `${formatMeasured(value, hasErrors ? widgetStore.totalErrorOf(sample) : undefined)}${unit === undefined ? ` ${FormatIntensityUnit(sample.unit)}` : ""}`;
+}
+
+/** The width of a column with its longest text, and some more pixels */
+function widthOf(texts: readonly string[], more = 0): string {
+    return `calc(${texts.reduce((longest, {length}) => Math.max(longest, length), 0)}ch + ${more + CELL_PADDING}px)`;
+}
+
 const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasErrors}: RowComponentProps<RowProps>) => {
     const sample = samples[index];
-    const {element, value} = sample;
+    const {element} = sample;
     const {measurableElements, currentMeasurableIndex} = TimeSeriesStore.Instance;
     const current = measurableElements[currentMeasurableIndex];
     const isHidden = widgetStore.hiddenKeys.has(keyOfElement(element));
@@ -54,14 +68,14 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
                 <Checkbox checked={!isHidden} onChange={() => widgetStore.toggleHidden(sample)} aria-label={`Show ${time}`} />
             </div>
             <div className="cell time" title={element.isoUtc ? `${element.isoUtc.replace("T", " ")} UTC` : time}>
-                <span className="text">{time.replace(/(:\d\d)\.\d+$/, "$1")}</span>
+                <span className="text">{time}</span>
                 {note && (
                     <Tooltip content={<div className="light-curve-times-note">{note}</div>}>
                         <Icon icon="warning-sign" intent="warning" size={12} />
                     </Tooltip>
                 )}
             </div>
-            <div className="cell value">{value === undefined ? "" : `${formatMeasured(value, hasErrors ? widgetStore.totalErrorOf(sample) : undefined)}${unit === undefined ? ` ${FormatIntensityUnit(sample.unit)}` : ""}`}</div>
+            <div className="cell value">{valueTextOf(sample, widgetStore, hasErrors, unit)}</div>
             <div className="cell signal">{signal === undefined ? "" : toFixed(signal, 1)}</div>
             {hasErrors && (
                 <div className="cell calibration" title={element.frame.filename} onClick={ev => ev.stopPropagation()}>
@@ -96,29 +110,44 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
     const hasErrors = selectedCurve.method === LightCurveMethod.PointSource;
     const hasImages = new Set(samples.map(({element}) => element.frame)).size > 1;
 
+    const headerOf = (name: string) => (name === "Time" ? widgetStore.timeName : name === "Value" && unit ? `${name} (${FormatIntensityUnit(unit)})` : name);
+    const widths = {
+        "--time-width": widthOf([headerOf("Time"), ...samples.map(({element}) => widgetStore.timeTextOf(element))], ICON_WIDTH),
+        "--value-width": widthOf([headerOf("Value"), ...samples.map(sample => valueTextOf(sample, widgetStore, hasErrors, unit))], ICON_WIDTH),
+        "--image-width": widthOf(samples.map(({element}) => element.frame.filename))
+    } as React.CSSProperties;
+
+    // The rows scroll in both directions, and the header follows them to the sides.
+    const headerRef = React.useRef<HTMLDivElement>(null);
+    const handleScroll = (ev: React.UIEvent<HTMLDivElement>) => {
+        if (headerRef.current) {
+            headerRef.current.scrollLeft = ev.currentTarget.scrollLeft;
+        }
+    };
+
     const changeOrder = (column: number) => {
         const isDescendingFirst = !!COLUMNS[column].isDescendingFirst;
         setOrder(order.column === column ? {column, isDescending: !order.isDescending} : {column, isDescending: isDescendingFirst});
     };
 
     return (
-        <div className={classNames("light-curve-times", {[Classes.DARK]: AppStore.Instance.isDarkTheme})}>
-            <div className="light-curve-times-header">
+        <div className={classNames("light-curve-times", {[Classes.DARK]: AppStore.Instance.isDarkTheme})} style={widths}>
+            <div className="light-curve-times-header" ref={headerRef}>
                 <div className="cell shown" />
                 {COLUMNS.map(({name, className, valueIn}, column) =>
                     (className === "image" && !hasImages) || (className === "calibration" && !hasErrors) ? null : valueIn || column === 0 ? (
                         <button key={name} type="button" className={`cell ${className}`} onClick={() => changeOrder(column)}>
-                            {column === 0 ? widgetStore.timeName : className === "value" && unit ? `${name} (${FormatIntensityUnit(unit)})` : name}
+                            <b>{headerOf(name)}</b>
                             {order.column === column && <Icon icon={order.isDescending ? "chevron-down" : "chevron-up"} size={12} />}
                         </button>
                     ) : (
                         <div key={name} className={`cell ${className}`}>
-                            {name}
+                            <b>{name}</b>
                         </div>
                     )
                 )}
             </div>
-            <List className="light-curve-times-rows" rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages, hasErrors}} />
+            <List className="light-curve-times-rows" onScroll={handleScroll} rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages, hasErrors}} />
             {hiddenKeys.size > 0 && <Button size="small" text={`Show ${hiddenKeys.size} hidden`} onClick={widgetStore.showAll} />}
         </div>
     );
