@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 
 import {ExportBackgroundColor, PreferenceKeys} from "enums";
-import {PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
+import {COLORMAP_PREFERENCES, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 
 rs.mock("services", () => ({
     ApiService: {Instance: {setPreference: rs.fn().mockResolvedValue(true), clearPreferences: rs.fn().mockResolvedValue(true)}}
@@ -118,6 +118,45 @@ describe("PreferenceStore", () => {
             expect(store.regionColor).toBe("#2ee6d6");
             expect(store.regionLineWidth).toBe(5);
         });
+    });
+});
+
+describe("the table of the colormap preferences", () => {
+    const store = PreferenceStore.Instance;
+    const examples: Record<keyof typeof COLORMAP_PREFERENCES, unknown> = {
+        [PreferenceKeys.RENDER_CONFIG_COLORMAP]: "viridis",
+        [PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED]: true,
+        [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX]: "#112233",
+        [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START]: "#445566",
+        [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE]: "#778899",
+        [PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA]: 2.2
+    };
+
+    beforeEach(() => {
+        store.clearSessionPreferences();
+        store.preferences.clear();
+    });
+
+    test.each(Object.entries(COLORMAP_PREFERENCES))("%s has a default value, a getter and a reset", (name, {defaultValue, valueOf, isValid}) => {
+        const key = name as keyof typeof COLORMAP_PREFERENCES;
+        expect(valueOf(store)).toBe(defaultValue);
+        expect(isValid(defaultValue)).toBe(true);
+
+        store.preferences.set(key, examples[key]);
+        expect(valueOf(store)).toBe(examples[key]);
+
+        store.resetRenderConfigSettings();
+        expect(valueOf(store)).toBe(defaultValue);
+    });
+
+    test("has the names and the limits of the preferences schema", () => {
+        const {properties} = require("carta-schemas/preferences_schema_2.json");
+        // The schema does not have the inversion yet.
+        expect(Object.keys(COLORMAP_PREFERENCES).filter(name => !(name in properties))).toEqual([PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED]);
+
+        const {minimum, maximum} = properties[PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA];
+        const {isValid} = COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA];
+        expect([minimum - 0.01, minimum, maximum, maximum + 0.01].map(isValid)).toEqual([false, true, true, false]);
     });
 });
 

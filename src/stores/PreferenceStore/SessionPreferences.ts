@@ -1,9 +1,8 @@
 import {CARTA} from "carta-protobuf";
-import tinycolor from "tinycolor2";
 
-import {ExportBackgroundColor, FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
+import {ColorMap, ExportBackgroundColor, FrameScaling, ImagePanelMode, PasteOffsetUnit, PreferenceKeys, RestFrameShiftMode, VelocityConvention} from "enums";
 // Import from the modules, not from "utilities". Its color module imports the stores, which import this module.
-import {CUSTOM_COLORMAP, isColormapGamma} from "utilities/color/colormapStyle";
+import {CUSTOM_COLORMAP, isColor, isColormapGamma} from "utilities/color/colormapStyle";
 import {COLOR_MAPS_ALL, SUPPORTED_AUTO_COLORS_REGEX} from "utilities/color/constants";
 import {isClipRule} from "utilities/scaling/clipRules";
 import {isSupportedFrameScaling} from "utilities/scaling/scaling";
@@ -28,12 +27,8 @@ function isBoolean(value: unknown): boolean {
 }
 isBoolean.choices = [true, false];
 
-function isColor(value: unknown): boolean {
-    return typeof value === "string" && tinycolor(value).isValid();
-}
-
 function isColorOrAutoColor(value: unknown): boolean {
-    return typeof value === "string" && (SUPPORTED_AUTO_COLORS_REGEX.test(value) || tinycolor(value).isValid());
+    return typeof value === "string" && (SUPPORTED_AUTO_COLORS_REGEX.test(value) || isColor(value));
 }
 
 function isColormap(value: unknown): boolean {
@@ -43,6 +38,17 @@ function isColormap(value: unknown): boolean {
 function isOneOf(choices: readonly unknown[]): ((value: unknown) => boolean) & {choices: readonly unknown[]} {
     return Object.assign((value: unknown) => choices.includes(value), {choices});
 }
+
+/** The colormap of new images. A new preference needs a line here, a key, a getter, and a field in the preferences schema. */
+export const COLORMAP_PREFERENCES = {
+    // The Preferences dialog also offers the custom colormap of one color for new images.
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP]: {defaultValue: ColorMap.Inferno, label: "Render: default colormap", valueOf: p => p.colormap, isValid: value => isColormap(value) || value === CUSTOM_COLORMAP},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED]: {defaultValue: false, label: "Render: invert the colormap", valueOf: p => p.isColormapInverted, isValid: isBoolean},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX]: {defaultValue: "#FFFFFF", label: "Render: color of a custom colormap", valueOf: p => p.colormapHex, isValid: isColor},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START]: {defaultValue: "#000000", label: "Render: start color of a custom colormap", valueOf: p => p.colormapHexStart, isValid: isColor},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE]: {defaultValue: "", label: "Render: middle color of a custom colormap", valueOf: p => p.colormapHexMiddle, isValid: value => value === "" || isColor(value)},
+    [PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA]: {defaultValue: 1, label: "Render: midtones of a custom colormap", valueOf: p => p.colormapGamma, isValid: isColormapGamma}
+} satisfies Partial<Record<PreferenceKeys, SessionPreference & {defaultValue: unknown}>>;
 
 /**
  * The preferences that change what the user makes next, such as the style of a new region or the
@@ -74,13 +80,7 @@ export const SESSION_PREFERENCES: Partial<Record<PreferenceKeys, SessionPreferen
     },
 
     [PreferenceKeys.RENDER_CONFIG_SCALING]: {label: "Render: default scaling", valueOf: p => p.scaling, isValid: value => isSupportedFrameScaling(value as FrameScaling)},
-    // The Preferences dialog also offers the custom colormap of one color for new images.
-    [PreferenceKeys.RENDER_CONFIG_COLORMAP]: {label: "Render: default colormap", valueOf: p => p.colormap, isValid: value => isColormap(value) || value === CUSTOM_COLORMAP},
-    [PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED]: {label: "Render: invert the colormap", valueOf: p => p.isColormapInverted, isValid: isBoolean},
-    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX]: {label: "Render: color of a custom colormap", valueOf: p => p.colormapHex, isValid: isColor},
-    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START]: {label: "Render: start color of a custom colormap", valueOf: p => p.colormapHexStart, isValid: isColor},
-    [PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE]: {label: "Render: middle color of a custom colormap", valueOf: p => p.colormapHexMiddle, isValid: value => value === "" || isColor(value)},
-    [PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA]: {label: "Render: midtones of a custom colormap", valueOf: p => p.colormapGamma, isValid: isColormapGamma},
+    ...COLORMAP_PREFERENCES,
     [PreferenceKeys.RENDER_CONFIG_PERCENTILE]: {label: "Render: default percentile ranks", valueOf: p => p.percentile},
     // The stores use null for a percentile. A preference cannot be null.
     [PreferenceKeys.RENDER_CONFIG_CLIP_RULE]: {label: "Render: default percentile ranks", valueOf: p => p.clipRule ?? PERCENTILE_CLIP, isValid: value => value === PERCENTILE_CLIP || isClipRule(value)},

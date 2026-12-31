@@ -53,7 +53,7 @@ import {isClipRule} from "utilities/scaling/clipRules";
 import {getScalingForParameterPreference, getScalingParameterConfig, isSupportedFrameScaling, sanitizeScalingParameter} from "utilities/scaling/scaling";
 import {setNumberFormatSource} from "utilities/units/numberFormat";
 
-import {SESSION_PREFERENCES} from "./SessionPreferences";
+import {COLORMAP_PREFERENCES, SESSION_PREFERENCES} from "./SessionPreferences";
 
 const PREFERENCES_SCHEMA = require("carta-schemas/preferences_schema_2.json");
 
@@ -94,12 +94,6 @@ const DEFAULTS = {
     },
     RENDER_CONFIG: {
         scaling: FrameScaling.LINEAR,
-        colormap: ColorMap.Inferno,
-        colormapInverted: false,
-        colormapHex: "#FFFFFF",
-        colormapHexStart: "#000000",
-        colormapHexMiddle: "",
-        colormapGamma: 1,
         percentile: 99.9,
         nanColorHex: "#137CBD",
         useSmoothedBiasContrast: true,
@@ -479,7 +473,7 @@ export class PreferenceStore {
     }
 
     @computed get colormap(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP) ?? DEFAULTS.RENDER_CONFIG.colormap;
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP].defaultValue;
     }
 
     /** The colormaps that the menus show first, in the order of the menu */
@@ -546,25 +540,25 @@ export class PreferenceStore {
     };
 
     @computed get isColormapInverted(): boolean {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED) ?? DEFAULTS.RENDER_CONFIG.colormapInverted;
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED].defaultValue;
     }
 
     @computed get colormapHex(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX) ?? DEFAULTS.RENDER_CONFIG.colormapHex;
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX].defaultValue;
     }
 
     @computed get colormapHexStart(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START) ?? DEFAULTS.RENDER_CONFIG.colormapHexStart;
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START].defaultValue;
     }
 
     /** The color halfway, or an empty text for a custom colormap of two colors */
     @computed get colormapHexMiddle(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE) ?? DEFAULTS.RENDER_CONFIG.colormapHexMiddle;
+        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE].defaultValue;
     }
 
     @computed get colormapGamma(): number {
         const gamma = this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA);
-        return isColormapGamma(gamma) ? gamma : DEFAULTS.RENDER_CONFIG.colormapGamma;
+        return isColormapGamma(gamma) ? gamma : COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA].defaultValue;
     }
 
     @computed get customColormap(): CustomColormap {
@@ -1183,12 +1177,7 @@ export class PreferenceStore {
      */
     @action resetRenderConfigSettings = () => {
         this.clearPreferences([
-            PreferenceKeys.RENDER_CONFIG_COLORMAP,
-            PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED,
-            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX,
-            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START,
-            PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE,
-            PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA,
+            ...(Object.keys(COLORMAP_PREFERENCES) as PreferenceKeys[]),
             PreferenceKeys.RENDER_CONFIG_FAVORITE_COLORMAPS,
             PreferenceKeys.RENDER_CONFIG_NAN_COLOR_HEX,
             PreferenceKeys.RENDER_CONFIG_PERCENTILE,
