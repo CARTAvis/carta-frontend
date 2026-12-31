@@ -2,7 +2,7 @@
 
 # Enumeration: FontStyle
 
-Defined in: [src/enums/region.ts:43](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/region.ts#L43)
+Defined in: [src/enums/region.ts:43](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/region.ts#L43)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:43](https://github.com/CARTAvis/carta-frontend/
 BOLD: "Bold";
 ```
 
-Defined in: [src/enums/region.ts:45](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/region.ts#L45)
+Defined in: [src/enums/region.ts:45](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/region.ts#L45)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/region.ts:45](https://github.com/CARTAvis/carta-frontend/
 BOLD_ITALIC: "Italic Bold";
 ```
 
-Defined in: [src/enums/region.ts:47](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/region.ts#L47)
+Defined in: [src/enums/region.ts:47](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/region.ts#L47)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/region.ts:47](https://github.com/CARTAvis/carta-frontend/
 ITALIC: "Italic";
 ```
 
-Defined in: [src/enums/region.ts:46](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/region.ts#L46)
+Defined in: [src/enums/region.ts:46](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/region.ts#L46)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/region.ts:46](https://github.com/CARTAvis/carta-frontend/
 NORMAL: "Normal";
 ```
 
-Defined in: [src/enums/region.ts:44](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/region.ts#L44)
+Defined in: [src/enums/region.ts:44](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/region.ts#L44)

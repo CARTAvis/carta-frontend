@@ -189,6 +189,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a stack overflow when the spatial reference changes to an image matched to the old one ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the center of offset coordinates being reset when images are matched ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the moment generator showing Keep previous moment image(s) as off when it is on, and keeping Generate disabled after the selected region is deleted ([#3260](https://github.com/CARTAvis/carta-frontend/issues/3260)).
+- Fixed the region of the moment generator changing from Image to Active when a region is created ([#3299](https://github.com/CARTAvis/carta-frontend/issues/3299)).
 - Fixed a closed image staying in the shared color scale of the matched images ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed the Contour dialog keeping a closed image as its source after all images are closed ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).
 - Fixed a spectral matching option, Native, that did not match images. A saved preference of it now falls back to the default ([#3191](https://github.com/CARTAvis/carta-frontend/pull/3191)).

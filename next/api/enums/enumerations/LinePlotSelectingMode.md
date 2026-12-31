@@ -2,7 +2,7 @@
 
 # Enumeration: LinePlotSelectingMode
 
-Defined in: [src/enums/plot.ts:21](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L21)
+Defined in: [src/enums/plot.ts:21](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/plot.ts#L21)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/plot.ts:21](https://github.com/CARTAvis/carta-frontend/bl
 BOX: 0;
 ```
 
-Defined in: [src/enums/plot.ts:22](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L22)
+Defined in: [src/enums/plot.ts:22](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/plot.ts#L22)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/plot.ts:22](https://github.com/CARTAvis/carta-frontend/bl
 HORIZONTAL: 1;
 ```
 
-Defined in: [src/enums/plot.ts:23](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L23)
+Defined in: [src/enums/plot.ts:23](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/plot.ts#L23)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/plot.ts:23](https://github.com/CARTAvis/carta-frontend/bl
 LINE: 3;
 ```
 
-Defined in: [src/enums/plot.ts:25](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L25)
+Defined in: [src/enums/plot.ts:25](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/plot.ts#L25)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [src/enums/plot.ts:25](https://github.com/CARTAvis/carta-frontend/bl
 VERTICAL: 2;
 ```
 
-Defined in: [src/enums/plot.ts:24](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/enums/plot.ts#L24)
+Defined in: [src/enums/plot.ts:24](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/enums/plot.ts#L24)

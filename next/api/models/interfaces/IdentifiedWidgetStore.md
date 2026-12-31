@@ -2,7 +2,7 @@
 
 # Interface: IdentifiedWidgetStore
 
-Defined in: [src/models/Config/ConfigurableStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Config/ConfigurableStore.ts#L24)
+Defined in: [src/models/Config/ConfigurableStore.ts:24](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/models/Config/ConfigurableStore.ts#L24)
 
 A widget store that carries the widget's own ID. The Widget Config of the widget is saved under
 this ID. This ID stays the same across sessions. The ID that the layout engine gives the widget
@@ -20,4 +20,4 @@ changes each time an arrangement is applied.
 widgetId: string;
 ```
 
-Defined in: [src/models/Config/ConfigurableStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/602d79dddede5b4a86dbb3293318d8e52e70e634/src/models/Config/ConfigurableStore.ts#L25)
+Defined in: [src/models/Config/ConfigurableStore.ts:25](https://github.com/CARTAvis/carta-frontend/blob/e17f6c77431d105491e290dbb4965b92888cac56/src/models/Config/ConfigurableStore.ts#L25)
