@@ -293,7 +293,7 @@ addOnPostRun(function () {
      * each, and interpolates between the blocks. Sources are clipped away. NaN pixels are left out.
      *
      * @param blockSize - the width of a block in pixels. It should be a few times wider than the sources.
-     * @returns the two maps, or null when the image is blank or constant.
+     * @returns the two maps, or null when the image is blank or constant, or does not fit in memory.
      */
     Module.noiseMap = function (image: Float32Array, width: number, height: number, blockSize: number = 32): {background: Float32Array; rms: Float32Array} | null {
         if (!image || !(width > 0) || !(height > 0) || image.length !== width * height || !(blockSize >= 6)) {
@@ -301,6 +301,9 @@ addOnPostRun(function () {
         }
         const bytes = image.length * 4;
         const pointer = Module._malloc(3 * bytes);
+        if (!pointer) {
+            return null;
+        }
         Module.HEAPF32.set(image, pointer / 4);
         const status = Module.noiseMapRaw(pointer, width, height, Math.round(blockSize), pointer + bytes, pointer + 2 * bytes);
         // The heap can have moved, so take the views now.
@@ -320,29 +323,39 @@ addOnPostRun(function () {
      *
      * @param components - the initial values.
      * @param areShapesFixed - whether to keep `fwhm` and `pa`, and fit only the center and the amplitude.
-     * @returns null when the input is not valid, or has fewer pixels than parameters.
+     * @returns null when the input is not valid, has fewer pixels than parameters, or does not fit in memory.
      */
     Module.fitGaussians2D = function (x: ArrayLike<number>, y: ArrayLike<number>, values: ArrayLike<number>, components: Gaussian2D[], areShapesFixed: boolean = false) {
         const n = values?.length;
-        const initial = (components ?? []).flatMap(({amp, center, fwhm, pa}) => [amp, center.x, center.y, fwhm.x, fwhm.y, pa]);
-        const input = Float64Array.from([x, y, values].flatMap(array => Array.from(array ?? [])).concat(initial));
+        // GSL stops at a fixed gradient, which very small values are below from the start. So fit values of up to 1.
+        const scale = Array.from(values ?? []).reduce((max, value) => Math.max(max, Math.abs(value)), 0) || 1;
+        const scaledValues = Array.from(values ?? [], value => value / scale);
+        const initial = (components ?? []).flatMap(({amp, center, fwhm, pa}) => [amp / scale, center.x, center.y, fwhm.x, fwhm.y, pa]);
+        const input = Float64Array.from([x, y, scaledValues].flatMap(array => Array.from(array ?? [])).concat(initial));
         const isValid = x?.length === n && y?.length === n && initial.length > 0 && n >= components.length * (areShapesFixed ? 3 : 6);
         if (!isValid || !input.every(isFinite) || !components.every(({fwhm}) => fwhm.x > 0 && fwhm.y > 0)) {
             return null;
         }
         const pointer = Module._malloc((input.length + 2 * initial.length + n) * 8);
+        if (!pointer) {
+            return null;
+        }
         Module.HEAPF64.set(input, pointer / 8);
         const at = (index: number) => pointer + index * 8;
         const end = input.length;
         const status = Module.fittingGaussians2D(at(0), at(n), at(2 * n), n, at(3 * n), components.length, areShapesFixed ? 1 : 0, at(end), at(end + initial.length), at(end + 2 * initial.length));
         const output = new Float64Array(Module.HEAPF64.buffer, at(end), 2 * initial.length + n).slice();
         Module._free(pointer);
+        const GSL_ENOMEM = 8;
+        if (status === GSL_ENOMEM) {
+            return null;
+        }
         const toComponents = (first: number): Gaussian2D[] =>
             components.map((_, i) => {
                 const [amp, centerX, centerY, fwhmX, fwhmY, pa] = output.subarray(first + i * 6);
-                return {amp, center: {x: centerX, y: centerY}, fwhm: {x: fwhmX, y: fwhmY}, pa};
+                return {amp: amp * scale, center: {x: centerX, y: centerY}, fwhm: {x: fwhmX, y: fwhmY}, pa};
             });
-        return {components: toComponents(0), errors: toComponents(initial.length), residual: output.slice(2 * initial.length), hasConverged: status === 0};
+        return {components: toComponents(0), errors: toComponents(initial.length), residual: output.subarray(2 * initial.length).map(value => value * scale), hasConverged: status === 0};
     };
 
     console.log("GSL WebAssembly module loaded");

@@ -802,7 +802,7 @@ int gaussians2DJacobian(const gsl_vector* parameters, void* params, gsl_matrix* 
     return GSL_SUCCESS;
 }
 
-/* Fits the sum of 2D Gaussians to values at any positions. A component is amp, x, y, fwhm x, fwhm y, pa. Returns the status of GSL, with 0 when the fit converged. */
+/* Fits the sum of 2D Gaussians to values at any positions. A component is amp, x, y, fwhm x, fwhm y, pa. Returns the status of GSL, with 0 when the fit converged and GSL_ENOMEM when it does not fit in memory. */
 int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, const double* values, const int n, const double* components, const int componentN, const int areShapesFixed, double* componentsOut, double* errorsOut, double* residualOut) {
     const size_t stride = areShapesFixed ? 3 : 6;
     const size_t p = componentN * stride;
@@ -828,11 +828,18 @@ int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, co
     fdf.params = &data;
     gsl_multifit_nlinear_parameters fdfParams = gsl_multifit_nlinear_default_parameters();
     gsl_multifit_nlinear_workspace* work = gsl_multifit_nlinear_alloc(gsl_multifit_nlinear_trust, &fdfParams, n, p);
+    gsl_matrix* covariance = gsl_matrix_alloc(p, p);
+    if (!work || !covariance) {
+        gsl_matrix_free(covariance);
+        gsl_multifit_nlinear_free(work);
+        gsl_vector_free(start);
+        gsl_set_error_handler(previousHandler);
+        return GSL_ENOMEM;
+    }
     gsl_multifit_nlinear_init(start, &fdf, work);
     int info;
     const int status = gsl_multifit_nlinear_driver(100, 1e-6, 1e-8, 0, NULL, NULL, &info, work);
 
-    gsl_matrix* covariance = gsl_matrix_alloc(p, p);
     gsl_multifit_nlinear_covar(gsl_multifit_nlinear_jac(work), 0, covariance);
     const gsl_vector* residual = gsl_multifit_nlinear_residual(work);
     const gsl_vector* result = gsl_multifit_nlinear_position(work);

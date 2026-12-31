@@ -268,6 +268,23 @@ describe("2D Gaussian fit", () => {
         });
     });
 
+    test("very small values are fitted as well as others", () => {
+        const truth = {amp: 1, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa: 30};
+        const [x, y, values] = createPixels([truth]);
+        const start = {amp: 0.8e-17, center: {x: 16, y: 14}, fwhm: {x: 6, y: 6}, pa: 0};
+        const {components, residual} = GSL.fitGaussians2D(x, y, values.map(value => value * 1e-17), [start]);
+        expectComponent({...components[0], amp: components[0].amp * 1e17}, truth, 1e-3);
+        expect(Math.max(...residual.map(Math.abs))).toBeLessThan(1e-20);
+    });
+
+    test("a fit that does not fit in memory gives null, and the next fit still works", () => {
+        const truth = {amp: 10, center: {x: 15, y: 14}, fwhm: {x: 9, y: 5}, pa: 30};
+        const [x, y, values] = createPixels([truth]);
+        const large = new Float64Array(400_000).fill(1);
+        expect(GSL.fitGaussians2D(large, large, large, new Array(150).fill(truth))).toBeNull();
+        expectComponent(GSL.fitGaussians2D(x, y, values, [truth]).components[0], truth, 1e-3);
+    });
+
     test("a fixed shape is kept", () => {
         const truth = {amp: 10, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa: 30};
         const {components, errors} = GSL.fitGaussians2D(...createPixels([truth]), [{...truth, amp: 5, center: {x: 16, y: 14}}], true);
