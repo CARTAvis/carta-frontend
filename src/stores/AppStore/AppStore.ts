@@ -75,6 +75,7 @@ import {
     type LogEntry,
     LogStore,
     OverlaySettings,
+    PhotometryStore,
     PreferenceStore,
     type RegionFileType,
     ScriptingStore,
@@ -3023,7 +3024,7 @@ export class AppStore {
             this.tileService.forgetPixels(fileId);
             frame.expectNewPixels();
             renderConfig.updateCubeHistogram(null, 0);
-            this.widgetsStore.lightCurveWidgets.forEach(({curves}) => curves.forEach(curve => curve.forget(frame)));
+            PhotometryStore.Instance.forget(frame);
         }
         if (frame.axisPlaces.isMoving) {
             // Chosen while the image was opened

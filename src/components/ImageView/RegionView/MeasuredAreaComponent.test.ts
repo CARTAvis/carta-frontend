@@ -10,7 +10,7 @@ rs.mock("utilities", () => ({
     }
 }));
 rs.mock("stores", () => ({AppStore: {Instance: {}}}));
-rs.mock("stores/LightCurve/measurement", () => ({LightCurveMethod: {PointSource: "point-source"}}));
+rs.mock("stores/Photometry/measurement", () => ({PhotometryMethod: {PointSource: "point-source"}}));
 rs.mock("./shared", () => ({}));
 
 import {ellipseOfBeam} from "./MeasuredAreaComponent";

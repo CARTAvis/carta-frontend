@@ -1,0 +1,292 @@
+import {CARTA} from "carta-protobuf";
+import {uniqBy} from "lodash";
+import {action, computed, makeObservable, observable, reaction} from "mobx";
+
+import {RegionId} from "enums";
+import {VALID_COORDINATES, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspacePhotometry, type WorkspacePhotometrySource} from "models";
+import {BackendService} from "services";
+import {AppStore, type TimeSeriesElement} from "stores";
+import type {FrameStore} from "stores/Frame";
+
+import {DEFAULT_FIT_RADIUS, isNoiseRing, keyOfElement, MAX_FIT_RADIUS, MAX_NEARBY_REGIONS, MIN_FIT_RADIUS, PhotometryMethod, type PhotometrySample} from "./measurement";
+import {PhotometrySource, type SourceSettings} from "./PhotometrySource";
+
+export const MAX_SOURCES = 10;
+
+/** A region that the user moves is measured again after it stops for this time, in ms. */
+const UPDATE_DELAY = 300;
+
+const SOURCE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
+
+const METHOD_NAMES: readonly {name: WorkspacePhotometrySource["method"]; method: PhotometryMethod; statistic?: CARTA.StatsType}[] = [
+    {name: "point-source", method: PhotometryMethod.PointSource},
+    {name: "flux-density", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.FluxDensity},
+    {name: "sum", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Sum},
+    {name: "mean", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Mean},
+    {name: "maximum", method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Max}
+];
+
+const IsWithin = (value: unknown, min: number, max: number): value is number => typeof value === "number" && value >= min && value <= max;
+
+/** The sources that the program measures. All widgets show the same ones. */
+export class PhotometryStore {
+    private static staticInstance: PhotometryStore;
+
+    static get Instance(): PhotometryStore {
+        return (PhotometryStore.staticInstance ??= new PhotometryStore());
+    }
+
+    /** Never empty. The first one is the active region. */
+    @observable.shallow sources: PhotometrySource[] = [];
+    @observable private selectedSourceId: number | undefined = undefined;
+    /** The times that the user left out, by `keyOfElement`. The tables still have them. */
+    @observable readonly unusedKeys = observable.set<string>();
+    /** The error of the calibration of each image without an own one, in percent of the value. Undefined if it is not known */
+    @observable calibrationPercent: number | undefined = undefined;
+    /** The errors of the calibration of single images, by the ID of the frame. They count for all sources and all times of the image. */
+    @observable readonly imageCalibrations = observable.map<number, number>();
+    /** The sources whose regions the last workspace could not bring back */
+    private sourcesWithoutRegion = new Set<number>();
+    private lastId = 0;
+    /** How many widgets need the measurements */
+    private userCount = 0;
+    private disposers: (() => void)[] = [];
+
+    private constructor() {
+        this.sources.push(this.newSource());
+        makeObservable(this);
+    }
+
+    private newSource(settings?: Partial<SourceSettings>, id = this.lastId + 1): PhotometrySource {
+        this.lastId = Math.max(this.lastId, id);
+        const usedColors = new Set(this.sources.map(({color}) => color));
+        return new PhotometrySource(id, SOURCE_COLORS.find(color => !usedColors.has(color)) ?? SOURCE_COLORS[0], settings);
+    }
+
+    @computed get selectedSource(): PhotometrySource {
+        return this.sources.find(({id}) => id === this.selectedSourceId) ?? this.sources[0];
+    }
+
+    @action selectSource = ({id}: Pick<PhotometrySource, "id">) => {
+        this.selectedSourceId = id;
+    };
+
+    /** Adds a source and selects it. Returns undefined if there are too many. */
+    @action addSource = (settings: Partial<SourceSettings>): PhotometrySource | undefined => {
+        if (this.sources.length >= MAX_SOURCES) {
+            return undefined;
+        }
+        const source = this.newSource(settings);
+        this.sources.push(source);
+        this.selectedSourceId = source.id;
+        return source;
+    };
+
+    /** Removes a source, but not the last one. */
+    @action removeSource = (source: PhotometrySource) => {
+        const index = this.sources.indexOf(source);
+        if (index < 0 || this.sources.length === 1) {
+            return;
+        }
+        const isSelected = source === this.selectedSource;
+        source.cancel();
+        this.sources.splice(index, 1);
+        if (isSelected) {
+            this.selectedSourceId = this.sources[Math.max(0, index - 1)].id;
+        }
+    };
+
+    /** Starts again with the active region as the only source. */
+    @action reset = () => {
+        this.replaceSources([]);
+        this.unusedKeys.clear();
+        this.calibrationPercent = undefined;
+        this.imageCalibrations.clear();
+    };
+
+    private replaceSources(all: {id?: number; settings: Partial<SourceSettings>}[]) {
+        this.sources.forEach(source => source.cancel());
+        this.sources = [];
+        for (const {id, settings} of all) {
+            this.sources.push(this.newSource(settings, id));
+        }
+        if (!all.length) {
+            this.sources.push(this.newSource());
+        }
+        this.selectedSourceId = undefined;
+        this.sourcesWithoutRegion.clear();
+    }
+
+    isUsed({element}: Pick<PhotometrySample, "element">): boolean {
+        return !this.unusedKeys.has(keyOfElement(element));
+    }
+
+    /** Leaves a time out, or uses it again. This counts for all sources. */
+    @action toggleUsed = ({element}: Pick<PhotometrySample, "element">) => {
+        const key = keyOfElement(element);
+        if (!this.unusedKeys.delete(key)) {
+            this.unusedKeys.add(key);
+        }
+    };
+
+    @action useAll = () => {
+        this.unusedKeys.clear();
+    };
+
+    @action setCalibrationPercent = (percent: number | undefined) => {
+        this.calibrationPercent = percent;
+    };
+
+    /** Without a percentage, the image has that of all images again. */
+    @action setImageCalibration = (frame: FrameStore, percent: number | undefined) => {
+        if (percent === undefined) {
+            this.imageCalibrations.delete(frame.id);
+        } else {
+            this.imageCalibrations.set(frame.id, percent);
+        }
+    };
+
+    calibrationOf({frame}: TimeSeriesElement): number | undefined {
+        return this.imageCalibrations.get(frame.id) ?? this.calibrationPercent;
+    }
+
+    /** The error of a value from the noise and the calibration together. Undefined without an error from the noise */
+    totalErrorOf({element, value, error}: PhotometrySample): number | undefined {
+        const percent = this.calibrationOf(element);
+        return error === undefined || value === undefined || !percent ? error : Math.hypot(error, (value * percent) / 100);
+    }
+
+    /** Measures the sources again that have points of an image whose pixels are others now. */
+    forget(frame: FrameStore) {
+        this.sources.forEach(source => source.forget(frame));
+    }
+
+    /**
+     * Keeps the sources measured while a widget needs them.
+     *
+     * @returns what the widget calls when it needs them no more. Without any widget, the calculations stop.
+     */
+    keepMeasured(): () => void {
+        if (!this.userCount++) {
+            this.start();
+        }
+        let isNeeded = true;
+        return () => {
+            if (isNeeded && !--this.userCount) {
+                this.disposers.forEach(dispose => dispose());
+                this.sources.forEach(source => source.cancel());
+            }
+            isNeeded = false;
+        };
+    }
+
+    private start() {
+        const {lightCurvePositionStream, lightCurveInfoStream, lightCurvePointsStream, progressStream} = BackendService.Instance;
+        const each = (handle: (source: PhotometrySource) => void) => action(() => this.sources.forEach(handle))();
+        const subscriptions = [
+            lightCurvePositionStream.subscribe(({requestId, message}) => each(source => source.handlePosition(requestId, message))),
+            lightCurveInfoStream.subscribe(({requestId, message}) => each(source => source.handleInfo(requestId, message))),
+            lightCurvePointsStream.subscribe(({requestId, message}) => each(source => source.handlePoints(requestId, message))),
+            progressStream.subscribe(({requestId, progress}) => each(source => source.handleProgress(requestId, progress.progress)))
+        ];
+        this.disposers = [
+            ...subscriptions.map(subscription => () => subscription.unsubscribe()),
+            reaction(
+                () => this.sources.map(({id, wish, isUpdateNeeded}) => `${id}:${isUpdateNeeded}:${typeof wish === "string" ? wish : wish.key}`).join("\n"),
+                () => this.sources.forEach(source => source.update()),
+                {delay: UPDATE_DELAY, fireImmediately: true}
+            )
+        ];
+    }
+
+    toWorkspace(ids: WorkspaceIdWriter): WorkspacePhotometry {
+        const imageIdOf = (frameId: number) => {
+            const frame = AppStore.Instance.frames.find(({id}) => id === frameId);
+            return frame && ids.imageIdOf(frame.frameInfo.fileId);
+        };
+        const unusedTimes = Array.from(this.unusedKeys).flatMap(key => {
+            const [frameId, timeIndex] = key.split(":").map(Number);
+            const imageId = imageIdOf(frameId);
+            return imageId === undefined ? [] : [{imageId, timeIndex}];
+        });
+        const imageCalibrations = Array.from(this.imageCalibrations).flatMap(([frameId, percent]) => {
+            const imageId = imageIdOf(frameId);
+            return imageId === undefined ? [] : [{imageId, percent}];
+        });
+        return {
+            sources: this.sources.map(({id, regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted}) => ({
+                id,
+                ...(regionId > 0 ? {regionId} : {}),
+                method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
+                coordinate,
+                fitRadius,
+                noiseRing: [noiseRing[0], noiseRing[1]] as [number, number],
+                ...(nearbyRegionIds.length ? {nearbyRegionIds: Array.from(nearbyRegionIds)} : {}),
+                backgroundFitted: isBackgroundFitted,
+                positionFitted: isPositionFitted
+            })),
+            selectedSource: this.selectedSource.id,
+            ...(unusedTimes.length ? {unusedTimes} : {}),
+            ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
+            ...(imageCalibrations.length ? {imageCalibrations} : {})
+        };
+    }
+
+    /** Replaces the sources with those of a workspace, which keep their numbers. Without any, the active region is the only source. */
+    @action applyWorkspace(saved: WorkspacePhotometry | undefined, ids: WorkspaceIdReader) {
+        this.reset();
+        if (!Array.isArray(saved?.sources) || !saved.sources.length) {
+            return;
+        }
+        const sourcesWithoutRegion = new Set<number>();
+        const sources = uniqBy(saved.sources, "id")
+            .slice(0, MAX_SOURCES)
+            .map(({id, regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted}) => {
+                const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
+                const nearbyIds = (nearbyRegionIds ?? []).slice(0, MAX_NEARBY_REGIONS).map(nearbyId => ids.regionIdOf(undefined, nearbyId));
+                if ((regionId !== undefined && restoredId === undefined) || nearbyIds.includes(undefined)) {
+                    sourcesWithoutRegion.add(id);
+                }
+                const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
+                const fitRadius = IsWithin(savedRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? savedRadius : DEFAULT_FIT_RADIUS;
+                const settings: Partial<SourceSettings> = {
+                    regionId: restoredId ?? RegionId.ACTIVE,
+                    method: entry.method,
+                    ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
+                    ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
+                    fitRadius,
+                    ...(Array.isArray(noiseRing) && noiseRing.length === 2 && isNoiseRing(noiseRing, fitRadius) ? {noiseRing} : {}),
+                    nearbyRegionIds: nearbyIds.filter(nearbyId => nearbyId !== undefined),
+                    isBackgroundFitted: isBackgroundFitted === true,
+                    isPositionFitted: isPositionFitted !== false
+                };
+                return {id, settings};
+            });
+        this.replaceSources(sources);
+        this.sourcesWithoutRegion = sourcesWithoutRegion;
+        this.selectedSourceId = saved.selectedSource;
+
+        const frameOf = (imageId: number) => {
+            const fileId = ids.fileIdOf(imageId);
+            return fileId === undefined ? undefined : AppStore.Instance.getFrame(fileId);
+        };
+        for (const {imageId, timeIndex} of saved.unusedTimes ?? []) {
+            const frame = frameOf(imageId);
+            if (frame) {
+                this.unusedKeys.add(keyOfElement({frame, timeIndex}));
+            }
+        }
+        this.calibrationPercent = IsWithin(saved.calibrationPercent, 0, 100) ? saved.calibrationPercent : undefined;
+        for (const {imageId, percent} of saved.imageCalibrations ?? []) {
+            const frame = frameOf(imageId);
+            if (frame && IsWithin(percent, 0, 100)) {
+                this.imageCalibrations.set(frame.id, percent);
+            }
+        }
+    }
+
+    /** Whether the last workspace could not bring back a region of a source */
+    isRegionMissing(sourceId: number): boolean {
+        return this.sourcesWithoutRegion.has(sourceId);
+    }
+}

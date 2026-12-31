@@ -7,13 +7,13 @@ import {regionShapeMessageOf, stokesSelectionOf} from "stores/ImageGeneration/Im
 import type {TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
 import {basicStatistic, type BasicValues, basicValuesOf} from "utilities/statistics/regionStatistics";
 
-export enum LightCurveMethod {
+export enum PhotometryMethod {
     PointSource = "point-source",
     Statistics = "statistics"
 }
 
 /** What can be drawn of the statistics of a region */
-export const LIGHT_CURVE_STATISTICS: readonly {value: CARTA.StatsType; label: string}[] = [
+export const REGION_STATISTICS: readonly {value: CARTA.StatsType; label: string}[] = [
     {value: CARTA.StatsType.FluxDensity, label: "Flux density"},
     {value: CARTA.StatsType.Sum, label: "Sum"},
     {value: CARTA.StatsType.Mean, label: "Mean"},
@@ -60,7 +60,7 @@ export type LightCurveImageInfo = CARTA.LightCurveImageInfo.$Properties;
 export type LightCurvePosition = CARTA.LightCurvePosition.$Properties;
 
 /** The measurement of one image at one time */
-export interface LightCurveSample {
+export interface PhotometrySample {
     element: TimeSeriesElement;
     /** In `unit`. Undefined if it could not be measured */
     value?: number;
@@ -101,13 +101,13 @@ export interface Measurement {
     problem?: string;
 }
 
-export interface LightCurveSettings {
+export interface PhotometrySettings {
     region: Pick<RegionStore, "regionType" | "controlPoints" | "rotation">;
     /** The image whose pixels the region is in */
     owner: FrameStore;
     /** The polarization, such as "Iz". "z" is that of an image without any. */
     coordinate: string;
-    method: LightCurveMethod;
+    method: PhotometryMethod;
     fitRadius: number;
     noiseRing: NoiseRing;
     /** What is near a point source: points are other sources, and the pixels of the others are left out. */
@@ -125,7 +125,7 @@ export interface LightCurveSettings {
  */
 export function calculationOf(
     elements: readonly TimeSeriesElement[],
-    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, isPositionFitted}: LightCurveSettings,
+    {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, isPositionFitted}: PhotometrySettings,
     channelOf: (frame: FrameStore) => number = frame => frame.requiredChannel
 ): {images: ImageOfRequest[]; message: CARTA.LightCurveCalculation.$Properties; key: string} {
     const images: ImageOfRequest[] = [];
@@ -148,7 +148,7 @@ export function calculationOf(
     // The nearby points are found too, also if the source is at a known point.
     const isSearched = isPositionFitted && (canFitPosition(region) || nearbyRegions.some(nearby => !canFitPosition(nearby.region)));
     const nearby = nearbyRegions.map(({region, owner}) => regionShapeMessageOf(region, owner));
-    const method = chosenMethod === LightCurveMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isSearched, nearbyRegions: nearby}} : {statistics: {}};
+    const method = chosenMethod === PhotometryMethod.PointSource ? {pointSource: {fitRadius, noiseRing: {min, max}, isBackgroundFitted, isPositionFitted: isSearched, nearbyRegions: nearby}} : {statistics: {}};
     return {images, message: {images: images.map(({message}) => message), region: shape, ...method}, key: JSON.stringify([keys, shape, method])};
 }
 
@@ -166,7 +166,7 @@ export function canFitPosition({regionType}: Pick<RegionStore, "regionType">): b
 }
 
 /** Takes the messages of one request, and gives a measurement for each time by its `keyOfElement`. */
-export class LightCurveReceiver {
+export class PhotometryReceiver {
     private readonly infos = new Map<number, LightCurveImageInfo>();
 
     constructor(
@@ -215,7 +215,7 @@ function ownUnitOf(coordinate: string): string | undefined {
 }
 
 /** Returns the value of one time with its error and unit, or why it has none. */
-export function sampleOf(element: TimeSeriesElement, measurement: Measurement | undefined, {coordinate, statistic}: {coordinate: string; statistic: CARTA.StatsType}): LightCurveSample {
+export function sampleOf(element: TimeSeriesElement, measurement: Measurement | undefined, {coordinate, statistic}: {coordinate: string; statistic: CARTA.StatsType}): PhotometrySample {
     const {info, point, problem} = measurement ?? {};
     const sample = {element, info, point, unit: ""};
     if (problem || !point) {
@@ -243,9 +243,9 @@ export function sampleOf(element: TimeSeriesElement, measurement: Measurement | 
 /** How the measurements are divided into bands */
 export interface BandReader {
     /** In GHz. Undefined if it is not known */
-    frequencyOf: (sample: LightCurveSample) => number | undefined;
+    frequencyOf: (sample: PhotometrySample) => number | undefined;
     /** The name of the band, and whether it is the one of measurements without a frequency or another value */
-    bandOf: (sample: LightCurveSample) => {name: string; isUnknown: boolean};
+    bandOf: (sample: PhotometrySample) => {name: string; isUnknown: boolean};
 }
 
 const ONE_BAND: BandReader = {
@@ -260,10 +260,10 @@ const ONE_BAND: BandReader = {
  * @param textOf - writes the times in the text
  * @param bands - the default is one band for all
  */
-export function measurementWarningsOf(method: LightCurveMethod, samples: readonly LightCurveSample[], position?: LightCurvePosition, textOf: TimeWriter = timeTextOf, {frequencyOf, bandOf}: BandReader = ONE_BAND): string[] {
+export function measurementWarningsOf(method: PhotometryMethod, samples: readonly PhotometrySample[], position?: LightCurvePosition, textOf: TimeWriter = timeTextOf, {frequencyOf, bandOf}: BandReader = ONE_BAND): string[] {
     const measured = samples.filter(({value}) => value !== undefined);
     const warnings: string[] = [];
-    const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, textOf)));
+    const warn = (samplesOfWarning: readonly PhotometrySample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, textOf)));
     const frequencies = new Map<string, number[]>();
     for (const sample of measured) {
         const frequency = frequencyOf(sample);
@@ -293,7 +293,7 @@ export function measurementWarningsOf(method: LightCurveMethod, samples: readonl
         measured.filter(({info}) => !!info?.isPlacedByPixels),
         times => `${times} without coordinates of the sky. The same pixels are measured.`
     );
-    if (method === LightCurveMethod.PointSource) {
+    if (method === PhotometryMethod.PointSource) {
         // It has no position if the region is a point.
         if (position?.position && !position.usedCount) {
             warnings.push(`No source in the region is bright enough to find its position, with S/N of ${LEAST_POSITION_SNR} at one time or more. The center of the region is used.`);
@@ -327,7 +327,7 @@ export function timesText(number: number): string {
 }
 
 /** Such as "1 time (2019-06-06 01:02:03)". It names only the first ones of many. */
-export function listTimes(samples: readonly LightCurveSample[], textOf: TimeWriter = timeTextOf): string {
+export function listTimes(samples: readonly PhotometrySample[], textOf: TimeWriter = timeTextOf): string {
     const names = samples.slice(0, MAX_LISTED_TIMES).map(({element}) => textOf(element));
     const more = samples.length - names.length;
     return `${timesText(samples.length)} (${names.join(", ")}${more ? `, and ${more} more` : ""})`;
@@ -339,13 +339,13 @@ export function rangeOf(values: readonly number[]): [number, number] {
 }
 
 /** Whether more than noise is left after the fit of a point source */
-export function hasMuchLeft({point}: LightCurveSample): boolean {
+export function hasMuchLeft({point}: PhotometrySample): boolean {
     const {residualRatio, rms, peak} = point?.pointSource ?? {};
     return residualRatio != null && rms != null && residualRatio > MAX_RESIDUAL_RATIO && residualRatio * rms > MAX_RESIDUAL_PART * Math.abs(peak ?? 0);
 }
 
 /** What the user should know about one value, or why there is none. Undefined if it is as it should be */
-export function noteOf(sample: LightCurveSample): string | undefined {
+export function noteOf(sample: PhotometrySample): string | undefined {
     if (sample.value === undefined) {
         return sample.problem;
     }

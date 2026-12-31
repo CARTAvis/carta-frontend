@@ -6,7 +6,7 @@ import type {Point2D} from "models";
 
 import {AppStore} from "stores";
 import type {FrameStore} from "stores/Frame";
-import {LightCurveMethod} from "stores/LightCurve/measurement";
+import {PhotometryMethod} from "stores/Photometry/measurement";
 import {getColorForTheme, transformPoint} from "utilities";
 
 import {transformedImageToCanvasPos} from "./shared";
@@ -64,18 +64,19 @@ export class MeasuredAreaComponent extends React.Component<MeasuredAreaComponent
     private renderAreas(wcs: AST.FrameSet) {
         const {frame, width, height, stageRef} = this.props;
         return Array.from(AppStore.Instance.widgetsStore?.lightCurveWidgets?.entries() ?? [], ([id, {selectedCurve}]) => {
-            if (selectedCurve.method !== LightCurveMethod.PointSource) {
+            const {source} = selectedCurve;
+            if (source.method !== PhotometryMethod.PointSource) {
                 return null;
             }
-            const sample = selectedCurve.samples.find(({element}) => element.frame === frame && (element.timeIndex === undefined || element.timeIndex === frame.requiredTimeIndex));
+            const sample = source.samples.find(({element}) => element.frame === frame && (element.timeIndex === undefined || element.timeIndex === frame.requiredTimeIndex));
             const position = sample?.point?.pointSource?.position;
             const beam = sample?.point?.beam;
             if (!position || !beam?.majorAxis || !beam.minorAxis) {
                 return null;
             }
             const center = {x: position.x ?? 0, y: position.y ?? 0};
-            const color = getColorForTheme(selectedCurve.color);
-            const {fitRadius, noiseRing} = selectedCurve;
+            const color = getColorForTheme(source.color);
+            const {fitRadius, noiseRing} = source;
             const others = sample.info?.nearbyPositions ?? [];
             const areas = [
                 {at: center, radius: fitRadius, width: 2},

@@ -1,14 +1,14 @@
 import type {TimeScale} from "enums";
 
-import type {LightCurveSample} from "stores/LightCurve/measurement";
+import type {PhotometrySample} from "stores/Photometry/measurement";
 import {convertMjdToUtc, JD_MJD_OFFSET, parseIsoInScaleToMjdUtc} from "utilities/time/time";
 
-export function signalOf({value, error}: LightCurveSample): number | undefined {
+export function signalOf({value, error}: PhotometrySample): number | undefined {
     return value !== undefined && error ? value / error : undefined;
 }
 
 /** Returns the samples in the order of a value of theirs. Those without it are always the last. Without `valueIn`, they are in the order of time. */
-export function sortSamples(samples: readonly LightCurveSample[], valueIn: ((sample: LightCurveSample) => number | undefined) | undefined, isDescending: boolean): LightCurveSample[] {
+export function sortSamples(samples: readonly PhotometrySample[], valueIn: ((sample: PhotometrySample) => number | undefined) | undefined, isDescending: boolean): PhotometrySample[] {
     if (!valueIn) {
         return isDescending ? samples.toReversed() : samples.slice();
     }

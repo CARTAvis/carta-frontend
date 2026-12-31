@@ -2,8 +2,8 @@ import {HTMLTable} from "@blueprintjs/core";
 import {observer} from "mobx-react";
 
 import {FormatIntensityUnit} from "models";
-import {LightCurveMethod} from "stores/LightCurve/measurement";
 import {formatEta, formatMean, formatScatter} from "stores/LightCurve/valueText";
+import {PhotometryMethod} from "stores/Photometry/measurement";
 import {ETA_TEXT, type LightCurveWidgetStore, SCATTER_TEXT} from "stores/Widgets";
 import {getColorForTheme} from "utilities";
 
@@ -22,7 +22,7 @@ export const LightCurveBandsComponent = observer(({widgetStore}: {widgetStore: L
         return null;
     }
     const hasBands = bands.length > 1;
-    const hasErrors = selectedCurve.method === LightCurveMethod.PointSource;
+    const hasErrors = selectedCurve.source.method === PhotometryMethod.PointSource;
     return (
         <>
             <div className="light-curve-bands">

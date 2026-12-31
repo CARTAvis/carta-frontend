@@ -1,7 +1,6 @@
 import {PointShape} from "enums";
+import type {PhotometrySample} from "stores/Photometry/measurement";
 import type {TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
-
-import type {LightCurveSample} from "./measurement";
 
 /** What divides a curve into bands */
 export enum BandMode {
@@ -86,7 +85,7 @@ function headerValueOf({frame}: TimeSeriesElement, keyword: string): string {
 }
 
 /** The frequency of a measurement in GHz. The rest frequency in the header counts for an image without a spectral axis, because such an image has no other one. */
-export function frequencyOf({element, info}: Pick<LightCurveSample, "element" | "info">): number | undefined {
+export function frequencyOf({element, info}: Pick<PhotometrySample, "element" | "info">): number | undefined {
     if (info?.frequencyHz != null) {
         return info.frequencyHz / 1e9;
     }
@@ -98,7 +97,7 @@ export function frequencyOf({element, info}: Pick<LightCurveSample, "element" | 
 }
 
 /** Returns the key of the band of a measurement. */
-export function bandKeyOf(sample: Pick<LightCurveSample, "element" | "info">, mode: BandMode, keyword: string): string {
+export function bandKeyOf(sample: Pick<PhotometrySample, "element" | "info">, mode: BandMode, keyword: string): string {
     if (mode === BandMode.None) {
         return ONLY_BAND;
     }
@@ -133,7 +132,7 @@ function styleAt(style: number): {color: string; shape: PointShape} {
 }
 
 /** Returns the bands of some measurements: first those of frequencies, then those of other values, and last the unknown one. */
-export function bandsOf(samples: readonly Pick<LightCurveSample, "element" | "info">[], mode: BandMode, keyword: string): Band[] {
+export function bandsOf(samples: readonly Pick<PhotometrySample, "element" | "info">[], mode: BandMode, keyword: string): Band[] {
     /** The lowest and the highest frequency of each band */
     const ranges = new Map<string, [low: number, high: number]>();
     for (const sample of samples) {

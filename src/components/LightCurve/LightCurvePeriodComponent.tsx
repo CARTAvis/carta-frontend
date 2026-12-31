@@ -7,9 +7,9 @@ import {LinePlotComponent} from "components/Shared/LinePlot/LinePlotComponent";
 import {PlotType, TickType} from "enums";
 import {AppStore} from "stores";
 import {getLogTicks} from "stores/LightCurve/logTicks";
-import {rangeOf} from "stores/LightCurve/measurement";
 import {MAX_TERMS} from "stores/LightCurve/PeriodSearch";
 import {meaningText, nearestPeak, peakLabels, PERIOD_METHODS, periodTableOf, periodText, reducePeriodogram, roughPeriod, searchText, warningsOfPeriods} from "stores/LightCurve/periodText";
+import {rangeOf} from "stores/Photometry/measurement";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {exportTsvFile, getColorForTheme} from "utilities";
 
@@ -114,7 +114,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
     );
 
     if (!widgetStore.hasDates || !input) {
-        const reason = !widgetStore.hasDates ? "A search for periods needs the dates of all times." : curve.progress !== undefined ? "The search can start when the measurement is done." : "There is no value to search.";
+        const reason = !widgetStore.hasDates ? "A search for periods needs the dates of all times." : curve.source.progress !== undefined ? "The search can start when the measurement is done." : "There is no value to search.";
         return (
             <div className="light-curve-settings-form">
                 <CurveChoiceComponent widgetStore={widgetStore} />

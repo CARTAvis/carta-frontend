@@ -1,9 +1,9 @@
 import {PointShape} from "enums";
+import type {PhotometrySample} from "stores/Photometry/measurement";
 
 import {bandKeyOf, BandMode, bandsOf, frequencyOf, MAX_BANDS} from "./bands";
-import type {LightCurveSample} from "./measurement";
 
-type Measured = Pick<LightCurveSample, "element" | "info">;
+type Measured = Pick<PhotometrySample, "element" | "info">;
 
 const MakeSample = (frequencyGHz?: number, header: Record<string, string> = {}, spectral = frequencyGHz === undefined ? -1 : 3) =>
     ({

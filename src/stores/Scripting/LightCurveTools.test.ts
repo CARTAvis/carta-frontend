@@ -6,7 +6,7 @@ import {Subject} from "rxjs";
 import {ConnectionStatus, ImageType, Polarizations, SpectralType} from "enums";
 import {RequestError} from "services";
 import {AppStore, type LightCurveResult, ScriptingStore, TimeSeriesStore} from "stores";
-import {LightCurveMethod} from "stores/LightCurve/measurement";
+import {PhotometryMethod} from "stores/Photometry/measurement";
 import {LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
 
 import {isReadingAction} from "./ScriptActivity";
@@ -305,8 +305,19 @@ describe("light curves of scripts", () => {
             TimeSeriesStore.Instance.setMembers([late, stokesIQ] as any, true);
             expect(show({method: "statistics", statistic: "Max", fileIds: [6, 1]}, 6)).toMatchObject({id: "light-curve-0", place: "floating"});
             expect(widget.curves).toHaveLength(1);
-            expect(widget.selectedCurve).toMatchObject({regionId: 1, method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Max, coordinate: "Iz", isBackgroundFitted: false});
+            expect(widget.selectedCurve.source).toMatchObject({regionId: 1, method: PhotometryMethod.Statistics, statistic: CARTA.StatsType.Max, coordinate: "Iz", isBackgroundFitted: false});
             expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 6);
+        });
+
+        test("leave the curves of other widgets alone", () => {
+            TimeSeriesStore.Instance.setMembers([late, early] as any, true);
+            const other = new LightCurveWidgetStore();
+            appStore.widgetsStore.lightCurveWidgets.set("light-curve-1", other);
+            show({method: "statistics", statistic: "Mean"});
+            expect([widget.curves.length, other.curves.length]).toEqual([1, 2]);
+            expect(other.curves.map(({source}) => source.method)).toEqual([PhotometryMethod.PointSource, PhotometryMethod.Statistics]);
+            while (widget.photometry.addSource({}));
+            expect(refusalOf(() => show({method: "pointSource"}))).toMatchObject({reason: "request_failed"});
         });
 
         test("leave the active image alone when it is one of them", () => {

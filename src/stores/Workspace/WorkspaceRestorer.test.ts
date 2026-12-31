@@ -42,6 +42,7 @@ import {
     CatalogOnlineQueryConfigStore,
     HipsQueryStore,
     MirrorSiteStore,
+    PhotometryStore,
     WorkspaceIdRegistry,
     type WorkspaceLeftOutItems,
     type WorkspaceLoadingStep,
@@ -2103,6 +2104,32 @@ describe("WorkspaceRestorer", () => {
         await restore(createWorkspace({catalogs: [CATALOG], catalogWidgets}));
 
         expect(appStore.catalogStore.widgetBindings.restore).toHaveBeenCalledWith(catalogWidgets, [CATALOG], new Map([[1, 10]]));
+    });
+
+    test("brings back the measured sources before the widgets that show them, and forgets those of the session", async () => {
+        const {appStore} = createSession();
+        const photometry = PhotometryStore.Instance;
+        const known: number[][] = [];
+        appStore.widgetsStore.restorePlotWidgetBindings.mockImplementation(() => {
+            known.push(photometry.sources.map(({fitRadius}) => fitRadius));
+            return [];
+        });
+        await restore(
+            createWorkspace({
+                photometry: {
+                    sources: [
+                        {id: 7, method: "point-source", fitRadius: 1},
+                        {id: 9, method: "sum", fitRadius: 2}
+                    ],
+                    selectedSource: 9
+                }
+            })
+        );
+        expect([known, photometry.selectedSource.id]).toEqual([[[1, 2]], 9]);
+        // A number that no source has yet
+        expect(photometry.addSource({})?.id).toBeGreaterThan(9);
+        await restore(createWorkspace({}));
+        expect(known[1]).toEqual([1.5]);
     });
 
     test("points the profile and analysis widgets at their images and regions, and gives them the rest once they have settled", async () => {

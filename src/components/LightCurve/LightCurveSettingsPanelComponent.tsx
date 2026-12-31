@@ -7,7 +7,7 @@ import {HelpType, LineSettings, PlotType, RelativeTimeUnit, TimeScale} from "enu
 import {FormatIntensityUnit} from "models";
 import {type DefaultWidgetConfig, TimeSeriesStore, type WidgetProps, WidgetsStore} from "stores";
 import {BandMode} from "stores/LightCurve/bands";
-import {isNoiseRing, LightCurveMethod, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing} from "stores/LightCurve/measurement";
+import {isNoiseRing, MAX_FIT_RADIUS, MAX_NOISE_RADIUS, MIN_FIT_RADIUS, type NoiseRing, PhotometryMethod} from "stores/Photometry/measurement";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, MAX_SIGMA_LEVEL, MIN_SIGMA_LEVEL, PERIOD_UNITS, type PeriodUnit, type SettingsTab} from "stores/Widgets";
 import {getRelativeUnitInfo, SECONDS_PER_DAY} from "utilities";
 
@@ -91,10 +91,11 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
         if (!widgetStore) {
             return null;
         }
-        const {selectedCurve, plotType} = widgetStore;
-        const isPointSource = selectedCurve.method === LightCurveMethod.PointSource;
-        const [innerRadius, outerRadius] = selectedCurve.noiseRing;
-        const setNoiseRing = (noiseRing: NoiseRing) => isNoiseRing(noiseRing, selectedCurve.fitRadius) && selectedCurve.set({noiseRing});
+        const {plotType, photometry} = widgetStore;
+        const {source} = widgetStore.selectedCurve;
+        const isPointSource = source.method === PhotometryMethod.PointSource;
+        const [innerRadius, outerRadius] = source.noiseRing;
+        const setNoiseRing = (noiseRing: NoiseRing) => isNoiseRing(noiseRing, source.fitRadius) && source.set({noiseRing});
         // The format can wait for a period.
         const timeFormat = widgetStore.hasDates ? widgetStore.timeFormat : LightCurveTimeFormat.Index;
         const calibrationHint = (
@@ -108,15 +109,15 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
             <ScrollShadow>
                 <div className="light-curve-settings-form">
                     <CurveChoiceComponent widgetStore={widgetStore} />
-                    {selectedCurve.hasPositionChoice && (
+                    {source.hasPositionChoice && (
                         <FormGroup label="Position" inline={true}>
                             <HTMLSelect
-                                value={selectedCurve.isPositionFitted ? "automatic" : "center"}
+                                value={source.isPositionFitted ? "automatic" : "center"}
                                 options={[
                                     {value: "automatic", label: "Automatic"},
                                     {value: "center", label: "Region center"}
                                 ]}
-                                onChange={ev => selectedCurve.set({isPositionFitted: ev.currentTarget.value === "automatic"})}
+                                onChange={ev => source.set({isPositionFitted: ev.currentTarget.value === "automatic"})}
                                 data-testid="light-curve-position"
                             />
                         </FormGroup>
@@ -125,12 +126,12 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                         <>
                             <FormGroup label="Fit radius" labelInfo="(beams)" inline={true}>
                                 <SafeNumericInput
-                                    value={selectedCurve.fitRadius}
+                                    value={source.fitRadius}
                                     min={MIN_FIT_RADIUS}
                                     max={Math.min(MAX_FIT_RADIUS, innerRadius)}
                                     stepSize={0.5}
                                     minorStepSize={0.1}
-                                    onValueChange={value => value >= MIN_FIT_RADIUS && value <= Math.min(MAX_FIT_RADIUS, innerRadius) && selectedCurve.set({fitRadius: value})}
+                                    onValueChange={value => value >= MIN_FIT_RADIUS && value <= Math.min(MAX_FIT_RADIUS, innerRadius) && source.set({fitRadius: value})}
                                     data-testid="light-curve-fit-radius"
                                 />
                             </FormGroup>
@@ -138,7 +139,7 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                                 <div className="light-curve-range">
                                     <SafeNumericInput
                                         value={innerRadius}
-                                        min={selectedCurve.fitRadius}
+                                        min={source.fitRadius}
                                         max={outerRadius}
                                         stepSize={0.5}
                                         minorStepSize={0.1}
@@ -160,22 +161,22 @@ export class LightCurveSettingsPanelComponent extends React.Component<WidgetProp
                                 </div>
                             </FormGroup>
                             <FormGroup label="Nearby sources" inline={true}>
-                                <NearbyRegionsComponent curve={selectedCurve} isDisabled={false} />
+                                <NearbyRegionsComponent source={source} isDisabled={false} />
                             </FormGroup>
                             <FormGroup label="Fit a background" inline={true}>
-                                <Switch checked={selectedCurve.isBackgroundFitted} onChange={ev => selectedCurve.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />
+                                <Switch checked={source.isBackgroundFitted} onChange={ev => source.set({isBackgroundFitted: ev.currentTarget.checked})} data-testid="light-curve-background" />
                             </FormGroup>
                             <H6 className="light-curve-settings-section">All curves</H6>
                             <FormGroup label="Calibration error" labelInfo="(%)" inline={true}>
                                 <Tooltip content={calibrationHint} placement="top">
                                     <OptionalNumberInputComponent
-                                        value={widgetStore.calibrationPercent}
+                                        value={photometry.calibrationPercent}
                                         placeholder="None"
                                         isDisabled={false}
                                         label="Calibration error"
                                         testId="light-curve-calibration"
                                         parse={parsePercent}
-                                        onChange={widgetStore.setCalibrationPercent}
+                                        onChange={photometry.setCalibrationPercent}
                                     />
                                 </Tooltip>
                             </FormGroup>

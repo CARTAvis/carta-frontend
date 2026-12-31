@@ -942,8 +942,9 @@ export interface WorkspaceStatsWidgetConfig extends WorkspaceWidgetBinding {
     coordinate?: string;
 }
 
-/** What one curve of a light curve widget measures */
-export interface WorkspaceLightCurve {
+/** How one source is measured */
+export interface WorkspacePhotometrySource {
+    id: number;
     /** The ID that the region was saved with. Left out for the active region. */
     regionId?: number;
     method: "point-source" | "flux-density" | "sum" | "mean" | "maximum";
@@ -958,6 +959,25 @@ export interface WorkspaceLightCurve {
     backgroundFitted?: boolean;
     /** Whether the position of the source is found from the images. If not, it is the center of the region. The default is true. */
     positionFitted?: boolean;
+}
+
+/** The sources that the program measures */
+export interface WorkspacePhotometry {
+    sources: WorkspacePhotometrySource[];
+    /** The `id` of the selected source. The default is the first one. */
+    selectedSource?: number;
+    /** The times that no widget uses, by the place on the time axis of the image */
+    unusedTimes?: {imageId: number; timeIndex: number}[];
+    /** The error of the calibration of the images without an own one, in percent of the value */
+    calibrationPercent?: number;
+    /** The errors of the calibration of single images, in percent of the value */
+    imageCalibrations?: {imageId: number; percent: number}[];
+}
+
+/** A curve of a light curve widget */
+export interface WorkspaceLightCurve {
+    /** The `id` of a source in `photometry` */
+    sourceId: number;
     fit?: WorkspaceLightCurveFit;
     periodSearch?: WorkspaceLightCurvePeriodSearch;
 }
@@ -1011,20 +1031,12 @@ export interface WorkspaceLightCurveLimits {
 
 export interface WorkspaceLightCurveWidgetConfig extends WorkspacePlotRange {
     curves?: WorkspaceLightCurve[];
-    /** The place in `curves`, from 0 */
-    selectedCurve?: number;
-    /** The times that are not drawn, by the place on the time axis of the image */
-    hiddenTimes?: {imageId: number; timeIndex: number}[];
     /** The period of the time format "phase" */
     foldPeriodDays?: number;
     /** The unit in which the period is written. The default is "day". */
     foldPeriodUnit?: string;
     /** When the phase is 0. Left out for the first time */
     foldEpochMjdUtc?: number;
-    /** The error of the calibration of the images without an own one, in percent of the value */
-    calibrationPercent?: number;
-    /** The errors of the calibration of single images, in percent of the value */
-    imageCalibrations?: {imageId: number; percent: number}[];
     valueLimits?: WorkspaceLightCurveLimits;
     /** Whether the differences from the fitted models are drawn below the plot. The default is true. */
     residualsVisible?: boolean;
@@ -1603,6 +1615,7 @@ export interface Workspace {
     catalogWidgets?: {[widgetId: string]: WorkspaceCatalogWidgetConfig};
     /** What each profile, analysis and statistics widget shows, by the stable ID of the widget. */
     plotWidgets?: {[widgetId: string]: WorkspacePlotWidgetConfig};
+    photometry?: WorkspacePhotometry;
     /** The settings of the Image Fitting dialog. */
     imageFitting?: WorkspaceImageFitting;
     wcsOverlay?: WorkspaceWcsOverlayText;

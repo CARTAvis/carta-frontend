@@ -3,7 +3,7 @@ import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 
 import {BeamOverlayMode, CatalogDatabase, CatalogSystemType, CatalogType, ImageType, OverlayCorner, PreferenceKeys, RegionId, ScaleBarUnit, WorkspaceItemKind} from "enums";
-import {AppStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
+import {AppStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
 import {AxisPlaces, OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {readCatalogTable} from "utilities";
@@ -573,6 +573,19 @@ describe("WorkspaceSnapshotter", () => {
         const {workspace} = new WorkspaceSnapshotter().capture();
 
         expect(workspace.plotWidgets).toEqual({"stats-0": {type: "stats", imageId: 1, coordinate: "z"}, "stats-1": {type: "stats"}});
+        expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+    });
+
+    test("saves the measured sources once for all widgets that show them, and nothing without such a widget", () => {
+        const {appStore} = createSession();
+        expect(new WorkspaceSnapshotter().capture().workspace.photometry).toBeUndefined();
+        const photometry = PhotometryStore.Instance;
+        photometry.reset();
+        photometry.addSource({fitRadius: 2});
+        Object.assign(appStore.widgetsStore, {lightCurveWidgets: new Map([["light-curve-0", {}]])});
+        const {workspace} = new WorkspaceSnapshotter().capture();
+        expect(workspace.photometry?.sources.map(({id, fitRadius}) => [id, fitRadius])).toEqual(photometry.sources.map(({id, fitRadius}) => [id, fitRadius]));
+        expect(workspace.photometry?.selectedSource).toBe(photometry.sources[1].id);
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 

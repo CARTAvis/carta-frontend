@@ -71,6 +71,7 @@ import {
     type DialogGeometry,
     HipsQueryStore,
     MirrorSiteStore,
+    PhotometryStore,
     restoreWorkspaceZoom,
     scaleFrameZoom,
     StreamingRowSource,
@@ -3373,6 +3374,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      */
     private *restoreViews(): Generator<Promise<unknown>, void, any> {
         this.issues.push(...this.appStore.catalogStore.widgetBindings.restore(this.workspace.catalogWidgets, this.workspace.catalogs, this.catalogIds));
+        PhotometryStore.Instance.applyWorkspace(this.workspace.photometry, this);
         this.issues.push(...this.withImageCauses(this.appStore.widgetsStore.restorePlotWidgetBindings(this.workspace.plotWidgets, this)));
         yield* awaited(Promise.resolve());
         if (!this.isCurrent) {

@@ -25,6 +25,7 @@ export * from "./LayoutStore/LayoutStore";
 export * from "./LogStore/LogStore";
 export * from "./OverlayStore/overlaySettingRules";
 export * from "./OverlayStore/OverlayStore";
+export * from "./Photometry/PhotometryStore";
 export * from "./PreferenceStore/PreferenceStore";
 export * from "./PreferenceStore/SessionPreferences";
 export * from "./ProfileFittingStore/ProfileFittingStore";

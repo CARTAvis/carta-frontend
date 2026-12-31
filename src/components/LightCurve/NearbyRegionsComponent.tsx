@@ -3,20 +3,20 @@ import {CARTA} from "carta-protobuf";
 import {observer} from "mobx-react";
 
 import {AppStore} from "stores";
-import type {LightCurve} from "stores/LightCurve/LightCurve";
-import {isMeasurable, MAX_NEARBY_REGIONS} from "stores/LightCurve/measurement";
+import {isMeasurable, MAX_NEARBY_REGIONS} from "stores/Photometry/measurement";
+import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
 
 /** Chooses the regions of what is near a point source and does not belong to it */
-export const NearbyRegionsComponent = observer(({curve, isDisabled}: {curve: LightCurve; isDisabled: boolean}) => {
-    const {nearbyRegions, nearbyRegionIds} = curve;
+export const NearbyRegionsComponent = observer(({source, isDisabled}: {source: PhotometrySource; isDisabled: boolean}) => {
+    const {nearbyRegions, nearbyRegionIds} = source;
     const chosen = nearbyRegions.map(({region}) => region);
     const ofImage = AppStore.Instance.activeFrame?.regionSet?.regions.filter(isMeasurable) ?? [];
-    // The region that is measured can be chosen only if the curve can go back to one that was active before.
-    const options = [...ofImage.filter(region => region !== curve.region?.region || curve.hasEarlierRegion), ...chosen.filter(region => !ofImage.includes(region))];
+    // The region that is measured can be chosen only if the source can go back to one that was active before.
+    const options = [...ofImage.filter(region => region !== source.region?.region || source.hasEarlierRegion), ...chosen.filter(region => !ofImage.includes(region))];
 
     const toggle = (regionId: number) => {
         const others = nearbyRegionIds.filter(id => id !== regionId);
-        curve.set({nearbyRegionIds: others.length < nearbyRegionIds.length ? others : [...others, regionId]});
+        source.set({nearbyRegionIds: others.length < nearbyRegionIds.length ? others : [...others, regionId]});
     };
 
     const hint = (

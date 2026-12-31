@@ -14,15 +14,16 @@ import {
     DEFAULT_NOISE_RING,
     isMeasurable,
     keyOfElement,
-    LightCurveMethod,
     type LightCurvePosition,
-    LightCurveReceiver,
-    type LightCurveSettings,
     MAX_NEARBY_REGIONS,
     type Measurement,
     measurementWarningsOf,
+    PhotometryMethod,
+    PhotometryReceiver,
+    type PhotometrySettings,
     sampleOf
-} from "stores/LightCurve/measurement";
+} from "stores/Photometry/measurement";
+import {MAX_SOURCES, PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {elementsOf, seriesOf, type TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
 import {clamp} from "utilities/math/math";
 import {getTransformedChannel} from "utilities/wcs/wcs";
@@ -32,7 +33,7 @@ import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 import {closeWidget, type ScriptingWidget, showWidget} from "./WidgetTools";
 
-const METHODS: Record<string, LightCurveMethod> = {pointSource: LightCurveMethod.PointSource, statistics: LightCurveMethod.Statistics};
+const METHODS: Record<string, PhotometryMethod> = {pointSource: PhotometryMethod.PointSource, statistics: PhotometryMethod.Statistics};
 const STATISTICS: Record<string, CARTA.StatsType> = {
     FluxDensity: CARTA.StatsType.FluxDensity,
     Sum: CARTA.StatsType.Sum,
@@ -106,7 +107,7 @@ export interface LightCurveResult {
     points: LightCurveJobPoint[];
 }
 
-interface Curve extends LightCurveSettings {
+interface Curve extends PhotometrySettings {
     frame: FrameStore;
     regionId: number;
     methodName: string;
@@ -161,7 +162,7 @@ function curveOf(appStore: AppStore, fileId: number, regionId: number, settings:
         throw new ScriptingError("invalid_settings", `Give the method, one of: ${Object.keys(METHODS).join(", ")}`, "settings.method");
     }
     const method = METHODS[methodName];
-    const isPointSource = method === LightCurveMethod.PointSource;
+    const isPointSource = method === PhotometryMethod.PointSource;
     if (isPointSource && settings.statistic != null) {
         throw new ScriptingError("invalid_settings", "Only the method statistics has a statistic", "settings.statistic");
     }
@@ -280,7 +281,7 @@ export class LightCurveJob extends ScriptingJob {
         if (!images.length) {
             throw new ScriptingError("invalid_settings", `No image has the polarization ${curve.stokes}`, "settings.stokes");
         }
-        const receiver = new LightCurveReceiver(images, (key, measurement) => this.measurements.set(key, measurement));
+        const receiver = new PhotometryReceiver(images, (key, measurement) => this.measurements.set(key, measurement));
         const {requestId, answer} = backendService.requestLightCurve(message);
         this.requestId = requestId;
         const isMeant = (streamed: {requestId: number}) => streamed.requestId === requestId;
@@ -384,7 +385,7 @@ export class LightCurveJob extends ScriptingJob {
 }
 
 /**
- * Opens a new light curve widget with one curve. The widget shows the time series, or the times of the active image. If the active image
+ * Opens a new light curve widget with one curve of its own. The widget shows the time series, or the times of the active image. If the active image
  * has other times, one of the images becomes active.
  *
  * @throws A `ScriptingError` when the widget cannot show the images. Then no widget stays open.
@@ -399,6 +400,12 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
     if (!isSeries && (frames.size > 1 || !first.timeAxis || timeSeriesStore.isMember(first))) {
         throw new ScriptingError("invalid_settings", "The light curve widget shows the time series, or the times of one image that is not in it. Make these images the time series first", "settings.fileIds");
     }
+    const photometry = PhotometryStore.Instance;
+    // The first widget starts with one source. Later ones get their own, so that the curves of the others stay.
+    const isFirst = !appStore.widgetsStore.lightCurveWidgets.size;
+    if (!isFirst && photometry.sources.length >= MAX_SOURCES) {
+        throw new ScriptingError("request_failed", `There can be ${MAX_SOURCES} curves. Close a light curve widget, or remove a curve`);
+    }
     const widget = showWidget(appStore, "light-curve", {isNew: true, isFloating: settings.isFloating});
     const store = appStore.widgetsStore.lightCurveWidgets.get(widget.id);
     if (!store) {
@@ -409,6 +416,8 @@ export function showLightCurve(appStore: AppStore, fileId: number, regionId: num
     if (activeImage?.type !== ImageType.FRAME || !frames.has(activeImage.store)) {
         appStore.setActiveImageById(ImageType.FRAME, frames.has(frame) ? frame.id : first.id);
     }
-    store.changeCurve({regionId, method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
+    const source = isFirst ? photometry.selectedSource : photometry.addSource({})!;
+    source.set({regionId, method, statistic, coordinate, isBackgroundFitted, nearbyRegionIds: nearbyRegions.map(({region}) => region.regionId), isPositionFitted: settings.isPositionFitted ?? true});
+    store.showSources([source]);
     return widget;
 }

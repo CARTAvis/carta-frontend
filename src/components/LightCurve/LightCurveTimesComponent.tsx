@@ -6,8 +6,8 @@ import {observer} from "mobx-react";
 
 import {FormatIntensityUnit} from "models";
 import {AppStore} from "stores";
-import {keyOfElement, LightCurveMethod, type LightCurveSample, noteOf} from "stores/LightCurve/measurement";
 import {type DisplayUnit, formatMeasured} from "stores/LightCurve/valueText";
+import {keyOfElement, noteOf, PhotometryMethod, type PhotometrySample} from "stores/Photometry/measurement";
 import {TimeSeriesStore} from "stores/TimeSeriesStore/TimeSeriesStore";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {getColorForTheme, toFixed} from "utilities";
@@ -27,13 +27,13 @@ const CELL_PADDING = 12;
 const ICON_WIDTH = 18;
 
 /** The place of the band in the table of the bands. Undefined without a value */
-function bandIndexOf(sample: LightCurveSample, widgetStore: LightCurveWidgetStore): number | undefined {
+function bandIndexOf(sample: PhotometrySample, widgetStore: LightCurveWidgetStore): number | undefined {
     const band = sample.value === undefined ? undefined : widgetStore.bandOf(sample);
     return band && widgetStore.bands.indexOf(band);
 }
 
 /** What the rows can be sorted by. The first click on a column gives its first order here. */
-const COLUMNS: {name: string; className: string; valueIn?: (sample: LightCurveSample, widgetStore: LightCurveWidgetStore) => number | undefined; isDescendingFirst?: boolean}[] = [
+const COLUMNS: {name: string; className: string; valueIn?: (sample: PhotometrySample, widgetStore: LightCurveWidgetStore) => number | undefined; isDescendingFirst?: boolean}[] = [
     {name: "Time", className: "time"},
     {name: "Value", className: "value", valueIn: ({value}) => value, isDescendingFirst: true},
     {name: "Band", className: "band", valueIn: (sample, widgetStore) => bandIndexOf(sample, widgetStore)},
@@ -47,20 +47,20 @@ interface Order {
     isDescending: boolean;
 }
 
-type RowProps = {samples: readonly LightCurveSample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean; hasBands: boolean};
+type RowProps = {samples: readonly PhotometrySample[]; widgetStore: LightCurveWidgetStore; unit?: string; hasImages: boolean; hasErrors: boolean; hasBands: boolean};
 
 /** The unit of the plot, such as mJy, if the values are in its unit */
 function shownUnitOf(unit: string, widgetStore: LightCurveWidgetStore): DisplayUnit {
     return unit === widgetStore.unit ? widgetStore.displayUnit : {unit, factor: 1};
 }
 
-function valueTextOf(sample: LightCurveSample, widgetStore: LightCurveWidgetStore, hasErrors: boolean, unit: string | undefined): string {
+function valueTextOf(sample: PhotometrySample, widgetStore: LightCurveWidgetStore, hasErrors: boolean, unit: string | undefined): string {
     const {value} = sample;
     if (value === undefined) {
         return "";
     }
     const {unit: shownUnit, factor} = shownUnitOf(sample.unit, widgetStore);
-    const error = hasErrors ? widgetStore.totalErrorOf(sample) : undefined;
+    const error = hasErrors ? widgetStore.photometry.totalErrorOf(sample) : undefined;
     return `${formatMeasured(value * factor, error === undefined ? undefined : error * factor)}${unit === undefined ? ` ${FormatIntensityUnit(shownUnit)}` : ""}`;
 }
 
@@ -74,7 +74,7 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
     const {element} = sample;
     const {measurableElements, currentMeasurableIndex} = TimeSeriesStore.Instance;
     const current = measurableElements[currentMeasurableIndex];
-    const isHidden = widgetStore.hiddenKeys.has(keyOfElement(element));
+    const isHidden = !widgetStore.photometry.isUsed(sample);
     const signal = signalOf(sample);
     const note = noteOf(sample);
     const band = sample.value === undefined ? undefined : widgetStore.bandOf(sample);
@@ -88,7 +88,7 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
             data-testid="light-curve-times-row"
         >
             <div className="cell shown" onClick={ev => ev.stopPropagation()}>
-                <Checkbox checked={!isHidden} onChange={() => widgetStore.toggleHidden(sample)} aria-label={`Show ${time}`} />
+                <Checkbox checked={!isHidden} onChange={() => widgetStore.photometry.toggleUsed(sample)} aria-label={`Show ${time}`} />
             </div>
             <div className="cell time" title={element.isoUtc ? `${element.isoUtc.replace("T", " ")} UTC` : time}>
                 <span className="text">{time}</span>
@@ -113,13 +113,13 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
             {hasErrors && (
                 <div className="cell calibration" title={element.frame.filename} onClick={ev => ev.stopPropagation()}>
                     <OptionalNumberInputComponent
-                        value={widgetStore.imageCalibrations.get(element.frame.id)}
-                        placeholder={`${widgetStore.calibrationPercent ?? ""}`}
+                        value={widgetStore.photometry.imageCalibrations.get(element.frame.id)}
+                        placeholder={`${widgetStore.photometry.calibrationPercent ?? ""}`}
                         isDisabled={false}
                         label={`Calibration error of ${element.frame.filename}`}
                         testId="light-curve-image-calibration"
                         parse={parsePercent}
-                        onChange={percent => widgetStore.setImageCalibration(element.frame, percent)}
+                        onChange={percent => widgetStore.photometry.setImageCalibration(element.frame, percent)}
                     />
                 </div>
             )}
@@ -135,15 +135,16 @@ const Row = observer(({index, style, samples, widgetStore, unit, hasImages, hasE
 /** All times of the selected curve. The user finds the doubtful ones here, hides them from the plot, and goes to their images. */
 export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: LightCurveWidgetStore}) => {
     const [order, setOrder] = React.useState<Order>({column: 0, isDescending: false});
-    const {selectedCurve, hiddenKeys, curves, bands} = widgetStore;
+    const {selectedCurve, curves, bands, photometry} = widgetStore;
+    const {source} = selectedCurve;
     const hasBands = bands.length > 1;
     const {valueIn: orderedValueIn} = COLUMNS[order.column];
-    const samples = sortSamples(selectedCurve.samples, orderedValueIn && (sample => orderedValueIn(sample, widgetStore)), order.isDescending);
+    const samples = sortSamples(source.samples, orderedValueIn && (sample => orderedValueIn(sample, widgetStore)), order.isDescending);
 
     const units = new Set(samples.flatMap(({value, unit}) => (value === undefined ? [] : [unit])));
     // It is in the header if it is the same for all.
     const unit = units.size === 1 ? Array.from(units)[0] : undefined;
-    const hasErrors = selectedCurve.method === LightCurveMethod.PointSource;
+    const hasErrors = source.method === PhotometryMethod.PointSource;
     const hasImages = new Set(samples.map(({element}) => element.frame)).size > 1;
 
     const headerOf = (name: string) => (name === "Time" ? widgetStore.timeName : name === "Value" && unit ? `${name} (${FormatIntensityUnit(shownUnitOf(unit, widgetStore).unit)})` : name);
@@ -191,7 +192,7 @@ export const LightCurveTimesComponent = observer(({widgetStore}: {widgetStore: L
                 )}
             </div>
             <List className="light-curve-times-rows" onScroll={handleScroll} rowComponent={Row} rowCount={samples.length} rowHeight={ROW_HEIGHT} rowProps={{samples, widgetStore, unit, hasImages, hasErrors, hasBands}} />
-            {hiddenKeys.size > 0 && <Button size="small" text={`Show ${hiddenKeys.size} hidden`} onClick={widgetStore.showAll} />}
+            {photometry.unusedKeys.size > 0 && <Button size="small" text={`Show ${photometry.unusedKeys.size} hidden`} onClick={photometry.useAll} />}
         </div>
     );
 });

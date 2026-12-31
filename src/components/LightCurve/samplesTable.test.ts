@@ -2,19 +2,19 @@ import {type Mock} from "@rstest/core";
 import * as AST from "ast_wrapper";
 
 import {TimeScale} from "enums";
-import type {LightCurveSample} from "stores/LightCurve/measurement";
+import type {PhotometrySample} from "stores/Photometry/measurement";
 
 import {parseOptionalNumber, parsePercent, parseTime, signalOf, sortSamples} from "./samplesTable";
 
 function sample(label: string, value?: number, error?: number) {
-    return {element: {label}, unit: "Jy", value, error} as unknown as LightCurveSample;
+    return {element: {label}, unit: "Jy", value, error} as unknown as PhotometrySample;
 }
 
-function labels(samples: LightCurveSample[]) {
+function labels(samples: PhotometrySample[]) {
     return samples.map(({element}) => element.label).join("");
 }
 
-function valueIn({value}: LightCurveSample) {
+function valueIn({value}: PhotometrySample) {
     return value;
 }
 

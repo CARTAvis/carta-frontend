@@ -4,8 +4,8 @@ import {observer} from "mobx-react";
 
 import {copyToClipboardWithToast, ScrollShadow} from "components/Shared";
 import {derivedRows, hasPeriod, MODELS, type NumberInfo, numberText, ratioText, reportOf, statisticsText, trialName, unitOf} from "stores/LightCurve/fitText";
-import {LightCurveMethod} from "stores/LightCurve/measurement";
 import {formatEta} from "stores/LightCurve/valueText";
+import {PhotometryMethod} from "stores/Photometry/measurement";
 import {type LightCurveWidgetStore, NO_ERRORS_TEXT, START_TEXT} from "stores/Widgets";
 import {formatMjdUtcAsIsoInScale} from "utilities";
 
@@ -29,7 +29,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
     const {model, degree} = fit;
     const bands = widgetStore.bands.filter(band => !widgetStore.isBandHidden(band));
     const band = bands.find(({key}) => key === widgetStore.fitBandKey) ?? bands.at(0);
-    const hasErrors = curve.method === LightCurveMethod.PointSource;
+    const hasErrors = curve.source.method === PhotometryMethod.PointSource;
     const order = model && MODELS[model].order;
 
     const choices = (
@@ -252,7 +252,7 @@ export const LightCurveFitComponent = observer(({widgetStore}: {widgetStore: Lig
                 {input && widgetStore.isPhaseZoomed && <p data-testid="light-curve-fit-phases">Fitted all times, also those outside of the shown phases.</p>}
                 {result && !hasErrors && <p>{NO_ERRORS_TEXT}</p>}
                 {outcome?.isStopped && <p>The fit was stopped.</p>}
-                {curve.progress !== undefined && <p>The fit starts when the measurement is done.</p>}
+                {curve.source.progress !== undefined && <p>The fit starts when the measurement is done.</p>}
                 {isRunning && (
                     // It appears only if the fit takes some time.
                     <p className="light-curve-fit-running">

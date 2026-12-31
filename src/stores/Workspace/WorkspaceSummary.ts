@@ -46,6 +46,8 @@ const RESTORED_SETTINGS: {[Field in keyof Required<Workspace>]: ((workspace: Wor
     openWidgetSettings: workspace => (workspace.openWidgetSettings?.length ? "Open settings panels" : undefined),
     catalogWidgets: workspace => (workspace.catalogWidgets && Object.keys(workspace.catalogWidgets).length ? "Catalog widgets" : undefined),
     plotWidgets: workspace => (workspace.plotWidgets && Object.keys(workspace.plotWidgets).length ? "Profile and analysis widgets" : undefined),
+    // The widgets above show it.
+    photometry: null,
     imageFitting: workspace => (workspace.imageFitting ? "Image fitting" : undefined),
     wcsOverlay: workspace => (workspace.wcsOverlay ? "WCS overlay" : undefined)
 };

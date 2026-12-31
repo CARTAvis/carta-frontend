@@ -3,46 +3,20 @@ import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {IsoTimePrecision, LineSettings, PlotType, PointShape, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat} from "enums";
-import {
-    type ConfigurableStore,
-    type Persisted,
-    REGION_NOT_RESTORED,
-    VALID_COORDINATES,
-    type WorkspaceConfigurableWidget,
-    type WorkspaceIdReader,
-    type WorkspaceIdWriter,
-    type WorkspaceLayoutConfigurable,
-    type WorkspaceLightCurve,
-    type WorkspaceLightCurveLimits,
-    type WorkspaceLightCurveWidgetConfig
-} from "models";
+import {IsoTimePrecision, LineSettings, PlotType, PointShape, RelativeTimeReference, RelativeTimeUnit, TimeLabelFormat} from "enums";
+import {type ConfigurableStore, type Persisted, REGION_NOT_RESTORED, type WorkspaceConfigurableWidget, type WorkspaceLayoutConfigurable, type WorkspaceLightCurveLimits, type WorkspaceLightCurveWidgetConfig} from "models";
 import {AppStore, type DatedElement, type TimeSeriesElement, TimeSeriesStore} from "stores";
-import type {FrameStore} from "stores/Frame";
 import {type Band, bandKeyOf, BandMode, bandsOf, DEFAULT_BAND_KEYWORD, frequencyOf, MAX_BANDS, UNKNOWN_BAND} from "stores/LightCurve/bands";
 import type {FitInput, JointInput} from "stores/LightCurve/CurveFit";
 import {hasPeriod, leastOrderOf, MODELS, reportOf, transitCorners, warningsOfFit} from "stores/LightCurve/fitText";
 import {LightCurve} from "stores/LightCurve/LightCurve";
 import {getLogTicks} from "stores/LightCurve/logTicks";
-import {
-    DEFAULT_FIT_RADIUS,
-    isNoiseRing,
-    keyOfElement,
-    LIGHT_CURVE_STATISTICS,
-    LightCurveMethod,
-    type LightCurveSample,
-    listTimes,
-    MAX_FIT_RADIUS,
-    MAX_NEARBY_REGIONS,
-    measurementWarningsOf,
-    MIN_FIT_RADIUS,
-    rangeOf,
-    timesText,
-    timeTextOf
-} from "stores/LightCurve/measurement";
 import {periodText} from "stores/LightCurve/periodText";
 import {type DisplayUnit, displayUnitOf, formatEta} from "stores/LightCurve/valueText";
 import {type MeasuredValue, type Variability, variabilityOf} from "stores/LightCurve/variability";
+import {listTimes, measurementWarningsOf, PhotometryMethod, type PhotometrySample, rangeOf, REGION_STATISTICS, timesText, timeTextOf} from "stores/Photometry/measurement";
+import type {PhotometrySource, SourceSettings} from "stores/Photometry/PhotometrySource";
+import {PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {
     convertMjdUtcToScale,
     formatMjdUtcAsIsoInScale,
@@ -80,8 +54,6 @@ export const PERIOD_UNITS: readonly PeriodUnit[] = [RelativeTimeUnit.SECOND, Rel
 
 export type SettingsTab = "measurement" | "plot" | "time-axis" | "times" | "fit" | "period";
 
-export const MAX_LIGHT_CURVES = 10;
-
 /** What a value has to be to count as a detection, and where the arrow of another one starts, in standard deviations */
 export const DEFAULT_SIGMA_LEVEL = 3;
 export const MIN_SIGMA_LEVEL = 1;
@@ -97,8 +69,6 @@ export enum BelowLimitStyle {
     PalePoints = "pale-points",
     Arrows = "arrows"
 }
-
-const CURVE_COLORS = ["auto-blue", "auto-orange", "auto-green", "auto-red", "auto-violet", "auto-sepia", "auto-indigo", "auto-forest", "auto-rose", "auto-turquoise"];
 
 export const NO_ERRORS_TEXT = "This method has no errors. The errors of the parameters come from the scatter around the model.";
 
@@ -133,16 +103,8 @@ export interface LightCurvePlotPoint {
     isDetected: boolean;
     isUpperLimit: boolean;
     bandKey: string;
-    sample: LightCurveSample;
+    sample: PhotometrySample;
 }
-
-const METHOD_NAMES: readonly {name: WorkspaceLightCurve["method"]; method: LightCurveMethod; statistic?: CARTA.StatsType}[] = [
-    {name: "point-source", method: LightCurveMethod.PointSource},
-    {name: "flux-density", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.FluxDensity},
-    {name: "sum", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Sum},
-    {name: "mean", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Mean},
-    {name: "maximum", method: LightCurveMethod.Statistics, statistic: CARTA.StatsType.Max}
-];
 
 export const SCATTER_TEXT = "The standard deviation divided by the mean";
 export const ETA_TEXT = "Changes compared with the errors. About 1 if the source does not change.";
@@ -180,9 +142,10 @@ export class LightCurveWidgetStore
     implements ConfigurableStore<LightCurveWidgetConfig, Persisted<LightCurveWidgetConfig>>, WorkspaceLayoutConfigurable<LightCurveWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceLightCurveWidgetConfig>
 {
     widgetId: string = "";
-    /** Never empty */
-    @observable.shallow curves: LightCurve[] = [];
-    @observable selectedCurveId: number = 1;
+    /** The numbers of the sources that the widget shows. Undefined for all, also those that are added later */
+    @observable.ref private sourceIds: readonly number[] | undefined = undefined;
+    private readonly curveOf = new WeakMap<PhotometrySource, LightCurve>();
+    readonly photometry = PhotometryStore.Instance;
     @observable timeFormat: LightCurveTimeFormat = LightCurveTimeFormat.Auto;
     @observable plotType: PlotType = PlotType.POINTS;
     @observable pointSize: number = 3;
@@ -204,12 +167,6 @@ export class LightCurveWidgetStore
     @observable upperLimitLevel: number = DEFAULT_SIGMA_LEVEL;
     /** The ends of the Y axis that the user typed, in a unit without a prefix. They do not count for another unit. */
     @observable.ref typedLimits: WorkspaceLightCurveLimits | undefined = undefined;
-    /** The points that the user hid, by `keyOfElement`. The table still has them. */
-    @observable readonly hiddenKeys = observable.set<string>();
-    /** The error of the calibration of each image without an own one, in percent of the value. Undefined if it is not known */
-    @observable calibrationPercent: number | undefined = undefined;
-    /** The errors of the calibration of single images, by the ID of the frame. They count for all curves and all times of the image. */
-    @observable readonly imageCalibrations = observable.map<number, number>();
     @observable bandMode: BandMode = BandMode.Automatic;
     /** The keyword of the header for the mode "keyword" */
     @observable bandKeyword: string = DEFAULT_BAND_KEYWORD;
@@ -221,60 +178,58 @@ export class LightCurveWidgetStore
     @observable fitBandKey: string | undefined = undefined;
     /** The range that the user zoomed to, in the values of the axes */
     @observable.ref zoom: {xMin?: number; xMax?: number; yMin?: number; yMax?: number} = {};
-    private curveCount = 0;
 
     constructor() {
         super();
-        this.curves.push(this.newCurve());
         makeObservable(this);
+        // Without a widget, nothing shows the sources that were measured before.
+        if (!AppStore.Instance.widgetsStore?.lightCurveWidgets?.size) {
+            this.photometry.reset();
+        }
     }
 
-    private newCurve(settings?: ConstructorParameters<typeof LightCurve>[2]): LightCurve {
-        const id = ++this.curveCount;
-        const usedColors = new Set(this.curves.map(({color}) => color));
-        return new LightCurve(id, CURVE_COLORS.find(color => !usedColors.has(color)) ?? CURVE_COLORS[0], settings);
-    }
-
-    @computed get selectedCurve(): LightCurve {
-        return this.curves.find(({id}) => id === this.selectedCurveId) ?? this.curves[0];
-    }
-
-    /** Adds a curve with the settings of the selected one, and selects it. */
-    @action addCurve = () => {
-        if (this.curves.length >= MAX_LIGHT_CURVES) {
-            return;
-        }
-        const {regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted} = this.selectedCurve;
-        const curve = this.newCurve({regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted});
-        this.curves.push(curve);
-        this.selectedCurveId = curve.id;
-    };
-
-    @action removeCurve = (curve: LightCurve) => {
-        const index = this.curves.indexOf(curve);
-        if (index < 0 || this.curves.length === 1) {
-            return;
-        }
-        curve.cancel();
-        curve.fit.cancel();
-        curve.periods.cancel();
-        this.curves.splice(index, 1);
-        if (this.selectedCurveId === curve.id) {
-            this.selectedCurveId = this.curves[Math.max(0, index - 1)].id;
-        }
-    };
-
-    /** Stops all that the curves calculate. */
-    cancel() {
-        this.curves.forEach(curve => {
-            curve.cancel();
-            curve.fit.cancel();
-            curve.periods.cancel();
+    /** Never empty */
+    @computed get curves(): LightCurve[] {
+        const {sources} = this.photometry;
+        const shown = sources.filter(({id}) => this.sourceIds?.includes(id) ?? true);
+        return (shown.length ? shown : sources).map(source => {
+            const curve = this.curveOf.get(source) ?? new LightCurve(source);
+            this.curveOf.set(source, curve);
+            return curve;
         });
     }
 
-    @action selectCurve = (curve: LightCurve) => {
-        this.selectedCurveId = curve.id;
+    @computed get selectedCurve(): LightCurve {
+        return this.curves.find(({source}) => source === this.photometry.selectedSource) ?? this.curves[0];
+    }
+
+    /** Shows only some of the sources. */
+    @action showSources = (sources: readonly PhotometrySource[]) => {
+        this.sourceIds = sources.map(({id}) => id);
+    };
+
+    /** Adds a curve with the settings of the selected one, and selects it. */
+    @action addCurve = () => {
+        const source = this.photometry.addSource(this.selectedCurve.source.settings);
+        if (source && this.sourceIds) {
+            this.sourceIds = [...this.sourceIds, source.id];
+        }
+    };
+
+    @action removeCurve = (curve: LightCurve) => {
+        if (this.curves.length > 1) {
+            curve.cancel();
+            this.photometry.removeSource(curve.source);
+        }
+    };
+
+    /** Stops all that is calculated from the measurements. */
+    cancel() {
+        this.curves.forEach(curve => curve.cancel());
+    }
+
+    selectCurve = (curve: LightCurve) => {
+        this.photometry.selectSource(curve.source);
     };
 
     @action setTimeFormat = (format: LightCurveTimeFormat) => {
@@ -455,51 +410,17 @@ export class LightCurveWidgetStore
     };
 
     /** Changes the settings of the selected curve. The values are others then, so the range that the user zoomed to means nothing any more. */
-    @action changeCurve = (settings: Parameters<LightCurve["set"]>[0]) => {
-        const {method, statistic, coordinate} = this.selectedCurve;
-        this.selectedCurve.set(settings);
-        const {selectedCurve} = this;
-        if (selectedCurve.method !== method || selectedCurve.statistic !== statistic || selectedCurve.coordinate !== coordinate) {
+    @action changeCurve = (settings: Partial<SourceSettings>) => {
+        const {source} = this.selectedCurve;
+        const {method, statistic, coordinate} = source;
+        source.set(settings);
+        if (source.method !== method || source.statistic !== statistic || source.coordinate !== coordinate) {
             this.zoom = {...this.zoom, yMin: undefined, yMax: undefined};
         }
     };
 
     @action setZoom = (zoom: LightCurveWidgetStore["zoom"]) => {
         this.zoom = zoom;
-    };
-
-    @action toggleHidden = (sample: LightCurveSample) => {
-        const key = keyOfElement(sample.element);
-        if (!this.hiddenKeys.delete(key)) {
-            this.hiddenKeys.add(key);
-        }
-    };
-
-    @action setCalibrationPercent = (percent: number | undefined) => {
-        this.calibrationPercent = percent;
-    };
-
-    /** Without a percentage, the image has that of all images again. */
-    @action setImageCalibration = (frame: FrameStore, percent: number | undefined) => {
-        if (percent === undefined) {
-            this.imageCalibrations.delete(frame.id);
-        } else {
-            this.imageCalibrations.set(frame.id, percent);
-        }
-    };
-
-    calibrationOf({frame}: TimeSeriesElement): number | undefined {
-        return this.imageCalibrations.get(frame.id) ?? this.calibrationPercent;
-    }
-
-    /** The error of a value from the noise and the calibration together. Undefined without an error from the noise */
-    totalErrorOf({element, value, error}: LightCurveSample): number | undefined {
-        const percent = this.calibrationOf(element);
-        return error === undefined || value === undefined || !percent ? error : Math.hypot(error, (value * percent) / 100);
-    }
-
-    @action showAll = () => {
-        this.hiddenKeys.clear();
     };
 
     toConfig = (): LightCurveWidgetConfig => ({
@@ -560,40 +481,18 @@ export class LightCurveWidgetStore
         }
     };
 
-    toWorkspaceConfig = (ids: WorkspaceIdWriter): WorkspaceLightCurveWidgetConfig => {
-        const curves = this.curves.map(({regionId, method, statistic, coordinate, fitRadius, noiseRing, nearbyRegionIds, isBackgroundFitted, isPositionFitted, fit, periods}) => ({
-            ...(regionId > 0 ? {regionId} : {}),
-            method: METHOD_NAMES.find(entry => entry.method === method && (entry.statistic === undefined || entry.statistic === statistic))!.name,
-            coordinate,
-            fitRadius,
-            noiseRing: [noiseRing[0], noiseRing[1]] as [number, number],
-            ...(nearbyRegionIds.length ? {nearbyRegionIds: Array.from(nearbyRegionIds)} : {}),
-            backgroundFitted: isBackgroundFitted,
-            positionFitted: isPositionFitted,
+    toWorkspaceConfig = (): WorkspaceLightCurveWidgetConfig => {
+        const curves = this.curves.map(({id, fit, periods}) => ({
+            sourceId: id,
             ...(fit.model ? {fit: fit.toWorkspace()} : {}),
             ...(periods.toWorkspace() ? {periodSearch: periods.toWorkspace()} : {})
         }));
-        const hiddenTimes = Array.from(this.hiddenKeys).flatMap(key => {
-            const [frameId, timeIndex] = key.split(":").map(Number);
-            const frame = AppStore.Instance.frames.find(({id}) => id === frameId);
-            const imageId = frame && ids.imageIdOf(frame.frameInfo.fileId);
-            return imageId === undefined ? [] : [{imageId, timeIndex}];
-        });
-        const imageCalibrations = Array.from(this.imageCalibrations).flatMap(([frameId, percent]) => {
-            const frame = AppStore.Instance.frames.find(({id}) => id === frameId);
-            const imageId = frame && ids.imageIdOf(frame.frameInfo.fileId);
-            return imageId === undefined ? [] : [{imageId, percent}];
-        });
         const {xMin, xMax, yMin, yMax} = this.zoom;
         return {
             curves,
-            selectedCurve: this.curves.indexOf(this.selectedCurve),
-            ...(hiddenTimes.length ? {hiddenTimes} : {}),
             ...(this.foldPeriod === undefined ? {} : {foldPeriodDays: this.foldPeriod}),
             ...(this.foldPeriodUnit === RelativeTimeUnit.DAY ? {} : {foldPeriodUnit: this.foldPeriodUnit}),
             ...(this.foldEpochMjdUtc === undefined ? {} : {foldEpochMjdUtc: this.foldEpochMjdUtc}),
-            ...(this.calibrationPercent === undefined ? {} : {calibrationPercent: this.calibrationPercent}),
-            ...(imageCalibrations.length ? {imageCalibrations} : {}),
             ...(this.typedLimits ? {valueLimits: this.typedLimits} : {}),
             ...(this.hasResiduals ? {} : {residualsVisible: false}),
             ...(this.bandMode === BandMode.Automatic ? {} : {bandMode: this.bandMode}),
@@ -604,59 +503,23 @@ export class LightCurveWidgetStore
         };
     };
 
-    @action applyWorkspaceBinding = ({curves}: WorkspaceLightCurveWidgetConfig, ids: WorkspaceIdReader): string[] => {
-        if (!curves?.length) {
-            return [];
+    /** Finds the sources of the curves. `PhotometryStore` has those of the workspace already. */
+    @action applyWorkspaceBinding = ({curves}: WorkspaceLightCurveWidgetConfig): string[] => {
+        const saved = new Map(curves?.map(curve => [curve.sourceId, curve]));
+        const shown = this.photometry.sources.filter(({id}) => saved.has(id));
+        // A widget that showed all sources also shows those that are added later.
+        this.sourceIds = shown.length && shown.length < this.photometry.sources.length ? shown.map(({id}) => id) : undefined;
+        for (const {id, fit, periods} of this.curves) {
+            fit.applyWorkspace(saved.get(id)?.fit);
+            periods.applyWorkspace(saved.get(id)?.periodSearch);
         }
-        const problems = new Set<string>();
-        this.cancel();
-        this.curves = [];
-        for (const {regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted, fit, periodSearch} of curves.slice(0, MAX_LIGHT_CURVES)) {
-            const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
-            if (regionId !== undefined && restoredId === undefined) {
-                problems.add(REGION_NOT_RESTORED);
-            }
-            const nearbyIds = (nearbyRegionIds ?? []).slice(0, MAX_NEARBY_REGIONS).map(id => ids.regionIdOf(undefined, id));
-            if (nearbyIds.includes(undefined)) {
-                problems.add(REGION_NOT_RESTORED);
-            }
-            const entry = METHOD_NAMES.find(({name}) => name === method) ?? METHOD_NAMES[0];
-            const fitRadius = IsWithin(savedRadius, MIN_FIT_RADIUS, MAX_FIT_RADIUS) ? savedRadius : DEFAULT_FIT_RADIUS;
-            const curve = this.newCurve({
-                regionId: restoredId ?? RegionId.ACTIVE,
-                method: entry.method,
-                ...(entry.statistic === undefined ? {} : {statistic: entry.statistic}),
-                ...(VALID_COORDINATES.includes(coordinate ?? "") ? {coordinate} : {}),
-                fitRadius,
-                ...(Array.isArray(noiseRing) && noiseRing.length === 2 && isNoiseRing(noiseRing, fitRadius) ? {noiseRing} : {}),
-                nearbyRegionIds: nearbyIds.filter(id => id !== undefined),
-                isBackgroundFitted: isBackgroundFitted === true,
-                isPositionFitted: isPositionFitted !== false
-            });
-            curve.fit.applyWorkspace(fit);
-            curve.periods.applyWorkspace(periodSearch);
-            this.curves.push(curve);
-        }
-        return Array.from(problems);
+        return shown.some(({id}) => this.photometry.isRegionMissing(id)) ? [REGION_NOT_RESTORED] : [];
     };
 
-    @action applyWorkspaceConfig = (
-        {selectedCurve, hiddenTimes, calibrationPercent, imageCalibrations, valueLimits, residualsVisible: hasResiduals, bandMode, bandKeyword, hiddenBands, foldPeriodDays, foldPeriodUnit, foldEpochMjdUtc}: WorkspaceLightCurveWidgetConfig,
-        ids: WorkspaceIdReader
-    ): string[] => {
-        this.selectedCurveId = (this.curves[selectedCurve ?? 0] ?? this.curves[0]).id;
-        this.hiddenKeys.clear();
-        for (const {imageId, timeIndex} of hiddenTimes ?? []) {
-            const fileId = ids.fileIdOf(imageId);
-            const frame = fileId === undefined ? undefined : AppStore.Instance.getFrame(fileId);
-            if (frame) {
-                this.hiddenKeys.add(keyOfElement({frame, timeIndex}));
-            }
-        }
+    @action applyWorkspaceConfig = ({valueLimits, residualsVisible: hasResiduals, bandMode, bandKeyword, hiddenBands, foldPeriodDays, foldPeriodUnit, foldEpochMjdUtc}: WorkspaceLightCurveWidgetConfig): string[] => {
         this.foldPeriod = IsWithin(foldPeriodDays, Number.MIN_VALUE, Number.MAX_VALUE) ? foldPeriodDays : undefined;
         this.foldPeriodUnit = PERIOD_UNITS.find(unit => unit === foldPeriodUnit) ?? RelativeTimeUnit.DAY;
         this.foldEpochMjdUtc = typeof foldEpochMjdUtc === "number" && isFinite(foldEpochMjdUtc) ? foldEpochMjdUtc : undefined;
-        this.calibrationPercent = IsWithin(calibrationPercent, 0, 100) ? calibrationPercent : undefined;
         this.hasResiduals = hasResiduals !== false;
         this.bandMode = Object.values(BandMode).find(mode => mode === bandMode) ?? BandMode.Automatic;
         this.bandKeyword = (typeof bandKeyword === "string" && bandKeyword.trim()) || DEFAULT_BAND_KEYWORD;
@@ -664,14 +527,6 @@ export class LightCurveWidgetStore
         const {min, max, unit} = valueLimits ?? {};
         const isInOrder = min === undefined || max === undefined || min < max;
         this.typedLimits = valueLimits && typeof unit === "string" && isInOrder ? valueLimits : undefined;
-        this.imageCalibrations.clear();
-        for (const {imageId, percent} of imageCalibrations ?? []) {
-            const fileId = ids.fileIdOf(imageId);
-            const frame = fileId === undefined ? undefined : AppStore.Instance.getFrame(fileId);
-            if (frame && IsWithin(percent, 0, 100)) {
-                this.imageCalibrations.set(frame.id, percent);
-            }
-        }
         return [];
     };
 
@@ -898,8 +753,8 @@ export class LightCurveWidgetStore
 
     /** The unit that the curves are drawn in. Curves with another one are not drawn. */
     @computed get unit(): string {
-        for (const {samples} of [this.selectedCurve, ...this.curves]) {
-            const measured = samples.find(({value}) => value !== undefined);
+        for (const {source} of [this.selectedCurve, ...this.curves]) {
+            const measured = source.samples.find(({value}) => value !== undefined);
             if (measured) {
                 return measured.unit;
             }
@@ -909,17 +764,17 @@ export class LightCurveWidgetStore
 
     /** What the values of the selected curve are. A point source without a flux density has its peak, in the unit of the image. */
     get valueLabel(): string {
-        const {method, statistic} = this.selectedCurve;
-        if (method === LightCurveMethod.PointSource) {
+        const {method, statistic} = this.selectedCurve.source;
+        if (method === PhotometryMethod.PointSource) {
             return this.unit === "" || this.unit === "Jy" ? "Flux density" : "Peak";
         }
-        return LIGHT_CURVE_STATISTICS.find(({value}) => value === statistic)?.label ?? "";
+        return REGION_STATISTICS.find(({value}) => value === statistic)?.label ?? "";
     }
 
     /** The region of a curve, with the other parts of its name in which the curves differ */
     shortNameOf(curve: LightCurve): string {
-        const isNeeded = (_: string, i: number) => i === 0 || new Set(this.curves.map(({nameParts}) => nameParts[i])).size > 1;
-        return curve.nameParts
+        const isNeeded = (_: string, i: number) => i === 0 || new Set(this.curves.map(({source}) => source.nameParts[i])).size > 1;
+        return curve.source.nameParts
             .filter(isNeeded)
             .filter(part => part)
             .join(", ");
@@ -927,7 +782,7 @@ export class LightCurveWidgetStore
 
     /** Whether a curve has a method that gives errors */
     get hasErrors(): boolean {
-        return this.curves.some(({method}) => method === LightCurveMethod.PointSource);
+        return this.curves.some(({source}) => source.method === PhotometryMethod.PointSource);
     }
 
     /** The unit of the plot and of the texts. The table that is saved has `unit`. */
@@ -942,7 +797,7 @@ export class LightCurveWidgetStore
     /** The bands of all curves together, and what divides them. There are none if there are too many of them. */
     @computed private get division(): {bands: Band[]; mode: BandMode; problem?: string} {
         const {bandMode, bandKeyword} = this;
-        const measured = this.curves.flatMap(({samples}) => samples.filter(({value}) => value !== undefined));
+        const measured = this.curves.flatMap(({source}) => source.samples.filter(({value}) => value !== undefined));
         const bands = bandsOf(measured, bandMode, bandKeyword);
         if (bands.length <= MAX_BANDS) {
             return {bands, mode: bandMode};
@@ -962,11 +817,11 @@ export class LightCurveWidgetStore
         return this.division.problem;
     }
 
-    private bandKeyOf(sample: LightCurveSample): string {
+    private bandKeyOf(sample: PhotometrySample): string {
         return bandKeyOf(sample, this.division.mode, this.bandKeyword);
     }
 
-    bandOf(sample: LightCurveSample): Band | undefined {
+    bandOf(sample: PhotometrySample): Band | undefined {
         const key = this.bandKeyOf(sample);
         return this.bands.find(band => band.key === key);
     }
@@ -978,7 +833,7 @@ export class LightCurveWidgetStore
     }
 
     /** Such as "92–108 GHz". Empty if there is only one band */
-    bandNameOf(sample: LightCurveSample): string {
+    bandNameOf(sample: PhotometrySample): string {
         const band = this.bands.length > 1 ? this.bandOf(sample) : undefined;
         return band ? `${band.label}${band.unit}` : "";
     }
@@ -996,10 +851,10 @@ export class LightCurveWidgetStore
     }
 
     /** Returns the measurements with a value that the user did not hide, with their places in the time axis. Those in another unit are left out. */
-    private usedSamplesOf(curve: LightCurve): (LightCurveSample & {value: number; index: number})[] {
-        return curve.samples.flatMap((sample, index) => {
+    private usedSamplesOf(curve: LightCurve): (PhotometrySample & {value: number; index: number})[] {
+        return curve.source.samples.flatMap((sample, index) => {
             const {value, unit, element} = sample;
-            return value === undefined || !isFinite(value) || unit !== this.unit || this.hiddenKeys.has(keyOfElement(element)) ? [] : [{...sample, value, index}];
+            return value === undefined || !isFinite(value) || unit !== this.unit || !this.photometry.isUsed({element}) ? [] : [{...sample, value, index}];
         });
     }
 
@@ -1012,10 +867,10 @@ export class LightCurveWidgetStore
                     const {value, error, element} = sample;
                     const key = this.bandKeyOf(sample);
                     const ofBand = values.get(key) ?? [];
-                    ofBand.push({value, error, calibration: (this.calibrationOf(element) ?? 0) / 100, calibratedWith: element.frame});
+                    ofBand.push({value, error, calibration: (this.photometry.calibrationOf(element) ?? 0) / 100, calibratedWith: element.frame});
                     values.set(key, ofBand);
                 }
-                return [curve, new Map(Array.from(values, ([key, ofBand]) => [key, variabilityOf(ofBand, isSigned(curve))!]))];
+                return [curve, new Map(Array.from(values, ([key, ofBand]) => [key, variabilityOf(ofBand, curve.source.isSigned)!]))];
             })
         );
     }
@@ -1041,8 +896,8 @@ export class LightCurveWidgetStore
     }
 
     /** The calibration cannot make a source that is there vanish, so only the noise counts for a detection. */
-    private isDetected({value, error}: LightCurveSample, curve: LightCurve): boolean {
-        return error === undefined || value === undefined || value >= this.detectionLimit * error || isSigned(curve);
+    private isDetected({value, error}: PhotometrySample, curve: LightCurve): boolean {
+        return error === undefined || value === undefined || value >= this.detectionLimit * error || curve.source.isSigned;
     }
 
     private findPoints(curve: LightCurve): LightCurvePlotPoint[] {
@@ -1058,7 +913,7 @@ export class LightCurveWidgetStore
             return {
                 x,
                 y: isUpperLimit ? this.upperLimitLevel * error! : value,
-                error: isUpperLimit ? undefined : this.totalErrorOf(sample),
+                error: isUpperLimit ? undefined : this.photometry.totalErrorOf(sample),
                 isDetected,
                 isUpperLimit,
                 bandKey: this.bandKeyOf(sample),
@@ -1107,7 +962,7 @@ export class LightCurveWidgetStore
     }
 
     /** In GHz */
-    private readonly frequencies = (curve: LightCurve, index: number) => frequencyOf(curve.samples[index]);
+    private readonly frequencies = (curve: LightCurve, index: number) => frequencyOf(curve.source.samples[index]);
 
     /** The frequencies of the points of a band, if the model has a spectral index */
     private spectrumOf(curve: LightCurve, {indices, joint}: FitInput): number[] | undefined {
@@ -1134,7 +989,7 @@ export class LightCurveWidgetStore
     private inputsOf(curve: LightCurve, start: number, knownInputs: WeakMap<LightCurve, Map<string, FitInput>>): Map<string, FitInput> {
         const {xMin = -Infinity, xMax = Infinity} = this.isFolded ? {} : this.zoom;
         const byBand = new Map<string, {numbers: number[]; indices: number[]; total: number; earlyCount: number}>();
-        const samples = curve.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
+        const samples = curve.source.progress === undefined && this.hasDates ? this.shownSamplesOf(curve) : [];
         // A value without an error among others with one cannot be weighted, and a warning tells about it.
         const withErrors = samples.filter(({error}) => !!error);
         const hasErrors = withErrors.length > 0;
@@ -1151,7 +1006,7 @@ export class LightCurveWidgetStore
             input.total++;
             const x = this.positionOf(element.mjdUtc, index);
             if (this.isFolded || (x >= xMin && x <= xMax)) {
-                input.numbers.push(element.mjdUtc!, value, hasErrors ? error! : 0, (this.calibrationOf(element) ?? 0) / 100, element.frame.id);
+                input.numbers.push(element.mjdUtc!, value, hasErrors ? error! : 0, (this.photometry.calibrationOf(element) ?? 0) / 100, element.frame.id);
                 input.indices.push(index);
             }
         }
@@ -1333,7 +1188,7 @@ export class LightCurveWidgetStore
             curve,
             band,
             points: this.fittedValuesOf(curve, band).flatMap(({index, model}) => {
-                const sample = curve.samples[index];
+                const sample = curve.source.samples[index];
                 const value = sample.value!;
                 const y = this.isLogarithmic ? value / model : value - model;
                 return this.cyclesOf(this.positionOf(sample.element.mjdUtc, index)).map(x => ({x, y, isDetected: this.isDetected(sample, curve)}));
@@ -1343,7 +1198,7 @@ export class LightCurveWidgetStore
 
     /** The error of the calibration of the images with a value, such as "5%". Empty without one */
     calibrationTextOf(curve: LightCurve): string {
-        const [low, high] = rangeOf(curve.samples.filter(({value}) => value !== undefined).map(({element}) => this.calibrationOf(element) ?? 0));
+        const [low, high] = rangeOf(curve.source.samples.filter(({value}) => value !== undefined).map(({element}) => this.photometry.calibrationOf(element) ?? 0));
         return high > 0 ? `${low < high ? `${low} to ${high}` : high}%` : "";
     }
 
@@ -1369,13 +1224,13 @@ export class LightCurveWidgetStore
 
     private detailsOf(curve: LightCurve): [name: string, text: string][] {
         const {detectionLimit, isLogarithmic, hasArrows} = this;
-        const {method, samples, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, hasPositionChoice, position, region, regionName, polarizationName} = curve;
+        const {method, samples, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, hasPositionChoice, position, region, regionName, polarizationName} = curve.source;
         if (!region) {
             return [];
         }
         const measured = samples.filter(({value}) => value !== undefined);
-        const isPointSource = method === LightCurveMethod.PointSource;
-        const statistic = LIGHT_CURVE_STATISTICS.find(({value}) => value === curve.statistic)?.label;
+        const isPointSource = method === PhotometryMethod.PointSource;
+        const statistic = REGION_STATISTICS.find(({value}) => value === curve.source.statistic)?.label;
         const rows: [string, string][] = [["Measured", [isPointSource ? `Point source in ${regionName}` : `${statistic} of the pixels in ${regionName}`, polarizationName].filter(part => part).join(", ")]];
 
         if (isPointSource) {
@@ -1407,7 +1262,7 @@ export class LightCurveWidgetStore
 
         const points = this.pointsOf(curve);
         const undetectedCount = points.filter(({isDetected}) => !isDetected).length;
-        const hiddenCount = measured.filter(({element}) => this.hiddenKeys.has(keyOfElement(element))).length;
+        const hiddenCount = measured.filter(({element}) => !this.photometry.isUsed({element})).length;
         const earlyCount = this.shownSamplesOf(curve).length - points.length;
         const missingCount = isLogarithmic ? points.filter(({y}) => y <= 0).length : 0;
         const isOrAre = (count: number) => `${count} ${count === 1 ? "is" : "are"}`;
@@ -1448,10 +1303,10 @@ export class LightCurveWidgetStore
     }
 
     private warningsOf(curve: LightCurve): string[] {
-        const {method, samples, position} = curve;
+        const {method, samples, position} = curve.source;
         const measured = samples.filter(({value}) => value !== undefined);
         const warnings: string[] = [];
-        const warn = (samplesOfWarning: readonly LightCurveSample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, this.timeTextOf)));
+        const warn = (samplesOfWarning: readonly PhotometrySample[], text: (times: string) => string) => samplesOfWarning.length && warnings.push(text(listTimes(samplesOfWarning, this.timeTextOf)));
 
         warn(
             measured.filter(({isOutdated}) => !!isOutdated),
@@ -1462,7 +1317,7 @@ export class LightCurveWidgetStore
             measured.filter(({unit}) => unit !== this.unit),
             times => `${times} not shown, because the unit is another one.`
         );
-        const bandOf = (sample: LightCurveSample) => {
+        const bandOf = (sample: PhotometrySample) => {
             const band = this.bandOf(sample);
             const isUnknown = this.division.mode === BandMode.Automatic ? band?.key === UNKNOWN_BAND : frequencyOf(sample) === undefined;
             return {name: band && this.bands.length > 1 ? `${band.label}${band.unit}` : "", isUnknown};
@@ -1487,36 +1342,36 @@ export class LightCurveWidgetStore
 
     /** The table of a curve, with everything that is needed to know what was measured */
     tableOf(curve: LightCurve): string {
-        const {method} = curve;
+        const {method} = curve.source;
         // A value from before the last change belongs to another region or other settings.
-        const samples = curve.samples.map(sample => (sample.isOutdated ? {element: sample.element, unit: "", problem: "Not measured again yet"} : sample));
-        const isPointSource = method === LightCurveMethod.PointSource;
+        const samples = curve.source.samples.map(sample => (sample.isOutdated ? {element: sample.element, unit: "", problem: "Not measured again yet"} : sample));
+        const isPointSource = method === PhotometryMethod.PointSource;
         const modelValues = new Map(this.bands.flatMap(band => this.fittedValuesOf(curve, band).map(({index, model}): [number, number] => [index, model])));
-        const columns: [string, (sample: LightCurveSample, index: number) => string | number | null | undefined][] = [
+        const columns: [string, (sample: PhotometrySample, index: number) => string | number | null | undefined][] = [
             ["index", (_, index) => index],
             ["image", ({element}) => element.frame.filename],
             ["time_index", ({element}) => element.timeIndex],
             ["time_utc", ({element}) => element.isoUtc],
-            ...((this.hasDates ? [] : [["time_in_file", ({element}) => element.label]]) as [string, (sample: LightCurveSample) => string | undefined][]),
+            ...((this.hasDates ? [] : [["time_in_file", ({element}) => element.label]]) as [string, (sample: PhotometrySample) => string | undefined][]),
             ["mjd_utc", ({element}) => element.mjdUtc],
-            ...((this.isFolded ? [["phase", ({element}) => (element.mjdUtc === undefined ? undefined : this.phaseOf(element.mjdUtc))]] : []) as [string, (sample: LightCurveSample) => number | undefined][]),
+            ...((this.isFolded ? [["phase", ({element}) => (element.mjdUtc === undefined ? undefined : this.phaseOf(element.mjdUtc))]] : []) as [string, (sample: PhotometrySample) => number | undefined][]),
             ["value", ({value}) => value],
             ...((isPointSource
                 ? [
                       ["error", ({error}) => error],
-                      ["calibration_percent", ({element}) => this.calibrationOf(element)],
-                      ["total_error", (sample: LightCurveSample) => this.totalErrorOf(sample)],
+                      ["calibration_percent", ({element}) => this.photometry.calibrationOf(element)],
+                      ["total_error", (sample: PhotometrySample) => this.photometry.totalErrorOf(sample)],
                       ["snr", ({value, error}) => (value !== undefined && error ? value / error : undefined)]
                   ]
-                : []) as [string, (sample: LightCurveSample) => number | undefined][]),
+                : []) as [string, (sample: PhotometrySample) => number | undefined][]),
             ["unit", ({unit}) => unit.replace(/\s/g, "")],
             ...((curve.fit.model
                 ? [
                       ["model", (_, index) => modelValues.get(index)],
                       ["residual", ({value}, index) => (value === undefined || !modelValues.has(index) ? undefined : value - modelValues.get(index)!)]
                   ]
-                : []) as [string, (sample: LightCurveSample, index: number) => number | undefined][]),
-            ["hidden", ({element}) => (this.hiddenKeys.has(keyOfElement(element)) ? 1 : 0)],
+                : []) as [string, (sample: PhotometrySample, index: number) => number | undefined][]),
+            ["hidden", ({element}) => (!this.photometry.isUsed({element}) ? 1 : 0)],
             ["frequency_hz", ({info}) => info?.frequencyHz],
             ["band", sample => (sample.value === undefined ? undefined : this.bandNameOf(sample))],
             ["beam_major_arcsec", ({point}) => point?.beam?.majorAxis],
@@ -1536,11 +1391,11 @@ export class LightCurveWidgetStore
                 : [
                       ["pixels", ({statistics}) => statistics?.validPixelCount],
                       ["pixels_in_region", ({statistics}) => statistics?.regionPixelCount]
-                  ]) as [string, (sample: LightCurveSample) => string | number | null | undefined][]),
+                  ]) as [string, (sample: PhotometrySample) => string | number | null | undefined][]),
             ["problem", ({problem}) => problem]
         ];
         const cell = (value: string | number | null | undefined) => (value == null || value === "" ? "N/A" : `${value}`.replace(/[\t\n]/g, " "));
-        const region = curve.region?.owner.getRegionProperties(curve.region.region.regionId) ?? [];
+        const region = curve.source.region?.owner.getRegionProperties(curve.source.region.region.regionId) ?? [];
         const fits = this.bands.flatMap(band => {
             const result = this.fitOf(curve, band);
             const name = this.bands.length > 1 ? ` of ${band.label}${band.unit}` : "";
@@ -1549,9 +1404,4 @@ export class LightCurveWidgetStore
         const comments = [curve.name, ...this.detailsOf(curve).map(([name, text]) => `${name}: ${text}`), ...region, ...fits, ...this.warningsOf(curve).map(warning => `Warning: ${warning}`)];
         return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...samples.map((sample, index) => columns.map(([, valueOf]) => cell(valueOf(sample, index))).join("\t")), ""].join("\n");
     }
-}
-
-/** Whether a polarization can be negative, such as Stokes V. Then a negative value can be a detection. */
-function isSigned({coordinate, polarizationName}: LightCurve): boolean {
-    return /^(Stokes )?[QUV]$/.test(polarizationName) || /^[QUV]z$/.test(coordinate);
 }

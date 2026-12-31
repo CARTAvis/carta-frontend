@@ -28,7 +28,7 @@ import {
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
 import {ApiService} from "services";
-import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
+import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
@@ -1040,14 +1040,18 @@ export class WorkspaceSnapshotter {
 
         // Name only the images that the workspace saves. A widget that shows another image is saved without its image. On restore, it shows the active image.
         const savedImageIds = new Set([...this.workspace.files, ...(this.workspace.generatedImages ?? []).flatMap(generated => generated.images)].map(image => image.id));
-        const plotWidgets = this.appStore.widgetsStore.savedPlotWidgets({
-            imageIdOf: fileId => {
+        const ids = {
+            imageIdOf: (fileId: number) => {
                 const imageId = this.imageIdOf(this.appStore.getFrame(fileId));
                 return imageId !== undefined && savedImageIds.has(imageId) ? imageId : undefined;
             }
-        });
+        };
+        const plotWidgets = this.appStore.widgetsStore.savedPlotWidgets(ids);
         if (Object.keys(plotWidgets).length > 0) {
             this.workspace.plotWidgets = plotWidgets;
+        }
+        if (this.appStore.widgetsStore.lightCurveWidgets?.size) {
+            this.workspace.photometry = PhotometryStore.Instance.toWorkspace(ids);
         }
         this.captureImageFitting(savedImageIds);
     }
