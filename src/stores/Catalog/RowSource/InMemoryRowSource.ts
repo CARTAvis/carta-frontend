@@ -110,6 +110,14 @@ export class InMemoryRowSource implements CatalogRowSource {
         return indices;
     }
 
+    /** Returns the rows of the query result that the given table rows show, in the order of the query result. */
+    getQueryRows(tableRows: number[]): number[] {
+        return this.getSortedIndices(tableRows)
+            .map(i => this.filterIndexMap[i])
+            .filter(i => i !== undefined)
+            .sort((a, b) => a - b);
+    }
+
     @action setRowLimit(rowLimit: number) {
         this.visibleRowCount = rowLimit;
     }

@@ -46,6 +46,20 @@ export function exportTxtFile(fileName: string, content: string) {
     return null;
 }
 
+/** Downloads a VOTable. The content goes into a blob, because a large catalog does not fit in a data URL. */
+export function exportVotableFile(catalogName: string, content: string[]) {
+    const url = URL.createObjectURL(new Blob(content, {type: "application/x-votable+xml"}));
+
+    const a = document.createElement("a") as HTMLAnchorElement;
+    a.href = url;
+    // The names of VizieR tables contain slashes, such as J/A+A/500/1.
+    a.download = `${getExportFileName(catalogName, "catalog").replace(/[\\/:*?"<>|]/g, "_")}.vot`;
+    a.dispatchEvent(new MouseEvent("click"));
+
+    // Some browsers read the blob only after the click event returns.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 /** The classes of overlays that a screenshot of the app leaves out, such as dialogs, toasts and popovers. */
 const SCREENSHOT_IGNORED_CLASSES = [Classes.PORTAL, Classes.OVERLAY, Classes.TOAST_CONTAINER, Classes.POPOVER];
 
