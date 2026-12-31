@@ -73,8 +73,10 @@ export class LastSessionStore {
     /** The copy that this session came from. It goes when this session has one of its own. */
     private restoredId: string | undefined;
     private hasCopy = false;
+    /** The user knows that the last copy could not be stored. */
+    private isFailureShown = false;
     private isKeeping = false;
-    private saving: Promise<void> | undefined;
+    private saving: Promise<boolean> | undefined;
 
     constructor(
         private readonly appStore: AppStore,
@@ -126,7 +128,7 @@ export class LastSessionStore {
 
     restorePrevious = async () => {
         if (this.previousSession && !this.appStore.isOpenFileDisabled) {
-            await this.restore(this.previousSession);
+            await this.restore(this.previousSession, true);
         }
     };
 
@@ -170,7 +172,10 @@ export class LastSessionStore {
         }
         await this.saving;
         const copy = this.takeCopy();
-        await this.save(copy);
+        // An older copy does not have the last work, so it does not count.
+        if (!(await this.save(copy))) {
+            return undefined;
+        }
         if (this.hasCopy && isWindowClosed) {
             await this.sessions.update(this.id, session => ((session.isClosed = true), true));
         }
@@ -195,16 +200,20 @@ export class LastSessionStore {
         const {previousId, isBrowserReload, namedId} = this.page;
         const free = await this.listUnopened();
         const named = free.find(({id}) => id === namedId);
-        if (named && !this.isInUse) {
-            if (await this.claim(named)) {
+        if (named) {
+            if (!this.isInUse && (await this.claim(named))) {
                 return named;
             }
-            // Its last restore did not finish.
+            // Its last restore did not finish, or a script works here already.
             this.showNotice(named);
             return undefined;
         }
         // A copied tab has the ID of a session that is still open in the other tab.
         const ofTab = free.find(({id}) => id === previousId);
+        if (namedId && !ofTab) {
+            AppToaster.show(WarningToast("The session cannot be opened. It is open in another window, or it does not exist any more."));
+            return undefined;
+        }
         const left = free.filter(({isClosed}) => !isClosed);
 
         const mode = this.appStore.preferenceStore.lastSessionMode;
@@ -251,9 +260,16 @@ export class LastSessionStore {
         });
     }
 
-    private async restore(session: SavedSession): Promise<boolean> {
+    /** @param canReplace - Whether the user has just asked for this session instead of what is open here */
+    private async restore(session: SavedSession, canReplace: boolean = false): Promise<boolean> {
         // The claim stays if the page does not get to the end of the restore. Then the next page asks first.
         await this.sessions.update(session.id, saved => ((saved.claimedBy = this.id), true));
+        if (!canReplace && this.isInUse) {
+            // A script has opened an image in the meantime.
+            await this.release(session);
+            this.showNotice(session);
+            return false;
+        }
         runInAction(() => (this.previousSession = undefined));
         // It is not a workspace of the user, so nothing can be written back to it.
         const isRestored = await this.appStore.restoreSavedSession({...session.workspace, name: "", editable: false});
@@ -262,9 +278,14 @@ export class LastSessionStore {
             this.restoredId = session.id;
         } else {
             // Something is missing, such as a file. Keep the copy for another try.
-            await this.sessions.update(session.id, saved => (delete saved.claimedBy, true));
+            await this.release(session);
         }
         return isRestored;
+    }
+
+    /** Lets another try take the session. */
+    private release({id}: SavedSession): Promise<boolean> {
+        return this.sessions.update(id, session => (delete session.claimedBy, true));
     }
 
     private keepCopies(): void {
@@ -300,16 +321,22 @@ export class LastSessionStore {
         return {id: this.id, owner: this.owner!, time: Date.now(), images: appStore.frames.map(({filename}) => filename), numRegions, workspace};
     }
 
-    private async save(copy: SavedSession | null | undefined): Promise<void> {
+    /** Returns false if the browser could not store the copy. */
+    private async save(copy: SavedSession | null | undefined): Promise<boolean> {
         if (copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
-            return;
+            return true;
         }
         this.saving = this.write(copy);
-        await this.saving;
+        const isSaved = await this.saving;
         this.saving = undefined;
+        if (!isSaved && !this.isFailureShown) {
+            AppToaster.show(WarningToast("The browser could not keep a copy of this session. It may have no room left. Save a workspace to keep your work."));
+        }
+        this.isFailureShown = !isSaved;
+        return isSaved;
     }
 
-    private async write(copy: SavedSession | null): Promise<void> {
+    private async write(copy: SavedSession | null): Promise<boolean> {
         try {
             if (copy) {
                 await this.sessions.put(copy);
@@ -323,8 +350,10 @@ export class LastSessionStore {
                 await this.sessions.remove(this.id);
             }
             this.hasCopy = !!copy;
+            return true;
         } catch (err) {
             console.warn(err);
+            return false;
         }
     }
 }
