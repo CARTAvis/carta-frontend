@@ -338,6 +338,30 @@ describe("PV preview scripting", () => {
         expect(appStore.widgetsStore.addWidget).not.toHaveBeenCalled();
     });
 
+    test("waits for a preview viewer to draw its data", async () => {
+        const session = createSession();
+        const {store, appStore, previewFrames} = session;
+        (appStore as unknown as {waitForImageData: () => Promise<string[]>}).waitForImageData = async () => [];
+        runInAction(() => previewFrames.set(3, observable({frameInfo: {fileInfoExtended: {width: 1, height: 1}}, isUpdatingPreview: true})));
+
+        expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: false, pending: ["pvPreview"]});
+        runInAction(() => (previewFrames.get(3)!.isUpdatingPreview = false));
+        expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: true, pending: []});
+    });
+
+    test("waits to draw until the data of a move of the line is shown", async () => {
+        const session = createSession();
+        const {store, appStore} = session;
+        (appStore as unknown as {waitForImageData: () => Promise<string[]>}).waitForImageData = async () => [];
+        await showPreview(session);
+        moveLine(session);
+
+        expect(await store.waitForDrawn({timeoutMs: 10})).toEqual({isComplete: false, pending: ["pvPreview"]});
+        const drawn = store.waitForDrawn({timeoutMs: 1000});
+        sendData(session);
+        expect(await drawn).toEqual({isComplete: true, pending: []});
+    });
+
     test("keeps the request of a preview with its generator, so that a workspace saves it", async () => {
         const {store, generators, frame} = createSession();
         Object.assign(frame, {requiredChannel: 4, requiredStokes: 0});

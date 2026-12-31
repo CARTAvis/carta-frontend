@@ -1,6 +1,8 @@
 import {Alert} from "@blueprintjs/core";
 import {fireEvent, render, screen} from "@testing-library/react";
 
+import {NoticeLog} from "../Scripting/NoticeLog";
+
 import {AlertStore} from "./AlertStore";
 
 describe("AlertStore keyboard", () => {
@@ -38,5 +40,33 @@ describe("AlertStore keyboard", () => {
         pressEnter(document.body);
 
         await expect(answer).resolves.toBe(true);
+    });
+});
+
+describe("AlertStore for scripts", () => {
+    const store = AlertStore.Instance;
+
+    test("keeps every alert, and opens no dialog when alerts are not shown", async () => {
+        const log = NoticeLog.Instance;
+        const before = log.lastId;
+        store.showAlert("Visible alert", "error");
+        expect(store.isAlertVisible).toBe(true);
+        store.dismissAlert();
+
+        log.areAlertsShown = false;
+        try {
+            store.showAlert("Hidden alert");
+            const answers = [await store.showInteractiveAlert("Continue?"), await store.showRetryAlert("Reconnect?")];
+            expect(store.isAlertVisible).toBe(false);
+            expect(answers).toEqual([false, false]);
+        } finally {
+            log.areAlertsShown = true;
+        }
+        expect(log.since(before).map(notice => [notice.kind, notice.level, notice.text, notice.isShown])).toEqual([
+            ["alert", "error", "Visible alert", true],
+            ["alert", "error", "Hidden alert", false],
+            ["alert", "warning", "Continue?", false],
+            ["alert", "warning", "Reconnect?", false]
+        ]);
     });
 });

@@ -69,3 +69,36 @@ describe("VectorOverlayStore intensity range", () => {
         expect(store.intensityRange).toEqual({min: 0.5, max: 3});
     });
 });
+
+describe("VectorOverlayStore requests", () => {
+    const parameters = {fileId: 1, stokesIntensity: 0, stokesAngle: -1, threshold: NaN};
+
+    test("awaits the data of a new request until its first data comes", () => {
+        const store = new VectorOverlayStore({} as FrameStore);
+        expect(store.isAwaitingData).toBe(false);
+
+        store.setRequested(parameters);
+        expect(store.isAwaitingData).toBe(true);
+        // The answer to an overlay that was cleared before the request.
+        store.setDataReceived({stokesIntensity: -1, stokesAngle: -1});
+        expect(store.isAwaitingData).toBe(true);
+        store.setDataReceived({stokesIntensity: 0, stokesAngle: -1});
+        expect(store.isAwaitingData).toBe(false);
+    });
+
+    test("awaits no data for the same request, because the backend sends none, until the overlay is cleared", () => {
+        const store = new VectorOverlayStore({} as FrameStore);
+        store.setRequested(parameters);
+        store.setDataReceived(parameters);
+
+        store.setRequested({...parameters});
+        expect(store.isAwaitingData).toBe(false);
+        store.setRequested({...parameters, stokesAngle: 0});
+        expect(store.isAwaitingData).toBe(true);
+
+        store.clearRequest();
+        expect(store.isAwaitingData).toBe(false);
+        store.setRequested({...parameters});
+        expect(store.isAwaitingData).toBe(true);
+    });
+});

@@ -109,6 +109,36 @@ describe("CatalogStore.plotImageOverlay", () => {
     });
 });
 
+describe("CatalogStore.isLoadingShownCatalog", () => {
+    const catalogStore = CatalogStore.Instance;
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+        runInAction(() => {
+            catalogStore.catalogProfileStores.clear();
+            catalogStore.catalogImageIds.clear();
+        });
+    });
+
+    test("counts only the catalogs that a shown image draws", () => {
+        const loading = (isLoading: boolean) => ({isLoadingOntoImage: isLoading}) as unknown as CatalogProfileStore;
+        const shownImage = {frameInfo: {fileId: 10}, spatialSiblings: []};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({imageViewConfigStore: {visibleFrames: [shownImage]}} as never);
+        runInAction(() => {
+            catalogStore.catalogProfileStores.set(1, loading(false));
+            catalogStore.catalogProfileStores.set(2, loading(true));
+            catalogStore.catalogImageIds.set(1, 10);
+            // The loading catalog is drawn on an image that no view shows.
+            catalogStore.catalogImageIds.set(2, 11);
+        });
+
+        expect(catalogStore.isLoadingShownCatalog).toBe(false);
+
+        runInAction(() => catalogStore.catalogImageIds.set(2, 10));
+        expect(catalogStore.isLoadingShownCatalog).toBe(true);
+    });
+});
+
 describe("CatalogStore.convertToImageCoordinate", () => {
     const catalogStore = CatalogStore.Instance;
 
