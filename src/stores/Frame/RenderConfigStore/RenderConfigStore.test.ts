@@ -10,7 +10,7 @@ import {ClipRule, FrameScaling} from "enums";
 import {type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 
-import {COLORMAP_SETTINGS, RenderConfigStore} from "./RenderConfigStore";
+import {RenderConfigStore} from "./RenderConfigStore";
 
 const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
@@ -449,9 +449,9 @@ describe("the rule for the clip range", () => {
     });
 });
 
-describe("the table of the colormap settings", () => {
-    const schemaOf = (name: string) => WORKSPACE_SCHEMA.definitions["render-config"].properties[name];
-    const examples: Record<keyof typeof COLORMAP_SETTINGS, unknown> = {
+describe("the settings of the colormap", () => {
+    // Matched images share these settings, and a workspace saves them. Each one has a value that is not its default.
+    const colormapSettings = {
         isInverted: true,
         numSteps: 8,
         customColormapHexStart: "#112233",
@@ -459,9 +459,8 @@ describe("the table of the colormap settings", () => {
         customColormapHexEnd: "#778899",
         customColormapGamma: 2.2
     };
-    // Settings with code of their own, and values that belong to the shown plane or the view. If you add an observable to the store, add it to
-    // the table or here. Then check whether a workspace saves it and matched images share it.
-    const observablesWithOwnCode = [
+    // The other settings, and values that belong to the shown plane or the view.
+    const otherObservables = [
         ["scaling", "alphaLog", "alphaPower", "alphaSinh", "alphaAsinh", "gamma", "bias", "contrast", "isVisible"],
         ["colorMapIndex", "customColormapName"],
         ["clipRule", "isClipRulePending", "clipRegionId", "clipRegionHistogram", "selectedPercentile", "scaleMin", "scaleMax", "stokesIndex"],
@@ -469,37 +468,39 @@ describe("the table of the colormap settings", () => {
         ["previewHistogramMax", "previewHistogramMin"]
     ].flat();
 
-    test("has every observable that has no code of its own", () => {
+    // If this fails for a new observable, add it to one of the lists above. A setting of the colormap belongs to the first one.
+    test("every observable of the store is in one of the lists", () => {
         const renderConfig = createRenderConfig();
         const observables = Object.getOwnPropertyNames(renderConfig).filter(name => isObservableProp(renderConfig, name) && !isComputedProp(renderConfig, name));
 
-        expect(observables.sort()).toEqual([...Object.keys(COLORMAP_SETTINGS), ...observablesWithOwnCode].sort());
+        expect(observables.sort()).toEqual([...Object.keys(colormapSettings), ...otherObservables].sort());
     });
 
-    test.each(Object.entries(COLORMAP_SETTINGS))("accepts for %s what the workspace schema accepts", (name, {savedAs, isValid}) => {
-        const {type, minimum, maximum} = schemaOf(savedAs);
-        const example = examples[name as keyof typeof examples];
-
-        expect(typeof example).toBe(type === "integer" ? "number" : type);
-        expect(isValid(example)).toBe(true);
-        if (type === "integer" || type === "number") {
-            const step = type === "integer" ? 1 : 0.01;
-            expect([minimum - step, minimum, maximum, maximum + step].map(isValid)).toEqual([false, true, true, false]);
-        }
-    });
-
-    test("saves, restores and shares every setting", () => {
+    test("are saved, restored and shared", () => {
         const renderConfig = createRenderConfig();
-        Object.assign(renderConfig, examples);
-        const saved = JSON.parse(JSON.stringify(renderConfig.toConfig()));
-        expect(saved).toMatchObject(Object.fromEntries(Object.entries(COLORMAP_SETTINGS).map(([name, {savedAs}]) => [savedAs, examples[name as keyof typeof examples]])));
+        Object.assign(renderConfig, colormapSettings);
 
         const restored = createRenderConfig();
-        restored.applyConfig(saved);
-        expect(restored).toMatchObject(examples);
+        restored.applyConfig(JSON.parse(JSON.stringify(renderConfig.toConfig())));
+        expect(restored).toMatchObject(colormapSettings);
+
         const matched = createRenderConfig();
         matched.updateFrom(renderConfig);
-        expect(matched).toMatchObject(examples);
+        expect(matched).toMatchObject(colormapSettings);
+    });
+
+    test.each([
+        ["numSteps", 1],
+        ["customColormapGamma", 0.01]
+    ])("%s has the limits of the workspace schema", (name, step) => {
+        const {minimum, maximum} = WORKSPACE_SCHEMA.definitions["render-config"].properties[name];
+        const isRestored = (value: number) => {
+            const renderConfig = createRenderConfig();
+            renderConfig.applyConfig({[name]: value});
+            return renderConfig[name as "numSteps" | "customColormapGamma"] === value;
+        };
+
+        expect([minimum - step, minimum, maximum, maximum + step].map(isRestored)).toEqual([false, true, true, false]);
     });
 
     test("a workspace with wrong colors keeps the ends of the image, and has no middle", () => {

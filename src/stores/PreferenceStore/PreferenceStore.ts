@@ -233,6 +233,10 @@ export class PreferenceStore {
         return this.sessionPreferences.has(key) ? this.sessionPreferences.get(key) : this.preferences.get(key);
     }
 
+    private colormapPreference<Key extends keyof typeof COLORMAP_PREFERENCES>(key: Key): (typeof COLORMAP_PREFERENCES)[Key]["defaultValue"] {
+        return this.valueInEffect(key) ?? COLORMAP_PREFERENCES[key].defaultValue;
+    }
+
     /** Whether some preferences have a value for this session only. */
     @computed get hasSessionPreferences(): boolean {
         return this.sessionPreferences.size > 0;
@@ -473,7 +477,7 @@ export class PreferenceStore {
     }
 
     @computed get colormap(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP].defaultValue;
+        return this.colormapPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP);
     }
 
     /** The colormaps that the menus show first, in the order of the menu */
@@ -540,20 +544,20 @@ export class PreferenceStore {
     };
 
     @computed get isColormapInverted(): boolean {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED].defaultValue;
+        return this.colormapPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED);
     }
 
     @computed get colormapHex(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX].defaultValue;
+        return this.colormapPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX);
     }
 
     @computed get colormapHexStart(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START].defaultValue;
+        return this.colormapPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_START);
     }
 
     /** The color halfway, or an empty text for a custom colormap of two colors */
     @computed get colormapHexMiddle(): string {
-        return this.valueInEffect(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE) ?? COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE].defaultValue;
+        return this.colormapPreference(PreferenceKeys.RENDER_CONFIG_COLORMAP_HEX_MIDDLE);
     }
 
     @computed get colormapGamma(): number {

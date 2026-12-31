@@ -1,5 +1,4 @@
 import {type CARTA} from "carta-protobuf";
-import * as _ from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 import type {ConfigurableStore, WorkspaceRenderConfig} from "models";
 
@@ -38,39 +37,6 @@ function getHistogramRange(histogram: CARTA.Histogram.$Properties | null | undef
     }
     const min = histogram.firstBinCenter - 0.5 * histogram.binWidth;
     return {min, max: min + histogram.bins.length * histogram.binWidth};
-}
-
-/** How a workspace saves a setting of an image. */
-interface SavedSetting<T> {
-    savedAs: keyof WorkspaceRenderConfig;
-    isValid: (value: unknown) => value is T;
-    /** The value for a workspace without a valid one. A workspace leaves this value out. Without `ifMissing`, the image keeps its value. */
-    ifMissing?: T;
-}
-
-/**
- * The settings of the colormap that need no code of their own. Matched images share them, and a workspace saves them. A new one needs a line
- * here, an observable, and a field in `WorkspaceRenderConfig` and in the workspace schema.
- */
-export const COLORMAP_SETTINGS = {
-    isInverted: {savedAs: "inverted", isValid: _.isBoolean},
-    numSteps: {savedAs: "numSteps", isValid: isNumSteps, ifMissing: 0},
-    customColormapHexStart: {savedAs: "customColormapHexStart", isValid: isColor},
-    customColormapHexMiddle: {savedAs: "customColormapHexMiddle", isValid: isColor, ifMissing: ""},
-    customColormapHexEnd: {savedAs: "customColormapHexEnd", isValid: isColor},
-    customColormapGamma: {savedAs: "customColormapGamma", isValid: isColormapGamma, ifMissing: 1}
-} satisfies {[Name in keyof RenderConfigStore]?: SavedSetting<RenderConfigStore[Name]>};
-
-type ColormapSettings = Pick<RenderConfigStore, keyof typeof COLORMAP_SETTINGS>;
-const COLORMAP_SETTING_ENTRIES = Object.entries(COLORMAP_SETTINGS) as [keyof ColormapSettings, SavedSetting<unknown>][];
-
-function readColormapSettings(config: WorkspaceRenderConfig): Partial<ColormapSettings> {
-    const values = COLORMAP_SETTING_ENTRIES.map(([name, {savedAs, isValid, ifMissing}]) => [name, isValid(config[savedAs]) ? config[savedAs] : ifMissing]);
-    return Object.fromEntries(values.filter(([, value]) => value !== undefined));
-}
-
-function saveColormapSettings(settings: ColormapSettings): Partial<WorkspaceRenderConfig> {
-    return Object.fromEntries(COLORMAP_SETTING_ENTRIES.map(([name, {savedAs, ifMissing}]) => [savedAs, settings[name] === ifMissing ? undefined : settings[name]]));
 }
 
 export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfig> {
@@ -829,8 +795,13 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.isClipRulePending = false;
         this.selectedPercentile[this.stokesIndex] = -1;
         this.colorMapIndex = other.colorMapIndex;
+        this.customColormapHexEnd = other.customColormapHexEnd;
+        this.customColormapHexStart = other.customColormapHexStart;
+        this.customColormapHexMiddle = other.customColormapHexMiddle;
+        this.customColormapGamma = other.customColormapGamma;
         this.customColormapName = other.customColormapName;
-        Object.assign(this, _.pick(other, Object.keys(COLORMAP_SETTINGS)));
+        this.isInverted = other.isInverted;
+        this.numSteps = other.numSteps;
     };
 
     @action applyConfig = (config: WorkspaceRenderConfig) => {
@@ -840,8 +811,12 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         if (config.colorMap) {
             this.setColorMap(config.colorMap);
         }
+        this.customColormapHexStart = isColor(config.customColormapHexStart) ? config.customColormapHexStart : this.customColormapHexStart;
+        this.customColormapHexEnd = isColor(config.customColormapHexEnd) ? config.customColormapHexEnd : this.customColormapHexEnd;
         this.customColormapName = undefined;
-        Object.assign(this, readColormapSettings(config));
+        // A workspace leaves these out for a colormap of two colors with normal midtones.
+        this.customColormapHexMiddle = isColor(config.customColormapHexMiddle) ? config.customColormapHexMiddle : "";
+        this.customColormapGamma = isColormapGamma(config.customColormapGamma) ? config.customColormapGamma : 1;
         this.bias = config.bias ?? this.bias;
         this.contrast = config.contrast ?? this.contrast;
         this.gamma = sanitizeScalingParameter(FrameScaling.GAMMA, config.gamma ?? this.gamma, this.gamma);
@@ -849,6 +824,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.alphaPower = sanitizeScalingParameter(FrameScaling.POWER, config.alphaPower ?? this.alphaPower, this.alphaPower);
         this.alphaSinh = sanitizeScalingParameter(FrameScaling.SINH, config.alphaSinh ?? this.alphaSinh, this.alphaSinh);
         this.alphaAsinh = sanitizeScalingParameter(FrameScaling.ASINH, config.alphaAsinh ?? this.alphaAsinh, this.alphaAsinh);
+        this.isInverted = config.inverted ?? this.isInverted;
+        this.numSteps = isNumSteps(config.numSteps) ? config.numSteps : 0;
         this.isVisible = config.visible ?? this.isVisible;
         this.scaleMin = config.scaleMin ?? this.scaleMin;
         this.scaleMax = config.scaleMax ?? this.scaleMax;
@@ -924,7 +901,10 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         return {
             scaling: this.scaling,
             colorMap: this.colorMap,
-            ...saveColormapSettings(this),
+            customColormapHexStart: this.customColormapHexStart,
+            customColormapHexEnd: this.customColormapHexEnd,
+            customColormapHexMiddle: this.customColormapHexMiddle || undefined,
+            customColormapGamma: this.customColormapGamma === 1 ? undefined : this.customColormapGamma,
             bias: this.bias,
             contrast: this.contrast,
             gamma: this.gamma,
@@ -932,6 +912,8 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
             alphaPower: this.alphaPower,
             alphaSinh: this.alphaSinh,
             alphaAsinh: this.alphaAsinh,
+            inverted: this.isInverted,
+            numSteps: this.numSteps || undefined,
             useCubeHistogram: this.isUsingCubeHistogram,
             useCubeHistogramContours: this.isUsingCubeHistogramContours,
             selectedPercentile: this.selectedPercentile,
