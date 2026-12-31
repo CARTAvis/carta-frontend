@@ -2532,6 +2532,41 @@ describe("FrameStore.show", () => {
         expect(frame.shown?.histogram?.bins).toEqual([3, 4]);
     });
 
+    test("keeps the shared range of matched images when one of them goes to another Stokes", () => {
+        const [reference, matched] = [createFrame(), createFrame()];
+        const rangesOf = () => [reference, matched].map(({renderConfig}) => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal]);
+        [reference, matched].forEach(frame => frame.show({channel: 0, stokes: 0, histogram}));
+        // A range from before the match does not come back.
+        matched.show({channel: 0, stokes: 1, histogram});
+        matched.renderConfig.setCustomScale(7, 8);
+        matched.show({channel: 0, stokes: 0, histogram});
+        matched.setRasterScalingReference(reference);
+        reference.renderConfig.setCustomScale(-3, 5);
+        matched.show({channel: 0, stokes: 1, histogram});
+        expect(rangesOf()).toEqual([
+            [-3, 5],
+            [-3, 5]
+        ]);
+        // Neither does a percentile overwrite the range of the user.
+        reference.show({channel: 0, stokes: 1, histogram});
+        expect(rangesOf()).toEqual([
+            [-3, 5],
+            [-3, 5]
+        ]);
+        // The percentile of the group follows the plane, as it does from channel to channel.
+        reference.renderConfig.setPercentileRank(100);
+        reference.show({channel: 0, stokes: 0, histogram: {...histogram, firstBinCenter: 10.5}});
+        expect(rangesOf()).toEqual([
+            [10, 12],
+            [10, 12]
+        ]);
+        // An image of its own keeps a range for each Stokes.
+        matched.clearRasterScalingReference();
+        matched.renderConfig.setCustomScale(1, 2);
+        matched.show({channel: 0, stokes: 0, histogram});
+        expect(rangesOf()[1]).not.toEqual([1, 2]);
+    });
+
     test("does not keep the histogram of the last plane for one that could not be read, or for another place", () => {
         const frame = createFrame();
         frame.show({channel: 1, stokes: 0, histogram});
