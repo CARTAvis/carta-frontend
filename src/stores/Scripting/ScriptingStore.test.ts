@@ -880,12 +880,26 @@ describe("ScriptingStore", () => {
             expect(store.alerts({afterId: first.lastId - 1}).notices.map(notice => notice.text)).toEqual(["Region outside the image"]);
         });
 
+        test("look at the notices without a change to what the next call returns", () => {
+            const {store} = createSession();
+            const log = NoticeLog.Instance;
+            const {lastId} = store.alerts();
+            log.add("alert", "error", "first");
+            log.add("alert", "error", "second");
+            expect(store.alerts({peek: true}).notices.map(notice => notice.text)).toEqual(["first", "second"]);
+            expect(store.alerts({peek: true, afterId: lastId + 1}).notices.map(notice => notice.text)).toEqual(["second"]);
+            expect(store.alerts().notices.map(notice => notice.text)).toEqual(["first", "second"]);
+            expect(store.alerts({peek: true}).notices).toEqual([]);
+        });
+
         test("turn alert dialogs off and on", () => {
             const {store} = createSession();
             store.setAlertsShown(false);
             expect(NoticeLog.Instance.areAlertsShown).toBe(false);
+            expect(store.getAlertsShown()).toBe(false);
             store.setAlertsShown(true);
             expect(NoticeLog.Instance.areAlertsShown).toBe(true);
+            expect(store.getAlertsShown()).toBe(true);
         });
 
         test("report what the view still waits for when the wait times out", async () => {
