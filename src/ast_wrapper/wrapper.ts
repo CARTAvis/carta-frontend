@@ -1,6 +1,7 @@
 import * as Ast from "starlink-ast";
 
 import {CanvasGrf} from "./canvasGrf";
+import {withoutHour24} from "./midnight";
 
 export {fonts, setColor, setColors} from "./canvasGrf";
 
@@ -339,7 +340,7 @@ export function geodesicDistance(frameSet: FrameSet, x1: number, y1: number, x2:
 }
 
 export function format(frameSet: FrameSet, axis: number, value: number): string {
-    return attempt(() => frameSet?.format(axis, value) ?? null, null)!;
+    return attempt(() => (frameSet ? withoutHour24(frameSet.format(axis, value)) : null), null)!;
 }
 
 export function copy<T extends AstObject>(object: T): T {
@@ -545,7 +546,7 @@ export function formatMJDToDate(mjd: number, timeScale: string, digits: number):
             scoped(keep => {
                 const timeFrame = keep(makeTimeFrame(timeScale));
                 timeFrame.set(`Format(1)=iso.${Math.min(Math.max(Math.trunc(digits), 0), 9)}T`);
-                return timeFrame.format(1, mjd);
+                return withoutHour24(timeFrame.format(1, mjd));
             }),
         null
     )!;

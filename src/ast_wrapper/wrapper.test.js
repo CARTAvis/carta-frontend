@@ -1,5 +1,6 @@
 import {Frame, Mapping, toNative} from "starlink-ast";
 
+import {withoutHour24} from "./midnight";
 import {loadAst, readCards} from "./readCards.testUtils";
 import * as AST from "./wrapper";
 
@@ -11,6 +12,27 @@ test("parseDateToMJD accepts a real UTC leap second", () => {
 
     expect(Number.isFinite(leapSecondMjd)).toBe(true);
     expect(leapSecondMjd).toEqual(followingMidnightMjd);
+});
+
+test.each([
+    ["2026-12-31T00:00:00", 0, "2026-12-31T00:00:00"],
+    ["2027-01-01T00:00:00", 3, "2027-01-01T00:00:00.000"],
+    ["2028-02-29T00:00:00", 0, "2028-02-29T00:00:00"],
+    // The day before has a leap second.
+    ["2017-01-01T00:00:00", 0, "2017-01-01T00:00:00"]
+])("a time just before %s is not at the hour 24 of the day before", (midnight, digits, expected) => {
+    const mjd = AST.parseDateToMJD(midnight, "UTC") - 1e-10;
+    expect(AST.formatMJDToDate(mjd, "UTC", digits)).toBe(expected);
+    const frame = Frame.time(`System=MJD,TimeScale=UTC,Format(1)=iso.${digits}`);
+    // This shows that the package still needs the correction.
+    expect(frame.format(1, mjd)).toContain("24:00:00");
+    expect(AST.format(frame, 1, mjd)).toBe(expected.replace("T", " "));
+    frame.free?.();
+});
+
+test("only complete dates at the hour 24 are changed", () => {
+    expect(["24:00:00", "2026-12-30T24:00:01", "a 2026-12-30T24:00:00.fits", "2026-12-30T23:59:59", ""].map(withoutHour24)).toEqual(["24:00:00", "2026-12-30T24:00:01", "a 2026-12-30T24:00:00.fits", "2026-12-30T23:59:59", ""]);
+    expect(withoutHour24("  99-12-31 24:00:00.00")).toBe("  100-01-01 00:00:00.00");
 });
 
 test("parseDateToMJD preserves fractional leap-second precision", () => {

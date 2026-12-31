@@ -1,5 +1,7 @@
 import type {Grf, GrfAttr, GrfPrimitive, TextBox} from "starlink-ast";
 
+import {withoutHour24} from "./midnight";
+
 /** The canvas styles that the indices of the AST attributes `Font` and `Colour` name. */
 const FONTS: string[] = ["sans-serif", "times", "arial", "palatino", "courier new"].flatMap(family => [`{size} ${family}`, `italic {size} ${family}`, `bold {size} ${family}`, `bold italic {size} ${family}`]);
 
@@ -94,13 +96,13 @@ export class CanvasGrf implements Grf {
         const vertical: Record<string, CanvasTextBaseline> = {T: "top", C: "middle", B: "bottom"};
         this.context.textAlign = horizontal[just[1]] ?? "center";
         this.context.textBaseline = vertical[just[0]] ?? "middle";
-        this.fillText(text, x, y, Math.atan2(-upx, upy));
+        this.fillText(withoutHour24(text), x, y, Math.atan2(-upx, upy));
     }
 
     textExtent(text: string, x: number, y: number, just: string, upx: number, upy: number): TextBox {
         this.applyFont("text");
         const height = this.textHeight;
-        const width = this.context.measureText(text).width;
+        const width = this.context.measureText(withoutHour24(text)).width;
         const left = just[1] === "L" ? 0 : just[1] === "R" ? -width : -width / 2;
         const bottom = just[0] === "B" ? 0 : just[0] === "T" ? -height : -height / 2;
         const angle = Math.atan2(-upx, upy);
