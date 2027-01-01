@@ -16,7 +16,15 @@ const WORKSPACE_SCHEMA = closedSchema(require("carta-schemas/workspace_schema_10
 function createFrame(fileId: number, overrides: Record<string, any> = {}) {
     return {
         id: fileId,
-        frameInfo: {fileId, directory: "/data", hdu: "", fileInfo: {name: `image${fileId}.fits`}, lelExpr: undefined, generated: false},
+        frameInfo: {
+            fileId,
+            directory: "/data",
+            hdu: "",
+            fileInfo: {name: `image${fileId}.fits`, size: 100, date: 5},
+            fileInfoExtended: {width: 30, height: 20, depth: 4, stokes: 2, description: {unit: "K"}},
+            lelExpr: undefined,
+            generated: false
+        },
         stokesFiles: undefined,
         center: {x: 10, y: 20},
         zoomLevel: 2,
@@ -1087,10 +1095,11 @@ describe("WorkspaceSnapshotter", () => {
 
             expect(issues).toEqual([]);
             const [, ...closedFiles] = workspace.files;
+            const contents = {width: 30, height: 20, depth: 4, stokes: 2, unit: "K", fileSize: 100, date: 5};
             const idOf = (name: string) => closedFiles.find(({source}) => source?.type === "file" && source.filename === name)?.id;
             expect(closedFiles).toEqual([
-                {id: expect.any(Number), closed: true, aipsBeamSupport: true, source: expect.objectContaining({filename: "image8.fits"})},
-                {id: expect.any(Number), closed: true, source: expect.objectContaining({filename: "image9.fits"})}
+                {id: expect.any(Number), closed: true, aipsBeamSupport: true, contents, source: expect.objectContaining({filename: "image8.fits"})},
+                {id: expect.any(Number), closed: true, contents, source: expect.objectContaining({filename: "image9.fits"})}
             ]);
             const [made, fitted] = workspace.generatedImages!;
             expect(made.request).toEqual(

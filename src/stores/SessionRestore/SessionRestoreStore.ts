@@ -1,4 +1,4 @@
-import {CARTA} from "carta-protobuf";
+import {type CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
 import {action, makeObservable, observable, runInAction} from "mobx";
 
@@ -6,7 +6,7 @@ import {ConnectionStatus, WorkspaceItemKind} from "enums";
 import {type AbstractCatalogProfileStore, MOMENT_TEXT} from "models";
 import {IsCancelledRequest} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
-import {type FrameStore, type ImageGenerationRequest} from "stores/Frame";
+import {type FrameStore, hasOtherSize, type ImageGenerationRequest, isOtherFile} from "stores/Frame";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice, type WorkspaceRecoveryItem, WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoveryStore";
 
 /** An image or a catalog that could not be restored, and why. */
@@ -23,18 +23,6 @@ function nameOf(frame: FrameStore): string {
 
 function reasonOf(error: unknown): string {
     return IsCancelledRequest(error) ? CANCELLED_REASON : error instanceof Error ? error.message : `${error}`;
-}
-
-interface FileVersion {
-    type?: number | null;
-    size?: unknown;
-    date?: unknown;
-}
-
-/** Whether a file is not the same as before. One that has the same size and date is. The size of a Zarr image is an estimate, so only its date counts. */
-function isOtherFile(before: FileVersion | null | undefined, now: FileVersion | null | undefined): boolean {
-    const hasOtherSize = now?.type !== CARTA.FileType.ZARR && Number(before?.size ?? 0) !== Number(now?.size ?? 0);
-    return hasOtherSize || Number(before?.date ?? 0) !== Number(now?.date ?? 0);
 }
 
 /** The images that a generated image was made from: its source, and the image that its region is on. */
@@ -384,7 +372,7 @@ class SessionRestoreRound {
             }
             throw new Error(reason);
         };
-        if (now && (["width", "height", "depth", "stokes"] as const).some(size => now[size] !== before[size])) {
+        if (now && hasOtherSize(before, now)) {
             refuse(location ? `${location.filename} has another size` : "the file has another size now");
         }
         if (frameInfo.lelExpr) {

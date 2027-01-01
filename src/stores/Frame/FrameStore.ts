@@ -3534,7 +3534,8 @@ export class FrameStore {
         if (stokes < 0) {
             stokes += this.frameInfo.fileInfoExtended.stokes;
         }
-        if (stokes >= this.frameInfo.fileInfoExtended.stokes && !COMPUTED_POLARIZATIONS.get(stokes)) {
+        const isComputed = COMPUTED_POLARIZATIONS.has(stokes) && this.polarizations.includes(stokes);
+        if (stokes < 0 || (stokes >= this.frameInfo.fileInfoExtended.stokes && !isComputed)) {
             stokes = 0;
         }
 

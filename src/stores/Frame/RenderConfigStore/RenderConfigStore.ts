@@ -866,9 +866,11 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.isInverted = config.inverted ?? this.isInverted;
         this.numSteps = isNumSteps(config.numSteps) ? config.numSteps : 0;
         this.isVisible = config.visible ?? this.isVisible;
-        this.scaleMin = config.scaleMin ?? this.scaleMin;
-        this.scaleMax = config.scaleMax ?? this.scaleMax;
-        this.selectedPercentile = config.selectedPercentile ?? this.selectedPercentile;
+        // Another image can have another number of polarizations. Those without a saved range keep that of a new image.
+        const savedOrOwn = (saved: number[] | undefined, own: number[]) => own.map((value, stokesIndex) => saved?.[stokesIndex] ?? value);
+        this.scaleMin = savedOrOwn(config.scaleMin, this.scaleMin);
+        this.scaleMax = savedOrOwn(config.scaleMax, this.scaleMax);
+        this.selectedPercentile = savedOrOwn(config.selectedPercentile, this.selectedPercentile);
         this.clipRule = isClipRule(config.clipRule) && !this.frame.frameInfo?.preview ? config.clipRule : null;
         this.isClipRulePending = !!this.clipRule;
         this.beforeClipRule = undefined;

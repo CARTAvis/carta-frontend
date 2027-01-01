@@ -629,6 +629,11 @@ export function transform3DPointArrays(mapping: Mapping, xIn: Float64Array, yIn:
     return {x, y, z};
 }
 
+/** Converts the values of a mapping with one axis. */
+export function transformValues(mapping: Mapping, values: Float64Array): Float64Array {
+    return attempt(() => mapping.tran([values])[0], new Float64Array(values.length).fill(NaN));
+}
+
 export function transformPoint(mapping: Mapping, x: number, y: number, isForward: boolean = true): Point {
     const [xOut, yOut] = attempt(() => mapping.tranPoint([x, y], isForward), [NaN, NaN]);
     return {x: xOut, y: yOut};

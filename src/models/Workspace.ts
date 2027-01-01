@@ -442,6 +442,29 @@ export interface WorkspaceAxisPosition {
     index: number;
 }
 
+/** What an image had when the workspace was saved. What is not known is left out. */
+export interface WorkspaceImageContents {
+    width?: number;
+    height?: number;
+    /** The number of channels */
+    depth?: number;
+    /** The number of polarizations in the file */
+    stokes?: number;
+    /** As the file has it. Empty if it has none */
+    unit?: string;
+    /** In bytes */
+    fileSize?: number;
+    /** When the file was last changed, in seconds since 1970-01-01 UTC */
+    date?: number;
+    /**
+     * The ICRS longitude and latitude, in degrees, of the centers of the first pixel, the last pixel, and the last pixel of the first
+     * row. Null outside the sky. Left out for an image without sky coordinates.
+     */
+    skyPositions?: (number[] | null)[];
+    /** The coordinates of the first and the last channel, in the type and the unit of the file */
+    spectralRange?: {first: number; last: number; type?: string; unit: string};
+}
+
 export interface WorkspaceFile {
     id: number;
     source?: WorkspaceImageSource;
@@ -499,6 +522,8 @@ export interface WorkspaceFile {
      * not save, so only their order matters. Left out by a workspace saved before it kept the place.
      */
     imageListIndex?: number;
+    /** What the file had. Another image can have its name when the workspace opens. Left out by earlier versions, and for a generated image. */
+    contents?: WorkspaceImageContents;
     /** Whether the backend opened the image with AIPS beam support. Left out for an image that is not opened from a file, and by an older workspace. */
     aipsBeamSupport?: boolean;
     /** The result of the last image fitting of the image. Left out when the image has no result. */

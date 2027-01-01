@@ -4,6 +4,7 @@ export * from "./ColorbarStore/ColorbarStore";
 export * from "./ContourStore/ContourConfigStore";
 export * from "./ContourStore/ContourStore";
 export * from "./FrameStore";
+export * from "./imageContents";
 export * from "./ImageMask/imageMask";
 export * from "./imageOverlayRules";
 export * from "./MapLines/MapLines";

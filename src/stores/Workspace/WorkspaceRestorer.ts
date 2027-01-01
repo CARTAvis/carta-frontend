@@ -1,5 +1,5 @@
 import {CARTA} from "carta-protobuf";
-import {isEqual} from "lodash";
+import {isEqual, omit} from "lodash";
 import {autorun, comparer, observable, reaction, runInAction} from "mobx";
 
 import {
@@ -28,6 +28,7 @@ import {
     WorkspaceItemKind
 } from "enums";
 import {
+    COMPUTED_POLARIZATIONS,
     describeCatalogSource,
     describeImageSource,
     FULL_POLARIZATIONS,
@@ -82,9 +83,12 @@ import {restoreChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {
     type AxisPositions,
     BEAM_SETTING_RULES,
+    describeOtherImage,
     type FrameStore,
     getWorkspaceAnnotationStyles,
+    imageContentsOf,
     type ImageMask,
+    isFileChanged,
     LINE_REGION_SAMPLE_WIDTH_MAX,
     LINE_REGION_SAMPLE_WIDTH_MIN,
     maskProblemOf,
@@ -280,6 +284,34 @@ function masksOf(saved: WorkspaceMask[], frame: FrameStore): ImageMask[] {
  * owns it: a frame's own config stores, a catalog's profile store for its table and query, and its
  * display store for how it is drawn.
  */
+/** What a workspace saves of an image in its pixels, its channels, its coordinates or its unit */
+const PLACE_FIELDS = [
+    "center",
+    "zoomLevel",
+    "axisZoomLevel",
+    "zoomAxis",
+    "channel",
+    "stokes",
+    "animationChannelRange",
+    "offsetCoordinates",
+    "regionsSet",
+    "masks",
+    "axisPositions",
+    "fitResult",
+    "intensityUnit",
+    "spectralCoordinate",
+    "spectralCoordinateSecondary",
+    "spectralSystem",
+    "restFrequency",
+    "restFrame",
+    "contourConfig",
+    "vectorOverlayConfig",
+    "unappliedContourConfig",
+    "unappliedVectorOverlayConfig"
+] as const;
+const RANGE_FIELDS = ["scaleMin", "scaleMax", "selectedPercentile", "clipRule", "clipRegionId", "useCubeHistogram", "useCubeHistogramContours"];
+const PLOT_PLACE_FIELDS = ["minX", "maxX", "minY", "maxY", "pixelBounds", "ranges", "channelRange", "channelUnit", "fitting"];
+
 export class WorkspaceRestorer implements WorkspaceIdReader {
     /**
      * The number of workspace loads that have started. A later load uses it to take over from an
@@ -1374,14 +1406,88 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         if (state.isRepointed && source?.type === "file") {
             this.repointed.images.set(fileInfo.id, {from: fileInfo.source, to: source});
         }
+        this.checkContents(fileInfo, frame, describeImageSource(source));
         this.adoptImage(fileInfo, frame);
         yield* this.restoreAxisPositions(fileInfo, frame);
         yield* this.restoreMasks([fileInfo]);
         return "done";
     }
 
-    /** The images whose file does not have the saved axes any more, so that they show the usual ones */
-    private readonly imagesWithOtherAxes = new Set<number>();
+    /** The images that do not have the saved pixels any more, with what they have instead, such as "another size" */
+    private readonly otherImages = new Map<number, string>();
+
+    /** Compares an image with what the workspace saved about it. Another image can have the same name now. */
+    private checkContents(fileInfo: WorkspaceFile, frame: FrameStore, name: string): void {
+        // The pixels of the other axes are already left out.
+        if (!fileInfo.contents || typeof fileInfo.contents !== "object" || this.otherImages.has(fileInfo.id)) {
+            return;
+        }
+        const contents = imageContentsOf(frame);
+        const difference = describeOtherImage(fileInfo.contents, contents);
+        if (difference) {
+            this.leaveOutPlaces(fileInfo, difference);
+            this.report(
+                WorkspaceItemKind.Image,
+                name,
+                `${name} is another image than the one that the workspace was saved with: it has ${difference}. Its regions, position, channel, polarization, masks, value ranges, contours and vector overlay were left out`
+            );
+        } else if (isFileChanged(fileInfo.contents, contents)) {
+            this.report(WorkspaceItemKind.Image, name, `The file ${name} has changed since the workspace was saved. All that was saved for it is shown on it`);
+        }
+    }
+
+    /** Leaves out what belongs to the pixels, the coordinates or the unit of an image that is not the saved one any more. */
+    private leaveOutPlaces(fileInfo: WorkspaceFile, difference: string): void {
+        const {id} = fileInfo;
+        this.otherImages.set(id, difference);
+        PLACE_FIELDS.forEach(field => delete fileInfo[field]);
+        if (fileInfo.renderConfig) {
+            // As for a new image
+            fileInfo.renderConfig = {...omit(fileInfo.renderConfig, RANGE_FIELDS), clipRule: this.appStore.preferenceStore?.clipRule ?? undefined} as WorkspaceFile["renderConfig"];
+        }
+        // The rest of the workspace also has places on it. What names no image belongs to the one in front.
+        const {workspace} = this;
+        const isFront = workspace.selectedFile === id;
+        const isOn = (imageId: unknown) => imageId === id || (isFront && imageId === undefined);
+        if (isFront) {
+            delete workspace.cursor?.position;
+            delete workspace.channelMap?.startChannel;
+            delete workspace.onlineCatalogQuery;
+        }
+        for (const dialog of ["contour", "vectorOverlay"] as const) {
+            if (workspace.dialogSettings?.[dialog]?.imageId === id) {
+                delete workspace.dialogSettings[dialog];
+            }
+        }
+        if (isOn(workspace.imageFitting?.imageId)) {
+            delete workspace.imageFitting;
+        }
+        if (Array.isArray(workspace.photometry?.unusedTimes)) {
+            workspace.photometry.unusedTimes = workspace.photometry.unusedTimes.filter(time => time?.imageId !== id);
+        }
+        for (const config of Object.values(workspace.plotWidgets ?? {})) {
+            // A light curve has the times of many images, and a line query has no image.
+            if (!config || typeof config !== "object" || config.type === "light-curve" || config.type === "spectral-line-query") {
+                continue;
+            }
+            const {imageId, imageIds} = config as {imageId?: unknown; imageIds?: unknown};
+            if (isOn(imageId) || (Array.isArray(imageIds) && imageIds.includes(id))) {
+                PLOT_PLACE_FIELDS.forEach(field => delete (config as unknown as Record<string, unknown>)[field]);
+                if (config.type === "spectral-profiler" && config.moments) {
+                    config.moments = omit(config.moments, ["channelRange", "channelUnit", "maskRange", "maskUnit"]) as typeof config.moments;
+                }
+            }
+            if (config.type === "pv-generator") {
+                if (config.channelRangeImageId === id) {
+                    delete config.channelRange;
+                }
+                if (config.preview && isOn(config.preview.request?.imageId ?? imageId)) {
+                    delete config.preview;
+                    this.report(WorkspaceItemKind.PlotWidget, "PV Preview", `The PV preview of ${this.nameOf(fileInfo)} was not made, because the image has ${difference} now`);
+                }
+            }
+        }
+    }
 
     /** Opens an image with its saved axes, or with the usual ones if the file does not have them any more. */
     private *openWithAxes(fileInfo: WorkspaceFile, source: WorkspaceImageSource): Generator<Promise<unknown>, FrameStore | undefined, any> {
@@ -1410,13 +1516,13 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             throw failure ?? error;
         }
         if (frame) {
-            this.imagesWithOtherAxes.add(fileInfo.id);
-            // These are in the pixels and the channels of the saved axes.
-            for (const field of ["center", "zoomLevel", "axisZoomLevel", "zoomAxis", "channel", "animationChannelRange", "offsetCoordinates", "regionsSet", "axisPositions"] as const) {
-                delete fileInfo[field];
-            }
+            this.leaveOutPlaces(fileInfo, "other axes");
             const name = describeImageSource(source);
-            this.report(WorkspaceItemKind.Image, name, `${name} does not have the axes any more that the workspace saved for it, so it shows its usual ones. Its regions, zoom and channel were left out`);
+            this.report(
+                WorkspaceItemKind.Image,
+                name,
+                `${name} does not have the axes any more that the workspace saved for it, so it shows its usual ones. Its regions, position, channel, polarization, masks, value ranges, contours and vector overlay were left out`
+            );
         }
         return frame;
     }
@@ -1666,6 +1772,11 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         WorkspaceIdRegistry.Instance.adopt(WorkspaceItemKind.Image, frame.frameInfo.fileId, fileInfo.id);
 
         frame.setChannels(fileInfo.channel ?? 0, fileInfo.stokes ?? 0, false);
+        const computed = COMPUTED_POLARIZATIONS.get(fileInfo.stokes ?? 0);
+        if (computed && frame.requiredStokes !== fileInfo.stokes) {
+            const imageName = this.nameOf(fileInfo);
+            this.report(WorkspaceItemKind.Image, imageName, `${imageName} has no polarization ${computed}, so it shows its first one`);
+        }
 
         // Set the references before any image is matched against them. Skip the color blending
         // check: it is async, so the reference would change only after the images that wait for it
@@ -2048,8 +2159,9 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             }
             return [];
         }
-        if (this.imagesWithOtherAxes.has(request.sourceImageId)) {
-            const reason = "the image it is made from shows other axes now";
+        const difference = this.otherImages.get(request.sourceImageId) ?? this.otherImages.get(request.regionShape?.imageId ?? request.sourceImageId);
+        if (difference) {
+            const reason = `the image it is made from has ${difference} now`;
             this.report(WorkspaceItemKind.GeneratedImage, subject, `Could not make ${subject}: ${reason}`, WorkspaceIssueOutcome.Failed, {...details, reason});
             return [];
         }
@@ -3595,7 +3707,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         // A matched image follows the zoom of its reference image, so only the other images are scaled.
         for (const workspaceFileId of this.frameIds.keys()) {
             const restored = this.frameOf(workspaceFileId);
-            if (!restored || restored.spatialReference) {
+            // Another image than the saved one did not get the saved zoom.
+            if (!restored || restored.spatialReference || this.otherImages.has(workspaceFileId)) {
                 continue;
             }
             const pixelRatio = this.zoomPixelRatios.get(workspaceFileId) ?? this.appStore.devicePixelRatio;

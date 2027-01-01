@@ -181,6 +181,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed regions on images without coordinates not being rotatable, and losing their rotation when they are imported.
 * Fixed the message when images cannot be matched spatially, which did not say that the pixels of an image are not square ([carta#160](https://github.com/CARTAvis/carta/issues/160), [carta#170](https://github.com/CARTAvis/carta/issues/170) and [carta#212](https://github.com/CARTAvis/carta/issues/212)).
 * Fixed catalog sources without a size being drawn on Windows.
+* Fixed the regions, channel, masks, value ranges and other settings of an image being put on another image that has its name now, when a workspace is opened. They are left out if the size, the coordinates or the unit is another one, and the report says so. It also says when a file was written again.
+* Fixed an image showing nothing when a workspace is opened with a computed polarization that the image does not have.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
 * Fixed a custom color of a workspace that is not a color becoming black. It is left out now.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.

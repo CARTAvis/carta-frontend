@@ -2455,9 +2455,83 @@ describe("WorkspaceRestorer", () => {
                 const problems = await restore(createWorkspace({files: [{...saved, axes: {x: 2, y: 5}, axisPositions: [{axis: 3, index: 1}]}]}));
                 expect(axesOf()).toEqual([{x: 2, y: 5}, undefined]);
                 expect(setAxisPositions).not.toHaveBeenCalled();
-                expect(problems).toEqual(["image.fits does not have the axes any more that the workspace saved for it, so it shows its usual ones. Its regions, zoom and channel were left out"]);
+                expect(problems).toEqual([
+                    "image.fits does not have the axes any more that the workspace saved for it, so it shows its usual ones. Its regions, position, channel, polarization, masks, value ranges, contours and vector overlay were left out"
+                ]);
                 expect([appStore.frames[0].center, appStore.frames[0].zoomLevel]).toEqual([{x: 0, y: 0}, 1]);
                 expect(appStore.frames[0].setChannels).toHaveBeenCalledWith(0, 0, false);
+            });
+        });
+
+        describe("when another image has the name", () => {
+            const mask = {stokes: 0, max: 9, hides: "outside" as const};
+            // The mock images have these sizes.
+            const contents = {width: 100, height: 100, unit: "Jy/beam", fileSize: 100, date: 5};
+            const saved = {
+                ...IMAGE,
+                contents,
+                center: {x: 7, y: 8},
+                zoomLevel: 3,
+                channel: 2,
+                stokes: 14,
+                masks: [mask],
+                fitResult: {result: "old", log: "", ellipses: []},
+                contourConfig: {levels: [1]},
+                renderConfig: {colorMap: "viridis", scaleMin: [1], scaleMax: [2], selectedPercentile: [-1]},
+                regionsSet: {regions: [{id: 5, type: CARTA.RegionType.POINT, points: [{x: 1, y: 1}], rotation: 0}]}
+            };
+            const open = async (now: object, overrides: object = {}) => {
+                frameOverrides = {
+                    frameInfo: {fileId: 0, fileInfo: {name: "image.fits", size: 100, date: 5, ...now}, fileInfoExtended: {width: 100, height: 100, description: {unit: "Jy/beam"}, ...now}},
+                    stokesNumbers: [0, 14],
+                    requiredStokes: 14
+                };
+                const {appStore} = createSession();
+                const applyMasks = rs.fn(async () => {});
+                Object.assign(appStore, {applyMasks});
+                const workspace = createWorkspace({files: [structuredClone(saved) as never], selectedFile: 1, cursor: {frozen: true, position: {x: 3, y: 4}}, ...overrides});
+                const problems = await restore(workspace);
+                return {appStore, frame: appStore.frames[0], applyMasks, problems};
+            };
+
+            test.each([
+                ["another size", {height: 50}],
+                ["another unit", {description: {unit: "K"}}]
+            ])("leaves out what belongs to the old pixels when it has %s", async (difference, now) => {
+                const {appStore, frame, applyMasks, problems} = await open(now, {
+                    generatedImages: [{request: {type: "moment", sourceImageId: 1, regionId: -1, moments: [0], channelRange: {min: 0, max: 1}, mask: 0, pixelRange: {min: 0, max: 1}}, images: [{id: 2, name: "moment", moment: 0}]}] as never,
+                    imageFitting: {regionId: 0, components: []} as never
+                });
+                expect([frame.center, frame.zoomLevel]).toEqual([{x: 0, y: 0}, 1]);
+                expect(frame.setChannels).toHaveBeenCalledWith(0, 0, false);
+                expect(frame.renderConfig.applyConfig).toHaveBeenCalledWith({colorMap: "viridis", clipRule: undefined});
+                for (const unused of [applyMasks, frame.regionSet.addExistingRegions, frame.applyContours, frame.setFittingResult, frame.setCursorPosition, appStore.imageFittingStore.applyWorkspaceConfig]) {
+                    expect(unused).not.toHaveBeenCalled();
+                }
+                expect(problems).toEqual([
+                    `image.fits is another image than the one that the workspace was saved with: it has ${difference}. Its regions, position, channel, polarization, masks, value ranges, contours and vector overlay were left out`,
+                    `Could not make the moment images of image.fits: the image it is made from has ${difference} now`
+                ]);
+            });
+
+            test.each([
+                ["the same file", {}, []],
+                ["a file that was only written again", {size: 101}, ["The file image.fits has changed since the workspace was saved. All that was saved for it is shown on it"]]
+            ])("puts everything on %s", async (_name, now, expected) => {
+                const {frame, applyMasks, problems} = await open(now);
+                expect([frame.center, frame.zoomLevel]).toEqual([{x: 7, y: 8}, 3]);
+                expect(frame.setChannels).toHaveBeenCalledWith(2, 14, false);
+                expect(applyMasks).toHaveBeenCalled();
+                expect(frame.regionSet.addExistingRegions).toHaveBeenCalled();
+                expect(problems).toEqual(expected);
+            });
+
+            test("opens as before without saved contents, and tells a polarization that the image does not have", async () => {
+                frameOverrides = {requiredStokes: 0};
+                const {appStore} = createSession();
+                const problems = await restore(createWorkspace({files: [{...saved, contents: undefined, masks: undefined} as never]}));
+                expect(appStore.frames[0].center).toEqual({x: 7, y: 8});
+                expect(problems).toEqual(["image.fits has no polarization Plinear, so it shows its first one"]);
             });
         });
 

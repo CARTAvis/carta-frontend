@@ -22,7 +22,7 @@ interface RenderConfigPreferenceOverrides {
     scalingGamma: number;
 }
 
-function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> = {}): RenderConfigStore {
+function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> = {}, polarizations: number[] = []): RenderConfigStore {
     const preference = {
         percentile: 99.9,
         scalingAlphaLog: 1_000,
@@ -38,7 +38,7 @@ function createRenderConfig(overrides: Partial<RenderConfigPreferenceOverrides> 
         colormapGamma: 1,
         ...overrides
     } as PreferenceStore;
-    const frame = {polarizations: [], getIntensityFactorFrom: () => 1} as unknown as FrameStore;
+    const frame = {polarizations, getIntensityFactorFrom: () => 1} as unknown as FrameStore;
     return new RenderConfigStore(preference, frame);
 }
 
@@ -297,13 +297,23 @@ describe("RenderConfigStore workspace restore", () => {
     });
 
     test("keeps the range of the polarization it is told to, as a custom one", () => {
-        const renderConfig = createRenderConfig();
+        const renderConfig = createRenderConfig({}, [1, 2]);
         renderConfig.applyConfig({useCubeHistogram: true, selectedPercentile: [99.5, 100], scaleMin: [-1, -2], scaleMax: [9, 8]});
 
         renderConfig.keepRangeWithoutCubeHistogram(1);
 
         expect(renderConfig.selectedPercentile).toEqual([99.5, -1]);
         expect(renderConfig.scaleMax).toEqual([9, 8]);
+    });
+
+    test("keeps a range for each polarization when the workspace saved another number of them", () => {
+        const renderConfig = createRenderConfig({}, [1, 2, 3]);
+        renderConfig.applyConfig({scaleMin: [-5], scaleMax: [], selectedPercentile: [-1, 99, 98, 97]});
+        expect([renderConfig.scaleMin, renderConfig.scaleMax, renderConfig.selectedPercentile]).toEqual([
+            [-5, 0, 0],
+            [1, 1, 1],
+            [-1, 99, 98]
+        ]);
     });
 
     test("forgets that the cube histogram was asked for once it is cleared", () => {

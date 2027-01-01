@@ -30,7 +30,7 @@ import {
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
-import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore} from "stores/Frame";
+import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, imageContentsOf, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -274,6 +274,7 @@ export class WorkspaceSnapshotter {
                     source: WorkspaceSnapshotter.imageSourceOf(frame),
                     closed: true,
                     aipsBeamSupport: frame.hasAipsBeamSupport,
+                    contents: imageContentsOf(frame),
                     ...(frame.masks?.length ? {masks: savedMasksOf(frame.masks)} : {}),
                     ...savedAxesOf(frame)
                 });
@@ -521,7 +522,8 @@ export class WorkspaceSnapshotter {
             source,
             timeSeriesMember: this.appStore.timeSeriesStore.isMember(frame) || undefined,
             imageListIndex: this.appStore.imageViewConfigStore.getImageListIndex(ImageType.FRAME, frame.frameInfo.fileId),
-            aipsBeamSupport: frame.hasAipsBeamSupport
+            aipsBeamSupport: frame.hasAipsBeamSupport,
+            ...(source ? {contents: imageContentsOf(frame)} : {})
         };
         // Save the range of the animator only when it is not every channel.
         const [firstChannel, lastChannel] = frame.animationChannelRange ?? [];
