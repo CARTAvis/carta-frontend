@@ -1,7 +1,7 @@
 import * as React from "react";
 import {Classes, HotkeysProvider, OverlaysProvider, PortalProvider} from "@blueprintjs/core";
-import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, Orientation, type TabNode, type TabSetNode} from "flexlayout-react";
-import {PopoutKeyboardForwarder} from "HotkeyWrapper";
+import classNames from "classnames";
+import {type Action, Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, type Node as LayoutNode, Orientation, Rect, type TabNode, type TabSetNode} from "flexlayout-react";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {Observer} from "mobx-react";
 
@@ -27,7 +27,8 @@ import {
     StatsComponent,
     StokesAnalysisComponent
 } from "components";
-import {PopoutEventForwarder} from "components/PopoutEventForwarder";
+import {PopoutConnection} from "components/PopoutConnection";
+import {AppToaster, WarningToast} from "components/Shared";
 import {CatalogPlotType, HelpType, ImagePanelMode, ImageType, WidgetType, WorkspaceIssueEffect, WorkspaceItemKind} from "enums";
 import {
     type ConfigurableStore,
@@ -47,7 +48,7 @@ import {
     type WorkspaceLayoutConfigurable,
     type WorkspacePlotWidgetConfig
 } from "models";
-import {canPopoutWidget} from "models/Layout/FlexLayoutModelFactory";
+import {canPopoutWidget, hasPopoutButton} from "models/Layout/FlexLayoutModelFactory";
 import {AppStore, CatalogStore, HelpStore, LayoutStore} from "stores";
 import {
     ACTIVE_FILE_ID,
@@ -70,7 +71,7 @@ import {
     type StatsWidgetStore,
     type StokesAnalysisWidgetStore
 } from "stores/Widgets";
-import {smoothStepOffset} from "utilities";
+import {acceptPopoutElements, applyPopoutTheme, areOnSameScreen, copyStylesToPopoutWindow, fitPopoutWindow, keepOnScreenOf, openPopoutWindow, POPOUT_BLOCKED_MESSAGE, smoothStepOffset} from "utilities";
 
 export type {DefaultWidgetConfig} from "models";
 
@@ -145,6 +146,8 @@ interface PopoutPositionInfo {
     wasAlone: boolean;
     grandparentId: string;
     tabsetIndexInParent: number;
+    /** The sizes in the row of the widget, by node ID, before it popped out. */
+    rowWeights: Map<string, number>;
     tabsetWeight: number;
     siblingTabsetId?: string;
     wasBeforeSibling?: boolean;
@@ -176,6 +179,12 @@ export class WidgetsStore {
     @observable channelMapControlWidgets: Map<string, EmptyWidgetStore> = new Map<string, EmptyWidgetStore>();
     @observable stokesAnalysisWidgets: Map<string, StokesAnalysisWidgetStore> = new Map<string, StokesAnalysisWidgetStore>();
     @observable floatingSettingsWidgets: Map<string, string> = new Map<string, string>();
+    /** The windows of the settings panels that are popped out, by the ID of the panel. The panels stay in `floatingWidgets`. */
+    @observable.shallow settingsPopoutWindows: Map<string, Window> = new Map();
+    /** The IDs of the settings panels that have a window only because their widget is on another screen. */
+    @observable.shallow settingsBesideOwner: Set<string> = new Set();
+    /** The windows of settings panels that are still loading, by the ID of the panel. */
+    private settingsRequests: Map<string, {panel: WidgetConfig; result: Promise<boolean>}> = new Map();
     // Widget state is keyed by the catalog overlay component, not by the catalog file.
     @observable catalogWidgets: Map<string, CatalogWidgetStore> = new Map<string, CatalogWidgetStore>();
     @observable catalogPlotWidgets: Map<string, CatalogPlotWidgetStore> = new Map<string, CatalogPlotWidgetStore>();
@@ -196,6 +205,8 @@ export class WidgetsStore {
     private beingUnpinned: Set<string> = new Set();
     private popoutPositions: Map<string, PopoutPositionInfo> = new Map();
     private floatingOriginPopouts: Map<string, WidgetConfig> = new Map();
+    /** The sizes that widgets get in their new windows, by widget ID, until the windows show them. */
+    private newPopoutSizes: Map<string, {width: number; height: number}> = new Map();
 
     private static readonly ShowCogWidgets = ["image-view", "spatial-profiler", "spectral-profiler", "histogram", "render-config", "stokes", "catalog-overlay", "layer-list", "animator"];
     private static readonly ImageViewerRestoredHeightPercent = smoothStepOffset(window.innerHeight, 720, 1080, 65, 75); // modify layoutConfig.ts as well if changing this
@@ -412,6 +423,14 @@ export class WidgetsStore {
         this.defaultFloatingWidgetOffset = 100;
 
         reaction(() => this.imageViewWidgetTitle, this.updateImageWidgetTitle);
+
+        // A settings panel closes with its widget, or with its layout, and its window must not stay.
+        reaction(
+            () => this.floatingWidgets.map(widget => widget.id),
+            ids => [...this.settingsPopoutWindows.keys()].filter(id => !ids.includes(id)).forEach(this.putBackSettings)
+        );
+        // The main window draws the panels in their windows, so none of them can stay without it.
+        window.addEventListener("pagehide", () => this.settingsPopoutWindows.forEach(popoutWindow => popoutWindow.close()));
     }
 
     private getNextId = (defaultId: string) => {
@@ -640,20 +659,6 @@ export class WidgetsStore {
         return typeof configurable?.toWorkspaceLayoutConfig === "function" && typeof configurable?.applyWorkspaceLayoutConfig === "function";
     };
 
-    private static copyStylesToPopoutWindow(popoutWindow: Window): void {
-        const popoutDoc = popoutWindow.document;
-        // Guard: only copy once per popout window
-        if (popoutDoc.documentElement.dataset.stylesCopied === "true") {
-            return;
-        }
-        // Copy all <style> and <link rel="stylesheet"> from main document
-        const nodes = document.head.querySelectorAll("style, link[rel='stylesheet']");
-        nodes.forEach(node => {
-            popoutDoc.head.appendChild(node.cloneNode(true));
-        });
-        popoutDoc.documentElement.dataset.stylesCopied = "true";
-    }
-
     public removeWidget = (widgetId: string, widgetType: string) => {
         this.tabTitleDisposers.get(widgetId)?.();
         this.tabTitleDisposers.delete(widgetId);
@@ -836,6 +841,9 @@ export class WidgetsStore {
 
     public clearPopoutPositions = () => {
         this.popoutPositions.clear();
+        // A new layout can use the ID of a floating widget again for a docked one.
+        this.floatingOriginPopouts.clear();
+        this.newPopoutSizes.clear();
     };
 
     private getNearestSibling = (tabsetNode: TabSetNode) => {
@@ -864,6 +872,7 @@ export class WidgetsStore {
             wasAlone: tabsetNode.getChildren().length === 1,
             grandparentId: grandparent.getId(),
             tabsetIndexInParent: tabsetIndex,
+            rowWeights: new Map(grandparent.getChildren().map(child => [child.getId(), (child as TabSetNode).getWeight()])),
             tabsetWeight: tabsetNode.getWeight(),
             siblingTabsetId: nearestSibling?.getId(),
             wasBeforeSibling: nearestSibling ? tabsetIndex < grandparent.getChildren().indexOf(nearestSibling) : undefined,
@@ -871,11 +880,53 @@ export class WidgetsStore {
         };
     };
 
+    /** Gives a widget that docked back in a new tabset, and the rest of its row, the sizes from before it popped out. */
+    private restoreRowWeights = (layoutModel: Model, tabId: string, savedPos: PopoutPositionInfo) => {
+        const tabset = layoutModel.getNodeById(tabId)?.getParent();
+        const row = tabset?.getParent();
+        if (!tabset || !row) {
+            return;
+        }
+        row.getChildren().forEach(node => {
+            const weight = node === tabset ? savedPos.tabsetWeight : savedPos.rowWeights.get(node.getId());
+            if (weight !== undefined) {
+                layoutModel.doAction(Actions.updateNodeAttributes(node.getId(), {weight}));
+            }
+        });
+    };
+
     private savePopoutPosition = (tabNode: TabNode, tabsetNode: TabSetNode) => {
         const popoutPositionInfo = this.getPopoutPositionInfo(tabNode, tabsetNode);
         if (popoutPositionInfo) {
             this.popoutPositions.set(tabNode.getId(), popoutPositionInfo);
         }
+    };
+
+    /** Keeps the tabset of the image viewer while the viewer is popped out, so that the widgets around it keep their sizes. */
+    private keepImageViewerSpace = (layoutModel: Model, tabNode: TabNode, tabsetNode: TabSetNode) => {
+        if (tabNode.getComponent() !== ImageViewComponent.WidgetConfig.type || tabNode.isPoppedOut() || tabsetNode.getChildren().length !== 1) {
+            return;
+        }
+        // An empty maximized tabset would cover the other widgets.
+        if (tabsetNode.isMaximized()) {
+            layoutModel.doAction(Actions.maximizeToggle(tabsetNode.getId()));
+        }
+        layoutModel.doAction(Actions.updateNodeAttributes(tabsetNode.getId(), {enableDeleteWhenEmpty: false}));
+    };
+
+    /** Lets FlexLayout remove the tabset of the image viewer again when it is empty. */
+    private releaseImageViewerSpace = (layoutModel: Model, tabsetId: string) => {
+        if (layoutModel.getNodeById(tabsetId)) {
+            layoutModel.doAction(Actions.updateNodeAttributes(tabsetId, {enableDeleteWhenEmpty: undefined}));
+        }
+    };
+
+    /** Fills the space that a popped-out image viewer keeps in the main window. */
+    onTabSetPlaceHolder = (tabSetNode: TabSetNode): React.ReactNode => {
+        if (this.popoutPositions.get(ImageViewComponent.WidgetConfig.type)?.parentTabsetId !== tabSetNode.getId()) {
+            return null;
+        }
+        return React.createElement("div", {className: classNames("popout-placeholder", Classes.TEXT_MUTED), "data-testid": "image-view-placeholder"}, "The image viewer is in its own window");
     };
 
     /**
@@ -1027,21 +1078,22 @@ export class WidgetsStore {
             const popoutWindow = node.getLayout().getWindow();
             if (popoutWindow) {
                 const popoutBody = popoutWindow.document.body;
-                // Apply theme classes to popout body so CSS selectors match
-                if (AppStore.Instance.isDarkTheme) {
-                    popoutBody.classList.add(Classes.DARK, "layout-container", "dark-theme");
-                } else {
-                    popoutBody.classList.remove(Classes.DARK, "dark-theme");
-                    popoutBody.classList.add("layout-container");
-                }
-                WidgetsStore.copyStylesToPopoutWindow(popoutWindow);
+                applyPopoutTheme(popoutWindow, AppStore.Instance.isDarkTheme);
+                copyStylesToPopoutWindow(popoutWindow);
+                acceptPopoutElements();
                 return React.createElement(
                     PortalProvider,
                     {portalContainer: popoutBody},
                     React.createElement(
                         OverlaysProvider,
                         null,
-                        React.createElement(HotkeysProvider, null, React.createElement(PopoutKeyboardForwarder, {popoutWindow: popoutWindow}), React.createElement(PopoutEventForwarder, {popoutWindow: popoutWindow}), element)
+                        React.createElement(
+                            HotkeysProvider,
+                            null,
+                            React.createElement(PopoutConnection, {popoutWindow, onConnected: () => this.fitNewPopout(node.getId(), popoutWindow)}),
+                            React.createElement(FlexLayoutDomMarker, {nodeId: testId, target: "tab-content"}),
+                            element
+                        )
                     )
                 );
             }
@@ -1068,7 +1120,7 @@ export class WidgetsStore {
         const canMaximize = "canMaximize" in tabSetNode && typeof tabSetNode.canMaximize === "function" && tabSetNode.canMaximize();
         const buttons: React.ReactNode[] = [];
 
-        // Button order from left to right: channel-map, previous, multi-panel, next, settings, help, detach
+        // Button order from left to right: channel-map, previous, multi-panel, next, settings, help, detach or close window
         // (built-in popout and maximize are appended by FlexLayout after these)
 
         if (component === "image-view") {
@@ -1165,6 +1217,20 @@ export class WidgetsStore {
             );
         }
 
+        if (selectedNode.isPoppedOut()) {
+            buttons.push(
+                CreateWidgetButton({
+                    buttonKey: "close-popout-" + nodeId,
+                    iconClassName: Classes.iconClass("cross"),
+                    isDarkTheme,
+                    // FlexLayout sees the window close, and `onAction` puts its widgets back.
+                    onClick: () => selectedNode.getLayout().getWindow()?.close(),
+                    testId: nodeId + "-header-close-popout-button",
+                    title: "Close window and put the widget back"
+                })
+            );
+        }
+
         if (canMaximize) {
             buttons.push(
                 React.createElement(FlexLayoutDomMarker, {key: "maximize-marker-" + nodeId, nodeId, target: "tabset-toolbar"}),
@@ -1192,9 +1258,12 @@ export class WidgetsStore {
                     if (!canPopoutWidget(tabNode.getComponent() || "")) {
                         return undefined;
                     }
+                    // A widget that was docked since it floated goes back to its docked place.
+                    this.floatingOriginPopouts.delete(nodeId);
                     const parent = tabNode.getParent();
                     if (parent && parent.getType() === "tabset") {
                         this.savePopoutPosition(tabNode, parent as TabSetNode);
+                        this.keepImageViewerSpace(layoutModel, tabNode, parent as TabSetNode);
                     }
                 }
             }
@@ -1213,6 +1282,23 @@ export class WidgetsStore {
                     for (const child of childTabs) {
                         this.savePopoutPosition(child as TabNode, tabsetNode);
                     }
+                }
+            }
+        }
+
+        if (action.type === Actions.MOVE_NODE) {
+            // The user drags the image viewer from its window to a place in the main window.
+            const viewer = layoutModel.getNodeById(ImageViewComponent.WidgetConfig.type) as TabNode | undefined;
+            const savedPos = this.popoutPositions.get(ImageViewComponent.WidgetConfig.type);
+            const target = layoutModel.getNodeById(action.data?.toNode) as TabSetNode | undefined;
+            if (savedPos && viewer?.isPoppedOut() && target?.getLayout().isMainLayout()) {
+                let node: LayoutNode | undefined = viewer;
+                while (node && node.getId() !== action.data.fromNode) {
+                    node = node.getParent();
+                }
+                if (node) {
+                    this.releaseImageViewerSpace(layoutModel, savedPos.parentTabsetId);
+                    this.popoutPositions.delete(viewer.getId());
                 }
             }
         }
@@ -1238,6 +1324,8 @@ export class WidgetsStore {
                         this.beingUnpinned.add(tabId);
                         layoutModel.doAction(Actions.deleteTab(tabId));
                         this.beingUnpinned.delete(tabId);
+                        // The title can change while the widget is popped out.
+                        savedConfig.title = tabNode.getName();
                         this.addFloatingWidget(savedConfig);
                         this.floatingOriginPopouts.delete(tabId);
                         this.popoutPositions.delete(tabId);
@@ -1261,10 +1349,20 @@ export class WidgetsStore {
                     // Track newly-created tabsets for popped-out multi-tab tabsets
                     // Maps original parentTabsetId → new tabset ID after first tab is restored
                     const recreatedTabsets = new Map<string, string>();
+                    // The positions of the tabs that got a new tabset, by tab ID
+                    const newTabsetPositions = new Map<string, PopoutPositionInfo>();
 
                     for (const tabNode of remainingTabs) {
                         const tabId = tabNode.getId();
                         const savedPos = this.popoutPositions.get(tabId)!;
+
+                        // The image viewer goes back to the space that was kept for it.
+                        if (tabId === ImageViewComponent.WidgetConfig.type && savedPos.wasAlone && layoutModel.getNodeById(savedPos.parentTabsetId)) {
+                            layoutModel.doAction(Actions.moveNode(tabId, savedPos.parentTabsetId, DockLocation.CENTER, 0));
+                            this.releaseImageViewerSpace(layoutModel, savedPos.parentTabsetId);
+                            this.popoutPositions.delete(tabId);
+                            continue;
+                        }
 
                         if (!savedPos.wasAlone) {
                             // Check if another tab from the same tabset already recreated it
@@ -1288,6 +1386,7 @@ export class WidgetsStore {
                             }
                         }
 
+                        newTabsetPositions.set(tabId, savedPos);
                         const grandparentRow = layoutModel.getNodeById(savedPos.grandparentId);
                         if (grandparentRow) {
                             const clampedIndex = Math.min(savedPos.tabsetIndexInParent, grandparentRow.getChildren().length);
@@ -1344,10 +1443,11 @@ export class WidgetsStore {
                         this.popoutPositions.delete(tabId);
                     }
 
-                    // Ensure image-view tabset occupies 68% of its parent row
-                    // when any popped-out tab returns to the same row
-                    const imageViewNode = layoutModel.getNodeById("image-view");
-                    if (imageViewNode) {
+                    newTabsetPositions.forEach((savedPos, tabId) => this.restoreRowWeights(layoutModel, tabId, savedPos));
+
+                    // Ensure image-view tabset occupies 68% of its parent row when it returns in a new tabset
+                    const imageViewNode = layoutModel.getNodeById(ImageViewComponent.WidgetConfig.type);
+                    if (imageViewNode && newTabsetPositions.has(imageViewNode.getId())) {
                         const imageTabset = imageViewNode.getParent();
                         if (imageTabset && imageTabset.getType() === "tabset") {
                             const row = imageTabset.getParent();
@@ -1376,6 +1476,7 @@ export class WidgetsStore {
             const nodeId = action.data?.node;
             if (nodeId) {
                 this.popoutPositions.delete(nodeId);
+                this.floatingOriginPopouts.delete(nodeId);
 
                 const node = layoutModel.getNodeById(nodeId);
                 if (node && node.getType() === "tab") {
@@ -1449,6 +1550,18 @@ export class WidgetsStore {
                 return WidgetsStore.isConfigurable(widgetStore) ? widgetStore.toConfig() : undefined;
             }
         }
+    };
+
+    /** Brings the window of a popped-out widget to the front. Returns whether there is one. */
+    focusPoppedOutWidget = (componentType: string): boolean => {
+        let popoutWindow: Window | undefined;
+        LayoutStore.Instance.layoutModel?.visitNodes(node => {
+            if (node.getType() === "tab" && (node as TabNode).getComponent() === componentType && (node as TabNode).isPoppedOut()) {
+                popoutWindow ??= (node as TabNode).getLayout().getWindow();
+            }
+        });
+        popoutWindow?.focus();
+        return popoutWindow !== undefined;
     };
 
     /** Selects an existing docked widget tab, preferring the canonical component id when multiple instances exist. */
@@ -1552,6 +1665,224 @@ export class WidgetsStore {
         this.beingUnpinned.delete(id);
     };
 
+    /** Finds an open widget by its ID, or else the first one of a type: the tab of a docked one, or the config of a floating one. */
+    private findOpenWidget = (idOrType: string): TabNode | WidgetConfig | undefined => {
+        const tabs: TabNode[] = [];
+        LayoutStore.Instance.layoutModel?.visitNodes(node => {
+            if (node.getType() === "tab") {
+                tabs.push(node as TabNode);
+            }
+        });
+        return tabs.find(tab => tab.getId() === idOrType) ?? this.floatingWidgets.find(config => config.id === idOrType) ?? tabs.find(tab => tab.getComponent() === idOrType) ?? this.floatingWidgets.find(config => config.type === idOrType);
+    };
+
+    /**
+     * Shows the settings of an open widget in their own browser window, or brings that window to the front. Closing the
+     * window puts the settings back in the main window. The user interface has no button for it: code snippets and
+     * scripts call this function by name, so keep the name.
+     *
+     * @param idOrType - the ID of the widget, such as "spectral-profiler-0", or its type, as for `popOutWidget`
+     * @returns whether the settings are in their own window
+     */
+    popOutSettings = async (idOrType: string): Promise<boolean> => {
+        const widget = this.findOpenWidget(idOrType);
+        if (!widget) {
+            return false;
+        }
+        const isFloating = widget instanceof WidgetConfig;
+        const parentId = isFloating ? widget.id : widget.getId();
+        const parentType = (isFloating ? widget.type : widget.getComponent()) ?? "";
+        // The same widgets that show the button of the settings
+        if (!WidgetsStore.ShowCogWidgets.includes(parentType) || (parentType === RenderConfigComponent.WidgetConfig.type && AppStore.Instance.activeImage?.type === ImageType.COLOR_BLENDING)) {
+            return false;
+        }
+        const title = isFloating ? widget.title : widget.getName();
+        this.createFloatingSettingsWidget(parentType === ImageViewComponent.WidgetConfig.type ? "Image View" : (title ?? ""), parentId, parentType);
+
+        const panel = this.floatingWidgets.find(config => config.parentId === parentId && this.floatingSettingsWidgets.has(config.id));
+        if (!panel) {
+            return false;
+        }
+        return this.settingsPopoutWindows.has(panel.id) || this.openSettingsWindow(panel);
+    };
+
+    /** Opens the window of a settings panel, or waits for the one that is loading. */
+    private openSettingsWindow = (panel: WidgetConfig): Promise<boolean> => {
+        const request = this.settingsRequests.get(panel.id);
+        if (request?.panel === panel) {
+            return request.result;
+        }
+        const result = this.loadSettingsWindow(panel).finally(() => {
+            if (this.settingsRequests.get(panel.id)?.result === result) {
+                this.settingsRequests.delete(panel.id);
+            }
+        });
+        this.settingsRequests.set(panel.id, {panel, result});
+        return result;
+    };
+
+    private loadSettingsWindow = async (panel: WidgetConfig): Promise<boolean> => {
+        const {id} = panel;
+        const ownerWindow = this.getOwnerWindowOnOtherScreen(panel);
+        const popoutWindow = await openPopoutWindow(
+            () => document.querySelector(`[data-testid="${id}-content"]`)?.closest<HTMLElement>(".floating-widget"),
+            () => this.floatingWidgets.includes(panel),
+            ownerWindow && {window: ownerWindow, width: panel.defaultWidth, height: panel.defaultHeight + FloatingWidgetComponent.HEADER_HEIGHT}
+        );
+        if (popoutWindow === null || !this.floatingWidgets.includes(panel)) {
+            popoutWindow?.close();
+            return false;
+        }
+        if (!popoutWindow) {
+            AppToaster.show(WarningToast(POPOUT_BLOCKED_MESSAGE));
+            return false;
+        }
+        // The widget can go back to the main window while the window of its settings loads.
+        if (ownerWindow?.closed) {
+            popoutWindow.close();
+            return false;
+        }
+        this.showSettingsInPopoutWindow(id, popoutWindow, ownerWindow !== undefined);
+        return this.settingsPopoutWindows.has(id);
+    };
+
+    /** Returns the pop-out window of the widget of a settings panel, when it is not on the screen of the main window. */
+    private getOwnerWindowOnOtherScreen = (panel: WidgetConfig): Window | undefined => {
+        const owner = panel.parentId ? LayoutStore.Instance.layoutModel?.getNodeById(panel.parentId) : undefined;
+        if (owner?.getType() !== "tab" || !(owner as TabNode).isPoppedOut()) {
+            return undefined;
+        }
+        const ownerWindow = (owner as TabNode).getLayout().getWindow();
+        return ownerWindow && !ownerWindow.closed && !areOnSameScreen(ownerWindow, window) ? ownerWindow : undefined;
+    };
+
+    /** Shows the settings of a widget on the screen where the widget is. */
+    private moveSettingsToOwner = (parentId: string) => {
+        const panel = this.floatingWidgets.find(config => config.parentId === parentId && config.type === "floating-settings");
+        if (!panel) {
+            return;
+        }
+        const ownerWindow = this.getOwnerWindowOnOtherScreen(panel);
+        const settingsWindow = this.settingsPopoutWindows.get(panel.id);
+        if (!ownerWindow) {
+            if (this.settingsBesideOwner.has(panel.id)) {
+                this.putBackSettings(panel.id);
+            }
+            return;
+        }
+        if (settingsWindow && areOnSameScreen(settingsWindow, ownerWindow)) {
+            return;
+        }
+        // A browser does not let a page move a window to another screen, so another window opens there.
+        if (settingsWindow) {
+            this.putBackSettings(panel.id);
+        }
+        this.openSettingsWindow(panel);
+    };
+
+    /** FlexLayout callback for App.tsx, after each change of the layout and before it is drawn. */
+    onModelChange = (model: Model, {type}: Action) => {
+        if (type === Actions.POPOUT_TAB || type === Actions.POPOUT_TABSET) {
+            model.getLayouts().forEach(layout => {
+                if (!layout.isMainLayout() && !layout.getWindow()) {
+                    const {x, y, width, height} = keepOnScreenOf(window, layout.getRect());
+                    layout.setRect(new Rect(x, y, width, height));
+                }
+            });
+        }
+        // The settings go back to the main window with their widget.
+        this.floatingWidgets.forEach(({id, parentId}) => {
+            if (parentId && this.settingsBesideOwner.has(id) && !(model.getNodeById(parentId) as TabNode | undefined)?.isPoppedOut()) {
+                this.putBackSettings(id);
+            }
+        });
+    };
+
+    @action private showSettingsInPopoutWindow = (id: string, popoutWindow: Window, isBesideOwner: boolean) => {
+        // While the window loads, it or the panel can close, or a second call can open another window.
+        if (popoutWindow.closed || this.settingsPopoutWindows.has(id)) {
+            popoutWindow.close();
+            return;
+        }
+        this.settingsPopoutWindows.set(id, popoutWindow);
+        if (isBesideOwner) {
+            this.settingsBesideOwner.add(id);
+        }
+        popoutWindow.addEventListener("pagehide", () => {
+            if (this.settingsPopoutWindows.get(id) !== popoutWindow) {
+                return;
+            }
+            const shouldClosePanel = this.settingsBesideOwner.has(id);
+            this.putBackSettings(id);
+            // A panel beside its widget was not in the main window before, so it closes like a floating one.
+            if (shouldClosePanel) {
+                this.layerListWidgets.get(this.floatingSettingsWidgets.get(id) ?? "")?.resetSelectedFrameIndex();
+                this.removeFloatingWidget(id);
+            }
+        });
+    };
+
+    /** Moves a popped-out settings panel back to the main window, where it was before. */
+    @action putBackSettings = (id: string) => {
+        const popoutWindow = this.settingsPopoutWindows.get(id);
+        this.settingsPopoutWindows.delete(id);
+        this.settingsBesideOwner.delete(id);
+        popoutWindow?.close();
+    };
+
+    /**
+     * Moves an open widget to its own browser window, or brings its window to the front. Only the image viewer has a
+     * button for it: code snippets and scripts call this function by name for the other widgets, so keep the name.
+     *
+     * @param idOrType - the ID of a widget, such as "stats-0", or a type, such as "stats", for the first widget of it
+     * @returns whether the widget is in its own window
+     */
+    @action popOutWidget = (idOrType: string): boolean => {
+        const layoutModel = LayoutStore.Instance.layoutModel;
+        const widget = this.findOpenWidget(idOrType);
+        if (!layoutModel || !widget) {
+            return false;
+        }
+        if (widget instanceof WidgetConfig) {
+            this.popoutFloatingWidget(widget);
+            return (layoutModel.getNodeById(widget.id) as TabNode | undefined)?.isPoppedOut() ?? false;
+        }
+        if (widget.isPoppedOut()) {
+            widget.getLayout().getWindow()?.focus();
+            return true;
+        }
+        // The same path as the button of FlexLayout, which keeps the place of the widget.
+        const popoutAction = this.onAction(Actions.popoutTab(widget.getId()));
+        if (popoutAction) {
+            layoutModel.doAction(popoutAction);
+            // The image viewer never floats, so its window keeps the shape of its docked place.
+            if (widget.getComponent() !== ImageViewComponent.WidgetConfig.type) {
+                this.setNewPopoutSize(widget, new WidgetConfig(widget.getId(), getWidgetMap().get(widget.getComponent() ?? "")?.config ?? PlaceholderComponent.WidgetConfig));
+            }
+        }
+        return widget.isPoppedOut();
+    };
+
+    /** Gives the window that is about to open for a widget the size of the floating widget, instead of the size of a tab set. */
+    private setNewPopoutSize = (tabNode: TabNode, {defaultWidth: width, defaultHeight: height}: WidgetConfig) => {
+        const layout = tabNode.getLayout();
+        if (layout.isMainLayout()) {
+            return;
+        }
+        const {x, y} = layout.getRect();
+        const area = keepOnScreenOf(window, {x, y, width, height});
+        layout.setRect(new Rect(area.x, area.y, area.width, area.height));
+        this.newPopoutSizes.set(tabNode.getId(), {width, height});
+    };
+
+    private fitNewPopout = (id: string, popoutWindow: Window) => {
+        const size = this.newPopoutSizes.get(id);
+        if (size) {
+            this.newPopoutSizes.delete(id);
+            fitPopoutWindow(popoutWindow, () => popoutWindow.document.querySelector<HTMLElement>(".flexlayout__tab"), size);
+        }
+    };
+
     @action popoutFloatingWidget = (widgetConfig: WidgetConfig) => {
         const layoutModel = LayoutStore.Instance.layoutModel;
         if (!layoutModel) {
@@ -1562,14 +1893,13 @@ export class WidgetsStore {
         }
 
         const id = widgetConfig.id;
-        const canPopout = canPopoutWidget(widgetConfig.type);
         const tabJson: any = {
             type: "tab",
             component: widgetConfig.type,
             name: widgetConfig.title || widgetConfig.type,
             id,
-            enablePopout: canPopout,
-            enablePopoutIcon: canPopout
+            enablePopout: true,
+            enablePopoutIcon: hasPopoutButton(widgetConfig.type)
         };
 
         if (widgetConfig.type === PlaceholderComponent.WidgetConfig.type) {
@@ -1585,6 +1915,7 @@ export class WidgetsStore {
         this.beingUnpinned.add(id);
         layoutModel.doAction(Actions.addTab(tabJson, firstTabSet.getId(), DockLocation.CENTER, -1, false));
         layoutModel.doAction(Actions.popoutTab(id));
+        this.setNewPopoutSize(layoutModel.getNodeById(id) as TabNode, widgetConfig);
         this.removeFloatingWidget(id, true);
         this.beingUnpinned.delete(id);
     };
@@ -1983,6 +2314,7 @@ export class WidgetsStore {
     // region Floating Settings
     createFloatingSettingsWidget = (title: string, parentId: string, parentType: string) => {
         if (this.showSettingsWidgetOf(parentId)) {
+            this.moveSettingsToOwner(parentId);
             return;
         }
         const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
@@ -1994,6 +2326,7 @@ export class WidgetsStore {
             config.parentType = parentType;
             if (config.id) {
                 this.addFloatingWidget(config);
+                this.moveSettingsToOwner(parentId);
             }
         }
     };
@@ -2009,6 +2342,7 @@ export class WidgetsStore {
         }
         const floatingWidget = this.floatingWidgets.find(w => w.id === settingsId);
         if (floatingWidget) {
+            this.settingsPopoutWindows.get(settingsId)?.focus();
             AppStore.Instance.zIndexManager.updateIndexOnSelect(floatingWidget.componentId || floatingWidget.id);
             return true;
         }

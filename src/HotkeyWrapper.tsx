@@ -1,13 +1,15 @@
 import * as React from "react";
-import {Classes, Dialog, Hotkey, Hotkeys, useHotkeys} from "@blueprintjs/core";
+import {Classes, Hotkey, Hotkeys, useHotkeys} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 import type {Point2D} from "models";
 
+import {PopoutModal} from "components/Dialogs/PopoutModal";
+import {isEditableTarget} from "components/PopoutEventForwarder";
 import {BrowserMode, DialogId, ImageViewLayer, RegionMode, RegionOpacity} from "enums";
 import {AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore} from "stores/Frame";
-import {getNextRegionOpacity} from "utilities";
+import {getFocusedWindow, getNextRegionOpacity} from "utilities";
 
 import "./HotkeyWrapper.scss";
 
@@ -18,7 +20,9 @@ export class HotkeyService extends React.Component<{}> {
         const className = classNames(Classes.HOTKEY_DIALOG, {[Classes.DARK]: appStore.isDarkTheme});
 
         return (
-            <Dialog
+            <PopoutModal
+                dialogId={DialogId.Hotkey}
+                windowTitle="Controls and Shortcuts"
                 portalClassName="dialog-portal"
                 isOpen={appStore.dialogStore.dialogVisible.get(DialogId.Hotkey)}
                 className={classNames(className, "hotkeys-dialog")}
@@ -29,7 +33,7 @@ export class HotkeyService extends React.Component<{}> {
                 <div className={Classes.DIALOG_BODY}>
                     <div className="hotkeys-grid">{HotkeyService.renderHotkeyGroups()}</div>
                 </div>
-            </Dialog>
+            </PopoutModal>
         );
     }
 
@@ -135,9 +139,9 @@ export class HotkeyService extends React.Component<{}> {
         }
     };
 
-    // true when the user has highlighted text somewhere in the document (e.g. in the File Header widget)
+    // true when the user has highlighted text somewhere in the window in use (e.g. in the File Header widget)
     private static hasTextSelection(): boolean {
-        const selection = window.getSelection();
+        const selection = getFocusedWindow().getSelection();
         return !!selection && !selection.isCollapsed && selection.toString().length > 0;
     }
 
@@ -653,58 +657,6 @@ export const HotkeysRegistrar = () => {
         document.addEventListener("keydown", onKeyDown, true);
         return () => document.removeEventListener("keydown", onKeyDown, true);
     }, []);
-
-    return null;
-};
-
-function getForwardedKeyboardEventInit(event: KeyboardEvent): KeyboardEventInit {
-    return {
-        bubbles: true,
-        cancelable: true,
-        key: event.key,
-        code: event.code,
-        location: event.location,
-        repeat: event.repeat,
-        ctrlKey: event.ctrlKey,
-        shiftKey: event.shiftKey,
-        altKey: event.altKey,
-        metaKey: event.metaKey,
-        isComposing: event.isComposing
-    };
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-    const element = target as Element | null;
-    return Boolean(element && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element.closest?.("input, textarea, [contenteditable]")));
-}
-
-export const PopoutKeyboardForwarder = ({popoutWindow}: {popoutWindow: Window}) => {
-    React.useEffect(() => {
-        if (popoutWindow === window) {
-            return () => {};
-        }
-
-        const popoutDoc = popoutWindow.document;
-
-        const forwardKeyboardEvent = (event: KeyboardEvent) => {
-            if (isEditableTarget(event.target)) {
-                return;
-            }
-
-            const forwardedEvent = new KeyboardEvent(event.type, getForwardedKeyboardEventInit(event));
-            const shouldContinueDefaultHandling = document.dispatchEvent(forwardedEvent);
-            if (!shouldContinueDefaultHandling) {
-                event.preventDefault();
-            }
-        };
-
-        const keyboardEventTypes = ["keydown", "keyup"] as const;
-        keyboardEventTypes.forEach(eventType => popoutDoc.addEventListener(eventType, forwardKeyboardEvent, true));
-
-        return () => {
-            keyboardEventTypes.forEach(eventType => popoutDoc.removeEventListener(eventType, forwardKeyboardEvent, true));
-        };
-    }, [popoutWindow]);
 
     return null;
 };

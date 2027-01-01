@@ -5,7 +5,7 @@ import type Konva from "konva";
 import {observer} from "mobx-react";
 
 import {SafeNumericInput} from "components/Shared";
-import {clamp} from "utilities";
+import {clamp, PendingElementFrame} from "utilities";
 import {setupKonvaPopoutDragListeners} from "utilities/konva/popoutDrag";
 
 const DOUBLE_CLICK_THRESHOLD = 300;
@@ -29,7 +29,7 @@ interface BiasContrastSelectComponentProps {
 @observer
 export class BiasContrastSelectComponent extends React.Component<BiasContrastSelectComponentProps> {
     private updateValuesTimer: ReturnType<typeof setTimeout> | undefined;
-    private updateValuesFrame: number | undefined;
+    private readonly updateValuesFrame = new PendingElementFrame();
     private pendingValuesPoint: {x: number; y: number} | undefined;
     private stageRef: Konva.Stage | null = null;
     private popoutDragCleanup: (() => void) | null = null;
@@ -46,10 +46,7 @@ export class BiasContrastSelectComponent extends React.Component<BiasContrastSel
     };
 
     private cancelDragUpdate = (): void => {
-        if (this.updateValuesFrame !== undefined) {
-            cancelAnimationFrame(this.updateValuesFrame);
-            this.updateValuesFrame = undefined;
-        }
+        this.updateValuesFrame.cancel();
         this.pendingValuesPoint = undefined;
     };
 
@@ -63,11 +60,7 @@ export class BiasContrastSelectComponent extends React.Component<BiasContrastSel
 
     private scheduleDragValues = (x: number, y: number): void => {
         this.pendingValuesPoint = {x, y};
-        if (this.updateValuesFrame !== undefined) {
-            return;
-        }
-        this.updateValuesFrame = requestAnimationFrame(() => {
-            this.updateValuesFrame = undefined;
+        this.updateValuesFrame.request(this.stageRef?.container(), () => {
             const point = this.pendingValuesPoint;
             this.pendingValuesPoint = undefined;
             if (point) {
@@ -110,10 +103,14 @@ export class BiasContrastSelectComponent extends React.Component<BiasContrastSel
         this.cleanupPopoutDragListeners();
     }
 
-    private setupPopoutDragListeners() {
+    /**
+     * Popping out a widget moves this component to the popout window without updating it. So this also runs when a
+     * press starts, before a drag can.
+     */
+    private setupPopoutDragListeners = () => {
         this.cleanupPopoutDragListeners();
         this.popoutDragCleanup = setupKonvaPopoutDragListeners(this.stageRef);
-    }
+    };
 
     private cleanupPopoutDragListeners() {
         if (this.popoutDragCleanup) {
@@ -149,6 +146,8 @@ export class BiasContrastSelectComponent extends React.Component<BiasContrastSel
                     width={this.props.boardWidth}
                     height={this.props.boardHeight}
                     style={{paddingBottom: 10}}
+                    onMouseDown={this.setupPopoutDragListeners}
+                    onTouchStart={this.setupPopoutDragListeners}
                 >
                     <Layer>{twoDimensionBoard}</Layer>
                 </Stage>

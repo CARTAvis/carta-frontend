@@ -10,7 +10,9 @@ import tinycolor from "tinycolor2";
 import {PlotType, TickType} from "enums";
 import {clamp, toExponential, toFixed} from "utilities";
 
-Chart.register(Legend, LinearScale, LineElement, LogarithmicScale, PointElement, Annotation);
+import {POPOUT_RESIZE_PLUGIN} from "./popoutResizePlugin";
+
+Chart.register(POPOUT_RESIZE_PLUGIN, Legend, LinearScale, LineElement, LogarithmicScale, PointElement, Annotation);
 
 export class PlotContainerProps {
     width?: number;

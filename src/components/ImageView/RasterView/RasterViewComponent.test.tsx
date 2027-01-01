@@ -140,3 +140,69 @@ describe("RasterViewComponent redraw", () => {
         expect(component.updateCanvas).not.toHaveBeenCalled();
     });
 });
+
+describe("RasterViewComponent redraw", () => {
+    const makeWindow = () => {
+        const callbacks = new Map<number, () => void>();
+        let id = 0;
+        return {
+            requestAnimationFrame: rs.fn((callback: () => void) => {
+                callbacks.set(++id, callback);
+                return id;
+            }),
+            cancelAnimationFrame: rs.fn((canceledId: number) => callbacks.delete(canceledId)),
+            giveFrame: () => {
+                const waiting = Array.from(callbacks.values());
+                callbacks.clear();
+                waiting.forEach(callback => callback());
+            }
+        };
+    };
+    const canvasIn = (ownerWindow: object) => ({ownerDocument: {defaultView: ownerWindow}});
+
+    const setUp = (ownerWindow: object) => {
+        const component = new RasterViewComponent({image: undefined} as any) as any;
+        component.canvas = canvasIn(ownerWindow);
+        component.updateCanvas = rs.fn();
+        return component;
+    };
+
+    test("draws once for the updates of one frame, with a frame of the window that shows the canvas", () => {
+        const popout = makeWindow();
+        const component = setUp(popout);
+
+        component.scheduleCanvasUpdate();
+        component.scheduleCanvasUpdate();
+        expect(popout.requestAnimationFrame).toHaveBeenCalledTimes(1);
+        popout.giveFrame();
+        expect(component.updateCanvas).toHaveBeenCalledTimes(1);
+
+        component.scheduleCanvasUpdate();
+        popout.giveFrame();
+        expect(component.updateCanvas).toHaveBeenCalledTimes(2);
+    });
+
+    test("does not wait for the frame of a window that the canvas left", () => {
+        const [main, popout] = [makeWindow(), makeWindow()];
+        const component = setUp(main);
+
+        component.scheduleCanvasUpdate();
+        component.canvas = canvasIn(popout);
+        component.scheduleCanvasUpdate();
+        popout.giveFrame();
+        expect(component.updateCanvas).toHaveBeenCalledTimes(1);
+
+        main.giveFrame();
+        expect(component.updateCanvas).toHaveBeenCalledTimes(1);
+    });
+
+    test("cancels the waiting frame when it unmounts", () => {
+        const popout = makeWindow();
+        const component = setUp(popout);
+
+        component.scheduleCanvasUpdate();
+        component.componentWillUnmount();
+        popout.giveFrame();
+        expect(component.updateCanvas).not.toHaveBeenCalled();
+    });
+});
