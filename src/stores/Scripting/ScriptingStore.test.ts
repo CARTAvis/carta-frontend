@@ -80,6 +80,7 @@ function createSession() {
                 requiredUnit: "Jy/beam",
                 numChannels: 4,
                 headerUnit: "Jy/beam",
+                unitOf: ({stokes}: {stokes: number}) => (stokes === Polarizations.Pangle ? "degree" : frame.headerUnit),
                 isCoordChannel: false,
                 channelValues: [100, 101, -1.7e308, 103],
                 spectralUnitStr: "km/s",

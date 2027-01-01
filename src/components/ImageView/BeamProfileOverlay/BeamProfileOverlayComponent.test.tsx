@@ -28,6 +28,7 @@ describe("BeamProfileOverlayComponent", () => {
     test("renders the beam from each channel's beam metadata", () => {
         const frame = {
             frameInfo: {fileId: 1},
+            chosen: {channel: 0, stokes: 0},
             effectiveZoomLevel: {x: 1, y: 1},
             spatialReference: null,
             spatialTransform: null,
@@ -35,7 +36,7 @@ describe("BeamProfileOverlayComponent", () => {
             overlayBeamSettings: {color: "#ffffff", type: BeamType.Open, width: 1, shiftX: 0, shiftY: 0},
             renderWidth: 100,
             renderHeight: 100,
-            getBeamProperties: rs.fn(({channel}: {stokes?: number; channel?: number}) => ({
+            beamOf: rs.fn(({channel}: {stokes?: number; channel?: number}) => ({
                 x: channel === 3 ? 4 : 10,
                 y: 2,
                 angle: 0,
@@ -45,7 +46,7 @@ describe("BeamProfileOverlayComponent", () => {
         const renderBeam = (channel: number) => render(<BeamProfileOverlayComponent frame={frame as any} channel={channel} top={0} left={0} docked={false} />);
         const firstPanel = renderBeam(3);
         const secondPanel = renderBeam(7);
-        expect(frame.getBeamProperties.mock.calls.map(([options]) => options.channel)).toEqual([3, 7]);
+        expect(frame.beamOf.mock.calls.map(([options]) => options.channel)).toEqual([3, 7]);
         expect(firstPanel.container.querySelector("beam-ellipse")?.getAttribute("data-radius-x")).toBe("2");
         expect(secondPanel.container.querySelector("beam-ellipse")?.getAttribute("data-radius-x")).toBe("5");
     });
@@ -53,6 +54,7 @@ describe("BeamProfileOverlayComponent", () => {
     test("does not render a beam when its overlay is hidden", () => {
         const frame = {
             frameInfo: {fileId: 1},
+            chosen: {channel: 0, stokes: 0},
             effectiveZoomLevel: {x: 1, y: 1},
             spatialReference: null,
             spatialTransform: null,
@@ -60,7 +62,7 @@ describe("BeamProfileOverlayComponent", () => {
             overlayBeamSettings: {color: "#ffffff", type: BeamType.Open, width: 1, shiftX: 0, shiftY: 0},
             renderWidth: 100,
             renderHeight: 100,
-            getBeamProperties: rs.fn(() => ({x: 4, y: 2, angle: 0, overlayBeamSettings: {isVisible: false}}))
+            beamOf: rs.fn(() => ({x: 4, y: 2, angle: 0, overlayBeamSettings: {isVisible: false}}))
         };
 
         const rendered = render(<BeamProfileOverlayComponent frame={frame as any} channel={3} top={0} left={0} docked={false} />);
@@ -71,6 +73,7 @@ describe("BeamProfileOverlayComponent", () => {
     test("places the beam box at its corner", () => {
         const frame = {
             frameInfo: {fileId: 1},
+            chosen: {channel: 0, stokes: 0},
             effectiveZoomLevel: {x: 2, y: 2},
             spatialReference: null,
             spatialTransform: null,
@@ -79,7 +82,7 @@ describe("BeamProfileOverlayComponent", () => {
             renderWidth: 100,
             renderHeight: 100,
             // A round beam of 10 image pixels spans 20 screen pixels at zoom 2
-            getBeamProperties: () => ({x: 10, y: 10, angle: 0, overlayBeamSettings: {isVisible: true}})
+            beamOf: () => ({x: 10, y: 10, angle: 0, overlayBeamSettings: {isVisible: true}})
         };
         const box = getBeamPlotProps(frame as any, 10 / devicePixelRatio)?.box;
         expect(box?.left).toBeCloseTo(65);

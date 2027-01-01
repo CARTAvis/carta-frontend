@@ -116,14 +116,6 @@ export function stokesChoiceOf(frame: FrameStore, name?: string | null): StokesC
 /** The most bins that the backend makes */
 const MAX_HISTOGRAM_BINS = 2 ** 20;
 
-/** Returns the unit of the pixel values of a Stokes parameter. */
-export function valueUnitOf(frame: FrameStore, polarization: number | undefined): string {
-    if (!frame.headerUnit) {
-        return "";
-    }
-    return polarization === Polarizations.PFtotal || polarization === Polarizations.PFlinear ? "%" : polarization === Polarizations.Pangle ? "degree" : frame.headerUnit;
-}
-
 /** Returns the unit of a statistic of pixels with the unit `unit`, as the Statistics widget shows it. */
 function statisticUnitOf(unit: string, type: CARTA.StatsType): string {
     if (type === CARTA.StatsType.NumPixels || type === CARTA.StatsType.NanCount) {
@@ -363,7 +355,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
     const base = {plane: planeToSend(frame, {channel, stokes}), region};
     const analyses: SingleAnalysis[] = [{kind: "statistics", ...base}, ...(hasQuantiles ? [{kind: "quantiles" as const, ...base}] : [])];
     const inputFields = inputFieldsOf(base);
-    const valueUnit = valueUnitOf(frame, polarization);
+    const valueUnit = frame.unitOf({stokes}) ?? "";
     const used = {fileId, regionId, channel, stokes: name, quantiles: hasQuantiles, shape: inputFields.shape};
     return new AnalysisJob(id, "regionStatistics", appStore, used, analyses, ([basic, quantiles]) => {
         const basicValues = basic.result as BasicValues;
@@ -440,7 +432,7 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
     const isQuantile = IsQuantileType(statsType);
     const analysis: SingleAnalysis = {kind: isQuantile ? "quantileSpectrum" : "spectrum", plane: planeToSend(frame, {stokes}), region, channels: channelRange};
     const inputFields = inputFieldsOf(analysis);
-    const valueUnit = valueUnitOf(frame, polarization);
+    const valueUnit = frame.unitOf({stokes}) ?? "";
     const used = {fileId, regionId, statistic, stokes: name, channelRange, shape: inputFields.shape};
     // The user can change the spectral settings of the image before the answer comes.
     const channels = Array.from({length: channelRange.max + 1 - channelRange.min}, (_, index) => channelRange.min + index);
@@ -505,14 +497,14 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
     const settings = settingsGiven(given);
     const region = analysisRegionOf(appStore, frame, regionId, settings.shape, LINE_TYPES, "line or polyline region");
     const channel = channelOf(frame, settings.channel);
-    const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
+    const {name, stokes} = stokesChoiceOf(frame, settings.stokes);
     const width = settings.width ?? (regionId === null ? undefined : frame.getRegion(regionId)?.lineRegionSampleWidth) ?? DEFAULT_LINE_WIDTH;
     if (!Number.isInteger(width) || width < LINE_REGION_SAMPLE_WIDTH_MIN || width > LINE_REGION_SAMPLE_WIDTH_MAX) {
         throw new ScriptingError("invalid_settings", `The width must be a whole number from ${LINE_REGION_SAMPLE_WIDTH_MIN} to ${LINE_REGION_SAMPLE_WIDTH_MAX}`, "settings.width");
     }
     const analysis: SingleAnalysis = {kind: "point", plane: planeToSend(frame, {channel, stokes}), region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
     const inputFields = inputFieldsOf(analysis);
-    const valueUnit = valueUnitOf(frame, polarization);
+    const valueUnit = frame.unitOf({stokes}) ?? "";
     const used = {fileId, regionId, channel, stokes: name, width, shape: inputFields.shape};
     return new AnalysisJob(id, "spatialProfile", appStore, used, [analysis], ([{result}]) => {
         const profile = (result as CARTA.PointProfiles).profiles?.[0];
@@ -573,7 +565,7 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
     const settings = settingsGiven(given);
     const region = analysisRegionOf(appStore, frame, regionId, settings.shape, AREA_TYPES, "closed region");
     const channel = channelOf(frame, settings.channel);
-    const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
+    const {name, stokes} = stokesChoiceOf(frame, settings.stokes);
     const bins = settings.bins ?? null;
     if (bins !== null && !(Number.isInteger(bins) && bins >= 1 && bins <= MAX_HISTOGRAM_BINS)) {
         throw new ScriptingError("invalid_settings", `The number of bins must be a whole number from 1 to ${MAX_HISTOGRAM_BINS}`, "settings.bins");
@@ -585,7 +577,7 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
     const histogram = {coordinate: "z", isFixedNumBins: bins !== null, numBins: bins ?? -1, isFixedBounds: bounds !== null, minPix: bounds?.[0] ?? 0, maxPix: bounds?.[1] ?? 0};
     const analysis: SingleAnalysis = {kind: "histogram", plane: planeToSend(frame, {channel, stokes}), region, histogram};
     const inputFields = inputFieldsOf(analysis);
-    const valueUnit = valueUnitOf(frame, polarization);
+    const valueUnit = frame.unitOf({stokes}) ?? "";
     const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: inputFields.shape};
     return new AnalysisJob(id, "histogram", appStore, used, [analysis], ([{result}]) => {
         const {binWidth, firstBinCenter, bins: counts, mean, stdDev} = result as CARTA.Histogram.$Properties;

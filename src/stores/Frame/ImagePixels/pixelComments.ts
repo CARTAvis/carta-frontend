@@ -1,3 +1,5 @@
+import {FormatIntensityUnit} from "models";
+
 import type {FrameStore} from "../FrameStore";
 import {describeMask, type ImageMask} from "../ImageMask/imageMask";
 
@@ -5,7 +7,8 @@ import type {Pixels} from "./imagePixels";
 
 /** Says which pixels of an image a mask hides, with the polarization if the image has several. */
 export function describeMaskOf(frame: FrameStore, mask: ImageMask): string {
-    const text = describeMask(mask, frame.shownUnitOf(mask.stokes));
+    const unit = frame.unitOf(mask);
+    const text = describeMask(mask, unit && FormatIntensityUnit(unit));
     return frame.stokesNumbers.length > 1 ? `${text} (${frame.polarizationInfo[frame.stokesNumbers.indexOf(mask.stokes)]})` : text;
 }
 

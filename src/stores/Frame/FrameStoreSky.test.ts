@@ -173,8 +173,8 @@ describe("a cube with a channel without a beam", () => {
     test("gives a beam of one channel only to that channel", () => {
         const frame = openImage({depth: 4, beamTable: [beamOf(2, 20)]});
         expect(frame.intensityConfig.bmaj).toEqual([NaN, NaN, 20, NaN]);
-        expect(frame.getBeamProperties({channel: 2})?.majorAxis).toBe(20);
-        expect(frame.getBeamProperties({channel: 1})).toBeNull();
+        expect(frame.beamOf({channel: 2, stokes: 0})?.majorAxis).toBe(20);
+        expect(frame.beamOf({channel: 1, stokes: 0})).toBeNull();
     });
 
     test("prefers the beam of a channel to that of all channels", () => {

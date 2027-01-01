@@ -76,7 +76,8 @@ describe("getPanelSvg", () => {
             hasVisibleBeam: false,
             beamProperties: null,
             // The mock has one beam for every channel.
-            getBeamProperties() {
+            chosen: {channel: 0, stokes: 0},
+            beamOf() {
                 return this.beamProperties && {...this.beamProperties, overlayBeamSettings: this.overlayBeamSettings};
             },
             overlayBeamSettings: {isVisible: false},
@@ -851,7 +852,7 @@ describe("getPanelSvg", () => {
         mockAppStore.channelMapStore = {isChannelMapEnabled: true, channelArray: [0, 1, 2, 3], channelsOf: () => [0, 1, 2, 3], numColumns: 2, numRows: 2};
         frame.hasVisibleBeam = true;
         frame.shouldShowBeamForAllChannels = true;
-        frame.getBeamProperties = ({channel}: {channel: number}) => ({x: 4 + 2 * channel, y: 4, angle: 0, overlayBeamSettings: frame.overlayBeamSettings});
+        frame.beamOf = ({channel}: {channel: number}) => ({x: 4 + 2 * channel, y: 4, angle: 0, overlayBeamSettings: frame.overlayBeamSettings});
         frame.overlayBeamSettings = {isVisible: true, color: "#fff", width: 1, corner: "bottom-left", shiftX: 0, shiftY: 0};
 
         const panelSvg = getPanelSvg(0, 0, 100, {type: ImageType.FRAME, store: frame} as never);

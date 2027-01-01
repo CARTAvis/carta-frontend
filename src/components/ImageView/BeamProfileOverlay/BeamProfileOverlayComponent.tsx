@@ -62,7 +62,7 @@ export function getBeamPlotProps(frame: FrameStore, padding: number, channel?: n
     const strokeWidth = beamSettings.width;
     const paddingOffset = padding * devicePixelRatio;
 
-    const beamProperties = frame.getBeamProperties({channel});
+    const beamProperties = frame.beamOf({channel: channel ?? frame.chosen.channel, stokes: frame.chosenStokes});
     if (!beamProperties || !beamProperties.overlayBeamSettings.isVisible) {
         return null;
     }

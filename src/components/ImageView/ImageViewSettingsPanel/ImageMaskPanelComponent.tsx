@@ -3,6 +3,7 @@ import {AnchorButton, Button, Classes, FormGroup, HTMLSelect, InputGroup, Intent
 import {observer} from "mobx-react";
 
 import {ImageSelect} from "components/Shared/ImageSelect/ImageSelect";
+import {FormatIntensityUnit} from "models";
 import {AppStore} from "stores";
 
 const LIMIT_HINT = "Included in the range. Leave it empty for no limit.";
@@ -22,7 +23,7 @@ export const ImageMaskPanelComponent = observer(() => {
             </div>
         );
     }
-    const unit = frame.shownUnitOf(stokes);
+    const unit = FormatIntensityUnit(frame.unitOf({stokes}) ?? "");
     const polarizations = frame.polarizationInfo;
     const hasLimit = !!(maskEditor.min.trim() || maskEditor.max.trim());
     const applyOnEnter = (ev: React.KeyboardEvent) => ev.key === "Enter" && maskEditor.apply();

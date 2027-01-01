@@ -724,10 +724,7 @@ export class FrameStore {
     }
 
     @computed get requiredUnit() {
-        if (this.headerUnit) {
-            return POLARIZATION_UNITS.get(this.requiredPolarization) ?? this.headerUnit;
-        }
-        return undefined;
+        return this.unitOf({stokes: this.chosenStokes});
     }
 
     /** `requiredUnit` as it is shown, with superscripts for a long unit */
@@ -755,13 +752,9 @@ export class FrameStore {
         return this.polarizations.length ? this.polarizations.map((polarization, index) => (index < count ? index : polarization)) : [0];
     }
 
-    /** The unit of the pixels of a polarization, as the user sees it */
-    shownUnitOf(stokes: number): string | undefined {
-        if (!this.headerUnit) {
-            return undefined;
-        }
-        const polarizationUnit = stokes >= Math.max(this.stokesOptions.length, 1) ? POLARIZATION_UNITS.get(stokes) : undefined;
-        return polarizationUnit ?? FormatIntensityUnit(this.headerUnit);
+    /** Returns the unit of the pixels of a plane. An angle or a fraction of polarization has its own unit, and not that of the image. */
+    unitOf({stokes}: Pick<PlaneNumbers, "stokes">): string | undefined {
+        return this.headerUnit && (POLARIZATION_UNITS.get(this.polarizations[this.polarizationIndexOf(stokes)]) ?? this.headerUnit);
     }
 
     maskOf(stokes: number): ImageMask | undefined {
@@ -790,11 +783,10 @@ export class FrameStore {
     }
 
     @computed get beamProperties(): BeamProperties | null {
-        return this.getBeamProperties();
+        return this.beamOf({channel: this.chosen.channel, stokes: this.chosenStokes});
     }
 
-    getBeamProperties = (options: {stokes?: number; channel?: number} = {}): BeamProperties | null => {
-        const {stokes = this.chosen.stokes, channel = this.chosen.channel} = options;
+    beamOf = ({channel, stokes}: PlaneNumbers): BeamProperties | null => {
         const pixelUnitSizeArcsec = this.pixelUnitSizeArcsec;
         if (
             !this.isSwappedZ &&
@@ -1064,7 +1056,7 @@ export class FrameStore {
     }
 
     @computed get intensityConfig(): IntensityConfig {
-        return this.getIntensityConfig();
+        return this.intensityConfigOf(this.chosenStokes);
     }
 
     /** The value of each channel along the spectral axis, in the unit of the file. An image with one channel, such as a continuum image, has that of its header. */
@@ -1082,9 +1074,12 @@ export class FrameStore {
     }
 
     private get shownPlaneIntensity(): PlaneIntensity {
-        // An angle or a fraction of polarization has its own unit, and not that of the image.
-        const polarizationUnit = POLARIZATION_UNITS.get(this.polarizations[this.polarizationIndexOf(this.shownStokes)]);
-        return {config: polarizationUnit ? {nativeIntensityUnit: polarizationUnit} : this.intensityConfig, channel: this.shownChannel};
+        const {shownStokes: stokes, shownChannel: channel} = this;
+        const unit = this.unitOf({stokes});
+        if (unit !== this.headerUnit) {
+            return {config: {nativeIntensityUnit: unit ?? ""}, channel};
+        }
+        return {config: stokes === this.chosenStokes ? this.intensityConfig : this.intensityConfigOf(stokes), channel};
     }
 
     /** The frequency of all channels, if they are not spectral and the frequency is another axis at one place. Undefined if there is none. */
@@ -1097,15 +1092,16 @@ export class FrameStore {
         return isFinite(frequency) ? frequency : undefined;
     }
 
-    getIntensityConfig = (polarization?: Polarizations): IntensityConfig => {
-        const stokes = polarization === undefined ? -1 : this.stokesOptions.findIndex(option => option.value === polarization);
-        return this.intensityConfigOf(stokes < 0 ? undefined : stokes);
+    /** Returns the same for a polarization. A computed one has the beams of the chosen Stokes, because the file has none for it. */
+    getIntensityConfig = (polarization: Polarizations): IntensityConfig => {
+        const stokes = this.stokesOptions.findIndex(option => option.value === polarization);
+        return this.intensityConfigOf(stokes < 0 ? this.chosenStokes : stokes);
     };
 
-    /** What the conversion of units needs to know about one Stokes, or about the selected one. */
-    intensityConfigOf = (stokes?: number): IntensityConfig => {
+    /** What the conversion of units needs to know about one Stokes */
+    intensityConfigOf = (stokes: number): IntensityConfig => {
         const config: IntensityConfig = {nativeIntensityUnit: this.headerUnit ?? ""};
-        const beams = stokes === undefined ? this.beamAllChannels : this.getBeamsForStokes(stokes);
+        const beams = stokes === this.chosenStokes ? this.beamAllChannels : this.getBeamsForStokes(stokes);
         if (beams?.length) {
             config["bmaj"] = beams.map(b => b.majorAxis ?? 0);
             config["bmin"] = beams.map(b => b.minorAxis ?? 0);

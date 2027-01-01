@@ -2292,12 +2292,12 @@ export class AppStore {
             const input = calculationInputOf(frame, message.regionId, options.input);
             const request = fittingCalculationOf(message, input, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
-            const inputLog = this.imageFittingStore.inputLogOf(input, message);
+            const fitted = this.imageFittingStore.fittedInputOf(input, message);
             const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(input.plane.pixels, () => this.backendService.requestFitting(request));
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
-                this.imageFittingStore.setResultString(frame, message, ack, inputLog);
+                this.imageFittingStore.setResultString(frame, message, ack, fitted);
                 fittingImages.push(...this.addFittingImages(message, input, request, ack));
             }
             const madeCount = ack.resultValues?.length ?? 0;

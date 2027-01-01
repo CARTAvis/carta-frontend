@@ -35,7 +35,8 @@ describe("AppStore requests that make moment and PV images", () => {
         removePvImage: rs.fn(),
         resetMomentRequestState: rs.fn(),
         resetPvRequestState: rs.fn(),
-        setIsRequestPVCancelling: rs.fn()
+        setIsRequestPVCancelling: rs.fn(),
+        unitOf: () => "K"
     }) as unknown as FrameStore;
     const momentMessage = {fileId: 5, regionId: -1, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM], spectralRange: {min: 0, max: 9}, mask: CARTA.MomentMask.None, pixelRange: {min: 0, max: 0}, keep: true};
     const pvMessage = {fileId: 5, regionId: 1, width: 3, reverse: false, keep: true};

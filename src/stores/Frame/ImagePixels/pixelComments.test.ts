@@ -1,12 +1,14 @@
 import type {FrameStore} from "stores/Frame";
 
+import "stores";
+
 import {inputCommentsOf} from "./pixelComments";
 import {withPlanes} from "./planes.fixture";
 
 const CUBE = {
     stokesNumbers: [0, 1],
     polarizationInfo: ["Stokes I", "Stokes Q"],
-    shownUnitOf: () => "Jy/beam",
+    unitOf: () => "Jy/beam",
     placeAxes: [{axis: 3, name: "TIME", length: 5}],
     getRegionProperties: () => ["circle"]
 };

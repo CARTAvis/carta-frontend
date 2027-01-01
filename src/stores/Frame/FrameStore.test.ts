@@ -399,7 +399,7 @@ describe("FrameStore", () => {
 
         test("returns beam properties for the requested stokes", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
-            const beam = frame.getBeamProperties({stokes: 1});
+            const beam = frame.beamOf({channel: 0, stokes: 1});
             expect(beam).toHaveProperty("majorAxis", 0.931560754776001);
             expect(beam).toHaveProperty("minorAxis", 0.8433191776275635);
             expect(beam).toHaveProperty("angle", 42.579010009765625);
@@ -429,7 +429,7 @@ describe("FrameStore", () => {
 
         test("returns the beam for a specified channel", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
-            const beam = frame.getBeamProperties({channel: 2});
+            const beam = frame.beamOf({channel: 2, stokes: 0});
             expect(beam).toHaveProperty("majorAxis", 0.9315680265426636);
             expect(beam).toHaveProperty("minorAxis", 0.843326985836029);
             expect(beam).toHaveProperty("angle", 42.57808303833008);
@@ -445,42 +445,42 @@ describe("FrameStore", () => {
                 fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, depth, stokes: stokesCount}
             } as FrameInfo);
             const expected = STOKES_CUBEFRAME_INFO.beamTable[beamIndex];
-            expect(frame.getBeamProperties({stokes, channel})).toMatchObject({majorAxis: expected.majorAxis, minorAxis: expected.minorAxis, angle: expected.pa});
+            expect(frame.beamOf({stokes, channel})).toMatchObject({majorAxis: expected.majorAxis, minorAxis: expected.minorAxis, angle: expected.pa});
         });
 
         test("returns a single beam of all planes for any channel and stokes", () => {
             const beam = {...STOKES_CUBEFRAME_INFO.beamTable[0], channel: -1, stokes: -1};
             const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, beamTable: [beam]});
-            expect(frame.getBeamProperties({stokes: 1, channel: 2})).toHaveProperty("majorAxis", beam.majorAxis);
+            expect(frame.beamOf({stokes: 1, channel: 2})).toHaveProperty("majorAxis", beam.majorAxis);
         });
 
         test("preserves the first duplicate beam and returns null for missing entries", () => {
             const beam = STOKES_CUBEFRAME_INFO.beamTable[0];
             const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, beamTable: [beam, {...beam, majorAxis: 2}, {...beam, channel: 1}]});
-            expect(frame.getBeamProperties({stokes: 0, channel: 0})).toHaveProperty("majorAxis", beam.majorAxis);
-            expect(frame.getBeamProperties({stokes: 0, channel: 2})).toBeNull();
+            expect(frame.beamOf({stokes: 0, channel: 0})).toHaveProperty("majorAxis", beam.majorAxis);
+            expect(frame.beamOf({stokes: 0, channel: 2})).toBeNull();
         });
 
         test("uses the new beam table after frame metadata is replaced", () => {
             const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
-            expect(frame.getBeamProperties({stokes: 0, channel: 0})).toHaveProperty("majorAxis", STOKES_CUBEFRAME_INFO.beamTable[0].majorAxis);
+            expect(frame.beamOf({stokes: 0, channel: 0})).toHaveProperty("majorAxis", STOKES_CUBEFRAME_INFO.beamTable[0].majorAxis);
             frame.setFrameInfo({...STOKES_CUBEFRAME_INFO, beamTable: [{...STOKES_CUBEFRAME_INFO.beamTable[0], majorAxis: 2}]});
-            expect(frame.getBeamProperties({stokes: 0, channel: 0})).toHaveProperty("majorAxis", 2);
+            expect(frame.beamOf({stokes: 0, channel: 0})).toHaveProperty("majorAxis", 2);
         });
 
         test("rebuilds the lookup when a beam row and its channel key are changed in place", () => {
             const frame = new FrameStore({...STOKES_CUBEFRAME_INFO, beamTable: STOKES_CUBEFRAME_INFO.beamTable.map(beam => ({...beam}))});
-            expect(frame.getBeamProperties({stokes: 0, channel: 0})).toHaveProperty("majorAxis", STOKES_CUBEFRAME_INFO.beamTable[0].majorAxis);
+            expect(frame.beamOf({stokes: 0, channel: 0})).toHaveProperty("majorAxis", STOKES_CUBEFRAME_INFO.beamTable[0].majorAxis);
             runInAction(() => {
                 frame.frameInfo.beamTable[0] = {...frame.frameInfo.beamTable[0], majorAxis: 2};
             });
-            expect(frame.getBeamProperties({stokes: 0, channel: 0})).toHaveProperty("majorAxis", 2);
+            expect(frame.beamOf({stokes: 0, channel: 0})).toHaveProperty("majorAxis", 2);
 
             runInAction(() => {
                 frame.frameInfo.beamTable[0].channel = 2;
             });
-            expect(frame.getBeamProperties({stokes: 0, channel: 0})).toBeNull();
-            expect(frame.getBeamProperties({stokes: 0, channel: 2})).toHaveProperty("majorAxis", 2);
+            expect(frame.beamOf({stokes: 0, channel: 0})).toBeNull();
+            expect(frame.beamOf({stokes: 0, channel: 2})).toHaveProperty("majorAxis", 2);
         });
     });
 
@@ -502,8 +502,8 @@ describe("FrameStore", () => {
             frame.setChannels(143, stokes, false);
 
             expect(frame.shouldShowBeamForAllChannels).toBe(true);
-            expect(frame.getBeamProperties({channel: 0, stokes})).toHaveProperty("majorAxis", beamTable[stokes].majorAxis);
-            expect(frame.getBeamProperties({channel: 143, stokes})).toBeNull();
+            expect(frame.beamOf({channel: 0, stokes})).toHaveProperty("majorAxis", beamTable[stokes].majorAxis);
+            expect(frame.beamOf({channel: 143, stokes})).toBeNull();
             expect(frame.intensityConfig.bmaj).toEqual([beamTable[stokes].majorAxis, ...Array(143).fill(NaN)]);
         });
 

@@ -7,7 +7,7 @@ import {observer} from "mobx-react";
 
 import {RegionSelectorComponent, ResizeDetector, ScrollingRow} from "components/Shared";
 import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarComponent";
-import {HelpType, Polarizations, RegionId} from "enums";
+import {HelpType, RegionId} from "enums";
 import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FormatIntensityUnit, FULL_POLARIZATIONS, NUM_BEAMS_STATS_TYPE, STATISTICS_NAME_MAP, type StatsDisplayType} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
 import {inputCommentsOf} from "stores/Frame";
@@ -153,7 +153,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
     private getWidgetBeamProperties = () => {
         // The statistics can be of an earlier channel than the image, such as during an animation.
         const frame = this.widgetStore.effectiveFrame;
-        return frame ? frame.getBeamProperties({stokes: this.getEffectiveStokes(frame), channel: this.statsData?.channel}) : null;
+        return frame && this.statsData ? frame.beamOf({stokes: this.getEffectiveStokes(frame), channel: this.statsData.channel ?? 0}) : null;
     };
 
     private formatTableValue = (value: number | null | undefined, unit: string): StatsTableValue => {
@@ -191,12 +191,10 @@ export class StatsComponent extends React.Component<WidgetProps> {
 
     private getStatisticUnit = (type: CARTA.StatsType): string => {
         const frame = this.widgetStore.effectiveFrame;
-        if (!frame?.headerUnit) {
+        const unit = frame?.unitOf({stokes: this.getEffectiveStokes(frame)});
+        if (!unit) {
             return "";
         }
-
-        const effectivePolarization = this.widgetStore.effectivePolarization;
-        const unit = effectivePolarization && [Polarizations.PFtotal, Polarizations.PFlinear].includes(effectivePolarization) ? "%" : effectivePolarization === Polarizations.Pangle ? "degree" : frame.headerUnit;
 
         if (type === CARTA.StatsType.NumPixels) {
             return "pixel(s)";

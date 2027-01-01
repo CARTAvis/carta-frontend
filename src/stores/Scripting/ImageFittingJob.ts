@@ -12,7 +12,7 @@ import {calculationInputOf, fittingCalculationOf, type FittingImageRequest} from
 import {type GaussianInPixels, type GaussianOnSky, gaussianOnSky} from "utilities/fitting/gaussianOnSky";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
-import {channelOf, finiteOrNull, type InputFields, inputFieldsOf, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
+import {channelOf, finiteOrNull, type InputFields, inputFieldsOf, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf} from "./AnalysisJobs";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
@@ -220,7 +220,7 @@ export class ImageFittingJob extends ScriptingJob {
             throw new ScriptingError("invalid_settings", "The offset must be a number", "settings.offset");
         }
         const channel = channelOf(frame, settings.channel);
-        const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
+        const {name, stokes} = stokesChoiceOf(frame, settings.stokes);
         const isGuiFitting = appStore.imageFittingStore.isFitting && appStore.imageFittingStore.effectiveFrame === frame;
         if (isGuiFitting || hasRunningJob) {
             throw new ScriptingError("image_busy", `Image ${fileId} is already being fitted`);
@@ -236,7 +236,7 @@ export class ImageFittingJob extends ScriptingJob {
             createResidualImage: settings.createResidualImage === true,
             solver: FITTING_SOLVERS[solverName]
         };
-        const job = new ImageFittingJob(id, appStore, frame, message, calculationInputOf(frame, regionId, {plane: planeToSend(frame, {channel, stokes})}), name, solverName, valueUnitOf(frame, polarization));
+        const job = new ImageFittingJob(id, appStore, frame, message, calculationInputOf(frame, regionId, {plane: planeToSend(frame, {channel, stokes})}), name, solverName, frame.unitOf({stokes}) ?? "");
         void job.run();
         return job;
     }

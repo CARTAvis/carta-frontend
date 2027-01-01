@@ -53,6 +53,13 @@ function shapeOf({fwhm, pa}: CARTA.GaussianComponent.$Properties): GaussianInPix
     return {fwhm: {x: fwhm?.x ?? NaN, y: fwhm?.y ?? NaN}, angle: pa ?? NaN};
 }
 
+/** What the results of a fit say about what was fitted */
+export interface FittedInput {
+    log: string;
+    /** The unit of the pixels */
+    unit: string | undefined;
+}
+
 /** Manages the state and logic for multiple Gaussian image fitting. */
 export class ImageFittingStore {
     private static staticInstance: ImageFittingStore;
@@ -438,7 +445,7 @@ export class ImageFittingStore {
      * @param request - What was fitted.
      * @param answer - The answer of the backend, with the values and errors of each Gaussian component.
      */
-    setResultString = (frame: FrameStore, request: Pick<FittingImageRequest, "fixedParams" | "initialValues">, answer: CARTA.FittingCalculationAck.$Properties, inputLog: string) => {
+    setResultString = (frame: FrameStore, request: Pick<FittingImageRequest, "fixedParams" | "initialValues">, answer: CARTA.FittingCalculationAck.$Properties, {log: inputLog, unit}: FittedInput) => {
         const {fixedParams} = request;
         const values = answer.resultValues ?? [];
         const errors = answer.resultErrors ?? [];
@@ -491,7 +498,7 @@ export class ImageFittingStore {
             if (!frame.wcsInfoForTransformation || !frame.pixelUnitSizeArcsec) {
                 results += toShownFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
                 results += toShownFormat("Center Y       ", value.center?.y, error.center?.y, "px", isCenterFixedY);
-                results += toShownFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
+                results += toShownFormat("Amplitude      ", value.amp, error.amp, unit, isAmplitudeFixed);
                 results += toShownFormat("FWHM Major Axis", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
                 results += toShownFormat("FWHM Minor Axis", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
                 results += toShownFormat("Angle (image)  ", value.pa, error.pa, "deg", isPaFixed);
@@ -501,7 +508,7 @@ export class ImageFittingStore {
 
                 log += toExpFormat("Center X       ", value.center?.x, error.center?.x, "px", isCenterFixedX);
                 log += toExpFormat("Center Y       ", value.center?.y, error.center?.y, "px", isCenterFixedY);
-                log += toExpFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
+                log += toExpFormat("Amplitude      ", value.amp, error.amp, unit, isAmplitudeFixed);
                 log += toExpFormat("FWHM Major Axis", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
                 log += toExpFormat("FWHM Minor Axis", value.fwhm?.y, error.fwhm?.y, "px", isFwhmFixedY);
                 log += toExpFormat("Angle (image)  ", value.pa, error.pa, "deg", isPaFixed);
@@ -546,7 +553,7 @@ export class ImageFittingStore {
 
                 results += toShownFormat("Center X       ", centerValueWCS?.x ?? "Invalid", centerErrorWCS?.x, centerXUnit, isCenterFixedX);
                 results += toShownFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
-                results += toShownFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
+                results += toShownFormat("Amplitude      ", value.amp, error.amp, unit, isAmplitudeFixed);
                 // On the sky, each axis depends on both widths and the angle if the pixels are not square.
                 const areAllFixed = isFwhmFixedX && isFwhmFixedY && isPaFixed;
                 const [isMajorFixed, isMinorFixed, isSkyAngleFixed] = hasSameAxes ? [isFwhmFixedX, isFwhmFixedY, isPaFixed] : [areAllFixed, areAllFixed, areAllFixed];
@@ -573,7 +580,7 @@ export class ImageFittingStore {
                 log += toExpFormat("               ", value.center?.x, error.center?.x, "px", isCenterFixedX);
                 log += toExpFormat("Center Y       ", centerValueWCS?.y ?? "Invalid", centerErrorWCS?.y, centerYUnit, isCenterFixedY);
                 log += toExpFormat("               ", value.center?.y, error.center?.y, "px", isCenterFixedY);
-                log += toExpFormat("Amplitude      ", value.amp, error.amp, frame.requiredUnit, isAmplitudeFixed);
+                log += toExpFormat("Amplitude      ", value.amp, error.amp, unit, isAmplitudeFixed);
                 log += toExpFormat("FWHM Major Axis", fwhmValueWCS.x, fwhmErrorWCS.x, fwhmUnit, isMajorFixed);
                 if (hasSameAxes) {
                     log += toExpFormat("               ", value.fwhm?.x, error.fwhm?.x, "px", isFwhmFixedX);
@@ -595,8 +602,8 @@ export class ImageFittingStore {
             log += "\n";
         }
 
-        results += toShownFormat("Background     ", offsetValue, offsetError, frame.requiredUnit, fixedParams[fixedParams.length - 1]);
-        log += toExpFormat("Background     ", offsetValue, offsetError, frame.requiredUnit, fixedParams[fixedParams.length - 1]);
+        results += toShownFormat("Background     ", offsetValue, offsetError, unit, fixedParams[fixedParams.length - 1]);
+        log += toExpFormat("Background     ", offsetValue, offsetError, unit, fixedParams[fixedParams.length - 1]);
 
         frame.setFittingResult(results);
         frame.setFittingLog(log);
@@ -719,15 +726,11 @@ export class ImageFittingStore {
         return regionInfo;
     };
 
-    /** Returns the lines of the log that say what is fitted. Call it when the request is sent, because the user can move the region. */
-    inputLogOf = ({plane}: CalculationInput, {regionId, fovInfo}: Pick<FittingImageRequest, "regionId" | "fovInfo">): string => {
-        const {pixels} = plane;
-        return (
-            this.getRegionInfoLog(pixels.frame, regionId, fovInfo) +
-            pixelCommentsOf(pixels)
-                .map(comment => `${comment}\n`)
-                .join("")
-        );
+    /** Returns what the results say about the input. Call it when the request is sent, because the user can move the region and go to another plane. */
+    fittedInputOf = ({plane}: CalculationInput, {regionId, fovInfo}: Pick<FittingImageRequest, "regionId" | "fovInfo">): FittedInput => {
+        const {frame} = plane.pixels;
+        const comments = pixelCommentsOf(plane.pixels).map(comment => `${comment}\n`);
+        return {log: this.getRegionInfoLog(frame, regionId, fovInfo) + comments.join(""), unit: frame.unitOf(plane)};
     };
 
     private getRegionInfoLog = (frame: FrameStore | null, regionId: number, fovInfo: ShapeInPixels | null | undefined): string => {
