@@ -1,10 +1,11 @@
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {CatalogUpdateMode} from "enums";
 import {clamp, joinWholeNumbers, type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
-import {type CatalogActiveQuery, type CatalogRowFilters, type CatalogRowRestore, type CatalogRowSource, NO_ACTIVE_QUERY} from "./CatalogRowSource";
+import {type CatalogActiveQuery, type CatalogRowFilters, type CatalogRowRestore, type CatalogRowSource, NO_ACTIVE_QUERY, rowQueryOf} from "./CatalogRowSource";
 
 /**
  * The rows of a catalog read from a file, which stay with the backend and stream in a chunk at a
@@ -40,6 +41,8 @@ export class StreamingRowSource implements CatalogRowSource {
     @observable isStreaming = false;
     @observable isFetchingColumns = false;
     @observable.ref activeQuery: CatalogActiveQuery = NO_ACTIVE_QUERY;
+    /** The query that the rows held, and the count of them, belong to */
+    @observable.ref private heldQuery: CatalogActiveQuery = NO_ACTIVE_QUERY;
     /** The columns a request asks for when it is not given its own. */
     private columnIndices: number[];
 
@@ -86,12 +89,18 @@ export class StreamingRowSource implements CatalogRowSource {
         return dataRows;
     }
 
+    /** Whether the rows held are those of the Active Query. Not so between a change of the query and the request for its rows. */
+    @computed get hasRowsOfActiveQuery(): boolean {
+        return isEqual(rowQueryOf(this.heldQuery), rowQueryOf(this.activeQuery));
+    }
+
     @computed get isLoadingForOverlay(): boolean {
         return !this.isFetchingColumns && this.mode === CatalogUpdateMode.ViewUpdate;
     }
 
     @action setRowLimit(rowLimit: number) {
         this.rowLimit = rowLimit;
+        this.visibleRowCount = Math.min(this.loadedRowCount, rowLimit);
     }
 
     @action setColumns(columnIndices: number[]) {
@@ -112,7 +121,8 @@ export class StreamingRowSource implements CatalogRowSource {
 
     @action fetchColumns(filters: CatalogRowFilters, columnIndices: number[]): CARTA.CatalogFilterRequest {
         this.mode = CatalogUpdateMode.TableUpdate;
-        this.isFetchingColumns = true;
+        // Without a row, such as just after a filter, these are the first rows, not more columns of those that are here.
+        this.isFetchingColumns = this.loadedRowCount > 0;
         return this.applyFilters(filters, columnIndices);
     }
 
@@ -132,15 +142,6 @@ export class StreamingRowSource implements CatalogRowSource {
         this.columnIndices = columnIndices;
         this.isLoading = true;
         return this.buildRequest(range);
-    }
-
-    @action loadForPlot(): CARTA.CatalogFilterRequest | undefined {
-        if (!this.canLoadMore) {
-            return undefined;
-        }
-        this.mode = CatalogUpdateMode.PlotsUpdate;
-        this.isStreaming = true;
-        return this.buildRequest(this.nextRange());
     }
 
     @action loadForOverlay(shouldStartFromFirstRow = false): CARTA.CatalogFilterRequest | undefined {
@@ -174,7 +175,7 @@ export class StreamingRowSource implements CatalogRowSource {
         this.filteredRowCount = undefined;
         this.isLoading = false;
         this.isStreaming = false;
-        this.activeQuery = NO_ACTIVE_QUERY;
+        this.activeQuery = this.heldQuery = NO_ACTIVE_QUERY;
         this.columnIndices = columnIndices;
         // The first rows are sized by the row limit being reset, not the one it is reset to.
         const request = this.buildRequest({start: 0, size: Math.min(StreamingRowSource.INIT_TABLE_ROWS, this.rowLimit, this.dataSize)});
@@ -227,9 +228,11 @@ export class StreamingRowSource implements CatalogRowSource {
         this.isStreaming = false;
     }
 
-    /** Clear the rows held for a new query, unless the rows on their way only add columns to them. */
+    /** Clear the rows held for a new query, unless the rows on their way only add columns to rows of the same query. */
     private dropRows() {
-        if (!this.isFetchingColumns) {
+        if (!this.isFetchingColumns || !this.hasRowsOfActiveQuery) {
+            this.isFetchingColumns = false;
+            this.heldQuery = this.activeQuery;
             this.mode = CatalogUpdateMode.TableUpdate;
             this.rows.clear();
             this.dataGeneration++;

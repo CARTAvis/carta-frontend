@@ -180,6 +180,12 @@ export class CatalogPlotWidgetStore implements ConfigurableStore<CatalogPlotWidg
         this.histogramBorder = xborder;
     }
 
+    /** Lets the plot show the whole range of its values again. */
+    @action resetBorder() {
+        this.scatterBorder = undefined;
+        this.histogramBorder = undefined;
+    }
+
     @action setDragMode(mode: DragMode | false) {
         this.dragMode = mode;
     }

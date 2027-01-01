@@ -1,3 +1,5 @@
+import {action, makeObservable, observable} from "mobx";
+
 /** How a tracked request ended. */
 export interface RequestOutcome {
     success: boolean;
@@ -50,9 +52,11 @@ export class PendingRequestTracker<TKey> {
      * wait for an answer, but every response has to be checked against the request that is actually
      * the current one, or a superseded request's rows overwrite the ones that replaced them.
      */
-    private readonly latestRequestIds = new Map<TKey, number>();
+    private readonly latestRequestIds = observable.map<TKey, number>({}, {deep: false});
 
-    constructor(private readonly options: PendingRequestTrackerOptions<TKey>) {}
+    constructor(private readonly options: PendingRequestTrackerOptions<TKey>) {
+        makeObservable(this);
+    }
 
     /**
      * Start waiting for an answer about one subject, taking over from whatever was waiting before.
@@ -62,7 +66,7 @@ export class PendingRequestTracker<TKey> {
     public start(key: TKey): Promise<RequestOutcome> {
         // End the earlier wait, and stop accepting responses to the earlier request. Do not call
         // `onFailure`, because the new request will answer the same subject.
-        this.latestRequestIds.delete(key);
+        this.forget(key);
         this.endPending(key, false, this.options.supersededMessage);
 
         let resolve!: (outcome: RequestOutcome) => void;
@@ -78,6 +82,11 @@ export class PendingRequestTracker<TKey> {
         return this.pending.has(key);
     }
 
+    /** Whether a request for one subject is under way, also if nobody waits for its answer. */
+    public isActive(key: TKey): boolean {
+        return this.latestRequestIds.has(key);
+    }
+
     /** How the wait for one subject ends. Resolves as success at once when nothing is waiting, even if a request is still in flight. */
     public wait(key: TKey): Promise<RequestOutcome> {
         return this.pending.get(key)?.promise ?? Promise.resolve({success: true});
@@ -89,7 +98,7 @@ export class PendingRequestTracker<TKey> {
      * The first one to be sent is the one being waited on; a second means something else has asked
      * about the same subject, which the wait cannot outlive.
      */
-    public attach(key: TKey, requestId: number): void {
+    @action public attach(key: TKey, requestId: number): void {
         this.latestRequestIds.set(key, requestId);
 
         const pending = this.pending.get(key);
@@ -157,10 +166,10 @@ export class PendingRequestTracker<TKey> {
      * request is over. Nothing else will, because the subject stops being answered here. The
      * responses that would have said so are no longer read.
      */
-    public finish(key: TKey, isSuccess: boolean, message?: string): void {
+    @action public finish(key: TKey, isSuccess: boolean, message?: string): void {
         // The subject is no longer being answered by anything, whether or not anyone was waiting:
         // a response arriving after this belongs to a request that has had its turn.
-        this.latestRequestIds.delete(key);
+        this.forget(key);
         this.endPending(key, isSuccess, message);
         if (!isSuccess) {
             this.options.onFailure?.(key);
@@ -202,13 +211,13 @@ export class PendingRequestTracker<TKey> {
      * more responses to discard, and the next one starts counting its requests from the beginning,
      * so an ID kept from the old one would be taken for the answer to an unrelated later request.
      */
-    public reset(message: string): void {
+    @action public reset(message: string): void {
         this.failAll(message);
         this.latestRequestIds.clear();
     }
 
     /** Forget the latest request for a subject. This does not end a wait for the subject. Call `finish` for that. */
-    public forget(key: TKey): void {
+    @action public forget(key: TKey): void {
         this.latestRequestIds.delete(key);
     }
 

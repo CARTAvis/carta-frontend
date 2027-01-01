@@ -62,7 +62,7 @@ export interface CatalogRowSource {
     readonly canLoadMore: boolean;
     /** Whether rows for the table are on their way. */
     readonly isLoading: boolean;
-    /** Whether rows for an overlay, a plot or a restore are on their way. */
+    /** Whether rows for an overlay or a restore are on their way. */
     readonly isStreaming: boolean;
     /** What rows were last asked for, which a new chunk and a selection's pan and zoom follow. */
     readonly mode: CatalogUpdateMode;
@@ -96,8 +96,6 @@ export interface CatalogRowSource {
     sortBy(columnName: string | null, sortingType: CARTA.SortingType | null): CARTA.CatalogFilterRequest | undefined;
     /** Ask for the next chunk of the table, unless a chunk is on its way or other rows were last asked for. */
     loadMore(columnIndices: number[]): CARTA.CatalogFilterRequest | undefined;
-    /** Ask for every row up to the row limit, for a plot. */
-    loadForPlot(): CARTA.CatalogFilterRequest | undefined;
     /**
      * Ask for every row up to the row limit, to draw over an image: those not held yet, or, from
      * the first row, every one when the rows held lack a column the overlay maps.
@@ -110,4 +108,14 @@ export interface CatalogRowSource {
     accept(response: CARTA.CatalogFilterResponse): Map<number, ProcessedColumnData>;
     /** Stop waiting for rows that are not coming. */
     abandon(): void;
+}
+
+/** The filters and the order of rows, as texts to compare. */
+export interface RowQuery {
+    filters: string;
+    order: string;
+}
+
+export function rowQueryOf({filters, sortColumn, sortingType}: CatalogActiveQuery): RowQuery {
+    return {filters: filters.configs.length ? JSON.stringify(filters.configs) : "", order: sortColumn && sortingType !== null ? `${sortingType} ${sortColumn}` : ""};
 }

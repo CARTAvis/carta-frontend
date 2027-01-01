@@ -83,8 +83,7 @@ export enum CatalogMapType {
 
 export enum CatalogUpdateMode {
     TableUpdate = "TableUpdate",
-    ViewUpdate = "ViewUpdate",
-    PlotsUpdate = "PlotsUpdate"
+    ViewUpdate = "ViewUpdate"
 }
 
 export enum CatalogPlotType {

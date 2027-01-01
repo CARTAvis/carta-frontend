@@ -128,7 +128,7 @@ describe("catalog scripting", () => {
             expect(catalog).toMatchObject({imageFileId: 3, type: "table", name: "My sources", numRows: 4, coordinateSystem: "FK5"});
             expect(backendService.loadCatalogFile).not.toHaveBeenCalled();
             expect(createWidget).not.toHaveBeenCalled();
-            expect(store.getCatalogRows(catalog.catalogId)).toEqual({
+            expect(await store.getCatalogRows(catalog.catalogId)).toEqual({
                 rows: [0, 1, 2, 3],
                 numRows: 4,
                 columns: [
@@ -136,7 +136,7 @@ describe("catalog scripting", () => {
                     {name: "FLUX", type: "Double", values: [4, 1, null, 3]}
                 ]
             });
-            expect(store.getCatalogRows(catalog.catalogId, {columns: ["FLUX"], start: 1, maxRows: 2})).toEqual({rows: [1, 2], numRows: 4, columns: [{name: "FLUX", type: "Double", values: [1, null]}]});
+            expect(await store.getCatalogRows(catalog.catalogId, {columns: ["FLUX"], start: 1, maxRows: 2})).toEqual({rows: [1, 2], numRows: 4, columns: [{name: "FLUX", type: "Double", values: [1, null]}]});
         });
 
         test("select rows by their first number, also when the table is filtered and sorted", async () => {
@@ -146,15 +146,15 @@ describe("catalog scripting", () => {
             profileStore.setColumnFilter(">=3", "FLUX");
             profileStore.rows.applyFilters(profileStore.getTableFilters(), profileStore.columnIndices);
             profileStore.rows.sortBy("FLUX", CARTA.SortingType.Ascending);
-            expect(store.getCatalogRows(catalogId, {columns: ["FLUX"]})).toMatchObject({rows: [3, 0], columns: [{values: [3, 4]}]});
+            expect(await store.getCatalogRows(catalogId, {columns: ["FLUX"]})).toMatchObject({rows: [3, 0], columns: [{values: [3, 4]}]});
 
             store.selectCatalogRows(catalogId, [0]);
             expect(profileStore.selectedPointIndices).toEqual([1]);
-            expect(store.getCatalogRows(catalogId, {isSelectedOnly: true})).toMatchObject({rows: [0], numRows: 1, columns: [{values: ["4295806720038400001"]}, {values: [4]}]});
+            expect(await store.getCatalogRows(catalogId, {isSelectedOnly: true})).toMatchObject({rows: [0], numRows: 1, columns: [{values: ["4295806720038400001"]}, {values: [4]}]});
             expect(errorOf(() => store.selectCatalogRows(catalogId, [0, 1]))).toMatchObject({reason: "invalid_settings", parameter: "rows[1]"});
             expect(profileStore.selectedPointIndices).toEqual([1]);
             store.selectCatalogRows(catalogId, []);
-            expect(store.getCatalogRows(catalogId, {isSelectedOnly: true}).rows).toEqual([]);
+            expect((await store.getCatalogRows(catalogId, {isSelectedOnly: true})).rows).toEqual([]);
         });
 
         test("are saved on the server with the chosen rows, also when the table is filtered and sorted", async () => {
@@ -207,8 +207,8 @@ describe("catalog scripting", () => {
             await expect(store.addCatalogTable(3, {...table, columns: []})).rejects.toMatchObject({reason: "invalid_settings", parameter: "settings.columns"});
             expect(catalogStore.catalogProfileStores.size).toBe(0);
             const {catalogId} = await store.addCatalogTable(3, {...table, columns: [...table.columns, {name: "Name", type: "string", values: ["a", "b", "c", "d"]}]});
-            expect(errorOf(() => store.getCatalogRows(catalogId, {columns: ["x"]}))).toMatchObject({parameter: "options.columns[0]"});
-            expect(errorOf(() => store.getCatalogRows(catalogId, {start: -1}))).toMatchObject({parameter: "options.start"});
+            await expect(store.getCatalogRows(catalogId, {columns: ["x"]})).rejects.toMatchObject({parameter: "options.columns[0]"});
+            await expect(store.getCatalogRows(catalogId, {start: -1})).rejects.toMatchObject({parameter: "options.start"});
             expect(errorOf(() => store.showCatalogPlot(catalogId, {type: "scatter", xColumn: "FLUX"}))).toMatchObject({parameter: "settings.yColumn"});
             expect(errorOf(() => store.showCatalogPlot(catalogId, {type: "histogram", xColumn: "Name"}))).toMatchObject({parameter: "settings.xColumn"});
             expect(errorOf(() => store.showCatalogPlot(catalogId, {type: "histogram", xColumn: "FLUX", numBins: 0}))).toMatchObject({parameter: "settings.numBins"});

@@ -3,7 +3,7 @@ import {CARTA} from "carta-protobuf";
 import {CatalogPlotType, CatalogSystemType, ImageType} from "enums";
 import {type WorkspaceCatalogTableColumn} from "models";
 import {type AppStore, CatalogNotHeldError, type CatalogRowChoice, CatalogStore, InMemoryRowSource, saveCatalogOnServer, takeCatalogToSave} from "stores";
-import {CatalogTableError, catalogValueOf, isCatalogNumericDataType} from "utilities";
+import {CatalogTableError, catalogValueOf, isCatalogNumericDataType, type ProcessedColumnData} from "utilities";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 
 import {openFrameOf} from "./AnalysisJobs";
@@ -116,11 +116,12 @@ function checkWholeNumber(value: number | undefined, name: string, min: number) 
 }
 
 /**
- * Returns the rows that the table of a catalog holds, or only the selected ones.
+ * Returns the rows that the table of a catalog holds, or only the selected ones. Selected rows that the table has not read are read first.
  *
- * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a column is not there or not read.
+ * @throws A `ScriptingError` when there is no such catalog, when it reads rows, when a column is not there or not read, or
+ * when the rows cannot be read.
  */
-export function getCatalogRows(catalogId: number, {isSelectedOnly = false, columns, start = 0, maxRows}: CatalogRowsOptions = {}): ScriptingCatalogRows {
+export async function getCatalogRows(catalogId: number, {isSelectedOnly = false, columns, start = 0, maxRows}: CatalogRowsOptions = {}): Promise<ScriptingCatalogRows> {
     checkCatalogIdle(catalogId);
     checkWholeNumber(start, "start", 0);
     checkWholeNumber(maxRows, "maxRows", 1);
@@ -141,13 +142,35 @@ export function getCatalogRows(catalogId: number, {isSelectedOnly = false, colum
         : catalogHeader.filter(isHeld);
     const all = isSelectedOnly ? rows.getSortedIndices(profileStore.selectedPointIndices.slice().sort((a, b) => a - b)) : shown;
     const given = all.slice(start, maxRows === undefined ? undefined : start + maxRows);
+    const values: (string | number | boolean | null)[][] = headers.map(({columnIndex}) => {
+        const column = rows.data.get(columnIndex);
+        return given.map(row => (column ? catalogValueOf(column, row) : null));
+    });
+    const numbers = given.map(toNumber);
+    const {extraRows} = profileStore;
+    const numRead = rows instanceof InMemoryRowSource ? Infinity : rows.loadedRowCount;
+    const places = new Map(extraRows && headers.length ? given.flatMap((row, place) => (row >= numRead ? [[row, place]] : [])) : []);
+    if (places.size) {
+        // A plot can select rows that the table has not read.
+        const take = (row: number, columns: Map<number, ProcessedColumnData>, place: number) =>
+            headers.forEach(({columnIndex}, i) => {
+                const column = columns.get(columnIndex);
+                values[i][places.get(row)!] = column ? catalogValueOf(column, place) : null;
+            });
+        try {
+            await extraRows?.read(
+                Array.from(places.keys()).sort((a, b) => a - b),
+                headers.map(({columnIndex}) => columnIndex),
+                take
+            );
+        } catch (error) {
+            throw new ScriptingError("catalog_busy", `The selected rows of catalog ${catalogId} could not be read: ${(error as Error).message}`);
+        }
+    }
     return {
-        rows: given.map(toNumber),
+        rows: numbers,
         numRows: all.length,
-        columns: headers.map(header => {
-            const column = rows.data.get(header.columnIndex);
-            return {name: header.name, type: CARTA.ColumnType[header.dataType] ?? "", values: given.map(row => (column ? catalogValueOf(column, row) : null))};
-        })
+        columns: headers.map(({name, dataType}, i) => ({name, type: CARTA.ColumnType[dataType] ?? "", values: values[i]}))
     };
 }
 

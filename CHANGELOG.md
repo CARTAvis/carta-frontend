@@ -362,6 +362,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the column dividers of the Statistics widget being invisible in the dark theme, and the uneven spacing around the dividers in the moment map settings ([#2987](https://github.com/CARTAvis/carta-frontend/issues/2987)).
 * Fixed the image of a popped-out image viewer not following zooming, panning and resizing while the main window is hidden, such as on another macOS desktop ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
+* Fixed catalog plots that used only the rows that the table had loaded, 50 at first: histograms, scatter plots, their statistics and fits now use all rows, up to "Max rows" ([#3331](https://github.com/CARTAvis/carta-frontend/issues/3331)).
+* Fixed the automatic color and size ranges of catalog sources, which could include rows beyond "Max rows".
+* Fixed showing or hiding a catalog column, which applied filters that were typed but not applied yet, and could leave the wrong rows in the table.
+
 ### Changed
 * With the coordinate system Auto, each image is shown in the system of its own file, with its equinox and number format. Before, all images changed to the system of the image that was opened last. A matched image is shown in the system of its reference image.
 * A chosen system FK5, FK4 or Ecliptic always has its standard equinox: J2000.0, or B1950.0 for FK4. Before, it could be the equinox of the image that was opened last. Auto shows the equinox of the file.
@@ -392,6 +396,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Made opening several images at once faster over a slow connection: all files are asked for together.
 * Made scrolling through a catalog faster over a slow connection: the table asks for more rows at once, before its end is in view.
 * Made the choice of the dynamic layout for several selected files faster over a slow connection.
+* Catalog plots show how many rows they use, and follow changes of the filter, the order and "Max rows" by themselves. Exported values have the same line.
+* Lowering "Max rows" of a catalog now shortens the table at once.
 
 ## [6.0.1]
 * Wavelengths in m are shown in Å, µm or mm, and long intensity units are shown with superscripts, such as `×10⁻¹⁷ erg/s/cm²/Å/spaxel`.

@@ -118,7 +118,7 @@ const CreateProfileStore = (system: CatalogSystemType, columns: MockColumn[]): M
         activedSystem: SYSTEM_OVERLAY_MAP.get(system),
         catalogControlHeader,
         catalogCoordinateSystem: {system},
-        rows: {data: catalogData, rowLimit: 100, canLoadMore: false},
+        rows: {data: catalogData, rowLimit: 200, visibleRowCount: 200, canLoadMore: false},
         catalogHeader,
         get displayedNumericColumnNames(): string[] {
             return Array.from(catalogControlHeader)
@@ -228,6 +228,7 @@ const CreateConstructedComponentHarness = (
     }
 
     runInAction(() => {
+        profileStore.rows.visibleRowCount = 200;
         WidgetsStore.Instance.getCatalogWidgetStore(componentId, catalogFileId);
         CatalogStore.Instance.catalogProfileStores.set(catalogFileId, profileStore);
         CatalogStore.Instance.catalogDisplayStores.set(catalogFileId, displayStore);
@@ -274,6 +275,27 @@ describe("CatalogOverlayComponent", () => {
         expect(scrollToPosition).toHaveBeenCalledTimes(1);
         expect(scrollToPosition).toHaveBeenCalledWith(12.5, 437);
         expect(scrollToRegion).not.toHaveBeenCalled();
+    });
+
+    test("reads the selected rows at the lines that the table shows, also if it was not scrolled since", () => {
+        const {component, profileStore, displayStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
+        const {selected} = profileStore.extraRows;
+        const view = () => selected["view"];
+        runInAction(() => (profileStore.selectedPointIndices = Array.from({length: 1000}, (_, i) => 500 + i)));
+        displayStore.setShowSelectedData(true);
+        component["onTableViewportChange"]({rowIndexStart: 300, rowIndexEnd: 320});
+        expect(view()).toEqual({first: 300, last: 320});
+
+        displayStore.setShowSelectedData(false);
+        component["onTableViewportChange"]({rowIndexStart: 5, rowIndexEnd: 25});
+        displayStore.setShowSelectedData(true);
+        expect(view()).toEqual({first: 5, last: 25});
+
+        // All 200 rows of the table are in view, so more lines can be.
+        displayStore.setShowSelectedData(false);
+        component["onTableViewportChange"]({rowIndexStart: 190, rowIndexEnd: 199});
+        displayStore.setShowSelectedData(true);
+        expect(view().last).toBeGreaterThan(250);
     });
 
     test("a newly opened table ignores previous scroll requests", () => {
@@ -353,6 +375,19 @@ describe("CatalogOverlayComponent", () => {
         });
         const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
 
+        component["onCompleteRender"]();
+
+        expect(scrollToRegion).not.toHaveBeenCalled();
+    });
+
+    test("does not scroll to a selected row that the table has not read", () => {
+        const {component, profileStore, displayStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
+        runInAction(() => {
+            profileStore.selectedPointIndices = [5000];
+        });
+        const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
+
+        displayStore.requestCatalogTableAutoScroll();
         component["onCompleteRender"]();
 
         expect(scrollToRegion).not.toHaveBeenCalled();

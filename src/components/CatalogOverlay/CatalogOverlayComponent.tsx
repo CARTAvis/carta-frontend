@@ -3,6 +3,7 @@ import {Pane, SplitPane} from "react-split-pane";
 import {AnchorButton, Button, ButtonGroup, Classes, FormGroup, HTMLTable, Intent, MenuItem, NonIdealState, PopoverPosition, Pre, Switch, Tooltip} from "@blueprintjs/core";
 import {type ItemPredicate, type ItemRendererProps, Select} from "@blueprintjs/select";
 import {Cell, Column, Regions, RenderMode, SelectionModes, Table} from "@blueprintjs/table";
+import type {RowIndices} from "@blueprintjs/table/lib/esm/common/grid";
 import * as ScrollUtils from "@blueprintjs/table/lib/esm/common/internal/scrollUtils";
 import {type CARTA} from "carta-protobuf";
 import FuzzySearch from "fuzzy-search";
@@ -155,6 +156,14 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
 
         this.disposers.push(
             autorun(() => {
+                if (this.displayStore?.isShowingSelectedData) {
+                    this.profileStore?.extraRows?.selected.setView(this.linesInView.first, this.linesInView.last);
+                }
+            })
+        );
+
+        this.disposers.push(
+            autorun(() => {
                 const appStore = AppStore.Instance;
                 const frame = appStore.activeFrame;
                 const catalogFileIds = CatalogStore.Instance.activeCatalogFiles;
@@ -205,8 +214,8 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
         }
         if (profileStore && this.catalogTableRef && catalogDisplayStore) {
             this.updateTableSize(this.catalogTableRef, this.props.docked);
-            if (profileStore.regionSelected && this.hasPendingAutoScroll(catalogDisplayStore) && !catalogDisplayStore.isShowingSelectedData) {
-                this.scrollToRegion(this.catalogTableRef, profileStore.autoScrollRowNumber);
+            if (this.hasPendingAutoScroll(catalogDisplayStore) && !catalogDisplayStore.isShowingSelectedData) {
+                this.scrollToSelection(profileStore);
             }
         }
     };
@@ -522,7 +531,13 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
         AppStore.Instance.widgetsStore.createFloatingSettingsWidget(CatalogOverlayComponent.WidgetConfig.title ?? "", this.widgetId, CatalogOverlayComponent.WidgetConfig.type);
     };
 
-    private onTableViewportChange = () => {
+    /** The lines that the table shows, whatever its rows are. `last` is undefined when more would fit. */
+    @observable.ref private linesInView: {first: number; last?: number} = {first: 0};
+
+    @action private onTableViewportChange = (rowIndices: RowIndices) => {
+        // The table says it only when it is scrolled or resized, so this also counts for the rows that it shows next.
+        const isAtEnd = rowIndices.rowIndexEnd >= this.catalogDataInfo.numVisibleRows - 1;
+        this.linesInView = {first: rowIndices.rowIndexStart, last: isAtEnd ? undefined : rowIndices.rowIndexEnd};
         // The selected rows alone are a different list, scrolled independently of the full table.
         const viewportRect = this.catalogTableRef?.locator?.getViewportRect();
         if (viewportRect && !this.displayStore?.isShowingSelectedData) {
@@ -547,10 +562,20 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
         }
 
         this.autoScrollRequestId = displayStore.catalogTableAutoScrollRequestId;
-        if (profileStore.regionSelected) {
-            this.scrollToRegion(this.catalogTableRef, displayStore.isShowingSelectedData ? Regions.row(0) : profileStore.autoScrollRowNumber);
+        if (!displayStore.isShowingSelectedData) {
+            this.scrollToSelection(profileStore);
+        } else if (profileStore.regionSelected) {
+            this.scrollToRegion(this.catalogTableRef, Regions.row(0));
         }
     };
+
+    /** Scrolls to the first selected row, if the table has read it. */
+    private scrollToSelection(profileStore: AbstractCatalogProfileStore) {
+        const row = profileStore.autoScrollRowNumber;
+        if (profileStore.regionSelected && (row.rows?.[0] ?? 0) < profileStore.rows.visibleRowCount) {
+            this.scrollToRegion(this.catalogTableRef, row);
+        }
+    }
 
     private hasPendingAutoScroll(displayStore: CatalogDisplayStore): boolean {
         return this.autoScrollDisplayStore === displayStore && this.autoScrollRequestId !== displayStore.catalogTableAutoScrollRequestId;

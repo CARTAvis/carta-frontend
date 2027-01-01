@@ -3,10 +3,10 @@ import {action, computed, makeObservable, observable} from "mobx";
 
 import {CatalogSystemType, CatalogType} from "enums";
 import {AbstractCatalogProfileStore, type CatalogInfo} from "models";
-import {PreferenceStore} from "stores";
+import {CatalogStore, PreferenceStore} from "stores";
 import {CatalogAxisEligibility, getAutoSelectedCatalogAxisColumn, getCatalogAxisEligibility, type ProcessedColumnData} from "utilities";
 
-import {StreamingRowSource} from "./RowSource";
+import {CatalogExtraRows, StreamingRowSource} from "./RowSource";
 
 export type ControlHeader = {columnIndex: number | undefined; dataIndex: number | undefined; display: boolean | undefined; filter: string; columnWidth: number | null | undefined};
 
@@ -15,6 +15,7 @@ export class CatalogProfileStore extends AbstractCatalogProfileStore {
     @observable catalogControlHeader: Map<string, ControlHeader>;
     @observable catalogHeader: Array<CARTA.CatalogHeader>;
     readonly rows: StreamingRowSource;
+    override readonly extraRows: CatalogExtraRows;
 
     constructor(catalogInfo: CatalogInfo, catalogHeader: Array<CARTA.CatalogHeader>, catalogData: Map<number, ProcessedColumnData>, catalogType: CatalogType = CatalogType.FILE) {
         super(catalogType);
@@ -39,6 +40,15 @@ export class CatalogProfileStore extends AbstractCatalogProfileStore {
             };
         }
         this.rows = new StreamingRowSource(catalogInfo.fileId, catalogInfo.dataSize, catalogData, this.columnIndices);
+        const {fileId, dataSize} = catalogInfo;
+        this.extraRows = new CatalogExtraRows(
+            fileId,
+            dataSize,
+            this.rows,
+            () => this.columnIndices,
+            () => (CatalogStore.Instance.getCatalogDisplayStore(fileId)?.isShowingSelectedData ? this.selectedPointIndices : []),
+            () => !CatalogStore.Instance.catalogRequests.isActive(fileId)
+        );
         makeObservable(this);
     }
 

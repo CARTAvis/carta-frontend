@@ -235,7 +235,7 @@ describe("file catalog rows", () => {
         expect(tableOf(profileStore)).toMatchObject({visibleRows: 60, loadedRows: 60});
     });
 
-    test("showing a column asks again for every row loaded so far, with the filter text as it stands, and keeps the rows shown", () => {
+    test("showing a column asks again for every row loaded so far, without a filter that is not applied, and keeps the rows shown", () => {
         const profileStore = openFileCatalog();
         CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
         respond();
@@ -248,22 +248,39 @@ describe("file catalog rows", () => {
 
         expect(sent.map(request => request.payload)).toEqual([
             {...INITIAL_REQUEST, subsetStartIndex: 50, subsetDataSize: 150},
-            {...INITIAL_REQUEST, columnIndices: [0, 1, 2, 3], subsetDataSize: 200, filterConfigs: [FLUX_ABOVE_ONE]}
+            {...INITIAL_REQUEST, columnIndices: [0, 1, 2, 3], subsetDataSize: 200}
         ]);
         expect(tableOf(profileStore)).toEqual({visibleRows: 200, loadedRows: 200, filteredRows: 200, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-199", DEC: "0-199", FLUX: "0-199", MAG: "0-199"}});
         expect(profileStore.rows.isFetchingColumns).toBe(false);
+        // The button that applies the filter stays on.
+        expect(profileStore.shouldUpdateTableView).toBe(true);
     });
 
-    test("a plot asks for every row it does not hold yet, and no chunk is asked for after it", () => {
+    test("hiding a column drops its applied filter, and reads the rows again from the first one", () => {
         const profileStore = openFileCatalog();
+        profileStore.setColumnFilter("> 1", "FLUX");
+        CatalogStore.Instance.requestFilteredRows(CATALOG_FILE_ID);
+        respond(20);
 
-        CatalogStore.Instance.requestPlotRows(CATALOG_FILE_ID);
-        expect(tableOf(profileStore)).toMatchObject({isLoading: false, isStreaming: true});
+        CatalogStore.Instance.getCatalogDisplayStore(CATALOG_FILE_ID)!.setColumnDisplayed("FLUX", false);
+        expect(sent[1].payload).toMatchObject({columnIndices: [0, 1], subsetDataSize: 50});
+        expect(sent[1].payload.filterConfigs ?? []).toEqual([]);
         respond();
-        CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
+        expect(tableOf(profileStore)).toMatchObject({visibleRows: 50, loadedRows: 50, filteredRows: 200});
+    });
 
-        expect(sent.map(request => request.payload)).toEqual([{...INITIAL_REQUEST, subsetStartIndex: 50, subsetDataSize: 150}]);
-        expect(tableOf(profileStore)).toEqual({visibleRows: 200, loadedRows: 200, filteredRows: 200, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-199", DEC: "0-199", FLUX: "0-199", MAG: "0-49,-"}});
+    test("changing another column before the rows are here still reads the first ones", () => {
+        const profileStore = openFileCatalog();
+        profileStore.setColumnFilter("> 1", "FLUX");
+        CatalogStore.Instance.requestFilteredRows(CATALOG_FILE_ID);
+        respond(20);
+        const displayStore = CatalogStore.Instance.getCatalogDisplayStore(CATALOG_FILE_ID)!;
+        displayStore.setColumnDisplayed("FLUX", false);
+        displayStore.setColumnDisplayed("MAG", true);
+
+        expect(sent[2].payload).toMatchObject({columnIndices: [0, 1, 3], subsetDataSize: 50});
+        respond();
+        expect(tableOf(profileStore)).toMatchObject({visibleRows: 50, loadedRows: 50, filteredRows: 200, isLoading: false, columns: {RA: "0-49", DEC: "0-49", MAG: "0-49"}});
     });
 
     test("resetting asks for the first rows with nothing applied", () => {
@@ -354,6 +371,22 @@ describe("file catalog rows on restore", () => {
         await expect(outcome).resolves.toMatchObject({didStart: true});
         expect(sent.map(request => request.payload)).toEqual([{...configured, subsetDataSize: 120}]);
         expect(tableOf(profileStore)).toMatchObject({visibleRows: 120, loadedRows: 120, filteredRows: 190, isLoading: false, isStreaming: false});
+    });
+
+    test("does not read the rows up to one that was selected in a plot", async () => {
+        openConfiguredCatalog();
+
+        void CatalogStore.Instance.restoreCatalogFromWorkspace(CATALOG_FILE_ID, {loadedRows: 60, selection: {rowRanges: [[140, 140]]}});
+
+        expect(sent[0].payload.subsetDataSize).toBe(60);
+    });
+
+    test("reads the rows up to a selected one that the table had read before Max rows was lowered", async () => {
+        openConfiguredCatalog();
+
+        void CatalogStore.Instance.restoreCatalogFromWorkspace(CATALOG_FILE_ID, {loadedRows: 60, selection: {rowRanges: [[140, 140]], columns: ["RA"], contentHash: "x"}});
+
+        expect(sent[0].payload.subsetDataSize).toBe(141);
     });
 
     test("with the rows it had loaded, asks for them again", async () => {

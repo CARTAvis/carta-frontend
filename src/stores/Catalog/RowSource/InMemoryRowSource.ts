@@ -144,10 +144,6 @@ export class InMemoryRowSource implements CatalogRowSource {
         return undefined;
     }
 
-    loadForPlot(): undefined {
-        return undefined;
-    }
-
     @action loadForOverlay(): undefined {
         this.mode = CatalogUpdateMode.ViewUpdate;
         return undefined;

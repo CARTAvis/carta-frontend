@@ -1707,6 +1707,15 @@ describe("WorkspaceRestorer", () => {
         expect(displayStore.setShowSelectedData).toHaveBeenCalledWith(false);
     });
 
+    test("selects rows that a plot selected past those of the table, without reading them", async () => {
+        const {profileStore} = createSession();
+        Object.assign(profileStore, {isFileBasedCatalog: true});
+        Object.defineProperty(profileStore.rows, "matchingRowCount", {value: 5000});
+
+        expect(await restore(createWorkspace({catalogs: [{...CATALOG, tableConfig: {loadedRows: 50}, selection: {rowRanges: [[4000, 4001]]}}]}))).toEqual([]);
+        expect(profileStore.setSelectedPointIndices).toHaveBeenCalledWith([4000, 4001], false);
+    });
+
     test("does not draw a catalog whose display config was rejected", async () => {
         const {appStore, displayStore, calls} = createSession();
         displayStore.applyConfig.mockReturnValue({success: false, errors: ['The size axis is mapped to "Fmag", which this catalog does not have']});

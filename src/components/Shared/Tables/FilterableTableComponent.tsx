@@ -31,7 +31,7 @@ export class FilterableTableComponentProps {
     updateTableRef?: (ref: Table) => void;
     updateColumnFilter?: (value: string, columnName: string) => void;
     updateByInfiniteScroll?: (rowIndexEnd: number) => void;
-    onViewportChange?: () => void;
+    onViewportChange?: (rowIndices: RowIndices) => void;
     updateTableColumnWidth?: (width: number, columnName: string) => void;
     updateSelectedRow?: (dataIndex: number[]) => void;
     updateSortRequest?: (columnName: string, sortingType: CARTA.SortingType | null) => void;
@@ -207,9 +207,11 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
                 );
             }
         }
+        // A selected row that the table has not read is on its way.
+        const isNotRead = !!this.props.shouldShowSelectedData && this.props.catalogType === CatalogType.FILE && columnHeader.dataType !== CARTA.ColumnType.Bool && cellContext === undefined;
         const isSelected = dataIndex && dataIndex.includes(index) && !this.props.shouldShowSelectedData;
         return (
-            <Cell key={`cell_${columnIndex}_${rowIndex}`} intent={isSelected ? "danger" : "none"} loading={this.isLoading(rowIndex)} interactive={false}>
+            <Cell key={`cell_${columnIndex}_${rowIndex}`} intent={isSelected ? "danger" : "none"} loading={this.isLoading(rowIndex) || isNotRead} interactive={false}>
                 <>
                     <div data-testid={"filterable-table-" + rowIndex + "-" + columnIndex}>{cell}</div>
                 </>
@@ -298,7 +300,7 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
     }
 
     private infiniteScroll = (rowIndices: RowIndices) => {
-        this.props.onViewportChange?.();
+        this.props.onViewportChange?.(rowIndices);
         // rowIndices offset around 5 form blueprintjs tabel
         const currentIndex = rowIndices.rowIndexEnd + 1;
         const rowsAhead = rowIndices.rowIndexStart > 0 ? ROWS_AHEAD : 0;

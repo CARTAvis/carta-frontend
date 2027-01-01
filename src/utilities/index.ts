@@ -2,6 +2,7 @@ export * from "./array/array";
 export * from "./ast/ast";
 export * from "./catalog/axisColumns";
 export * from "./catalog/catalogHistogram";
+export * from "./catalog/catalogPlotRows";
 export * from "./catalog/catalogScatter";
 export * from "./catalog/catalogTable";
 export * from "./catalog/columnTypeLabel";
