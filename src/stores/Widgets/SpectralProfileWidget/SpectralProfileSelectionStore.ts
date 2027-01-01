@@ -9,8 +9,9 @@ import {type FrameStore} from "stores/Frame";
 import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
+import type {ShownSpectralProfile} from "stores/SpectralProfileStore/SpectralProfileStore";
 import {ACTIVE_FILE_ID, SpectralProfileWidgetStore} from "stores/Widgets";
-import {AUTO_COLOR_OPTIONS, type ProcessedSpectralProfile} from "utilities";
+import {AUTO_COLOR_OPTIONS} from "utilities";
 
 interface ProfileConfig {
     fileId: number | undefined;
@@ -59,7 +60,7 @@ type Profile = {
     regionId: number | null;
     channelValues: number[];
     channelSecondaryValues: number[];
-    data: ProcessedSpectralProfile | null | undefined;
+    data: ShownSpectralProfile | null | undefined;
     colorKey: LineKey | undefined;
     label: {
         image: string | undefined;

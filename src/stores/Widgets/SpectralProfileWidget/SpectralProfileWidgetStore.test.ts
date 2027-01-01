@@ -773,8 +773,14 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             residual: new Float64Array([0, 0]),
             log: "Amplitude = @yUnit\nIntegral = @integralUnit"
         });
+        let region = "circle";
+        Object.assign(AppStore.Instance.getFrame(7)!, {getRegionProperties: () => [region]});
 
         widgetStore.fittingStore.fitData();
+        // The region has another name, and a new profile comes.
+        region = "other";
+        expect(widgetStore.profileInputComments).toEqual(["other"]);
+        expect(widgetStore.fittingStore.fittedInput).toEqual(["circle"]);
 
         expect(widgetStore.fittingStore.resultString).toContain("Amplitude = 2 (Jy/beam (rest frame))");
         expect(widgetStore.fittingStore.resultString).toContain("Integral = 20 (Jy/beam (rest frame) * GHz (rest frame))");
@@ -1204,7 +1210,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         /** Creates a widget on a frame in Frequency (GHz), LSRK, from 100 to 110. Its profile is in Jy/beam. */
         const createFittingWidgetStore = () => {
             const created = createWidgetStore();
-            Object.assign(created.frame, {spectralCoordinate: "Frequency (GHz)", spectralSystem: "LSRK", channelValueBounds: {min: 100, max: 110}});
+            Object.assign(created.frame, {spectralCoordinate: "Frequency (GHz)", spectralSystem: "LSRK", channelValueBounds: {min: 100, max: 110}, getRegionProperties: () => ["circle"]});
             return created;
         };
         const closedRegion = {isClosedRegion: true, nameString: "Region"};
@@ -1352,6 +1358,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
                     [105, 1, 2, 0.3, 2.1]
                 ]);
                 expect(fitting.resultLog).toBe("fitted");
+                expect(fitting.fittedInput).toEqual(["circle"]);
                 // The saved function is Lorentzian. At 100 GHz the first component is at its peak, 2,
                 // and the second adds 1 * 1 / (25 + 1). The continuum adds 0.5 + 0.1 * 100.
                 const model = 2 + 1 / 26 + 0.5 + 10;

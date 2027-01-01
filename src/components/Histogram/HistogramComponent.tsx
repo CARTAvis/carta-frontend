@@ -82,7 +82,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
     @computed get exportHeaders(): string[] {
         const frame = this.widgetStore.effectiveFrame;
         const regionId = this.widgetStore.effectiveRegionId;
-        return frame && regionId !== null ? inputCommentsOf(frame, regionId) : [];
+        return frame && regionId !== null ? inputCommentsOf(frame, regionId, {histogram: this.shownHistogram?.pixels}) : [];
     }
 
     constructor(props: WidgetProps) {

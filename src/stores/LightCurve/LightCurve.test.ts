@@ -146,22 +146,30 @@ describe("LightCurve", () => {
         ]);
     });
 
-    test("tells in the tables which pixels were masked when the source was measured", async () => {
+    test("tells in the tables which masks and places the measurements are of", async () => {
         const frames = [1, 2].map(id => Object.assign(MakeFrame(id, 59000 + id), {stokesNumbers: [0], unitOf: () => "Jy/beam"}));
         const setMask = (frame: (typeof frames)[number], min: number) => {
             const {requested, pixelChanges} = frame;
             frame.requested = {...requested, pixels: pixelChanges.of({masks: [{stokes: 0, min, isInsideHidden: false}], axisPositions: requested.pixels.axisPositions})};
         };
+        // The curve runs along the axis TIME.
+        const cube = Object.assign(MakeFrame(3, 59005, {times: [0, 1]}), {
+            stokesNumbers: [0],
+            placeAxes: [
+                {axis: 3, name: "TIME"},
+                {axis: 4, name: "BEAM"}
+            ]
+        });
         setMask(frames[1], 0.5);
-        show(frames);
+        show([...frames, cube]);
         const photometry = new PhotometryWidgetStore();
         const curves = new LightCurveWidgetStore();
-        const masksInTables = () => [photometry.table, curves.tableOf(curves.selectedCurve)].map(table => table.split("\n").filter(line => line.includes("masked")));
+        const masksInTables = () => [photometry.table, curves.tableOf(curves.selectedCurve)].map(table => table.split("\n").filter(line => /masked|TIME|BEAM/.test(line)));
         const {source: measured} = photometry;
-        const answer = (requestId: number) => [0, 1].forEach(image => measured.handlePoints(requestId, {image, points: [{timeIndex: 0, ...source(1)}]}));
+        const answer = (requestId: number) => [0, 1, 2].forEach(image => measured.handlePoints(requestId, {image, points: [{timeIndex: 0, ...source(1)}]}));
         measured.update();
         answer(1);
-        const line = (min: number) => [`# masked pixels of image2.fits: below ${min} Jy/beam`];
+        const line = (min: number) => [`# masked pixels of image2.fits: below ${min} Jy/beam`, "# BEAM of image3.fits: 2"];
         expect(masksInTables()).toEqual([line(0.5), line(0.5)]);
 
         // The values are those of the old mask until the source is measured again.

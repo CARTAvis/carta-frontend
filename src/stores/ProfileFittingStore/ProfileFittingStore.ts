@@ -118,6 +118,8 @@ export class ProfileFittingStore {
     @observable selectedIndex: number = 0;
     @observable hasResult: boolean = false;
     @observable resultLog: string = "";
+    /** What was fitted: the region, the masks and the places on other axes, as lines of the log */
+    @observable.ref fittedInput: readonly string[] = [];
     @observable resultResidual: Float32Array | Float64Array = new Float32Array();
     @observable isCursorSelectingYIntercept: boolean = false;
     @observable isCursorSelectingSlope: boolean = false;
@@ -508,6 +510,7 @@ export class ProfileFittingStore {
 
     @action setOriginData = (x: number[], y: Float32Array | Float64Array) => {
         this.originData = {x, y};
+        this.fittedInput = this.widgetStore.profileInputComments;
     };
 
     /** Returns whether saved fitting settings have an initial guess that is not 0. A guess of 0 is the default. */

@@ -742,11 +742,6 @@ export class FrameStore {
         return this.chosen.pixels;
     }
 
-    /** The pixels that the backend was told last, for the same reason */
-    @computed get requestedPixels(): Pixels {
-        return this.requested.pixels;
-    }
-
     @computed get isMasked(): boolean {
         return this.chosenPixels.masks.length > 0;
     }

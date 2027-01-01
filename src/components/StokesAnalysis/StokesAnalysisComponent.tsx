@@ -102,7 +102,17 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
 
     @computed get exportHeaders(): string[] {
         const {effectiveFrame: frame, effectiveRegionId: regionId} = this.widgetStore;
-        return frame && regionId !== null ? inputCommentsOf(frame, regionId) : [];
+        if (!frame || regionId === null) {
+            return [];
+        }
+        const {profileStore} = this;
+        const statsType = frame.getRegion(regionId)?.isClosedRegion ? this.widgetStore.statsType : CARTA.StatsType.Sum;
+        const pixelsOf = (coordinate: StokesCoordinate) => profileStore?.getProfile(coordinate, statsType)?.pixels;
+        return inputCommentsOf(frame, regionId, {
+            "Stokes Q": pixelsOf(StokesCoordinate.LinearPolarizationQ),
+            "Stokes U": pixelsOf(StokesCoordinate.LinearPolarizationU),
+            ...(this.widgetStore.isFractionalPolVisible ? {"Stokes I": pixelsOf(StokesCoordinate.TotalIntensity)} : {})
+        });
     }
 
     @computed get exportQUScatterHeaders(): string[] {

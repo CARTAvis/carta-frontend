@@ -250,7 +250,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
             const title = `# ${fileName} ${plotName}\n`;
 
             const regionId = this.widgetStore.effectiveRegionId ?? RegionId.IMAGE;
-            const inputInfo = [...(regionId === RegionId.IMAGE ? ["full image"] : []), ...inputCommentsOf(frame, regionId)].map(comment => `# ${comment}\n`).join("");
+            const inputInfo = [...(regionId === RegionId.IMAGE ? ["full image"] : []), ...inputCommentsOf(frame, regionId, {statistics: this.statsData.pixels})].map(comment => `# ${comment}\n`).join("");
             const channelInfo = frame.channelInfo ? `# channel: ${this.statsData.channel}\n` : "";
             const polarization = frame.coordinateOptionsZ.find(option => option.value === this.widgetStore.coordinate)?.label ?? frame.requiredPolarizationInfo;
             const stokesInfo = frame.hasStokes ? `# stokes: ${polarization}\n` : "";

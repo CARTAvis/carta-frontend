@@ -49,6 +49,7 @@ interface PlaneOfResult {
 export interface ShownStatistics {
     channel: number;
     stokes: number;
+    pixels?: Pixels;
     statistics: {statsType: CARTA.StatsType; value: number}[];
 }
 
@@ -836,7 +837,7 @@ export class RegionAnalysisStore {
         if (quantiles && (!basic || (quantiles.channel === basic.channel && quantiles.pixels === basic.pixels && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
             QUANTILE_TYPES.forEach(statsType => statistics.push({statsType, value: quantileStatistic(statsType, quantiles.values)}));
         }
-        nestedMap(nestedMap(this.appStore.regionStats, fileId), regionId).set(stokes, {channel: (basic ?? quantiles)?.channel ?? 0, stokes, statistics});
+        nestedMap(nestedMap(this.appStore.regionStats, fileId), regionId).set(stokes, {channel: (basic ?? quantiles)?.channel ?? 0, stokes, pixels: (basic ?? quantiles)?.pixels, statistics});
     }
 
     /** Shows a histogram of a region or of the shown plane. */
@@ -848,12 +849,12 @@ export class RegionAnalysisStore {
         const store = this.spectralStoreOf(wish);
         // The widgets can show other statistics than at the time of the request.
         const statsTypes = this.live.get(this.identityOf(wish))?.wish.statsTypes ?? wish.statsTypes ?? [];
-        statsTypes.forEach(statsType => store.setProfile({coordinate: wish.coordinate, statsType, values: valuesOf(statsType), progress: 1}));
+        statsTypes.forEach(statsType => store.setProfile({coordinate: wish.coordinate, statsType, values: valuesOf(statsType), progress: 1, pixels: wish.pixels}));
     }
 
     private showUnfinished(wish: AnalysisWish, {profiles}: CARTA.ShownSpectra.$Properties, progress: number) {
         const store = this.spectralStoreOf(wish);
-        profiles?.forEach(profile => store.setProfile(ProtobufProcessing.processSpectralProfile({...profile, coordinate: wish.coordinate}, progress)));
+        profiles?.forEach(profile => store.setProfile({...ProtobufProcessing.processSpectralProfile({...profile, coordinate: wish.coordinate}, progress), pixels: wish.pixels}));
     }
 
     /** What the widgets call the profiles of a wish */
@@ -871,7 +872,7 @@ export class RegionAnalysisStore {
             store = new SpatialProfileStore(fileId, regionId);
             this.appStore.spatialProfiles.set(key, store);
         }
-        store.update(channel, point, this.profileNamesOf(wish, stokes));
+        store.update({channel, pixels: wish.pixels}, point, this.profileNamesOf(wish, stokes));
 
         // A spatial profiler can show another polarization than the image. A polarization animation gives the value before the image.
         const {animatorStore} = this.appStore;

@@ -265,7 +265,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
     @computed get exportHeader(): string[] {
         const headerString: string[] = [];
         if (this.widgetStore.effectiveRegion && this.widgetStore.effectiveFrame && this.widgetStore.effectiveRegionId !== null) {
-            headerString.push(...inputCommentsOf(this.widgetStore.effectiveFrame, this.widgetStore.effectiveRegionId));
+            headerString.push(...inputCommentsOf(this.widgetStore.effectiveFrame, this.widgetStore.effectiveRegionId, {profile: this.profilePoint?.pixels}));
         }
         return headerString;
     }

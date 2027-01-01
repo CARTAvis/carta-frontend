@@ -369,7 +369,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
         }
 
         const frame = AppStore.Instance.getFrame(profile.fileId ?? NaN);
-        const regionComments = frame ? inputCommentsOf(frame, profile.regionId ?? NaN) : [];
+        const regionComments = frame ? inputCommentsOf(frame, profile.regionId ?? NaN, {profile: profile.data?.pixels}) : [];
         const restFrameComments = this.widgetStore.restFrameCorrectionExportComments;
         if (seriesType === "smoothedProfile") {
             return [...regionComments, ...restFrameComments, ...this.widgetStore.smoothingStore.comments];

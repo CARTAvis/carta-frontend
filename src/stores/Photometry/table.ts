@@ -1,4 +1,4 @@
-import {describeMaskOf} from "stores/Frame";
+import {pixelCommentsOf} from "stores/Frame";
 
 import {haveAllDates} from "./description";
 import {hasErrors, PhotometryMethod, type PhotometrySample} from "./measurement";
@@ -80,14 +80,12 @@ export function tableTextOf(source: PhotometrySource, columns: readonly Column[]
     return [...comments.map(comment => `# ${comment}`), `# ${columns.map(([name]) => name).join("\t")}`, ...rows, ""].join("\n");
 }
 
-/** The place and the size of the region of a source, for the comments of a table */
-export function regionTextOf({region}: PhotometrySource): string[] {
-    return region?.owner.getRegionProperties(region.region.regionId) ?? [];
-}
-
-/** The masks that hid pixels in the measurements of a source, for the comments of a table. They name their image if the table has several. */
-export function maskTextOf({samples}: PhotometrySource): string[] {
-    const imageCount = new Set(samples.map(({element}) => element.frame)).size;
-    const masksOfImages = new Map(samples.flatMap(({element, masks, isOutdated}) => (masks && !isOutdated ? [[element.frame, masks]] : [])));
-    return Array.from(masksOfImages).flatMap(([frame, masks]) => masks.map(mask => `masked pixels${imageCount > 1 ? ` of ${frame.filename}` : ""}: ${describeMaskOf(frame, mask)}`));
+/**
+ * Says for the comments of a table what the measurements of a source were made from: the region, the masks and the places on other axes. The masks
+ * and places name their image if the table has several.
+ */
+export function inputTextOf({region, samples}: PhotometrySource): string[] {
+    const isImageNamed = new Set(samples.map(({element}) => element.frame)).size > 1;
+    const measured = new Set(samples.flatMap(({pixels, isOutdated}) => (pixels && !isOutdated ? [pixels] : [])));
+    return [...(region?.owner.getRegionProperties(region.region.regionId) ?? []), ...Array.from(measured).flatMap(pixels => pixelCommentsOf(pixels, {isImageNamed, axisOfResults: pixels.frame.timeAxis?.axis}))];
 }

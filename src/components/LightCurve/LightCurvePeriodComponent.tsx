@@ -11,6 +11,7 @@ import {getLogTicks} from "stores/LightCurve/logTicks";
 import {MAX_TERMS} from "stores/LightCurve/PeriodSearch";
 import {meaningText, nearestPeak, peakLabels, PERIOD_METHODS, periodTableOf, periodText, reducePeriodogram, roughPeriod, searchText, warningsOfPeriods} from "stores/LightCurve/periodText";
 import {rangeOf} from "stores/Photometry/measurement";
+import {inputTextOf} from "stores/Photometry/table";
 import type {LightCurveWidgetStore} from "stores/Widgets";
 import {exportTsvFile, getColorForTheme} from "utilities";
 
@@ -144,7 +145,7 @@ export const LightCurvePeriodComponent = observer(({widgetStore}: {widgetStore: 
     const isSines = settings.method === "lomb-scargle";
     const foundText = result && searchText(result, widgetStore.displayUnit);
     const comments = [[curve.name, bandName].filter(part => part).join(", "), `${label}${isSines ? `, ${settings.terms} ${settings.terms === 1 ? "term" : "terms"}` : ""}`, `${input.indices.length} times`];
-    const exportData = () => result && foundText && exportTsvFile(AppStore.Instance.activeFrame?.filename ?? "images", "periodogram", periodTableOf(result, [...comments, foundText], span));
+    const exportData = () => result && foundText && exportTsvFile(AppStore.Instance.activeFrame?.filename ?? "images", "periodogram", periodTableOf(result, [...comments, ...inputTextOf(curve.source), foundText], span));
     const warnings = outcome?.error ? [outcome.error] : outcome?.answer ? warningsOfPeriods(outcome.answer, input.indices.length, span) : [];
 
     return (

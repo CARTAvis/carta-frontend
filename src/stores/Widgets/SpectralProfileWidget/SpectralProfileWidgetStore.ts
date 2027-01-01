@@ -44,7 +44,7 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, ProfileFittingStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
-import type {FrameStore, RegionStore} from "stores/Frame";
+import {type FrameStore, inputCommentsOf, type RegionStore} from "stores/Frame";
 import {type MomentImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {addStatsTypes, type RequirementsMap, requirementsOfRegion, type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {RegionWidgetStore, type SpectralLine, SpectralProfileSelectionStore} from "stores/Widgets";
@@ -918,6 +918,13 @@ export class SpectralProfileWidgetStore
             this.intensityUnit,
             this.smoothingStore.type
         ]);
+    }
+
+    /** What the profile that fitting uses is made from, for the log of the fit */
+    get profileInputComments(): string[] {
+        const profile = this.profileSelectionStore.profiles[0];
+        const frame = AppStore.Instance.getFrame(profile?.fileId ?? NaN);
+        return frame ? inputCommentsOf(frame, profile.regionId ?? NaN, {profile: profile.data?.pixels}) : [];
     }
 
     /** Whether all the data of the profile that fitting uses has arrived. Auto detect and Fit wait for it. Then they never use only a part of the profile. */

@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 
 import {Polarizations} from "enums";
 import {FULL_POLARIZATIONS} from "models/PolarizationDefinition/PolarizationDefinition";
-import type {FrameStore, ImageMask, RegionStore} from "stores/Frame";
+import type {FrameStore, Pixels, RegionStore} from "stores/Frame";
 import {regionShapeMessageOf, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import type {TimeSeriesElement} from "stores/TimeSeriesStore/TimeSeriesStore";
 import {basicStatistic, type BasicValues, basicValuesOf} from "utilities/statistics/regionStatistics";
@@ -123,8 +123,8 @@ export interface PhotometrySample {
     info?: LightCurveImageInfo;
     point?: CARTA.LightCurvePoint.$Properties;
     statistics?: BasicValues;
-    /** The masks that hid pixels in the measurement */
-    masks?: readonly ImageMask[];
+    /** What was measured, apart from the place on the axis of the times */
+    pixels?: Pixels;
     /** Whether it was measured before the last change of the region or the settings, and is measured again now */
     isOutdated?: boolean;
 }
@@ -144,14 +144,14 @@ export function keyOfElement({frame, timeIndex}: Pick<TimeSeriesElement, "frame"
 
 export interface ImageOfRequest {
     frame: FrameStore;
-    /** The masks that the image had when the request was made */
-    masks: readonly ImageMask[];
+    /** What the image had when the request was made */
+    pixels: Pixels;
     message: CARTA.LightCurveImage.$Properties;
 }
 
 /** What the backend says about one time of one image */
 export interface Measurement {
-    masks: readonly ImageMask[];
+    pixels: Pixels;
     info?: LightCurveImageInfo;
     point?: CARTA.LightCurvePoint.$Properties;
     problem?: string;
@@ -195,11 +195,12 @@ export function calculationOf(
             continue;
         }
         const {timeAxis} = frame;
-        const positions = Array.from(frame.chosen.pixels.axisPositions, ([axis, index]) => ({axis, index})).filter(({axis}) => axis !== timeAxis?.axis);
+        const {axisPositions} = frame.chosen.pixels;
+        const {fileVersion, masks} = frame.requested.pixels;
+        const positions = Array.from(axisPositions, ([axis, index]) => ({axis, index})).filter(({axis}) => axis !== timeAxis?.axis);
         const times = timeAxis && {axis: timeAxis.axis, bounds: {min: 0, max: timeAxis.times.length - 1}};
         const channel = timeAxis?.isChannelAxis ? 0 : channelOf(frame);
-        const {fileVersion, masks} = frame.requested.pixels;
-        images.push({frame, masks, message: {plane: {fileId: frame.frameInfo.fileId, channel, stokes: stokesSelectionOf(frame, stokes)}, positions, ...(times ? {times} : {})}});
+        images.push({frame, pixels: frame.pixelChanges.of({masks, axisPositions}), message: {plane: {fileId: frame.frameInfo.fileId, channel, stokes: stokesSelectionOf(frame, stokes)}, positions, ...(times ? {times} : {})}});
         keys.push(JSON.stringify([fileVersion, channel, stokes, positions, times, masks]));
     }
     const shape = regionShapeMessageOf(region, owner);
@@ -263,7 +264,7 @@ export class PhotometryReceiver {
         if (info.outcome?.code) {
             const lastTime = image.message.times?.bounds?.max ?? 0;
             for (let timeIndex = 0; timeIndex <= lastTime; timeIndex++) {
-                this.onMeasured(keyOfElement({frame: image.frame, timeIndex}), {masks: image.masks, info, problem: info.outcome.message || "The image could not be measured"});
+                this.onMeasured(keyOfElement({frame: image.frame, timeIndex}), {pixels: image.pixels, info, problem: info.outcome.message || "The image could not be measured"});
             }
         }
     }
@@ -276,7 +277,7 @@ export class PhotometryReceiver {
         }
         for (const point of points ?? []) {
             const problem = point.outcome?.code ? point.outcome.message || "It could not be measured" : undefined;
-            this.onMeasured(keyOfElement({frame: image.frame, timeIndex: point.timeIndex ?? 0}), {masks: image.masks, info: this.infos.get(index), point, problem});
+            this.onMeasured(keyOfElement({frame: image.frame, timeIndex: point.timeIndex ?? 0}), {pixels: image.pixels, info: this.infos.get(index), point, problem});
         }
     }
 }
@@ -290,8 +291,8 @@ function ownUnitOf(coordinate: string): string | undefined {
 
 /** Returns the value of one time with its error and unit, or why it has none. */
 export function sampleOf(element: TimeSeriesElement, measurement: Measurement | undefined, {coordinate, statistic}: {coordinate: string; statistic: CARTA.StatsType}): PhotometrySample {
-    const {masks, info, point, problem} = measurement ?? {};
-    const sample = {element, masks, info, point, unit: ""};
+    const {pixels, info, point, problem} = measurement ?? {};
+    const sample = {element, pixels, info, point, unit: ""};
     if (problem || !point) {
         return {...sample, problem: problem ?? (stokesOfName(element.frame, coordinate) === undefined ? "The image does not have this polarization" : undefined)};
     }

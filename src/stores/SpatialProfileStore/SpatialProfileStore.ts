@@ -1,13 +1,13 @@
 import {type CARTA} from "carta-protobuf";
 import {action, makeObservable, observable} from "mobx";
 
+import type {Plane} from "stores/Frame";
 import {type ProcessedSpatialProfile, ProtobufProcessing} from "utilities";
 
 type Coordinate = string | null | undefined; // combination of I/Q/U/V stokes & x/y spatial axis, e.g. "Ix", "Qy"
 
 /** The pixel that a profile goes through. Each polarization has its own value. */
-interface ProfilePoint {
-    channel: number;
+interface ProfilePoint extends Pick<Plane, "channel" | "pixels"> {
     value: number | null | undefined;
     x: number | null | undefined;
     y: number | null | undefined;
@@ -37,11 +37,11 @@ export class SpatialProfileStore {
      * Takes the value of the point and its profiles. `coordinates` has a name for each profile that was asked for. A point outside
      * the image has none.
      */
-    @action update(channel: number, {x, y, value, profiles}: CARTA.PointProfiles.$Properties, coordinates: string[]) {
+    @action update(plane: Pick<Plane, "channel" | "pixels">, {x, y, value, profiles}: CARTA.PointProfiles.$Properties, coordinates: string[]) {
         coordinates.forEach((coordinate, index) => {
             const profile = profiles?.[index];
             if (profile) {
-                this.points.set(coordinate, {channel, value, x, y});
+                this.points.set(coordinate, {...plane, value, x, y});
                 this.setProfile(coordinate, ProtobufProcessing.processSpatialProfile({...profile, coordinate}));
             } else {
                 this.remove([coordinate]);

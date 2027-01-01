@@ -17,7 +17,7 @@ import {frequencyTextOf, measurementDetailsOf, outdatedWarningsOf, problemWarnin
 import {hasErrors, listTimes, measurementWarningsOf, PhotometryMethod, type PhotometrySample, rangeOf, REGION_STATISTICS, timesText, timeTextOf} from "stores/Photometry/measurement";
 import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {PhotometryStore} from "stores/Photometry/PhotometryStore";
-import {type Column, columnsOf, insertAfter, maskTextOf, regionTextOf, tableTextOf} from "stores/Photometry/table";
+import {type Column, columnsOf, inputTextOf, insertAfter, tableTextOf} from "stores/Photometry/table";
 import {cutSeconds, secondDigitsOf} from "stores/Photometry/timeText";
 import {
     convertMjdUtcToScale,
@@ -1329,13 +1329,6 @@ export class LightCurveWidgetStore
             const name = this.bands.length > 1 ? ` of ${band.label}${band.unit}` : "";
             return result && fit.model ? reportOf(fit.model, fit.degree, result, {unit: this.unit, factor: 1}).map(line => `Fitted model${name}: ${line}`) : [];
         });
-        return tableTextOf(source, columns, [
-            curve.name,
-            ...this.detailsOf(curve).map(([name, text]) => `${name}: ${text}`),
-            ...regionTextOf(source),
-            ...maskTextOf(source),
-            ...fits,
-            ...this.warningsOf(curve).map(warning => `Warning: ${warning}`)
-        ]);
+        return tableTextOf(source, columns, [curve.name, ...this.detailsOf(curve).map(([name, text]) => `${name}: ${text}`), ...inputTextOf(source), ...fits, ...this.warningsOf(curve).map(warning => `Warning: ${warning}`)]);
     }
 }

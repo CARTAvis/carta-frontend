@@ -8,7 +8,6 @@ import {DataSourceSelectComponent, SafeNumericInput, Slider} from "components/Sh
 import {FittingContinuum, FittingFunction, RegionId} from "enums";
 import {StatsTypeString} from "models";
 import {AppStore, type ProfileFittingStore} from "stores";
-import {inputCommentsOf} from "stores/Frame";
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
 import {exportTxtFile, getExportFileName} from "utilities";
 
@@ -147,10 +146,7 @@ export class ProfileFittingComponent extends React.Component<ProfileFittingCompo
             const regionId = this.widgetStore.effectiveRegionId;
 
             headerString += buildProfileFittingStatisticHeader(regionId, this.widgetStore.profileSelectionStore.selectedStatsTypes[0]);
-            // region info
-            if (regionId !== null) {
-                inputCommentsOf(frame, regionId).forEach(comment => (headerString += `# ${comment}\n`));
-            }
+            this.fittingStore.fittedInput.forEach(comment => (headerString += `# ${comment}\n`));
         }
 
         const content = buildProfileFittingLogContent(headerString, this.widgetStore.restFrameCorrectionExportComments, this.fittingStore.resultLog);
