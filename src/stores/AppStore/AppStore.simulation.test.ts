@@ -320,7 +320,8 @@ describe("AppStore with a simulated backend", () => {
     const contradictions = () => {
         const frame = frameOf();
         const {histogram, mean, median} = screen();
-        const pixelsOf = (text: string | undefined) => text?.slice(text.indexOf(" of version"));
+        // Without the version: the backend warns of a mixture when another program has written the file.
+        const pixelsOf = (text: string | undefined) => text?.slice(text.indexOf(", mask"));
         const {channel, stokes, time, masks} = stateOf();
         const mask = masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
         const isOld = frame.isChosenPlaneShown && histogram && !histogram.endsWith(`mask ${mask}, time ${time}, Stokes ${stokes}, channel ${channel}`);
