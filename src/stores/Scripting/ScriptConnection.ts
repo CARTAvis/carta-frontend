@@ -22,9 +22,9 @@ const INTERNAL_ACTIONS = /^(cancelJob|deleteJob|introduce|setAlertsShown|setImag
 
 /** What the user reads about a request, by the start of the name of its action. The first that fits is used. */
 const ACTION_TEXTS: readonly [RegExp, string][] = [
-    [/^(open|append)(Concat)?File|^startHipsImage/, "Opened an image"],
+    [/^(open|append)(Concat)?File|^start(OpenImage|HipsImage)/, "Opened an image"],
     [/^closeFile|^removeColorBlending/, "Closed an image"],
-    [/^setActiveImage/, "Switched to another image"],
+    [/^(setActiveImage|makeActive$)/, "Switched to another image"],
     [/^setChannelMap/, "Changed the channel map"],
     [/^setChannel$/, "Changed the channel"],
     [/^setStokes$/, "Changed the polarization"],
