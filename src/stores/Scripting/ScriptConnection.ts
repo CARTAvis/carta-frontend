@@ -3,7 +3,8 @@ import {action, computed, makeObservable, observable} from "mobx";
 
 import {type AppStore, LogStore} from "stores";
 
-import {type ScriptingJob} from "./ScriptingJob";
+import {NoticeLog} from "./NoticeLog";
+import {ScriptingError, type ScriptingJob} from "./ScriptingJob";
 
 /** How long the sign stays after the last request, in ms. CARTA cannot see whether a script is still open. */
 const SHOWN_MS = 10 * 60 * 1000;
@@ -17,13 +18,13 @@ const LOG_TAG = "script";
 /** The requests that wait, or that only ask for the state of a job. */
 const WAITING_ACTIONS = /^(getChanges|waitForDrawn|getJob|cancelJob|deleteJob|alerts)$/;
 /** The requests that an export or a job sends beside its real one. */
-const INTERNAL_ACTIONS = /^(cancelJob|deleteJob|introduce|setAlertsShown|setImageRatio|setIsExportingImage|setImageViewDimensions|saveStartingDirectory)$/;
+const INTERNAL_ACTIONS = /^(cancelJob|deleteJob|introduce|setAlertsShown|setImageRatio|setIsExportingImage|setImageViewDimensions|saveStartingDirectory|setStartingDirectory)$/;
 
 /** What the user reads about a request, by the start of the name of its action. The first that fits is used. */
 const ACTION_TEXTS: readonly [RegExp, string][] = [
-    [/^(open|append)(Concat)?File|^startHipsImage/, "Opened an image"],
+    [/^(open|append)(Concat)?File|^start(OpenImage|HipsImage)/, "Opened an image"],
     [/^closeFile|^removeColorBlending/, "Closed an image"],
-    [/^setActiveImage/, "Switched to another image"],
+    [/^(setActiveImage|makeActive$)/, "Switched to another image"],
     [/^setChannelMap/, "Changed the channel map"],
     [/^setChannel$/, "Changed the channel"],
     [/^setStokes$/, "Changed the polarization"],
@@ -36,12 +37,12 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^setSpectral|^setOffsetCoordinates|^setWcsOverlay|^restoreDefaults/, "Changed the coordinates or the axes"],
     [/^setMask/, "Changed the mask of an image"],
     [/^setScaleBar|^setBeam/, "Changed the scale bar or the beam"],
-    [/^add(Region|(Ann)?Annulus)/, "Added a region"],
+    [/^add(Region|Ellipses|(Ann)?Annulus)/, "Added a region"],
     [/^importRegion/, "Imported regions"],
     [/^exportRegions/, "Exported regions"],
     [/^(deleteRegion|clearRegions)/, "Deleted regions"],
     [/^selectRegions/, "Selected regions"],
-    [/^(setControlPoint|setRegionStyle|setRegionRotation|setRotation$|setAnnulusAxes|setAnnulusGeometry|setInnerSize|setName|setText|setLocked|measureText|setSize|setPosition)/, "Changed a region"],
+    [/^(changeRegion|setControlPoint|setRegionStyle|setRegionRotation|setRotation$|setAnnulusAxes|setAnnulusGeometry|setInnerSize|setName|setText|setLocked|measureText|setSize|setPosition)/, "Changed a region"],
     [/^startMoments/, "Made moment images"],
     [/^startPv/, "Made a PV image"],
     [/^startImageFitting/, "Fitted an image"],
@@ -96,6 +97,7 @@ export class ScriptConnection {
     private workingTimer: ReturnType<typeof setTimeout> | undefined;
     private shownTimer: ReturnType<typeof setTimeout> | undefined;
     private isRefusalLogged = false;
+    private stopper = new AbortController();
 
     constructor(
         private readonly appStore: AppStore,
@@ -110,6 +112,11 @@ export class ScriptConnection {
 
     @computed get isWorking(): boolean {
         return !this.isStopped && (this.hasRequest || this.jobs().some(job => job.isRunning));
+    }
+
+    /** Is aborted when the user stops the scripts, for a request that waits. */
+    get stopSignal(): AbortSignal {
+        return this.stopper.signal;
     }
 
     @action introduce(name: string) {
@@ -159,11 +166,14 @@ export class ScriptConnection {
         this.isStopped = true;
         this.isRefusalLogged = false;
         this.jobs().forEach(job => job.isRunning && job.cancel());
+        this.stopper.abort(new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA"));
+        NoticeLog.Instance.endHidingFor();
         LogStore.Instance.addInfo("Scripts were stopped by the user", [LOG_TAG]);
     }
 
     @action allow() {
         this.isStopped = false;
+        this.stopper = new AbortController();
         this.isRecent = false;
         this.hasRequest = false;
         LogStore.Instance.addInfo("Scripts were allowed again by the user", [LOG_TAG]);

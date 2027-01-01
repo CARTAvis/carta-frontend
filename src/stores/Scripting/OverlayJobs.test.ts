@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import {observable, runInAction} from "mobx";
 
-import {ConnectionStatus, VectorOverlaySource} from "enums";
+import {ConnectionStatus, ContourDashMode, VectorOverlaySource} from "enums";
 import {AppStore, type ContourSettings, type FrameInfo, FrameStore, ScriptingStore, type VectorOverlaySettings} from "stores";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -111,17 +111,28 @@ describe("overlay jobs", () => {
 
     test("vectors end when all parts are there, or fail with the message of the backend", async () => {
         const {store, frame, sendVectors} = createSession();
-        const {id, settings} = await store.startVectorOverlay(7, {angularSource: VectorOverlaySource.None, pixelAveraging: 2, threshold: 0.5, debiasing: {qError: 1, uError: 2}});
+        const {id, settings} = await store.startVectorOverlay(7, {angularSource: VectorOverlaySource.None, pixelAveraging: 2, isThresholdEnabled: true, threshold: 0.5, isDebiasing: true, qError: 1, uError: 2});
         expect(settings).toMatchObject({angularSource: VectorOverlaySource.None, pixelAveraging: 2, threshold: 0.5, debiasing: {qError: 1, uError: 2}});
         sendVectors({isLast: false}, 0.3);
         expect(store.getJob(id)).toMatchObject({status: "running", progress: 0.3});
         sendVectors({part: 1});
         expect(store.getJob(id)).toMatchObject({status: "done", result: {fileId: 7, channel: 0}});
 
-        const failed = await store.startVectorOverlay(7, {threshold: null});
+        const failed = await store.startVectorOverlay(7, {isThresholdEnabled: false});
         expect(frame.vectorOverlayConfig.isThresholdEnabled).toBe(false);
         sendVectors({outcome: {code: ErrorCode.ERROR_OUT_OF_MEMORY, message: "No memory"}});
         expect(store.getJob(failed.id)).toMatchObject({status: "failed", code: "ERROR_OUT_OF_MEMORY"});
+    });
+
+    test("take the whole look of the lines with the other settings", async () => {
+        const {store, frame} = createSession();
+        await store.startContours(7, {levels: [1], color: "blue", colormap: "magma", colormapBias: 0.5, colormapContrast: 1.5, dashMode: ContourDashMode.Dashed});
+        expect(frame.contourConfig).toMatchObject({isColormapEnabled: true, colormap: "magma", colormapBias: 0.5, colormapContrast: 1.5, dashMode: ContourDashMode.Dashed});
+        await store.startVectorOverlay(7, {angularSource: VectorOverlaySource.None, intensityMin: 1, intensityMax: 3, lengthMax: 9, rotationOffset: 45, colormap: "magma"});
+        const {vectorOverlayConfig} = frame;
+        expect(vectorOverlayConfig).toMatchObject({intensityMin: 1, intensityMax: 3, lengthMin: 0, lengthMax: 9, rotationOffset: 45, colormap: "magma", isColormapEnabled: true});
+        await store.startVectorOverlay(7, {intensityMin: null});
+        expect([vectorOverlayConfig.intensityMin, vectorOverlayConfig.intensityMax]).toEqual([undefined, 3]);
     });
 
     test("fail when the image closes, or when another channel or other settings replace the drawing", async () => {
@@ -153,9 +164,9 @@ describe("overlay jobs", () => {
 
     test("refuse settings that are not valid, and change nothing then", () => {
         const {store, frame, state} = createSession();
-        const reasons = ([{levels: []}, {levels: [NaN]}, {levels: [1], smoothingFactor: 0}, {levels: [1], smoothingMode: 9}, {levels: [1], color: "no color"}, {levels: [1], thickness: 0}] as ContourSettings[]).map(settings =>
-            errorOf(() => store.startContours(7, settings))
-        );
+        const reasons = (
+            [{levels: []}, {levels: [NaN]}, {levels: [1], smoothingFactor: 0}, {levels: [1], smoothingMode: 9}, {levels: [1], color: "no color"}, {levels: [1], thickness: 0}, {levels: [1], dashMode: "no mode"}] as ContourSettings[]
+        ).map(settings => errorOf(() => store.startContours(7, settings)));
         const vectorReasons = (
             [
                 {pixelAveraging: 0},
@@ -163,7 +174,11 @@ describe("overlay jobs", () => {
                 {angularSource: VectorOverlaySource.None, intensitySource: VectorOverlaySource.None},
                 {threshold: NaN},
                 {fractionalIntensity: 1},
-                {debiasing: {qError: 1}},
+                {qError: NaN},
+                {isDebiasing: 1},
+                {lengthMin: 30},
+                {intensityMin: "a"},
+                {colormap: "no colormap"},
                 {thresholdOption: CARTA.PolarizationType.Q}
             ] as unknown as VectorOverlaySettings[]
         ).map(settings => errorOf(() => store.startVectorOverlay(7, settings)));

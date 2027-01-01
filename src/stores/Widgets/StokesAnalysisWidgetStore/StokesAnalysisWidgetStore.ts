@@ -16,6 +16,7 @@ import {
     type WorkspaceStokesAnalysisWidgetConfig
 } from "models";
 import {AppStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {addStatsTypes, type RequirementsMap, requirementsOfRegion, type StatsConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {getColorsForValues, isAutoColor} from "utilities";
 
@@ -386,7 +387,7 @@ export class StokesAnalysisWidgetStore
             return undefined;
         }
         const regionId = this.effectiveRegionId;
-        const regionString = regionId === 0 ? "Cursor" : `Region #${regionId}`;
+        const regionString = regionId === 0 ? "Cursor" : `Region #${regionNumberOf(regionId)}`;
         const selectedString = this.isMatchingSelectedRegion ? "(Active)" : "";
         return `Stokes Analysis : ${regionString} ${selectedString} ${this.progressString}`;
     }

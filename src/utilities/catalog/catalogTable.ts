@@ -80,7 +80,7 @@ function readColumn(column: WorkspaceCatalogTableColumn, index: number): Process
             return readIntegers(values, onError);
         case "string":
             check(value => typeof value === "string");
-            return {dataType: CARTA.ColumnType.String, data: Array.from(values as (string | null)[], value => value ?? "")};
+            return {dataType: CARTA.ColumnType.String, data: Array.from(values as (string | null)[], value => value ?? undefined)};
         case "boolean":
             check(value => typeof value === "boolean");
             return {dataType: CARTA.ColumnType.Bool, data: Array.from(values as (boolean | null)[], isTrue => isTrue ?? undefined)};

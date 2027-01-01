@@ -110,15 +110,22 @@ describe("setClip", () => {
             {},
             {deep: false}
         );
-        const calculate = rs.fn(() => ({result: Promise.resolve({result: histogram})}));
+        const cancel = rs.fn();
+        const calculate = rs.fn(() => ({result: Promise.resolve({result: histogram}) as Promise<unknown>, cancel}));
+        const frames = observable.array([frame], {deep: false});
         const store = new ScriptingStore({
-            frames: [frame],
-            imageViewConfigStore: {visibleFrames: [frame]},
+            frames,
+            isLoadingWorkspace: false,
+            imageViewConfigStore: {
+                get visibleFrames() {
+                    return frames;
+                }
+            },
             animatorStore,
             backendService: {connectionStatus: ConnectionStatus.ACTIVE},
             regionAnalyses: {calculate}
         } as unknown as AppStore);
-        return {frame, renderConfig, setters, animatorStore, calculate, store};
+        return {frame, frames, renderConfig, setters, animatorStore, calculate, cancel, store};
     }
 
     test("ends after the rule is applied", async () => {
@@ -149,8 +156,20 @@ describe("setClip", () => {
     });
 
     test("refuses a region without pixels", async () => {
-        const {store} = createSession({bins: [0]});
+        const {store, setters} = createSession({bins: [0]});
         await expect(store.setClip(3, {percentile: 99, regionId: 5})).rejects.toMatchObject({reason: "unsupported_region", parameter: "settings.regionId"});
+        Object.values(setters).forEach(setter => expect(setter).not.toHaveBeenCalled());
+    });
+
+    test("ends when the image closes while the region is read, and changes nothing", async () => {
+        const {store, setters, frames, calculate, cancel} = createSession();
+        calculate.mockReturnValue({result: new Promise(() => {}), cancel});
+        const done = store.setClip(3, {percentile: 99, regionId: 5});
+        await new Promise(resolve => setTimeout(resolve, 0));
+        runInAction(() => frames.clear());
+        await expect(done).rejects.toMatchObject({reason: "image_closed"});
+        expect(cancel).toHaveBeenCalled();
+        Object.values(setters).forEach(setter => expect(setter).not.toHaveBeenCalled());
     });
 
     test("does not wait for an image that is not shown, or for an animation", async () => {

@@ -9,7 +9,7 @@ import type {CustomIconName} from "icons/CustomIcons";
 import {IsValidWcsPoint, type Point2D} from "models";
 import {AppStore, PreferenceStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {newRegionId} from "stores/Frame/Region/RegionIds";
+import {newRegionId, regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {REGION_STYLE_RULES} from "stores/Frame/Region/regionStyleRules";
 import {
     add2D,
@@ -412,10 +412,10 @@ export class RegionStore {
         } else if (this.name && this.name !== "") {
             return this.name;
         } else if (this.isAnnotation) {
-            return `Annotation ${this.regionId > CURSOR_REGION_ID ? this.regionId : "..."}`;
+            return `Annotation ${this.regionId > CURSOR_REGION_ID ? regionNumberOf(this.regionId) : "..."}`;
         } else {
             // temporary region id < 0, use "..." for representation
-            return `Region ${this.regionId > CURSOR_REGION_ID ? this.regionId : "..."}`;
+            return `Region ${this.regionId > CURSOR_REGION_ID ? regionNumberOf(this.regionId) : "..."}`;
         }
     }
 

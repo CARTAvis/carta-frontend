@@ -25,6 +25,7 @@ import {pixelToFluxDensityUnit} from "utilities/units/units";
 
 import {channelRangeOf, type ChannelSettings} from "./ChannelRange";
 import {axisIndicesOf} from "./ImageAxes";
+import {masksOf, type MaskState} from "./ImageMasks";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob, type ScriptingJobKind} from "./ScriptingJob";
 
@@ -332,6 +333,10 @@ export interface RegionStatisticsResult {
     units: Record<string, string>;
     /** The place on each axis that the image did not use, by the name of the axis. */
     axisIndices: Record<string, number>;
+    /** The masks of the image */
+    masks: MaskState[];
+    /** The region as it was when the job began, or null for the whole image */
+    shape: Required<ScriptingShape> | null;
 }
 
 /**
@@ -349,6 +354,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
     const base = {frame, channel, stokes, region};
     const analyses: SingleAnalysis[] = [{kind: "statistics", ...base}, ...(hasQuantiles ? [{kind: "quantiles" as const, ...base}] : [])];
     const axisIndices = axisIndicesOf(frame);
+    const masks = masksOf(frame);
     const used = {fileId, regionId, channel, stokes: name, quantiles: hasQuantiles, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "regionStatistics", appStore, used, analyses, ([basic, quantiles]) => {
         const basicValues = basic.result as BasicValues;
@@ -364,7 +370,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
         if (quantiles) {
             QUANTILE_TYPES.forEach(type => add(type, quantileStatistic(type, quantiles.result as QuantileValues)));
         }
-        return {fileId, regionId, channel, stokes: name, values, units, axisIndices};
+        return {fileId, regionId, channel, stokes: name, values, units, axisIndices, masks, shape: used.shape};
     });
 }
 
@@ -396,8 +402,14 @@ export interface SpectralProfileResult {
     /** The values. NaN is null. */
     y: (number | null)[];
     yUnit: string;
+    /** The rest frequency that `x` was converted with. It is null when the image has none. */
+    restFrequencyHz: number | null;
     /** The place on each axis that the image did not use, by the name of the axis. */
     axisIndices: Record<string, number>;
+    /** The masks of the image */
+    masks: MaskState[];
+    /** The region as it was when the job began, or null for the whole image */
+    shape: Required<ScriptingShape> | null;
 }
 
 /**
@@ -425,6 +437,7 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
     const isQuantile = IsQuantileType(statsType);
     const analysis: SingleAnalysis = {kind: isQuantile ? "quantileSpectrum" : "spectrum", frame, channel: 0, stokes, region, channels: channelRange};
     const axisIndices = axisIndicesOf(frame);
+    const masks = masksOf(frame);
     const used = {fileId, regionId, statistic, stokes: name, channelRange, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "spectralProfile", appStore, used, [analysis], ([{result, firstChannel}]) => {
         const all = isQuantile ? quantileSpectrum(statsType, result as SpectralQuantileValues) : basicSpectrum(statsType, result as SpectralValues, polarization === Polarizations.Pangle);
@@ -436,13 +449,16 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
             statistic,
             stokes: name,
             axisIndices,
+            masks,
+            shape: used.shape,
             channels,
             x: channels.map(channel => (frame.isCoordChannel ? channel : spectralValueOrNull(frame.channelValues?.[channel]))),
             xUnit: frame.spectralUnitStr ?? "",
             xType: frame.spectralType ?? frame.spectralAxis?.type?.code ?? null,
             xSystem: frame.spectralSystem ?? frame.spectralAxis?.specsys ?? null,
             y: Array.from(values, value => finiteOrNull(value)),
-            yUnit: statisticUnitOf(frame, polarization, statsType)
+            yUnit: statisticUnitOf(frame, polarization, statsType),
+            restFrequencyHz: finiteOrNull(frame.restFreqStore?.restFreqInHz)
         };
     });
 }
@@ -472,6 +488,10 @@ export interface SpatialProfileResult {
     width: number;
     /** The place on each axis that the image did not use, by the name of the axis. */
     axisIndices: Record<string, number>;
+    /** The masks of the image */
+    masks: MaskState[];
+    /** The region as it was when the job began, or null for the whole image */
+    shape: Required<ScriptingShape> | null;
 }
 
 const DEFAULT_LINE_WIDTH = 3;
@@ -493,6 +513,7 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
     }
     const analysis: SingleAnalysis = {kind: "point", frame, channel, stokes, region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
     const axisIndices = axisIndicesOf(frame);
+    const masks = masksOf(frame);
     const used = {fileId, regionId, channel, stokes: name, width, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "spatialProfile", appStore, used, [analysis], ([{result}]) => {
         const profile = (result as CARTA.PointProfiles).profiles?.[0];
@@ -508,6 +529,8 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
             channel,
             stokes: name,
             axisIndices,
+            masks,
+            shape: used.shape,
             // As the Spatial Profiler shows it
             x: Array.from(values, (_, index) => (index - (isOffset ? (crpix ?? 0) : 0)) * (cdelt ?? 1)),
             xUnit: unit ?? "",
@@ -543,6 +566,10 @@ export interface HistogramResult {
     unit: string;
     /** The place on each axis that the image did not use, by the name of the axis. */
     axisIndices: Record<string, number>;
+    /** The masks of the image */
+    masks: MaskState[];
+    /** The region as it was when the job began, or null for the whole image */
+    shape: Required<ScriptingShape> | null;
 }
 
 /**
@@ -566,6 +593,7 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
     }
     const histogram = {coordinate: "z", isFixedNumBins: bins !== null, numBins: bins ?? -1, isFixedBounds: bounds !== null, minPix: bounds?.[0] ?? 0, maxPix: bounds?.[1] ?? 0};
     const axisIndices = axisIndicesOf(frame);
+    const masks = masksOf(frame);
     const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "histogram", appStore, used, [{kind: "histogram", frame, channel, stokes, region, histogram}], ([{result}]) => {
         const {binWidth, firstBinCenter, bins: counts, mean, stdDev} = result as CARTA.Histogram.$Properties;
@@ -575,6 +603,8 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
             channel,
             stokes: name,
             axisIndices,
+            masks,
+            shape: used.shape,
             binWidth: binWidth ?? 0,
             firstBinCenter: firstBinCenter ?? 0,
             bins: [...(counts ?? [])],

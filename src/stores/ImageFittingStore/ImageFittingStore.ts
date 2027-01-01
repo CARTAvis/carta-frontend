@@ -4,9 +4,10 @@ import {action, computed, makeObservable, observable, reaction} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {AngularSizeUnit, CoordinateMode, NumberFormatType} from "enums";
-import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, Transform2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
+import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, WCS_PRECISION} from "stores/Frame";
+import {type DrawnEllipse, ellipseInReference} from "stores/Frame/Region/ellipseInReference";
 import {type FittingImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
@@ -28,7 +29,7 @@ import {
     toExponential,
     transformPoint
 } from "utilities";
-import {ellipseWithoutRotation, type GaussianInPixels, gaussianOnSky, toHalfTurn} from "utilities/fitting/gaussianOnSky";
+import {type GaussianInPixels, gaussianOnSky, toHalfTurn} from "utilities/fitting/gaussianOnSky";
 
 const FOV_REGION_ID = 0;
 const IMAGE_REGION_ID = -1;
@@ -643,49 +644,20 @@ export class ImageFittingStore {
         }
 
         try {
-            const validParams = params
-                .map((param, index) => ({name: `Fitting result: Component #${index + 1}`, transformed: this.getRegionParamsInReference(frame, param)}))
-                .filter((item): item is {name: string; transformed: {points: Point2D[]; rotation: number}} => item.transformed !== null);
-            if (!validParams.length) {
+            const ellipses = params
+                .map(({points: [center, radii], rotation}, index) => ({name: `Fitting result: Component #${index + 1}`, ellipse: ellipseInReference(frame, {center, radii, rotation})}))
+                .filter((item): item is {name: string; ellipse: DrawnEllipse} => item.ellipse !== null);
+            if (!ellipses.length) {
                 return;
             }
-            let polygonCount = 0;
-            const newRegions = await Promise.all(
-                validParams.map(({name, transformed: {points, rotation}}) => {
-                    if (frame.hasSquarePixels) {
-                        return frame.regionSet.addRegionAsync(CARTA.RegionType.ELLIPSE, points, rotation, name);
-                    }
-                    const ellipse = ellipseWithoutRotation(points[0], points[1], rotation);
-                    polygonCount += ellipse.isPolygon ? 1 : 0;
-                    return frame.regionSet.addRegionAsync(ellipse.isPolygon ? CARTA.RegionType.POLYGON : CARTA.RegionType.ELLIPSE, ellipse.points, 0, name);
-                })
-            );
+            const polygonCount = ellipses.filter(({ellipse}) => ellipse.isPolygon).length;
+            const newRegions = await Promise.all(ellipses.map(({name, ellipse: {isPolygon, points, rotation}}) => frame.regionSet.addRegionAsync(isPolygon ? CARTA.RegionType.POLYGON : CARTA.RegionType.ELLIPSE, points, rotation, name)));
             newRegions?.forEach(r => r?.setDashLength(2));
             const note = polygonCount ? ` ${polygonCount} of them ${polygonCount > 1 ? "are polygons" : "is a polygon"}, because CARTA cannot rotate regions if the pixels of the image are not square.` : "";
-            AppToaster.show(SuccessToast("tick", `Created ${validParams.length} ellipse regions.${note}`));
+            AppToaster.show(SuccessToast("tick", `Created ${ellipses.length} ellipse regions.${note}`));
         } catch (err) {
             console.error(err);
         }
-    };
-
-    /** Converts an ellipse of a matched image to the pixels of its spatial reference, which holds the regions of both. */
-    private getRegionParamsInReference = (frame: FrameStore, params: {points: Point2D[]; rotation: number}): {points: Point2D[]; rotation: number} | null => {
-        const [center, size] = params.points;
-        if (!frame.spatialReference || !frame.spatialTransformAST) {
-            return {points: [center, size], rotation: params.rotation};
-        }
-        const centerInReference = transformPoint(frame.spatialTransformAST, center, true);
-        if (isAstBadPoint(centerInReference)) {
-            return null;
-        }
-        const transform = new Transform2D(frame.spatialTransformAST, center);
-        if (!transform.isValid) {
-            return null;
-        }
-        return {
-            points: [centerInReference, scale2D(size, transform.scale)],
-            rotation: params.rotation + (transform.rotation * 180) / Math.PI
-        };
     };
 
     private getFovInfo = (): ShapeInPixels | null => {

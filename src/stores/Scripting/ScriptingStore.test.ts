@@ -7,7 +7,7 @@ import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, Spe
 import {WorkspaceExistsError} from "models/Workspace";
 import {ApiService, RequestError, SplatalogueService} from "services";
 import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
-import {AxisPlaces} from "stores/Frame";
+import {AxisPlaces, type ImageMask} from "stores/Frame";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -26,6 +26,16 @@ const LINE_POINTS = [
     {x: 9, y: 9}
 ];
 const STATISTICS = {validPixelCount: 2, regionPixelCount: 3, sum: 8, squares: 2, min: 3, max: 5, fluxFactor: 0.5};
+
+/** An image with a time axis that it neither shows nor steps through */
+const AXES = {
+    axes: [
+        {type: "RA", length: 100},
+        {type: "DEC", length: 100},
+        {type: "TIME", length: 3, kind: CARTA.AxisKind.AXIS_TIME}
+    ],
+    selectedAxes: {x: 0, y: 1}
+};
 
 /** Lets the pending promise callbacks run. */
 function settle() {
@@ -60,8 +70,12 @@ function createSession() {
     ]);
     const frame = observable(
         {
-            frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100}},
-            axisPlaces: new AxisPlaces(() => undefined),
+            frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100, description: AXES}},
+            axisPlaces: new AxisPlaces(() => AXES),
+            masks: [] as ImageMask[],
+            stokesNumbers: [0, 1, 2, 3],
+            isChangingMasks: false,
+            restFreqStore: {restFreqInHz: 1.4e9},
             hasStokes: true,
             polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
             requiredPolarization: Polarizations.I,
@@ -301,6 +315,46 @@ describe("ScriptingStore", () => {
             expect(sent()).toHaveLength(1);
         });
 
+        test("wait for the pixels of a new time, and do not give the known value of the old one", async () => {
+            const {store, appStore, frame, answer, sent} = createSession();
+            const first = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            answer(1, {statistics: STATISTICS});
+            expect(await first).toMatchObject({result: {axisIndices: {time: 0}}});
+
+            rs.spyOn(appStore.regionAnalyses as never, "refresh").mockImplementation(() => {});
+            let arrive = () => {};
+            const moved = frame.axisPlaces.move(new Map([[2, 2]]), {
+                isAvailable: () => true,
+                send: () => new Promise(resolve => (arrive = () => resolve({}))),
+                // The widgets are not part of this test.
+                show: () => appStore.regionAnalyses.forgetPixelResults(frame as never)
+            });
+            const second = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            await settle();
+            expect(sent()).toHaveLength(1);
+            arrive();
+            await moved;
+            await settle();
+            expect(sent()).toHaveLength(2);
+            answer(2, {statistics: {...STATISTICS, sum: 80}});
+            expect(await second).toMatchObject({status: "done", result: {values: {Sum: 80}, axisIndices: {time: 2}}});
+        });
+
+        test("wait for a mask that is being set, and say which mask the image has", async () => {
+            const {store, frame, answer, sent} = createSession();
+            runInAction(() => (frame.isChangingMasks = true));
+            const job = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            await settle();
+            expect(sent()).toHaveLength(0);
+            runInAction(() => {
+                frame.masks = [{stokes: 0, min: 5, isInsideHidden: false}];
+                frame.isChangingMasks = false;
+            });
+            await settle();
+            answer(1, {statistics: STATISTICS});
+            expect(await job).toMatchObject({status: "done", result: {masks: [{min: 5, max: null, hides: "outside"}], shape: {controlPoints: RECTANGLE_POINTS}}});
+        });
+
         test("go on when the user changes the region or the channel", async () => {
             const {store, regions, frame, answer} = createSession();
             const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
@@ -349,14 +403,30 @@ describe("ScriptingStore", () => {
             expect(store.listJobs()).toEqual([]);
         });
 
-        test("keeps at most 100 ended jobs", async () => {
+        test("keeps at most 100 ended jobs that were read, and says that the others are gone", async () => {
             const {store} = createSession();
             for (let i = 0; i < 103; i++) {
-                store.cancelJob((await store.startRegionStatistics(1, CLOSED_REGION)).id);
+                const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
+                store.cancelJob(id);
             }
-            await store.startRegionStatistics(1, CLOSED_REGION);
-            expect(store.listJobs()).toHaveLength(101);
+            await settle();
+            // Nobody has read the end of them.
+            expect(store.listJobs()).toHaveLength(103);
+            for (let id = 1; id <= 103; id++) {
+                expect(store.getJob(id).status).toBe("cancelled");
+            }
+            expect(store.listJobs()).toHaveLength(100);
             expect(store.listJobs()[0].id).toBe(4);
+            expect(errorOf(() => store.getJob(3))).toMatchObject({reason: "job_expired"});
+            expect(errorOf(() => store.getJob(999))).toMatchObject({reason: "unknown_job"});
+        });
+
+        test("keeps at most 1000 ended jobs that were not read, also when no other job starts", async () => {
+            const {store} = createSession();
+            const jobs = await Promise.all(Array.from({length: 1002}, () => store.startRegionStatistics(1, CLOSED_REGION)));
+            jobs.forEach(({id}) => store.cancelJob(id));
+            await settle();
+            expect(store.listJobs()).toHaveLength(1000);
         });
     });
 
@@ -391,7 +461,10 @@ describe("ScriptingStore", () => {
                 xSystem: "LSRK",
                 y: [1, 2, 3],
                 yUnit: "Jy/beam",
-                axisIndices: {}
+                axisIndices: {time: 0},
+                masks: [],
+                shape: {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotation: 0, fileId: 1},
+                restFrequencyHz: 1.4e9
             });
         });
 
@@ -439,7 +512,21 @@ describe("ScriptingStore", () => {
         answer(1, {point: {value: NaN, profiles: [{start: 0, end: 3, rawValuesFp32: floats(1, NaN, 3), coordinate: "", lineAxis}]}});
         await settle();
         const result = store.getJob(id).result as SpatialProfileResult;
-        expect(result).toEqual({fileId: 1, regionId: LINE_REGION, channel: 3, stokes: "I", x: [-0.5, 0, 0.5], xUnit: "arcsec", xType: "Offset", y: [1, null, 3], yUnit: "Jy/beam", width: 5, axisIndices: {}});
+        expect(result).toEqual({
+            fileId: 1,
+            regionId: LINE_REGION,
+            channel: 3,
+            stokes: "I",
+            x: [-0.5, 0, 0.5],
+            xUnit: "arcsec",
+            xType: "Offset",
+            y: [1, null, 3],
+            yUnit: "Jy/beam",
+            width: 5,
+            axisIndices: {time: 0},
+            masks: [],
+            shape: {regionType: RegionType.LINE, controlPoints: LINE_POINTS, rotation: 0, fileId: 1}
+        });
         expect(errorOf(() => store.startSpatialProfile(1, CLOSED_REGION))).toMatchObject({reason: "unsupported_region"});
         expect(errorOf(() => store.startSpatialProfile(1, LINE_REGION, {width: 21}))).toMatchObject({reason: "invalid_settings"});
     });
@@ -451,7 +538,21 @@ describe("ScriptingStore", () => {
         answer(1, {histogram: {binWidth: 2, firstBinCenter: 1, bins: [3, 4], statistics: STATISTICS}});
         await settle();
         const result = store.getJob(id).result as HistogramResult;
-        expect(result).toEqual({fileId: 1, regionId: CLOSED_REGION, channel: 2, stokes: "I", binWidth: 2, firstBinCenter: 1, bins: [3, 4], mean: 4, stdDev: Math.SQRT2, unit: "Jy/beam", axisIndices: {}});
+        expect(result).toEqual({
+            fileId: 1,
+            regionId: CLOSED_REGION,
+            channel: 2,
+            stokes: "I",
+            binWidth: 2,
+            firstBinCenter: 1,
+            bins: [3, 4],
+            mean: 4,
+            stdDev: Math.SQRT2,
+            unit: "Jy/beam",
+            axisIndices: {time: 0},
+            masks: [],
+            shape: {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotation: 0, fileId: 1}
+        });
         expect(errorOf(() => store.startHistogram(1, POINT_REGION))).toMatchObject({reason: "unsupported_region"});
         expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bounds: [4, 0]}))).toMatchObject({reason: "invalid_settings"});
         expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bins: 0}))).toMatchObject({reason: "invalid_settings"});
@@ -499,6 +600,7 @@ describe("ScriptingStore", () => {
                 log: "log"
             });
             expect(result.components[0].values).toMatchObject({amplitude: 2, angle: 0, centerWorld: null, fwhmArcsec: null, pa: null});
+            expect(result).toMatchObject({masks: [], worldSystem: null});
             // The next fit of the dialog does not close the image, and the active image stays.
             expect(appStore.addFittingImages.mock.calls[0][6]).toBe(false);
             expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
@@ -534,6 +636,18 @@ describe("ScriptingStore", () => {
         });
     });
 
+    test("an image that is closed cannot become the active one", () => {
+        const setActiveImageById = rs.fn();
+        const images = [{type: ImageType.FRAME, id: 4}];
+        const imageViewConfigStore = {getImageListIndex: (type: ImageType, id: number) => images.findIndex(image => image.type === type && image.id === id), getImage: (index: number) => images[index] ?? null};
+        const store = new ScriptingStore({imageViewConfigStore, setActiveImageById} as unknown as AppStore);
+        store.makeActive(ImageType.FRAME, 4);
+        expect(setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 4);
+        expect(() => store.makeActive(ImageType.FRAME, 5)).toThrow(expect.objectContaining({reason: "image_not_open"}));
+        expect(() => store.makeActive(ImageType.COLOR_BLENDING, 4)).toThrow("No color blending with the ID 4 is open");
+        expect(setActiveImageById).toHaveBeenCalledTimes(1);
+    });
+
     describe("alerts and drawing", () => {
         test("return the alerts and toasts since the last call, and since a given ID", () => {
             const {store} = createSession();
@@ -555,15 +669,47 @@ describe("ScriptingStore", () => {
             expect(NoticeLog.Instance.areAlertsShown).toBe(true);
         });
 
+        test("are shown again when a script that hides them is gone, ends the hiding, or is stopped", () => {
+            const {store} = createSession();
+            const log = NoticeLog.Instance;
+            const now = rs.spyOn(performance, "now").mockReturnValue(0);
+            store.setAlertsShown(false, "a");
+            store.setAlertsShown(false, "b");
+            store.setAlertsShown(true, "a");
+            expect(log.areAlertsShown).toBe(false);
+            now.mockReturnValue(50000);
+            store.keepAlertsHidden("b");
+            now.mockReturnValue(100000);
+            expect(log.areAlertsShown).toBe(false);
+            // No sign of the script for a minute
+            now.mockReturnValue(110001);
+            expect(log.areAlertsShown).toBe(true);
+
+            store.setAlertsShown(false, "b");
+            store.connection.stop();
+            expect(log.areAlertsShown).toBe(true);
+        });
+
+        test("end the wait for the drawing when the user stops the scripts", async () => {
+            const {store, appStore} = createSession();
+            Object.assign(appStore, {waitForImageData: (_timeoutMs: number, signal: AbortSignal) => new Promise(resolve => signal.addEventListener("abort", () => resolve([])))});
+            const waiting = store.waitForDrawn();
+            store.connection.stop();
+            await expect(waiting).rejects.toMatchObject({reason: "stopped_by_user"});
+            expect(store.connection.stopSignal.aborted).toBe(true);
+            store.connection.allow();
+            expect(store.connection.stopSignal.aborted).toBe(false);
+        });
+
         test("report what the view still waits for when the wait times out", async () => {
             const {store, appStore} = createSession();
             const waitForImageData = rs.fn(async (_timeoutMs: number) => ["tiles"]);
             Object.assign(appStore, {waitForImageData});
             expect(await store.waitForDrawn({timeoutMs: 20})).toEqual({isComplete: false, pending: ["tiles"]});
-            expect(waitForImageData).toHaveBeenCalledWith(20);
+            expect(waitForImageData).toHaveBeenCalledWith(20, expect.any(AbortSignal));
             waitForImageData.mockResolvedValue([]);
             expect(await store.waitForDrawn()).toEqual({isComplete: true, pending: []});
-            expect(waitForImageData).toHaveBeenLastCalledWith(60000);
+            expect(waitForImageData).toHaveBeenLastCalledWith(60000, expect.any(AbortSignal));
         });
 
         test("describe lists every method of the interface", () => {
@@ -936,13 +1082,5 @@ describe("getWindowSummary", () => {
         expect(store.connection.isShown).toBe(false);
         store.receive({target: "scripting", action: "describe", parameters: "[]"});
         expect(store.connection.isShown).toBe(true);
-    });
-});
-
-describe("getVectorImage", () => {
-    test("refuses an unknown format, and a view without an active image", async () => {
-        const store = new ScriptingStore({activeFrame: null, imageViewConfigStore: {visibleFrames: []}} as unknown as AppStore);
-        await expect(store.getVectorImage("png")).rejects.toMatchObject({reason: "invalid_settings"});
-        await expect(store.getVectorImage("pdf")).rejects.toMatchObject({reason: "image_not_open"});
     });
 });

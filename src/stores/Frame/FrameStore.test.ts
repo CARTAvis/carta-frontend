@@ -1546,6 +1546,18 @@ describe("FrameStore cursor info", () => {
         overlay.setValidWcs(false);
     });
 
+    test("refuses a conversion for a script in another system or format than the script has read", async () => {
+        const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+        runInAction(() => (frame.isValidWcs = true));
+        const expected = {system: SystemType.ICRS, x: frame.shownFormats!.x, y: frame.shownFormats!.y};
+        expect(frame.getWCSFromImagePos([{x: 1, y: 2}], expected)).toHaveLength(1);
+        const refusal = expect.objectContaining({reason: "coordinates_changed"});
+        expect(() => frame.getWCSFromImagePos([{x: 1, y: 2}], {...expected, y: "other"})).toThrow(refusal);
+        await overlay.setSystem(SystemType.Galactic);
+        expect(() => frame.getWCSFromImagePos([{x: 1, y: 2}], expected)).toThrow(refusal);
+        expect(() => frame.getImagePosFromWCS([{x: "1", y: "2"}], expected)).toThrow(refusal);
+    });
+
     test("shows the cursor in the new system without a cursor move", async () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         runInAction(() => {

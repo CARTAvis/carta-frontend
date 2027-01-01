@@ -29,8 +29,8 @@ export function getSortedIndexMap(
         switch (queryColumn?.dataType) {
             case CARTA.ColumnType.String:
                 sortedIndexMap.sort((a: number, b: number) => {
-                    const aString = String(queryColumn?.data?.[a]);
-                    const bString = String(queryColumn?.data?.[b]);
+                    const aString = String(queryColumn?.data?.[a] ?? "");
+                    const bString = String(queryColumn?.data?.[b] ?? "");
                     if (!aString) {
                         return direction * -1;
                     }

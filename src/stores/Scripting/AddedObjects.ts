@@ -69,7 +69,7 @@ function removablesOf(appStore: AppStore, activity: ScriptActivity): Removable[]
             id: region.regionId,
             name: region.name,
             fileId: frame.frameInfo.fileId,
-            keptBecause: isChangedByUser(region) ? "the user has changed it" : null,
+            keptBecause: isChangedByUser(region) ? "the user has changed it, or it changed while a script was working" : null,
             remove: () => frame.regionSet.deleteRegion(region)
         })),
         ...frames

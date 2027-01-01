@@ -88,7 +88,7 @@ type Follow = <T>(expression: () => T, effect: (value: T, previous: T) => void) 
 
 /** The requests that change nothing, so that the user can work while they wait. */
 const READING_ACTIONS =
-    /^(fetchParameter$|get|list|wait|alerts$|describe$|introduce$|screenshot$|exportWorkspace$|startRegionStatistics|startSpectralProfile|startSpatialProfile|startHistogram|startPhotometry|startLineSearch|startSearchVizierTables|smoothProfile|fitProfile)/;
+    /^(fetchParameter$|get|list|wait|alerts$|describe$|introduce$|screenshot$|exportView$|keepAlertsHidden$|exportWorkspace$|startRegionStatistics|startSpectralProfile|startSpatialProfile|startHistogram|startPhotometry|startLineSearch|startSearchVizierTables|smoothProfile|fitProfile)/;
 /** The jobs that change nothing. */
 const READING_JOBS: ScriptingJobKind[] = ["regionStatistics", "spectralProfile", "spatialProfile", "histogram", "photometry", "lineSearch", "vizierTableSearch"];
 
@@ -255,7 +255,8 @@ export class ScriptActivity {
     }
 
     @action private record(event: SessionEvent, target: Pick<SessionChange, "fileId" | "regionId" | "catalogId">, details: Record<string, unknown> = {}, region?: RegionStore, source: ChangeSource = this.source) {
-        if (region && source === "user") {
+        // What cannot be told apart counts as a change of the user.
+        if (region && source !== "script") {
             markChangedByUser(region);
         }
         const change: SessionChange = {id: this.latestId + 1, time: Date.now() / 1000, event, source, ...target, details};
@@ -403,6 +404,14 @@ export class ScriptActivity {
                 }
             ),
             follow(
+                () => frame.contourConfig.toConfig(),
+                config => this.followOverlay(this.addedContours, frame, !!config)
+            ),
+            follow(
+                () => frame.vectorOverlayConfig.toConfig(),
+                config => this.followOverlay(this.addedVectorOverlays, frame, !!config)
+            ),
+            follow(
                 () => frame.vectorOverlayConfig.isEnabled,
                 isEnabled => {
                     this.followOverlay(this.addedVectorOverlays, frame, isEnabled);
@@ -450,9 +459,9 @@ export class ScriptActivity {
         ];
     }
 
-    /** An overlay belongs to a script when the script has drawn it on an image that had none, and the user has not changed it since. */
+    /** An overlay belongs to a script when the script has drawn it on an image that had none, and nobody else can have changed it since. */
     private followOverlay(overlays: WeakSet<FrameStore>, frame: FrameStore, isShown: boolean) {
-        if (!isShown || this.source === "user") {
+        if (!isShown || this.source !== "script") {
             overlays.delete(frame);
         }
     }

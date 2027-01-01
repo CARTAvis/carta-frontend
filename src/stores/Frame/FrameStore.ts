@@ -109,6 +109,7 @@ import {
     transformPoint
 } from "utilities";
 import {formatChannelAxisValue, getDateDigits, type OtherChannelAxis, otherChannelAxisOf, positionInValues} from "utilities/axis/channelAxis";
+import {RefusedRequestError} from "utilities/scripting/errors";
 import {hasDateUnit, type TimeOfAxis, timesOfAxis} from "utilities/time/timeAxis";
 
 import type {ImageMask} from "./ImageMask/imageMask";
@@ -257,6 +258,13 @@ const POLARIZATION_UNITS = new Map<number, string>([
     [Polarizations.PFtotal, "%"],
     [Polarizations.PFlinear, "%"]
 ]);
+
+/** The system and the number formats that world coordinates are written in, as {@link FrameStore.shownSky} and {@link FrameStore.shownFormats} give them */
+export interface ExpectedCoordinates {
+    system: string;
+    x: string;
+    y: string;
+}
 
 export class FrameStore {
     private static readonly CursorInfoMaxPrecision = 25;
@@ -773,6 +781,17 @@ export class FrameStore {
 
     maskOf(stokes: number): ImageMask | undefined {
         return this.masks.find(mask => mask.stokes === stokes);
+    }
+
+    /** How many changes of the masks wait or are on their way */
+    @observable private maskChangeCount = 0;
+
+    get isChangingMasks(): boolean {
+        return this.maskChangeCount > 0;
+    }
+
+    @action noteMaskChange(isBeginning: boolean) {
+        this.maskChangeCount += isBeginning ? 1 : -1;
     }
 
     /** Only keeps the masks. `AppStore.applyMasks` tells the backend, too. */
@@ -2693,10 +2712,13 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param wcsList - An array of positions in WCS coordinates.
+     * @param expected - the system and the formats that the caller took them for
      * @returns An array of corresponding positions in image coordinates, one for each position. A position that cannot
      * be converted, such as one outside the projection, has NaN for x and y.
+     * @throws A `RefusedRequestError` if the image shows other coordinates than `expected`
      */
-    getImagePosFromWCS = (wcsList: WCSPoint2D[]): Point2D[] => {
+    getImagePosFromWCS = (wcsList: WCSPoint2D[], expected?: ExpectedCoordinates): Point2D[] => {
+        this.checkCoordinates(expected);
         return wcsList.map(wcs => getPixelValueFromWCS(this.wcsInfoForTransformation, wcs) ?? {x: NaN, y: NaN});
     };
 
@@ -2705,13 +2727,24 @@ export class FrameStore {
      * Note: This function is used by carta-python and must not be removed.
      *
      * @param posList - An array of positions in image coordinates.
+     * @param expected - the system and the formats that the caller will take the result for
      * @returns An array of corresponding positions in WCS coordinates, one for each position. A position that cannot
      * be converted, such as a pixel outside the sky of an all-sky image, a pixel that is not finite, or a pixel whose
      * world coordinate overflows, has null for x and y.
+     * @throws A `RefusedRequestError` if the image shows other coordinates than `expected`
      */
-    getWCSFromImagePos = (posList: Point2D[]): (WCSPoint2D | {x: null; y: null})[] => {
+    getWCSFromImagePos = (posList: Point2D[], expected?: ExpectedCoordinates): (WCSPoint2D | {x: null; y: null})[] => {
+        this.checkCoordinates(expected);
         return posList.map(p => getFormattedWCSPoint(this.wcsInfoForTransformation, p) ?? {x: null, y: null});
     };
+
+    /** The user can change the coordinates between two requests of a script. Then its numbers would mean another place. */
+    private checkCoordinates(expected?: ExpectedCoordinates) {
+        const {shownSky: sky, shownFormats: formats} = this;
+        if (expected && (expected.system !== sky?.system || expected.x !== formats?.x || expected.y !== formats?.y)) {
+            throw new RefusedRequestError("coordinates_changed", "The coordinate system or the number format of the image was changed at the same time");
+        }
+    }
 
     public getRegion = (regionId: number): RegionStore | undefined => {
         return this.regionSet?.regions?.find(r => r.regionId === regionId);

@@ -1,12 +1,12 @@
 import type {CARTA} from "carta-protobuf";
-import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
+import {ImageType, type SpectralSystem, type SpectralType, type SpectralUnit} from "enums";
 import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceExistsError, WorkspaceWriteError} from "models";
 import {ApiService} from "services";
 import {type AppStore} from "stores";
+import {type ImageEllipse} from "stores/Frame/Region/ellipseInReference";
 import {exportScreenshot} from "utilities";
-import {getSvgText} from "utilities/export/svgExport";
 
 import {type AddedKind, type AddedObject, listAdded, removeAdded} from "./AddedObjects";
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
@@ -42,7 +42,7 @@ import {
 import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
-import {type AxisValues, getAxisValues, getFileAxes, getImageAxes, type ImageAxisState, openImageWithAxes, type OpenWithAxesSettings, setAxisIndex} from "./ImageAxes";
+import {type AxisValues, getAxisValues, getFileAxes, getImageAxes, type ImageAxisState, setAxisIndex} from "./ImageAxes";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {getMasks, type MaskSettings, type MaskState, setMask} from "./ImageMasks";
@@ -63,19 +63,36 @@ import {
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
+import {OpenImageJob, type OpenImageSettings} from "./OpenImageJob";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
 import {PhotometryJob, type PhotometryJobSettings, showLightCurve, showPhotometry, type ShowPhotometrySettings} from "./PhotometryTools";
+import {whenPixelsAreKnown} from "./PixelState";
 import {getPreferences, resetPreferences, type ScriptingPreference, setPreference, type SetPreferenceOptions} from "./PreferenceTools";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
-import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, setAnnulusAxes, stateOf, type TextBoxOptions} from "./RegionTools";
+import {
+    addEllipses,
+    addRegion,
+    changeRegion,
+    clearRegions,
+    type ClearRegionsOptions,
+    exportRegions,
+    type ExportRegionsSettings,
+    measureText,
+    type ScriptingState,
+    selectRegions,
+    setAnnulusAxes,
+    stateOf,
+    type TextBoxOptions
+} from "./RegionTools";
 import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
 import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
 import {setRegionRotation, setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
 import {getTimeSeries, setTimeSeries, type TimeSeriesState} from "./TimeSeriesTools";
+import {type ExportedView, ViewExports, type ViewExportSettings} from "./ViewExports";
 import {closeWidget, dockWidget, listWidgets, moveWidget, type ScriptingWidget, showWidget, type ShowWidgetOptions, type WidgetBounds} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -100,8 +117,10 @@ interface MethodDescription {
 const CLOSE_DELAY_MS = 200;
 const MAX_WAIT_MS = 10000;
 
-/** How many ended jobs are kept before the oldest are removed. */
+/** How many ended jobs are kept that a script has read, before the oldest are removed. */
 const MAX_ENDED_JOBS = 100;
+/** The same for the jobs whose end no script has read. A script that is gone never reads them. */
+const MAX_UNREAD_JOBS = 1000;
 
 /** How long `waitForDrawn` waits when the script does not say */
 const DEFAULT_DRAWING_WAIT_MS = 60000;
@@ -131,8 +150,11 @@ export class ScriptingStore {
     /** The ID of the latest notice that `alerts` returned */
     private lastNoticeId = 0;
     private readonly jobs = observable.map<number, ScriptingJob>({}, {deep: false});
+    private readonly readJobs = new WeakSet<ScriptingJob>();
+    private readonly expiredJobs = new Set<number>();
     private readonly generation: ImageGenerationJobs;
     private readonly pvPreviews: PvPreviews;
+    private readonly viewExports: ViewExports;
     /** What changes in the session, and what scripts have added to it. */
     readonly activity: ScriptActivity;
     /** What the user sees of the scripts, and the stop. */
@@ -142,6 +164,7 @@ export class ScriptingStore {
         this.activity = new ScriptActivity(appStore);
         this.connection = new ScriptConnection(appStore, () => Array.from(this.jobs.values()));
         this.pvPreviews = new PvPreviews(appStore);
+        this.viewExports = new ViewExports(appStore, execute => this.activity.runCall(execute));
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -160,8 +183,8 @@ export class ScriptingStore {
             this.connection.noteRefusal();
             throw new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA");
         }
-        // A script asks all windows this to find the one it wants. The others are not in use then.
-        if (target === "scripting" && action === "getWindowSummary") {
+        // A script asks all windows this to find the one it wants. The others are not in use then. The other one is sent by a timer.
+        if (target === "scripting" && (action === "getWindowSummary" || action === "keepAlertsHidden")) {
             return;
         }
         this.connection.noteRequest(action ?? "", target ?? "", parameters ?? "", isReadingAction(action ?? ""));
@@ -195,7 +218,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startMoments = (fileId: number, settings: MomentJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.generation.startMoments(fileId, settings), options);
+        return this.calculate([fileId], () => this.waitFor(this.generation.startMoments(fileId, settings), options));
     };
 
     /**
@@ -204,7 +227,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startPv = (fileId: number, settings: PvJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.generation.startPv(fileId, settings), options);
+        return this.calculate([fileId], () => this.waitFor(this.generation.startPv(fileId, settings), options));
     };
 
     /**
@@ -213,8 +236,10 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startImageFitting = (fileId: number, regionId: number, settings: ImageFittingSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        const isFitting = Array.from(this.jobs.values()).some(job => job instanceof ImageFittingJob && job.isRunning && job.fileId === fileId);
-        return this.waitFor(this.add(ImageFittingJob.start(this.nextId++, this.appStore, fileId, regionId, settings, isFitting)), options);
+        return this.calculate([fileId], () => {
+            const isFitting = Array.from(this.jobs.values()).some(job => job instanceof ImageFittingJob && job.isRunning && job.fileId === fileId);
+            return this.waitFor(this.add(ImageFittingJob.start(this.nextId++, this.appStore, fileId, regionId, settings, isFitting)), options);
+        });
     };
 
     /**
@@ -224,7 +249,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startRegionStatistics = (fileId: number, regionId: number | null, settings?: RegionStatisticsSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startRegionStatistics(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startRegionStatistics(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -234,7 +259,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startSpectralProfile = (fileId: number, regionId: number | null, settings?: SpectralProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startSpectralProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startSpectralProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -244,7 +269,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startSpatialProfile = (fileId: number, regionId: number | null, settings?: SpatialProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startSpatialProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startSpatialProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -254,7 +279,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startHistogram = (fileId: number, regionId: number | null, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startHistogram(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startHistogram(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -264,7 +289,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startPhotometry = (fileId: number, regionId: number, settings: PhotometryJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(PhotometryJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate(undefined, () => this.waitFor(this.add(PhotometryJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -273,7 +298,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options));
     };
 
     /**
@@ -620,12 +645,13 @@ export class ScriptingStore {
     };
 
     /**
-     * Opens an image with other uses of its axes than usual, such as `{axes: {x: "frequency", y: "time"}, axisIndices: {ra: 10, dec: 12}}`.
+     * Starts a job that opens an image, such as `{directory: "data", file: "a.fits", append: true}`, also with other uses of its axes than
+     * usual, such as `{axes: {x: "frequency", y: "time"}, axisIndices: {ra: 10, dec: 12}}`.
      *
-     * @throws A `ScriptingError` for a choice that cannot be made. Then the open images stay open.
+     * @throws A `ScriptingError` when a workspace is loading, or when images are open and `append` is not given.
      */
-    openImageWithAxes = (directory: string, file: string, hdu: string, settings: OpenWithAxesSettings): Promise<{fileId: number}> => {
-        return openImageWithAxes(this.appStore, directory, file, hdu, settings);
+    startOpenImage = (settings: OpenImageSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(OpenImageJob.start(this.nextId++, this.appStore, settings, execute => this.activity.runCall(execute))), options);
     };
 
     /**
@@ -759,8 +785,41 @@ export class ScriptingStore {
      *
      * @throws A `ScriptingError` when the image has no such annulus, or when the axes cannot form one.
      */
-    setAnnulusAxes = (fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D): void => {
-        setAnnulusAxes(this.appStore, fileId, regionId, outerSize, innerSize);
+    setAnnulusAxes = (fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D, ownerId?: number): void => {
+        setAnnulusAxes(this.appStore, fileId, regionId, outerSize, innerSize, ownerId);
+    };
+
+    /**
+     * Adds a region whose numbers are in the pixels of the image `ownerId`, and returns its ID.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when its regions belong to another image now.
+     */
+    addRegion = async (fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number = 0, name: string = ""): Promise<number> => {
+        const region = await addRegion(this.appStore, fileId, ownerId, type, points, rotation, name);
+        this.activity.add(region);
+        return region.regionId;
+    };
+
+    /**
+     * Calls a method of a region that changes its place or size, with numbers in the pixels of the image `ownerId`.
+     *
+     * @throws A `ScriptingError` when there is no such region or method, or when the regions belong to another image now.
+     */
+    changeRegion = (fileId: number, ownerId: number, regionId: number, method: string, args: unknown[]): void => {
+        changeRegion(this.appStore, fileId, ownerId, regionId, method, args);
+    };
+
+    /**
+     * Draws ellipses of an image as annotations. Their numbers are in the pixels of this image, also if another image has its regions.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when the image that has the regions has no place for one of them.
+     */
+    addEllipses = async (fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<{regionId: number; regionType: CARTA.RegionType}[]> => {
+        const regions = await addEllipses(this.appStore, fileId, ellipses);
+        return regions.map(region => {
+            this.activity.add(region);
+            return {regionId: region.regionId, regionType: region.regionType};
+        });
     };
 
     /**
@@ -978,7 +1037,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
      */
     getJob = (jobId: number): ScriptingJobState => {
-        return this.jobOf(jobId).state;
+        return this.read(this.jobOf(jobId));
     };
 
     /**
@@ -1022,31 +1081,20 @@ export class ScriptingStore {
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
         const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : DEFAULT_DRAWING_WAIT_MS;
-        const pending = await this.appStore.waitForImageData(timeoutMs);
+        const {stopSignal} = this.connection;
+        const pending = await this.appStore.waitForImageData(timeoutMs, stopSignal);
+        stopSignal.throwIfAborted();
         return {isComplete: pending.length === 0, pending};
     };
 
     /**
-     * Returns the image view as a vector graphic, as it is now. A script sets the image ratio and waits for the drawing itself, as for a PNG.
+     * Exports the image view as a PNG, an SVG or a PDF, also at another size or resolution or of another image or channel. The view is as
+     * before afterwards, also after an error or a stop.
      *
-     * @param format - "svg" or "pdf"
-     * @param backgroundColor - a CSS color. Transparent by default.
-     * @returns the text of the SVG, or the PDF as base64, and the size in pixels.
-     * @throws A `ScriptingError` when the format is unknown, or the view shows no active image.
+     * @throws A `ScriptingError` when a setting is not valid, when the view shows no active image, or when what it shows is changed meanwhile (`view_changed`).
      */
-    getVectorImage = async (format: string, backgroundColor: string = "rgba(255, 255, 255, 0)"): Promise<{data: string; width: number; height: number}> => {
-        if (format !== "svg" && format !== "pdf") {
-            throw new ScriptingError("invalid_settings", 'Give the format as "svg" or "pdf"', "format");
-        }
-        const {activeFrame, imageViewConfigStore} = this.appStore;
-        const {getImageViewSvg} = await import("utilities/export/imageViewSvgExport");
-        const svg = activeFrame && imageViewConfigStore.visibleFrames.includes(activeFrame) ? getImageViewSvg(backgroundColor, format === "pdf") : null;
-        if (!svg) {
-            throw new ScriptingError("image_not_open", "The image view shows no active image");
-        }
-        const [width, height] = ["width", "height"].map(name => Number(svg.getAttribute(name)));
-        const data = format === "pdf" ? await (await import("utilities/export/pdfExport")).getPdfBase64(svg) : getSvgText(svg);
-        return {data, width, height};
+    exportView = (settings: ViewExportSettings = {}): Promise<ExportedView> => {
+        return this.viewExports.add(settings, this.connection.stopSignal);
     };
 
     /**
@@ -1062,11 +1110,39 @@ export class ScriptingStore {
     };
 
     /**
+     * Makes an image or a color blending the active one.
+     *
+     * @throws A `ScriptingError` when it is not open any more.
+     */
+    makeActive = (type: ImageType.FRAME | ImageType.COLOR_BLENDING, id: number): void => {
+        const {imageViewConfigStore} = this.appStore;
+        if (!imageViewConfigStore.getImage(imageViewConfigStore.getImageListIndex(type, id))) {
+            throw new ScriptingError("image_not_open", `No ${type === ImageType.COLOR_BLENDING ? "color blending" : "image"} with the ID ${id} is open`);
+        }
+        this.appStore.setActiveImageById(type, id);
+    };
+
+    /**
      * Sets whether alerts open as dialogs. A script that drives a headless browser turns them off. Then nobody needs to close them:
      * an alert is only kept for `alerts`, and an alert that asks a question is answered with No.
+     *
+     * @param script - a name for the script. Its alerts are then hidden only for a minute, unless it calls `keepAlertsHidden`, so that
+     *     they come back when the script is gone. A stop also brings them back.
      */
-    setAlertsShown = (isShown: boolean): void => {
-        NoticeLog.Instance.areAlertsShown = isShown !== false;
+    setAlertsShown = (isShown: boolean, script?: string): void => {
+        const log = NoticeLog.Instance;
+        if (script === undefined) {
+            log.areAlertsShown = isShown !== false;
+        } else if (isShown === false) {
+            log.hideAlertsFor(script);
+        } else {
+            log.endHidingFor(script);
+        }
+    };
+
+    /** Hides the alerts for another minute for a script that has hidden them with `setAlertsShown`. */
+    keepAlertsHidden = (script: string): void => {
+        NoticeLog.Instance.hideAlertsFor(script);
     };
 
     /** Returns the stored workspaces, by name, with the time they were saved in seconds since 1970. */
@@ -1251,15 +1327,20 @@ export class ScriptingStore {
     private add<T extends ScriptingJob>(job: T): T {
         this.jobs.set(job.id, job);
         this.activity.followJob(job, () => this.noteAdded(job));
-        this.removeOldJobs();
+        void job.ended.then(() => this.removeOldJobs());
         return job;
+    }
+
+    /** Starts a calculation when it is known which pixels the images have. */
+    private calculate<T>(fileIds: number[] | undefined, start: () => Promise<T>): Promise<T> {
+        return whenPixelsAreKnown(this.appStore, fileIds, start);
     }
 
     /** Notes the images and the catalogs that a job has added. */
     private noteAdded(job: ScriptingJob) {
         if (job instanceof ImageGenerationJob) {
             this.activity.addImages(job.images.map(image => image.fileId));
-        } else if (job instanceof HipsJob) {
+        } else if (job instanceof HipsJob || job instanceof OpenImageJob) {
             this.activity.addImages([job.result?.fileId]);
         } else if (job instanceof ImageFittingJob) {
             this.activity.addImages([job.result?.modelImage, job.result?.residualImage]);
@@ -1270,16 +1351,30 @@ export class ScriptingStore {
         }
     }
 
-    /** Removes the oldest ended jobs when more than `MAX_ENDED_JOBS` have ended. */
+    /** Returns what a script reads about a job, and remembers that it knows the end. */
+    private read(job: ScriptingJob): ScriptingJobState {
+        if (!job.isRunning) {
+            this.readJobs.add(job);
+            this.removeOldJobs();
+        }
+        return job.state;
+    }
+
+    /** Removes the oldest ended jobs when there are too many. Those that a script has read go first. */
     private removeOldJobs() {
         const ended = Array.from(this.jobs.values()).filter(job => !job.isRunning);
-        for (const job of ended.slice(0, Math.max(ended.length - MAX_ENDED_JOBS, 0))) {
+        const [read, unread] = [ended.filter(job => this.readJobs.has(job)), ended.filter(job => !this.readJobs.has(job))];
+        for (const job of [...read.slice(0, Math.max(read.length - MAX_ENDED_JOBS, 0)), ...unread.slice(0, Math.max(unread.length - MAX_UNREAD_JOBS, 0))]) {
             this.jobs.delete(job.id);
+            this.expiredJobs.add(job.id);
         }
     }
 
     private jobOf(jobId: number): ScriptingJob {
         const job = this.jobs.get(jobId);
+        if (!job && this.expiredJobs.has(jobId)) {
+            throw new ScriptingError("job_expired", `The result of job ${jobId} is not kept any more, because too many jobs ended after it. Read each result before starting many more jobs`);
+        }
         if (!job) {
             throw new ScriptingError("unknown_job", `There is no job with the ID ${jobId}`);
         }
@@ -1294,7 +1389,7 @@ export class ScriptingStore {
             await Promise.race([job.ended, new Promise<void>(resolve => (timer = setTimeout(resolve, waitMs)))]);
             clearTimeout(timer);
         }
-        return job.state;
+        return this.read(job);
     }
 
     /** The methods that `describe` lists. */
@@ -1314,9 +1409,11 @@ export class ScriptingStore {
         cancelJob: {params: ["jobId"], job: false},
         deleteJob: {params: ["jobId"], job: false},
         waitForDrawn: {params: ["options"], job: false},
-        getVectorImage: {params: ["format", "backgroundColor"], job: false},
+        exportView: {params: ["settings"], job: false},
+        makeActive: {params: ["type", "id"], job: false},
         alerts: {params: ["options"], job: false},
-        setAlertsShown: {params: ["isShown"], job: false},
+        setAlertsShown: {params: ["isShown", "script"], job: false},
+        keepAlertsHidden: {params: ["script"], job: false},
         listWorkspaces: {params: [], job: false},
         saveWorkspace: {params: ["name", "options"], job: false},
         exportWorkspace: {params: ["options"], job: false},
@@ -1365,7 +1462,7 @@ export class ScriptingStore {
         setBeam: {params: ["fileId", "settings"], job: false},
         getImageAxes: {params: ["fileId"], job: false},
         getFileAxes: {params: ["directory", "file", "hdu"], job: false},
-        openImageWithAxes: {params: ["directory", "file", "hdu", "settings"], job: false},
+        startOpenImage: {params: ["settings", "options"], job: true},
         setAxisIndex: {params: ["fileId", "axis", "index"], job: false},
         getAxisValues: {params: ["fileId", "axis"], job: false},
         getTimeSeries: {params: [], job: false},
@@ -1379,7 +1476,10 @@ export class ScriptingStore {
         startHipsImage: {params: ["settings", "options"], job: true},
         getState: {params: ["isDetailed"], job: false},
         selectRegions: {params: ["fileId", "regionIds"], job: false},
-        setAnnulusAxes: {params: ["fileId", "regionId", "outerSize", "innerSize"], job: false},
+        setAnnulusAxes: {params: ["fileId", "regionId", "outerSize", "innerSize", "ownerId"], job: false},
+        addRegion: {params: ["fileId", "ownerId", "type", "points", "rotation", "name"], job: false},
+        changeRegion: {params: ["fileId", "ownerId", "regionId", "method", "args"], job: false},
+        addEllipses: {params: ["fileId", "ellipses"], job: false},
         clearRegions: {params: ["fileId", "options"], job: false},
         exportRegions: {params: ["fileId", "settings"], job: false},
         measureText: {params: ["fileId", "regionId", "options"], job: false},

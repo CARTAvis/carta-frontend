@@ -16,6 +16,7 @@ import {
 } from "models";
 import {AppStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
 import {type FrameStore, type RegionStore} from "stores/Frame";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {type RequirementsMap, requirementsOfRegion, type SpatialConfig} from "stores/RegionAnalysis/RegionRequirements";
 import {clamp, isAutoColor} from "utilities";
 
@@ -212,7 +213,7 @@ export class SpatialProfileWidgetStore
 
     @computed get tabTitle(): string {
         const coordinateString = this.isLineOrPolyline ? "" : this.coordinate.toUpperCase();
-        const regionString = this.effectiveRegionId === RegionId.CURSOR ? "Cursor" : `Region #${this.effectiveRegionId}`;
+        const regionString = this.effectiveRegionId === RegionId.CURSOR ? "Cursor" : `Region #${regionNumberOf(this.effectiveRegionId)}`;
         return `${coordinateString} Profile: ${regionString}`;
     }
 

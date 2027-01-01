@@ -29,6 +29,7 @@ import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {CURSOR_REGION_ID, type FrameStore, imageContentsOf, type ImageGenerationRequest, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore, savedMasksOf, savedPixelsOf, savedPositionsOf} from "stores/Frame";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -677,7 +678,8 @@ export class WorkspaceSnapshotter {
                 // JSON cannot write NaN, and the schema needs a number.
                 rotation: isFinite(region.rotation) ? region.rotation : 0,
                 points: region.controlPoints,
-                name: region.name,
+                // The number that the user sees is not saved. Keep it as the name, when it is not the ID.
+                name: region.name || (regionNumberOf(region.regionId) === region.regionId ? "" : region.nameString),
                 color: region.color,
                 lineWidth: region.lineWidth,
                 locked: region.isLocked,

@@ -25,7 +25,8 @@ export type ScriptingJobKind =
     | "vectorOverlay"
     | "code"
     | "animation"
-    | "hips";
+    | "hips"
+    | "openImage";
 
 /** The status of a job. Only a running job changes its status. */
 export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
@@ -36,8 +37,11 @@ export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
  */
 const ERROR_CODES = {
     unknown_job: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    region_owner_changed: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    job_expired: CARTA.ErrorCode.ERROR_NOT_FOUND,
     job_running: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     workspace_loading: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
+    images_open: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     image_not_open: CARTA.ErrorCode.ERROR_NOT_FOUND,
     animation_running: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     image_busy: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
@@ -64,6 +68,7 @@ const ERROR_CODES = {
     catalog_busy: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     catalog_closed: CARTA.ErrorCode.ERROR_CANCELLED,
     not_found: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    view_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     channel_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     overlay_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     code_disabled: CARTA.ErrorCode.ERROR_NO_PERMISSION,

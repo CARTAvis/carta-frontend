@@ -103,7 +103,7 @@ import {
     type RulerAnnotationStore,
     type TextAnnotationStore
 } from "stores/Frame";
-import {resetRegionIds} from "stores/Frame/Region/RegionIds";
+import {restartRegionNumbers} from "stores/Frame/Region/RegionIds";
 import {
     fittingCalculationOf,
     type FittingImageRequest,
@@ -610,7 +610,7 @@ export class AppStore {
      * Images asked for that are not frames yet. Counted apart from isFileLoading, which every load
      * and generator shares and the first of them to finish clears for all.
      */
-    @observable private openingImageCount = 0;
+    @observable openingImageCount = 0;
     @observable isFileSaving: boolean = false;
     @observable isLoadingWorkspace: boolean = false;
     /** The step that a workspace load is waiting for, with its progress and its Skip. It is undefined when the load waits for nothing. */
@@ -1511,7 +1511,7 @@ export class AppStore {
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
-            resetRegionIds();
+            restartRegionNumbers();
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
             this.tileService.clearCompressedCache(-1);
             this.previewFrames.forEach((previewFrameStore, previewFrameId) => {
@@ -3049,12 +3049,37 @@ export class AppStore {
         }
     };
 
+    /** The last change of the masks of each image, while it runs */
+    private readonly maskChanges = new WeakMap<FrameStore, Promise<void>>();
+
     /**
-     * Replaces the masks of an image, and shows it with the new ones.
+     * Replaces the masks of an image, and shows it with the new ones. The changes of an image come one after the other.
      *
+     * @param masks - the new masks, or a function that makes them from those that the image has when its turn comes
      * @throws the error of the backend. Then the image keeps its masks.
      */
-    applyMasks = async (frame: FrameStore, masks: readonly ImageMask[]): Promise<void> => {
+    applyMasks = async (frame: FrameStore, masks: readonly ImageMask[] | ((current: readonly ImageMask[]) => readonly ImageMask[])): Promise<void> => {
+        const run = async () => {
+            const wanted = typeof masks === "function" ? masks(frame.masks) : masks;
+            if (wanted !== frame.masks) {
+                await this.replaceMasks(frame, wanted);
+            }
+        };
+        const earlier = this.maskChanges.get(frame);
+        frame.noteMaskChange(true);
+        const change = earlier ? earlier.then(run, run) : run();
+        this.maskChanges.set(frame, change);
+        try {
+            await change;
+        } finally {
+            frame.noteMaskChange(false);
+            if (this.maskChanges.get(frame) === change) {
+                this.maskChanges.delete(frame);
+            }
+        }
+    };
+
+    private async replaceMasks(frame: FrameStore, masks: readonly ImageMask[]): Promise<void> {
         this.animatorStore.stopAnimation();
         // A restore sends the masks that the image has now. The new ones have to come after them.
         const canSend = () => this.isImageAvailable(frame) || !this.isResumingSession;
@@ -3071,7 +3096,7 @@ export class AppStore {
             frame.setMasks(masks);
             this.showNewPixels(frame, maskRequestId);
         }
-    };
+    }
 
     /** Tells the backend the masks of an image, and changes nothing here. */
     sendMasks(frame: FrameStore, masks: readonly ImageMask[] = frame.masks) {
@@ -4550,23 +4575,24 @@ export class AppStore {
      *
      * @param timeoutMs - the longest wait in all. The wait for the canvas takes at least 1 s of it, because the canvas counts as drawn
      * only after 500 ms without a redraw.
+     * @param signal - ends the wait early. The result then means nothing.
      * @returns what the view still waited for when the time ran out, or an empty list. The list has "canvas" when the canvas kept
      * redrawing, such as during an animation.
      */
-    waitForImageData = async (timeoutMs: number = 60000): Promise<string[]> => {
+    waitForImageData = async (timeoutMs: number = 60000, signal?: AbortSignal): Promise<string[]> => {
         const start = performance.now();
         // The view asks for tiles at most every 100 ms, so a change can take that long to ask for its tiles.
         await this.delay(200);
         let pending: string[] = [];
         try {
-            await when(() => !this.pendingDrawing.length, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0)});
+            await when(() => !this.pendingDrawing.length, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0), signal});
         } catch {
             pending = [...this.pendingDrawing];
         }
         this.setIsCanvasUpdated(false);
         this.setCanvasUpdated();
         try {
-            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS)});
+            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS), signal});
         } catch {
             pending.push("canvas");
         }

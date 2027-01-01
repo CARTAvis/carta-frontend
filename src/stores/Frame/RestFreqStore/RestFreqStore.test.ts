@@ -5,6 +5,8 @@ import * as FreqModel from "models/Freq/Freq" with {rstest: "importActual"};
 // Load only the Freq model, not every model.
 rs.mock("models", () => FreqModel);
 
+import {autorun} from "mobx";
+
 import {FrequencyUnit} from "enums/spectral";
 
 import {RestFreqStore} from "./RestFreqStore";
@@ -25,5 +27,15 @@ describe("RestFreqStore", () => {
 
         expect(store.isInvalidInput).toBe(false);
         expect(store.restFreqInHz).toBe(115e9);
+    });
+
+    test("sets the value and the unit in one step", () => {
+        const store = new RestFreqStore(1.4e9);
+        const seen: (number | undefined)[] = [];
+        const dispose = autorun(() => seen.push(store.restFreqInHz));
+        store.setCustomRestFreq(230.5, FrequencyUnit.GHZ);
+        store.restoreDefaults();
+        dispose();
+        expect(seen).toEqual([1.4e9, 230.5e9, 1.4e9]);
     });
 });

@@ -20,6 +20,8 @@ const PV_GENERATOR_TYPE = "pv-generator";
  * IDs of scripts start above the IDs that the GUI uses.
  */
 const FIRST_SCRIPT_PREVIEW_ID = 1000;
+/** How many previews that the user closed a script can still read */
+const MAX_ENDED_PREVIEWS = 100;
 
 /** The settings of a PV preview: the settings of a PV job, and how the preview reads the cube. */
 export interface PvPreviewJobSettings extends Omit<PvJobSettings, "keep"> {
@@ -73,6 +75,8 @@ interface ScriptedPreview {
  */
 export class PvPreviews {
     private readonly previews = new Map<number, ScriptedPreview>();
+    /** What a script still reads about the previews that the user closed. Their images and stores are not kept. */
+    private readonly endedPreviews = new Map<number, PvPreviewDescription>();
     /** The next preview ID. An ID is never used twice, so that a late answer cannot reach a newer preview. */
     private nextPreviewId = FIRST_SCRIPT_PREVIEW_ID;
 
@@ -180,7 +184,7 @@ export class PvPreviews {
         // End the preview when its image or its viewer closes.
         preview.disposeWatch = reaction(
             () => this.appStore.getFrame(fileId) !== frame || !this.appStore.previewFrames.has(previewId),
-            hasGone => hasGone && this.end(preview),
+            hasGone => hasGone && this.endByUser(preview),
             {fireImmediately: true}
         );
     }
@@ -191,6 +195,10 @@ export class PvPreviews {
      * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
      */
     describe(previewId: number): PvPreviewDescription {
+        const ended = this.endedPreviews.get(previewId);
+        if (ended) {
+            return ended;
+        }
         const {generator, frame, regionId, settings, hasEnded} = this.previewOf(previewId);
         const {previewFrame} = generator;
         const info = previewFrame?.frameInfo.fileInfoExtended;
@@ -209,7 +217,7 @@ export class PvPreviews {
 
     /** Returns the previews that scripts started and have not stopped. */
     list(): PvPreviewDescription[] {
-        return Array.from(this.previews.keys(), previewId => this.describe(previewId));
+        return [...this.endedPreviews.keys(), ...this.previews.keys()].sort((a, b) => a - b).map(previewId => this.describe(previewId));
     }
 
     /**
@@ -218,6 +226,9 @@ export class PvPreviews {
      * @throws A `ScriptingError` when no preview that a script started has the ID `previewId`.
      */
     stop(previewId: number): void {
+        if (this.endedPreviews.delete(previewId)) {
+            return;
+        }
         const preview = this.previewOf(previewId);
         this.previews.delete(previewId);
         preview.cancelJob?.();
@@ -230,10 +241,19 @@ export class PvPreviews {
         this.end(preview);
     }
 
-    /**
-     * Stops a preview on the backend, closes its viewer and removes its PV generator store. A script still reads a preview that
-     * ended by itself, with `isRunning` false, until it stops it.
-     */
+    /** Ends a preview whose image or viewer is closed. A script still reads it, with `isRunning` false, until it stops it. */
+    private endByUser(preview: ScriptedPreview): void {
+        const {previewId} = preview;
+        const description = this.describe(previewId);
+        this.end(preview);
+        this.previews.delete(previewId);
+        this.endedPreviews.set(previewId, {...description, isRunning: false, isUpdating: false});
+        if (this.endedPreviews.size > MAX_ENDED_PREVIEWS) {
+            this.endedPreviews.delete(this.endedPreviews.keys().next().value as number);
+        }
+    }
+
+    /** Stops a preview on the backend, closes its viewer and removes its PV generator store. */
     private end(preview: ScriptedPreview): void {
         if (preview.hasEnded) {
             return;

@@ -4,6 +4,7 @@ import {flowResult, runInAction} from "mobx";
 import {type Point2D} from "models";
 import {type AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type RegionStore, TextAnnotationStore} from "stores/Frame";
+import {ellipseInReference, type ImageEllipse} from "stores/Frame/Region/ellipseInReference";
 import {isAddedByScript} from "stores/Frame/Region/regionOrigin";
 import {isAnnulusRegionType, refuseAnnulusAxes} from "utilities/region/region";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
@@ -135,12 +136,80 @@ export function selectRegions(appStore: AppStore, fileId: number, regionIds: num
     frame.regionSet.setSelectionByIds(regions.map(region => region.regionId));
 }
 
+/** The methods of a region that take numbers in the pixels of the image that has the regions. */
+const PIXEL_METHODS = ["setCenter", "setControlPoint", "setControlPoints", "setLength", "setSize"];
+
+/**
+ * Checks that the regions still belong to the image that a script converted its coordinates with. A user can match or unmatch the image in between.
+ *
+ * @throws A `ScriptingError` when they belong to another image now.
+ */
+function checkRegionOwner(frame: FrameStore, ownerId: number) {
+    const {fileId} = (frame.spatialReference ?? frame).frameInfo;
+    if (fileId !== ownerId) {
+        throw new ScriptingError("region_owner_changed", `The regions are in the pixels of image ${fileId} now, and not of image ${ownerId}, because the matching was changed at the same time`);
+    }
+}
+
+/**
+ * Adds a region whose numbers are in the pixels of the image `ownerId`, and returns it.
+ *
+ * @throws A `ScriptingError` when the image is not open, or when its regions belong to another image now. Then nothing has changed.
+ */
+export async function addRegion(appStore: AppStore, fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number, name: string): Promise<RegionStore> {
+    const frame = imageOf(appStore, fileId);
+    checkRegionOwner(frame, ownerId);
+    return frame.regionSet.addRegionAsync(type, points, rotation, name);
+}
+
+/**
+ * Changes the place or the size of a region, with numbers in the pixels of the image `ownerId`.
+ *
+ * @param method - one of `PIXEL_METHODS`.
+ * @throws A `ScriptingError` when there is no such region or method, or when the regions belong to another image now. Then nothing has changed.
+ */
+export function changeRegion(appStore: AppStore, fileId: number, ownerId: number, regionId: number, method: string, args: unknown[]): void {
+    const frame = imageOf(appStore, fileId);
+    checkRegionOwner(frame, ownerId);
+    const region = regionOf(frame, regionId, "regionId");
+    const change = PIXEL_METHODS.includes(method) ? (region as unknown as Record<string, unknown>)[method] : undefined;
+    if (typeof change !== "function") {
+        throw new ScriptingError("unsupported_region", `Region ${regionId} has no method ${method}`, "method");
+    }
+    change.apply(region, args);
+}
+
+/**
+ * Draws ellipses of an image, such as the components of a fit, as annotations. Their numbers are in the pixels of this image, also if it is
+ * matched and another image has the regions.
+ *
+ * @throws A `ScriptingError` when the image is not open, or when the spatial reference has no place for one of them. Nothing is drawn then.
+ */
+export async function addEllipses(appStore: AppStore, fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<RegionStore[]> {
+    const frame = imageOf(appStore, fileId);
+    const isPoint = (value: Point2D | undefined) => Number.isFinite(value?.x) && Number.isFinite(value?.y);
+    if (!Array.isArray(ellipses) || !ellipses.every(ellipse => isPoint(ellipse?.center) && isPoint(ellipse.radii) && Number.isFinite(ellipse.rotation))) {
+        throw new ScriptingError("invalid_settings", "Each ellipse needs a center, two radii and a rotation", "ellipses");
+    }
+    const drawn = ellipses.map(ellipse => {
+        const converted = ellipseInReference(frame, ellipse);
+        if (!converted) {
+            throw new ScriptingError("unsupported_region", `An ellipse of image ${fileId} has no place on image ${frame.spatialReference?.frameInfo.fileId}, to which it is matched`);
+        }
+        return {...converted, name: ellipse.name ?? ""};
+    });
+    return Promise.all(drawn.map(({isPolygon, points, rotation, name}) => frame.regionSet.addRegionAsync(isPolygon ? CARTA.RegionType.ANNPOLYGON : CARTA.RegionType.ANNELLIPSE, points, rotation, name)));
+}
+
 /**
  * Changes the outer and the inner semi-axes of an annulus. The center and the rotation stay.
  *
  * @throws A `ScriptingError` when the image has no such annulus, or when the axes cannot form one. Then nothing has changed.
  */
-export function setAnnulusAxes(appStore: AppStore, fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D): void {
+export function setAnnulusAxes(appStore: AppStore, fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D, ownerId?: number): void {
+    if (ownerId !== undefined) {
+        checkRegionOwner(imageOf(appStore, fileId), ownerId);
+    }
     const region = regionOf(imageOf(appStore, fileId), regionId, "regionId");
     if (!isAnnulusRegionType(region.regionType)) {
         throw new ScriptingError("unsupported_region", `Region ${regionId} of image ${fileId} is not an annulus`, "regionId");

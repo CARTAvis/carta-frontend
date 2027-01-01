@@ -1,10 +1,13 @@
 import {rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 
 import {ConnectionStatus} from "enums";
 import {type Point2D} from "models";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
 import {type FrameStore, OverlayScaleBarStore} from "stores/Frame";
+import {forgetRegionIds} from "stores/Frame/Region/RegionIds";
+import {isAddedByScript} from "stores/Frame/Region/regionOrigin";
 import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
 
 import RegionType = CARTA.RegionType;
@@ -20,6 +23,7 @@ function errorOf(call: () => unknown): unknown {
 
 describe("regions for scripts", () => {
     function createSession({isMatched = false} = {}) {
+        forgetRegionIds();
         const createFrame = (fileId: number) => {
             const frame = {
                 frameInfo: {fileId},
@@ -65,8 +69,55 @@ describe("regions for scripts", () => {
             animatorStore: {animationMode: 0, playMode: 0, step: 1, frameRate: 5, isAnimationActive: false},
             activeImageIndex: 0
         };
-        return {store: new ScriptingStore(appStore as unknown as AppStore), first, exportRegions};
+        return {store: new ScriptingStore(appStore as unknown as AppStore), first, second, exportRegions};
     }
+
+    test("draw the ellipses of a matched image in the pixels of its reference, which has the regions", async () => {
+        const {store, first, second} = createSession({isMatched: true});
+        // The reference shows the image at half the scale, rotated by 90 degrees and moved.
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform: unknown, x: number, y: number) => ({x: 100 - y / 2, y: 50 + x / 2}));
+        Object.assign(first, {hasSquarePixels: true});
+        Object.assign(second, {hasSquarePixels: true, spatialTransformAST: 1});
+        const ellipse = {center: {x: 4, y: 6}, radii: {x: 2, y: 1}, rotation: 10, name: "Fit 1"};
+        const [{regionId}] = await store.addEllipses(4, [ellipse]);
+        const region = first.getRegion(regionId)!;
+        expect(isAddedByScript(region)).toBe(true);
+        expect(region).toMatchObject({regionType: RegionType.ANNELLIPSE, name: "Fit 1", center: {x: 97, y: 52}, size: {x: 1, y: 0.5}});
+        expect(region.rotation).toBeCloseTo(100);
+
+        const [{regionId: ownId}] = await store.addEllipses(3, [ellipse]);
+        expect(first.getRegion(ownId)).toMatchObject({center: {x: 4, y: 6}, rotation: 10});
+
+        Object.assign(first, {hasSquarePixels: false});
+        expect(await store.addEllipses(3, [ellipse, {...ellipse, rotation: 180}])).toMatchObject([{regionType: RegionType.ANNPOLYGON}, {regionType: RegionType.ANNELLIPSE}]);
+
+        // Nothing is drawn if one has no place.
+        rs.spyOn(AST, "transformPoint").mockReturnValue({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE});
+        const {length} = first.regionSet.regions;
+        await expect(store.addEllipses(4, [ellipse])).rejects.toMatchObject({reason: "unsupported_region"});
+        expect(first.regionSet.regions).toHaveLength(length);
+    });
+
+    test("are refused when they belong to another image than the one that their numbers were converted for", async () => {
+        const {store, first} = createSession({isMatched: true});
+        const points = [
+            {x: 1, y: 2},
+            {x: 3, y: 4}
+        ];
+        const {length} = first.regionSet.regions;
+        await expect(store.addRegion(4, 4, RegionType.RECTANGLE, points)).rejects.toMatchObject({reason: "region_owner_changed"});
+        expect(errorOf(() => store.changeRegion(4, 4, 71, "setCenter", [{x: 1, y: 1}]))).toMatchObject({reason: "region_owner_changed"});
+        expect(errorOf(() => store.setAnnulusAxes(4, 71, {x: 2, y: 2}, {x: 1, y: 1}, 4))).toMatchObject({reason: "region_owner_changed"});
+        expect(first.regionSet.regions).toHaveLength(length);
+        expect(first.getRegion(71)?.center).toEqual({x: 10, y: 20});
+
+        const id = await store.addRegion(4, 3, RegionType.RECTANGLE, points, 0, "new");
+        expect(first.getRegion(id)).toMatchObject({name: "new", center: {x: 1, y: 2}});
+        expect(isAddedByScript(first.getRegion(id)!)).toBe(true);
+        store.changeRegion(4, 3, 71, "setCenter", [{x: 1, y: 1}]);
+        expect(first.getRegion(71)?.center).toEqual({x: 1, y: 1});
+        expect(errorOf(() => store.changeRegion(4, 3, 71, "setLocked", [true]))).toMatchObject({reason: "unsupported_region"});
+    });
 
     test("read and change the axes of an annulus", () => {
         const {store, first} = createSession();

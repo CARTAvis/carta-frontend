@@ -192,7 +192,7 @@ describe("ImageFittingStore ellipse regions", () => {
         // The reference shows the image at half the scale, rotated by 90 degrees and moved.
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x: 100 - y / 2, y: 50 + x / 2}));
 
-        const {center, size, rotation} = await createRegionOf({spatialReference: {}, spatialTransformAST: 1});
+        const {center, size, rotation} = await createRegionOf({spatialReference: {hasSquarePixels: true}, spatialTransformAST: 1});
 
         expect(center).toEqual({x: 97, y: 52});
         expect(size).toEqual({x: 1, y: 0.5});
@@ -413,7 +413,7 @@ describe("ImageFittingStore createRegions on a matched image", () => {
         });
         const addRegionAsync = rs.fn(async () => ({setDashLength: rs.fn()}));
         const frame = {
-            spatialReference: {},
+            spatialReference: {hasSquarePixels: true},
             spatialTransformAST: 1 as unknown as AST.Mapping,
             hasSquarePixels: true,
             regionSet: {addRegionAsync},

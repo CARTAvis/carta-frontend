@@ -25,13 +25,8 @@ export interface ImageAxisState {
     index: number | null;
 }
 
-export interface OpenWithAxesSettings {
-    /** Whether the open images stay open. The default is false. */
-    append?: boolean;
-    /** The default is true. */
-    makeActive?: boolean;
-    /** Whether the file browser starts in the folder of the image from now on. The default is false. */
-    updateDirectory?: boolean;
+/** Which axes of a file an image uses for what */
+export interface AxesSettings {
     /** The name of the axis for each use. One that is missing keeps its usual axis, if that has no other use. Null uses no axis. */
     axes?: Partial<Record<AxisRole, string | null>>;
     /** The places on the axes that have no use, by their names */
@@ -195,7 +190,7 @@ export async function getFileAxes(appStore: AppStore, directory: string, file: s
 }
 
 /** @throws A `ScriptingError` for a choice that cannot be made. */
-function selectionOf(description: Description, {axes = {}, axisIndices = {}}: OpenWithAxesSettings): CARTA.ImageAxesSelection.$Properties {
+function selectionOf(description: Description, {axes = {}, axisIndices = {}}: AxesSettings): CARTA.ImageAxesSelection.$Properties {
     checkObject(axes, "settings.axes");
     checkObject(axisIndices, "settings.axisIndices");
     const names = namesOf(description);
@@ -242,22 +237,12 @@ function selectionOf(description: Description, {axes = {}, axisIndices = {}}: Op
 }
 
 /**
- * Opens an image with other uses of its axes than usual. The open images are closed only after the choice was found to be possible.
+ * Returns the axes to ask for when a file is opened, or undefined for the usual ones.
  *
  * @throws A `ScriptingError` for a choice that cannot be made, or the error of the backend.
  */
-export async function openImageWithAxes(appStore: AppStore, directory: string, file: string, hdu: string, settings: OpenWithAxesSettings): Promise<{fileId: number}> {
-    checkObject(settings, "settings");
-    const selection = selectionOf(await fileDescriptionOf(appStore, directory, file, hdu), settings);
-    const shouldUpdateDirectory = settings.updateDirectory === true;
-    // Both are flows, which return a promise.
-    const opened: unknown =
-        settings.append === true ? appStore.appendFile(directory, file, hdu, false, settings.makeActive !== false, shouldUpdateDirectory, selection) : appStore.openFile(directory, file, hdu, false, shouldUpdateDirectory, selection);
-    const frame = await (opened as Promise<FrameStore | null | undefined>);
-    if (!frame) {
-        throw new ScriptingError("request_failed", `The image ${file} could not be opened`);
-    }
-    return {fileId: frame.frameInfo.fileId};
+export async function axesSelectionOf(appStore: AppStore, directory: string, file: string, hdu: string, settings: AxesSettings): Promise<CARTA.ImageAxesSelection.$Properties | undefined> {
+    return settings.axes || settings.axisIndices ? selectionOf(await fileDescriptionOf(appStore, directory, file, hdu), settings) : undefined;
 }
 
 /**

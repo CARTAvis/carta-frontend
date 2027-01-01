@@ -13,7 +13,9 @@ describe("masks of scripts", () => {
 
     beforeEach(() => {
         frame = {frameInfo: {fileId: 3}, requiredStokes: 0, polarizations: [1, 2, 14], stokesNumbers: [0, 1, 14], masks: []};
-        appStore = {frames: [frame], isLoadingWorkspace: false, applyMasks: rs.fn(async (_frame: unknown, masks: ImageMask[]) => (frame.masks = masks))} satisfies Partial<Record<keyof AppStore, unknown>>;
+        appStore = {frames: [frame], isLoadingWorkspace: false, applyMasks: rs.fn(async (_frame: unknown, change: (masks: ImageMask[]) => ImageMask[]) => (frame.masks = change(frame.masks)))} satisfies Partial<
+            Record<keyof AppStore, unknown>
+        >;
     });
 
     test("are set for one polarization, or the shown one, and removed again", async () => {
@@ -23,9 +25,10 @@ describe("masks of scripts", () => {
         expect(await setMask(appStore, 3, 1, {min: 0.7, max: null})).toMatchObject([{min: 0.7}, polarized]);
         expect(await setMask(appStore, 3, 1, null)).toEqual([polarized]);
         expect(getMasks(appStore, 3)).toEqual([polarized]);
-        const count = appStore.applyMasks.mock.calls.length;
+        // The same list, so that nothing is sent
+        const {masks} = frame;
         await setMask(appStore, 3, 2, null);
-        expect(appStore.applyMasks).toHaveBeenCalledTimes(count);
+        expect(frame.masks).toBe(masks);
     });
 
     test("have no polarization for an image without that axis", async () => {

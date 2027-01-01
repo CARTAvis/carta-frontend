@@ -16,7 +16,8 @@ type Levels = ObservableMap<number, ContourStore>;
 export class MapLines {
     private readonly contours = observable.map<number, Levels>({}, {deep: false});
     private readonly vectors = observable.map<number, VectorOverlayStore>({}, {deep: false});
-    private stokes: number | undefined;
+    /** Undefined before the map has asked for lines */
+    @observable private stokes: number | undefined;
 
     constructor(private readonly frame: FrameStore) {
         makeObservable(this);
@@ -123,11 +124,15 @@ export class MapLines {
         return {fileId: this.frame.frameInfo.fileId, channel, stokes: this.stokes ?? 0};
     }
 
-    /** The progress of each contour level, over all channels. It is 0 before the backend was asked. */
+    /** The progress over all channels. It is 0 before the map has asked for lines, and 1 when the image has none of the channels of the map. */
+    private meanProgress(progress: number[]): number {
+        return progress.length ? progress.reduce((sum, value) => sum + value, 0) / progress.length : this.stokes === undefined ? 0 : 1;
+    }
+
+    /** The progress of each contour level */
     contourProgressOf(level: number): number {
         const channels = Array.from(this.contours);
-        const progress = channels.map(([channel, levels]) => levels.get(level)?.progressFor(this.planeOf(channel)) ?? 0);
-        return progress.length ? progress.reduce((sum, value) => sum + value, 0) / progress.length : 0;
+        return this.meanProgress(channels.map(([channel, levels]) => levels.get(level)?.progressFor(this.planeOf(channel)) ?? 0));
     }
 
     /** The number of vertices of a contour level in all channels, and why it is missing in one of them. */
@@ -137,8 +142,7 @@ export class MapLines {
     }
 
     @computed get vectorProgress(): number {
-        const progress = Array.from(this.vectors, ([channel, store]) => store.progressFor(this.planeOf(channel)));
-        return progress.length ? progress.reduce((sum, value) => sum + value, 0) / progress.length : 0;
+        return this.meanProgress(Array.from(this.vectors, ([channel, store]) => store.progressFor(this.planeOf(channel))));
     }
 
     @computed get vectorFailure(): CARTA.Outcome.$Properties | undefined {

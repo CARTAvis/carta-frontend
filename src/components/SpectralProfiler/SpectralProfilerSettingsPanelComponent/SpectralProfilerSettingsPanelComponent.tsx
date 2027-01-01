@@ -7,6 +7,7 @@ import {LinePlotSettingsPanelComponent, type LinePlotSettingsPanelComponentProps
 import {HelpType, MultiProfileCategory, PreferenceKeys, RestFrameShiftMode, SpectralProfilerSettingsTabs, VelocityConvention} from "enums";
 import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {type SpectralProfileWidgetStore} from "stores/Widgets";
 import {parseNumber, restFrameShiftValidationMessage} from "utilities";
 
@@ -65,7 +66,7 @@ export class SpectralProfilerSettingsPanelComponent extends React.Component<Widg
                     const frame = this.widgetStore.effectiveFrame;
                     if (frame) {
                         const regionId = this.widgetStore.effectiveRegionId;
-                        const regionString = regionId === 0 ? "Cursor" : `Region #${regionId}`;
+                        const regionString = regionId === 0 ? "Cursor" : `Region #${regionNumberOf(regionId)}`;
                         const selectedString = this.widgetStore.isMatchingSelectedRegion ? "(Active)" : "";
                         const id = this.floatingSettingsId;
                         if (id) {
