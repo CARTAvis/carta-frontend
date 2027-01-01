@@ -468,12 +468,16 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     /** The workspace IDs of the catalogs that the user chose to open the workspace without. */
     private readonly leftOutCatalogIds: Set<number>;
 
+    private readonly workspace: Workspace;
+
     constructor(
-        private readonly workspace: Workspace,
+        saved: Workspace,
         private readonly generation: number,
         leftOut?: WorkspaceLeftOutItems,
         private readonly options?: {checkWindowSize?: boolean; isUnattended?: boolean}
     ) {
+        const workspace = this.withUniqueIds(saved);
+        this.workspace = workspace;
         this.leftOutImageIds = new Set(leftOut?.imageIds);
         this.leftOutCatalogIds = new Set(leftOut?.catalogIds);
         this.generatedImages = (Array.isArray(workspace.generatedImages) ? workspace.generatedImages : []).filter(
@@ -488,6 +492,30 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 this.generatedImageNames.set(image.id, image.name || "a generated image");
             }
         }
+    }
+
+    /** Returns the workspace with the first image and the first catalog of each ID. Everything else names them by their ID. */
+    private withUniqueIds(workspace: Workspace): Workspace {
+        const imageIds = new Set<number>();
+        const catalogIds = new Set<number>();
+        const isFirst = (ids: Set<number>, id: number | undefined, kind: WorkspaceItemKind, name: string): boolean => {
+            if (id === undefined || !ids.has(id)) {
+                ids.add(id as number);
+                return true;
+            }
+            const label = `The ${kind === WorkspaceItemKind.Catalog ? "catalog" : "image"} ${name}`;
+            const reason = `the workspace has another one with the ID ${id}`;
+            this.report(kind, name, `${label} is not restored, because ${reason}`, WorkspaceIssueOutcome.Failed, {label, reason});
+            return false;
+        };
+        const files = workspace.files?.filter(file => isFirst(imageIds, file.id, WorkspaceItemKind.Image, describeImageSource(file.source)));
+        const generatedImages = Array.isArray(workspace.generatedImages)
+            ? workspace.generatedImages.map(generated =>
+                  Array.isArray(generated?.images) ? {...generated, images: generated.images.filter(image => isFirst(imageIds, image?.id, WorkspaceItemKind.GeneratedImage, image?.name || "a generated image"))} : generated
+              )
+            : workspace.generatedImages;
+        const catalogs = Array.isArray(workspace.catalogs) ? workspace.catalogs.filter(catalog => isFirst(catalogIds, catalog?.id, WorkspaceItemKind.Catalog, describeCatalogSource(catalog?.source))) : workspace.catalogs;
+        return {...workspace, files, ...(generatedImages && {generatedImages}), ...(catalogs && {catalogs})};
     }
 
     /** Every image the workspace shows: the files it opens, then the images its requests make. Leaves out images that were closed. */
@@ -565,6 +593,12 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         yield* this.generateImages();
         if (!this.isCurrent) {
             return this.issues;
+        }
+        // The reference of an image may not have been made.
+        for (const frame of this.appStore.frames) {
+            if (!frame.spatialReference && frame.setAsideRegions?.length) {
+                frame.ownRegionSet.returnSetAsideRegions();
+            }
         }
         this.closeClosedImages();
         this.restoreDefaultSystem();
@@ -2728,7 +2762,8 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             const ids = selectedRegions.flatMap(savedId => (typeof savedId === "number" && regionIds.has(savedId) ? [regionIds.get(savedId) as number] : []));
             regionSet.setSelectionByIds(ids, selectedRegion === undefined ? undefined : regionIds.get(selectedRegion));
         }
-        if (frame.spatialReference) {
+        const isMatchedLater = this.pendingMatches.some(match => match.frame === frame && match.kind === "spatial");
+        if (frame.spatialReference || isMatchedLater) {
             regionSet.setRegionsAside(regions);
         }
     }
@@ -3566,6 +3601,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 }
                 isSettled = true;
                 clearTimeout(slowTimer);
+                disposeCancel();
                 if (this.isCurrent) {
                     this.appStore.setWorkspaceLoadingStep(undefined);
                 }
@@ -3575,6 +3611,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 waiting.isSkipped = true;
                 settle("skipped");
             };
+            const disposeCancel = reaction(
+                () => this.isCurrent,
+                isCurrent => !isCurrent && skip()
+            );
             const slowTimer = setTimeout(() => {
                 if (this.isCurrent && !isSettled) {
                     this.appStore.setWorkspaceLoadingStep({description: `${description} takes long. Wait, or skip it to restore the rest of the workspace`, progress: 0, onSkip: skip});

@@ -2219,6 +2219,32 @@ describe("WorkspaceRestorer", () => {
         }
     });
 
+    test("stops waiting for the results of the widgets when another workspace is opened", async () => {
+        const {appStore} = createSession();
+        let isWaiting: (value?: unknown) => void;
+        const waits = new Promise(resolve => (isWaiting = resolve));
+        appStore.widgetsStore.restorePlotWidgetResults.mockImplementationOnce(() => {
+            isWaiting();
+            return new Promise<unknown[]>(() => undefined);
+        });
+        const restored = restore(createWorkspace({layout: LAYOUT}));
+        await waits;
+        WorkspaceRestorer.claimGeneration();
+        // Without the correction, it waits for a query that does not answer.
+        await restored;
+    });
+
+    test("restores the first image and the first catalog of each ID, and reports the others", async () => {
+        const {appStore} = createSession();
+        const copy = {...IMAGE, source: {type: "file" as const, filename: "copy.fits"}};
+        const problems = await restore(createWorkspace({files: [IMAGE, copy], catalogs: [CATALOG, {...CATALOG, source: {type: "file", directory: "", filename: "copy.vot"} as never}]}));
+        expect(appStore.frames).toHaveLength(1);
+        expect(problems.filter(problem => problem.includes("another one with the ID"))).toEqual([
+            `The image copy.fits is not restored, because the workspace has another one with the ID ${IMAGE.id}`,
+            `The catalog copy.vot is not restored, because the workspace has another one with the ID ${CATALOG.id}`
+        ]);
+    });
+
     test("reports what the catalog widgets could not be pointed at", async () => {
         const {appStore} = createSession();
         const issue = {kind: WorkspaceItemKind.CatalogWidget, subject: "catalog-overlay-0", message: "Could not restore catalog widget catalog-overlay-0"};
@@ -3696,6 +3722,31 @@ describe("WorkspaceRestorer", () => {
 
             expect(appStore.setSpatialMatchingEnabled).toHaveBeenCalledWith(appStore.frames[0], true);
             expect(appStore.setSpatialMatchingEnabled.mock.invocationCallOrder[0]).toBeGreaterThan(requestMoment.mock.invocationCallOrder[0]);
+        });
+
+        test.each([true, false])("keeps the regions aside that the reference cannot show, until it is made (made: %s)", async isMade => {
+            const {appStore, requestMoment} = createGeneratingSession();
+            const [setRegionsAside, returnSetAsideRegions] = [rs.fn(), rs.fn()];
+            const open = appStore.appendFile.getMockImplementation()!;
+            appStore.appendFile.mockImplementation(async (...args: unknown[]) => {
+                const frame = await (open as (...args: unknown[]) => Promise<any>)(...args);
+                Object.assign(appStore.frames[0].regionSet, {setRegionsAside, returnSetAsideRegions});
+                Object.assign(appStore.frames[0], {setAsideRegions: [{regionId: 5}]});
+                return frame;
+            });
+            appStore.setSpatialMatchingEnabled.mockImplementation((frame: unknown) => void Object.assign(frame as object, {spatialReference: {}}));
+            if (!isMade) {
+                requestMoment.mockResolvedValue([]);
+            }
+            await restore(
+                createWorkspace({
+                    files: [{...IMAGE, references: {spatial: 2}, regionsSet: {regions: [savedRegion]}}],
+                    generatedImages: [{request: {...momentRequest, regionId: RegionId.IMAGE}, images: [{id: 2, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}],
+                    references: {spatial: 2}
+                })
+            );
+            expect(setRegionsAside).toHaveBeenCalledTimes(1);
+            expect(returnSetAsideRegions).toHaveBeenCalledTimes(isMade ? 0 : 1);
         });
     });
 
