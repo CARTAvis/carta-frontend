@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {observable, runInAction} from "mobx";
+import {type IObservableValue, observable, runInAction} from "mobx";
 
 import {Polarizations, RegionId} from "enums";
 import {BackendService} from "services";
@@ -34,6 +34,7 @@ describe("RegionDataRequests", () => {
     let sentSpectral: CARTA.SetSpectralRequirements | undefined;
     let profiles: SpectralProfileStore;
     let requests: RegionDataRequests;
+    let cursorPixel: IObservableValue<{x: number; y: number} | undefined>;
 
     const getStats = () => {
         const requirements = new Map([[FILE_ID, new Map([[REGION_ID, new CARTA.SetStatsRequirements(widgetStats)]])]]);
@@ -60,13 +61,15 @@ describe("RegionDataRequests", () => {
         sentStats = undefined;
         sentSpectral = undefined;
         profiles = new SpectralProfileStore(FILE_ID, REGION_ID);
+        cursorPixel = observable.box({x: 10, y: 10});
         requests = new RegionDataRequests({
             isOpen: () => state.isOpen,
             updateChannel: () => {},
             updateStatsRequirements: (_fileId, regionId = REGION_ID) => (sentStats = getStats()?.get(regionId)),
             updateSpectralRequirements: () => (sentSpectral = [...(getSpectral()?.values() ?? [])][0]),
             spectralRequirementsOf: () => undefined,
-            spectralProfilesOf: () => profiles
+            spectralProfilesOf: () => profiles,
+            cursorPixelOf: () => cursorPixel.get()
         });
     });
 
@@ -211,6 +214,40 @@ describe("RegionDataRequests", () => {
         expect(sentSpectral?.spectralProfiles).toEqual([{coordinate: "z", statsTypes: [SUM]}]);
         setProfile(SUM, [1, 2, 3], 1);
         await expect(profile).resolves.toHaveLength(3);
+    });
+
+    describe("for the cursor", () => {
+        const createCursor = () => {
+            const region = observable({regionId: RegionId.CURSOR, isClosedRegion: false, regionType: CARTA.RegionType.POINT, center: {x: 10, y: 10}});
+            const updateCursorRegion = rs.fn(({x, y}: {x: number; y: number}) => runInAction(() => (region.center = {x: Math.round(x), y: Math.round(y)})));
+            const cursorFrame = {...frame, cursorInfo: {posImageSpace: {x: 10.2, y: 20}}, frameRegionSet: {regions: [region]}, getRegion: () => region, updateCursorRegion} as unknown as FrameStore;
+            return {cursorFrame, updateCursorRegion};
+        };
+
+        test("the profile is of the pixel under the cursor, and not of the one that the backend still has", async () => {
+            const {cursorFrame, updateCursorRegion} = createCursor();
+            const profile = requests.requestSpectralProfile(cursorFrame, RegionId.CURSOR, MEAN, "z");
+            expect(updateCursorRegion).toHaveBeenCalledTimes(1);
+            await flush();
+
+            // The answer for the last pixel was still on its way
+            setProfile(SUM, [1, 1, 1], 1);
+            runInAction(() => {
+                profiles.resetProfilesProgress();
+                cursorPixel.set({x: 10, y: 20});
+            });
+            setProfile(SUM, [2, 2, 2], 1);
+            expect([...(await profile)]).toEqual([2, 2, 2]);
+        });
+
+        test("the profile fails when the cursor moves to another pixel first", async () => {
+            const {cursorFrame, updateCursorRegion} = createCursor();
+            const profile = requests.requestSpectralProfile(cursorFrame, RegionId.CURSOR, MEAN, "z");
+            await flush();
+            updateCursorRegion({x: 10, y: 21});
+            await expect(profile).rejects.toThrow("moved");
+            expect(getSpectral()).toBeUndefined();
+        });
     });
 
     test.each([

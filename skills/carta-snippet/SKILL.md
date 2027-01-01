@@ -133,7 +133,7 @@ These functions give data to a snippet without an open widget:
 - `await frame.getSpectralProfile(regionId, CARTA.StatsType.Mean)` gives one value for each channel. `frame.channelValues` has their spectral coordinates.
 - `await app.addCatalog(name, columns, {x, y, system})` opens a catalog from arrays, and draws it on the image.
 
-They throw an error when the image or the region is closed before the data arrives, and `getPixels` also when the channel changes. The pixels come from the compressed tiles that CARTA shows, so they are good for finding and fitting sources. Use `getRegionStats` for exact values.
+They throw an error when the image or the region is closed before the data arrives, and `getPixels` also when the channel changes. So does `getSpectralProfile(0)`, for the cursor, when it moves to another pixel. The pixels come from the compressed tiles that CARTA shows, so they are good for finding and fitting sources. Use `getRegionStats` for exact values.
 
 `utils.traceContours(data, width, height, level)` gives the outlines of the areas above a level, and `utils.simplifyPolygon` leaves out the points that an outline doesn't need. They count positions from the centre of the first pixel, as `getPixels` does.
 

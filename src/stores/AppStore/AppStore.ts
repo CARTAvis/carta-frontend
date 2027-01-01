@@ -2964,6 +2964,11 @@ export class AppStore {
                 profileStore = new SpatialProfileStore(spatialProfileData.fileId ?? -1, spatialProfileData.regionId ?? -1);
                 this.spatialProfiles.set(key, profileStore);
             }
+            // A spectral profile of the last pixel can arrive after the cursor moved, but not after the values of the new pixel
+            const hasCursorMoved = spatialProfileData.regionId === CURSOR_REGION_ID && profileStore.x !== undefined && (profileStore.x !== spatialProfileData.x || profileStore.y !== spatialProfileData.y);
+            if (hasCursorMoved) {
+                this.resetCursorRegionSpectralProfileProgress(spatialProfileData.fileId ?? -1);
+            }
             profileStore.updateFromStream(spatialProfileData);
 
             // The backend sends a cursor value for each polarization that a spatial profiler shows. Use
@@ -4622,7 +4627,8 @@ export class AppStore {
         },
         updateSpectralRequirements: () => this.recalculateSpectralRequirements(),
         spectralRequirementsOf: (fileId, regionId) => this.spectralRequirements?.get(fileId)?.get(regionId),
-        spectralProfilesOf: (fileId, regionId) => this.spectralProfiles.get(fileId)?.get(regionId)
+        spectralProfilesOf: (fileId, regionId) => this.spectralProfiles.get(fileId)?.get(regionId),
+        cursorPixelOf: fileId => this.spatialProfiles.get(`${fileId}-${CURSOR_REGION_ID}`)
     });
 
     private initRequirements = () => {

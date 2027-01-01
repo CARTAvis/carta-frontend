@@ -1,11 +1,13 @@
 import {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {autorun, runInAction, when} from "mobx";
 
 import {RegionId} from "enums";
-import {FULL_POLARIZATIONS} from "models";
+import {FULL_POLARIZATIONS, type Point2D} from "models";
 import {BackendService} from "services";
 import {type FrameStore, type RegionStore} from "stores/Frame";
 import {type SpectralProfileStore} from "stores/SpectralProfileStore/SpectralProfileStore";
+import {round2D} from "utilities";
 
 /** A calculation for a large image can take minutes before the first result. */
 const NO_PROGRESS_TIMEOUT_MS = 5 * 60_000;
@@ -52,6 +54,8 @@ export interface RegionDataHost {
     updateSpectralRequirements: () => void;
     spectralRequirementsOf: (fileId: number, regionId: number) => CARTA.SetSpectralRequirements | undefined;
     spectralProfilesOf: (fileId: number, regionId: number) => SpectralProfileStore | undefined;
+    /** The last pixel that the backend has sent values of for the cursor. */
+    cursorPixelOf: (fileId: number) => {x?: number | null; y?: number | null} | undefined;
 }
 
 /**
@@ -133,9 +137,10 @@ export class RegionDataRequests {
         }
     }
 
-    /** @throws an error when the region has no spectral profile, or when it or the image is closed before the answer. */
+    /** @throws an error when the region has no spectral profile, when it or the image is closed before the answer, or when the cursor moves to another pixel before it. */
     async requestSpectralProfile(frame: FrameStore, regionId: number, statsType: CARTA.StatsType, requestedCoordinate: string): Promise<Float32Array | Float64Array> {
         const fileId = frame.frameInfo.fileId;
+        const cursor = regionId === RegionId.CURSOR ? this.sendCursor(frame) : undefined;
         await this.untilRegionIsSet(frame, regionId);
         const region = frame.getRegion(regionId);
         const isPoint = region?.regionType === CARTA.RegionType.POINT;
@@ -163,11 +168,15 @@ export class RegionDataRequests {
         const request: DataRequest = {fileId, regionId, coordinate, statsTypes: [type]};
         this.spectralRequests.add(request);
         try {
-            return await this.untilClosed(frame, regionId, (resolve, restartTimeout) => {
+            return await this.untilClosed(frame, regionId, (resolve, restartTimeout, reject) => {
                 this.host.updateSpectralRequirements();
                 return autorun(() => {
                     const profile = getProfile();
-                    if (profile && profile.progress >= 1) {
+                    // A profile does not say which pixel it is of, but the backend sends the values of a new pixel before its profile
+                    const answeredPixel = cursor && this.host.cursorPixelOf(fileId);
+                    if (cursor && !isEqual(cursor.region.center, cursor.pixel)) {
+                        reject(new Error("The cursor moved to another pixel"));
+                    } else if (profile && profile.progress >= 1 && (!answeredPixel || (answeredPixel.x === cursor.pixel.x && answeredPixel.y === cursor.pixel.y))) {
                         resolve(profile.values?.slice() ?? new Float32Array());
                     } else {
                         restartTimeout();
@@ -177,6 +186,16 @@ export class RegionDataRequests {
         } finally {
             this.spectralRequests.delete(request);
         }
+    }
+
+    /** Sends the pixel under the cursor now, because that normally waits for earlier moves. Returns that pixel, with the region that follows the cursor. */
+    private sendCursor(frame: FrameStore): {region: RegionStore; pixel: Point2D} | undefined {
+        const region = frame.frameRegionSet.regions.find(({regionId}) => regionId === RegionId.CURSOR);
+        const position = frame.cursorInfo?.posImageSpace;
+        if (region && position && !isEqual(region.center, round2D(position))) {
+            frame.updateCursorRegion(position);
+        }
+        return region && {region, pixel: {...region.center}};
     }
 
     /** @throws an error when the backend does not know the region, or has refused its last change. */
@@ -202,7 +221,7 @@ export class RegionDataRequests {
     }
 
     /** Waits for `start` to resolve. It returns how to stop waiting. */
-    private untilClosed<T>(frame: FrameStore, regionId: number, start: (resolve: (value: T) => void, restartTimeout: () => void) => () => void): Promise<T> {
+    private untilClosed<T>(frame: FrameStore, regionId: number, start: (resolve: (value: T) => void, restartTimeout: () => void, reject: (reason: Error) => void) => () => void): Promise<T> {
         let stop = () => {};
         let stopWatching = () => {};
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -216,7 +235,7 @@ export class RegionDataRequests {
                 () => !this.host.isOpen(frame) || (regionId !== RegionId.IMAGE && !frame.getRegion(regionId)),
                 () => reject(new Error("The image or the region was closed"))
             );
-            stop = start(resolve, restartTimeout);
+            stop = start(resolve, restartTimeout, reject);
         });
         return answer.finally(() => {
             clearTimeout(timer);
