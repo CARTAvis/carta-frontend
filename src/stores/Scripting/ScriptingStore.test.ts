@@ -127,7 +127,9 @@ function createSession() {
         activeImage: {type: ImageType.FRAME, store: {id: 1}},
         setActiveImageById: rs.fn(),
         reserveFileId: () => nextFileId++,
-        addFittingImages: rs.fn((_frame: unknown, _message: unknown, ack: CARTA.FittingCalculationAck.$Properties) => [ack.modelImage, ack.residualImage].filter(image => !!image).map(image => ({frameInfo: {fileId: image.fileId}}))),
+        addFittingImages: rs.fn((_message: unknown, _input: unknown, _sent: unknown, ack: CARTA.FittingCalculationAck.$Properties) =>
+            [ack.modelImage, ack.residualImage].filter(image => !!image).map(image => ({frameInfo: {fileId: image.fileId}}))
+        ),
         imageFittingStore: {isFitting: false, effectiveFrame: null as unknown},
         isImageAvailable: () => true,
         backendService,
@@ -438,9 +440,11 @@ describe("ScriptingStore", () => {
         });
 
         test("ask for the channels that the script wants, and give their spectral values", async () => {
-            const {store, sent, answer} = createSession();
+            const {store, sent, answer, frame} = createSession();
             const {id} = await store.startSpectralProfile(1, CLOSED_REGION, {channels: {min: 3, max: 1}});
             expect(sent()[0].spectrum?.channels).toEqual({min: 1, max: 3});
+            // The user chooses other spectral settings before the answer comes.
+            Object.assign(frame, {spectralUnitStr: "GHz", channelValues: [1, 2, 3, 4], headerUnit: "K"});
             answer(1, {progress: 0.4});
             expect(store.getJob(id).progress).toBeCloseTo(0.4);
             answer(1, {spectrum: spectrum([2, 4, 6])});
@@ -599,7 +603,7 @@ describe("ScriptingStore", () => {
             expect(result.components[0].values).toMatchObject({amplitude: 2, angle: 0, centerWorld: null, fwhmArcsec: null, pa: null});
             expect(result).toMatchObject({masks: [], worldSystem: null});
             // The next fit of the dialog does not close the image, and the active image stays.
-            expect(appStore.addFittingImages.mock.calls[0][6]).toBe(false);
+            expect(appStore.addFittingImages.mock.calls[0][4]).toBe(false);
             expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);
             expect(store.hasRunningImageJobs()).toBe(false);
         });

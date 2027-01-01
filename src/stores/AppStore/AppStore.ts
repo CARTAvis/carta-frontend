@@ -51,7 +51,6 @@ import {
     WORKSPACE_VERSION,
     WorkspaceConfig,
     type WorkspaceFile,
-    type WorkspaceImagePlane,
     type WorkspaceIssue,
     WorkspaceWriteError
 } from "models";
@@ -97,6 +96,7 @@ import {
     FrameStore,
     type ImageGenerationRequest,
     type ImageMask,
+    type Pixels,
     type PixelState,
     type PointAnnotationStore,
     type RegionStore,
@@ -104,7 +104,9 @@ import {
     type TextAnnotationStore
 } from "stores/Frame";
 import {restartRegionNumbers} from "stores/Frame/Region/RegionIds";
+import type {CalculationInput} from "stores/ImageGeneration/CalculationInput";
 import {
+    calculationInputOf,
     fittingCalculationOf,
     type FittingImageRequest,
     ImageRequestCancelledError,
@@ -112,12 +114,9 @@ import {
     momentCalculationOf,
     type MomentImageRequest,
     momentProblemOf,
-    type OwnedRegionShape,
     pvCalculationOf,
     type PvImageRequest,
-    pvProblemOf,
-    requestPlaneOf,
-    requestShapeOf
+    pvProblemOf
 } from "stores/ImageGeneration/ImageGenerationRequests";
 import {maskRangeMessageOf, regionShapeMessageOf, shownRegionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {ImageMaskEditorStore} from "stores/ImageMaskEditor/ImageMaskEditorStore";
@@ -1909,10 +1908,7 @@ export class AppStore {
         if (problem) {
             throw new Error(problem);
         }
-        const region = requestShapeOf(frame, message.regionId, options);
-        const plane = requestPlaneOf(frame, options.plane);
-        const masks = options.masks ?? frame.requested.pixels.masks;
-        const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
+        const input = {...calculationInputOf(frame, message.regionId, options.input), channels: {...message.spectralRange}};
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -1932,8 +1928,8 @@ export class AppStore {
 
         const momentImages: FrameStore[] = [];
         try {
-            const sent = momentCalculationOf(message, frame, region, plane, this.reserveFileId);
-            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestMoment(sent));
+            const sent = momentCalculationOf(message, input, this.reserveFileId);
+            const ack: CARTA.MomentCalculationAck.$Properties = yield this.sendWith(input.plane.pixels, () => this.backendService.requestMoment(sent));
             options.onAnswer?.(ack);
             const made = (ack.images ?? []).filter(({image, outcome}) => image && !outcome?.code);
             if (!isStillWanted()) {
@@ -1942,19 +1938,13 @@ export class AppStore {
                 const request: ImageGenerationRequest = {
                     type: "moment",
                     message: sent,
-                    source: frame,
+                    input,
                     regionId: message.regionId,
                     moments: message.moments,
-                    channelRange: {...message.spectralRange},
                     mask: message.mask,
                     pixelRange: {...message.pixelRange},
                     pixelRangeUnit: message.pixelRangeUnit,
-                    restFreq: message.restFreq,
-                    regionShape: region?.shape,
-                    regionShapeOwner: region?.owner,
-                    plane,
-                    masks,
-                    axisPositions
+                    restFreq: message.restFreq
                 };
                 for (const {image, output} of made) {
                     if (this.addFrame(CARTA.OpenFileAck.create(image!), "", false, "", true)) {
@@ -2039,14 +2029,11 @@ export class AppStore {
         if (!message || !frame) {
             return undefined;
         }
-        const problem = pvProblemOf(frame, message.regionId, message.spectralRange ?? undefined, options.regionShape, options.regionShapeOwner);
+        const problem = pvProblemOf(frame, message.regionId, message.spectralRange ?? undefined, options.input?.region?.shape, options.input?.region?.owner);
         if (problem) {
             throw new Error(problem);
         }
-        const region = requestShapeOf(frame, message.regionId, options);
-        const plane = requestPlaneOf(frame, options.plane);
-        const masks = options.masks ?? frame.requested.pixels.masks;
-        const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
+        const input = {...calculationInputOf(frame, message.regionId, options.input), channels: message.spectralRange ? {...message.spectralRange} : undefined};
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -2063,8 +2050,8 @@ export class AppStore {
 
         let pvImage: FrameStore | undefined;
         try {
-            const sent = pvCalculationOf(message, frame, region, plane, this.reserveFileId);
-            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestPV(sent));
+            const sent = pvCalculationOf(message, input, this.reserveFileId);
+            const ack: CARTA.PvCalculationAck.$Properties = yield this.sendWith(input.plane.pixels, () => this.backendService.requestPV(sent));
             options.onAnswer?.(ack);
             const {image} = ack;
             if (!image) {
@@ -2079,16 +2066,10 @@ export class AppStore {
                         request: {
                             type: "pv",
                             message: sent,
-                            source: frame,
+                            input,
                             regionId: message.regionId,
                             width: message.width,
-                            channelRange: message.spectralRange ? {...message.spectralRange} : undefined,
-                            reverse: message.reverse,
-                            regionShape: region?.shape,
-                            regionShapeOwner: region?.owner,
-                            plane,
-                            masks,
-                            axisPositions
+                            reverse: message.reverse
                         }
                     };
                     pvImage = newPVImage;
@@ -2138,10 +2119,11 @@ export class AppStore {
      * @param id - the PV generator widget.
      * @param regionId - the line that the preview follows.
      * @param onFailure - called with the error in place of the message for the user.
-     * @param pixels - the masks and the places on other axes to make it with. Those of the image if they are left out.
+     * @param pixels - the image, and the masks and places to make it with.
      * @returns whether the preview is shown.
      */
-    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number, onFailure?: (err: unknown) => void, pixels: Partial<PixelState> = {}) {
+    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, pixels: Pixels, id: string, regionId: number, onFailure?: (err: unknown) => void) {
+        const {frame} = pixels;
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
@@ -2151,7 +2133,7 @@ export class AppStore {
         try {
             this.startFileLoading();
             this.restartTaskProgress();
-            const {preview, pixels: values} = yield this.sendWith(frame, pixels, () => this.makePreview(message));
+            const {preview, pixels: values} = yield this.sendWith(pixels, () => this.makePreview(message));
             const generator = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
             if (!generator || requestNumber === undefined) {
                 // The user closed the widget. The backend does not need the small cube any more.
@@ -2186,11 +2168,11 @@ export class AppStore {
      *
      * @param remake - the image, and the masks and places to make the preview with, if the backend does not have its small cube any more.
      */
-    updatePreviewPV = async (message: CARTA.PvPreviewRequest.$Properties, generator: PvGeneratorWidgetStore, remake?: {frame: FrameStore; pixels: Partial<PixelState>}) => {
+    updatePreviewPV = async (message: CARTA.PvPreviewRequest.$Properties, generator: PvGeneratorWidgetStore, remake?: Pixels) => {
         const previewFrame = generator.previewFrame;
         const requestNumber = generator.takePreviewNumber();
         try {
-            const {preview, pixels} = await (remake ? this.sendWith(remake.frame, remake.pixels, () => this.makePreview(message)) : this.makePreview(message));
+            const {preview, pixels} = await (remake ? this.sendWith(remake, () => this.makePreview(message)) : this.makePreview(message));
             // The user can close the preview while the backend works.
             if (previewFrame && generator.previewFrame === previewFrame && generator.acceptPreview(requestNumber)) {
                 previewFrame.updatePreviewData(preview, pixels);
@@ -2218,31 +2200,27 @@ export class AppStore {
     /**
      * Adds the model and residual images of a fit to the session.
      *
-     * @param sent - the message of the fit, with the masks and the places on other axes that the image had then.
+     * @param sent - the message of the fit.
      * @param isReplacedByNextFit - whether the next fit of the Image Fitting dialog closes the images.
      */
     @action addFittingImages(
-        frame: FrameStore,
         message: FittingImageRequest,
+        input: CalculationInput,
+        sent: CARTA.FittingCalculation.$Properties,
         {modelImage, residualImage}: CARTA.FittingCalculationAck.$Properties,
-        region: OwnedRegionShape | undefined,
-        plane: WorkspaceImagePlane | undefined,
-        sent: PixelState & {message: CARTA.FittingCalculation.$Properties},
         isReplacedByNextFit: boolean = true
     ): FrameStore[] {
+        const {frame} = input.plane.pixels;
         const request: ImageGenerationRequest = {
             type: "fitting",
-            source: frame,
+            message: sent,
+            input,
             regionId: message.regionId,
             fovInfo: message.fovInfo ?? undefined,
             initialValues: message.initialValues,
             fixedParams: message.fixedParams,
             offset: message.offset,
-            solver: message.solver,
-            regionShape: region?.shape,
-            regionShapeOwner: region?.owner,
-            plane,
-            ...sent
+            solver: message.solver
         };
         const images: FrameStore[] = [];
         for (const [image, fittingImage] of [
@@ -2311,18 +2289,15 @@ export class AppStore {
             if (!frame) {
                 throw new Error("the image is not open");
             }
-            const region = requestShapeOf(frame, message.regionId, options);
-            const plane = requestPlaneOf(frame, options.plane);
-            const masks = options.masks ?? frame.requested.pixels.masks;
-            const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
-            const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
+            const input = calculationInputOf(frame, message.regionId, options.input);
+            const request = fittingCalculationOf(message, input, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
-            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestFitting(request));
+            const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(input.plane.pixels, () => this.backendService.requestFitting(request));
             if (!isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
             } else {
                 this.imageFittingStore.setResultString(frame, message, ack);
-                fittingImages.push(...this.addFittingImages(frame, message, ack, region, plane, {message: request, masks, axisPositions}));
+                fittingImages.push(...this.addFittingImages(message, input, request, ack));
             }
             const madeCount = ack.resultValues?.length ?? 0;
             if (madeCount < message.initialValues.length && !isRestoring) {
@@ -3121,23 +3096,23 @@ export class AppStore {
     }
 
     /**
-     * Sends a request that makes images from `frame`, with the masks and the places on other axes that they were made with before. The image
-     * gets its own ones back. The backend handles the messages in their order, and a calculation keeps the pixels that it began with.
+     * Sends a request that reads these pixels of an image. If the backend has others, it gets these for the request, and then its own
+     * ones back. The backend handles the messages in their order, and a calculation keeps the pixels that it began with.
      */
-    async sendWith<T>(frame: FrameStore, {masks, axisPositions}: Partial<PixelState>, send: () => Promise<T>): Promise<T> {
+    async sendWith<T>(pixels: Pixels, send: () => Promise<T>): Promise<T> {
+        const {frame} = pixels;
         const own = frame.requested.pixels;
         const setters: ((state: PixelState) => Promise<unknown>)[] = [];
-        if (masks && !_.isEqual(masks, own.masks)) {
+        if (!_.isEqual(pixels.masks, own.masks)) {
             setters.push(state => this.sendMasks(frame, state.masks));
         }
-        if (axisPositions && !_.isEqual(axisPositions, own.axisPositions)) {
+        if (!_.isEqual(pixels.axisPositions, own.axisPositions)) {
             setters.push(state => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(state.axisPositions)));
         }
         if (!setters.length) {
             return send();
         }
-        const other = {masks: masks ?? own.masks, axisPositions: axisPositions ?? own.axisPositions};
-        const isSet = Promise.all(setters.map(set => set(other)));
+        const isSet = Promise.all(setters.map(set => set(pixels)));
         const answer = send();
         const areSentBack = setters.map(set => set(own));
         const lastRequestId = this.backendService.newestRequestId;

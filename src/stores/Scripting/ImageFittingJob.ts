@@ -3,11 +3,12 @@ import {makeObservable, observable, runInAction} from "mobx";
 import {type Subscription} from "rxjs";
 
 import {ImageType, RegionId} from "enums";
-import {type Point2D, type WorkspaceImagePlane} from "models";
+import {type Point2D} from "models";
 import {IsCancelledRequest} from "services";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {fittingCalculationOf, type FittingImageRequest, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type CalculationInput, planeToSend} from "stores/ImageGeneration/CalculationInput";
+import {calculationInputOf, fittingCalculationOf, type FittingImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type GaussianInPixels, type GaussianOnSky, gaussianOnSky} from "utilities/fitting/gaussianOnSky";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
@@ -193,8 +194,7 @@ export class ImageFittingJob extends ScriptingJob {
         private readonly appStore: AppStore,
         private readonly frame: FrameStore,
         private readonly message: FittingImageRequest,
-        private readonly region: OwnedRegionShape | undefined,
-        private readonly plane: WorkspaceImagePlane,
+        private readonly input: CalculationInput,
         /** The name of the Stokes parameter */
         private readonly stokes: string | null,
         private readonly solverName: string,
@@ -246,13 +246,13 @@ export class ImageFittingJob extends ScriptingJob {
             createResidualImage: settings.createResidualImage === true,
             solver: FITTING_SOLVERS[solverName]
         };
-        const job = new ImageFittingJob(id, appStore, frame, message, requestShapeOf(frame, regionId), {channel, stokes}, name, solverName, valueUnitOf(frame, polarization));
+        const job = new ImageFittingJob(id, appStore, frame, message, calculationInputOf(frame, regionId, {plane: planeToSend(frame, {channel, stokes})}), name, solverName, valueUnitOf(frame, polarization));
         void job.run();
         return job;
     }
 
     private async run() {
-        const {appStore, frame, message, region, plane} = this;
+        const {appStore, frame, message, input} = this;
         const {backendService} = appStore;
         this.disposeWatch = watchImage(appStore, frame, (reason, text) => this.fail(reason, text));
         this.subscription = backendService.progressStream.subscribe(({request, progress}) => {
@@ -260,13 +260,11 @@ export class ImageFittingJob extends ScriptingJob {
                 runInAction(() => (this.fitProgress = Math.min(Math.max(progress.progress ?? 0, 0), 1)));
             }
         });
-        const {masks, axisPositions} = frame.requested.pixels;
-        const pixels = {masks, axisPositions};
         this.axisIndices = axisIndicesOf(frame);
         this.masks = masksOf(frame);
         let ack: CARTA.FittingCalculationAck.$Properties;
         try {
-            this.sent = fittingCalculationOf(message, frame, region, plane, appStore.reserveFileId);
+            this.sent = fittingCalculationOf(message, input, appStore.reserveFileId);
             ack = await backendService.requestFitting(this.sent);
         } catch (err) {
             if (IsCancelledRequest(err)) {
@@ -289,7 +287,7 @@ export class ImageFittingJob extends ScriptingJob {
         try {
             // Adding an image makes it active. Keep the image that was active.
             const activeImage = appStore.activeImage;
-            const added = appStore.addFittingImages(frame, message, ack, region, plane, {...pixels, message: this.sent}, false);
+            const added = appStore.addFittingImages(message, input, this.sent, ack, false);
             if (added.length && activeImage && activeImage.type !== ImageType.PV_PREVIEW) {
                 appStore.setActiveImageById(activeImage.type, activeImage.store.id);
             }
@@ -323,11 +321,11 @@ export class ImageFittingJob extends ScriptingJob {
         return {
             fileId: frame.frameInfo.fileId,
             regionId: this.message.regionId,
-            channel: this.plane.channel,
+            channel: this.input.plane.channel,
             stokes: this.stokes,
             axisIndices: this.axisIndices,
             masks: this.masks,
-            shape: scriptingShapeOf(this.region),
+            shape: scriptingShapeOf(this.input.region),
             worldSystem: frame.shownSky?.system ?? null,
             initialValues: (ack.initialValues ?? []).map(valuesOf),
             components,
@@ -368,9 +366,9 @@ export class ImageFittingJob extends ScriptingJob {
         return {
             fileId,
             regionId,
-            channel: this.plane.channel,
+            channel: this.input.plane.channel,
             stokes: this.stokes,
-            shape: scriptingShapeOf(this.region),
+            shape: scriptingShapeOf(this.input.region),
             components: initialValues.map((component, index) => ({...valuesOf(component), fixed: fixedParams.slice(index * 6, index * 6 + 6)})),
             offset,
             offsetFixed: fixedParams[fixedParams.length - 1],

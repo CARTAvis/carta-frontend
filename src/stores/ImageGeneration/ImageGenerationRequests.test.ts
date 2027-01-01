@@ -4,6 +4,7 @@ import {CARTA} from "carta-protobuf";
 
 import {RegionId} from "enums";
 import {type FrameStore} from "stores/Frame";
+import type {CalculationInput, ChannelRange, OwnedRegionShape} from "stores/ImageGeneration/CalculationInput";
 
 // Load the stores in dependency order before importing one of them directly
 import "stores";
@@ -351,6 +352,7 @@ describe("the messages that make images", () => {
     };
     const sentRegion = {regionType: CARTA.RegionType.LINE, controlPoints: region.shape.controlPoints, rotationDegrees: 45, referenceFileId: 2};
     const frame = {frameInfo: {fileId: 5, fileInfoExtended: {stokes: 3}}, chosen: {channel: 7, stokes: 2}} as unknown as FrameStore;
+    const inputWith = (channels?: ChannelRange, region?: OwnedRegionShape, numbers: object = {channel: 7, stokes: 2}, source = frame) => ({plane: {...numbers, pixels: {frame: source}}, channels, region}) as CalculationInput;
     const counter = (next: number) => () => next++;
     const moment = {
         fileId: 5,
@@ -364,7 +366,7 @@ describe("the messages that make images", () => {
     };
 
     test("for moments have the shape, the plane, one mask range and a file ID for each moment", () => {
-        expect(momentCalculationOf(moment, frame, region, {channel: 0, stokes: 1}, counter(20))).toEqual({
+        expect(momentCalculationOf(moment, inputWith(moment.spectralRange, region, {channel: 0, stokes: 1}), counter(20))).toEqual({
             selection: {fileId: 5, channels: {min: 2, max: 8}, stokes: {index: 1}, region: sentRegion},
             outputs: [
                 {moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, fileId: 20},
@@ -379,7 +381,7 @@ describe("the messages that make images", () => {
     });
 
     test("for moments leave out what there is not: the region, the mask and the rest frequency", () => {
-        const message = momentCalculationOf({...moment, mask: CARTA.MomentMask.None, restFreq: undefined}, frame, undefined, undefined, counter(0));
+        const message = momentCalculationOf({...moment, mask: CARTA.MomentMask.None, restFreq: undefined}, inputWith(moment.spectralRange), counter(0));
         expect(message.selection).toEqual({fileId: 5, channels: {min: 2, max: 8}, stokes: {index: 2}});
         expect(message.pixelRanges).toEqual([]);
         expect(message).not.toHaveProperty("restFreq");
@@ -390,9 +392,7 @@ describe("the messages that make images", () => {
         const rangesOf = (intensityConfig: object, pixelRangeUnit: string) =>
             momentCalculationOf(
                 {...request, pixelRangeUnit},
-                {...frame, intensityConfigOf: (stokes: number) => (stokes === 1 ? intensityConfig : {nativeIntensityUnit: "Jy/beam"})} as FrameStore,
-                region,
-                {channel: 0, stokes: 1},
+                inputWith(request.spectralRange, region, {channel: 0, stokes: 1}, {...frame, intensityConfigOf: (stokes: number) => (stokes === 1 ? intensityConfig : {nativeIntensityUnit: "Jy/beam"})} as FrameStore),
                 counter(20)
             ).pixelRanges;
 
@@ -409,7 +409,7 @@ describe("the messages that make images", () => {
 
     test("for a PV image have the line, and no channels for the whole axis", () => {
         const pv = {fileId: 5, regionId: 1, width: 3, spectralRange: null, reverse: true, keep: false};
-        expect(pvCalculationOf(pv, frame, region, undefined, counter(4))).toEqual({selection: {fileId: 5, stokes: {index: 2}, region: sentRegion}, width: 3, reverse: true, keep: false, outputFileId: 4});
+        expect(pvCalculationOf(pv, inputWith(undefined, region), counter(4))).toEqual({selection: {fileId: 5, stokes: {index: 2}, region: sentRegion}, width: 3, reverse: true, keep: false, outputFileId: 4});
     });
 
     test("for a fit have one channel, the field of view in the pixels of the image, and only the images that are asked for", () => {
@@ -424,7 +424,7 @@ describe("the messages that make images", () => {
             createModelImage: false,
             createResidualImage: true
         };
-        expect(fittingCalculationOf(fit, frame, undefined, undefined, counter(0))).toEqual({
+        expect(fittingCalculationOf(fit, inputWith(), counter(0))).toEqual({
             plane: {fileId: 5, channel: 7, stokes: {index: 2}},
             region: {regionType: CARTA.RegionType.RECTANGLE, controlPoints: [{x: 1, y: 1}], rotationDegrees: 10},
             initialValues: [],
@@ -433,8 +433,8 @@ describe("the messages that make images", () => {
             solver: CARTA.FittingSolverType.Qr,
             residualFileId: 0
         });
-        expect(fittingCalculationOf({...fit, regionId: 1, fovInfo: null}, frame, region, undefined, counter(0)).region).toEqual(sentRegion);
-        expect(fittingCalculationOf({...fit, regionId: -1, fovInfo: null}, frame, undefined, undefined, counter(0))).not.toHaveProperty("region");
+        expect(fittingCalculationOf({...fit, regionId: 1, fovInfo: null}, inputWith(undefined, region), counter(0)).region).toEqual(sentRegion);
+        expect(fittingCalculationOf({...fit, regionId: -1, fovInfo: null}, inputWith(), counter(0))).not.toHaveProperty("region");
     });
 
     test("keep the shape that the region has at the time of the request", () => {

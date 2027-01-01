@@ -51,7 +51,8 @@ import {
     type WorkspaceRestoreProgress,
     WorkspaceRestorer
 } from "stores";
-import {OverlayBeamStore, OverlayScaleBarStore, placeAxesOf} from "stores/Frame";
+import {OverlayBeamStore, OverlayScaleBarStore, placeAxesOf, planeNumbersOf} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {type FittingImageRequest, type ImageRequestOptions, type MomentImageRequest, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {hashCatalogRows} from "utilities";
@@ -146,7 +147,8 @@ function createFrame(fileId: number) {
         },
         ...frameOverrides
     };
-    return frame;
+    const {chosen, requested, pixelChanges} = withPlanes({frameInfo: frame.frameInfo});
+    return Object.assign(frame, {chosen, requested, pixelChanges, ...frameOverrides});
 }
 
 /** A channel map over an image with 12 channels. The tests of `restoreChannelMap` have the values of its settings. */
@@ -3103,8 +3105,7 @@ describe("WorkspaceRestorer", () => {
 
             expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({fileId: 1, regionId: 105, moments: momentRequest.moments, spectralRange: {min: 2, max: 8}, keep: false}), appStore.frames[0], {
                 isStillWanted: expect.any(Function),
-                // The saved request has no plane, so the images record none.
-                plane: null
+                input: {plane: expect.objectContaining({channel: 0, stokes: 0}), region: undefined}
             });
             // Each image gets the moment that it was saved with, whatever order the backend sent
             // the images in.
@@ -3166,7 +3167,7 @@ describe("WorkspaceRestorer", () => {
                         offset: 0.1,
                         solver: CARTA.FittingSolverType.Qr
                     },
-                    expect.objectContaining({plane: null})
+                    expect.objectContaining({input: {plane: expect.objectContaining({channel: 0, stokes: 0}), region: undefined}})
                 );
                 const residual = appStore.frames.find(frame => frame.frameInfo.fileId === restorer.fileIdOf(2)) as any;
                 expect(residual.generation.fittingImage).toBe("residual");
@@ -3205,7 +3206,7 @@ describe("WorkspaceRestorer", () => {
                     })
                 );
 
-                expect(requestFitting).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.objectContaining({regionShape: fittedOver, regionShapeOwner: appStore.frames[0]}));
+                expect(requestFitting).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.objectContaining({input: expect.objectContaining({region: {shape: fittedOver, owner: appStore.frames[0]}})}));
             });
 
             test("says why the fit failed", async () => {
@@ -3240,7 +3241,7 @@ describe("WorkspaceRestorer", () => {
             frameOverrides = {...frameOverrides, getRegion: (regionId: number) => (regionId === 105 ? {...madeOver, rotation: 30} : undefined)};
             await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [savedRegion]}}], generatedImages: [{request: {...momentRequest, regionShape: madeOver}, images: [{id: 2, moment: CARTA.Moment.MAX_OF_THE_SPECTRUM}]}]}));
 
-            expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.anything(), expect.objectContaining({regionShape: madeOver}));
+            expect(requestMoment).toHaveBeenCalledWith(expect.objectContaining({regionId: 105}), expect.anything(), expect.objectContaining({input: expect.objectContaining({region: expect.objectContaining({shape: madeOver})})}));
         });
 
         describe("closed images that others were made from", () => {
@@ -3332,8 +3333,8 @@ describe("WorkspaceRestorer", () => {
                 );
 
                 expect(problems).toEqual([]);
-                expect(requestMoment.mock.calls[0][2]).toEqual(expect.objectContaining({plane}));
-                expect(requestFitting.mock.calls[0][1]).toEqual(expect.objectContaining({plane: {channel: 3, stokes: 2}}));
+                expect(requestMoment.mock.calls[0][2]).toEqual(expect.objectContaining({input: expect.objectContaining({plane: expect.objectContaining(plane)})}));
+                expect(requestFitting.mock.calls[0][1]).toEqual(expect.objectContaining({input: expect.objectContaining({plane: expect.objectContaining({channel: 3, stokes: 2})})}));
             });
 
             test.each([
@@ -3345,13 +3346,13 @@ describe("WorkspaceRestorer", () => {
                     {channel: 0, stokes: -1},
                     {channel: 0, stokes: -1}
                 ],
-                [undefined, null],
-                [{channel: -1, stokes: 0}, null],
-                [{channel: 1.5, stokes: 0}, null],
-                [{channel: "1", stokes: 0}, null],
-                [{channel: 1}, null]
+                [undefined, undefined],
+                [{channel: -1, stokes: 0}, undefined],
+                [{channel: 1.5, stokes: 0}, undefined],
+                [{channel: "1", stokes: 0}, undefined],
+                [{channel: 1}, undefined]
             ])("is read from %p as %p", (plane, expected) => {
-                expect(WorkspaceRestorer.savedPlaneOf({plane})).toEqual(expected);
+                expect(planeNumbersOf(plane)).toEqual(expected);
             });
         });
 
@@ -3423,7 +3424,7 @@ describe("WorkspaceRestorer", () => {
                     const {appStore, requestPV, issues} = await restorePvMadeAlong(sessionLine);
 
                     expect(issues).toEqual([]);
-                    expect(requestPV).toHaveBeenCalledWith(expect.objectContaining({regionId}), appStore.frames[0], true, expect.objectContaining({regionShape: madeAlong, regionShapeOwner: appStore.frames[0]}));
+                    expect(requestPV).toHaveBeenCalledWith(expect.objectContaining({regionId}), appStore.frames[0], true, expect.objectContaining({input: expect.objectContaining({region: {shape: madeAlong, owner: appStore.frames[0]}})}));
                 });
 
                 test("is made along a line of the image that its image is matched to, when the shape does not name the image it is in", async () => {
@@ -3442,7 +3443,7 @@ describe("WorkspaceRestorer", () => {
                     // The line is in the pixels of image 1, and the PV image is made of image 3.
                     const [imageOne, imageThree] = session.appStore.frames;
                     expect(session.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: imageThree.frameInfo.fileId}));
-                    expect(session.requestPV.mock.calls[0][3]).toEqual(expect.objectContaining({regionShape: madeAlong, regionShapeOwner: imageOne}));
+                    expect(session.requestPV.mock.calls[0][3]).toEqual(expect.objectContaining({input: expect.objectContaining({region: {shape: madeAlong, owner: imageOne}})}));
                     expect(imageThree.frameInfo.fileId).not.toBe(imageOne.frameInfo.fileId);
                 });
 
@@ -3465,7 +3466,7 @@ describe("WorkspaceRestorer", () => {
                     expect(issues).toEqual([]);
                     const [imageOne, imageThree] = session.appStore.frames;
                     expect(session.requestPV.mock.calls[0][0]).toEqual(expect.objectContaining({fileId: imageThree.frameInfo.fileId}));
-                    expect(session.requestPV.mock.calls[0][3]).toEqual(expect.objectContaining({regionShape: {...madeAlong, imageId: shapeImageId}, regionShapeOwner: shapeImageId === 1 ? imageOne : imageThree}));
+                    expect(session.requestPV.mock.calls[0][3]).toEqual(expect.objectContaining({input: expect.objectContaining({region: {shape: {...madeAlong, imageId: shapeImageId}, owner: shapeImageId === 1 ? imageOne : imageThree}})}));
                 });
             });
 

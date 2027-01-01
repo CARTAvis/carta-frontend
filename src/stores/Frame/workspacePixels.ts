@@ -1,10 +1,22 @@
 import {isEqual} from "lodash";
-import type {WorkspaceAxisPosition, WorkspaceMask} from "models";
+import type {WorkspaceAxisPosition, WorkspaceImagePlane, WorkspaceMask} from "models";
 
 import type {AxisPositions} from "./AxisPlaces/axisPositions";
 import {type ImageMask, maskProblemOf} from "./ImageMask/imageMask";
-import type {PixelState} from "./ImagePixels/imagePixels";
+import type {PixelState, PlaneNumbers} from "./ImagePixels/imagePixels";
 import type {FrameStore} from "./FrameStore";
+
+/** Returns the channel and the Stokes of a plane as a workspace saves them. */
+export function savedPlaneOf({channel, stokes}: PlaneNumbers): WorkspaceImagePlane {
+    return {channel, stokes};
+}
+
+/** Returns a saved plane, or nothing if it is not valid. */
+export function planeNumbersOf(saved: unknown): PlaneNumbers | undefined {
+    const {channel, stokes} = (saved ?? {}) as Partial<WorkspaceImagePlane>;
+    // The Stokes of a computed polarization is not one of the Stokes of the image, so any integer is kept.
+    return Number.isInteger(channel) && channel! >= 0 && Number.isInteger(stokes) ? {channel: channel!, stokes: stokes!} : undefined;
+}
 
 export function savedPositionsOf(positions: AxisPositions): WorkspaceAxisPosition[] {
     return Array.from(positions, ([axis, index]) => ({axis, index}));
@@ -18,10 +30,10 @@ export function savedMasksOf(masks: readonly ImageMask[]): WorkspaceMask[] {
  * Returns the masks and the places on the slider axes that an image had when a request was made from it, as a workspace saves them.
  * Leaves out those that the image has again after a restore.
  */
-export function savedPixelsOf({masks, axisPositions}: Partial<PixelState>, restored: Partial<PixelState>): {masks?: WorkspaceMask[]; axisPositions?: WorkspaceAxisPosition[]} {
+export function savedPixelsOf({masks, axisPositions}: PixelState, restored: Partial<PixelState>): {masks?: WorkspaceMask[]; axisPositions?: WorkspaceAxisPosition[]} {
     return {
-        ...(!masks || isEqual(masks, restored.masks) ? {} : {masks: savedMasksOf(masks)}),
-        ...(!axisPositions || isEqual(axisPositions, restored.axisPositions) ? {} : {axisPositions: savedPositionsOf(axisPositions)})
+        ...(isEqual(masks, restored.masks) ? {} : {masks: savedMasksOf(masks)}),
+        ...(isEqual(axisPositions, restored.axisPositions) ? {} : {axisPositions: savedPositionsOf(axisPositions)})
     };
 }
 

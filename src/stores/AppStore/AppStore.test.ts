@@ -1940,12 +1940,12 @@ describe("AppStore after a reconnect", () => {
                 return {};
             });
             const send = async () => sent.push("moment");
-            await appStore.sendWith(frame, {masks: []}, send);
+            await appStore.sendWith(frame.pixelChanges.of({masks: [], axisPositions: new Map()}), send);
             expect(sent).toEqual([[], "moment", [0.5]]);
             expect(changeMask).toHaveBeenCalledTimes(1);
 
             sent.length = 0;
-            await appStore.sendWith(frame, {masks: [{...mask}]}, send);
+            await appStore.sendWith(frame.pixelChanges.of({masks: [{...mask}], axisPositions: new Map()}), send);
             expect(sent).toEqual(["moment"]);
         });
     });
@@ -2015,7 +2015,7 @@ describe("AppStore after a reconnect", () => {
                 sent.push(positions.map(({index}) => index));
                 return {};
             });
-            await appStore.sendWith(frame, {axisPositions: new Map([[3, 1]])}, async () => sent.push("moment"));
+            await appStore.sendWith(frame.pixelChanges.of({masks: [], axisPositions: new Map([[3, 1]])}), async () => sent.push("moment"));
             expect(sent).toEqual([[1], "moment", [0]]);
             expect(changeMask).toHaveBeenCalledTimes(1);
         });

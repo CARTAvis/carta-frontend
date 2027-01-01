@@ -28,7 +28,7 @@ function reasonOf(error: unknown): string {
 /** The images that a generated image was made from: its source, and the image that its region is on. */
 function sourcesOf(frame: FrameStore): FrameStore[] {
     const request = frame.frameInfo.generated ? frame.generation?.request : undefined;
-    return !request || request.type === "hips" ? [] : [request.source, request.regionShapeOwner].filter(image => !!image);
+    return !request || request.type === "hips" ? [] : [request.input.plane.pixels.frame, request.input.region?.owner].filter(image => !!image);
 }
 
 /** Returns the images with the closed ones that they were made from, also those that a closed image was made from. */
@@ -446,12 +446,12 @@ class SessionRestoreRound {
         }
 
         // The message is that of the first time, but only for the images that are still open.
-        const {source, masks, axisPositions} = request;
+        const {pixels} = request.input.plane;
         if (request.type === "moment") {
             const message = {...request.message, outputs: request.message.outputs?.filter(({fileId}) => fileIds.includes(fileId!)), keep: true};
             const {images} = await send(
                 message,
-                this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestMoment(message))
+                this.appStore.sendWith(pixels, () => backendService.requestMoment(message))
             );
             for (const {output, outcome} of images ?? []) {
                 const frame = outcome?.code ? frames.find(({frameInfo}) => frameInfo.fileId === output?.fileId) : undefined;
@@ -463,14 +463,14 @@ class SessionRestoreRound {
             const message = {...request.message, keep: true};
             await send(
                 message,
-                this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestPV(message))
+                this.appStore.sendWith(pixels, () => backendService.requestPV(message))
             );
         } else {
             const {modelFileId, residualFileId, ...fit} = request.message;
             const message = {...fit, ...(fileIds.includes(modelFileId!) ? {modelFileId} : {}), ...(fileIds.includes(residualFileId!) ? {residualFileId} : {})};
             await send(
                 message,
-                this.appStore.sendWith(source, {masks, axisPositions}, () => backendService.requestFitting(message))
+                this.appStore.sendWith(pixels, () => backendService.requestFitting(message))
             );
         }
         return missing;

@@ -42,8 +42,6 @@ import {
     Transform2D,
     UNNAMED_POLARIZATION,
     type WCSPoint2D,
-    type WorkspaceImagePlane,
-    type WorkspaceRegionShape,
     ZoomPoint
 } from "models";
 import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
@@ -51,7 +49,6 @@ import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, Imag
 import {axesNameOf, axisLabelOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
 import {
     axisPositionMessagesOf,
-    type AxisPositions,
     ColorbarStore,
     ContourConfigStore,
     ContourStore,
@@ -69,6 +66,7 @@ import {
     VectorOverlayConfigStore,
     VectorOverlayStore
 } from "stores/Frame";
+import type {CalculationInput, ChannelRange} from "stores/ImageGeneration/CalculationInput";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
@@ -170,46 +168,30 @@ export type ImageGenerationRequest =
           type: "moment";
           /** The message that made the images. After a reconnect it is sent again as it was, because the units and the beams of now can be others. */
           message: CARTA.MomentCalculation.$Properties;
-          source: FrameStore;
+          input: CalculationInput & {channels: ChannelRange};
           regionId: number;
           moments: CARTA.Moment[];
-          channelRange: {min: number; max: number};
           mask: CARTA.MomentMask;
           pixelRange: {min: number; max: number};
           /** The unit of `pixelRange`. Left out for the unit of the image. */
           pixelRangeUnit?: string;
           /** The rest frequency at the time of the request, in Hz. Left out if there was none. */
           restFreq?: number;
-          /** The shape of the region when the images were made. Left out for the whole image. */
-          regionShape?: WorkspaceRegionShape;
-          /** The image that the region belonged to then, in whose pixels `regionShape` is. */
-          regionShapeOwner?: FrameStore;
-          /** The plane of the source when the request was sent. Left out for a restored request that has none. */
-          plane?: WorkspaceImagePlane;
-          /** The masks that the source had then. */
-          masks?: readonly ImageMask[];
-          /** The places of the source on its other axes then. */
-          axisPositions?: AxisPositions;
       }
     | {
           type: "pv";
           message: CARTA.PvCalculation.$Properties;
-          source: FrameStore;
+          input: CalculationInput;
           regionId: number;
           width: number;
-          channelRange?: {min: number; max: number};
           reverse: boolean;
-          regionShape?: WorkspaceRegionShape;
-          regionShapeOwner?: FrameStore;
-          plane?: WorkspaceImagePlane;
-          masks?: readonly ImageMask[];
-          axisPositions?: AxisPositions;
       }
     | {type: "hips"; query: CARTA.RemoteFileRequest.$Properties}
     | {
           type: "fitting";
           message: CARTA.FittingCalculation.$Properties;
-          source: FrameStore;
+          /** It has no region for the field of view. */
+          input: CalculationInput;
           /** The region of the fit. 0 is the field of view in `fovInfo`, and -1 is the whole image. */
           regionId: number;
           fovInfo?: ShapeInPixels;
@@ -218,13 +200,6 @@ export type ImageGenerationRequest =
           fixedParams: boolean[];
           offset: number;
           solver: CARTA.FittingSolverType;
-          /** The shape of the region when it was fitted. Left out for the field of view and the whole image. */
-          regionShape?: WorkspaceRegionShape;
-          /** The image that the region belonged to then, in whose pixels `regionShape` is. */
-          regionShapeOwner?: FrameStore;
-          plane?: WorkspaceImagePlane;
-          masks?: readonly ImageMask[];
-          axisPositions?: AxisPositions;
       };
 
 /**

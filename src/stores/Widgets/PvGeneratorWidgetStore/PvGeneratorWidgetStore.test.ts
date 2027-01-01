@@ -523,10 +523,10 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         appStore.requestPreviewPV.mockClear();
         store.applyWorkspaceConfig(config, {fileIdOf: () => 3, regionIdOf: (_: unknown, id: number) => id, wasActiveImageRestored: () => true} as never);
         expect(await store.restoreWorkspaceResult(config)).toEqual([]);
-        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[5]).toEqual(pixels);
+        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[1]).toMatchObject(pixels);
         // The backend makes its small cube anew after a reconnect.
         await store.remakePreview();
-        expect(appStore.updatePreviewPV.mock.lastCall?.slice(2)).toEqual([{frame, pixels: expect.objectContaining(pixels)}]);
+        expect(appStore.updatePreviewPV.mock.lastCall?.slice(2)).toEqual([expect.objectContaining(pixels)]);
     });
 
     test("makes a preview along a polyline again", async () => {
@@ -566,7 +566,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         restored.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
         expect(JSON.parse(JSON.stringify(restored.toWorkspaceConfig(ids))).preview.request.plane).toEqual({channel: 4, stokes: 1});
 
-        // A saved request without a plane, or with a plane that is not valid, is made again without one.
+        // A saved request without a plane, or with a plane that is not valid, is made again with the one that the cube shows.
         for (const plane of [undefined, {channel: -1, stokes: 0}]) {
             const other = new PvGeneratorWidgetStore();
             appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", other);
@@ -574,7 +574,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             other.applyWorkspaceConfig(saved, reader as never);
             await other.restoreWorkspaceResult(saved);
             other.setPreviewFrame({renderConfig: {toConfig: rs.fn(() => ({}))}, renderWidth: 1, renderHeight: 1} as never);
-            expect(JSON.parse(JSON.stringify(other.toWorkspaceConfig(ids))).preview.request).not.toHaveProperty("plane");
+            expect(JSON.parse(JSON.stringify(other.toWorkspaceConfig(ids))).preview.request.plane).toEqual({channel: 0, stokes: 0});
         }
     });
 

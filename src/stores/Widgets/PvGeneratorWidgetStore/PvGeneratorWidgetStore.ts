@@ -9,7 +9,6 @@ import {
     type WorkspaceConfigurableWidget,
     type WorkspaceIdReader,
     type WorkspaceIdWriter,
-    type WorkspaceImagePlane,
     type WorkspaceLayoutConfigurable,
     type WorkspacePvGeneratorWidgetConfig,
     type WorkspacePvPreview,
@@ -17,8 +16,9 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, restoreWorkspaceZoom, scaleFrameZoom} from "stores";
-import {type FrameStore, pixelsOf, type PixelState, type RegionStore, savedPixelsOf} from "stores/Frame";
-import {PV_DEFAULT_WIDTH, pvPreviewRequestOf, type PvPreviewSettings, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type FrameStore, pixelsOf, planeNumbersOf, type RegionStore, savedPixelsOf, savedPlaneOf} from "stores/Frame";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
+import {PV_DEFAULT_WIDTH, pvPreviewRequestOf, type PvPreviewSettings, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {regionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {getFieldOfViewScale, isValidImageViewSize} from "stores/Workspace/WorkspaceFieldOfView";
 import {length2D, toFixed} from "utilities";
@@ -26,7 +26,7 @@ import {length2D, toFixed} from "utilities";
 import {ACTIVE_FILE_ID, RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
 
 /** The settings of a PV request, by the IDs of this session. */
-interface PvRequestSettings extends PvPreviewSettings, Partial<PixelState> {
+interface PvRequestSettings extends PvPreviewSettings {
     fileId: number;
 }
 
@@ -220,7 +220,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                 previewRegionId: this.effectivePreviewRegionId,
                 xyRebin: this.xyRebin,
                 zRebin: this.zRebin,
-                plane: requestPlaneOf(frame)
+                plane: planeToSend(frame)
             };
             return this.sendRequest(frame, settings, isPreview, pvGeneratorId, channelIndexMax - channelIndexMin + 1);
         }
@@ -252,8 +252,10 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             return "the region that the PV preview showed was not restored, so the preview was not made again";
         }
         const frame = AppStore.Instance.getFrame(fileId);
+        if (!frame) {
+            return undefined;
+        }
         const channels = saved.channels;
-        const plane = saved.plane as Partial<WorkspaceImagePlane> | undefined;
         const hasChannels = Array.isArray(channels) && channels.length === 2 && channels.every(channel => isInteger(channel) && channel >= 0) && channels[0] <= channels[1];
         return {
             fileId,
@@ -264,9 +266,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             previewRegionId,
             xyRebin: isPositiveInteger(saved.xyRebin, MAX_WORKSPACE_REBIN) ? saved.xyRebin : 1,
             zRebin: isPositiveInteger(saved.zRebin, MAX_WORKSPACE_REBIN) ? saved.zRebin : 1,
-            // Keep the saved plane, so that the next save keeps it too. Do not take the plane that the cube shows now.
-            ...(plane && isInteger(plane.channel) && plane.channel >= 0 && isInteger(plane.stokes) ? {plane: {channel: plane.channel, stokes: plane.stokes}} : {}),
-            ...(frame ? pixelsOf(saved, frame) : {})
+            // Not the plane that the cube shows now, so that the next save keeps the saved one too
+            plane: planeToSend(frame, {...planeNumbersOf(saved.plane), ...pixelsOf(saved, frame)})
         };
     }
 
@@ -281,8 +282,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             let previewRequest: Promise<boolean> | undefined;
             if (isPreview && pvGeneratorId) {
                 try {
-                    const message = pvPreviewRequestOf(settings, frame, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
-                    previewRequest = this.requestPreview(frame, settings, pvGeneratorId, message);
+                    const message = pvPreviewRequestOf(settings, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
+                    previewRequest = this.requestPreview(settings, pvGeneratorId, message);
                 } catch (err) {
                     AppToaster.show(ErrorToast(`Cannot make the PV preview: ${(err as Error).message}.`));
                     return undefined;
@@ -326,22 +327,20 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
      * @param onFailure - called with the error in place of the message for the user.
      * @returns whether the preview is shown.
      */
-    public startPreview = (frame: FrameStore, settings: PvRequestSettings, pvGeneratorId: string, onFailure: (err: unknown) => void): Promise<boolean> => {
-        const message = pvPreviewRequestOf(settings, frame, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
-        const shown = this.requestPreview(frame, settings, pvGeneratorId, message, onFailure);
+    public startPreview = (settings: PvRequestSettings, pvGeneratorId: string, onFailure: (err: unknown) => void): Promise<boolean> => {
+        const {frame} = settings.plane.pixels;
+        const message = pvPreviewRequestOf(settings, parseInt(pvGeneratorId.split("-")[2]), PreferenceStore.Instance.imageCompressionQuality ?? 11);
+        const shown = this.requestPreview(settings, pvGeneratorId, message, onFailure);
         frame.resetPvRequestState();
         frame.setIsRequestingPV(true);
         return shown;
     };
 
-    private requestPreview = async (frame: FrameStore, chosen: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties, onFailure?: (err: unknown) => void): Promise<boolean> => {
-        const {masks, axisPositions} = frame.requested.pixels;
-        const pixels = {masks: chosen.masks ?? masks, axisPositions: chosen.axisPositions ?? axisPositions};
-        const settings = {...chosen, ...pixels};
+    private requestPreview = async (settings: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties, onFailure?: (err: unknown) => void): Promise<boolean> => {
         const shownRequest = this.previewRequest;
         runInAction(() => (this.previewRequest = settings));
         // A flow is typed as the generator that it was written as, but it returns a promise.
-        const isMade = (await AppStore.Instance.requestPreviewPV(message, frame, pvGeneratorId, settings.regionId, onFailure, pixels)) as unknown as boolean;
+        const isMade = (await AppStore.Instance.requestPreviewPV(message, settings.plane.pixels, pvGeneratorId, settings.regionId, onFailure)) as unknown as boolean;
         if (isMade) {
             this.previewMessage = message;
         } else {
@@ -384,7 +383,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         const frame = AppStore.Instance.getFrame(message.cube?.fileId ?? NaN);
         const line = this.pvCutRegionId === null ? undefined : frame?.getRegion(this.pvCutRegionId);
         const current = line ? {...message, line: {...regionShapeMessageOf(line), referenceFileId: message.line?.referenceFileId}} : message;
-        return AppStore.Instance.updatePreviewPV(current, this, frame ? {frame, pixels: this.previewRequest ?? {}} : undefined);
+        return AppStore.Instance.updatePreviewPV(current, this, frame ? this.previewRequest?.plane.pixels : undefined);
     };
 
     /** Returns the number of the next request for an image of the preview. */
@@ -590,8 +589,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                           previewRegionId: request.previewRegionId,
                           xyRebin: request.xyRebin,
                           zRebin: request.zRebin,
-                          ...(request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {}),
-                          ...savedPixelsOf(request, source?.chosen.pixels ?? {})
+                          plane: savedPlaneOf(request.plane),
+                          ...savedPixelsOf(request.plane.pixels, source?.chosen.pixels ?? {})
                       }
                   }
                 : {}),

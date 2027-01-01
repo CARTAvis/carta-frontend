@@ -5,7 +5,7 @@ import {CARTA} from "carta-protobuf";
 import {BeamOverlayMode, CatalogDatabase, CatalogSystemType, CatalogType, ImageType, OverlayCorner, PreferenceKeys, RegionId, ScaleBarUnit, WorkspaceItemKind} from "enums";
 import {AppStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
 import {OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
-import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
+import {inputOf, withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {readCatalogTable} from "utilities";
 import {closedSchema} from "utilities/schema/closedSchema";
@@ -907,13 +907,12 @@ describe("WorkspaceSnapshotter", () => {
             });
         }
 
-        function momentRequestOf(source: unknown, regionId = 5) {
+        function momentRequestOf(source: object, regionId = 5, changes: Parameters<typeof inputOf>[1] = {}) {
             return {
                 type: "moment",
-                source,
+                input: inputOf(source, {channels: {min: 2, max: 8}, ...changes}),
                 regionId,
                 moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, CARTA.Moment.MAX_OF_THE_SPECTRUM],
-                channelRange: {min: 2, max: 8},
                 mask: CARTA.MomentMask.Include,
                 pixelRange: {min: 0.1, max: 1}
             };
@@ -938,7 +937,8 @@ describe("WorkspaceSnapshotter", () => {
                         moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, CARTA.Moment.MAX_OF_THE_SPECTRUM],
                         channelRange: {min: 2, max: 8},
                         mask: CARTA.MomentMask.Include,
-                        pixelRange: {min: 0.1, max: 1}
+                        pixelRange: {min: 0.1, max: 1},
+                        plane: {channel: 3, stokes: 1}
                     },
                     images: [
                         expect.objectContaining({id: 2, name: `image0.fits.moment.${CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM}`, moment: CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, renderConfig: {colorMap: "inferno", bias: 0, contrast: 1}}),
@@ -957,9 +957,9 @@ describe("WorkspaceSnapshotter", () => {
             const [old, now] = [[{stokes: 0, max: 5, isInsideHidden: true}], [{stokes: 0, min: 0.5, isInsideHidden: false}]];
             (frame as FrameStore).pixelChanges.choose({masks: now});
             appStore.frames.push(
-                createMomentImage(3, {...momentRequestOf(frame, -1), masks: old}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
-                createMomentImage(4, {...momentRequestOf(frame, -1), masks: []}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
-                createMomentImage(5, {...momentRequestOf(frame, -1), masks: [...now]}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never
+                createMomentImage(3, momentRequestOf(frame, -1, {masks: old}), CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
+                createMomentImage(4, momentRequestOf(frame, -1, {masks: []}), CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
+                createMomentImage(5, momentRequestOf(frame, -1, {masks: [...now]}), CARTA.Moment.MAX_OF_THE_SPECTRUM) as never
             );
 
             const {workspace} = new WorkspaceSnapshotter().capture();
@@ -972,19 +972,28 @@ describe("WorkspaceSnapshotter", () => {
         });
 
         test.each([
-            ["moment", (source: unknown) => momentRequestOf(source)],
-            ["pv", (source: unknown) => ({type: "pv", source, regionId: 5, width: 3, reverse: false})],
-            ["fitting", (source: unknown) => ({type: "fitting", source, regionId: -1, initialValues: [{center: {x: 1, y: 2}, amp: 1, fwhm: {x: 3, y: 3}, pa: 0}], fixedParams: [], offset: 0, solver: CARTA.FittingSolverType.Cholesky})]
-        ])("saves the plane that a %s request recorded, and none for a request that recorded none", (_type, requestOf) => {
+            ["moment", (source: object) => momentRequestOf(source, 5, {channel: 2, stokes: 0})],
+            ["pv", (source: object) => ({type: "pv", input: inputOf(source, {channel: 2, stokes: 0}), regionId: 5, width: 3, reverse: false})],
+            [
+                "fitting",
+                (source: object) => ({
+                    type: "fitting",
+                    input: inputOf(source, {channel: 2, stokes: 0}),
+                    regionId: -1,
+                    initialValues: [{center: {x: 1, y: 2}, amp: 1, fwhm: {x: 3, y: 3}, pa: 0}],
+                    fixedParams: [],
+                    offset: 0,
+                    solver: CARTA.FittingSolverType.Cholesky
+                })
+            ]
+        ])("saves the plane that a %s request was made with", (_type, requestOf) => {
             const {appStore, frame} = createSession();
             frame.regionSet = {regions: [{regionId: 5, regionType: CARTA.RegionType.LINE, controlPoints: [], rotation: 0, isTemporary: false}], focusedRegion: undefined} as never;
-            appStore.frames.push(createMomentImage(3, {...requestOf(frame), plane: {channel: 2, stokes: 1}}, CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
-            appStore.frames.push(createMomentImage(4, requestOf(frame), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
+            appStore.frames.push(createMomentImage(3, requestOf(frame), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM) as never);
 
             const {workspace} = new WorkspaceSnapshotter().capture();
 
-            expect(workspace.generatedImages?.map(generated => (generated.request as {plane?: unknown}).plane)).toEqual([{channel: 2, stokes: 1}, undefined]);
-            expect(workspace.generatedImages?.[1].request).not.toHaveProperty("plane");
+            expect(workspace.generatedImages?.map(generated => (generated.request as {plane?: unknown}).plane)).toEqual([{channel: 2, stokes: 0}]);
             expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
         });
 
@@ -1055,7 +1064,7 @@ describe("WorkspaceSnapshotter", () => {
                 ],
                 rotation: 0
             };
-            const momentImage = createMomentImage(3, {...momentRequestOf(frame), regionShape, regionShapeOwner: frame}, CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);
+            const momentImage = createMomentImage(3, momentRequestOf(frame, 5, {region: {shape: regionShape, owner: frame as never}}), CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM);
             appStore.frames.push(momentImage as never);
 
             const {workspace, issues} = new WorkspaceSnapshotter().capture();
@@ -1077,18 +1086,17 @@ describe("WorkspaceSnapshotter", () => {
             // The user made a moment image of a cube, over a region of another image, fitted the moment image, and closed all but the residual.
             const cube = createFrame(8, {hasAipsBeamSupport: true});
             const regionOwner = createFrame(9);
-            const moment = createMomentImage(10, {...momentRequestOf(cube), regionShape, regionShapeOwner: regionOwner, restFreq: 1.4e9, plane: {channel: 2, stokes: 1}}, CARTA.Moment.MAX_OF_THE_SPECTRUM);
+            const moment = createMomentImage(10, {...momentRequestOf(cube, 5, {channel: 2, region: {shape: regionShape, owner: regionOwner as never}}), restFreq: 1.4e9}, CARTA.Moment.MAX_OF_THE_SPECTRUM);
             WorkspaceIdRegistry.Instance.release(WorkspaceItemKind.Image, 10);
             WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 11);
             const fitting = {
                 type: "fitting",
-                source: moment,
+                input: inputOf(moment),
                 regionId: -1,
                 initialValues: [{center: {x: NaN, y: NaN}, amp: NaN, fwhm: {x: NaN, y: NaN}, pa: NaN}],
                 fixedParams: Array(7).fill(false),
                 offset: 0,
-                solver: 0,
-                plane: {channel: 0, stokes: 0}
+                solver: 0
             };
             const residual = createFrame(11, {frameInfo: {fileId: 11, directory: "", hdu: "", fileInfo: {name: "residual.fits"}, generated: true}, generation: {request: fitting, fittingImage: "residual"}});
             appStore.frames.push(residual as never);
@@ -1123,7 +1131,7 @@ describe("WorkspaceSnapshotter", () => {
             const moment = createMomentImage(10, momentRequestOf(createFrame(8), RegionId.IMAGE), CARTA.Moment.MAX_OF_THE_SPECTRUM);
             withPlanes(moment, {description, axisPositions: new Map([[3, 2]])});
             WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 11);
-            const fitting = {type: "fitting", source: moment, regionId: -1, initialValues: [], fixedParams: [], offset: 0, solver: 0, masks: [], axisPositions: new Map([[3, 2]])};
+            const fitting = {type: "fitting", input: inputOf(moment), regionId: -1, initialValues: [], fixedParams: [], offset: 0, solver: 0};
             const residual = createFrame(11, {frameInfo: {fileId: 11, directory: "", hdu: "", fileInfo: {name: "residual.fits"}, generated: true}, generation: {request: fitting, fittingImage: "residual"}});
             appStore.frames.push(residual as never);
             const savedRequest = () => new WorkspaceSnapshotter().capture().workspace.generatedImages?.find(({request}) => request.type === "fitting");
@@ -1214,14 +1222,14 @@ describe("WorkspaceSnapshotter", () => {
             WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 3);
             const pvImage = createFrame(3, {
                 frameInfo: {fileId: 3, directory: "", hdu: "", fileInfo: {name: "image0_pv.fits"}, generated: true},
-                generation: {request: {type: "pv", source: frame, regionId: 4, width: 3, channelRange: undefined, reverse: true}}
+                generation: {request: {type: "pv", input: inputOf(frame), regionId: 4, width: 3, reverse: true}}
             });
             appStore.frames.push(pvImage as never);
 
             const {workspace} = new WorkspaceSnapshotter().capture();
 
             expect(workspace.generatedImages?.[0]).toEqual({
-                request: {type: "pv", sourceImageId: 1, regionId: 4, width: 3, channelRange: undefined, reverse: true},
+                request: {type: "pv", sourceImageId: 1, regionId: 4, width: 3, channelRange: undefined, reverse: true, plane: {channel: 3, stokes: 1}},
                 images: [expect.objectContaining({id: 2, name: "image0_pv.fits"})]
             });
         });
@@ -1240,7 +1248,7 @@ describe("WorkspaceSnapshotter", () => {
             };
             const pvImage = createFrame(3, {
                 frameInfo: {fileId: 3, directory: "", hdu: "", fileInfo: {name: "image0_pv.fits"}, generated: true},
-                generation: {request: {type: "pv", source: frame, regionId: 4, width: 3, channelRange: undefined, reverse: true, regionShape, regionShapeOwner: frame}}
+                generation: {request: {type: "pv", input: inputOf(frame, {region: {shape: regionShape, owner: frame as never}}), regionId: 4, width: 3, reverse: true}}
             });
             appStore.frames.push(pvImage as never);
 
@@ -1256,7 +1264,7 @@ describe("WorkspaceSnapshotter", () => {
         const {appStore, frame} = createSession();
         const request = {
             type: "fitting",
-            source: frame,
+            input: inputOf(frame),
             regionId: 0,
             fovInfo: {
                 regionType: CARTA.RegionType.RECTANGLE,
@@ -1292,7 +1300,8 @@ describe("WorkspaceSnapshotter", () => {
                     components: [{center: {x: 12, y: null}, amp: 1.5, fwhm: {x: 3, y: 2}, pa: null}],
                     fixedParams: [false, false, true, false, false, false, true],
                     offset: 0.1,
-                    solver: CARTA.FittingSolverType.Qr
+                    solver: CARTA.FittingSolverType.Qr,
+                    plane: {channel: 3, stokes: 1}
                 },
                 images: [expect.objectContaining({id: 2, name: "image0_model.fits", fittingImage: "model"}), expect.objectContaining({id: 3, name: "image0_residual.fits", fittingImage: "residual"})]
             }

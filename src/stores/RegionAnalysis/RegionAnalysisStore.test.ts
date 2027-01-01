@@ -6,6 +6,7 @@ import {AnimationMode, ConnectionStatus, Polarizations, RegionId} from "enums";
 import {TelemetryService} from "services";
 import {type AppStore, type SpatialProfileStore, type SpectralProfileStore} from "stores";
 import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 
 import {histogramKey, RegionAnalysisStore} from "./RegionAnalysisStore";
@@ -263,7 +264,7 @@ describe("RegionAnalysisStore", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
             answer(1, {statistics: STATISTICS});
-            const {result} = store.calculate({kind: "quantiles", frame: frame as never, channel: 0, stokes: 0});
+            const {result} = store.calculate({kind: "quantiles", plane: planeToSend(frame as never)});
             mask(0.5);
             expect([cancelled(), sent().length]).toEqual([[], 2]);
 
@@ -272,14 +273,14 @@ describe("RegionAnalysisStore", () => {
             // This one began before the mask.
             answer(2, {quantiles: {median: 7}});
             await result;
-            const quantiles = {kind: "quantiles", frame: frame as never, channel: 0, stokes: 0} as const;
-            void store.calculate(quantiles);
+            const quantiles = () => ({kind: "quantiles", plane: planeToSend(frame as never)}) as const;
+            void store.calculate(quantiles());
             expect(sent()).toHaveLength(3);
 
             // Without the mask, both are right again.
             mask();
             expect(shown(StatsType.Sum)).toBe(8);
-            expect((await store.calculate(quantiles).result).result).toMatchObject({median: 7});
+            expect((await store.calculate(quantiles()).result).result).toMatchObject({median: 7});
             expect(sent()).toHaveLength(3);
         });
 
@@ -291,14 +292,14 @@ describe("RegionAnalysisStore", () => {
                 return frame.pixelChanges.send("masks", {isAvailable: () => true, send: () => new Promise((_resolve, reject) => (refuse = reject)), show: () => {}});
             };
             const masked = send();
-            const quantiles = {kind: "quantiles", frame: frame as never, channel: 0, stokes: 0} as const;
-            const {result} = store.calculate(quantiles);
+            const quantiles = () => ({kind: "quantiles", plane: planeToSend(frame as never)}) as const;
+            const {result} = store.calculate(quantiles());
             refuse(new Error("no memory"));
             await expect(masked).rejects.toThrow("no memory");
             answer(1, {quantiles: {median: 7}});
             await result;
             void send();
-            void store.calculate(quantiles);
+            void store.calculate(quantiles());
             expect(sent()).toHaveLength(2);
         });
     });
@@ -945,7 +946,7 @@ describe("RegionAnalysisStore", () => {
         const owned = () => ({shape: {regionType: region.regionType, controlPoints: region.controlPoints, rotation: region.rotation}, owner: frame}) as never;
 
         test("answers once, changes nothing on the screen, and shares its result with the widgets", async () => {
-            const {result} = store.calculate({kind: "statistics", frame: frame as never, channel: 0, stokes: 0, region: owned()});
+            const {result} = store.calculate({kind: "statistics", plane: planeToSend(frame as never), region: owned()});
             expect(sent()).toHaveLength(1);
             expect(sent()[0]).not.toHaveProperty("isLive");
             answer(1, {statistics: STATISTICS});
@@ -959,7 +960,7 @@ describe("RegionAnalysisStore", () => {
 
         test("gives its progress, and the code of a failure", async () => {
             const progress = rs.fn();
-            const {result} = store.calculate({kind: "spectrum", frame: frame as never, channel: 0, stokes: 0, channels: {min: 1, max: 2}}, progress);
+            const {result} = store.calculate({kind: "spectrum", plane: planeToSend(frame as never), channels: {min: 1, max: 2}}, progress);
             expect(sent()[0].spectrum?.channels).toEqual({min: 1, max: 2});
             answer(1, {progress: 0.5});
             expect(progress).toHaveBeenCalledWith(0.5);
@@ -969,10 +970,10 @@ describe("RegionAnalysisStore", () => {
         });
 
         test("can be stopped, and does nothing after its end", async () => {
-            const stopped = store.calculate({kind: "statistics", frame: frame as never, channel: 0, stokes: 0});
+            const stopped = store.calculate({kind: "statistics", plane: planeToSend(frame as never)});
             stopped.cancel();
             expect(cancelled()).toEqual([1]);
-            const done = store.calculate({kind: "statistics", frame: frame as never, channel: 0, stokes: 0});
+            const done = store.calculate({kind: "statistics", plane: planeToSend(frame as never)});
             answer(2, {statistics: STATISTICS});
             await settle();
             done.cancel();

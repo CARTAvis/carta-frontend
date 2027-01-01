@@ -7,6 +7,7 @@ import {RequestError} from "services";
 import {AppStore, WidgetsStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {ImageRequestCancelledError} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PvGeneratorWidgetStore} from "stores/Widgets";
 
@@ -103,7 +104,7 @@ describe("AppStore requests that make moment and PV images", () => {
         await expect(appStore.requestPV({...pvMessage, regionId: 2}, frame, true)).rejects.toThrow("The image has no region 2");
         expect(requestPV).not.toHaveBeenCalled();
 
-        await expect(appStore.requestPV({...pvMessage, regionId: 2}, frame, true, {regionShape})).resolves.toBeUndefined();
+        await expect(appStore.requestPV({...pvMessage, regionId: 2}, frame, true, {input: {region: {shape: regionShape, owner: frame}}})).resolves.toBeUndefined();
         expect(requestPV.mock.calls[0][0].selection?.region).toEqual({regionType: CARTA.RegionType.LINE, controlPoints: regionShape.controlPoints, rotationDegrees: 90, referenceFileId: 5});
     });
 
@@ -134,30 +135,33 @@ describe("AppStore requests that make moment and PV images", () => {
 
         expect(pvImage.generation?.request).toEqual(
             expect.objectContaining({
-                regionShape: {
-                    regionType: CARTA.RegionType.LINE,
-                    controlPoints: [
-                        {x: 1, y: 1},
-                        {x: 8, y: 8}
-                    ],
-                    rotation: 45
-                }
+                input: expect.objectContaining({
+                    region: {
+                        shape: {
+                            regionType: CARTA.RegionType.LINE,
+                            controlPoints: [
+                                {x: 1, y: 1},
+                                {x: 8, y: 8}
+                            ],
+                            rotation: 45
+                        },
+                        owner: movingFrame
+                    }
+                })
             })
         );
     });
 
     describe("record the plane of the source", () => {
         /** A source on channel 2 and Stokes 1, which shows channel 0 and Stokes 0 once the request is sent. */
-        const movingSource = () => Object.assign({}, frame, {chosen: {channel: 2, stokes: 1}, addMomentImage: rs.fn(), addPvImage: rs.fn(), resetFitting: rs.fn(), addFittingModelImage: rs.fn()}) as unknown as FrameStore;
+        const movingSource = () => withPlanes(Object.assign({}, frame, {addMomentImage: rs.fn(), addPvImage: rs.fn(), resetFitting: rs.fn(), addFittingModelImage: rs.fn()}), {channel: 2, stokes: 1}) as unknown as FrameStore;
         const showFirstPlane = (source: FrameStore) => Object.assign(source, {chosen: {channel: 0, stokes: 0}});
 
         test.each([
             ["moment", undefined, {channel: 2, stokes: 1}],
             ["PV", undefined, {channel: 2, stokes: 1}],
             ["moment", {channel: 4, stokes: 3}, {channel: 4, stokes: 3}],
-            ["PV", {channel: 4, stokes: 3}, {channel: 4, stokes: 3}],
-            ["moment", null, undefined],
-            ["PV", null, undefined]
+            ["PV", {channel: 4, stokes: 3}, {channel: 4, stokes: 3}]
         ] as const)("of a %s request with the plane option %p as %p", async (kind, plane, recorded) => {
             const source = movingSource();
             const image = {frameInfo: {fileId: 9}} as unknown as FrameStore;
@@ -171,7 +175,7 @@ describe("AppStore requests that make moment and PV images", () => {
                 showFirstPlane(source);
                 return Promise.resolve({outcome: {}, image: {fileId: 9}});
             });
-            const options = plane === undefined ? {} : {plane: plane && {...plane}};
+            const options = {input: plane && {plane: planeToSend(source, plane)}};
 
             if (kind === "moment") {
                 await appStore.requestMoment(momentMessage, source, options);
@@ -179,7 +183,7 @@ describe("AppStore requests that make moment and PV images", () => {
                 await appStore.requestPV(pvMessage, source, true, options);
             }
 
-            expect(image.generation?.request).toHaveProperty("plane", recorded);
+            expect(image.generation?.request).toMatchObject({input: {plane: recorded}});
         });
 
         test.each([
@@ -187,8 +191,7 @@ describe("AppStore requests that make moment and PV images", () => {
             [
                 {channel: 4, stokes: 3},
                 {channel: 4, stokes: 3}
-            ],
-            [null, undefined]
+            ]
         ])("of an image fitting with the plane %p as %p", async (plane, recorded) => {
             const source = movingSource();
             const model = {frameInfo: {fileId: 9}} as unknown as FrameStore;
@@ -200,9 +203,9 @@ describe("AppStore requests that make moment and PV images", () => {
                 return Promise.resolve({outcome: {}, modelImage: {fileId: 9}});
             });
 
-            await appStore.requestFitting(fitMessage, {plane});
+            await appStore.requestFitting(fitMessage, {input: plane && {plane: planeToSend(source, plane)}});
 
-            expect(model.generation?.request).toHaveProperty("plane", recorded);
+            expect(model.generation?.request).toMatchObject({input: {plane: recorded}});
         });
     });
 
@@ -381,10 +384,10 @@ describe("AppStore PV previews", () => {
         const openViewer = rs.spyOn(WidgetsStore.Instance, "openPvPreviewViewer").mockImplementation(() => {});
         rs.spyOn(appStore.backendService, "requestPvPreview").mockResolvedValue(answer);
 
-        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 2)).toBe(true);
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame.requested.pixels, id, 2)).toBe(true);
         expect(addPreviewFrame).toHaveBeenCalledWith(answer, pixels, 5, generator);
         expect(generator.pvCutRegionId).toBe(2);
-        await appStore.requestPreviewPV({previewId: 4}, frame, id, 3);
+        await appStore.requestPreviewPV({previewId: 4}, frame.requested.pixels, id, 3);
 
         expect(openViewer).toHaveBeenCalledTimes(1);
         expect(generator.previewFrame?.updatePreviewData).toHaveBeenCalledWith(answer, pixels);
@@ -399,9 +402,10 @@ describe("AppStore PV previews", () => {
         rs.spyOn(appStore, "sendMasks").mockImplementation(async (_frame, masks) => void order.push(masks) as never);
         rs.spyOn(appStore.backendService, "requestPvPreview").mockImplementation(async () => void order.push("preview") ?? (answer as never));
         const masks = [{stokes: 0, min: 1, max: undefined, isInsideHidden: false}];
-        await appStore.requestPreviewPV({previewId: 4}, frame, id, 2, undefined, {masks});
+        const masked = frame.pixelChanges.of({masks, axisPositions: new Map()});
+        await appStore.requestPreviewPV({previewId: 4}, masked, id, 2);
         expect(order).toEqual([masks, "preview", []]);
-        await appStore.updatePreviewPV({previewId: 4}, generator, {frame, pixels: {masks}});
+        await appStore.updatePreviewPV({previewId: 4}, generator, masked);
         expect(order).toEqual([masks, "preview", [], masks, "preview", []]);
     });
 
@@ -411,10 +415,10 @@ describe("AppStore PV previews", () => {
         generator.setPvCutRegionId(2);
         const request = rs.spyOn(appStore.backendService, "requestPvPreview").mockRejectedValue(new RequestError("Too large", CARTA.ErrorCode.ERROR_OUT_OF_MEMORY));
 
-        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 3)).toBe(false);
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame.requested.pixels, id, 3)).toBe(false);
         expect(AppToaster.show).toHaveBeenCalledWith(expect.objectContaining({message: "Could not make the PV preview: Too large"}));
         request.mockRejectedValue(new RequestError("", CARTA.ErrorCode.ERROR_CANCELLED));
-        await appStore.requestPreviewPV({previewId: 4}, frame, id, 3);
+        await appStore.requestPreviewPV({previewId: 4}, frame.requested.pixels, id, 3);
 
         expect(AppToaster.show).toHaveBeenCalledTimes(1);
         expect(generator.previewFrame).not.toBeNull();
@@ -445,7 +449,7 @@ describe("AppStore PV previews", () => {
         rs.spyOn(appStore.backendService, "requestPvPreview").mockRejectedValue(error);
         const onFailure = rs.fn();
 
-        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 3, onFailure)).toBe(false);
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame.requested.pixels, id, 3, onFailure)).toBe(false);
         expect(onFailure).toHaveBeenCalledWith(error);
         expect(AppToaster.show).not.toHaveBeenCalled();
     });
@@ -488,7 +492,7 @@ describe("AppStore PV previews", () => {
             WidgetsStore.Instance.pvGeneratorWidgets.delete(id);
             return Promise.resolve(answer);
         });
-        expect(await appStore.requestPreviewPV({previewId: 4}, frame, id, 2)).toBe(false);
+        expect(await appStore.requestPreviewPV({previewId: 4}, frame.requested.pixels, id, 2)).toBe(false);
         expect(close).toHaveBeenCalledWith(4);
     });
 });

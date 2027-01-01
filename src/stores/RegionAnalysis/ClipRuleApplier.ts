@@ -3,6 +3,7 @@ import type {HistogramWithQuartiles, QuantileValues} from "utilities";
 
 import {type AppStore} from "stores";
 import type {FrameStore} from "stores/Frame";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 import {clipRegionHistogramOf, hasPixels} from "./ClipRegionFollower";
@@ -100,7 +101,11 @@ export class ClipRuleApplier {
             return;
         }
         renderConfig.markClipRulePending();
-        const {result, cancel} = this.appStore.regionAnalyses.calculate({kind: "quantiles", frame, channel: plane.channel, stokes: plane.stokes, region: plane.regionId === null ? undefined : requestShapeOf(frame, plane.regionId)});
+        const {result, cancel} = this.appStore.regionAnalyses.calculate({
+            kind: "quantiles",
+            plane: planeToSend(frame, {channel: plane.channel, stokes: plane.stokes}),
+            region: plane.regionId === null ? undefined : requestShapeOf(frame, plane.regionId)
+        });
         this.cancels.set(frame, cancel);
         const finish = (quantiles?: QuantileValues) => {
             // The image can show another plane by now, or the user has chosen another range.

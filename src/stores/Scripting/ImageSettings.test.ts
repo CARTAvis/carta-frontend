@@ -102,6 +102,8 @@ describe("setClip", () => {
                 regionSet: {regions: [region]},
                 shownChannel: 0,
                 shownStokes: 0,
+                chosen: {},
+                requested: {},
                 isChosenPlaneShown: true,
                 get isRangeKnown(): boolean {
                     return frame.isChosenPlaneShown && !renderConfig.isClipRulePending;
@@ -146,7 +148,7 @@ describe("setClip", () => {
     test("uses the region as it is now, and the image without one", async () => {
         const {setters, calculate, store} = createSession();
         await store.setClip(3, {percentile: 99, regionId: 5});
-        expect(calculate).toHaveBeenCalledWith(expect.objectContaining({kind: "histogram", channel: 0}));
+        expect(calculate).toHaveBeenCalledWith(expect.objectContaining({kind: "histogram", plane: expect.objectContaining({channel: 0})}));
         expect(setters.setClipRegionHistogram).toHaveBeenCalledWith({bins: [1]});
         expect(setters.setPercentileRank.mock.calls).toEqual([[99]]);
         // The GUI has no button for this one.

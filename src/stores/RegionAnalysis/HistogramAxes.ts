@@ -3,6 +3,7 @@ import {action, makeObservable, observable, runInAction} from "mobx";
 import type {BasicValues, QuantileValues} from "utilities";
 
 import type {FrameStore} from "stores/Frame";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {type AsinhSettings, createAsinhAxis, getAsinhSettings, type NonlinearAxis} from "utilities/histogram/asinhAxis";
 
 import type {RegionAnalysisStore} from "./RegionAnalysisStore";
@@ -81,7 +82,7 @@ export class HistogramAxes {
         this.cubes.set(key, {progress: 0});
         const histogram = {...DEFAULT_HISTOGRAM, asinh: axis.settings, isCube: true};
         const isCurrent = () => this.cubeCancels.get(key) === cancel;
-        const {result, cancel} = this.analyses.calculate({kind: "histogram", frame, channel: 0, stokes, histogram}, progress => isCurrent() && runInAction(() => this.cubes.set(key, {progress})));
+        const {result, cancel} = this.analyses.calculate({kind: "histogram", plane: planeToSend(frame, {channel: 0, stokes}), histogram}, progress => isCurrent() && runInAction(() => this.cubes.set(key, {progress})));
         this.cubeCancels.set(key, cancel);
         result.then(
             value => isCurrent() && runInAction(() => this.cubes.set(key, {progress: 1, histogram: value.result as CARTA.Histogram.$Properties})),
@@ -141,7 +142,7 @@ export class HistogramAxes {
     private async calculate(frame: FrameStore, stokes: number, onStart: (cancel: () => void) => void): Promise<AsinhSettings | undefined> {
         const middle = Math.floor((frame.frameInfo.fileInfoExtended.depth || 1) / 2);
         const get = async <T>(kind: "quantiles" | "statistics", channel: number): Promise<T> => {
-            const {result, cancel} = this.analyses.calculate({kind, frame, channel, stokes});
+            const {result, cancel} = this.analyses.calculate({kind, plane: planeToSend(frame, {channel, stokes})});
             onStart(cancel);
             return (await result).result as T;
         };

@@ -4,6 +4,7 @@ import {makeObservable, observable, reaction, runInAction} from "mobx";
 import {ImageType, RegionId} from "enums";
 import {type AppStore, PreferenceStore, PvGeneratorWidgetStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 import {openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
@@ -174,9 +175,9 @@ export class PvPreviews {
             previewRegionId: settings.previewRegionId,
             xyRebin: settings.xyRebin,
             zRebin: settings.zRebin,
-            plane: {channel: frame.chosen.channel, stokes}
+            plane: planeToSend(frame, {stokes})
         };
-        const isShown = await generator.startPreview(frame, request, generatorId, err => (failure = err));
+        const isShown = await generator.startPreview(request, generatorId, err => (failure = err));
         if (!isShown) {
             throw failure;
         }

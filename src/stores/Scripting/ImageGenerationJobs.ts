@@ -5,7 +5,8 @@ import {RegionId} from "enums";
 import {MOMENT_TEXT} from "models";
 import {type AppStore, PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
+import {calculationInputOf, ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
 import {finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf} from "./AnalysisJobs";
 import {channelParameterOf, channelRangeOf, type ChannelSettings} from "./ChannelRange";
@@ -302,6 +303,7 @@ export class ImageGenerationJobs {
         if (!message) {
             throw new ScriptingError("invalid_settings", "The moment settings are not valid");
         }
+        const input = calculationInputOf(frame, regionId, {plane: planeToSend(frame, {stokes})});
         const job = this.addJob("moment", frame, {
             fileId,
             regionId,
@@ -311,13 +313,13 @@ export class ImageGenerationJobs {
             pixelRange,
             stokes: name,
             axisIndices: axisIndicesOf(frame),
-            shape: scriptingShapeOf(requestShapeOf(frame, regionId)),
+            shape: scriptingShapeOf(input.region),
             restFreq: finiteOrNull(message.restFreq),
             keep: shouldKeep
         });
         frame.resetMomentRequestState();
         frame.setIsRequestingMoments(true);
-        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, plane: {channel: frame.chosen.channel, stokes}, onAnswer: job.noteAnswer.bind(job)};
+        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, input, onAnswer: job.noteAnswer.bind(job)};
         void this.run(job, async () => {
             const made = this.appStore.requestMoment(message, frame, options) as unknown as Promise<FrameStore[] | undefined>;
             return (await made) ?? [];
@@ -353,6 +355,7 @@ export class ImageGenerationJobs {
         if (!message) {
             throw new ScriptingError("invalid_settings", "The PV settings are not valid");
         }
+        const input = calculationInputOf(frame, regionId, {plane: planeToSend(frame, {stokes})});
         const job = this.addJob("pv", frame, {
             fileId,
             regionId,
@@ -361,12 +364,12 @@ export class ImageGenerationJobs {
             reverse: isReverse === true,
             stokes: name,
             axisIndices: axisIndicesOf(frame),
-            shape: scriptingShapeOf(requestShapeOf(frame, regionId)),
+            shape: scriptingShapeOf(input.region),
             keep: shouldKeep
         });
         frame.resetPvRequestState();
         frame.setIsRequestingPV(true);
-        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, plane: {channel: frame.chosen.channel, stokes}, onAnswer: job.noteAnswer.bind(job)};
+        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, input, onAnswer: job.noteAnswer.bind(job)};
         void this.run(job, async () => {
             const made = this.appStore.requestPV(message, frame, shouldKeep, options) as unknown as Promise<FrameStore | undefined>;
             const image = await made;

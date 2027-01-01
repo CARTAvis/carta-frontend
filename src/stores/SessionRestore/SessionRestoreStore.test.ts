@@ -5,7 +5,8 @@ import {ConnectionStatus} from "enums";
 import {Deferred, RequestError} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
 import {axisPositionMessagesOf, type AxisPositions, type FrameStore, type ImageGeneration, type ImageMask} from "stores/Frame";
-import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
+import {inputOf, withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
+import type {CalculationInput, ChannelRange} from "stores/ImageGeneration/CalculationInput";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice} from "stores/Workspace/WorkspaceRecoveryStore";
 
 import {SessionRestoreStore, withClosedSources} from "./SessionRestoreStore";
@@ -49,40 +50,33 @@ function makeGenerated(fileId: number, name: string, generation: ImageGeneration
     return frame;
 }
 
-const MomentRequest = (source: FrameStore, settings: object = {}) => ({
+const MomentRequest = (source: FrameStore, changes: object = {}) => ({
     type: "moment" as const,
     message: {selection: {fileId: source.frameInfo.fileId, channels: {min: 1, max: 3}}, outputs: [] as CARTA.MomentOutput.$Properties[], restFreq: 1.4e9, keep: false},
-    source,
+    input: {...inputOf(source, {channel: 2, channels: {min: 1, max: 3}, ...changes})} as CalculationInput & {channels: ChannelRange},
     regionId: -1,
     moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, CARTA.Moment.MAX_OF_THE_SPECTRUM],
-    channelRange: {min: 1, max: 3},
     mask: CARTA.MomentMask.None,
     pixelRange: {min: 0, max: 0},
-    restFreq: 1.4e9,
-    plane: {channel: 2, stokes: 0},
-    ...settings
+    restFreq: 1.4e9
 });
 const FitRequest = (source: FrameStore) => ({
     type: "fitting" as const,
     message: {plane: {fileId: source.frameInfo.fileId}} as CARTA.FittingCalculation.$Properties,
-    source,
+    input: inputOf(source),
     regionId: -1,
     initialValues: [],
     fixedParams: [],
     offset: 0,
-    solver: CARTA.FittingSolverType.Cholesky,
-    plane: {channel: 0, stokes: 0}
+    solver: CARTA.FittingSolverType.Cholesky
 });
 const PvRequest = (source: FrameStore, regionShapeOwner: FrameStore) => ({
     type: "pv" as const,
     message: {selection: {fileId: source.frameInfo.fileId, region: {referenceFileId: regionShapeOwner.frameInfo.fileId}}, keep: false} as CARTA.PvCalculation.$Properties,
-    source,
+    input: inputOf(source, {region: {shape: LINE, owner: regionShapeOwner}}),
     regionId: 1,
     width: 3,
-    reverse: false,
-    regionShape: LINE,
-    regionShapeOwner,
-    plane: {channel: 0, stokes: 0}
+    reverse: false
 });
 
 describe("SessionRestoreStore", () => {
@@ -143,11 +137,11 @@ describe("SessionRestoreStore", () => {
             fileBrowserStore: {cancelFilePick: rs.fn()},
             widgetsStore: {pvGeneratorWidgets: new Map<string, object>()},
             sendMasks: rs.fn((frame: FrameStore, masks: readonly {min?: number}[]) => answer(`mask ${frame.frameInfo.fileId} from ${masks.map(({min}: {min?: number}) => min)}`)),
-            sendWith: rs.fn((_frame: FrameStore, {masks, axisPositions}: {masks?: readonly ImageMask[]; axisPositions?: AxisPositions}, send: () => Promise<unknown>) => {
-                if (masks) {
+            sendWith: rs.fn(({masks, axisPositions}: {masks: readonly ImageMask[]; axisPositions: AxisPositions}, send: () => Promise<unknown>) => {
+                if (masks.length) {
                     log.push(`with mask from ${masks.map(({min}) => min)}`);
                 }
-                if (axisPositions) {
+                if (axisPositions.size) {
                     log.push(`at ${Array.from(axisPositions)}`);
                 }
                 return send();

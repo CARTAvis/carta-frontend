@@ -16,11 +16,15 @@ const HISTOGRAM = {numBins: 4, binWidth: 100, firstBinCenter: 50, bins: [1, 1, 1
 const PIXELS = {tag: 1} as Pixels;
 
 function createSession() {
-    const frame = observable({frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], shown: undefined, chosen: {channel: 0, stokes: 0}} as unknown as FrameStore, {frameInfo: false}, {deep: false});
+    const frame = observable(
+        {frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], shown: undefined, chosen: {channel: 0, stokes: 0}, requested: {pixels: PIXELS}} as unknown as FrameStore,
+        {frameInfo: false},
+        {deep: false}
+    );
     const preference = {percentile: 99.9, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
     const renderConfig = new RenderConfigStore(preference, frame);
     Object.assign(frame, {renderConfig});
-    const sent: {request: {channel: number; stokes: number}; answer: (median?: number) => Promise<void>; cancel: ReturnType<typeof rs.fn>}[] = [];
+    const sent: {request: {plane: {channel: number; stokes: number}}; answer: (median?: number) => Promise<void>; cancel: ReturnType<typeof rs.fn>}[] = [];
     const calculate = rs.fn(request => {
         const cancel = rs.fn();
         const result = new Promise((resolve, reject) => {
@@ -57,7 +61,7 @@ describe("ClipRuleApplier", () => {
         show(frame, 2);
         expect(sent).toHaveLength(0);
         renderConfig.setClipRule(ClipRule.ZSCALE);
-        expect(sent.map(({request}) => request)).toEqual([{kind: "quantiles", frame, channel: 2, stokes: 0}]);
+        expect(sent.map(({request}) => request)).toEqual([{kind: "quantiles", plane: {channel: 2, stokes: 0, pixels: PIXELS}, region: undefined}]);
         await sent[0].answer(100);
         expect(renderConfig.scaleMinVal).toBeCloseTo(97);
         expect(sent).toHaveLength(1);
@@ -152,7 +156,7 @@ describe("ClipRuleApplier", () => {
         expect(sent).toHaveLength(1);
         expect(renderConfig.scaleMinVal).toBeCloseTo(97);
         runInAction(() => (animatorStore.isAnimationActive = false));
-        expect(sent[1].request.channel).toBe(4);
+        expect(sent[1].request.plane.channel).toBe(4);
         stop();
     });
 
@@ -165,7 +169,7 @@ describe("ClipRuleApplier", () => {
         renderConfig.updateCubeHistogram({...HISTOGRAM, binWidth: 1000, firstBinCenter: 500}, 0.5);
         expect(sent).toHaveLength(1);
         renderConfig.updateCubeHistogram({...HISTOGRAM, binWidth: 1000, firstBinCenter: 500}, 1);
-        expect(sent[1].request.channel).toBe(4);
+        expect(sent[1].request.plane.channel).toBe(4);
         await sent[1].answer(100);
         expect(renderConfig.scaleMaxVal).toBe(4000);
         show(frame, 3);

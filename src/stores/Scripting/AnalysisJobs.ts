@@ -5,7 +5,8 @@ import {ConnectionStatus, Polarizations, RegionId} from "enums";
 import {FULL_POLARIZATIONS} from "models/PolarizationDefinition/PolarizationDefinition";
 import {type AppStore} from "stores";
 import {type FrameStore, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN, type RegionStore} from "stores/Frame";
-import {isRegionShape, type OwnedRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {type OwnedRegionShape, planeToSend} from "stores/ImageGeneration/CalculationInput";
+import {isRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type SingleAnalysis, type SingleResult} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {ProtobufProcessing} from "utilities/Processed/Processed";
 import {isAnnulusShape} from "utilities/region/region";
@@ -123,12 +124,11 @@ export function valueUnitOf(frame: FrameStore, polarization: number | undefined)
     return polarization === Polarizations.PFtotal || polarization === Polarizations.PFlinear ? "%" : polarization === Polarizations.Pangle ? "degree" : frame.headerUnit;
 }
 
-/** Returns the unit of a statistic, as the Statistics widget shows it. */
-function statisticUnitOf(frame: FrameStore, polarization: number | undefined, type: CARTA.StatsType): string {
+/** Returns the unit of a statistic of pixels with the unit `unit`, as the Statistics widget shows it. */
+function statisticUnitOf(unit: string, type: CARTA.StatsType): string {
     if (type === CARTA.StatsType.NumPixels || type === CARTA.StatsType.NanCount) {
         return "pixel(s)";
     }
-    const unit = valueUnitOf(frame, polarization);
     if (!unit) {
         return "";
     }
@@ -273,7 +273,7 @@ export class AnalysisJob<T> extends ScriptingJob {
     ) {
         super(id, kind);
         makeObservable(this);
-        this.disposeWatch = watchImage(appStore, analyses[0].frame, (reason, message) => this.fail(reason, message));
+        this.disposeWatch = watchImage(appStore, analyses[0].plane.pixels.frame, (reason, message) => this.fail(reason, message));
         void this.run(appStore, analyses, makeResult);
     }
 
@@ -351,10 +351,11 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
     const channel = channelOf(frame, settings.channel);
     const {name, stokes, polarization} = stokesChoiceOf(frame, settings.stokes);
     const hasQuantiles = settings.quantiles === true;
-    const base = {frame, channel, stokes, region};
+    const base = {plane: planeToSend(frame, {channel, stokes}), region};
     const analyses: SingleAnalysis[] = [{kind: "statistics", ...base}, ...(hasQuantiles ? [{kind: "quantiles" as const, ...base}] : [])];
     const axisIndices = axisIndicesOf(frame);
     const masks = masksOf(frame);
+    const valueUnit = valueUnitOf(frame, polarization);
     const used = {fileId, regionId, channel, stokes: name, quantiles: hasQuantiles, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "regionStatistics", appStore, used, analyses, ([basic, quantiles]) => {
         const basicValues = basic.result as BasicValues;
@@ -362,7 +363,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
         const units: Record<string, string> = {};
         const add = (type: CARTA.StatsType, value: number) => {
             values[CARTA.StatsType[type]] = finiteOrNull(value);
-            units[CARTA.StatsType[type]] = statisticUnitOf(frame, polarization, type);
+            units[CARTA.StatsType[type]] = statisticUnitOf(valueUnit, type);
         };
         // Only a computed polarization has a mean of its components.
         const types = basicValues.polarizationOfMeans === undefined ? SCRIPTING_STATS_TYPES : [...SCRIPTING_STATS_TYPES, CARTA.StatsType.MeanOfComponents];
@@ -435,14 +436,24 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
     }
     const channelRange = channelRangeOf(frame, settings) ?? {min: 0, max: frame.numChannels - 1};
     const isQuantile = IsQuantileType(statsType);
-    const analysis: SingleAnalysis = {kind: isQuantile ? "quantileSpectrum" : "spectrum", frame, channel: 0, stokes, region, channels: channelRange};
+    const analysis: SingleAnalysis = {kind: isQuantile ? "quantileSpectrum" : "spectrum", plane: planeToSend(frame, {stokes}), region, channels: channelRange};
     const axisIndices = axisIndicesOf(frame);
     const masks = masksOf(frame);
+    const valueUnit = valueUnitOf(frame, polarization);
     const used = {fileId, regionId, statistic, stokes: name, channelRange, shape: scriptingShapeOf(region)};
+    // The user can change the spectral settings of the image before the answer comes.
+    const channels = Array.from({length: channelRange.max + 1 - channelRange.min}, (_, index) => channelRange.min + index);
+    const spectralFields = {
+        channels,
+        x: channels.map(channel => (frame.isCoordChannel ? channel : spectralValueOrNull(frame.channelValues?.[channel]))),
+        xUnit: frame.spectralUnitStr ?? "",
+        xType: frame.spectralType ?? frame.spectralAxis?.type?.code ?? null,
+        xSystem: frame.spectralSystem ?? frame.spectralAxis?.specsys ?? null,
+        restFrequencyHz: finiteOrNull(frame.restFreqStore?.restFreqInHz)
+    };
     return new AnalysisJob(id, "spectralProfile", appStore, used, [analysis], ([{result, firstChannel}]) => {
         const all = isQuantile ? quantileSpectrum(statsType, result as SpectralQuantileValues) : basicSpectrum(statsType, result as SpectralValues, polarization === Polarizations.Pangle);
         const values = all.subarray(channelRange.min - firstChannel, channelRange.max + 1 - firstChannel);
-        const channels = Array.from(values, (_, index) => channelRange.min + index);
         return {
             fileId,
             regionId,
@@ -451,14 +462,9 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
             axisIndices,
             masks,
             shape: used.shape,
-            channels,
-            x: channels.map(channel => (frame.isCoordChannel ? channel : spectralValueOrNull(frame.channelValues?.[channel]))),
-            xUnit: frame.spectralUnitStr ?? "",
-            xType: frame.spectralType ?? frame.spectralAxis?.type?.code ?? null,
-            xSystem: frame.spectralSystem ?? frame.spectralAxis?.specsys ?? null,
+            ...spectralFields,
             y: Array.from(values, value => finiteOrNull(value)),
-            yUnit: statisticUnitOf(frame, polarization, statsType),
-            restFrequencyHz: finiteOrNull(frame.restFreqStore?.restFreqInHz)
+            yUnit: statisticUnitOf(valueUnit, statsType)
         };
     });
 }
@@ -511,9 +517,10 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
     if (!Number.isInteger(width) || width < LINE_REGION_SAMPLE_WIDTH_MIN || width > LINE_REGION_SAMPLE_WIDTH_MAX) {
         throw new ScriptingError("invalid_settings", `The width must be a whole number from ${LINE_REGION_SAMPLE_WIDTH_MIN} to ${LINE_REGION_SAMPLE_WIDTH_MAX}`, "settings.width");
     }
-    const analysis: SingleAnalysis = {kind: "point", frame, channel, stokes, region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
+    const analysis: SingleAnalysis = {kind: "point", plane: planeToSend(frame, {channel, stokes}), region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
     const axisIndices = axisIndicesOf(frame);
     const masks = masksOf(frame);
+    const valueUnit = valueUnitOf(frame, polarization);
     const used = {fileId, regionId, channel, stokes: name, width, shape: scriptingShapeOf(region)};
     return new AnalysisJob(id, "spatialProfile", appStore, used, [analysis], ([{result}]) => {
         const profile = (result as CARTA.PointProfiles).profiles?.[0];
@@ -536,7 +543,7 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
             xUnit: unit ?? "",
             xType: isOffset ? "Offset" : "Distance",
             y: Array.from(values, value => finiteOrNull(value)),
-            yUnit: valueUnitOf(frame, polarization),
+            yUnit: valueUnit,
             width
         };
     });
@@ -594,8 +601,9 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
     const histogram = {coordinate: "z", isFixedNumBins: bins !== null, numBins: bins ?? -1, isFixedBounds: bounds !== null, minPix: bounds?.[0] ?? 0, maxPix: bounds?.[1] ?? 0};
     const axisIndices = axisIndicesOf(frame);
     const masks = masksOf(frame);
+    const valueUnit = valueUnitOf(frame, polarization);
     const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: scriptingShapeOf(region)};
-    return new AnalysisJob(id, "histogram", appStore, used, [{kind: "histogram", frame, channel, stokes, region, histogram}], ([{result}]) => {
+    return new AnalysisJob(id, "histogram", appStore, used, [{kind: "histogram", plane: planeToSend(frame, {channel, stokes}), region, histogram}], ([{result}]) => {
         const {binWidth, firstBinCenter, bins: counts, mean, stdDev} = result as CARTA.Histogram.$Properties;
         return {
             fileId,
@@ -610,7 +618,7 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
             bins: [...(counts ?? [])],
             mean: finiteOrNull(mean),
             stdDev: finiteOrNull(stdDev),
-            unit: valueUnitOf(frame, polarization)
+            unit: valueUnit
         };
     });
 }

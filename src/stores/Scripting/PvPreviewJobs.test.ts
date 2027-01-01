@@ -52,6 +52,7 @@ function createSession() {
             polarizations: [Polarizations.I, Polarizations.Q],
             requiredPolarization: Polarizations.I,
             chosen: {channel: 4, stokes: 0},
+            requested: {pixels: {}},
             isRequestingPV: false,
             isSpectralAxisNonlinear: false,
             getRegion: (regionId: number) => regions.get(regionId)
@@ -72,7 +73,7 @@ function createSession() {
                     this.previewFrame = null;
                 });
             }),
-            startPreview: rs.fn(function (this: {previewFrame: unknown; isPreviewUpdating: boolean; previewUpdateCount: number}, _frame: unknown, settings: Record<string, unknown>, _id: string, onFailure: (err: unknown) => void) {
+            startPreview: rs.fn(function (this: {previewFrame: unknown; isPreviewUpdating: boolean; previewUpdateCount: number}, settings: Record<string, unknown>, _id: string, onFailure: (err: unknown) => void) {
                 runInAction(() => (this.isPreviewUpdating = true));
                 return new Promise<boolean>(resolve => {
                     const end = (isShown: boolean) => {
@@ -152,7 +153,7 @@ describe("PV preview scripting", () => {
             previewRegionId: RECTANGLE_REGION,
             xyRebin: 2,
             zRebin: 3,
-            plane: {channel: 4, stokes: 1}
+            plane: {channel: 4, stokes: 1, pixels: {}}
         });
 
         requests[0].show();

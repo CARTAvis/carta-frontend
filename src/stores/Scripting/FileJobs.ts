@@ -4,7 +4,7 @@ import {makeObservable, observable, runInAction} from "mobx";
 import {RegionId} from "enums";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {type OwnedRegionShape} from "stores/ImageGeneration/ImageGenerationRequests";
+import type {OwnedRegionShape} from "stores/ImageGeneration/CalculationInput";
 import {regionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
 

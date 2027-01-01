@@ -1,17 +1,8 @@
 import {CARTA} from "carta-protobuf";
 
-import {
-    GetIntensityConversion,
-    MOMENT_TEXT,
-    NONLINEAR_SPECTRAL_AXIS_MESSAGE,
-    NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS,
-    type Point2D,
-    type WorkspaceImagePlane,
-    type WorkspaceMomentRequest,
-    type WorkspacePvRequest,
-    type WorkspaceRegionShape
-} from "models";
-import {type AxisPositions, type FrameStore, type ImageMask, type RegionStore} from "stores/Frame";
+import {GetIntensityConversion, MOMENT_TEXT, NONLINEAR_SPECTRAL_AXIS_MESSAGE, NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS, type Point2D, type WorkspaceMomentRequest, type WorkspacePvRequest, type WorkspaceRegionShape} from "models";
+import type {FrameStore, Plane, RegionStore} from "stores/Frame";
+import {type CalculationInput, type ChannelRange, type OwnedRegionShape, planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {regionShapeMessageOf, type ShapeInPixels, stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {isAstBadPoint, transformPoint} from "utilities/wcs/wcs";
 
@@ -34,7 +25,7 @@ export interface MomentImageRequest {
     /** 0 or a negative ID stands for the whole image. */
     regionId: number;
     /** The first and the last channel. */
-    spectralRange: {min: number; max: number};
+    spectralRange: ChannelRange;
     mask: CARTA.MomentMask;
     /** The pixel values of the mask */
     pixelRange: {min: number; max: number};
@@ -51,7 +42,7 @@ export interface PvImageRequest {
     regionId: number;
     width: number;
     /** The first and the last channel, or null for all channels. */
-    spectralRange?: {min: number; max: number} | null;
+    spectralRange?: ChannelRange | null;
     reverse: boolean;
     keep: boolean;
 }
@@ -181,7 +172,7 @@ export function pointsInImage(points: Point2D[], owner: FrameStore, source: Fram
  * @param regionShapeOwner - the image whose pixels `regionShape` is in. The spatial reference of
  *                           `source` by default, or `source` when it has none.
  */
-export function pvProblemOf(source: FrameStore, regionId: number, channelRange?: {min: number; max: number}, regionShape?: Pick<RegionStore, "regionType" | "controlPoints">, regionShapeOwner?: FrameStore): string | undefined {
+export function pvProblemOf(source: FrameStore, regionId: number, channelRange?: ChannelRange, regionShape?: Pick<RegionStore, "regionType" | "controlPoints">, regionShapeOwner?: FrameStore): string | undefined {
     if (source.isSpectralAxisNonlinear) {
         return NONLINEAR_SPECTRAL_AXIS_MESSAGE;
     }
@@ -266,34 +257,33 @@ export function pvMessageOf(settings: PvSettings, source: FrameStore, regionId: 
     };
 }
 
-/** The shape of a region, and the image whose pixels it is in. */
-export interface OwnedRegionShape {
-    shape: WorkspaceRegionShape;
-    owner: FrameStore;
-}
-
 /**
- * Returns the shape that a request of `frame` is made over: the given one, or that of the region `regionId` now.
+ * Returns the shape that a request of `frame` over the region `regionId` is made over now.
  * Returns nothing for an ID that is not a region of its own, such as the whole image.
  *
  * @throws When the session has no such region.
  */
-export function requestShapeOf(frame: FrameStore, regionId: number, options: Pick<ImageRequestOptions, "regionShape" | "regionShapeOwner"> = {}): OwnedRegionShape | undefined {
-    const shape = options.regionShape ?? regionShapeOf(frame, regionId);
+export function requestShapeOf(frame: FrameStore, regionId: number): OwnedRegionShape | undefined {
+    const shape = regionShapeOf(frame, regionId);
     if (!shape) {
         if (regionId > 0) {
             throw new Error(`The image has no region ${regionId}`);
         }
         return undefined;
     }
-    return {shape, owner: options.regionShapeOwner ?? frame.spatialReference ?? frame};
+    return {shape, owner: frame.spatialReference ?? frame};
+}
+
+/** Returns what a request reads that is sent now. What is not given is that of the image and the region as they are now. */
+export function calculationInputOf(frame: FrameStore, regionId: number, {plane, channels, region}: Partial<CalculationInput> = {}): CalculationInput {
+    return {plane: plane ?? planeToSend(frame), channels, region: region ?? requestShapeOf(frame, regionId)};
 }
 
 /**
  * Returns the ranges of the mask of a moment request in the unit of the image: one for all channels, or one for each channel when the factor
  * of the units depends on the channel, such as that from K to Jy/beam.
  */
-function maskRangesOf({mask, pixelRange: {min, max}, pixelRangeUnit, spectralRange}: MomentImageRequest, frame: FrameStore, stokes: number | undefined): CARTA.DoubleBounds.$Properties[] {
+function maskRangesOf({mask, pixelRange: {min, max}, pixelRangeUnit, spectralRange}: MomentImageRequest, {stokes, pixels: {frame}}: Plane): CARTA.DoubleBounds.$Properties[] {
     if (mask === CARTA.MomentMask.None) {
         return [];
     }
@@ -306,32 +296,33 @@ function maskRangesOf({mask, pixelRange: {min, max}, pixelRangeUnit, spectralRan
     return ranges.every(range => range.min === ranges[0].min && range.max === ranges[0].max) ? ranges.slice(0, 1) : ranges;
 }
 
-function selectionOf(frame: FrameStore, channels: {min: number; max: number} | null | undefined, plane: WorkspaceImagePlane | undefined, region: OwnedRegionShape | undefined): CARTA.ImageSelection.$Properties {
+function selectionOf({plane, channels, region}: CalculationInput): CARTA.ImageSelection.$Properties {
+    const {frame} = plane.pixels;
     return {
         fileId: frame.frameInfo.fileId,
         ...(channels ? {channels: {min: channels.min, max: channels.max}} : {}),
-        stokes: stokesSelectionOf(frame, plane?.stokes),
+        stokes: stokesSelectionOf(frame, plane.stokes),
         ...(region ? {region: regionShapeMessageOf(region.shape, region.owner)} : {})
     };
 }
 
 /** Returns the message for a moment request. `newFileId` reserves the file ID of a new image. */
-export function momentCalculationOf(request: MomentImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.MomentCalculation.$Properties {
+export function momentCalculationOf(request: MomentImageRequest, input: CalculationInput, newFileId: () => number): CARTA.MomentCalculation.$Properties {
     return {
-        selection: selectionOf(frame, request.spectralRange, plane, region),
+        selection: selectionOf(input),
         outputs: request.moments.map(moment => ({moment, fileId: newFileId()})),
         axis: CARTA.MomentAxis.SPECTRAL,
         mask: request.mask,
-        pixelRanges: maskRangesOf(request, frame, plane?.stokes),
+        pixelRanges: maskRangesOf(request, input.plane),
         ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
         keep: request.keep
     };
 }
 
 /** Returns the message for a PV request. `newFileId` reserves the file ID of the new image. */
-export function pvCalculationOf(request: PvImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.PvCalculation.$Properties {
+export function pvCalculationOf(request: PvImageRequest, input: CalculationInput, newFileId: () => number): CARTA.PvCalculation.$Properties {
     return {
-        selection: selectionOf(frame, request.spectralRange, plane, region),
+        selection: selectionOf(input),
         width: request.width,
         reverse: request.reverse,
         keep: request.keep,
@@ -344,13 +335,13 @@ export interface PvPreviewSettings {
     regionId: number;
     width: number;
     /** The first and the last channel, or null for all channels. */
-    spectralRange: {min: number; max: number} | null;
+    spectralRange: ChannelRange | null;
     reverse: boolean;
     /** The rectangle that the small cube covers. A negative ID is the whole image. */
     previewRegionId: number;
     xyRebin: number;
     zRebin: number;
-    plane?: WorkspaceImagePlane;
+    plane: Plane;
 }
 
 /**
@@ -358,14 +349,16 @@ export interface PvPreviewSettings {
  *
  * @throws When the session has no such line or rectangle.
  */
-export function pvPreviewRequestOf(settings: PvPreviewSettings, frame: FrameStore, previewId: number, compressionQuality: number): CARTA.PvPreviewRequest.$Properties {
+export function pvPreviewRequestOf(settings: PvPreviewSettings, previewId: number, compressionQuality: number): CARTA.PvPreviewRequest.$Properties {
+    const {plane} = settings;
+    const {frame} = plane.pixels;
     const line = requestShapeOf(frame, settings.regionId);
     if (!line) {
         throw new Error("The PV preview has no line");
     }
     return {
         previewId,
-        cube: selectionOf(frame, settings.spectralRange, settings.plane, requestShapeOf(frame, settings.previewRegionId)),
+        cube: selectionOf({plane, channels: settings.spectralRange ?? undefined, region: requestShapeOf(frame, settings.previewRegionId)}),
         rebinXy: settings.xyRebin,
         rebinZ: settings.zRebin,
         line: regionShapeMessageOf(line.shape, line.owner),
@@ -378,13 +371,14 @@ export function pvPreviewRequestOf(settings: PvPreviewSettings, frame: FrameStor
 }
 
 /** Returns the message for an image fitting. `newFileId` reserves the file ID of a new image. */
-export function fittingCalculationOf(request: FittingImageRequest, frame: FrameStore, region: OwnedRegionShape | undefined, plane: WorkspaceImagePlane | undefined, newFileId: () => number): CARTA.FittingCalculation.$Properties {
+export function fittingCalculationOf(request: FittingImageRequest, {plane, region}: CalculationInput, newFileId: () => number): CARTA.FittingCalculation.$Properties {
     const {fovInfo} = request;
+    const {frame} = plane.pixels;
     // The field of view is in the pixels of the image itself, also when the image is matched to another one.
     const fov = request.regionId === 0 && fovInfo ? regionShapeMessageOf(fovInfo) : undefined;
     const shape = fov ?? (region && regionShapeMessageOf(region.shape, region.owner));
     return {
-        plane: {fileId: frame.frameInfo.fileId, channel: plane?.channel ?? frame.chosen.channel, stokes: stokesSelectionOf(frame, plane?.stokes)},
+        plane: {fileId: frame.frameInfo.fileId, channel: plane.channel, stokes: stokesSelectionOf(frame, plane.stokes)},
         ...(shape ? {region: shape} : {}),
         initialValues: request.initialValues,
         fixedParams: request.fixedParams,
@@ -410,22 +404,10 @@ export interface ImageRequestOptions {
      */
     shouldThrow?: boolean;
     /**
-     * The shape of the region of the request, in place of the shape that the region has now. A workspace
-     * restore makes an image over the shape that its region had when the image was made.
+     * What to make the images from, in place of what the image and the region are now. A workspace restore makes an image with the plane, the
+     * masks and the shape of the region that it was made with before.
      */
-    regionShape?: WorkspaceRegionShape;
-    /** The image that the region of `regionShape` belongs to, in whose pixels the shape is. */
-    regionShapeOwner?: FrameStore;
-    /**
-     * The plane that the made images record. When it is left out, the images record the plane that
-     * the source shows when the request is sent. A workspace restore passes the saved plane, or null
-     * when the saved request has none.
-     */
-    plane?: WorkspaceImagePlane | null;
-    /** The masks of the image to make the images with, in place of those that it has now. */
-    masks?: readonly ImageMask[];
-    /** The places on the other axes to make the images at, in place of those that it has now. */
-    axisPositions?: AxisPositions;
+    input?: Partial<CalculationInput>;
     /** Called with the answer of the backend, also when the images are not wanted any more. */
     onAnswer?: (answer: CARTA.MomentCalculationAck.$Properties | CARTA.PvCalculationAck.$Properties) => void;
 }
@@ -436,17 +418,6 @@ export class ImageRequestCancelledError extends Error {
         super("The request was cancelled");
         this.name = "ImageRequestCancelledError";
     }
-}
-
-/**
- * Returns the plane that images made by a request record: the given plane, none for null, or the
- * plane that the source shows now when it is left out.
- */
-export function requestPlaneOf(frame: FrameStore | null | undefined, plane?: WorkspaceImagePlane | null): WorkspaceImagePlane | undefined {
-    if (plane !== undefined) {
-        return plane ?? undefined;
-    }
-    return frame ? {channel: frame.chosen.channel, stokes: frame.chosen.stokes} : undefined;
 }
 
 /**

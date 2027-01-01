@@ -7,7 +7,7 @@ import {COMPUTED_POLARIZATIONS, FULL_POLARIZATIONS} from "models";
 import {RequestError, type StreamedMessage, TelemetryService} from "services";
 import {type AppStore, SpatialProfileStore, SpectralProfileStore} from "stores";
 import {type FrameStore, type Pixels, type RegionStore} from "stores/Frame";
-import {type OwnedRegionShape} from "stores/ImageGeneration/ImageGenerationRequests";
+import type {CalculationInput, OwnedRegionShape} from "stores/ImageGeneration/CalculationInput";
 import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {
@@ -129,16 +129,8 @@ interface SentRequest {
 }
 
 /** One calculation of one plane, or of a spectrum, that no widget shows */
-export interface SingleAnalysis {
+export interface SingleAnalysis extends CalculationInput {
     kind: AnalysisKind;
-    frame: FrameStore;
-    /** Not used for spectra */
-    channel: number;
-    stokes: number;
-    /** Undefined for the whole image */
-    region?: OwnedRegionShape;
-    /** Only for spectra. The first and the last channel. Undefined for all channels */
-    channels?: {min: number; max: number};
     /** Only for histograms */
     histogram?: HistogramConfig;
     /** Only for a point or a line */
@@ -335,10 +327,12 @@ export class RegionAnalysisStore {
      * @returns the result, and a function that stops the calculation. The promise is rejected with a `RequestError`. It does not end
      * after the image is closed or the connection is lost, so the caller has to follow both.
      */
-    calculate({kind, frame, channel, stokes, region, channels, histogram, profiles}: SingleAnalysis, onProgress?: (progress: number) => void): {result: Promise<SingleResult>; cancel: () => void} {
+    calculate({kind, plane, region, channels, histogram, profiles}: SingleAnalysis, onProgress?: (progress: number) => void): {result: Promise<SingleResult>; cancel: () => void} {
+        const {channel, stokes, pixels} = plane;
+        const {frame} = pixels;
         const shape = region ? this.placeShape(frame, region.shape, region.owner) : this.shapeOf(frame);
         const isPart = channels && (channels.min > 0 || channels.max < frame.frameInfo.fileInfoExtended.depth - 1);
-        const wish: AnalysisWish = {kind, frame, pixels: frame.requested.pixels, regionId: RegionId.NONE, shape, stokes, isFollowingStokes: false, coordinate: "", histogram, profiles};
+        const wish: AnalysisWish = {kind, frame, pixels, regionId: RegionId.NONE, shape, stokes, isFollowingStokes: false, coordinate: "", histogram, profiles};
         // A part of a complete spectrum needs no request.
         const known = this.findResult(wish, channel);
         if (known) {

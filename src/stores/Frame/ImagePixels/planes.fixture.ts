@@ -1,5 +1,7 @@
 import type {CARTA} from "carta-protobuf";
 
+import type {CalculationInput} from "stores/ImageGeneration/CalculationInput";
+
 import {openedPositionsOf, type PlaceAxes, placeAxesOf} from "../AxisPlaces/axisPositions";
 import type {FrameStore} from "../FrameStore";
 
@@ -37,4 +39,11 @@ export function withPlanes<T extends object>(image: T, {channel = 0, stokes = 0,
         isChangingPixels: {get: () => frame.chosen.pixels !== frame.backendPixels, configurable: true},
         axesWithPlaces: {value: placeAxesOf(description), configurable: true, enumerable: true}
     });
+}
+
+/** Returns what a saved request of a test was made from. What is not given is that of the image now. */
+export function inputOf(source: object, {channel, stokes, masks, axisPositions, channels, region}: Omit<FakePlaneSettings, "description"> & Omit<CalculationInput, "plane"> = {}): CalculationInput {
+    const {chosen} = source as Partial<FakePlanes>;
+    const pixels = {frame: source, masks: masks ?? chosen?.pixels.masks ?? [], axisPositions: axisPositions ?? chosen?.pixels.axisPositions ?? new Map()} as unknown as Pixels;
+    return {plane: {channel: channel ?? chosen?.channel ?? 0, stokes: stokes ?? chosen?.stokes ?? 0, pixels}, channels, region};
 }

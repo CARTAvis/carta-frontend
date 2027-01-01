@@ -53,7 +53,6 @@ import {
     type WorkspaceHipsQuery,
     type WorkspaceHipsRequest,
     type WorkspaceIdReader,
-    type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
     type WorkspaceOverlayPlacement,
@@ -93,9 +92,11 @@ import {
     type OverlayBeamStore,
     type OverlayScaleBarStore,
     pixelsOf,
+    planeNumbersOf,
     RegionStore,
     SCALE_BAR_SETTING_RULES
 } from "stores/Frame";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {type FittingImageRequest, type ImageRequestOptions, isRegionShape, momentMessageOf, momentProblemOf, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {formatSize, getFieldOfViewScale, isSameSize, isValidImageViewSize, waitForStableSize} from "stores/Workspace/WorkspaceFieldOfView";
@@ -2228,10 +2229,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const regionId = restoredRegionId ?? savedRegionId ?? RegionId.NONE;
         const optionsOf = (waiting: {isSkipped: boolean}): ImageRequestOptions => ({
             isStillWanted: () => !waiting.isSkipped && this.isCurrent,
-            regionShape: region?.shape,
-            regionShapeOwner: region?.owner,
-            plane: WorkspaceRestorer.savedPlaneOf(request),
-            ...pixelsOf(generated, source)
+            input: {plane: planeToSend(source, {...planeNumbersOf(request.plane), ...pixelsOf(generated, source)}), region}
         });
         const {images} = generated;
 
@@ -2355,20 +2353,6 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * Returns the request that a saved image fitting makes, or nothing when this version cannot make
      * it. The request makes only the model and residual images that the workspace saves.
      */
-    /**
-     * Returns the plane that a saved request records, for the images that a restore makes again to
-     * record in turn. Returns null when the request has none or its plane is not valid, so that the
-     * images do not record the plane that the source shows during the restore.
-     */
-    static savedPlaneOf(request: {plane?: unknown}): WorkspaceImagePlane | null {
-        const plane = request.plane as Partial<WorkspaceImagePlane> | undefined;
-        // The Stokes index of a computed polarization is not one of the Stokes of the image, so any integer is kept.
-        if (plane && Number.isInteger(plane.channel) && plane.channel! >= 0 && Number.isInteger(plane.stokes)) {
-            return {channel: plane.channel!, stokes: plane.stokes!};
-        }
-        return null;
-    }
-
     private static fittingMessageOf(request: WorkspaceFittingRequest, source: FrameStore, regionId: number, images: WorkspaceGeneratedFile[]): FittingImageRequest | undefined {
         const {components, fixedParams, fov} = request;
         const isNumber = (value: unknown): value is number => typeof value === "number" && isFinite(value);

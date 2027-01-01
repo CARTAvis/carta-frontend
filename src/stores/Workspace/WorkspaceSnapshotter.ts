@@ -28,8 +28,9 @@ import {
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
-import {CURSOR_REGION_ID, type FrameStore, imageContentsOf, type ImageGenerationRequest, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore, savedMasksOf, savedPixelsOf, savedPositionsOf} from "stores/Frame";
+import {CURSOR_REGION_ID, type FrameStore, imageContentsOf, type ImageGenerationRequest, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore, savedMasksOf, savedPixelsOf, savedPlaneOf, savedPositionsOf} from "stores/Frame";
 import {regionNumberOf} from "stores/Frame/Region/RegionIds";
+import type {CalculationInput} from "stores/ImageGeneration/CalculationInput";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -336,7 +337,7 @@ export class WorkspaceSnapshotter {
             if (!request || request.type === "hips") {
                 return;
             }
-            for (const image of [request.source, request.regionShapeOwner]) {
+            for (const image of [request.input.plane.pixels.frame, request.input.region?.owner]) {
                 if (image && !this.appStore.frames.includes(image) && !this.closedImageIds.has(image)) {
                     this.closedImageIds.set(image, nextId++);
                     visit(image);
@@ -361,18 +362,15 @@ export class WorkspaceSnapshotter {
         if (request.type === "moment" && frames.some(frame => frame.generation?.moment === undefined) && frames.length !== request.moments.length) {
             return {reason: "momentsNotTold"};
         }
-        const source = request.source;
-        // The image that the shape of the region is in. It is saved before the request, so that a
-        // restore can make the region on it again.
-        const shapeOwner = "regionShapeOwner" in request ? request.regionShapeOwner : undefined;
+        const {plane, region} = request.input;
+        const source = plane.pixels.frame;
         // A request that kept the shape of its region is made again over that shape, also when the
         // region was changed or deleted.
-        const hasShape = "regionShape" in request && !!request.regionShape && !!shapeOwner;
         // Otherwise use the region of the image that the source is shown with. When the source is matched
         // to another image, the region belongs to that image. A request over the whole image has no
         // region, so it does not need that image. Then a moment image can be the spatial reference
         // of its own source.
-        const regionOwner = hasShape ? shapeOwner : request.regionId > RegionId.CURSOR ? (source.spatialReference ?? source) : source;
+        const regionOwner = region ? region.owner : request.regionId > RegionId.CURSOR ? (source.spatialReference ?? source) : source;
         for (const image of [source, regionOwner]) {
             if (image.frameInfo.generated && !this.savedGeneratedImages.has(image)) {
                 return {reason: image === source ? "sourceNotSaved" : "referenceNotSaved", isWaiting: !!image.generation};
@@ -384,7 +382,7 @@ export class WorkspaceSnapshotter {
         if (this.imageIdOf(regionOwner) === undefined) {
             return {reason: "referenceNotSaved"};
         }
-        if (request.regionId > RegionId.CURSOR && !hasShape && !source.regionSet?.regions.some(region => region.regionId === request.regionId && !region.isTemporary)) {
+        if (request.regionId > RegionId.CURSOR && !region && !source.regionSet?.regions.some(other => other.regionId === request.regionId && !other.isTemporary)) {
             return {reason: "regionDeleted"};
         }
         return undefined;
@@ -400,11 +398,11 @@ export class WorkspaceSnapshotter {
     private static describeRequest(request: ImageGenerationRequest): string {
         switch (request.type) {
             case "moment":
-                return `the moment images of ${request.source.frameInfo.fileInfo.name}`;
+                return `the moment images of ${request.input.plane.pixels.frame.frameInfo.fileInfo.name}`;
             case "pv":
-                return `the PV image of ${request.source.frameInfo.fileInfo.name}`;
+                return `the PV image of ${request.input.plane.pixels.frame.frameInfo.fileInfo.name}`;
             case "fitting":
-                return `the image fitting images of ${request.source.frameInfo.fileInfo.name}`;
+                return `the image fitting images of ${request.input.plane.pixels.frame.frameInfo.fileInfo.name}`;
             default:
                 return `the HiPS image of ${request.query.hips}`;
         }
@@ -734,9 +732,10 @@ export class WorkspaceSnapshotter {
             return {};
         }
         // A closed generated image is saved without its masks and places.
-        const {source} = request;
+        const {pixels} = request.input.plane;
+        const source = pixels.frame;
         const isBare = this.closedImageIds.has(source) && source.frameInfo.generated;
-        return savedPixelsOf(request, isBare ? {masks: [], axisPositions: new Map(Array.from(source.axesWithPlaces.keys(), axis => [axis, 0]))} : source.chosen.pixels);
+        return savedPixelsOf(pixels, isBare ? {masks: [], axisPositions: new Map(Array.from(source.axesWithPlaces.keys(), axis => [axis, 0]))} : source.chosen.pixels);
     }
 
     /** Returns a request as the workspace saves it, with its image and region named by their workspace IDs. */
@@ -757,7 +756,7 @@ export class WorkspaceSnapshotter {
                 rotationAngle: query.rotationAngle ?? 0
             };
         }
-        const sourceImageId = this.imageIdOf(request.source);
+        const sourceImageId = this.imageIdOf(request.input.plane.pixels.frame);
         if (sourceImageId === undefined) {
             return undefined;
         }
@@ -767,14 +766,13 @@ export class WorkspaceSnapshotter {
                 sourceImageId,
                 regionId: request.regionId,
                 width: request.width,
-                channelRange: request.channelRange && {...request.channelRange},
+                channelRange: request.input.channels && {...request.input.channels},
                 reverse: request.reverse,
-                ...this.regionShapeFieldOf(request),
-                ...WorkspaceSnapshotter.planeFieldOf(request)
+                ...this.inputFieldsOf(request.input)
             };
         }
         if (request.type === "fitting") {
-            return {...WorkspaceSnapshotter.workspaceFittingRequestOf(request, sourceImageId), ...this.regionShapeFieldOf(request), ...WorkspaceSnapshotter.planeFieldOf(request)};
+            return {...WorkspaceSnapshotter.workspaceFittingRequestOf(request, sourceImageId), ...this.inputFieldsOf(request.input)};
         }
         // Save only the moments whose images are still shown. The other images were closed.
         const moments = frames.map(frame => frame.generation?.moment);
@@ -783,29 +781,25 @@ export class WorkspaceSnapshotter {
             sourceImageId,
             regionId: request.regionId,
             moments: moments.every(moment => moment !== undefined) ? (moments as CARTA.Moment[]) : [...request.moments],
-            channelRange: {...request.channelRange},
+            channelRange: {...request.input.channels},
             mask: request.mask,
             pixelRange: {...request.pixelRange},
             ...(request.pixelRangeUnit ? {pixelRangeUnit: request.pixelRangeUnit} : {}),
             ...(request.restFreq !== undefined && isFinite(request.restFreq) ? {restFreq: request.restFreq} : {}),
-            ...this.regionShapeFieldOf(request),
-            ...WorkspaceSnapshotter.planeFieldOf(request)
+            ...this.inputFieldsOf(request.input)
         };
     }
 
-    /** Returns the plane of a request as the workspace saves it, or no field when the request has none. */
-    private static planeFieldOf(request: {plane?: WorkspaceImagePlane}): {plane?: WorkspaceImagePlane} {
-        return request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {};
-    }
-
     /**
-     * Returns the shape of the region of a request as the workspace saves it, with the image that the
-     * region belonged to. Returns no field when the request has no shape, or when that image is not saved.
+     * Returns the plane and the shape of the region of a request as the workspace saves them. Leaves out the shape for the whole image, and
+     * when the image that the region belonged to is not saved.
      */
-    private regionShapeFieldOf(request: {regionShape?: WorkspaceRegionShape; regionShapeOwner?: FrameStore}): {regionShape?: WorkspaceRegionShape} {
-        const shape = request.regionShape;
-        const imageId = request.regionShapeOwner ? this.imageIdOf(request.regionShapeOwner) : undefined;
-        return shape && imageId !== undefined ? {regionShape: {regionType: shape.regionType, controlPoints: shape.controlPoints.map(({x, y}) => ({x, y})), rotation: shape.rotation, imageId}} : {};
+    private inputFieldsOf({plane, region}: CalculationInput): {plane: WorkspaceImagePlane; regionShape?: WorkspaceRegionShape} {
+        const imageId = region && this.imageIdOf(region.owner);
+        return {
+            plane: savedPlaneOf(plane),
+            ...(region && imageId !== undefined ? {regionShape: {regionType: region.shape.regionType, controlPoints: region.shape.controlPoints.map(({x, y}) => ({x, y})), rotation: region.shape.rotation, imageId}} : {})
+        };
     }
 
     /**

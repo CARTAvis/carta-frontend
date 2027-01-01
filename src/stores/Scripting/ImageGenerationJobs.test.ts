@@ -225,7 +225,7 @@ describe("ImageGenerationJobs", () => {
             const {id, settings} = await store.startMoments(1, {moments: [CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM, CARTA.Moment.MAX_OF_THE_SPECTRUM], stokes: "Q"});
             expect(settings).toMatchObject({stokes: "Q"});
             const options = appStore.requestMoment.mock.calls[0][2];
-            expect(options.plane).toEqual({channel: 4, stokes: 1});
+            expect(options.input.plane).toMatchObject({channel: 4, stokes: 1});
             options.onAnswer?.({
                 outcome: {notes: ["The rest frequency is not known."]},
                 images: [

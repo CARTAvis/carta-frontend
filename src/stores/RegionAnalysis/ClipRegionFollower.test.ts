@@ -27,6 +27,8 @@ function createSession() {
             polarizations: [],
             shown: undefined,
             shownStokes: 0,
+            chosen: {},
+            requested: {pixels: PIXELS},
             get shownChannel() {
                 return (this as any).shown?.channel ?? 2;
             },

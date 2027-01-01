@@ -5,6 +5,7 @@ import {type ClipRule, ConnectionStatus, FrameScaling, type SpectralSystem, Spec
 import {type Point2D, SPECTRAL_DEFAULT_UNIT} from "models";
 import {type AppStore, ChannelMapStore} from "stores";
 import {type FrameStore, RenderConfigStore} from "stores/Frame";
+import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {hasPixels} from "stores/RegionAnalysis/ClipRegionFollower";
 import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
@@ -207,7 +208,7 @@ async function histogramOfRegion(appStore: AppStore, frame: FrameStore, regionId
     const {shownChannel: channel, shownStokes: stokes} = frame;
     let values: CARTA.Histogram.$Properties;
     let disposeWatch = () => {};
-    const {result, cancel} = appStore.regionAnalyses.calculate({kind: "histogram", frame, channel, stokes, region: requestShapeOf(frame, regionId), histogram: DEFAULT_HISTOGRAM});
+    const {result, cancel} = appStore.regionAnalyses.calculate({kind: "histogram", plane: planeToSend(frame, {channel, stokes}), region: requestShapeOf(frame, regionId), histogram: DEFAULT_HISTOGRAM});
     try {
         const lost = new Promise<never>((_, reject) => {
             disposeWatch = watchImage(appStore, frame, (reason, message) => reject(new ScriptingError(reason, message)));
