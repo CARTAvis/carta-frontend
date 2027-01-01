@@ -6,7 +6,7 @@ import {AnimationMode, ConnectionStatus, RegionId} from "enums";
 import {COMPUTED_POLARIZATIONS, FULL_POLARIZATIONS} from "models";
 import {RequestError, type StreamedMessage, TelemetryService} from "services";
 import {type AppStore, SpatialProfileStore, SpectralProfileStore} from "stores";
-import {type FrameStore, type RegionStore} from "stores/Frame";
+import {type FrameStore, type Pixels, type RegionStore} from "stores/Frame";
 import {type OwnedRegionShape} from "stores/ImageGeneration/ImageGenerationRequests";
 import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
@@ -41,8 +41,8 @@ import {DEFAULT_HISTOGRAM, type HistogramConfig, type SpatialConfig} from "./Reg
 interface PlaneOfResult {
     channel: number;
     stokes: number;
-    /** `FrameStore.pixelsKey` when the result came */
-    pixelsKey: string;
+    /** What the backend had when the result came */
+    pixels: Pixels;
 }
 
 /** The statistics of a region that the widgets show, and the plane that they are of */
@@ -815,13 +815,13 @@ export class RegionAnalysisStore {
     }
 
     private show(wish: AnalysisWish, result: AnalysisResult, stokes: number, channel: number) {
-        const {pixelsKey} = wish.frame;
+        const {backendPixels: pixels} = wish.frame;
         switch (wish.kind) {
             case "statistics":
-                this.showStatistics(wish, {basic: {channel, pixelsKey, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
+                this.showStatistics(wish, {basic: {channel, pixels, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
                 break;
             case "quantiles":
-                this.showStatistics(wish, {quantiles: {channel, pixelsKey, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
+                this.showStatistics(wish, {quantiles: {channel, pixels, shapeKey: wish.shape.key, values: result as QuantileValues}}, stokes);
                 break;
             case "spectrum":
                 this.showSpectrum(wish, type => basicSpectrum(type, result as SpectralValues, isAngle(wish.frame, stokes)));
@@ -830,7 +830,7 @@ export class RegionAnalysisStore {
                 this.showSpectrum(wish, type => quantileSpectrum(type, result as SpectralQuantileValues));
                 break;
             case "histogram":
-                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixelsKey, histogram: result as CARTA.Histogram.$Properties});
+                this.showHistogram(wish.frame.frameInfo.fileId, wish.regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixels, histogram: result as CARTA.Histogram.$Properties});
                 break;
             case "point":
                 this.showPoint(wish, result as CARTA.PointProfiles, stokes, channel);
@@ -861,7 +861,7 @@ export class RegionAnalysisStore {
             }
         }
         // The quantiles need longer. Those of another plane or region are not shown next to the others, except while the user moves it.
-        if (quantiles && (!basic || (quantiles.channel === basic.channel && quantiles.pixelsKey === basic.pixelsKey && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
+        if (quantiles && (!basic || (quantiles.channel === basic.channel && quantiles.pixels === basic.pixels && (quantiles.shapeKey === basic.shapeKey || region?.isEditing)))) {
             QUANTILE_TYPES.forEach(statsType => statistics.push({statsType, value: quantileStatistic(statsType, quantiles.values)}));
         }
         nestedMap(nestedMap(this.appStore.regionStats, fileId), regionId).set(stokes, {channel: (basic ?? quantiles)?.channel ?? 0, stokes, statistics});
@@ -979,7 +979,7 @@ export class RegionAnalysisStore {
                 break;
             case "histogram":
                 // Without an entry, the widget would keep the last plot.
-                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixelsKey: frame.pixelsKey, histogram: {bins: []}});
+                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixels: frame.backendPixels, histogram: {bins: []}});
                 break;
             case "spectrum":
             case "quantileSpectrum":

@@ -7,6 +7,7 @@ export * from "./FrameStore";
 export * from "./imageContents";
 export * from "./ImageMask/imageMask";
 export * from "./imageOverlayRules";
+export * from "./ImagePixels/imagePixels";
 export * from "./MapLines/MapLines";
 export * from "./OverlayBeamStore/OverlayBeamStore";
 export * from "./OverlayScaleBarStore/OverlayScaleBarStore";

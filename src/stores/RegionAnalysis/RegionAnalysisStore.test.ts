@@ -44,7 +44,7 @@ function makeFrame(fileId: number, regions: ReturnType<typeof makeRegion>[], set
         requiredStokes: 0,
         spatialReference: null as unknown,
         cursorRegion,
-        pixelsKey: "0|",
+        backendPixels: {tag: 1},
         getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
         setCursorValue: rs.fn(),
         renderConfig: {isUsingCubeHistogram: true, isUsingCubeHistogramContours: false, updateCubeHistogram: rs.fn(), setCubeHistogramProgress: rs.fn(), failCubeHistogram: rs.fn()},
@@ -449,7 +449,7 @@ describe("RegionAnalysisStore", () => {
             answer(2, {quantiles: {median: 10}});
             expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([10, 10]);
             // Another mask or another time
-            frame.pixelsKey = "1|";
+            frame.backendPixels = {tag: 2};
             store.forgetPixelResults(frame as never);
             answer(1, {statistics: {...STATISTICS, validPixelCount: 1, sum: 1}});
             expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([1, undefined]);

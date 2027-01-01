@@ -49,7 +49,23 @@ import {
 import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TILE_SIZE, TileService} from "services";
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {axesNameOf, axisLabelOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
-import {AxisPlaces, type AxisPositions, ColorbarStore, ContourConfigStore, ContourStore, type RegionStore, RenderConfigStore, RestFreqStore, VectorOverlayConfigStore, VectorOverlayStore} from "stores/Frame";
+import {
+    AxisPlaces,
+    type AxisPositions,
+    ColorbarStore,
+    ContourConfigStore,
+    ContourStore,
+    isSamePlane,
+    type Pixels,
+    PixelsOfImage,
+    type Plane,
+    type PlaneNumbers,
+    type RegionStore,
+    RenderConfigStore,
+    RestFreqStore,
+    VectorOverlayConfigStore,
+    VectorOverlayStore
+} from "stores/Frame";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {type PvGeneratorWidgetStore} from "stores/Widgets";
 import {
@@ -229,27 +245,10 @@ export const PREVIEW_NO_VALUE = Math.fround(-3.402823466e38);
 export type ZoomAxis = "x" | "y";
 type BeamProperties = {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; beamAreaPixels: number; beamArea: number; overlayBeamSettings: OverlayBeamStore};
 
-/** A plane by its channel and its Stokes */
-export interface PlaneNumbers {
-    readonly channel: number;
-    /** The index in the file, or the type of a computed polarization */
-    readonly stokes: number;
-}
-
-/** A plane with the pixels that it was read or calculated from */
-interface PlaneOfPixels extends PlaneNumbers {
-    /** `FrameStore.pixelsKey` at that time. With another one now, the plane has to arrive again. */
-    readonly pixelsKey: string;
-}
-
 /** A plane whose picture and histogram are on the screen. */
-export interface ShownPlane extends PlaneOfPixels {
+export interface ShownPlane extends Plane {
     /** Undefined if the plane could not be read */
     readonly histogram: HistogramWithQuartiles | undefined;
-}
-
-function isSamePlane(a: PlaneOfPixels, b: PlaneOfPixels): boolean {
-    return a.channel === b.channel && a.stokes === b.stokes && a.pixelsKey === b.pixelsKey;
 }
 
 /** The units of the polarizations that do not have that of the image */
@@ -355,15 +354,15 @@ export class FrameStore {
      */
     @observable offsetCenter: Point2D | undefined = undefined;
     @observable cursorInfo: CursorInfo | undefined = undefined;
-    @observable cursorValue: (PlaneOfPixels & {position: Point2D; value: number}) | undefined = undefined;
+    @observable cursorValue: (Plane & {position: Point2D; value: number}) | undefined = undefined;
     @observable isCursorMoving: boolean = false;
     @observable zoomLevel: number = 1;
     @observable axisZoomLevel: Point2D = {x: 1, y: 1};
     @observable zoomAxis: ZoomAxis = "x";
     /** The plane that the backend was asked for last. It is on the screen when `shown` has it too. */
     @observable.ref requested: PlaneNumbers = {channel: 0, stokes: 0};
-    /** Counts the changes of the file and of the masks. */
-    @observable private pixelsVersion: number = 0;
+    /** The pixels of the file as it is now, with the masks that the image has now */
+    @observable.ref private pixelsOfFile = new PixelsOfImage(this);
     /** What is on the screen. Undefined until the first plane of the image arrives. Each change makes a new object. */
     @observable.ref shown: ShownPlane | undefined = undefined;
     @observable requiredStokes: number = 0;
@@ -799,12 +798,9 @@ export class FrameStore {
         this.masks = masks;
     };
 
-    /**
-     * Says which pixels the image has: of which version of its file, with which masks, and at which places on its other axes. A result
-     * that has another key, channel or Stokes is not of the plane that the image has now.
-     */
-    @computed get pixelsKey(): string {
-        return `${this.pixelsVersion}|${this.axisPlaces.placeKey}`;
+    /** The pixels that the backend has now. What comes from it is of these. */
+    @computed get backendPixels(): Pixels {
+        return this.pixelsOfFile.of({masks: this.masks, axisPositions: this.axisPlaces.shown});
     }
 
     /** Whether the beams belong to channels. Each channel of the channel map then shows its own. */
@@ -1693,7 +1689,7 @@ export class FrameStore {
         const pixel = round2D(this.isPreview && this.previewCursorValue ? this.previewCursorValue?.position : this.cursorValue.position);
         // The center of an image with an even size is between two pixels. The position in a matched image has rounding errors there.
         const halfPixel = 0.5 + 1e-6;
-        const shown = this.shown ?? {channel: this.requiredChannel, stokes: this.requiredStokes, pixelsKey: this.pixelsKey};
+        const shown = this.shown ?? {channel: this.requiredChannel, stokes: this.requiredStokes, pixels: this.backendPixels};
         return isSamePlane(this.cursorValue, shown) && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
     }
 
@@ -1890,12 +1886,12 @@ export class FrameStore {
      * @param plane - The plane. It has no `histogram` if only more tiles of the shown plane have arrived, and if the plane could not be read.
      */
     @action show({channel, stokes, histogram, hasFailed, isPartial}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean; isPartial?: boolean}) {
-        const {shown, renderConfig, pixelsKey} = this;
-        const plane = {channel, stokes, pixelsKey};
+        const {shown, renderConfig, backendPixels: pixels} = this;
+        const plane = {channel, stokes, pixels};
         this.request(plane);
         renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));
         // Tiles of the new pixels can come before their histogram. After a failure it may not come at all.
-        const isWaiting = !isPartial && shown?.channel === channel && shown.stokes === stokes && shown.pixelsKey !== pixelsKey;
+        const isWaiting = !isPartial && shown?.channel === channel && shown.stokes === stokes && shown.pixels !== pixels;
         if (histogram || hasFailed || !(shown && (isSamePlane(shown, plane) || isWaiting))) {
             this.shown = {...plane, histogram};
             renderConfig.applyChannelHistogram();
@@ -1922,7 +1918,7 @@ export class FrameStore {
     /** Whether the plane that was chosen last is on the screen: its channel, its Stokes and its places on the other axes. It is there too if it could not be read. */
     @computed get isChosenPlaneShown(): boolean {
         const {shown, axisPlaces} = this;
-        return this.isPreview || (!!shown && !axisPlaces.isMoving && isSamePlane(shown, {channel: this.requiredChannel, stokes: this.requiredStokes, pixelsKey: this.pixelsKey}));
+        return this.isPreview || (!!shown && !axisPlaces.isMoving && isSamePlane(shown, {channel: this.requiredChannel, stokes: this.requiredStokes, pixels: this.backendPixels}));
     }
 
     /** Whether the clip range of the chosen plane is there too. The quantiles of a clip rule can come after the plane. */
@@ -1937,7 +1933,7 @@ export class FrameStore {
 
     /** The image has another mask, or its file can have changed. The shown plane has to arrive again. */
     @action expectNewPixels() {
-        this.pixelsVersion++;
+        this.pixelsOfFile = new PixelsOfImage(this);
     }
 
     /** The rest frequency of the file in Hz, or NaN if it has none, such as in a cube of velocities. */
@@ -3800,7 +3796,7 @@ export class FrameStore {
 
     /** Takes the value under the cursor in a plane of the pixels that the image has now. */
     @action setCursorValue = (position: Point2D, {channel, stokes}: PlaneNumbers, value: number) => {
-        this.cursorValue = {position, channel, stokes, pixelsKey: this.pixelsKey, value};
+        this.cursorValue = {position, channel, stokes, pixels: this.backendPixels, value};
     };
 
     @action updateCursorRegion = (pos: Point2D) => {

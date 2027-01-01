@@ -6,12 +6,14 @@ rs.mock("components/Shared", () => ({AppToaster: {show: rs.fn()}}));
 import type {AppStore, PreferenceStore} from "stores";
 
 import {ClipRule, FrameScaling} from "enums";
-import type {FrameStore} from "stores/Frame";
+import type {FrameStore, Pixels} from "stores/Frame";
 import {RenderConfigStore} from "stores/Frame/RenderConfigStore/RenderConfigStore";
 
 import {ClipRuleApplier} from "./ClipRuleApplier";
 
 const HISTOGRAM = {numBins: 4, binWidth: 100, firstBinCenter: 50, bins: [1, 1, 1, 1], mean: 200, stdDev: 1};
+
+const PIXELS = {tag: 1} as Pixels;
 
 function createSession() {
     const frame = observable({frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], shown: undefined, requiredStokes: 0} as unknown as FrameStore, {frameInfo: false}, {deep: false});
@@ -44,7 +46,7 @@ function createSession() {
 function show(frame: FrameStore, channel: number, quartiles?: {median: number; q1: number}) {
     runInAction(() => {
         const histogram = {...HISTOGRAM, ...(quartiles && {quartiles})};
-        frame.shown = {channel, stokes: 0, pixelsKey: "", histogram};
+        frame.shown = {channel, stokes: 0, pixels: PIXELS, histogram};
         frame.renderConfig.applyChannelHistogram();
     });
 }
@@ -91,7 +93,7 @@ describe("ClipRuleApplier", () => {
         const {frame, renderConfig, sent, stop} = createSession();
         renderConfig.setClipRule(ClipRule.ZSCALE);
         show(frame, 2, {median: 100, q1: 100 - 0.6745});
-        runInAction(() => (frame.shown = {channel: 3, stokes: 0, pixelsKey: "", histogram: undefined}));
+        runInAction(() => (frame.shown = {channel: 3, stokes: 0, pixels: PIXELS, histogram: undefined}));
         expect([renderConfig.isClipRulePending, sent.length]).toEqual([false, 0]);
         stop();
     });
@@ -100,7 +102,7 @@ describe("ClipRuleApplier", () => {
         const {frame, renderConfig, stop} = createSession();
         renderConfig.setClipRule(ClipRule.ZSCALE);
         expect(renderConfig.isClipRulePending).toBe(true);
-        runInAction(() => (frame.shown = {channel: 0, stokes: 0, pixelsKey: "", histogram: undefined}));
+        runInAction(() => (frame.shown = {channel: 0, stokes: 0, pixels: PIXELS, histogram: undefined}));
         expect(renderConfig.isClipRulePending).toBe(false);
         // The user chooses a rule for it.
         renderConfig.setClipRule(ClipRule.AUTO);

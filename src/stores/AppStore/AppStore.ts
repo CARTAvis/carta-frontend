@@ -2821,7 +2821,7 @@ export class AppStore {
             const shownHistogram = histogram ? histogramOf(histogram) : undefined;
             frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure && !isPartial, isPartial});
             if (shownHistogram) {
-                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, pixelsKey: frame.pixelsKey, histogram: shownHistogram});
+                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, pixels: frame.backendPixels, histogram: shownHistogram});
             }
             if (failure) {
                 const message = `${isPartial ? "A part of channel" : "Channel"} ${channel} of ${frame.filename} cannot be shown: ${failure.message || "it could not be read"}`;

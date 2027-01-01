@@ -5,7 +5,7 @@ rs.mock("components/Shared", () => ({AppToaster: {show: rs.fn()}}));
 import type {AppStore, PreferenceStore} from "stores";
 
 import {ClipRule, FrameScaling} from "enums";
-import type {FrameStore} from "stores/Frame";
+import type {FrameStore, Pixels} from "stores/Frame";
 import {RenderConfigStore} from "stores/Frame/RenderConfigStore/RenderConfigStore";
 
 import {ClipRegionFollower} from "./ClipRegionFollower";
@@ -16,6 +16,8 @@ function histogramOf(min: number, max: number) {
 }
 
 const REGION = {regionId: 5, isClosedRegion: true, regionType: 3, controlPoints: [], rotation: 0};
+
+const PIXELS = {tag: 1} as Pixels;
 
 function createSession() {
     const regions = observable([REGION], {deep: false});
@@ -47,11 +49,11 @@ function createSession() {
     const showImage = (channel: number) =>
         runInAction(() => {
             const histogram = histogramOf(0, 1000);
-            frame.shown = {channel, stokes: 0, pixelsKey: "", histogram};
+            frame.shown = {channel, stokes: 0, pixels: PIXELS, histogram};
             renderConfig.applyChannelHistogram();
         });
-    const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, pixelsKey: "", histogram: histogramOf(min, max)}));
-    const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, pixelsKey: "", histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));
+    const showRegion = (channel: number, min: number, max: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, pixels: PIXELS, histogram: histogramOf(min, max)}));
+    const showEmptyRegion = (channel: number) => runInAction(() => ofRegion.set("0|auto,auto", {channel, stokes: 0, pixels: PIXELS, histogram: {bins: [0], binWidth: 0, firstBinCenter: 0}}));
     const range = () => [renderConfig.scaleMinVal, renderConfig.scaleMaxVal];
     return {frame, renderConfig, regions, animatorStore, calculate, showImage, showRegion, showEmptyRegion, range, stop: () => stops.forEach(stop => stop())};
 }

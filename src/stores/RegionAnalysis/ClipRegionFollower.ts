@@ -15,7 +15,7 @@ export function hasPixels({bins}: CARTA.Histogram.$Properties): boolean {
 /** Returns the histogram of the clip region in the plane that the image shows. Undefined until it is there. It has no pixels if the region has none, or if it failed. */
 export function clipRegionHistogramOf({regionHistograms}: AppStore, {frameInfo: {fileId}, renderConfig: {clipRegionId}, shown}: FrameStore): HistogramWithQuartiles | undefined {
     const ofRegion = clipRegionId !== null && shown ? regionHistograms.get(fileId)?.get(clipRegionId)?.get(histogramKey(shown.stokes)) : undefined;
-    return ofRegion && ofRegion.channel === shown?.channel && ofRegion.pixelsKey === shown.pixelsKey ? ofRegion.histogram : undefined;
+    return ofRegion && ofRegion.channel === shown?.channel && ofRegion.pixels === shown.pixels ? ofRegion.histogram : undefined;
 }
 
 /** Gives the histogram of the clip region to each image that has one, also while the region is dragged. `RegionAnalysisStore` asks the backend for it. */

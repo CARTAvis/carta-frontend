@@ -3,13 +3,8 @@ import type {WorkspaceAxisPosition, WorkspaceMask} from "models";
 
 import type {AxisPositions} from "./AxisPlaces/AxisPlaces";
 import {type ImageMask, maskProblemOf} from "./ImageMask/imageMask";
+import type {PixelState} from "./ImagePixels/imagePixels";
 import type {FrameStore} from "./FrameStore";
-
-/** What the pixels of an image depend on, besides its channel and polarization */
-export interface PixelState {
-    masks: readonly ImageMask[];
-    axisPositions: AxisPositions;
-}
 
 export function savedPositionsOf(positions: AxisPositions): WorkspaceAxisPosition[] {
     return Array.from(positions, ([axis, index]) => ({axis, index}));

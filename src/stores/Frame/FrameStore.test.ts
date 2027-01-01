@@ -2516,7 +2516,7 @@ describe("FrameStore.show", () => {
         frame.show({channel: 2, stokes: 1, histogram});
         stop();
         expect(seen.slice(1)).toEqual([[2, [1, 2], true]]);
-        expect(frame.shown).toEqual({channel: 2, stokes: 1, pixelsKey: "0|", histogram});
+        expect(frame.shown).toEqual({channel: 2, stokes: 1, pixels: frame.backendPixels, histogram});
         expect([frame.requested, frame.renderConfig.stokesIndex, frame.renderConfig.histogram]).toEqual([{channel: 2, stokes: 1}, 1, histogram]);
     });
 
@@ -2580,7 +2580,7 @@ describe("FrameStore.show", () => {
         const frame = createFrame();
         frame.show({channel: 1, stokes: 0, histogram});
         frame.show({channel: 1, stokes: 0, hasFailed: true});
-        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|", histogram: undefined});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixels: frame.backendPixels, histogram: undefined});
         expect(frame.renderConfig.histogram).toBeUndefined();
 
         frame.show({channel: 1, stokes: 0, histogram});
@@ -2589,7 +2589,7 @@ describe("FrameStore.show", () => {
         frame.show({channel: 1, stokes: 0});
         expect(frame.isChosenPlaneShown).toBe(false);
         frame.show({channel: 1, stokes: 0, hasFailed: true});
-        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|3:1", histogram: undefined});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixels: frame.backendPixels, histogram: undefined});
     });
 
     test("a plane of another place does not wait for a histogram that failed after its first tiles", () => {
@@ -2601,7 +2601,7 @@ describe("FrameStore.show", () => {
 
         frame.axisPlaces.confirm(new Map([[3, 1]]));
         frame.show({channel: 1, stokes: 0, isPartial: true});
-        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixelsKey: "0|3:1", histogram: undefined});
+        expect(frame.shown).toEqual({channel: 1, stokes: 0, pixels: frame.backendPixels, histogram: undefined});
     });
 
     test("tells whether the chosen plane is on the screen, and which plane is", () => {
