@@ -703,6 +703,33 @@ describe("FrameStore", () => {
             expect(frame.isSpectralSystemConvertible).toBe(false);
         });
 
+        describe("rest frequency in the header", () => {
+            const restFrq = {name: "RESTFRQ", value: "1.152712018E+11", entryType: 1, numericValue: 115271201800};
+            const restFreq = {name: "RESTFREQ", value: "1.420405758E+09", entryType: 1, numericValue: 1420405758};
+            const makeFrame = (...restEntries: (typeof restFrq)[]) => {
+                const info = MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "VRAD"}, {name: "CUNIT3", value: "m/s"});
+                return new FrameStore({...info, fileInfoExtended: {...info.fileInfoExtended, headerEntries: [...info.fileInfoExtended.headerEntries, ...restEntries]} as any});
+            };
+
+            test("is read from RESTFREQ when there is no RESTFRQ", () => {
+                const frame = makeFrame(restFreq);
+                expect(frame.headerRestFreq).toBe(1420405758);
+                expect(frame.restFreqStore.restFreqInHz).toBeCloseTo(1420405758, 3);
+                expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).toEqual(expect.arrayContaining(["Radio velocity (km/s)", "Frequency (GHz)", "Vacuum wavelength (mm)"]));
+            });
+
+            test("is read from RESTFRQ when both are present, in any order", () => {
+                expect(makeFrame(restFrq, restFreq).headerRestFreq).toBe(115271201800);
+                expect(makeFrame(restFreq, restFrq).headerRestFreq).toBe(115271201800);
+            });
+
+            test("is NaN when neither is present", () => {
+                const frame = makeFrame();
+                expect(frame.headerRestFreq).toBeNaN();
+                expect(Array.from(frame.spectralCoordsSupported?.keys() ?? [])).not.toContain("Frequency (GHz)");
+            });
+        });
+
         test("shows an unknown spectral type as it is, with channel as the only alternative", () => {
             const frame = new FrameStore(MakeSpectralAxisFrameInfo({name: "CTYPE3", value: "LAMBDA"}));
             expect(frame.spectralAxis).toEqual(expect.objectContaining({valid: false, ctype: "LAMBDA"}));
