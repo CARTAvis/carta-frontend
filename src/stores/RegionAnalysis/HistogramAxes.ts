@@ -2,7 +2,7 @@ import {type CARTA} from "carta-protobuf";
 import {action, makeObservable, observable, runInAction} from "mobx";
 import type {BasicValues, QuantileValues} from "utilities";
 
-import type {FrameStore} from "stores/Frame";
+import type {FrameStore, Plane} from "stores/Frame";
 import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {type AsinhSettings, createAsinhAxis, getAsinhSettings, type NonlinearAxis} from "utilities/histogram/asinhAxis";
 
@@ -49,11 +49,13 @@ export class HistogramAxes {
         if (!this.axes.has(key) && !this.cancels.has(key)) {
             let cancel = () => {};
             this.cancels.set(key, () => cancel());
-            this.calculate(frame, stokes, stop => (cancel = stop)).then(
+            this.calculate({...frame.requested, stokes}, stop => (cancel = stop)).then(
                 settings => {
                     // The image can be closed by now, or changed.
                     if (this.cancels.delete(key)) {
-                        runInAction(() => this.axes.set(key, settings ? {settings, ...createAsinhAxis(settings)} : null));
+                        if (settings !== "outdated") {
+                            runInAction(() => this.axes.set(key, settings ? {settings, ...createAsinhAxis(settings)} : null));
+                        }
                         this.analyses.refresh();
                     }
                 },
@@ -106,26 +108,27 @@ export class HistogramAxes {
     }
 
     /** Stops the calculations of an image that has other pixels now. What is complete stays for when it has the old ones again. */
-    @action stop({frameInfo: {fileId}}: FrameStore) {
+    @action stop({frameInfo: {fileId}, requested}: FrameStore, isClosed: boolean = false) {
+        const isStopped = (key: string) => key.startsWith(`${fileId}|`) && (isClosed || !key.startsWith(`${fileId}|${requested.pixels.tag}|`));
         for (const [key, cancel] of Array.from(this.cancels)) {
-            if (isOfFile(key, fileId)) {
+            if (isStopped(key)) {
                 this.cancels.delete(key);
                 cancel();
             }
         }
         for (const [key, {progress}] of Array.from(this.cubes)) {
-            if (isOfFile(key, fileId) && progress < 1) {
+            if (isStopped(key) && progress < 1) {
                 this.endCube(key);
             }
         }
     }
 
-    /** Forgets a closed image. */
+    /** Forgets an image that is closed, or whose file has changed. */
     @action forget(frame: FrameStore) {
-        this.stop(frame);
+        this.stop(frame, true);
         for (const map of [this.axes, this.cubes, this.cubeCancels]) {
             Array.from(map.keys())
-                .filter(key => isOfFile(key, frame.frameInfo.fileId))
+                .filter(key => key.startsWith(`${frame.frameInfo.fileId}|`))
                 .forEach(key => map.delete(key));
         }
     }
@@ -138,16 +141,24 @@ export class HistogramAxes {
         this.cubes.clear();
     }
 
-    /** Takes the noise of the middle channel, or that of the shown one if the middle channel is empty. */
-    private async calculate(frame: FrameStore, stokes: number, onStart: (cancel: () => void) => void): Promise<AsinhSettings | undefined> {
+    /**
+     * Takes the noise of the middle channel, or that of the given one if the middle channel is empty.
+     *
+     * @returns "outdated" if the backend was told other pixels meanwhile, so that the rest would be of these
+     */
+    private async calculate({channel: shown, stokes, pixels}: Plane, onStart: (cancel: () => void) => void): Promise<AsinhSettings | "outdated" | undefined> {
+        const {frame} = pixels;
         const middle = Math.floor((frame.frameInfo.fileInfoExtended.depth || 1) / 2);
         const get = async <T>(kind: "quantiles" | "statistics", channel: number): Promise<T> => {
-            const {result, cancel} = this.analyses.calculate({kind, plane: planeToSend(frame, {channel, stokes})});
+            const {result, cancel} = this.analyses.calculate({kind, plane: {channel, stokes, pixels}});
             onStart(cancel);
             return (await result).result as T;
         };
-        for (const channel of new Set([middle, frame.chosen.channel])) {
+        for (const channel of new Set([middle, shown])) {
             const quantiles = await get<QuantileValues>("quantiles", channel);
+            if (frame.requested.pixels !== pixels) {
+                return "outdated";
+            }
             const settings = getAsinhSettings(quantiles, await get<BasicValues>("statistics", channel));
             if (settings) {
                 return settings;
@@ -157,10 +168,7 @@ export class HistogramAxes {
     }
 }
 
-function keyOf({frameInfo, backendPixels}: FrameStore, stokes: number): string {
-    return `${frameInfo.fileId}|${backendPixels.tag}|${stokes}`;
-}
-
-function isOfFile(key: string, fileId: number): boolean {
-    return key.startsWith(`${fileId}|`);
+/** The backend calculates with what it was told last. */
+function keyOf({frameInfo, requested}: FrameStore, stokes: number): string {
+    return `${frameInfo.fileId}|${requested.pixels.tag}|${stokes}`;
 }

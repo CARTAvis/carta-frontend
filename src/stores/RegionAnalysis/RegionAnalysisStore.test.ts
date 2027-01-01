@@ -927,6 +927,31 @@ describe("RegionAnalysisStore", () => {
         test("does not exist for an image that cannot be read, or that is not in the backend", async () => {
             const error = rs.spyOn(console, "error").mockImplementation(() => {});
             store.refresh();
+            test("belongs to the pixels that the backend was told last, also before it has confirmed them", async () => {
+                const image = frame as never;
+                frame.pixelChanges.choose({masks: [{stokes: 0, min: 0.5, isInsideHidden: false}]});
+                frame.requested = frame.chosen;
+                store.refresh();
+                await answerQuantiles();
+                const axis = store.histogramAxes.find(image, 0);
+                expect(axis).toBeDefined();
+                frame.pixelChanges.confirm(frame.chosen.pixels);
+                expect(store.histogramAxes.find(image, 0)).toBe(axis);
+                mask();
+                expect(store.histogramAxes.find(image, 0)).toBeUndefined();
+            });
+
+            test("is calculated again if the pixels change between its two requests", async () => {
+                store.refresh();
+                frame.pixelChanges.choose({masks: [{stokes: 0, min: 0.5, isInsideHidden: false}]});
+                frame.requested = frame.chosen;
+                answer(1, {quantiles: {median: 2, q1: 1, q3: 2, mad: 1}}, 1);
+                await settle();
+                expect(store.histogramAxes.find(frame as never, 0)).toBeUndefined();
+                // The quantiles of the new pixels, and not the statistics
+                expect(sent().slice(1)).toEqual([expect.objectContaining({plane: expect.objectContaining({channel: 1}), quantiles: {}})]);
+            });
+
             answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}});
             await settle();
             store.refresh();
