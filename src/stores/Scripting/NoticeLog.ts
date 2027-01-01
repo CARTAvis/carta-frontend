@@ -23,6 +23,9 @@ export interface Notice {
 /** How many notices are kept. Older ones are removed first. */
 const MAX_NOTICES = 200;
 
+/** How long alerts stay hidden for a script that does not ask again. carta-python asks every 20 s. */
+const HIDING_MS = 60000;
+
 /** Returns the text of a message, also when the message is a React element. */
 export function textOf(node: React.ReactNode): string {
     if (node === null || node === undefined || typeof node === "boolean") {
@@ -52,14 +55,36 @@ export class NoticeLog {
         return NoticeLog.staticInstance;
     }
 
-    /**
-     * Whether alerts are shown as dialogs. A script that drives a headless browser turns this off.
-     * Then an alert is only kept here, and an alert that asks a question is answered with No.
-     */
-    areAlertsShown = true;
+    /** Whether alerts are hidden until this changes again, such as in a headless browser that a script drives */
+    private isHiding = false;
+    /** The scripts that hide alerts for a time, and until when, as `performance.now` counts. A script that is gone does not renew it. */
+    private readonly hidingScripts = new Map<string, number>();
 
     private nextId = 1;
     private notices: Notice[] = [];
+
+    /** Whether alerts are shown as dialogs. If not, an alert is only kept here, and an alert that asks a question is answered with No. */
+    get areAlertsShown(): boolean {
+        return !this.isHiding && !Array.from(this.hidingScripts.values()).some(end => end > performance.now());
+    }
+
+    set areAlertsShown(areShown: boolean) {
+        this.isHiding = !areShown;
+    }
+
+    /** Hides the alerts for a script. It has to ask for it again before `HIDING_MS` are over. */
+    hideAlertsFor(script: string) {
+        this.hidingScripts.set(script, performance.now() + HIDING_MS);
+    }
+
+    /** Ends the hiding of one script, or of all. */
+    endHidingFor(script?: string) {
+        if (script === undefined) {
+            this.hidingScripts.clear();
+        } else {
+            this.hidingScripts.delete(script);
+        }
+    }
 
     /** Keeps a notice. Returns it. */
     add(kind: Notice["kind"], level: NoticeLevel, message: React.ReactNode, isShown = true): Notice {

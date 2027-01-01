@@ -640,15 +640,47 @@ describe("ScriptingStore", () => {
             expect(NoticeLog.Instance.areAlertsShown).toBe(true);
         });
 
+        test("are shown again when a script that hides them is gone, ends the hiding, or is stopped", () => {
+            const {store} = createSession();
+            const log = NoticeLog.Instance;
+            const now = rs.spyOn(performance, "now").mockReturnValue(0);
+            store.setAlertsShown(false, "a");
+            store.setAlertsShown(false, "b");
+            store.setAlertsShown(true, "a");
+            expect(log.areAlertsShown).toBe(false);
+            now.mockReturnValue(50000);
+            store.keepAlertsHidden("b");
+            now.mockReturnValue(100000);
+            expect(log.areAlertsShown).toBe(false);
+            // No sign of the script for a minute
+            now.mockReturnValue(110001);
+            expect(log.areAlertsShown).toBe(true);
+
+            store.setAlertsShown(false, "b");
+            store.connection.stop();
+            expect(log.areAlertsShown).toBe(true);
+        });
+
+        test("end the wait for the drawing when the user stops the scripts", async () => {
+            const {store, appStore} = createSession();
+            Object.assign(appStore, {waitForImageData: (_timeoutMs: number, signal: AbortSignal) => new Promise(resolve => signal.addEventListener("abort", () => resolve([])))});
+            const waiting = store.waitForDrawn();
+            store.connection.stop();
+            await expect(waiting).rejects.toMatchObject({reason: "stopped_by_user"});
+            expect(store.connection.stopSignal.aborted).toBe(true);
+            store.connection.allow();
+            expect(store.connection.stopSignal.aborted).toBe(false);
+        });
+
         test("report what the view still waits for when the wait times out", async () => {
             const {store, appStore} = createSession();
             const waitForImageData = rs.fn(async (_timeoutMs: number) => ["tiles"]);
             Object.assign(appStore, {waitForImageData});
             expect(await store.waitForDrawn({timeoutMs: 20})).toEqual({isComplete: false, pending: ["tiles"]});
-            expect(waitForImageData).toHaveBeenCalledWith(20);
+            expect(waitForImageData).toHaveBeenCalledWith(20, expect.any(AbortSignal));
             waitForImageData.mockResolvedValue([]);
             expect(await store.waitForDrawn()).toEqual({isComplete: true, pending: []});
-            expect(waitForImageData).toHaveBeenLastCalledWith(60000);
+            expect(waitForImageData).toHaveBeenLastCalledWith(60000, expect.any(AbortSignal));
         });
 
         test("describe lists every method of the interface", () => {
@@ -1021,13 +1053,5 @@ describe("getWindowSummary", () => {
         expect(store.connection.isShown).toBe(false);
         store.receive({target: "scripting", action: "describe", parameters: "[]"});
         expect(store.connection.isShown).toBe(true);
-    });
-});
-
-describe("getVectorImage", () => {
-    test("refuses an unknown format, and a view without an active image", async () => {
-        const store = new ScriptingStore({activeFrame: null, imageViewConfigStore: {visibleFrames: []}} as unknown as AppStore);
-        await expect(store.getVectorImage("png")).rejects.toMatchObject({reason: "invalid_settings"});
-        await expect(store.getVectorImage("pdf")).rejects.toMatchObject({reason: "image_not_open"});
     });
 });

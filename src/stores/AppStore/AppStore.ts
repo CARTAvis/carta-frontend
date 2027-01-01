@@ -4558,23 +4558,24 @@ export class AppStore {
      *
      * @param timeoutMs - the longest wait in all. The wait for the canvas takes at least 1 s of it, because the canvas counts as drawn
      * only after 500 ms without a redraw.
+     * @param signal - ends the wait early. The result then means nothing.
      * @returns what the view still waited for when the time ran out, or an empty list. The list has "canvas" when the canvas kept
      * redrawing, such as during an animation.
      */
-    waitForImageData = async (timeoutMs: number = 60000): Promise<string[]> => {
+    waitForImageData = async (timeoutMs: number = 60000, signal?: AbortSignal): Promise<string[]> => {
         const start = performance.now();
         // The view asks for tiles at most every 100 ms, so a change can take that long to ask for its tiles.
         await this.delay(200);
         let pending: string[] = [];
         try {
-            await when(() => !this.pendingDrawing.length, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0)});
+            await when(() => !this.pendingDrawing.length, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0), signal});
         } catch {
             pending = [...this.pendingDrawing];
         }
         this.setIsCanvasUpdated(false);
         this.setCanvasUpdated();
         try {
-            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS)});
+            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS), signal});
         } catch {
             pending.push("canvas");
         }

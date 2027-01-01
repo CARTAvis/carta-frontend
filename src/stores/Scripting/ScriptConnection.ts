@@ -3,7 +3,8 @@ import {action, computed, makeObservable, observable} from "mobx";
 
 import {type AppStore, LogStore} from "stores";
 
-import {type ScriptingJob} from "./ScriptingJob";
+import {NoticeLog} from "./NoticeLog";
+import {ScriptingError, type ScriptingJob} from "./ScriptingJob";
 
 /** How long the sign stays after the last request, in ms. CARTA cannot see whether a script is still open. */
 const SHOWN_MS = 10 * 60 * 1000;
@@ -96,6 +97,7 @@ export class ScriptConnection {
     private workingTimer: ReturnType<typeof setTimeout> | undefined;
     private shownTimer: ReturnType<typeof setTimeout> | undefined;
     private isRefusalLogged = false;
+    private stopper = new AbortController();
 
     constructor(
         private readonly appStore: AppStore,
@@ -110,6 +112,11 @@ export class ScriptConnection {
 
     @computed get isWorking(): boolean {
         return !this.isStopped && (this.hasRequest || this.jobs().some(job => job.isRunning));
+    }
+
+    /** Is aborted when the user stops the scripts, for a request that waits. */
+    get stopSignal(): AbortSignal {
+        return this.stopper.signal;
     }
 
     @action introduce(name: string) {
@@ -159,11 +166,14 @@ export class ScriptConnection {
         this.isStopped = true;
         this.isRefusalLogged = false;
         this.jobs().forEach(job => job.isRunning && job.cancel());
+        this.stopper.abort(new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA"));
+        NoticeLog.Instance.endHidingFor();
         LogStore.Instance.addInfo("Scripts were stopped by the user", [LOG_TAG]);
     }
 
     @action allow() {
         this.isStopped = false;
+        this.stopper = new AbortController();
         this.isRecent = false;
         this.hasRequest = false;
         LogStore.Instance.addInfo("Scripts were allowed again by the user", [LOG_TAG]);

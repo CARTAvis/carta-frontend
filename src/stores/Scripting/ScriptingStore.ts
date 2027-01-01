@@ -7,7 +7,6 @@ import {ApiService} from "services";
 import {type AppStore} from "stores";
 import {type ImageEllipse} from "stores/Frame/Region/ellipseInReference";
 import {exportScreenshot} from "utilities";
-import {getSvgText} from "utilities/export/svgExport";
 
 import {type AddedKind, type AddedObject, listAdded, removeAdded} from "./AddedObjects";
 import {type HistogramSettings, type RegionStatisticsSettings, type SpatialProfileSettings, type SpectralProfileSettings, startHistogram, startRegionStatistics, startSpatialProfile, startSpectralProfile} from "./AnalysisJobs";
@@ -78,6 +77,7 @@ import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type Scripting
 import {setRegionRotation, setRegionStyle, setWcsOverlay, type WcsOverlaySettings} from "./StyleSettings";
 import {type TextBox} from "./TextBox";
 import {getTimeSeries, setTimeSeries, type TimeSeriesState} from "./TimeSeriesTools";
+import {type ExportedView, ViewExports, type ViewExportSettings} from "./ViewExports";
 import {closeWidget, dockWidget, listWidgets, moveWidget, type ScriptingWidget, showWidget, type ShowWidgetOptions, type WidgetBounds} from "./WidgetTools";
 import {issuesOf, type ScriptingWorkspaceIssue, WorkspaceLoadJob, type WorkspaceLoadOptions, workspaceNameOf} from "./WorkspaceJobs";
 
@@ -135,6 +135,7 @@ export class ScriptingStore {
     private readonly jobs = observable.map<number, ScriptingJob>({}, {deep: false});
     private readonly generation: ImageGenerationJobs;
     private readonly pvPreviews: PvPreviews;
+    private readonly viewExports: ViewExports;
     /** What changes in the session, and what scripts have added to it. */
     readonly activity: ScriptActivity;
     /** What the user sees of the scripts, and the stop. */
@@ -144,6 +145,7 @@ export class ScriptingStore {
         this.activity = new ScriptActivity(appStore);
         this.connection = new ScriptConnection(appStore, () => Array.from(this.jobs.values()));
         this.pvPreviews = new PvPreviews(appStore);
+        this.viewExports = new ViewExports(appStore, execute => this.activity.runCall(execute));
         this.generation = new ImageGenerationJobs(
             appStore,
             () => this.nextId++,
@@ -162,8 +164,8 @@ export class ScriptingStore {
             this.connection.noteRefusal();
             throw new ScriptingError("stopped_by_user", "The user stopped scripts in CARTA");
         }
-        // A script asks all windows this to find the one it wants. The others are not in use then.
-        if (target === "scripting" && action === "getWindowSummary") {
+        // A script asks all windows this to find the one it wants. The others are not in use then. The other one is sent by a timer.
+        if (target === "scripting" && (action === "getWindowSummary" || action === "keepAlertsHidden")) {
             return;
         }
         this.connection.noteRequest(action ?? "", target ?? "", parameters ?? "", isReadingAction(action ?? ""));
@@ -1035,31 +1037,20 @@ export class ScriptingStore {
      */
     waitForDrawn = async (options?: {timeoutMs?: number}): Promise<{isComplete: boolean; pending: string[]}> => {
         const timeoutMs = Number(options?.timeoutMs) > 0 ? Number(options?.timeoutMs) : DEFAULT_DRAWING_WAIT_MS;
-        const pending = await this.appStore.waitForImageData(timeoutMs);
+        const {stopSignal} = this.connection;
+        const pending = await this.appStore.waitForImageData(timeoutMs, stopSignal);
+        stopSignal.throwIfAborted();
         return {isComplete: pending.length === 0, pending};
     };
 
     /**
-     * Returns the image view as a vector graphic, as it is now. A script sets the image ratio and waits for the drawing itself, as for a PNG.
+     * Exports the image view as a PNG, an SVG or a PDF, also at another size or resolution or of another image or channel. The view is as
+     * before afterwards, also after an error or a stop.
      *
-     * @param format - "svg" or "pdf"
-     * @param backgroundColor - a CSS color. Transparent by default.
-     * @returns the text of the SVG, or the PDF as base64, and the size in pixels.
-     * @throws A `ScriptingError` when the format is unknown, or the view shows no active image.
+     * @throws A `ScriptingError` when a setting is not valid, when the view shows no active image, or when what it shows is changed meanwhile (`view_changed`).
      */
-    getVectorImage = async (format: string, backgroundColor: string = "rgba(255, 255, 255, 0)"): Promise<{data: string; width: number; height: number}> => {
-        if (format !== "svg" && format !== "pdf") {
-            throw new ScriptingError("invalid_settings", 'Give the format as "svg" or "pdf"', "format");
-        }
-        const {activeFrame, imageViewConfigStore} = this.appStore;
-        const {getImageViewSvg} = await import("utilities/export/imageViewSvgExport");
-        const svg = activeFrame && imageViewConfigStore.visibleFrames.includes(activeFrame) ? getImageViewSvg(backgroundColor, format === "pdf") : null;
-        if (!svg) {
-            throw new ScriptingError("image_not_open", "The image view shows no active image");
-        }
-        const [width, height] = ["width", "height"].map(name => Number(svg.getAttribute(name)));
-        const data = format === "pdf" ? await (await import("utilities/export/pdfExport")).getPdfBase64(svg) : getSvgText(svg);
-        return {data, width, height};
+    exportView = (settings: ViewExportSettings = {}): Promise<ExportedView> => {
+        return this.viewExports.add(settings, this.connection.stopSignal);
     };
 
     /**
@@ -1077,9 +1068,24 @@ export class ScriptingStore {
     /**
      * Sets whether alerts open as dialogs. A script that drives a headless browser turns them off. Then nobody needs to close them:
      * an alert is only kept for `alerts`, and an alert that asks a question is answered with No.
+     *
+     * @param script - a name for the script. Its alerts are then hidden only for a minute, unless it calls `keepAlertsHidden`, so that
+     *     they come back when the script is gone. A stop also brings them back.
      */
-    setAlertsShown = (isShown: boolean): void => {
-        NoticeLog.Instance.areAlertsShown = isShown !== false;
+    setAlertsShown = (isShown: boolean, script?: string): void => {
+        const log = NoticeLog.Instance;
+        if (script === undefined) {
+            log.areAlertsShown = isShown !== false;
+        } else if (isShown === false) {
+            log.hideAlertsFor(script);
+        } else {
+            log.endHidingFor(script);
+        }
+    };
+
+    /** Hides the alerts for another minute for a script that has hidden them with `setAlertsShown`. */
+    keepAlertsHidden = (script: string): void => {
+        NoticeLog.Instance.hideAlertsFor(script);
     };
 
     /** Returns the stored workspaces, by name, with the time they were saved in seconds since 1970. */
@@ -1332,9 +1338,10 @@ export class ScriptingStore {
         cancelJob: {params: ["jobId"], job: false},
         deleteJob: {params: ["jobId"], job: false},
         waitForDrawn: {params: ["options"], job: false},
-        getVectorImage: {params: ["format", "backgroundColor"], job: false},
+        exportView: {params: ["settings"], job: false},
         alerts: {params: ["options"], job: false},
-        setAlertsShown: {params: ["isShown"], job: false},
+        setAlertsShown: {params: ["isShown", "script"], job: false},
+        keepAlertsHidden: {params: ["script"], job: false},
         listWorkspaces: {params: [], job: false},
         saveWorkspace: {params: ["name", "options"], job: false},
         exportWorkspace: {params: ["options"], job: false},

@@ -64,6 +64,7 @@ const ERROR_CODES = {
     catalog_busy: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     catalog_closed: CARTA.ErrorCode.ERROR_CANCELLED,
     not_found: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    view_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     channel_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     overlay_changed: CARTA.ErrorCode.ERROR_CANCELLED,
     code_disabled: CARTA.ErrorCode.ERROR_NO_PERMISSION,
