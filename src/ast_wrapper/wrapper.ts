@@ -48,7 +48,10 @@ function scoped<T>(action: (keep: <O extends {free(): void} | null>(object: O) =
     }
 }
 
-/** AST gets settings as they are, but the settings of the frontend have "%%" for a percent sign, as in a C format string. */
+/**
+ * AST gets settings as they are, but the settings of the frontend have "%%" for a percent sign, as in a C format string.
+ * The texts of a plot have "%%%%". The "%%" that is left is the escape sequence of AST for a percent sign, which the plot decodes.
+ */
 function unescapePercent(settings: string): string {
     return settings.replace(/%%/g, "%");
 }

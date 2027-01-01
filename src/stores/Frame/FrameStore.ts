@@ -1855,14 +1855,19 @@ export class FrameStore {
         this.cursorMovementHandle = undefined;
 
         // Release AST handles owned by this frame to avoid leaking objects in the WASM heap.
-        const astHandles = [this.spectralFrame, this.wcsInfo, this.wcsInfo3D, this.wcsInfoForTransformation, this.wcsInfoOffset, this.spatialTransformAST, this.spectralTransformAST, this.cachedTransformedWcsInfo] as unknown[];
-        const deletedHandles = new Set<number>();
-        astHandles.forEach(handle => {
-            if (typeof handle === "number" && handle > 0 && !deletedHandles.has(handle)) {
-                AST.deleteObject(handle as unknown as AST.AstObject);
-                deletedHandles.add(handle);
-            }
-        });
+        const owned = {
+            spectralFrame: this.spectralFrame,
+            wcsInfo: this.wcsInfo,
+            wcsInfo3D: this.wcsInfo3D,
+            wcsInfoForTransformation: this.wcsInfoForTransformation,
+            wcsInfoOffset: this.wcsInfoOffset,
+            spatialTransformAST: this.spatialTransformAST,
+            spectralTransformAST: this.spectralTransformAST,
+            cachedTransformedWcsInfo: this.cachedTransformedWcsInfo
+        };
+        new Set(Object.values(owned)).forEach(object => AST.deleteObject(object));
+        // A request that began before the image was closed can still ask for them.
+        Object.keys(owned).forEach(name => (this[name] = null));
     };
 
     updateWcsSystem = (formatStringX: string | undefined, formatStyingY: string | undefined, explicitSystem: SystemType | undefined) => {

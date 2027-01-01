@@ -334,6 +334,27 @@ describe("plot line drawing", () => {
     });
 });
 
+test("draws one percent sign for the four in the title and labels of an overlay", () => {
+    const texts = [];
+    const context = {measureText: text => ({width: text.length * 8}), fillText: text => texts.push(text)};
+    ["beginPath", "moveTo", "lineTo", "stroke", "save", "restore", "translate", "scale", "rotate", "clearRect"].forEach(method => (context[method] = () => {}));
+    const canvas = {width: 700, height: 600, getContext: () => context};
+    context.canvas = canvas;
+    const frameSet = AST.initDummyFrame();
+
+    try {
+        AST.setCanvas(canvas);
+        AST.plot(frameSet, 0.5, 400.5, 0.5, 400.5, 700, 600, 65, 20, 33, 57, 'DrawTitle=1, Title="a50%%%%+b", Label(1)="c50%%%%+d"');
+
+        // AST draws the sign as a text of its own. A single "%+" would be an escape sequence, and not be drawn.
+        const drawn = texts.join("");
+        expect(drawn).toContain("a50%+b");
+        expect(drawn).toContain("c50%+d");
+    } finally {
+        AST.deleteObject(frameSet);
+    }
+});
+
 test("draws the axis numbers of an image with SIP distortion", () => {
     const quote = String.fromCharCode(39);
     const texts = [];
