@@ -9,6 +9,7 @@ import {HelpType, RegionId, SpatialProfilerSettingsTabs} from "enums";
 import {type LineKey} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
 import {LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN} from "stores/Frame";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {type SpatialProfileWidgetStore} from "stores/Widgets";
 import {parseNumber} from "utilities";
 
@@ -58,7 +59,7 @@ export class SpatialProfilerSettingsPanelComponent extends React.Component<Widge
                         const coordinate = this.widgetStore.coordinate;
                         if (appStore && coordinate) {
                             const coordinateString = this.widgetStore.isLineOrPolyline ? "" : coordinate.toUpperCase();
-                            const regionString = this.widgetStore.effectiveRegionId === RegionId.CURSOR ? "Cursor" : `Region #${this.widgetStore.effectiveRegionId}`;
+                            const regionString = this.widgetStore.effectiveRegionId === RegionId.CURSOR ? "Cursor" : `Region #${regionNumberOf(this.widgetStore.effectiveRegionId)}`;
                             appStore.widgetsStore.setWidgetTitle(this.floatingSettingsId, `${coordinateString} Spatial Profile Settings: ${regionString}`);
                         }
                     } else {

@@ -8,6 +8,7 @@ import {ClearableNumericInputComponent, SafeNumericInput, ScrollShadow, Spectral
 import {FrequencyUnit, ImageType, type SpectralSystem} from "enums";
 import {NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
 import {AppStore, FileBrowserStore} from "stores";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 
 import {AxisRangeComponent} from "./AxisRange/AxisRangeComponent";
 
@@ -163,7 +164,7 @@ export class ImageSaveComponent extends React.Component {
         const regionOptions: OptionProps[] = [{value: 0, label: "Image"}].concat(
             closedRegions?.map(region => ({
                 value: region.regionId,
-                label: `${region.name ? region.name : region.regionId} (${CARTA.RegionType[region.regionType]})`
+                label: `${region.name ? region.name : regionNumberOf(region.regionId)} (${CARTA.RegionType[region.regionType]})`
             })) || []
         );
 

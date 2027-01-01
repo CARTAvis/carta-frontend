@@ -1,7 +1,7 @@
 import type {CARTA} from "carta-protobuf";
-import type {SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {observable} from "mobx";
 
+import {ImageType, type SpectralSystem, type SpectralType, type SpectralUnit} from "enums";
 import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceExistsError, WorkspaceWriteError} from "models";
 import {ApiService} from "services";
 import {type AppStore} from "stores";
@@ -1066,6 +1066,19 @@ export class ScriptingStore {
     };
 
     /**
+     * Makes an image or a color blending the active one.
+     *
+     * @throws A `ScriptingError` when it is not open any more.
+     */
+    makeActive = (type: ImageType.FRAME | ImageType.COLOR_BLENDING, id: number): void => {
+        const {imageViewConfigStore} = this.appStore;
+        if (!imageViewConfigStore.getImage(imageViewConfigStore.getImageListIndex(type, id))) {
+            throw new ScriptingError("image_not_open", `No ${type === ImageType.COLOR_BLENDING ? "color blending" : "image"} with the ID ${id} is open`);
+        }
+        this.appStore.setActiveImageById(type, id);
+    };
+
+    /**
      * Sets whether alerts open as dialogs. A script that drives a headless browser turns them off. Then nobody needs to close them:
      * an alert is only kept for `alerts`, and an alert that asks a question is answered with No.
      *
@@ -1339,6 +1352,7 @@ export class ScriptingStore {
         deleteJob: {params: ["jobId"], job: false},
         waitForDrawn: {params: ["options"], job: false},
         exportView: {params: ["settings"], job: false},
+        makeActive: {params: ["type", "id"], job: false},
         alerts: {params: ["options"], job: false},
         setAlertsShown: {params: ["isShown", "script"], job: false},
         keepAlertsHidden: {params: ["script"], job: false},

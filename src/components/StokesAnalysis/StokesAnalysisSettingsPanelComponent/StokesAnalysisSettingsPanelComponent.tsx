@@ -15,6 +15,7 @@ import {
 } from "components/Shared";
 import {HelpType, StokesAnalysisSettingsTabs} from "enums";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
+import {regionNumberOf} from "stores/Frame/Region/RegionIds";
 import {type StokesAnalysisWidgetStore} from "stores/Widgets";
 
 import "./StokesAnalysisSettingsPanelComponent.scss";
@@ -62,7 +63,7 @@ export class StokesAnalysisSettingsPanelComponent extends React.Component<Widget
                     const frame = this.widgetStore.effectiveFrame;
                     if (frame) {
                         const regionId = this.widgetStore.effectiveRegionId;
-                        const regionString = regionId === 0 ? "Cursor" : `Region #${regionId}`;
+                        const regionString = regionId === 0 ? "Cursor" : `Region #${regionNumberOf(regionId)}`;
                         const selectedString = this.widgetStore.isMatchingSelectedRegion ? "(Active)" : "";
                         appStore.widgetsStore.setWidgetTitle(this.floatingSettingsId, `Stokes Analysis Settings: ${regionString} ${selectedString}`);
                     }

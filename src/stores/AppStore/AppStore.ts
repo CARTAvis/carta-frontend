@@ -102,7 +102,7 @@ import {
     type RulerAnnotationStore,
     type TextAnnotationStore
 } from "stores/Frame";
-import {resetRegionIds} from "stores/Frame/Region/RegionIds";
+import {restartRegionNumbers} from "stores/Frame/Region/RegionIds";
 import {
     fittingCalculationOf,
     type FittingImageRequest,
@@ -1516,7 +1516,7 @@ export class AppStore {
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
-            resetRegionIds();
+            restartRegionNumbers();
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Catalog);
             this.tileService.clearCompressedCache(-1);
             this.previewFrames.forEach((previewFrameStore, previewFrameId) => {

@@ -6,6 +6,7 @@ import {ConnectionStatus} from "enums";
 import {type Point2D} from "models";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
 import {type FrameStore, OverlayScaleBarStore} from "stores/Frame";
+import {forgetRegionIds} from "stores/Frame/Region/RegionIds";
 import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
 
 import RegionType = CARTA.RegionType;
@@ -21,6 +22,7 @@ function errorOf(call: () => unknown): unknown {
 
 describe("regions for scripts", () => {
     function createSession({isMatched = false} = {}) {
+        forgetRegionIds();
         const createFrame = (fileId: number) => {
             const frame = {
                 frameInfo: {fileId},

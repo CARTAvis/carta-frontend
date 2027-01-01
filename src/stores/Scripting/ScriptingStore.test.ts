@@ -620,6 +620,18 @@ describe("ScriptingStore", () => {
         });
     });
 
+    test("an image that is closed cannot become the active one", () => {
+        const setActiveImageById = rs.fn();
+        const images = [{type: ImageType.FRAME, id: 4}];
+        const imageViewConfigStore = {getImageListIndex: (type: ImageType, id: number) => images.findIndex(image => image.type === type && image.id === id), getImage: (index: number) => images[index] ?? null};
+        const store = new ScriptingStore({imageViewConfigStore, setActiveImageById} as unknown as AppStore);
+        store.makeActive(ImageType.FRAME, 4);
+        expect(setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 4);
+        expect(() => store.makeActive(ImageType.FRAME, 5)).toThrow(expect.objectContaining({reason: "image_not_open"}));
+        expect(() => store.makeActive(ImageType.COLOR_BLENDING, 4)).toThrow("No color blending with the ID 4 is open");
+        expect(setActiveImageById).toHaveBeenCalledTimes(1);
+    });
+
     describe("alerts and drawing", () => {
         test("return the alerts and toasts since the last call, and since a given ID", () => {
             const {store} = createSession();

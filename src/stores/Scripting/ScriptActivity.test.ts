@@ -5,7 +5,9 @@ import {action, observable, runInAction} from "mobx";
 import {ImageType} from "enums";
 import {type AppStore, CatalogStore, PreferenceStore, ScriptingStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {ContourConfigStore} from "stores/Frame/ContourStore/ContourConfigStore";
 import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
+import {VectorOverlayConfigStore} from "stores/Frame/VectorOverlayStore/VectorOverlayConfigStore";
 
 import RegionType = CARTA.RegionType;
 
@@ -28,8 +30,8 @@ describe("the changes of a session, and what scripts add to it", () => {
                 spatialReference: null as unknown,
                 spectralReference: null,
                 rasterScalingReference: null,
-                contourConfig: observable({isEnabled: false, levels: [] as number[]}),
-                vectorOverlayConfig: observable({isEnabled: false}),
+                contourConfig: new ContourConfigStore(PreferenceStore.Instance),
+                vectorOverlayConfig: new VectorOverlayConfigStore(PreferenceStore.Instance, {hasLinearStokes: false} as FrameStore),
                 clearContours: rs.fn(action(() => (frame.contourConfig.isEnabled = false))),
                 clearVectorOverlay: rs.fn(),
                 regionSet: undefined as unknown as RegionSetStore
@@ -176,7 +178,7 @@ describe("the changes of a session, and what scripts add to it", () => {
         user(() => void addRegion(used, "of the user on an image of the script"));
         expect(store.listAdded().map(({kind, name, keptBecause}) => [kind, name, keptBecause])).toEqual([
             ["region", "of the script", null],
-            ["region", "moved by the user", "the user has changed it"],
+            ["region", "moved by the user", "the user has changed it, or it changed while a script was working"],
             ["image", "image8.fits", null],
             ["image", "image9.fits", "it has regions of the user"]
         ]);
@@ -204,5 +206,39 @@ describe("the changes of a session, and what scripts add to it", () => {
         await draw();
         expect(store.removeAdded().removed).toMatchObject([{kind: "contours"}]);
         expect(first.clearContours).toHaveBeenCalled();
+    });
+
+    test("the style of an overlay that the user has changed is not lost", async () => {
+        const {store, first, script, user} = createSession();
+        for (const config of [first.contourConfig, first.vectorOverlayConfig]) {
+            await script(action(() => config.setEnabled(true)));
+            store.activity.addedContours.add(first as unknown as FrameStore);
+            store.activity.addedVectorOverlays.add(first as unknown as FrameStore);
+            await script(action(() => config.setThickness(3)));
+            expect(store.listAdded()).toHaveLength(1);
+            user(() => config.setColor("#123456"));
+            expect(store.listAdded()).toEqual([]);
+            user(() => config.setEnabled(false));
+        }
+    });
+
+    test("what changes while a script works can be of the user, and stays", async () => {
+        const {store, first, script, user, addRegion} = createSession();
+        let region: ReturnType<typeof addRegion> | undefined;
+        await script(async () => {
+            first.contourConfig.setEnabled(true);
+            return (region = addRegion(first, "of the script"));
+        });
+        store.activity.addedContours.add(first as unknown as FrameStore);
+        expect(store.listAdded()).toHaveLength(2);
+        let answer = () => {};
+        const request = store.activity.run("setSomething", () => new Promise<void>(resolve => (answer = resolve)));
+        user(() => region?.setCenter({x: 1, y: 1}));
+        user(() => first.contourConfig.setThickness(4));
+        answer();
+        await request;
+        expect(store.removeAdded()).toMatchObject({removed: [], kept: [{kind: "region"}]});
+        expect(first.regionSet.editableRegionsList).toHaveLength(1);
+        expect(first.clearContours).not.toHaveBeenCalled();
     });
 });

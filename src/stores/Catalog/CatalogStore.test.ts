@@ -213,6 +213,8 @@ describe("CatalogStore.open", () => {
     beforeEach(() => {
         rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === 7 ? frame : undefined));
         catalogStore.catalogProfileStores.clear();
+        // The IDs of a page are never used again. Each test is like a new page.
+        (catalogStore as unknown as {lastFileId: number}).lastFileId = 0;
         WidgetsStore.Instance.catalogWidgets.clear();
         initialFloatingWidgetIds = new Set(WidgetsStore.Instance.floatingWidgets.map(widget => widget.id));
     });
@@ -230,6 +232,13 @@ describe("CatalogStore.open", () => {
         AppStore.Instance.imageViewConfigStore.removeFrame(frame.id);
         AppStore.Instance.setActiveImage(null);
         rs.restoreAllMocks();
+    });
+
+    test("gives no catalog the ID of one that was closed", async () => {
+        const first = await open(async fileId => rowsFor(fileId));
+        catalogStore.catalogProfileStores.clear();
+        const second = await open(async fileId => rowsFor(fileId));
+        expect(second).toBeGreaterThan(first as number);
     });
 
     test("sets up a loaded catalog on the image it was given, not the active one", async () => {

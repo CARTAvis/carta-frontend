@@ -55,7 +55,7 @@ rs.mock("models", () => ({
 
 import {Transform2D} from "models";
 
-import {newRegionId, resetRegionIds} from "./RegionIds";
+import {forgetRegionIds, newRegionId, restartRegionNumbers} from "./RegionIds";
 import {RegionSetStore} from "./RegionSetStore";
 import {CURSOR_REGION_ID} from "./RegionStore";
 
@@ -475,6 +475,7 @@ describe("RegionSetStore multi-selection behavior", () => {
             {x: 6, y: 10}
         ];
 
+        forgetRegionIds();
         const region = regionSet.addExistingRegion({points, rotation: 35, regionType, requestedId: 7, name: "saved annulus", color: "#ff00ff", lineWidth: 3, dashes: [4]});
 
         expect(region.regionType).toBe(regionType);
@@ -509,7 +510,7 @@ describe("RegionSetStore restoring an existing region", () => {
     const settings = {points: [{x: 1, y: 1}], rotation: 0, regionType: CARTA.RegionType.POINT, name: "saved", color: "#123456", lineWidth: 2, dashes: [0]};
 
     test("gives each region the requested ID, or a new one that no region had", () => {
-        resetRegionIds();
+        forgetRegionIds();
         const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
         const otherSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
 
@@ -522,6 +523,23 @@ describe("RegionSetStore restoring an existing region", () => {
         // A region that is deleted does not give its ID back.
         otherSet.deleteRegion(other);
         expect(otherSet.addExistingRegions([settings])[0].regionId).toBe(10);
+    });
+
+    test("an ID is never used again, but the numbers that the user sees start from 1 after all images are closed", () => {
+        forgetRegionIds();
+        const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
+        const unnamed = {...settings, name: undefined};
+        const [first] = regionSet.addExistingRegions([unnamed]);
+        expect(first.nameString).toBe("Region 1");
+
+        restartRegionNumbers();
+        const otherSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
+        // The second one comes from a workspace that was saved when the first one had its ID.
+        const [next, restored] = otherSet.addExistingRegions([unnamed, {...unnamed, requestedId: first.regionId}]);
+        expect(next.regionId).toBeGreaterThan(first.regionId);
+        expect(next.nameString).toBe("Region 1");
+        expect(restored.regionId).toBeGreaterThan(next.regionId);
+        expect(restored.nameString).toBe(`Region ${first.regionId}`);
     });
 
     test("adds several regions at once", () => {
@@ -541,7 +559,7 @@ describe("RegionSetStore restoring an existing region", () => {
     });
 
     test("a region from a script has its ID when the call ends", async () => {
-        resetRegionIds();
+        forgetRegionIds();
         const regionSet = new RegionSetStore(MakeFrame(), PREFERENCE as any);
 
         const region = await regionSet.addRegionAsync(CARTA.RegionType.POINT, [{x: 1, y: 1}], 0, "target");

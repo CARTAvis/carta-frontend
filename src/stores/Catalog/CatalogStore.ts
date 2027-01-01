@@ -54,6 +54,8 @@ export class CatalogStore {
     @observable catalogCounts: Map<number, number> = new Map();
     /** Catalog file IDs held for catalogs that are still loading. */
     private readonly pendingFileIds = observable.set<number>();
+    /** The largest file ID that a catalog of the page has or had */
+    private lastFileId = 0;
     /** Catalog file ID : the file ID of the image it is overlaid on, in the order catalogs were opened. */
     readonly catalogImageIds = observable.map<number, number>();
     /** Which catalog each table and plot widget shows. */
@@ -436,6 +438,7 @@ export class CatalogStore {
     @action private addLoadedCatalog(fileId: number, frame: FrameStore, profileStore: CatalogProfileStore | CatalogOnlineQueryProfileStore, isShownInWidgets: boolean): void {
         const imageFileId = frame.frameInfo.fileId;
         const isFirstOnImage = !this.catalogsOn(imageFileId).length;
+        this.lastFileId = Math.max(this.lastFileId, fileId);
         this.catalogImageIds.set(fileId, imageFileId);
         this.addCatalog(fileId, profileStore.catalogInfo.dataSize);
         this.getOrCreateCatalogDisplayStore(fileId);
@@ -446,14 +449,10 @@ export class CatalogStore {
         }
     }
 
-    /**
-     * A catalog only takes up its file ID once its profile store exists, which is not until its data
-     * comes back. Without holding the ID in the meantime, a catalog asked for while another is still
-     * on its way is handed the same one, and whichever arrives second replaces the first.
-     */
+    /** Each catalog has its own file ID as long as the page is open, so that a script never finds another catalog with an ID that it knows. */
     @action private reserveFileId(): number {
-        let fileId = 1;
-        while (this.catalogProfileStores.has(fileId) || this.pendingFileIds.has(fileId)) {
+        let fileId = this.lastFileId + 1;
+        while (this.pendingFileIds.has(fileId) || this.catalogProfileStores.has(fileId)) {
             fileId += 1;
         }
         this.pendingFileIds.add(fileId);
