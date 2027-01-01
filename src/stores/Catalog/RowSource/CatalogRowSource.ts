@@ -109,3 +109,13 @@ export interface CatalogRowSource {
     /** Stop waiting for rows that are not coming. */
     abandon(): void;
 }
+
+/** The filters and the order of rows, as texts to compare. */
+export interface RowQuery {
+    filters: string;
+    order: string;
+}
+
+export function rowQueryOf({filters, sortColumn, sortingType}: CatalogActiveQuery): RowQuery {
+    return {filters: filters.configs.length ? JSON.stringify(filters.configs) : "", order: sortColumn && sortingType !== null ? `${sortingType} ${sortColumn}` : ""};
+}

@@ -221,6 +221,7 @@ export class CatalogExtraRows {
 
     @action private fail(message: string) {
         this.endReadings(message);
+        this.plots.drawLoadedRows();
         this.request = undefined;
         this.failed = {key: this.key, message};
     }
@@ -234,6 +235,7 @@ export class CatalogExtraRows {
     @action interrupt() {
         this.request = undefined;
         this.isInterrupted = true;
+        this.plots.drawLoadedRows();
         this.endReadings("The connection to the server was lost");
     }
 

@@ -187,13 +187,12 @@ export class CatalogStore {
         if (!profileStore || !displayStore) {
             return;
         }
-        const filters = profileStore.getTableFilters();
-        const request = profileStore.rows.fetchColumns(filters, profileStore.columnIndices);
+        // A hidden column does not filter the rows. A filter that the user has not applied yet stays out.
+        const applied = profileStore.getAppliedFilters();
+        const request = profileStore.rows.fetchColumns(applied, profileStore.columnIndices);
         if (!request) {
-            // Rows held here have every column already. A hidden column does not filter the rows,
-            // as for a file catalog. So filter the rows again when the shown columns change the
-            // applied filters. A filter that the user has not applied yet stays out.
-            const applied = profileStore.getAppliedFilters();
+            // Rows held here have every column already. So filter them again only when the shown
+            // columns change the applied filters.
             if (!isEqual(applied.configs, profileStore.rows.activeQuery.filters.configs)) {
                 this.clearSelectedRows(profileStore, displayStore);
                 this.removeImageOverlay(catalogFileId);
@@ -205,7 +204,6 @@ export class CatalogStore {
         if (!this.shouldPreserveImageOverlayDuringColumnUpdate(profileStore, displayStore)) {
             this.removeImageOverlay(catalogFileId);
         }
-        profileStore.updateTableStatus(false);
         this.sendFilterRequest(catalogFileId, request);
     }
 
@@ -838,8 +836,9 @@ export class CatalogStore {
         if (selection) {
             // Load the rows up to the last selected row, so that the selection can be restored.
             const selectedRows = selection.rowRanges.reduce((most, range) => (Number.isInteger(range?.[1]) ? Math.max(most, range[1] + 1) : most), 0);
-            // A plot can select rows that the table had not read. The table does not need them now either.
-            if (loadedRows === undefined || selectedRows <= loadedRows) {
+            // A plot can select rows that the table had not read. The table does not need them now either. Rows with a fingerprint
+            // were read, also if Max rows was lowered later.
+            if (loadedRows === undefined || selection.contentHash !== undefined || selectedRows <= loadedRows) {
                 minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selectedRows));
             }
         }

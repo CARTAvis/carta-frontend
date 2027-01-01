@@ -3,6 +3,7 @@ import {action, computed, makeObservable, observable} from "mobx";
 
 import {type ProcessedColumnData, ProtobufProcessing, type TypedArray} from "utilities";
 
+import {type RowQuery, rowQueryOf} from "./CatalogRowSource";
 import {type StreamingRowSource} from "./StreamingRowSource";
 
 /** What a plot draws. Columns are given by their index in the file. */
@@ -27,12 +28,6 @@ export interface RowRange {
     size: number;
 }
 
-/** The filters and the order that rows were read with. */
-export interface RowQuery {
-    filters: string;
-    order: string;
-}
-
 /** The values of a column, in the order and with the filters that they were asked for with. */
 class PlotColumn {
     @observable.ref data: TypedArray = new Float64Array(0);
@@ -43,14 +38,16 @@ class PlotColumn {
     constructor(
         readonly index: number,
         readonly query: RowQuery,
-        private readonly getRowLimit: () => number
+        /** How many rows the plots are to have */
+        private readonly getNumRows: () => number
     ) {
         makeObservable(this);
     }
 
     /** The values to draw. They stay the same object until there is more to draw. */
     @computed get values(): TypedArray {
-        return this.data.subarray(0, Math.min(this.numDrawn, this.getRowLimit()));
+        const numRows = this.getNumRows();
+        return this.data.subarray(0, this.numLoaded >= numRows ? numRows : this.numDrawn);
     }
 
     hold(data: ProcessedColumnData["data"], numRows: number) {
@@ -106,8 +103,7 @@ export class PlotRowSource {
     }
 
     @computed.struct get query(): RowQuery {
-        const {filters, sortColumn, sortingType} = this.table.activeQuery;
-        return {filters: filters.configs.length ? JSON.stringify(filters.configs) : "", order: sortColumn && sortingType !== null ? `${sortingType} ${sortColumn}` : ""};
+        return rowQueryOf(this.table.activeQuery);
     }
 
     /** The rows that pass the filters. Undefined before the backend says how many. */
@@ -243,14 +239,14 @@ export class PlotRowSource {
     }
 
     @computed private get isCountKnownByTable(): boolean {
-        const {loadedRowCount, filteredRowCount, isFetchingColumns} = this.table;
-        return this.demands.size > 0 && this.numMatching === undefined && loadedRowCount > 0 && filteredRowCount !== undefined && !isFetchingColumns;
+        const {loadedRowCount, filteredRowCount, isFetchingColumns, hasRowsOfActiveQuery} = this.table;
+        return hasRowsOfActiveQuery && this.demands.size > 0 && this.numMatching === undefined && loadedRowCount > 0 && filteredRowCount !== undefined && !isFetchingColumns;
     }
 
     /** The missing columns that the table has whole */
     @computed private get heldByTable(): number[] {
         const {table, numRows} = this;
-        if (!numRows || table.loadedRowCount < numRows || table.isFetchingColumns || !this.missing.size) {
+        if (!numRows || table.loadedRowCount < numRows || table.isFetchingColumns || !table.hasRowsOfActiveQuery || !this.missing.size) {
             return [];
         }
         const tableColumns = this.getTableColumns();
@@ -261,7 +257,7 @@ export class PlotRowSource {
         const key = keyOf(index, this.query);
         let column = this.columns.get(key);
         if (!column) {
-            column = new PlotColumn(index, this.query, () => this.table.rowLimit);
+            column = new PlotColumn(index, this.query, () => this.numRows ?? Infinity);
             this.columns.set(key, column);
         }
         return column;

@@ -8,8 +8,8 @@ import {type StreamingRowSource} from "./StreamingRowSource";
 
 /** About as many values as the backend sends in the time that another request takes. So many that nobody needs are read between two rows. */
 const MAX_GAP_VALUES = 200_000;
-/** The lines that are read before the table tells which are in view. */
-const FIRST_VIEW = 100;
+/** The lines that are read when nobody knows how many are in view. */
+const DEFAULT_LINES = 100;
 
 /** Returns what one request reads of `rows`, which are in ascending order, from the place `first` on. */
 export function nextRangeOf(rows: readonly number[], first: number, columns: number[]): RowRange {
@@ -33,7 +33,7 @@ interface HeldRow {
  * asked for.
  */
 export class SelectedRowSource {
-    @observable.ref private view = {first: 0, last: FIRST_VIEW};
+    @observable.ref private view = {first: 0, last: DEFAULT_LINES};
     @observable.ref private held: {key: string; rows: Map<number, HeldRow>} = {key: "", rows: new Map()};
 
     constructor(
@@ -47,8 +47,8 @@ export class SelectedRowSource {
         makeObservable(this);
     }
 
-    /** Sets which lines of the table are in view. */
-    @action setView(first: number, last: number) {
+    /** Sets which lines of the table are in view. Without `last`, the table can show more lines than it has now. */
+    @action setView(first: number, last: number = first + DEFAULT_LINES) {
         if (first !== this.view.first || last !== this.view.last) {
             this.view = {first, last};
         }
