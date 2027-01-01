@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {flowResult} from "mobx";
+import {flowResult, reaction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {ConnectionStatus, ImagePanelMode, RegionId, SpectralType} from "enums";
@@ -70,8 +70,6 @@ describe("AppStore with several images and a simulated backend", () => {
     let server: SimulatedServer;
     let random: () => number;
     let work: Work[];
-    /** How often the user has moved an image. An export does not wait for the tiles that a move during it needs, see the test below. */
-    let moveCount = 0;
     let isLineOn: Map<FrameStore, number[]>;
     const originalWebSocket = globalThis.WebSocket;
 
@@ -98,6 +96,9 @@ describe("AppStore with several images and a simulated backend", () => {
         appStore.imageViewConfigStore.setSessionPanels({isEnabled: true, mode: ImagePanelMode.Fixed, columns: 2, rows: 2});
         appStore.regionAnalyses.followImages();
         new ClipRuleApplier(appStore).follow();
+        // The components draw again after a move and after new tiles.
+        reaction(() => appStore.frames.map(frame => frame.requiredTiles[0].map(tile => tile.encode()).join()).join("|"), appStore.setCanvasUpdated);
+        appStore.tileService.tileStream.subscribe(appStore.setCanvasUpdated);
         setInterval(appStore.regionAnalyses.refresh, 200);
     });
 
@@ -239,12 +240,11 @@ describe("AppStore with several images and a simulated backend", () => {
         const {fileId} = frame.frameInfo;
         const channel = Math.floor(random() * SHAPE.depth);
         const name = nameOf(frame);
-        const movesBefore = moveCount;
         follow(`export of ${name}`, () =>
             appStore.scripting.exportView({fileId, channel}).then(({data, pending}) => {
                 const exported = JSON.parse(data) as {name: string; texts: string[]};
                 // The statistics are not in the picture.
-                return pending.length || moveCount !== movesBefore
+                return pending.length
                     ? []
                     : exported.texts
                           .slice(0, -1)
@@ -313,7 +313,6 @@ describe("AppStore with several images and a simulated backend", () => {
                 const name = pick(Object.keys(actions));
                 const frame = pick(appStore.frames);
                 log.push(`${name} ${nameOf(frame)}`);
-                moveCount += ["pan", "zoom", "match on the sky"].includes(name) ? 1 : 0;
                 // An opened image comes while the user goes on.
                 void actions[name](frame);
                 await advance(random() < 0.4 ? 0 : random() ** 2 * 300);
@@ -351,20 +350,50 @@ describe("AppStore with several images and a simulated backend", () => {
         expect([other.renderConfig.scaleMinVal, other.renderConfig.scaleMaxVal]).toEqual([2, 9]);
     });
 
-    // `waitForImageData` looks at what is missing only once, before it waits for the canvas.
-    test.fails("an export names the tiles that are missing because the user has moved the image during it", async () => {
+    /** Starts an export, and moves the image while the export waits for the canvas and the backend is slow. */
+    const exportWithMove = async (timeoutMs?: number) => {
         await start(1);
         const [frame] = appStore.frames;
         frame.setZoom(1);
         frame.setCenter(200, 200);
         await settle();
-        const exported = appStore.scripting.exportView({fileId: frame.frameInfo.fileId});
-        // Everything is drawn, and the export waits for the canvas. The new tiles come after that.
-        await advance(680);
+        const exported = appStore.scripting.exportView({fileId: frame.frameInfo.fileId, timeoutMs});
+        exported.catch(() => {});
+        await advance(600);
+        server.settings.extraLatency = 1000;
         frame.setCenter(800, 800);
-        await advance(1000);
+        return {frame, exported};
+    };
+
+    test("an export waits for the tiles of an image that the user has moved during it", async () => {
+        const {exported} = await exportWithMove();
+        await advance(10000);
         const {data, pending} = await exported;
-        const isIncomplete = (JSON.parse(data) as {texts: string[]}).texts.includes("a missing tile");
-        expect({isIncomplete, pending}).toEqual({isIncomplete, pending: isIncomplete ? ["tiles"] : []});
+        expect(pending).toEqual([]);
+        expect((JSON.parse(data) as {texts: string[]}).texts).not.toContain("a missing tile");
+    });
+
+    test("an export ends with an error when the image keeps moving, when it is closed and when the connection is lost", async () => {
+        const moving = await exportWithMove(3000);
+        for (let time = 0; time < 5000; time += 100) {
+            await advance(100);
+            moving.frame.setCenter(200 + (time % 700), 300);
+        }
+        await expect(moving.exported).rejects.toMatchObject({reason: "view_changed"});
+
+        const closed = await exportWithMove();
+        await advance(300);
+        void flowResult(appStore.closeFile(closed.frame, false));
+        await advance(10);
+        await expect(closed.exported).rejects.toMatchObject({reason: "image_closed"});
+
+        const lost = await exportWithMove();
+        await advance(300);
+        server.loseConnection();
+        await advance(10);
+        await expect(lost.exported).rejects.toMatchObject({reason: "connection_lost"});
+        // Neither can an export that starts now get its tiles.
+        await expect(appStore.scripting.exportView({fileId: lost.frame.frameInfo.fileId})).rejects.toMatchObject({reason: "connection_lost"});
+        expect(appStore.isExportingImage).toBe(false);
     });
 });

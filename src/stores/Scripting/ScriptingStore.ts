@@ -1091,7 +1091,8 @@ export class ScriptingStore {
      * Exports the image view as a PNG, an SVG or a PDF, also at another size or resolution or of another image or channel. The view is as
      * before afterwards, also after an error or a stop.
      *
-     * @throws A `ScriptingError` when a setting is not valid, when the view shows no active image, or when what it shows is changed meanwhile (`view_changed`).
+     * @throws A `ScriptingError` when a setting is not valid, when the view shows no active image, when what it shows is changed
+     * meanwhile (`view_changed`), when an image of the view is closed, or when the connection is lost.
      */
     exportView = (settings: ViewExportSettings = {}): Promise<ExportedView> => {
         return this.viewExports.add(settings, this.connection.stopSignal);

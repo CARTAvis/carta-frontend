@@ -6,6 +6,7 @@ import {type FrameStore} from "stores/Frame";
 import {getSvgText} from "utilities/export/svgExport";
 
 import {imageOf} from "./ImageSettings";
+import {watchImage} from "./JobWatch";
 import {ScriptingError} from "./ScriptingJob";
 
 const DEFAULT_WAIT_MS = 60000;
@@ -67,7 +68,8 @@ export class ViewExports {
 
     /**
      * @param signal - is aborted when the user stops the scripts
-     * @throws A `ScriptingError` when there is nothing to export, when a setting is not valid, or when the user changes what the view shows
+     * @throws A `ScriptingError` when there is nothing to export, when a setting is not valid, when the user changes what the view shows, when an image of the
+     * view is closed, or when the connection is lost
      */
     add(settings: ViewExportSettings, signal: AbortSignal): Promise<ExportedView> {
         const run = async () => {
@@ -107,8 +109,7 @@ export class ViewExports {
                 appStore.planeRequests.sendNow(frame?.spectralGroup.filter(image => image.isPlaneDue) ?? []);
             });
             const shown = this.shownPlane();
-            const pending = await appStore.waitForImageData(Number(settings.timeoutMs) > 0 ? Number(settings.timeoutMs) : DEFAULT_WAIT_MS, signal);
-            signal.throwIfAborted();
+            const pending = await this.waitUntilDrawn(Number(settings.timeoutMs) > 0 ? Number(settings.timeoutMs) : DEFAULT_WAIT_MS, signal);
             // An animation changes the channel by itself.
             if (!appStore.animatorStore.isAnimationActive && this.shownPlane().some((value, i) => value !== shown[i])) {
                 throw new ScriptingError("view_changed", "The view shows another image or plane than the one to export, because it was changed at the same time");
@@ -141,6 +142,39 @@ export class ViewExports {
                     }
                 }
             });
+        }
+    }
+
+    /**
+     * Waits until the view is drawn.
+     *
+     * @returns what the view still waited for when the time ran out
+     * @throws when the rest cannot come, or when the time ran out because an image was moved
+     */
+    private async waitUntilDrawn(timeoutMs: number, signal: AbortSignal): Promise<string[]> {
+        const {appStore} = this;
+        signal.throwIfAborted();
+        // The preview of a PV image is not in `frames`.
+        const frames = appStore.imageViewConfigStore.visibleFrames.filter(frame => appStore.frames.includes(frame));
+        if (frames.some(frame => !appStore.isImageAvailable(frame))) {
+            throw new ScriptingError("connection_lost", "An image of the view is not on the backend, because the connection was lost");
+        }
+        const places = () => frames.flatMap(({center, effectiveZoomLevel}) => [center.x, center.y, effectiveZoomLevel.x, effectiveZoomLevel.y]);
+        const placesBefore = places();
+        const end = new AbortController();
+        const stop = () => end.abort(signal.reason);
+        signal.addEventListener("abort", stop);
+        const stopWatching = watchImage(appStore, frames, (reason, message) => end.abort(new ScriptingError(reason, `The view cannot be exported, because ${message}`)));
+        try {
+            const pending = await appStore.waitForImageData(timeoutMs, end.signal);
+            end.signal.throwIfAborted();
+            if (pending.length && places().some((value, i) => value !== placesBefore[i])) {
+                throw new ScriptingError("view_changed", `The view was not drawn in time, because an image was moved. Still missing: ${pending.join(", ")}`);
+            }
+            return pending;
+        } finally {
+            stopWatching();
+            signal.removeEventListener("abort", stop);
         }
     }
 

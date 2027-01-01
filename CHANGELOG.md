@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added a dialog that chooses which axes of a file are shown and which one is stepped through. The other axes get a slider in the Animator, and can be played there.
 
 ### Fixed
+* Fixed exports of scripts with missing tiles and no warning when an image is moved, closed or loses its connection during them.
 * Fixed matched images no longer following the channel and the color range of their reference after "Set as all references" on an image that is already their reference.
 * Fixed images that are opened while the overlay shows image coordinates having wrong sizes on the sky: the beam, the scale bar, the sizes of regions and the units per beam and per pixel.
 * Fixed PV and UV images, and cubes with a sky axis as their channels, showing world coordinates on their axes and under the cursor while the overlay shows image coordinates. It works also without a sky image, and the numbers of images whose pixels are not square are now pixels.

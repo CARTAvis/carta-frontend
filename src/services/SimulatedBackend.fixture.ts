@@ -50,6 +50,8 @@ export interface SimulationSettings {
     random: () => number;
     values: SimulatedValues;
     shape: SimulatedShape;
+    /** How much longer each message takes, in ms */
+    extraLatency?: number;
     /** How often a job fails, from 0 to 1 */
     failureRate: number;
     /** The coordinates of each file as the backend sends them. Without it, the images have none. */
@@ -772,7 +774,7 @@ export class SimulatedServer {
 
     private deliver(direction: 0 | 1, socket: SimulatedSocket, arrive: () => void) {
         this.messageCount++;
-        this.arrivals[direction] = Math.max(this.arrivals[direction], performance.now() + Math.round(this.settings.random() ** 3 * 60));
+        this.arrivals[direction] = Math.max(this.arrivals[direction], performance.now() + Math.round(this.settings.random() ** 3 * 60) + (this.settings.extraLatency ?? 0));
         this.onTheWay[direction].push(() => {
             if (this.socket === socket) {
                 this.messageCount--;

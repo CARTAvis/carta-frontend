@@ -1,6 +1,6 @@
 import {observable, runInAction} from "mobx";
 
-import {ImageType} from "enums";
+import {ConnectionStatus, ImageType} from "enums";
 import {Deferred} from "services";
 import {type AppStore} from "stores";
 
@@ -24,6 +24,7 @@ describe("the export of the view for scripts", () => {
                         return [this];
                     },
                     isAxisZoomable: false,
+                    center: {x: 5, y: 5},
                     effectiveZoomLevel: {x: 2, y: 2},
                     // The margins for the labels take 100 pixels.
                     get renderWidth(): number {
@@ -65,6 +66,9 @@ describe("the export of the view for scripts", () => {
                     return {visibleFrames: [this.activeFrame]};
                 },
                 animatorStore: {isAnimationActive: false},
+                backendService: {connectionStatus: ConnectionStatus.ACTIVE},
+                isLoadingWorkspace: false,
+                isImageAvailable: () => true,
                 planeRequests: {sendNow: (frames: any[]) => drawn.requested.push(...frames.map(({id, requiredChannel}) => [id, requiredChannel]))},
                 setIsExportingImage(isExporting: boolean) {
                     this.isExportingImage = isExporting;

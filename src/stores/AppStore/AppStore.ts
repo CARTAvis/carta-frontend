@@ -4586,25 +4586,27 @@ export class AppStore {
      * only after 500 ms without a redraw.
      * @param signal - ends the wait early. The result then means nothing.
      * @returns what the view still waited for when the time ran out, or an empty list. The list has "canvas" when the canvas kept
-     * redrawing, such as during an animation.
+     * redrawing, such as during an animation. A move of an image during the wait for the canvas can ask for more tiles, so that is checked again.
      */
     waitForImageData = async (timeoutMs: number = 60000, signal?: AbortSignal): Promise<string[]> => {
-        const start = performance.now();
+        const end = performance.now() + timeoutMs;
         // The view asks for tiles at most every 100 ms, so a change can take that long to ask for its tiles.
         await this.delay(200);
         let pending: string[] = [];
-        try {
-            await when(() => !this.pendingDrawing.length, {timeout: Math.max(timeoutMs - CANVAS_MIN_WAIT_MS, 0), signal});
-        } catch {
-            pending = [...this.pendingDrawing];
-        }
-        this.setIsCanvasUpdated(false);
-        this.setCanvasUpdated();
-        try {
-            await when(() => this.isCanvasUpdated, {timeout: Math.max(timeoutMs - (performance.now() - start), CANVAS_MIN_WAIT_MS), signal});
-        } catch {
-            pending.push("canvas");
-        }
+        do {
+            try {
+                await when(() => !this.pendingDrawing.length, {timeout: Math.max(end - performance.now() - CANVAS_MIN_WAIT_MS, 0), signal});
+            } catch {
+                pending = [...this.pendingDrawing];
+            }
+            this.setIsCanvasUpdated(false);
+            this.setCanvasUpdated();
+            try {
+                await when(() => this.isCanvasUpdated, {timeout: Math.max(end - performance.now(), CANVAS_MIN_WAIT_MS), signal});
+            } catch {
+                pending.push("canvas");
+            }
+        } while (this.pendingDrawing.length && !pending.length && !signal?.aborted);
         return pending;
     };
 
