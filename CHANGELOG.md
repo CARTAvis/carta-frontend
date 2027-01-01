@@ -102,6 +102,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed ruler annotations showing a number without a unit when the first axis has the format D:M:S.
 * Fixed the page freezing when the clip range is so small that it has only a few numbers in it.
 * Fixed images that stayed in part empty, or with coarse pixels, until the view was moved: after a new mask, after the stop of an animation, in the channel map, and when some tiles of a channel cannot be read.
+* Fixed scripts reading or changing the wrong thing when something else happens at the same time: another script, a change of the user, or an image that still loads. Each action is one step now, and the ID of a closed region or catalog is not used again.
+* Fixed the view keeping the size of an export, and the alerts staying hidden, when a script stops or is lost.
+* Fixed removing what scripts have added also removing regions, contours or vectors that the user has changed meanwhile.
+* Fixed large integers in the tables of scripts losing digits, and missing texts becoming empty, when a column has missing values.
+* Fixed the contours of a channel map never being finished for an image that has none of its channels.
 * Fixed results of old pixels being shown as those of a new mask, polarization or time: the value under the cursor, the median, the histogram and the clip range.
 * Fixed the clip range staying unfinished when the clip region has no pixels, when a channel cannot be read, or when the same rule is chosen again.
 * Fixed images that are matched by channel standing still while the other image is played.
