@@ -354,6 +354,15 @@ describe("LayoutStore.saveLayout", () => {
         expect(savedLayouts()).toEqual({mine: {old: true}});
     });
 
+    test.each([true, false])("removes the other spelling of a name that the save replaced (replaced: %s)", async isReplaced => {
+        (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(true), getLayouts: rs.fn().mockResolvedValue(isReplaced ? {Mine: {}} : {Mine: {}, mine: {}})};
+        layoutStore.setLayoutToBeSaved("Mine");
+
+        expect(await layoutStore.saveLayout(true)).toBe(true);
+
+        expect(Object.keys(savedLayouts()).sort()).toEqual(isReplaced ? ["Mine"] : ["Mine", "mine"]);
+    });
+
     test("reports a layout that is saved", async () => {
         (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(true)};
         layoutStore.setLayoutToBeSaved("new");

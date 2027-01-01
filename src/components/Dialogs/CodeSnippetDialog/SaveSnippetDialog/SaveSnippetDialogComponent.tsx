@@ -14,10 +14,6 @@ interface SaveSnippetDialogProps {
     isOpen: boolean;
 }
 
-export function overwriteQuestionOf(snippetName: string): string {
-    return `Are you sure to overwrite the existing snippet ${snippetName}?`;
-}
-
 @observer
 export class SaveSnippetDialogComponent extends React.Component<SaveSnippetDialogProps> {
     /** The name to save under. The active snippet, which Delete uses, keeps its name until the save succeeds. */
@@ -85,7 +81,7 @@ export class SaveSnippetDialogComponent extends React.Component<SaveSnippetDialo
         }
 
         const isKnown = snippetStore.snippets.has(name);
-        if (isKnown && !(await AlertStore.Instance.showInteractiveAlert(overwriteQuestionOf(name)))) {
+        if (isKnown && !(await AlertStore.Instance.showInteractiveAlert(`Are you sure to overwrite the existing snippet ${name}?`))) {
             return;
         }
         this.props.onSaveClicked(name, snippetStore.activeSnippet.categories, isKnown);

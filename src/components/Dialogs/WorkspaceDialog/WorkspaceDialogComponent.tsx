@@ -152,9 +152,8 @@ export const WorkspaceDialogComponent = observer(() => {
             }
 
             const isAgreed = (question: string) => appStore.alertStore.showInteractiveAlert(question);
-            const overwriteQuestion = `A workspace named "${name}" already exists. Saving replaces it.`;
             const canOverwrite = workspaceList?.some(item => item.name === name) ?? false;
-            if (canOverwrite && !(await isAgreed(overwriteQuestion))) {
+            if (canOverwrite && !(await isAgreed(`A workspace named "${name}" already exists. Saving replaces it.`))) {
                 return;
             }
 
@@ -168,7 +167,7 @@ export const WorkspaceDialogComponent = observer(() => {
                     } catch (err) {
                         // Another window can have saved the name since the list was read.
                         if (err instanceof WorkspaceExistsError) {
-                            return (await isAgreed(overwriteQuestion)) ? save({...options, canOverwrite: true}) : undefined;
+                            return (await isAgreed(`${err.message} Saving replaces it.`)) ? save({...options, canOverwrite: true}) : undefined;
                         }
                         if (err instanceof InvalidWorkspaceError && !options.shouldLeaveOutInvalid) {
                             const question = `${err.message} Cancel to change it before you save, or press OK to save the workspace without it.`;

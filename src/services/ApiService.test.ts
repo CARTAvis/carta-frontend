@@ -165,12 +165,13 @@ describe("ApiService saves of layouts and snippets that the server refuses", () 
         ["layout", (canOverwrite?: boolean) => AppStore.Instance.apiService.setLayout("mine", REGULAR_LAYOUT, canOverwrite)],
         ["snippet", (canOverwrite?: boolean) => AppStore.Instance.apiService.setSnippet("mine", snippet, canOverwrite)]
     ])("replace no %s without being told to, on the server and in the browser", async (item, save) => {
-        const put = rs.spyOn((AppStore.Instance.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(409));
-        await expect(save()).rejects.toThrow(`A ${item} named "mine" already exists.`);
+        const put = rs.spyOn((AppStore.Instance.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(409, {message: "There is one with the name Mine already."}));
+        await expect(save()).rejects.toThrow("There is one with the name Mine already.");
         expect(put.mock.calls[0]).toEqual([`/api/database/${item}`, expect.objectContaining({[`${item}Name`]: "mine", overwrite: false})]);
         put.mockResolvedValue({data: {success: true}});
         expect(await save(true)).toBe(true);
-        expect(put.mock.lastCall?.[1]).not.toHaveProperty("overwrite");
+        // The server replaces "Mine" on a disk that takes both for the same name only with this.
+        expect(put.mock.lastCall?.[1]).toHaveProperty("overwrite", true);
 
         ApiService.runtimeConfig = {};
         const key = item === "layout" ? "savedLayouts" : "savedSnippets";

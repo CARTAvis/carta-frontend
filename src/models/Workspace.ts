@@ -77,10 +77,16 @@ export class UserDataWriteError extends Error {
     }
 }
 
+/** Whether two names differ only in upper and lower case. */
+export function isOtherSpelling(name: string, other: string): boolean {
+    return name !== other && name.toLowerCase() === other.toLowerCase();
+}
+
 /** A layout or a snippet that is not saved, because there is one with its name. */
 export class UserDataExistsError extends UserDataWriteError {
-    constructor(item: "layout" | "snippet", name: string) {
-        super(`A ${item} named "${name}" already exists.`);
+    /** @param message - the text of the server. It can name another spelling, such as "cube" for "Cube" on a disk that takes both for the same name. */
+    constructor(item: "layout" | "snippet", name: string, message = `A ${item} named "${name}" already exists.`) {
+        super(message);
         this.name = "UserDataExistsError";
     }
 }
@@ -103,8 +109,9 @@ export class InvalidWorkspaceError extends WorkspaceWriteError {
 
 /** A workspace that is not saved, because there is one with its name. */
 export class WorkspaceExistsError extends WorkspaceWriteError {
-    constructor(name: string) {
-        super(`A workspace named "${name}" already exists.`);
+    /** @param message - as for `UserDataExistsError` */
+    constructor(name: string, message = `A workspace named "${name}" already exists.`) {
+        super(message);
         this.name = "WorkspaceExistsError";
     }
 }

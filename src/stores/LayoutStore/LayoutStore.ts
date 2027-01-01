@@ -3,7 +3,7 @@ import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {LayoutDialogMode, PreferenceKeys} from "enums";
-import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataExistsError, UserDataWriteError} from "models";
+import {isOtherSpelling, LayoutConfig, type LayoutPersistence, PresetLayout, UserDataExistsError, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
 
@@ -276,6 +276,14 @@ export class LayoutStore {
             if (success) {
                 this.layouts[layoutName] = configToSave;
                 this.currentLayoutName = layoutName;
+                // The disks of macOS and Windows take "Mine" and "mine" for the same name, so the save can have replaced the other one.
+                const other = this.userLayoutNames.find(known => isOtherSpelling(known, layoutName));
+                if (other) {
+                    const stored = yield appStore.apiService.getLayouts();
+                    if (stored && !(other in stored)) {
+                        delete this.layouts[other];
+                    }
+                }
                 AppToaster.show(SuccessToast("layout-grid", `Layout ${layoutName} saved successfully.`, LayoutStore.TOASTER_TIMEOUT));
                 return true;
             }

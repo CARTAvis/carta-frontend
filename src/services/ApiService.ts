@@ -514,7 +514,7 @@ export class ApiService {
         try {
             if (ApiService.isUserDataOnServer) {
                 // Only the server knows whether another window has saved the name since. carta-controller does not know the field, and overwrites.
-                const body = {[`${item}Name`]: name, [item]: value, ...(canOverwrite ? {} : {overwrite: false})};
+                const body = {[`${item}Name`]: name, [item]: value, overwrite: canOverwrite};
                 const response = await this.axiosInstance.put(`${ApiService.runtimeConfig.apiAddress}/database/${item}`, body);
                 return !!response?.data?.success;
             }
@@ -532,7 +532,7 @@ export class ApiService {
             }
             if (ApiService.isUserDataOnServer) {
                 if (!canOverwrite && (err as {response?: {status: number}}).response?.status === 409) {
-                    throw new UserDataExistsError(item, name);
+                    throw new UserDataExistsError(item, name, ApiService.messageOf(err));
                 }
                 console.error(err);
                 throw new UserDataWriteError(ApiService.writeFailure(err, item, "save"));
@@ -770,7 +770,7 @@ export class ApiService {
         }
         if (ApiService.isUserDataOnServer) {
             // Only the server knows whether another window has saved the name since. carta-controller does not know the field, and overwrites.
-            const body = {workspaceName, workspace, ...(canOverwrite ? {} : {overwrite: false})};
+            const body = {workspaceName, workspace, overwrite: canOverwrite};
             try {
                 const url = `${ApiService.runtimeConfig.apiAddress}/database/workspace`;
                 const res = await this.axiosInstance.put(url, body);
@@ -780,7 +780,7 @@ export class ApiService {
                 return {...workspace, editable: res.data?.workspace?.editable, name: workspaceName};
             } catch (err) {
                 if (!canOverwrite && (err as {response?: {status: number}}).response?.status === 409) {
-                    throw new WorkspaceExistsError(workspaceName);
+                    throw new WorkspaceExistsError(workspaceName, ApiService.messageOf(err));
                 }
                 console.error(err);
                 throw new WorkspaceWriteError(ApiService.writeFailure(err, "workspace", "save", new Blob([JSON.stringify(body)]).size));
@@ -804,6 +804,12 @@ export class ApiService {
         }
     };
 
+    /** Returns the text that the server gave for its refusal. */
+    private static messageOf(err: unknown): string | undefined {
+        const message = (err as {response?: {data?: {message?: unknown}}} | undefined)?.response?.data?.message;
+        return typeof message === "string" && message ? message : undefined;
+    }
+
     /**
      * Returns why the server refused to save or delete a workspace, layout or snippet, for the user.
      *
@@ -811,7 +817,7 @@ export class ApiService {
      */
     private static writeFailure(err: unknown, item: "workspace" | "layout" | "snippet", action: "save" | "delete", size?: number): string {
         // Read the response of an axios error. A request that got no response has none.
-        const response = (err as {response?: {status: number; data?: {message?: unknown}}} | undefined)?.response;
+        const response = (err as {response?: {status: number}} | undefined)?.response;
         if (!response) {
             return "The server could not be reached.";
         }
@@ -821,12 +827,12 @@ export class ApiService {
             return `The ${item} is too large for the server${megabytes}.`;
         }
         // A server that does not accept changes refuses them with a status of 400 and no message.
-        const message = response.data?.message;
+        const message = ApiService.messageOf(err);
         const isReadOnly = item === "workspace" ? ApiService.isWorkspaceRefusalReadOnly : ApiService.isUserDataReadOnly;
         if (status === 400 && isReadOnly && !message) {
             return `The server is in read-only mode, so it cannot ${action} ${item}s.`;
         }
-        return typeof message === "string" && message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
+        return message ? `The server refused it: ${message}` : `The server refused it (HTTP ${status}).`;
     }
 
     public getSharedWorkspaceKey = async (workspaceId: string): Promise<string | undefined> => {

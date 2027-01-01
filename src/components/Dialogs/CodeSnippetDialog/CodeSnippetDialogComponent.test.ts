@@ -26,9 +26,18 @@ describe("CodeSnippetDialogComponent", () => {
 
         await new CodeSnippetDialogComponent({}).handleSaveClicked("One", [], false);
 
-        expect(ask.mock.calls).toEqual([["Are you sure to overwrite the existing snippet One?"]]);
+        expect(ask.mock.calls).toEqual([['A snippet named "One" already exists. Saving replaces it.']]);
         expect(setSnippet.mock.calls.map(call => call[2])).toEqual(isConfirmed ? [false, true] : [false]);
         expect(snippetStore.snippets.has("One")).toBe(isConfirmed);
+    });
+
+    test("removes the other spelling of a name that the save replaced", async () => {
+        const snippet: Snippet = {code: "1", categories: [], snippetVersion: 1, frontendVersion: "v6.0.0"};
+        runInAction(() => snippetStore.snippets.set("one", snippet));
+        rs.spyOn(ApiService.Instance, "setSnippet").mockResolvedValue(true);
+        rs.spyOn(ApiService.Instance, "getSnippets").mockResolvedValue(new Map([["One", snippet]]));
+        await snippetStore.saveSnippet("One", snippet, {canOverwrite: true});
+        expect([...snippetStore.snippets.keys()].filter(name => name.toLowerCase() === "one")).toEqual(["One"]);
     });
 
     test.each([

@@ -186,6 +186,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed masks and places on other axes of HiPS and generated images, and those that a PV preview was made with, not coming back when a workspace is opened.
 * Fixed a PV preview along a polyline not coming back when a workspace is opened.
 * Fixed photometry losing the regions of images that are not active, and its settings if its widgets were closed, when a workspace is opened.
+* Fixed a workspace, layout or snippet that could not be saved under a name that differs from another one only in upper and lower case, and show why the server refuses a save.
 * Fixed a layout or a snippet being replaced without a question when another window has saved one with the same name, and a workspace when it is saved before sharing.
 * Fixed the preferences that the browser keeps never being saved again after they could not be read.
 * Fixed an image or a catalog of a workspace staying open without its settings when another one has the same ID.

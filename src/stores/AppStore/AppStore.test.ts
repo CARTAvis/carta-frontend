@@ -693,12 +693,15 @@ describe("AppStore.saveWorkspace", () => {
             ApiService.runtimeConfig = {apiAddress: "http://localhost/api"};
             const put = rs.spyOn((appStore.apiService as any).axiosInstance, "put").mockRejectedValueOnce(httpError(409, {message: "It exists"}));
             const {workspace} = new WorkspaceSnapshotter().capture();
-            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toEqual(new WorkspaceExistsError("test-workspace"));
+            await expect(appStore.apiService.setWorkspace("test-workspace", workspace)).rejects.toEqual(new WorkspaceExistsError("test-workspace", "It exists"));
 
             put.mockResolvedValueOnce({data: {}});
             await appStore.apiService.setWorkspace("test-workspace", workspace, true);
             const body = {workspaceName: "test-workspace", workspace};
-            expect(put.mock.calls.map(([, sent]) => sent)).toEqual([{...body, overwrite: false}, body]);
+            expect(put.mock.calls.map(([, sent]) => sent)).toEqual([
+                {...body, overwrite: false},
+                {...body, overwrite: true}
+            ]);
         });
 
         test("passes on the message of a 400 from a read-only server, instead of blaming read-only mode", async () => {

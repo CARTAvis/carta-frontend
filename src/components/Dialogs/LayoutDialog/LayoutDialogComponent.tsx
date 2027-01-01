@@ -99,7 +99,6 @@ export class LayoutDialogComponent extends React.Component {
         const {layoutStore, dynamicLayoutStore, activeFrame, alertStore} = AppStore.Instance;
         const layoutName = this.layoutName.trim();
         const ctype = this.isSaveDynamicLayoutEnabled ? activeFrame?.dynamicLayout.ctype : undefined;
-        const confirmOverwrite = () => alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
         try {
             const isKnown = layoutStore.layoutExists(layoutName);
             if (isKnown) {
@@ -107,7 +106,7 @@ export class LayoutDialogComponent extends React.Component {
                     alertStore.showAlert("Layout name cannot be the same as system presets.");
                     return;
                 }
-                if (!(yield confirmOverwrite())) {
+                if (!(yield alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`))) {
                     return;
                 }
             }
@@ -116,7 +115,7 @@ export class LayoutDialogComponent extends React.Component {
             try {
                 isSaved = yield layoutStore.saveLayout(isKnown);
             } catch (err) {
-                if (!(err instanceof UserDataExistsError) || !(yield confirmOverwrite())) {
+                if (!(err instanceof UserDataExistsError) || !(yield alertStore.showInteractiveAlert(`${err.message} Saving replaces it.`))) {
                     return;
                 }
                 // Another window has saved the name since.

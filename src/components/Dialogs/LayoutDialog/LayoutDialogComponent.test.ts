@@ -57,7 +57,7 @@ describe("LayoutDialogComponent", () => {
 
         await flowResult(component["saveLayout"]());
 
-        expect(showInteractiveAlert.mock.calls).toEqual([["Are you sure to overwrite the existing layout New?"]]);
+        expect(showInteractiveAlert.mock.calls).toEqual([['A layout named "New" already exists. Saving replaces it.']]);
         expect(saveLayout.mock.calls).toEqual(isConfirmed ? [[false], [true]] : [[false]]);
     });
 

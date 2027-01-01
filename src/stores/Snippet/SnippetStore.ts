@@ -1,7 +1,7 @@
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
-import {Snippet, UserDataExistsError, UserDataWriteError} from "models";
+import {isOtherSpelling, Snippet, UserDataExistsError, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore} from "stores";
 import {asyncFunctionOf} from "utilities/scripting/code";
@@ -144,6 +144,14 @@ export class SnippetStore {
         try {
             const success = yield ApiService.Instance.setSnippet(name, snippet, canOverwrite);
             if (success) {
+                // As in `LayoutStore.saveLayout`
+                const other = [...this.snippets.keys()].find(known => isOtherSpelling(known, name));
+                if (other) {
+                    const stored = yield ApiService.Instance.getSnippets();
+                    if (stored && !stored.has(other)) {
+                        this.snippets.delete(other);
+                    }
+                }
                 // Silently exit on success if silent flag is set
                 if (!isSilent) {
                     AppToaster.show(SuccessToast("console", `Snippet ${name} saved successfully.`, SnippetStore.TOASTER_TIMEOUT));

@@ -12,7 +12,7 @@ import {DialogId} from "enums";
 import {Snippet, UserDataExistsError} from "models";
 import {AlertStore, AppStore, SnippetStore} from "stores";
 
-import {overwriteQuestionOf, SaveSnippetDialogComponent} from "./SaveSnippetDialog/SaveSnippetDialogComponent";
+import {SaveSnippetDialogComponent} from "./SaveSnippetDialog/SaveSnippetDialogComponent";
 import {ThemeProvider} from "./ThemeProvider";
 
 import "./CodeSnippetDialogComponent.scss";
@@ -69,7 +69,7 @@ export class CodeSnippetDialogComponent extends React.Component {
         try {
             isSaved = await flowResult(snippetStore.saveSnippet(snippetName, snippet, {canOverwrite}));
         } catch (err) {
-            if (!(err instanceof UserDataExistsError) || !(await AlertStore.Instance.showInteractiveAlert(overwriteQuestionOf(snippetName)))) {
+            if (!(err instanceof UserDataExistsError) || !(await AlertStore.Instance.showInteractiveAlert(`${err.message} Saving replaces it.`))) {
                 return;
             }
             // Another window has saved the name since.
