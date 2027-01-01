@@ -4,6 +4,7 @@ import {render} from "@testing-library/react";
 import * as AST from "ast_wrapper";
 
 const RECORDED_LINE_POINTS: Array<Array<number | undefined>> = [];
+const RECORDED_TEXTS: Array<string | undefined> = [];
 const RECORDED_GROUP_LISTENING: Array<boolean | undefined> = [];
 const RECORDED_ANCHORS: Array<{anchor: string; x: number; y: number; onDragMove?: any}> = [];
 
@@ -17,7 +18,10 @@ rs.mock("react-konva", () => ({
         RECORDED_LINE_POINTS.push(points ?? []);
         return null;
     },
-    Text: () => null
+    Text: ({text}: {text?: string}) => {
+        RECORDED_TEXTS.push(text);
+        return null;
+    }
 }));
 
 rs.mock("./InvariantShapes", () => ({
@@ -151,6 +155,28 @@ describe("RulerAnnotation outside-sky line points", () => {
 
         expect(linePoints[0]).toEqual([10, 20, 30, 40, 30, 40]);
         expect(linePoints[0].every(Number.isFinite)).toBe(true);
+    });
+
+    test.each([
+        ["degrees", "2.32'"],
+        ["hh:mm:ss.s", "2.32'"],
+        ["ddd:mm:ss.s", "2.32'"],
+        ["ddd:mm:ss", "2.32'"],
+        ["", "0.00pix"]
+    ])("writes the distance with a unit when the unit of the first axis is '%s'", (unit, expected) => {
+        rs.spyOn(AST, "getString").mockReturnValue(unit);
+        rs.spyOn(AST, "geodesicDistance").mockReturnValue(139.37);
+        RECORDED_TEXTS.length = 0;
+
+        renderRuler({
+            hypotenuseApproximatePoints: [10, 20, 30, 40],
+            xApproximatePoints: [10, 20, 10, 40],
+            yApproximatePoints: [30, 40, 10, 40],
+            corner: {x: 10, y: 40}
+        });
+
+        expect(RECORDED_TEXTS.length).toBeGreaterThanOrEqual(3);
+        expect(new Set(RECORDED_TEXTS)).toEqual(new Set([expected]));
     });
 
     test.each([true, false])("RulerAnnotation respects listening=%s and hides anchors when not listening", isListening => {
