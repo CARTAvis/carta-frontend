@@ -127,6 +127,27 @@ describe("CustomUIStore", () => {
         expect(onClose2).toHaveBeenCalledTimes(1);
     });
 
+    test("a handle of an earlier opening does not close the next one or replace its onClose", () => {
+        store.registerDialog("d", {schema: {type: "object"}});
+        const earlier = store.open("d");
+        earlier?.close();
+        const onClose = rs.fn();
+        const onCloseOfEarlier = rs.fn();
+        const current = store.open("d");
+        // A second handle of the same opening
+        store.open("d")?.onClose(onClose);
+        handlers.closeDialog.mockClear();
+
+        earlier?.onClose(onCloseOfEarlier);
+        earlier?.close();
+        expect(handlers.closeDialog).not.toHaveBeenCalled();
+
+        current?.close();
+        expect(handlers.closeDialog).toHaveBeenCalledTimes(1);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(onCloseOfEarlier).not.toHaveBeenCalled();
+    });
+
     test("open is idempotent: opening an already-open widget does not float a duplicate", () => {
         store.registerWidget("w", {schema: {type: "object"}});
         store.open("w");

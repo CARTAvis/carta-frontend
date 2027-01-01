@@ -45,7 +45,7 @@ export interface CustomUIHostHandlers {
     closeDialog: (id: string) => void;
 }
 
-/** Returned by {@link CustomUIStore.open}; lets a snippet drive and observe one open surface. */
+/** Returned by {@link CustomUIStore.open}; lets a snippet drive and observe one open surface. Does nothing once that is closed. */
 export interface CustomUIHandle {
     id: string;
     surface: "widget" | "dialog";
@@ -74,8 +74,8 @@ export class CustomUIStore {
 
     private readonly cleanups = new Map<string, () => void>();
     private readonly closeCallbacks = new Map<string, () => void>();
-    /** Ids currently shown (floated/open). Used to keep `open` idempotent and `onClose` once-per-open. */
-    private readonly openIds = new Set<string>();
+    /** Ids currently shown (floated/open), with a token for each opening. Used to keep `open` idempotent, `onClose` once-per-open, and old handles away from a later opening. */
+    private readonly openIds = new Map<string, symbol>();
     private handlers: CustomUIHostHandlers | null = null;
 
     private constructor() {
@@ -127,7 +127,7 @@ export class CustomUIStore {
             this.notifyClosed(id);
         }
         if (!this.openIds.has(id)) {
-            this.openIds.add(id);
+            this.openIds.set(id, Symbol(id));
             if (def.surface === "widget") {
                 this.handlers?.floatWidget(id, def);
             } else {
@@ -138,12 +138,20 @@ export class CustomUIStore {
     };
 
     private makeHandle(id: string, surface: "widget" | "dialog"): CustomUIHandle {
+        const opening = this.openIds.get(id);
+        const isCurrent = () => opening !== undefined && this.openIds.get(id) === opening;
         return {
             id,
             surface,
-            close: () => this.close(id),
+            close: () => {
+                if (isCurrent()) {
+                    this.close(id);
+                }
+            },
             onClose: (callback: () => void) => {
-                this.closeCallbacks.set(id, callback);
+                if (isCurrent()) {
+                    this.closeCallbacks.set(id, callback);
+                }
             }
         };
     }
