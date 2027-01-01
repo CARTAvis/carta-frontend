@@ -319,7 +319,8 @@ addOnPostRun(function () {
      *
      * A component has the fields and units of `CARTA.GaussianComponent`, which the image fitting of the backend uses: `fwhm.x`
      * is the axis at the angle `pa`, in degrees from the y axis, counterclockwise. The result has the major axis as `fwhm.x`.
-     * The errors assume that the noise of each pixel is independent. In an image with a beam they are too small.
+     * The errors assume that the noise of each pixel is independent. In an image with a beam they are too small. An error is NaN
+     * when the pixels do not constrain the value, such as the position across a single row of pixels.
      *
      * @param components - the initial values.
      * @param areShapesFixed - whether to keep `fwhm` and `pa`, and fit only the center and the amplitude.

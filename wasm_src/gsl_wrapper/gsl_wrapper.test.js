@@ -207,6 +207,17 @@ describe("noise map", () => {
         expect(Math.abs(background[80 * width + 112])).toBeLessThan(0.6);
     });
 
+    test.each([
+        ["columns", x => x],
+        ["rows", (_, y) => y],
+        ["squares", (x, y) => x + y]
+    ])("alternating %s are not taken for a constant image", (_, getIndex) => {
+        const image = Float32Array.from({length: 32 * 32}, (_, i) => (getIndex(i % 32, Math.floor(i / 32)) % 2 ? 1 : -1));
+        const {background, rms} = GSL.noiseMap(image, 32, 32);
+        expect(rms[0]).toBeCloseTo(1);
+        expect(background[0]).toBeCloseTo(0);
+    });
+
     test("there is no map of a blank or constant image", () => {
         expect(GSL.noiseMap(createImage(() => NaN), width, height)).toBeNull();
         expect(GSL.noiseMap(createImage(() => 3), width, height)).toBeNull();
@@ -266,6 +277,28 @@ describe("2D Gaussian fit", () => {
             expect(error / scatter).toBeGreaterThan(0.8);
             expect(error / scatter).toBeLessThan(1.25);
         });
+    });
+
+    test.each([0, 0.4])("the errors of values that a single row of pixels doesn't constrain are NaN, with the center at %d", centerY => {
+        const x = Array.from({length: 121}, (_, i) => i - 60);
+        const values = x.map((value, i) => Math.exp(-0.1 * value ** 2) + 0.01 * Math.sin(i));
+        const row = x.map(() => 0);
+        const start = {amp: 0.8, center: {x: 0.3, y: centerY}, fwhm: {x: 4, y: 4}, pa: 0};
+        const [free] = GSL.fitGaussians2D(x, row, values, [start]).errors;
+        expect([free.amp, free.center.y, free.fwhm.x, free.fwhm.y, free.pa]).toEqual(Array(5).fill(NaN));
+        const [fixed] = GSL.fitGaussians2D(x, row, values, [start], true).errors;
+        expect([fixed.amp, fixed.center.y]).toEqual([NaN, NaN]);
+        expect(fixed.center.x).toBeGreaterThan(0);
+    });
+
+    test("a source without enough pixels doesn't hide the errors of the others", () => {
+        const truth = {amp: 10, center: {x: 15, y: 14}, fwhm: {x: 9, y: 5}, pa: 30};
+        const outside = {amp: 1, center: {x: 500, y: 500}, fwhm: {x: 5, y: 5}, pa: 0};
+        const noise = createNoise();
+        const {errors} = GSL.fitGaussians2D(...createPixels([truth], noise), [truth, outside]);
+        expect(errors[0].amp).toBeGreaterThan(0);
+        expect(errors[0].fwhm.x).toBeGreaterThan(0);
+        expect(errors[1].center).toEqual({x: NaN, y: NaN});
     });
 
     test("very small values are fitted as well as others", () => {

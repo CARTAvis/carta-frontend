@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <gsl/gsl_matrix.h>
 #include <gsl/gsl_blas.h>
+#include <gsl/gsl_linalg.h>
 #include <gsl/gsl_multifit_nlinear.h>
 #include <algorithm>
 #include <cmath>
@@ -663,8 +664,12 @@ int EMSCRIPTEN_KEEPALIVE noiseMap(const float* image, const int width, const int
         for (int column = 0; column < columns; ++column) {
             float sample[256];
             size_t n = 0;
-            for (int y = row * blockSize; y < std::min((row + 1) * blockSize, height); y += step) {
-                for (int x = column * blockSize; x < std::min((column + 1) * blockSize, width); x += step) {
+            const int top = std::min((row + 1) * blockSize, height), right = std::min((column + 1) * blockSize, width);
+            for (int j = 0; row * blockSize + j * step < top; ++j) {
+                for (int i = 0; column * blockSize + i * step < right; ++i) {
+                    /* Shifted along each row and column, because every second pixel would miss a pattern of stripes */
+                    const int x = std::min(column * blockSize + i * step + j % step, right - 1);
+                    const int y = std::min(row * blockSize + j * step + i % step, top - 1);
                     const float value = image[(size_t)y * width + x];
                     if (std::isfinite(value)) {
                         sample[n++] = value;
@@ -802,6 +807,39 @@ int gaussians2DJacobian(const gsl_vector* parameters, void* params, gsl_matrix* 
     return GSL_SUCCESS;
 }
 
+/* Gives the inverse of J^T J for the parameters of each component, and NaN for those that the data do not constrain. Changes J. */
+static void covarianceOf(gsl_matrix* J, const size_t stride, gsl_matrix* covariance, gsl_matrix* V, gsl_vector* singular, gsl_vector* work) {
+    const size_t p = J->size2;
+    std::vector<double> norms(p);
+    for (size_t k = 0; k < p; ++k) {
+        gsl_vector_view column = gsl_matrix_column(J, k);
+        norms[k] = gsl_blas_dnrm2(&column.vector);
+        if (norms[k] > 0) {
+            gsl_vector_scale(&column.vector, 1 / norms[k]);
+        }
+    }
+    if (!std::all_of(norms.begin(), norms.end(), [](double norm) { return std::isfinite(norm); }) || gsl_linalg_SV_decomp(J, V, singular, work)) {
+        gsl_matrix_set_all(covariance, NAN);
+        return;
+    }
+    const double limit = 1e-10 * gsl_vector_get(singular, 0);
+    for (size_t i = 0; i < p; ++i) {
+        for (size_t j = i - i % stride; j < i - i % stride + stride; ++j) {
+            double sum = 0;
+            bool isConstrained = true;
+            for (size_t k = 0; k < p; ++k) {
+                const double s = gsl_vector_get(singular, k), vi = gsl_matrix_get(V, i, k), vj = gsl_matrix_get(V, j, k);
+                if (s > limit) {
+                    sum += vi * vj / (s * s);
+                } else {
+                    isConstrained = isConstrained && std::max(fabs(vi), fabs(vj)) < 1e-6;
+                }
+            }
+            gsl_matrix_set(covariance, i, j, isConstrained ? sum / (norms[i] * norms[j]) : NAN);
+        }
+    }
+}
+
 /* Fits the sum of 2D Gaussians to values at any positions. A component is amp, x, y, fwhm x, fwhm y, pa. Returns the status of GSL, with 0 when the fit converged and GSL_ENOMEM when it does not fit in memory. */
 int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, const double* values, const int n, const double* components, const int componentN, const int areShapesFixed, double* componentsOut, double* errorsOut, double* residualOut) {
     const size_t stride = areShapesFixed ? 3 : 6;
@@ -829,8 +867,17 @@ int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, co
     gsl_multifit_nlinear_parameters fdfParams = gsl_multifit_nlinear_default_parameters();
     gsl_multifit_nlinear_workspace* work = gsl_multifit_nlinear_alloc(gsl_multifit_nlinear_trust, &fdfParams, n, p);
     gsl_matrix* covariance = gsl_matrix_alloc(p, p);
-    if (!work || !covariance) {
+    gsl_matrix* V = gsl_matrix_alloc(p, p);
+    gsl_vector* singular = gsl_vector_alloc(p);
+    gsl_vector* svdWork = gsl_vector_alloc(p);
+    const auto freeCovariance = [&]() {
         gsl_matrix_free(covariance);
+        gsl_matrix_free(V);
+        gsl_vector_free(singular);
+        gsl_vector_free(svdWork);
+    };
+    if (!work || !covariance || !V || !singular || !svdWork) {
+        freeCovariance();
         gsl_multifit_nlinear_free(work);
         gsl_vector_free(start);
         gsl_set_error_handler(previousHandler);
@@ -840,7 +887,8 @@ int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, co
     int info;
     const int status = gsl_multifit_nlinear_driver(100, 1e-6, 1e-8, 0, NULL, NULL, &info, work);
 
-    gsl_multifit_nlinear_covar(gsl_multifit_nlinear_jac(work), 0, covariance);
+    /* The fit does not use its Jacobian any more */
+    covarianceOf(gsl_multifit_nlinear_jac(work), stride, covariance, V, singular, svdWork);
     const gsl_vector* residual = gsl_multifit_nlinear_residual(work);
     const gsl_vector* result = gsl_multifit_nlinear_position(work);
     double squares = 0;
@@ -857,6 +905,10 @@ int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, co
         for (size_t k = 0; k < 3; ++k) {
             component[k] = gsl_vector_get(result, first + k);
             errors[k] = sqrt(variance * gsl_matrix_get(covariance, first + k, first + k));
+        }
+        /* The amplitude is the value at the center */
+        if (std::isnan(errors[1]) || std::isnan(errors[2])) {
+            errors[0] = NAN;
         }
         if (areShapesFixed) {
             std::copy(components + j * 6 + 3, components + j * 6 + 6, component + 3);
@@ -890,7 +942,7 @@ int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, co
         }
     }
 
-    gsl_matrix_free(covariance);
+    freeCovariance();
     gsl_multifit_nlinear_free(work);
     gsl_vector_free(start);
     gsl_set_error_handler(previousHandler);
