@@ -375,7 +375,8 @@ export class CompassAnnotationStore extends RegionStore {
             return {northApproximatePoints: [], eastApproximatePoints: []};
         }
 
-        const pixelSizeArcsec = getPixelSizes(this.activeFrame, undefined, wcsInfo);
+        // The view is that of `activeFrame`, while `wcsInfo` may belong to an image matched to it
+        const pixelSizeArcsec = getPixelSizes(this.activeFrame, undefined, this.activeFrame.wcsInfoForTransformation);
         const xPixelSizeRad = ((pixelSizeArcsec.x / 3600) * Math.PI) / 180;
         const yPixelSizeRad = ((pixelSizeArcsec.y / 3600) * Math.PI) / 180;
         const angularWidth = Math.abs(xPixelSizeRad * width);
