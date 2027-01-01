@@ -245,6 +245,7 @@ export class FloatingWidgetManagerComponent extends React.Component {
                                 shouldShowFloatingSettingsButton={shouldShowSettingsButton}
                                 canPopout={canPopout}
                                 popoutWindow={WidgetsStore.Instance.settingsPopoutWindows.get(w.id)}
+                                shouldCloseWithWindow={WidgetsStore.Instance.settingsBesideOwner.has(w.id)}
                                 floatingWidgets={widgetConfigs.length}
                             >
                                 {shouldShowPinButton ? this.getWidgetContent(w) : this.getWidgetSettings(w)}

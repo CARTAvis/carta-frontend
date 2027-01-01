@@ -1,7 +1,7 @@
 import * as React from "react";
 import {Classes, HotkeysProvider, OverlaysProvider, PortalProvider} from "@blueprintjs/core";
 import classNames from "classnames";
-import {Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, type Node as LayoutNode, Orientation, Rect, type TabNode, type TabSetNode} from "flexlayout-react";
+import {type Action, Actions, type BorderNode, DockLocation, type ITabRenderValues, type ITabSetRenderValues, type Model, type Node as LayoutNode, Orientation, Rect, type TabNode, type TabSetNode} from "flexlayout-react";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {Observer} from "mobx-react";
 
@@ -71,7 +71,7 @@ import {
     type StatsWidgetStore,
     type StokesAnalysisWidgetStore
 } from "stores/Widgets";
-import {acceptPopoutElements, applyPopoutTheme, copyStylesToPopoutWindow, fitPopoutWindow, openPopoutWindow, POPOUT_BLOCKED_MESSAGE, smoothStepOffset} from "utilities";
+import {acceptPopoutElements, applyPopoutTheme, areOnSameScreen, copyStylesToPopoutWindow, fitPopoutWindow, keepOnScreenOf, openPopoutWindow, POPOUT_BLOCKED_MESSAGE, smoothStepOffset} from "utilities";
 
 export type {DefaultWidgetConfig} from "models";
 
@@ -181,6 +181,10 @@ export class WidgetsStore {
     @observable floatingSettingsWidgets: Map<string, string> = new Map<string, string>();
     /** The windows of the settings panels that are popped out, by the ID of the panel. The panels stay in `floatingWidgets`. */
     @observable.shallow settingsPopoutWindows: Map<string, Window> = new Map();
+    /** The IDs of the settings panels that have a window only because their widget is on another screen. */
+    @observable.shallow settingsBesideOwner: Set<string> = new Set();
+    /** The windows of settings panels that are still loading, by the ID of the panel. */
+    private settingsRequests: Map<string, {panel: WidgetConfig; result: Promise<boolean>}> = new Map();
     // Widget state is keyed by the catalog overlay component, not by the catalog file.
     @observable catalogWidgets: Map<string, CatalogWidgetStore> = new Map<string, CatalogWidgetStore>();
     @observable catalogPlotWidgets: Map<string, CatalogPlotWidgetStore> = new Map<string, CatalogPlotWidgetStore>();
@@ -1699,13 +1703,31 @@ export class WidgetsStore {
         if (!panel) {
             return false;
         }
-        const {id} = panel;
-        if (this.settingsPopoutWindows.has(id)) {
-            return true;
+        return this.settingsPopoutWindows.has(panel.id) || this.openSettingsWindow(panel);
+    };
+
+    /** Opens the window of a settings panel, or waits for the one that is loading. */
+    private openSettingsWindow = (panel: WidgetConfig): Promise<boolean> => {
+        const request = this.settingsRequests.get(panel.id);
+        if (request?.panel === panel) {
+            return request.result;
         }
+        const result = this.loadSettingsWindow(panel).finally(() => {
+            if (this.settingsRequests.get(panel.id)?.result === result) {
+                this.settingsRequests.delete(panel.id);
+            }
+        });
+        this.settingsRequests.set(panel.id, {panel, result});
+        return result;
+    };
+
+    private loadSettingsWindow = async (panel: WidgetConfig): Promise<boolean> => {
+        const {id} = panel;
+        const ownerWindow = this.getOwnerWindowOnOtherScreen(panel);
         const popoutWindow = await openPopoutWindow(
             () => document.querySelector(`[data-testid="${id}-content"]`)?.closest<HTMLElement>(".floating-widget"),
-            () => this.floatingWidgets.includes(panel)
+            () => this.floatingWidgets.includes(panel),
+            ownerWindow && {window: ownerWindow, width: panel.defaultWidth, height: panel.defaultHeight + FloatingWidgetComponent.HEADER_HEIGHT}
         );
         if (popoutWindow === null || !this.floatingWidgets.includes(panel)) {
             popoutWindow?.close();
@@ -1715,20 +1737,87 @@ export class WidgetsStore {
             AppToaster.show(WarningToast(POPOUT_BLOCKED_MESSAGE));
             return false;
         }
-        this.showSettingsInPopoutWindow(id, popoutWindow);
+        // The widget can go back to the main window while the window of its settings loads.
+        if (ownerWindow?.closed) {
+            popoutWindow.close();
+            return false;
+        }
+        this.showSettingsInPopoutWindow(id, popoutWindow, ownerWindow !== undefined);
         return this.settingsPopoutWindows.has(id);
     };
 
-    @action private showSettingsInPopoutWindow = (id: string, popoutWindow: Window) => {
+    /** Returns the pop-out window of the widget of a settings panel, when it is not on the screen of the main window. */
+    private getOwnerWindowOnOtherScreen = (panel: WidgetConfig): Window | undefined => {
+        const owner = panel.parentId ? LayoutStore.Instance.layoutModel?.getNodeById(panel.parentId) : undefined;
+        if (owner?.getType() !== "tab" || !(owner as TabNode).isPoppedOut()) {
+            return undefined;
+        }
+        const ownerWindow = (owner as TabNode).getLayout().getWindow();
+        return ownerWindow && !ownerWindow.closed && !areOnSameScreen(ownerWindow, window) ? ownerWindow : undefined;
+    };
+
+    /** Shows the settings of a widget on the screen where the widget is. */
+    private moveSettingsToOwner = (parentId: string) => {
+        const panel = this.floatingWidgets.find(config => config.parentId === parentId && config.type === "floating-settings");
+        if (!panel) {
+            return;
+        }
+        const ownerWindow = this.getOwnerWindowOnOtherScreen(panel);
+        const settingsWindow = this.settingsPopoutWindows.get(panel.id);
+        if (!ownerWindow) {
+            if (this.settingsBesideOwner.has(panel.id)) {
+                this.putBackSettings(panel.id);
+            }
+            return;
+        }
+        if (settingsWindow && areOnSameScreen(settingsWindow, ownerWindow)) {
+            return;
+        }
+        // A browser does not let a page move a window to another screen, so another window opens there.
+        if (settingsWindow) {
+            this.putBackSettings(panel.id);
+        }
+        this.openSettingsWindow(panel);
+    };
+
+    /** FlexLayout callback for App.tsx, after each change of the layout and before it is drawn. */
+    onModelChange = (model: Model, {type}: Action) => {
+        if (type === Actions.POPOUT_TAB || type === Actions.POPOUT_TABSET) {
+            model.getLayouts().forEach(layout => {
+                if (!layout.isMainLayout() && !layout.getWindow()) {
+                    const {x, y, width, height} = keepOnScreenOf(window, layout.getRect());
+                    layout.setRect(new Rect(x, y, width, height));
+                }
+            });
+        }
+        // The settings go back to the main window with their widget.
+        this.floatingWidgets.forEach(({id, parentId}) => {
+            if (parentId && this.settingsBesideOwner.has(id) && !(model.getNodeById(parentId) as TabNode | undefined)?.isPoppedOut()) {
+                this.putBackSettings(id);
+            }
+        });
+    };
+
+    @action private showSettingsInPopoutWindow = (id: string, popoutWindow: Window, isBesideOwner: boolean) => {
         // While the window loads, it or the panel can close, or a second call can open another window.
         if (popoutWindow.closed || this.settingsPopoutWindows.has(id)) {
             popoutWindow.close();
             return;
         }
         this.settingsPopoutWindows.set(id, popoutWindow);
+        if (isBesideOwner) {
+            this.settingsBesideOwner.add(id);
+        }
         popoutWindow.addEventListener("pagehide", () => {
-            if (this.settingsPopoutWindows.get(id) === popoutWindow) {
-                this.putBackSettings(id);
+            if (this.settingsPopoutWindows.get(id) !== popoutWindow) {
+                return;
+            }
+            const shouldClosePanel = this.settingsBesideOwner.has(id);
+            this.putBackSettings(id);
+            // A panel beside its widget was not in the main window before, so it closes like a floating one.
+            if (shouldClosePanel) {
+                this.layerListWidgets.get(this.floatingSettingsWidgets.get(id) ?? "")?.resetSelectedFrameIndex();
+                this.removeFloatingWidget(id);
             }
         });
     };
@@ -1737,6 +1826,7 @@ export class WidgetsStore {
     @action putBackSettings = (id: string) => {
         const popoutWindow = this.settingsPopoutWindows.get(id);
         this.settingsPopoutWindows.delete(id);
+        this.settingsBesideOwner.delete(id);
         popoutWindow?.close();
     };
 
@@ -1780,7 +1870,8 @@ export class WidgetsStore {
             return;
         }
         const {x, y} = layout.getRect();
-        layout.setRect(new Rect(x, y, width, height));
+        const area = keepOnScreenOf(window, {x, y, width, height});
+        layout.setRect(new Rect(area.x, area.y, area.width, area.height));
         this.newPopoutSizes.set(tabNode.getId(), {width, height});
     };
 
@@ -2223,6 +2314,7 @@ export class WidgetsStore {
     // region Floating Settings
     createFloatingSettingsWidget = (title: string, parentId: string, parentType: string) => {
         if (this.showSettingsWidgetOf(parentId)) {
+            this.moveSettingsToOwner(parentId);
             return;
         }
         const defaultConfig = getWidgetMap().get(parentType)?.settingsConfig ?? PlaceholderComponent.WidgetConfig;
@@ -2234,6 +2326,7 @@ export class WidgetsStore {
             config.parentType = parentType;
             if (config.id) {
                 this.addFloatingWidget(config);
+                this.moveSettingsToOwner(parentId);
             }
         }
     };

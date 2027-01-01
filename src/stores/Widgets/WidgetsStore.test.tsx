@@ -187,6 +187,7 @@ describe("WidgetsStore PV preview test ids", () => {
             const model = createModel();
             rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
             rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+            rs.spyOn(window, "screen", "get").mockReturnValue({availWidth: 1920, availHeight: 1080} as Screen);
             const windowSize = (id: string) => {
                 const {width, height} = (model.getNodeById(id) as any).getLayout().getRect();
                 return [width, height];
@@ -257,6 +258,68 @@ describe("WidgetsStore PV preview test ids", () => {
             expect(stale.popoutWindow.close).toHaveBeenCalledTimes(1);
             expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
             panel.remove();
+        });
+
+        test("shows the settings beside a widget that is on another screen, and brings them back with it", async () => {
+            const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
+            const model = createModel();
+            rs.spyOn(LayoutStore, "Instance", "get").mockReturnValue({layoutModel: model} as any);
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue({...appStoreMock, zIndexManager: new FloatingObjzIndexManager()} as any);
+            const mainOpen = rs.spyOn(window, "open");
+            mainOpen.mockClear();
+            const screenAt = (availLeft: number) => ({availLeft, availTop: 0, availWidth: 1600, availHeight: 900});
+            rs.spyOn(window, "screen", "get").mockReturnValue(screenAt(0) as unknown as Screen);
+            const createWindow = (availLeft: number) =>
+                Object.assign(new EventTarget(), {
+                    document: document.implementation.createHTMLDocument(),
+                    closed: false,
+                    focus: rs.fn(),
+                    close: rs.fn(),
+                    screen: screenAt(availLeft),
+                    screenX: availLeft + 100,
+                    screenY: 50,
+                    outerWidth: 600,
+                    outerHeight: 400,
+                    open: rs.fn()
+                });
+            const ownerWindow = createWindow(0);
+            const openSettings = () => widgetsStore.createFloatingSettingsWidget("Histogram", "histogram-0", "histogram");
+            /** Opens the settings of the widget in a window on the second screen, which loads at once. */
+            const openSettingsBeside = async () => {
+                const settingsWindow = createWindow(1600);
+                ownerWindow.open.mockReturnValueOnce(settingsWindow);
+                openSettings();
+                settingsWindow.dispatchEvent(new Event("load"));
+                await new Promise(resolve => setTimeout(resolve));
+                return settingsWindow;
+            };
+            run(widgetsStore, model, Actions.popoutTab("histogram-0"));
+            rs.spyOn((model.getNodeById("histogram-0") as any).getLayout(), "getWindow").mockReturnValue(ownerWindow);
+
+            // On the screen of the main window, the panel floats there.
+            openSettings();
+            const [{id}] = widgetsStore.floatingWidgets;
+            expect(ownerWindow.open).not.toHaveBeenCalled();
+
+            // The user drags the window of the widget to the second screen, and opens the settings again.
+            Object.assign(ownerWindow, {screen: screenAt(1600), screenX: 1700});
+            const first = await openSettingsBeside();
+            expect(ownerWindow.open.mock.calls[0][2]).toContain("left=2300,top=50,");
+            expect(widgetsStore.settingsPopoutWindows.get(id)).toBe(first);
+
+            // The window closes the panel.
+            first.dispatchEvent(new Event("pagehide"));
+            expect(widgetsStore.floatingWidgets).toHaveLength(0);
+
+            // The panel goes back to the main window with the widget.
+            const second = await openSettingsBeside();
+            closePopout(widgetsStore, model);
+            widgetsStore.onModelChange(model, Actions.closePopout("any"));
+            expect(second.close).toHaveBeenCalledTimes(1);
+            second.dispatchEvent(new Event("pagehide"));
+            expect(widgetsStore.settingsPopoutWindows.size).toBe(0);
+            expect(widgetsStore.floatingWidgets.map(widget => widget.parentId)).toEqual(["histogram-0"]);
+            expect(mainOpen).not.toHaveBeenCalled();
         });
 
         const setUpImageViewer = () => {

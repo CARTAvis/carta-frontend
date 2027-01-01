@@ -19,6 +19,8 @@ class FloatingWidgetComponentProps {
     canPopout?: boolean;
     /** The window that shows the settings panel, if it is popped out. */
     popoutWindow?: Window;
+    /** Whether the window closes the panel, instead of putting it back in the main window. */
+    shouldCloseWithWindow?: boolean;
     shouldShowFloatingSettingsButton?: boolean;
     children?: any;
     zIndex?: number;
@@ -197,7 +199,7 @@ export class FloatingWidgetComponent extends React.Component<FloatingWidgetCompo
                     )}
                     {popoutWindow && (
                         <div className={buttonClass} onClick={() => popoutWindow.close()} data-testid={widgetConfig.id + "-header-close-popout-button"}>
-                            <Tooltip content="Close window and put the settings back" position={Position.BOTTOM_RIGHT}>
+                            <Tooltip content={this.props.shouldCloseWithWindow ? "Close" : "Close window and put the settings back"} position={Position.BOTTOM_RIGHT}>
                                 <Icon icon="cross" />
                             </Tooltip>
                         </div>

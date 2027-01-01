@@ -106,6 +106,7 @@ describe("DialogStore", () => {
         });
 
         test("moves a dialog to a window and back, and keeps it open", async () => {
+            rs.spyOn(window, "screen", "get").mockReturnValue({availWidth: 1920, availHeight: 1080} as Screen);
             const {popoutWindow, open, load} = mockWindow();
             const dialogStore = new DialogStore();
             dialogStore.showDialog(DialogId.Contour);

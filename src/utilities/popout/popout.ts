@@ -74,19 +74,63 @@ export function applyPopoutTheme(popoutWindow: Window, isDarkTheme: boolean) {
     classList.toggle("dark-theme", isDarkTheme);
 }
 
+/** A rectangle on the desktop, which can have more than one screen, in pixels. */
+interface DesktopArea {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+/** The part of a screen that windows can use. TypeScript does not know its position, which Chromium, Firefox and Safari all give. */
+function usableArea(screen: Screen): DesktopArea {
+    const {availLeft = 0, availTop = 0} = screen as Screen & {availLeft?: number; availTop?: number};
+    return {x: availLeft, y: availTop, width: screen.availWidth, height: screen.availHeight};
+}
+
+/** Moves an area the least that puts it on the screen of a window, and shrinks an area that is larger than the screen. */
+export function keepOnScreenOf(target: Window, area: DesktopArea): DesktopArea {
+    const screen = usableArea(target.screen);
+    const width = Math.min(area.width, screen.width);
+    const height = Math.min(area.height, screen.height);
+    return {
+        x: Math.min(Math.max(area.x, screen.x), screen.x + screen.width - width),
+        y: Math.min(Math.max(area.y, screen.y), screen.y + screen.height - height),
+        width,
+        height
+    };
+}
+
+/** Returns whether two windows are on the same screen. */
+export function areOnSameScreen(first: Window, second: Window): boolean {
+    const [a, b] = [usableArea(first.screen), usableArea(second.screen)];
+    // Two screens never have the same place, and an emulated window can report another size for the same screen.
+    return a.x === b.x && a.y === b.y;
+}
+
+/** Returns the area of a new window next to another one: on its right if there is room, or else on its left. */
+function areaBeside(owner: Window, {width, height}: {width: number; height: number}): DesktopArea {
+    const screen = usableArea(owner.screen);
+    const right = owner.screenX + owner.outerWidth;
+    const x = right + width <= screen.x + screen.width ? right : owner.screenX - width;
+    return {x, y: owner.screenY, width, height};
+}
+
 /** What to tell the user when `openPopoutWindow` gives back undefined. */
 export const POPOUT_BLOCKED_MESSAGE = "The browser blocked the new window. Allow pop-ups for CARTA, and try again.";
 
 /**
  * Opens a browser window where an element of the main window is, at the size of the element, with the styles of the app.
+ * The window is on the screen of the main window, or of its owner.
  *
  * @param getElement - finds the element. A dialog or a panel that has just opened takes a moment to be drawn.
  * @param isCurrent - whether the original dialog or panel is still open, even if its ID has been reused
+ * @param owner - a pop-out window to open this one beside, and the size to open it at, instead of the element
  * @returns the window, null for cancellation, or undefined when the browser blocked it
  */
-export async function openPopoutWindow(getElement: () => HTMLElement | null | undefined, isCurrent: () => boolean): Promise<Window | null | undefined> {
-    let area = {x: window.screenX, y: window.screenY, width: 800, height: 600};
-    for (let i = 0; i < 20; i++) {
+export async function openPopoutWindow(getElement: () => HTMLElement | null | undefined, isCurrent: () => boolean, owner?: {window: Window; width: number; height: number}): Promise<Window | null | undefined> {
+    let area = owner ? areaBeside(owner.window, owner) : {x: window.screenX, y: window.screenY, width: 800, height: 600};
+    for (let i = 0; i < 20 && !owner; i++) {
         if (!isCurrent()) {
             return null;
         }
@@ -99,7 +143,10 @@ export async function openPopoutWindow(getElement: () => HTMLElement | null | un
         await new Promise(resolve => setTimeout(resolve, 50));
     }
 
-    const popoutWindow = window.open("popout.html", "_blank", `popup,left=${Math.round(area.x)},top=${Math.round(area.y)},width=${Math.round(area.width)},height=${Math.round(area.height)}`);
+    // A browser opens a window on the screen of the window that asks for it.
+    const opener = owner?.window ?? window;
+    area = keepOnScreenOf(opener, area);
+    const popoutWindow = opener.open("popout.html", "_blank", `popup,left=${Math.round(area.x)},top=${Math.round(area.y)},width=${Math.round(area.width)},height=${Math.round(area.height)}`);
     if (!popoutWindow) {
         return undefined;
     }
@@ -156,7 +203,7 @@ export async function fitPopoutWindow(popoutWindow: Window, getElement: () => HT
         if (element?.offsetWidth && element.offsetHeight) {
             const currentSize = `${element.offsetWidth}x${element.offsetHeight}`;
             if (currentSize === sizeBeforeResize) {
-                return;
+                break;
             }
             // The title bar and the tab strip.
             const extraWidth = popoutWindow.outerWidth - element.offsetWidth;
@@ -171,6 +218,15 @@ export async function fitPopoutWindow(popoutWindow: Window, getElement: () => HT
             }
         }
         await new Promise(resolve => setTimeout(resolve, FIT_INTERVAL));
+    }
+    if (popoutWindow.closed) {
+        return;
+    }
+    // The larger window can go past the edge of the screen.
+    const {screenX, screenY, outerWidth, outerHeight} = popoutWindow;
+    const {x, y} = keepOnScreenOf(window, {x: screenX, y: screenY, width: outerWidth, height: outerHeight});
+    if (x !== screenX || y !== screenY) {
+        popoutWindow.moveTo(x, y);
     }
 }
 
