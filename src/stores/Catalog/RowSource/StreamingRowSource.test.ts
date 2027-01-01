@@ -104,13 +104,24 @@ describe("StreamingRowSource", () => {
         expect(source.loadMore(COLUMNS)?.subsetDataSize).toBe(10);
     });
 
+    test("shows no more rows than the row limit, also those that it holds already", () => {
+        const source = openSource();
+
+        source.setRowLimit(20);
+        expect(source.visibleRowCount).toBe(20);
+
+        source.setRowLimit(60);
+        expect(source.visibleRowCount).toBe(50);
+        expect(source.loadMore(COLUMNS)).toMatchObject({subsetStartIndex: 50, subsetDataSize: 10});
+    });
+
     test("asks for nothing once every row that passes the filter, or the row limit, is in", () => {
         const source = openSource();
         respond(source, source.applyFilters(FLUX_ABOVE_ONE, COLUMNS), 50);
 
         expect(source.canLoadMore).toBe(false);
         expect(source.loadMore(COLUMNS)).toBeUndefined();
-        expect(source.loadForPlot()).toBeUndefined();
+        expect(source.loadForOverlay()).toBeUndefined();
     });
 
     test("drops its rows to apply filters, and keeps asking with them until they change", () => {
@@ -159,19 +170,16 @@ describe("StreamingRowSource", () => {
         expect(source.isFetchingColumns).toBe(true);
     });
 
-    test.each([
-        ["a plot", (source: StreamingRowSource) => source.loadForPlot(), CatalogUpdateMode.PlotsUpdate],
-        ["an overlay", (source: StreamingRowSource) => source.loadForOverlay(), CatalogUpdateMode.ViewUpdate]
-    ])("asks for every row up to the row limit for %s, and no table chunk after it", (_, load, mode) => {
+    test("asks for every row up to the row limit for an overlay, and no table chunk after it", () => {
         const source = openSource();
 
-        const request = load(source);
+        const request = source.loadForOverlay();
         expect(source.isStreaming).toBe(true);
         expect(source.isLoading).toBe(false);
         respond(source, request);
 
         expect(wire(request)).toMatchObject({subsetStartIndex: 50, subsetDataSize: 150});
-        expect(source.mode).toBe(mode);
+        expect(source.mode).toBe(CatalogUpdateMode.ViewUpdate);
         expect(source.isStreaming).toBe(false);
         expect(source.visibleRowCount).toBe(200);
     });

@@ -254,18 +254,6 @@ describe("file catalog rows", () => {
         expect(profileStore.rows.isFetchingColumns).toBe(false);
     });
 
-    test("a plot asks for every row it does not hold yet, and no chunk is asked for after it", () => {
-        const profileStore = openFileCatalog();
-
-        CatalogStore.Instance.requestPlotRows(CATALOG_FILE_ID);
-        expect(tableOf(profileStore)).toMatchObject({isLoading: false, isStreaming: true});
-        respond();
-        CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
-
-        expect(sent.map(request => request.payload)).toEqual([{...INITIAL_REQUEST, subsetStartIndex: 50, subsetDataSize: 150}]);
-        expect(tableOf(profileStore)).toEqual({visibleRows: 200, loadedRows: 200, filteredRows: 200, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-199", DEC: "0-199", FLUX: "0-199", MAG: "0-49,-"}});
-    });
-
     test("resetting asks for the first rows with nothing applied", () => {
         const profileStore = openFileCatalog();
         profileStore.setColumnFilter("> 1", "FLUX");
@@ -354,6 +342,14 @@ describe("file catalog rows on restore", () => {
         await expect(outcome).resolves.toMatchObject({didStart: true});
         expect(sent.map(request => request.payload)).toEqual([{...configured, subsetDataSize: 120}]);
         expect(tableOf(profileStore)).toMatchObject({visibleRows: 120, loadedRows: 120, filteredRows: 190, isLoading: false, isStreaming: false});
+    });
+
+    test("does not read the rows up to one that was selected in a plot", async () => {
+        openConfiguredCatalog();
+
+        void CatalogStore.Instance.restoreCatalogFromWorkspace(CATALOG_FILE_ID, {loadedRows: 60, selection: {rowRanges: [[140, 140]]}});
+
+        expect(sent[0].payload.subsetDataSize).toBe(60);
     });
 
     test("with the rows it had loaded, asks for them again", async () => {

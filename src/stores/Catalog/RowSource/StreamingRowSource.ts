@@ -92,6 +92,7 @@ export class StreamingRowSource implements CatalogRowSource {
 
     @action setRowLimit(rowLimit: number) {
         this.rowLimit = rowLimit;
+        this.visibleRowCount = Math.min(this.loadedRowCount, rowLimit);
     }
 
     @action setColumns(columnIndices: number[]) {
@@ -132,15 +133,6 @@ export class StreamingRowSource implements CatalogRowSource {
         this.columnIndices = columnIndices;
         this.isLoading = true;
         return this.buildRequest(range);
-    }
-
-    @action loadForPlot(): CARTA.CatalogFilterRequest | undefined {
-        if (!this.canLoadMore) {
-            return undefined;
-        }
-        this.mode = CatalogUpdateMode.PlotsUpdate;
-        this.isStreaming = true;
-        return this.buildRequest(this.nextRange());
     }
 
     @action loadForOverlay(shouldStartFromFirstRow = false): CARTA.CatalogFilterRequest | undefined {

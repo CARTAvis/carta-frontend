@@ -4,7 +4,7 @@ import {action, computed, makeObservable, observable} from "mobx";
 
 import {CatalogOverlay, CatalogSystemType, CatalogTextureType, CatalogType, CatalogUpdateMode} from "enums";
 import {CatalogWebGLService} from "services";
-import {AppStore, type CatalogRowFilters, type CatalogRowSource, CatalogStore, type ControlHeader} from "stores";
+import {AppStore, type CatalogExtraRows, type CatalogRowFilters, type CatalogRowSource, CatalogStore, type ControlHeader} from "stores";
 import {
     CatalogAxisEligibility,
     type CatalogAxisEligibilityResult,
@@ -112,6 +112,8 @@ export abstract class AbstractCatalogProfileStore {
     abstract catalogControlHeader: Map<string, ControlHeader>;
     /** The catalog's rows, and the requests that bring them in. */
     abstract readonly rows: CatalogRowSource;
+    /** The rows for plots and for selected rows that the table has not read. Undefined for an online catalog, whose rows are all here. */
+    readonly extraRows: CatalogExtraRows | undefined = undefined;
 
     abstract get initCatalogControlHeader(): Map<string, ControlHeader>;
     /** Set the most rows the table is to show. */
@@ -125,7 +127,7 @@ export abstract class AbstractCatalogProfileStore {
     };
     /** Whether the table has filter text or a row limit not yet applied. */
     @observable shouldUpdateTableView: boolean = false;
-    @observable selectedPointIndices: number[] = [];
+    @observable.ref selectedPointIndices: number[] = [];
     /** Where the table is scrolled to, in pixels. */
     private tableScrollPosition: WorkspaceCatalogScrollPosition = {left: 0, top: 0};
     /** A saved scroll position the table has yet to go back to. */
@@ -544,10 +546,38 @@ export abstract class AbstractCatalogProfileStore {
                     selectedData.set(i, filterProcessedColumnData(data, selectedPointIndices));
                 }
             });
+            this.addSelectedRowsReadAlone(selectedData);
 
             return selectedData;
         }
         return catalogColumnsData;
+    }
+
+    /** Fills in the selected rows that the table has not read. */
+    private addSelectedRowsReadAlone(selectedData: Map<number, ProcessedColumnData>) {
+        const held = this.extraRows?.selected.rows;
+        if (!held?.size) {
+            return;
+        }
+        this.selectedPointIndices.forEach((row, i) => {
+            const rows = held.get(row);
+            rows?.columns.forEach(({data, wholeNumbers}, index) => {
+                const column = selectedData.get(index);
+                if (!column?.data || !data) {
+                    return;
+                }
+                column.data[i] = data[row - rows.start] as never;
+                if (wholeNumbers && !column.wholeNumbers) {
+                    const isUnsigned = wholeNumbers instanceof BigUint64Array;
+                    const numbers = (column.data as number[]).map(value => (Number.isFinite(value) ? value : 0));
+                    column.wholeNumbers = isUnsigned ? BigUint64Array.from(numbers, BigInt) : BigInt64Array.from(numbers, BigInt);
+                }
+                if (column.wholeNumbers) {
+                    const value = data[row - rows.start] as number;
+                    column.wholeNumbers[i] = wholeNumbers?.[row - rows.start] ?? BigInt(Number.isFinite(value) ? value : 0);
+                }
+            });
+        });
     }
 
     @computed get autoScrollRowNumber(): Region {
@@ -732,8 +762,13 @@ export abstract class AbstractCatalogProfileStore {
             const selectedY: number[] = [];
             const selectedData = new Uint8Array(coordsArray.x.length);
             const matchedIndices = this.rows.getSortedIndices(pointIndices);
+            // A plot can have more rows than the image shows.
+            const numDrawn = catalogStore.catalogCounts.get(this.catalogFileId) ?? coordsArray.x.length;
             for (let index = 0; index < matchedIndices.length; index++) {
                 const i = matchedIndices[index];
+                if (i >= numDrawn) {
+                    continue;
+                }
                 const x = coordsArray.x[i];
                 const y = coordsArray.y[i];
 

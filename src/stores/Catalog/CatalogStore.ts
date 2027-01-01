@@ -1,9 +1,9 @@
 import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, autorun, computed, makeObservable, observable} from "mobx";
 
-import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogType, CatalogUpdateMode, WorkspaceItemKind} from "enums";
+import {CatalogOverlay, CatalogPlotType, CatalogSystemType, CatalogType, WorkspaceItemKind} from "enums";
 import {type WorkspaceCatalogImageOverlay, type WorkspaceCatalogSelection, type WorkspaceCatalogTableColumn} from "models";
 import {CatalogWebGLService, type StreamedMessage} from "services";
 import {AppStore, CatalogDisplayStore, CatalogOnlineQueryProfileStore, type CatalogProfileStore, WidgetsStore} from "stores";
@@ -88,6 +88,14 @@ export class CatalogStore {
 
     private constructor() {
         makeObservable(this);
+        // Rows for plots are asked for while the table asks for none.
+        autorun(() =>
+            this.catalogProfileStores.forEach(({extraRows}, catalogFileId) => {
+                if (extraRows?.hasWork) {
+                    extraRows.next(request => this.sendExtraRequest(catalogFileId, request));
+                }
+            })
+        );
     }
 
     @computed get catalogGLData() {
@@ -113,10 +121,21 @@ export class CatalogStore {
         }
         if (typeof requestId === "number") {
             this.catalogRequests.attach(catalogFileId, requestId);
+            this.catalogProfileStores.get(catalogFileId)?.extraRows?.stopped();
         } else {
             this.catalogRequests.finish(catalogFileId, false, "The catalog request could not be sent");
         }
         return requestId;
+    }
+
+    /** Sends a request for rows beside those of the table. Returns its ID, or false. */
+    private sendExtraRequest(catalogFileId: number, request: CARTA.CatalogFilterRequest): number | false {
+        try {
+            return this.frameOf(catalogFileId) ? AppStore.Instance.backendService.setCatalogFilterRequest(request) : false;
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
     }
 
     private clearSelectedRows(profileStore: CatalogProfileStore | CatalogOnlineQueryProfileStore, displayStore?: CatalogDisplayStore): void {
@@ -223,12 +242,9 @@ export class CatalogStore {
         }
     }
 
-    /** Ask for rows that a catalog plot does not yet hold. */
-    @action requestPlotRows(catalogFileId: number): void {
-        const request = this.catalogProfileStores.get(catalogFileId)?.rows.loadForPlot();
-        if (request) {
-            this.sendFilterRequest(catalogFileId, request);
-        }
+    /** Asks again for the rows of the plots after a failure. Otherwise, the plots get their rows by themselves. */
+    requestPlotRows(catalogFileId: number): void {
+        this.catalogProfileStores.get(catalogFileId)?.extraRows?.retry();
     }
 
     /** Restore the table's default request while clearing its selection and display mappings. */
@@ -251,6 +267,9 @@ export class CatalogStore {
     /** Accept only the current stream, then update its rows and finish its request. */
     @action handleFilterStream = ({requestId, message: catalogFilter}: StreamedMessage<CARTA.CatalogFilterResponse>): void => {
         const catalogFileId = catalogFilter.fileId;
+        if (this.catalogProfileStores.get(catalogFileId)?.extraRows?.accept(catalogFilter, requestId)) {
+            return;
+        }
         if (!this.catalogRequests.accepts(catalogFileId, requestId)) {
             return;
         }
@@ -334,7 +353,8 @@ export class CatalogStore {
     /** A new connection can reuse request IDs from the old one. */
     resetRequests(message: string): void {
         this.catalogProfileStores.forEach(profileStore => {
-            const {isFileBasedCatalog, rows} = profileStore;
+            const {isFileBasedCatalog, rows, extraRows} = profileStore;
+            extraRows?.interrupt();
             if (isFileBasedCatalog && (rows.isLoading || rows.isStreaming || rows.isFetchingColumns)) {
                 this.interruptedCatalogs.add(profileStore);
             }
@@ -348,6 +368,7 @@ export class CatalogStore {
      */
     @action requestInterruptedRows(catalogFileId: number): void {
         const profileStore = this.catalogProfileStores.get(catalogFileId);
+        profileStore?.extraRows?.resume();
         if (!profileStore || !this.interruptedCatalogs.delete(profileStore)) {
             return;
         }
@@ -357,8 +378,6 @@ export class CatalogStore {
             request = rows.fetchColumns(rows.activeQuery.filters, columnIndices);
         } else if (rows.isLoadingForOverlay) {
             request = rows.loadForOverlay();
-        } else if (rows.mode === CatalogUpdateMode.PlotsUpdate) {
-            request = rows.loadForPlot();
         } else {
             request = rows.loadMore(columnIndices);
         }
@@ -375,6 +394,8 @@ export class CatalogStore {
         }
         this.interruptedCatalogs.delete(profileStore);
         profileStore.setSelectedPointIndices([], false);
+        profileStore.extraRows?.clear();
+        profileStore.extraRows?.resume();
         const overlay = this.getCatalogDisplayStore(catalogFileId)?.toConfig().imageOverlay;
         void this.restoreCatalogFromWorkspace(catalogFileId, {overlay, loadedRows: profileStore.rows.visibleRowCount});
     }
@@ -816,11 +837,13 @@ export class CatalogStore {
         if (selection) {
             // Load the rows up to the last selected row, so that the selection can be restored.
             const selectedRows = selection.rowRanges.reduce((most, range) => (Number.isInteger(range?.[1]) ? Math.max(most, range[1] + 1) : most), 0);
-            minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selectedRows));
+            // A plot can select rows that the table had not read. The table does not need them now either.
+            if (loadedRows === undefined || selectedRows <= loadedRows) {
+                minRows = Math.max(minRows, Math.min(profileStore.catalogInfo.dataSize, selectedRows));
+            }
         }
         if (typeof loadedRows === "number" && Number.isFinite(loadedRows)) {
-            // The rows it was scrolled or plotted to, which its plots were drawn from, not only the
-            // table's first chunk. The table limit still bounds them.
+            // The rows it was scrolled to, not only the table's first chunk. The table limit still bounds them.
             minRows = Math.max(minRows, Math.min(rowLimit, profileStore.catalogInfo.dataSize, Math.max(0, Math.floor(loadedRows))));
         }
         if (overlay) {

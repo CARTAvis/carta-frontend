@@ -971,7 +971,7 @@ describe("CatalogProfileStore.ensureColumnsRequested", () => {
 
     /** The columns the next request that is not given its own asks for. */
     function requestedColumns(store: CatalogProfileStore) {
-        return store.rows.loadForPlot()?.columnIndices;
+        return store.rows.loadForOverlay()?.columnIndices;
     }
 
     test("adds mapped columns that are not displayed to the request", () => {
@@ -1003,7 +1003,7 @@ describe("CatalogProfileStore.ensureColumnsRequested", () => {
         expect(store.toTableConfig().displayedColumns).toEqual(["Name"]);
     });
 
-    test("saves how many rows a file catalog has loaded, which its plots are drawn from", () => {
+    test("saves how many rows a file catalog has loaded", () => {
         const store = createProfileStore();
         runInAction(() => (store.rows.visibleRowCount = 150));
 
@@ -1458,9 +1458,11 @@ describe("CatalogStore request lifecycle", () => {
         catalogStore.requestInterruptedRows(catalogFileId);
         expect(sendFilter).toHaveBeenCalledTimes(3);
 
-        // A plot needs all rows.
+        // An overlay needs all rows.
         runInAction(() => Object.assign(rows, {isLoading: false}));
-        catalogStore.requestPlotRows(catalogFileId);
+        const request = rows.loadForOverlay()!;
+        expect(request.subsetDataSize).toBe(100);
+        catalogStore["sendFilterRequest"](catalogFileId, request);
         lose();
         catalogStore.requestInterruptedRows(catalogFileId);
         expect(sendFilter).toHaveBeenCalledTimes(5);
@@ -1634,30 +1636,22 @@ describe("CatalogStore request lifecycle", () => {
         return completion;
     });
 
-    test("keeps sort and plot update modes distinct", () => {
-        const profileStore = openCatalog();
-        sendFilter.mockReturnValueOnce(11).mockReturnValueOnce(12);
+    test("sends the sort order", () => {
+        openCatalog();
 
         catalogStore.requestSortedRows(catalogFileId, "FLUX", CARTA.SortingType.Descending);
         expect(sendFilter.mock.calls[0][0].sortColumn).toBe("FLUX");
         expect(sendFilter.mock.calls[0][0].sortingType).toBe(CARTA.SortingType.Descending);
-
-        catalogStore.requestPlotRows(catalogFileId);
-        expect(sendFilter).toHaveBeenCalledTimes(2);
-        expect(profileStore.rows.mode).toBe(CatalogUpdateMode.PlotsUpdate);
     });
 
-    test("clears loading for filter and plot requests rejected by the transport", () => {
+    test("clears loading for a filter request rejected by the transport", () => {
         const profileStore = openCatalog();
         profileStore.setColumnFilter("> 1", "FLUX");
         sendFilter.mockReturnValue(false);
 
         catalogStore.requestFilteredRows(catalogFileId);
         expect(profileStore.rows.isLoading).toBe(false);
-
-        catalogStore.requestPlotRows(catalogFileId);
-        expect(profileStore.rows.isStreaming).toBe(false);
-        expect(sendFilter).toHaveBeenCalledTimes(2);
+        expect(sendFilter).toHaveBeenCalledTimes(1);
     });
 
     test("clears loading when the transport throws before a request is sent", () => {
@@ -1666,8 +1660,8 @@ describe("CatalogStore request lifecycle", () => {
             throw new Error("transport unavailable");
         });
 
-        expect(() => catalogStore.requestPlotRows(catalogFileId)).toThrow("transport unavailable");
-        expect(profileStore.rows.isStreaming).toBe(false);
+        expect(() => catalogStore.requestSortedRows(catalogFileId, "FLUX", CARTA.SortingType.Descending)).toThrow("transport unavailable");
+        expect(profileStore.rows.isLoading).toBe(false);
     });
 
     test("keeps online catalog filtering and sorting local", () => {
