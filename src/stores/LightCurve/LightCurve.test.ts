@@ -146,6 +146,34 @@ describe("LightCurve", () => {
         ]);
     });
 
+    test("tells in the tables which pixels were masked when the source was measured", async () => {
+        const frames = [1, 2].map(id => Object.assign(MakeFrame(id, 59000 + id), {stokesNumbers: [0], unitOf: () => "Jy/beam"}));
+        const setMask = (frame: (typeof frames)[number], min: number) => {
+            const {requested, pixelChanges} = frame;
+            frame.requested = {...requested, pixels: pixelChanges.of({masks: [{stokes: 0, min, isInsideHidden: false}], axisPositions: requested.pixels.axisPositions})};
+        };
+        setMask(frames[1], 0.5);
+        show(frames);
+        const photometry = new PhotometryWidgetStore();
+        const curves = new LightCurveWidgetStore();
+        const masksInTables = () => [photometry.table, curves.tableOf(curves.selectedCurve)].map(table => table.split("\n").filter(line => line.includes("masked")));
+        const {source: measured} = photometry;
+        const answer = (requestId: number) => [0, 1].forEach(image => measured.handlePoints(requestId, {image, points: [{timeIndex: 0, ...source(1)}]}));
+        measured.update();
+        answer(1);
+        const line = (min: number) => [`# masked pixels of image2.fits: below ${min} Jy/beam`];
+        expect(masksInTables()).toEqual([line(0.5), line(0.5)]);
+
+        // The values are those of the old mask until the source is measured again.
+        setMask(frames[1], 0.7);
+        expect(masksInTables()).toEqual([line(0.5), line(0.5)]);
+        measured.update();
+        answer(2);
+        expect(masksInTables()).toEqual([line(0.7), line(0.7)]);
+        answers[1].finish();
+        await Promise.resolve();
+    });
+
     test("asks again only when something that it measures has changed, and does not take late results", async () => {
         show([MakeFrame(1, 59000), MakeFrame(2, 59001)]);
         const curve = new PhotometrySource(1, "auto-blue");

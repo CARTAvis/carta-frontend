@@ -7,7 +7,7 @@ import {type Detail, frequencyTextOf, measurementDetailsOf, outdatedWarningsOf, 
 import {measurementWarningsOf, type PhotometrySample, type TimeWriter} from "stores/Photometry/measurement";
 import type {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {PhotometryStore} from "stores/Photometry/PhotometryStore";
-import {columnsOf, insertAfter, regionTextOf, tableTextOf} from "stores/Photometry/table";
+import {columnsOf, insertAfter, maskTextOf, regionTextOf, tableTextOf} from "stores/Photometry/table";
 import {dateWriterOf} from "stores/Photometry/timeText";
 
 /** What the table shows: all sources in the current image, or all images of the chosen source */
@@ -112,6 +112,6 @@ export class PhotometryWidgetStore implements WorkspaceLayoutConfigurable<Photom
     get table(): string {
         const {source, photometry} = this;
         const columns = insertAfter(columnsOf(source, photometry), "frequency_hz", [["band", sample => this.bandNameOf(sample)]]);
-        return tableTextOf(source, columns, [source.name, ...this.details.map(([name, text]) => `${name}: ${text}`), ...regionTextOf(source), ...this.warnings.map(warning => `Warning: ${warning}`)]);
+        return tableTextOf(source, columns, [source.name, ...this.details.map(([name, text]) => `${name}: ${text}`), ...regionTextOf(source), ...maskTextOf(source), ...this.warnings.map(warning => `Warning: ${warning}`)]);
     }
 }

@@ -1,3 +1,5 @@
+import {describeMaskOf} from "stores/Frame";
+
 import {haveAllDates} from "./description";
 import {hasErrors, PhotometryMethod, type PhotometrySample} from "./measurement";
 import type {PhotometrySource} from "./PhotometrySource";
@@ -81,4 +83,11 @@ export function tableTextOf(source: PhotometrySource, columns: readonly Column[]
 /** The place and the size of the region of a source, for the comments of a table */
 export function regionTextOf({region}: PhotometrySource): string[] {
     return region?.owner.getRegionProperties(region.region.regionId) ?? [];
+}
+
+/** The masks that hid pixels in the measurements of a source, for the comments of a table. They name their image if the table has several. */
+export function maskTextOf({samples}: PhotometrySource): string[] {
+    const imageCount = new Set(samples.map(({element}) => element.frame)).size;
+    const masksOfImages = new Map(samples.flatMap(({element, masks, isOutdated}) => (masks && !isOutdated ? [[element.frame, masks]] : [])));
+    return Array.from(masksOfImages).flatMap(([frame, masks]) => masks.map(mask => `masked pixels${imageCount > 1 ? ` of ${frame.filename}` : ""}: ${describeMaskOf(frame, mask)}`));
 }
