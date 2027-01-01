@@ -52,6 +52,8 @@ export interface SimulationSettings {
     shape: SimulatedShape;
     /** How often a job fails, from 0 to 1 */
     failureRate: number;
+    /** The coordinates of each file as the backend sends them. Without it, the images have none. */
+    frameSetOf?: (file: string) => string;
     /** The version of the file on the disk. It changes when another program writes the file. */
     fileVersion: number;
 }
@@ -84,8 +86,17 @@ interface MapView {
     owed: Map<number, {tile: number; requestId: number; quality: number}[]>;
 }
 
+interface Contours {
+    levels: number[];
+    /** How many parts have been sent of the plane, of all levels together */
+    sentCount: number;
+    /** In how many parts each level comes */
+    partCount: number;
+}
+
 interface OpenFile {
     fileId: number;
+    name: string;
     version: number;
     plane: Plane;
     place: number;
@@ -96,6 +107,7 @@ interface OpenFile {
     hasHistogram: boolean;
     map?: MapView;
     live: Map<number, LiveJob>;
+    contours?: Contours;
 }
 
 interface FramePart {
@@ -122,6 +134,11 @@ interface Animation {
     next: number;
     view?: {tiles: number[]; quality: number};
     unconfirmed: number[];
+    /** The channels of the matched images, for each of `channels` */
+    matched: Map<number, number[]>;
+    matchedViews: Map<number, {tiles: number[]; quality: number}>;
+    /** The step that the lines belong to, also after its end */
+    frameId: number;
 }
 
 /**
@@ -132,7 +149,7 @@ class SimulatedSession {
     private readonly files = new Map<number, OpenFile>();
     private frames: OpenFrame[] = [];
     private animation: Animation | undefined;
-    private readonly singleJobs: {requestId: number; send: () => void}[] = [];
+    private readonly singleJobs: {requestId: number; fileId: number; send: () => void}[] = [];
     private frameCount = 0;
 
     constructor(
@@ -151,12 +168,7 @@ class SimulatedSession {
                 break;
             case types.CLOSE_FILE: {
                 const {fileId} = CARTA.CloseFile.decode(payload);
-                this.files.delete(fileId);
-                this.frames.forEach(frame => (frame.parts = frame.parts.filter(part => part.fileId !== fileId)));
-                this.frames = this.frames.filter(({parts}) => parts.length);
-                if (this.animation?.fileId === fileId) {
-                    this.stopAnimation();
-                }
+                (fileId === -1 ? Array.from(this.files.keys()) : [fileId]).forEach(id => this.closeFile(id));
                 break;
             }
             case types.SET_IMAGE_VIEW:
@@ -177,6 +189,16 @@ class SimulatedSession {
                 this.setPixels(fileId, positions.length ? {place: positions[0].index ?? 0} : {});
                 this.send(types.SET_AXIS_POSITIONS_ACK, requestId, CARTA.SetAxisPositionsAck.encode({outcome: this.outcomeFor(fileId), beamTable: this.beamsOf(this.files.get(fileId))}));
                 this.showHistogramAgain(fileId, requestId);
+                break;
+            }
+            case types.SET_CONTOUR_PARAMETERS: {
+                const {fileId, levels} = CARTA.SetContourParameters.decode(payload);
+                const file = this.files.get(fileId);
+                if (file) {
+                    file.contours = levels.length ? {levels, sentCount: 0, partCount: this.partCount()} : undefined;
+                } else {
+                    this.refuse(requestId, "contours");
+                }
                 break;
             }
             case types.START_ANIMATION:
@@ -240,6 +262,10 @@ class SimulatedSession {
                 jobs.push(() => this.sendMapChannel(file, channel));
             }
             file.live.forEach(job => !job.isDone && jobs.push(() => this.sendAnalysis(file, job)));
+            const {contours} = file;
+            if (contours && contours.sentCount < contours.levels.length * contours.partCount) {
+                jobs.push(() => this.sendContours(file, contours));
+            }
         }
         this.singleJobs.forEach(job =>
             jobs.push(() => {
@@ -254,8 +280,8 @@ class SimulatedSession {
         return this.settings.random() < this.settings.failureRate;
     }
 
-    private textOf({version, masks, place}: OpenFile, {channel, stokes}: Plane, what: string): string {
-        return `${what} of version ${version}, mask ${masks || "none"}, time ${place}, Stokes ${stokes}, channel ${channel}`;
+    private textOf({name, version, masks, place}: OpenFile, {channel, stokes}: Plane, what: string): string {
+        return `${what} in ${name} of version ${version}, mask ${masks || "none"}, time ${place}, Stokes ${stokes}, channel ${channel}`;
     }
 
     private valueOf(file: OpenFile, plane: Plane, what: string): number {
@@ -278,10 +304,26 @@ class SimulatedSession {
         return {binWidth: 1, firstBinCenter: value, bins: [1, 2], statistics: {validPixelCount: 1, sum: value, squares: value * value, min: value, max: value}, median: value, q1: value - 0.5};
     }
 
+    /** What the real backend answers about an image that is not open */
+    private refuse(requestId: number, tag: string) {
+        this.send(CARTA.EventType.ERROR_DATA, requestId, CARTA.ErrorData.encode({severity: CARTA.ErrorSeverity.ERROR, tags: [tag], message: "The image is not open"}));
+    }
+
+    private closeFile(fileId: number) {
+        this.files.delete(fileId);
+        this.frames.forEach(frame => (frame.parts = frame.parts.filter(part => part.fileId !== fileId)));
+        this.frames = this.frames.filter(({parts}) => parts.length);
+        this.singleJobs.filter(job => job.fileId === fileId).forEach(job => this.singleJobs.splice(this.singleJobs.indexOf(job), 1));
+        if (this.animation?.fileId === fileId) {
+            this.stopAnimation();
+        }
+        this.animation?.matched.delete(fileId);
+    }
+
     private openFile(requestId: number, {fileId, file, axes}: CARTA.OpenFile) {
         const {shape, fileVersion} = this.settings;
         const place = axes?.positions?.[0]?.index ?? 0;
-        const opened: OpenFile = {fileId, version: fileVersion, plane: {channel: 0, stokes: 0}, place, masks: "", view: 0, groups: [], hasHistogram: false, live: new Map()};
+        const opened: OpenFile = {fileId, name: file, version: fileVersion, plane: {channel: 0, stokes: 0}, place, masks: "", view: 0, groups: [], hasHistogram: false, live: new Map()};
         this.files.set(fileId, opened);
         const kinds = CARTA.AxisKind;
         const {width, height, depth, stokes, times} = shape;
@@ -292,6 +334,7 @@ class SimulatedSession {
             fileInfo: {name: file, size: 1000, date: fileVersion, type: CARTA.FileType.FITS},
             fileInfoExtended: {
                 dimensions: 5,
+                astFrameSet: this.settings.frameSetOf?.(file),
                 width,
                 height,
                 depth,
@@ -319,11 +362,16 @@ class SimulatedSession {
     private setImageView(requestId: number, {fileId, newPlane, newTiles, visibleTiles, compression}: CARTA.SetImageView) {
         const file = this.files.get(fileId);
         if (!file) {
+            this.refuse(requestId, "channels");
             return;
         }
         const quality = compression?.quality ?? 0;
         if (this.animation?.fileId === fileId) {
             this.animation.view = {tiles: visibleTiles, quality};
+            return;
+        }
+        if (this.animation?.matched.has(fileId)) {
+            this.animation.matchedViews.set(fileId, {tiles: visibleTiles, quality});
             return;
         }
         if (newPlane) {
@@ -364,20 +412,29 @@ class SimulatedSession {
         if (hasMoved) {
             file.hasHistogram = false;
             file.live.forEach(job => (job.isDone = false));
+            this.restartContours(file);
         }
         if (isOtherStokes) {
             file.map?.owed.clear();
         }
     }
 
-    private startFrame(requestId: number, file: OpenFile, tiles: number[], quality: number, shouldHaveHistogram: boolean, isStep: boolean = false): number {
-        const frame: OpenFrame = {id: ++this.frameCount, requestId, isStep, parts: [{fileId: file.fileId, plane: file.plane, tileCount: tiles.length, shouldHaveHistogram, view: file.view}]};
-        if (tiles.length) {
-            file.groups.push({frameId: frame.id, requestId, plane: file.plane, tiles: [...tiles], quality, isStep});
+    private startFrame(requestId: number, file: OpenFile, tiles: number[], quality: number, shouldHaveHistogram: boolean): number {
+        return this.startFrameOf(requestId, [{file, tiles, quality, shouldHaveHistogram}], false);
+    }
+
+    private startFrameOf(requestId: number, images: {file: OpenFile; tiles: number[]; quality: number; shouldHaveHistogram: boolean}[], isStep: boolean): number {
+        const id = ++this.frameCount;
+        const parts = images.map(({file, tiles, shouldHaveHistogram}) => ({fileId: file.fileId, plane: file.plane, tileCount: tiles.length, shouldHaveHistogram, view: file.view}));
+        for (const {file, tiles, quality} of images) {
+            if (tiles.length) {
+                file.groups.push({frameId: id, requestId, plane: file.plane, tiles: [...tiles], quality, isStep});
+            }
         }
+        const frame: OpenFrame = {id, requestId, isStep, parts};
         this.sendSync(frame);
         this.frames.push(frame);
-        return frame.id;
+        return id;
     }
 
     private sendSync({id, requestId, parts}: Omit<OpenFrame, "isStep">, outcomeOf?: (part: FramePart) => CARTA.Outcome.$Properties) {
@@ -423,7 +480,7 @@ class SimulatedSession {
     private sendTile(file: OpenFile, group: TileGroup) {
         const {frameId, requestId, plane, tiles, quality} = group;
         if (this.isFailing) {
-            const part = this.frames.find(({id}) => id === frameId)?.parts[0];
+            const part = this.frames.find(({id}) => id === frameId)?.parts.find(({fileId}) => fileId === file.fileId);
             if (part) {
                 part.failure = {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "Some tiles failed: no memory"};
             }
@@ -452,6 +509,7 @@ class SimulatedSession {
             Object.assign(file, pixels, {view: file.view + 1, groups: [], hasHistogram: false});
             file.map?.owed.clear();
             file.live.forEach(job => (job.isDone = false));
+            this.restartContours(file);
             this.updateFrames();
         }
     }
@@ -462,6 +520,51 @@ class SimulatedSession {
         if (file) {
             this.startFrame(requestId, file, [], 0, true);
         }
+    }
+
+    // ---------- Contours ----------
+
+    private partCount(): number {
+        return 1 + Math.floor(this.settings.random() * 3);
+    }
+
+    private restartContours({contours}: OpenFile) {
+        if (contours) {
+            Object.assign(contours, {sentCount: 0, partCount: this.partCount()});
+        }
+    }
+
+    /** Sends the next part of one level. In an animation, the lines belong to the last step. */
+    private sendContours(file: OpenFile, contours: Contours) {
+        const {levels, partCount} = contours;
+        const level = levels[Math.floor(contours.sentCount / partCount)];
+        const part = contours.sentCount % partCount;
+        const isStep = !!this.animation && (this.animation.fileId === file.fileId || this.animation.matched.has(file.fileId));
+        const hasFailed = this.isFailing;
+        const isLast = hasFailed || part === partCount - 1;
+        contours.sentCount += hasFailed ? partCount - part : 1;
+        const value = this.valueOf(file, file.plane, `contours ${level}`);
+        const message: CARTA.ContourImageData.$Properties = {
+            fileId: file.fileId,
+            referenceFileId: file.fileId,
+            channel: file.plane.channel,
+            stokes: file.plane.stokes,
+            contourSets: [
+                {
+                    level,
+                    ...(hasFailed ? {} : {rawCoordinates: new Uint8Array(new Float32Array([value, part, value, part + 1]).buffer), rawStartIndices: new Uint8Array(4)}),
+                    part: {
+                        plane: this.planeMessage(file.fileId, file.plane),
+                        part,
+                        isLast,
+                        frameId: isStep ? this.animation?.frameId : 0,
+                        outcome: hasFailed ? {code: CARTA.ErrorCode.ERROR_INTERNAL, message: "The disk failed"} : {}
+                    }
+                }
+            ],
+            progress: isLast ? 1 : (part + 1) / partCount
+        };
+        this.send(CARTA.EventType.CONTOUR_IMAGE_DATA, isStep ? this.animation!.requestId : 0, CARTA.ContourImageData.encode(message));
     }
 
     // ---------- Channel map ----------
@@ -516,7 +619,7 @@ class SimulatedSession {
 
     // ---------- Animation ----------
 
-    private startAnimation(requestId: number, {fileId, firstFrame, startFrame, lastFrame, visibleTiles, compression}: CARTA.StartAnimation) {
+    private startAnimation(requestId: number, {fileId, firstFrame, startFrame, lastFrame, visibleTiles, compression, matchedFrames}: CARTA.StartAnimation) {
         this.stopAnimation();
         const first = firstFrame?.channel ?? 0;
         const channels = Array.from({length: (lastFrame?.channel ?? 0) - first + 1}, (_, index) => first + index);
@@ -528,7 +631,10 @@ class SimulatedSession {
             stokes: startFrame?.stokes ?? 0,
             next: channels.indexOf(startFrame?.channel ?? first),
             view: {tiles: visibleTiles, quality: compression?.quality ?? 0},
-            unconfirmed: []
+            unconfirmed: [],
+            matched: new Map(Object.entries(matchedFrames).map(([id, {frameNumbers}]) => [Number(id), frameNumbers ?? []])),
+            matchedViews: new Map(),
+            frameId: 0
         };
     }
 
@@ -544,14 +650,27 @@ class SimulatedSession {
     private animationStep(): (() => void) | undefined {
         const {animation} = this;
         const file = animation && this.files.get(animation.fileId);
-        if (!file || this.frames.some(({isStep}) => isStep) || file.groups.length || animation.unconfirmed.length > ANIMATION_WINDOW) {
+        const images = [file, ...Array.from(animation?.matched.keys() ?? [], id => this.files.get(id))].filter(image => !!image);
+        // The next step waits for the lines of this one too.
+        const isUnfinished = ({groups, contours}: OpenFile) => groups.length > 0 || (!!contours && contours.sentCount < contours.levels.length * contours.partCount);
+        if (!animation || !file || this.frames.some(({isStep}) => isStep) || images.some(isUnfinished) || animation.unconfirmed.length > ANIMATION_WINDOW) {
             return undefined;
         }
         return () => {
-            this.show(file, {channel: animation.channels[animation.next], stokes: animation.stokes});
+            const {next, requestId, stokes} = animation;
+            const parts = images.map(image => {
+                const channels = image === file ? animation.channels : animation.matched.get(image.fileId);
+                const channel = channels?.[next] ?? image.plane.channel;
+                const hasMoved = channel !== image.plane.channel || (image === file && stokes !== image.plane.stokes);
+                this.show(image, {channel, stokes: image === file ? stokes : image.plane.stokes});
+                const view = image === file ? animation.view : animation.matchedViews.get(image.fileId);
+                // A matched image that stays at its channel has its histogram.
+                return {file: image, tiles: view?.tiles ?? [], quality: view?.quality ?? 0, shouldHaveHistogram: image === file || hasMoved};
+            });
             this.updateFrames();
-            animation.next = (animation.next + 1) % animation.channels.length;
-            animation.unconfirmed.push(this.startFrame(animation.requestId, file, animation.view?.tiles ?? [], animation.view?.quality ?? 0, true, true));
+            animation.next = (next + 1) % animation.channels.length;
+            animation.frameId = this.startFrameOf(requestId, parts, true);
+            animation.unconfirmed.push(animation.frameId);
         };
     }
 
@@ -560,7 +679,8 @@ class SimulatedSession {
     private analyse(requestId: number, message: CARTA.RegionAnalysis) {
         const file = this.files.get(message.plane?.fileId ?? 0);
         if (!file) {
-            throw new Error("An analysis names an image that is not open");
+            this.send(CARTA.EventType.REGION_ANALYSIS_DATA, requestId, CARTA.RegionAnalysisData.encode({plane: message.plane, progress: 1, outcome: {code: CARTA.ErrorCode.ERROR_NOT_FOUND, message: "The image is not open"}}));
+            return;
         }
         if (message.isLive) {
             // A newer request replaces the one with the same ID.
@@ -569,7 +689,7 @@ class SimulatedSession {
             // The calculation keeps the pixels that it began with.
             const pixels = {...file};
             const plane = {channel: message.plane?.channel ?? 0, stokes: message.plane?.stokes?.index ?? 0};
-            this.singleJobs.push({requestId, send: () => this.sendResult(pixels, requestId, message, plane)});
+            this.singleJobs.push({requestId, fileId: file.fileId, send: () => this.sendResult(pixels, requestId, message, plane)});
         }
     }
 
@@ -602,6 +722,8 @@ export class SimulatedServer {
     private session: SimulatedSession | undefined;
     private socket: SimulatedSocket | undefined;
     private arrivals = [0, 0];
+    /** What is on its way in each direction. A timer can fire too early by a part of a millisecond, so it takes the oldest. */
+    private readonly onTheWay: (() => void)[][] = [[], []];
     private messageCount = 0;
     private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -651,12 +773,13 @@ export class SimulatedServer {
     private deliver(direction: 0 | 1, socket: SimulatedSocket, arrive: () => void) {
         this.messageCount++;
         this.arrivals[direction] = Math.max(this.arrivals[direction], performance.now() + Math.round(this.settings.random() ** 3 * 60));
-        setTimeout(() => {
+        this.onTheWay[direction].push(() => {
             if (this.socket === socket) {
                 this.messageCount--;
                 arrive();
             }
-        }, this.arrivals[direction] - performance.now());
+        });
+        setTimeout(() => this.onTheWay[direction].shift()?.(), this.arrivals[direction] - performance.now());
     }
 
     private work = () => {

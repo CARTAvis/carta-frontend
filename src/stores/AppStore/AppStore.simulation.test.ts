@@ -240,6 +240,8 @@ describe("AppStore with a simulated backend", () => {
         appStore.channelMapStore.setChannelMapEnabled(false);
         appStore.removeAllFrames();
         server?.stop();
+        // A backend numbers its frames from 1, as after a lost connection.
+        appStore.tileService.forgetConnection();
         // Each run begins at a full second, so that it does not depend on the runs before it.
         await advance(3000 - (performance.now() % 1000));
         random = randomNumbers(seed);
