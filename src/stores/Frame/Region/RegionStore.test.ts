@@ -496,4 +496,24 @@ describe("annotations outside the sky", () => {
     test("an arrow of a compass ends where it leaves the sky", () => {
         expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
     });
+
+    test("filters AST bad points out of getRegionApproximation", () => {
+        mockTransformForApproximation();
+        const ellipse = MakeRegion(CARTA.RegionType.ELLIPSE, [
+            {x: 10, y: 10},
+            {x: 4, y: 6}
+        ]);
+        const points = ellipse.getRegionApproximation(1 as unknown as AST.Mapping);
+        expect(points.length).toBeGreaterThan(0);
+        expect(points.every(point => point.x !== bad && point.y !== bad)).toBe(true);
+    });
+
+    function mockTransformForApproximation() {
+        const original = (AST.transformPointArrays as Mock).getMockImplementation();
+        (AST.transformPointArrays as Mock).mockImplementation((_transform, xs: Float64Array, ys: Float64Array) => ({
+            x: Array.from(xs, (x, i) => (i % 2 === 0 ? bad : x)),
+            y: Array.from(ys, (y, i) => (i % 2 === 0 ? bad : y))
+        }));
+        restore.push(() => (AST.transformPointArrays as Mock).mockImplementation(original as any));
+    }
 });

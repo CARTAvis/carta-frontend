@@ -11,7 +11,7 @@ import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarCompon
 import {DragMode, InteractionMode, type PlotType, TickType, ZoomMode} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
-import {clamp, exportTsvFile, getExportFileName, toExponential} from "utilities";
+import {clamp, downloadBlob, exportTsvFile, getExportFileName, toExponential} from "utilities";
 
 import "./ScatterPlotComponent.scss";
 
@@ -420,11 +420,7 @@ export class ScatterPlotComponent extends React.Component<ScatterPlotComponentPr
 
             composedCanvas.toBlob(blob => {
                 if (blob) {
-                    const link = ownerDocument.createElement("a") as HTMLAnchorElement;
-                    // Trim filename before timestamp to 200 characters to prevent browser errors
-                    link.download = `${getExportFileName(imageName, plotName)}.png`;
-                    link.href = ownerWindow.URL.createObjectURL(blob);
-                    link.dispatchEvent(new ownerWindow.MouseEvent("click"));
+                    downloadBlob(blob, `${getExportFileName(imageName, plotName)}.png`, ownerWindow);
                 }
             }, "image/png");
         }

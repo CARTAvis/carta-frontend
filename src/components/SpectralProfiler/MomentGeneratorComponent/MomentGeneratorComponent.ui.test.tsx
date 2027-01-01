@@ -42,7 +42,7 @@ function makeWidgetStore(isIntensityConvertible: boolean, displayIntensityUnit: 
     } as unknown as SpectralProfileWidgetStore;
 }
 
-describe("MomentGeneratorComponent mask range unit", () => {
+describe("MomentGeneratorComponent", () => {
     beforeEach(() => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             getFrameIndex: () => 0,
@@ -66,5 +66,20 @@ describe("MomentGeneratorComponent mask range unit", () => {
         render(<MomentGeneratorComponent widgetStore={makeWidgetStore(false, "mK")} />);
 
         expect(screen.getByTestId("moment-generator-mask-range-info").textContent).toBe("(K)");
+    });
+
+    test("warns only when the mask is inaccurate at some channels", () => {
+        const widgetStore = makeWidgetStore(true, "mK");
+        const {rerender} = render(<MomentGeneratorComponent widgetStore={widgetStore} />);
+        expect(screen.queryByTestId("moment-generator-mask-warning")).toBeNull();
+
+        rerender(<MomentGeneratorComponent widgetStore={{...widgetStore, maskConversionWarning: [0.35, 2.86]} as unknown as SpectralProfileWidgetStore} />);
+        expect(screen.getByTestId("moment-generator-mask-warning").textContent).toContain("35% to 286%");
+    });
+
+    test.each([true, false])("shows whether previous moment images are kept: %s", shouldKeep => {
+        render(<MomentGeneratorComponent widgetStore={Object.assign(makeWidgetStore(true, "mK"), {shouldKeep})} />);
+
+        expect(screen.getByLabelText<HTMLInputElement>("Keep previous moment image(s)").checked).toBe(shouldKeep);
     });
 });

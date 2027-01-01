@@ -1,5 +1,10 @@
 import {type CARTA} from "carta-protobuf";
 
+import {type Point2D} from "models";
+
+/** The largest 32-bit float. */
+export const FLOAT32_MAX = 3.4028234663852886e38;
+
 export function smoothStepOffset(val: number, edge0: number, edge1: number, level0: number, level1: number) {
     const stepVal = smoothStep(val, edge0, edge1);
     return level0 + (level1 - level0) * stepVal;
@@ -19,6 +24,11 @@ export function clamp(val: number, minVal: number, maxVal: number) {
 
 export function closeTo(a: number, b: number, limit: number = 1.0e-6) {
     return Math.abs(a - b) < limit;
+}
+
+/** Whether a finite point is away from another point along any of the axes. */
+export function hasPointMoved(newPoint: Point2D, point: Point2D, limit: number = 1.0e-6): boolean {
+    return isFinite(newPoint.x) && isFinite(newPoint.y) && !(closeTo(newPoint.x, point.x, limit) && closeTo(newPoint.y, point.y, limit));
 }
 
 export function equalIfBothFinite(a: number | undefined, b: number | undefined) {

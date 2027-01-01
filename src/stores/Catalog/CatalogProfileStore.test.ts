@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {configure, isObservableArray, runInAction} from "mobx";
 
@@ -530,5 +531,29 @@ describe("CatalogProfileStore selected rows in the image", () => {
 
         expect(setZoom).not.toHaveBeenCalled();
         expect(setCenter).toHaveBeenCalledWith(10, 30);
+    });
+
+    test("does not zoom or pan when the selected position on a matched image cannot map to the reference", () => {
+        const bad = -Number.MAX_VALUE;
+        const catalogFrame = {spatialReference: {}, spatialTransformAST: 1};
+        rs.spyOn(CatalogStore.Instance, "frameOf").mockReturnValue(catalogFrame as unknown as FrameStore);
+        rs.spyOn(AST, "transformPoint").mockReturnValue({x: bad, y: bad});
+
+        selectRowsAt([10, 20], [30, 40]);
+
+        expect(setZoom).not.toHaveBeenCalled();
+        expect(setCenter).not.toHaveBeenCalled();
+    });
+});
+
+describe("CatalogProfileStore filters after a filter without matches", () => {
+    test.each([
+        ["string", CARTA.ColumnType.String, "Source 1"],
+        ["boolean", CARTA.ColumnType.Bool, "true"]
+    ])("applies a new filter on a %s column", (_type, dataType, filter) => {
+        // No row passed the last filter, so the table has no data
+        const store = CreateProfileStore([{name: "name", dataType}], undefined, 5);
+        store.setColumnFilter(filter, "name");
+        expect(store.hasFilter).toBe(true);
     });
 });

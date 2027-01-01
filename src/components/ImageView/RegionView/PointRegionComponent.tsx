@@ -6,10 +6,10 @@ import {SelectionType} from "enums";
 import {type Point2D} from "models";
 import {AppStore} from "stores";
 import {type FrameStore, type PointAnnotationStore, type RegionStore} from "stores/Frame";
-import {subtract2D, transformPoint} from "utilities";
+import {subtract2D} from "utilities";
 
 import {Point} from "./InvariantShapes";
-import {adjustPosToUnityStage, canvasToTransformedImagePos, getEffectiveZoomLevel, transformedImageToCanvasPos} from "./shared";
+import {adjustPosToUnityStage, canvasToRegionImagePos, getEffectiveZoomLevel, regionImageToCanvasPos} from "./shared";
 
 interface PointRegionComponentProps {
     region: RegionStore;
@@ -18,6 +18,7 @@ interface PointRegionComponentProps {
     layerHeight: number;
     selected: boolean;
     isFocused: boolean;
+    listening: boolean;
     stageRef: any;
     /** Not read. A change draws the region again with the new stage scale. */
     stageScale?: Point2D;
@@ -54,19 +55,21 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
         if (konvaEvent.target) {
             const frame = this.props.frame;
             const position = adjustPosToUnityStage(konvaEvent.target.position(), this.props.stageRef.current);
-            let positionImageSpace = canvasToTransformedImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
-            if (frame.spatialReference && frame.spatialTransformAST) {
-                positionImageSpace = transformPoint(frame.spatialTransformAST, positionImageSpace, true);
+            const positionImageSpace = canvasToRegionImagePos(position.x, position.y, frame, this.props.layerWidth, this.props.layerHeight);
+            if (positionImageSpace) {
+                this.props.frame.regionSet.translateRegionDrag(this.props.region, subtract2D(positionImageSpace, this.props.region.center));
+            } else {
+                const currentCanvasPos = regionImageToCanvasPos(this.props.region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+                if (currentCanvasPos) {
+                    konvaEvent.target.position(currentCanvasPos);
+                }
             }
-            this.props.frame.regionSet.translateRegionDrag(this.props.region, subtract2D(positionImageSpace, this.props.region.center));
         }
     };
 
     public render() {
         const region = this.props.region as PointAnnotationStore;
         const frame = this.props.frame;
-        let centerPixelSpace: Point2D;
-        let rotation: number;
 
         // trigger re-render when exporting images and  changing devicePixelRatio (switching monitor)
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -74,15 +77,11 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
         const zoom = getEffectiveZoomLevel(frame);
         /* eslint-enable @typescript-eslint/no-unused-vars */
 
-        if (frame.spatialReference && frame.spatialTransformAST && frame.spatialTransform) {
-            const pointReferenceImage = region.center;
-            const pointSecondaryImage = transformPoint(frame.spatialTransformAST, pointReferenceImage, false);
-            centerPixelSpace = transformedImageToCanvasPos(pointSecondaryImage, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-            rotation = (-frame.spatialTransform.rotation * 180.0) / Math.PI;
-        } else {
-            centerPixelSpace = transformedImageToCanvasPos(region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
-            rotation = 0;
+        const centerPixelSpace = regionImageToCanvasPos(region.center, frame, this.props.layerWidth, this.props.layerHeight, this.props.stageRef.current);
+        if (!centerPixelSpace) {
+            return null;
         }
+        const rotation = frame.spatialReference && frame.spatialTransform ? (-frame.spatialTransform.rotation * 180.0) / Math.PI : 0;
 
         return (
             <Point
@@ -92,7 +91,7 @@ export class PointRegionComponent extends React.Component<PointRegionComponentPr
                 color={region.color}
                 opacity={region.visualOpacity}
                 selectionOpacity={region.isLocked ? 0 : this.props.selected ? region.visualOpacity : 0}
-                listening={!region.isLocked}
+                listening={this.props.listening && !region.isLocked}
                 onDragStart={this.handleDragStart}
                 onDragEnd={this.handleDragEnd}
                 onDragMove={this.handleDrag}

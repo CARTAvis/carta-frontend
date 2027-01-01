@@ -9,7 +9,7 @@ import {CoordinateMode, InputType} from "enums";
 import {Point2D} from "models";
 import {AppStore} from "stores";
 import {type PointAnnotationStore, type RegionStore} from "stores/Frame";
-import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid} from "utilities";
+import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, hasPointMoved, isWCSStringFormatValid} from "utilities";
 
 import {WCSPoint2D} from "../../../../models/Point2D/Point2D";
 
@@ -50,8 +50,7 @@ export class PointRegionForm extends React.Component<{region: RegionStore; wcsIn
     private handleCenterWCSXChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeX) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: wcsString, y: this.centerWCS.y});
-            const existingValue = this.props.region.center.x;
-            if (newPoint && isFinite(newPoint.x) && !closeTo(newPoint.x, existingValue, PointRegionForm.RegionPixelEps)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, PointRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }
@@ -62,8 +61,7 @@ export class PointRegionForm extends React.Component<{region: RegionStore; wcsIn
     private handleCenterWCSYChange = (wcsString: string): boolean => {
         if (isWCSStringFormatValid(wcsString, AppStore.Instance.overlaySettings.numbers.formatTypeY) && this.centerWCS) {
             const newPoint = getPixelValueFromWCS(this.props.wcsInfo, {x: this.centerWCS.x, y: wcsString});
-            const existingValue = this.props.region.center.y;
-            if (newPoint && isFinite(newPoint.y) && !closeTo(newPoint.y, existingValue, PointRegionForm.RegionPixelEps)) {
+            if (newPoint && hasPointMoved(newPoint, this.props.region.center, PointRegionForm.RegionPixelEps)) {
                 this.props.region.setCenter(newPoint);
                 return true;
             }

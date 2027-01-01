@@ -10,7 +10,7 @@ import {type BackendService} from "services";
 import {type FrameStore} from "stores/Frame";
 import {getPixelSizes, isAstBad, isAstBadPoint, MIN_EDITED_REGION_DIMENSION, transformPoint} from "utilities";
 
-import {RegionStore} from "./Region/RegionStore";
+import {getUniqueTimestamp, RegionStore} from "./Region/RegionStore";
 
 const NUMBER_OF_POINT_TRANSFORMED = 201;
 
@@ -45,18 +45,18 @@ export class PointAnnotationStore extends RegionStore {
         dashLength: number = 0
     ) {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
         makeObservable(this);
     }
 
     @action setPointShape = (pointShape: CARTA.PointAnnotationShape) => {
         this.pointShape = pointShape;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setPointWidth = (width: number) => {
         this.pointWidth = width;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     public getAnnotationStyles = () => {
@@ -100,18 +100,18 @@ export class TextAnnotationStore extends RegionStore {
         dashLength: number = 0
     ) {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
         makeObservable(this);
     }
 
     @action setText = (text: string) => {
         this.text = text;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFontSize = (fontSize: number) => {
         this.fontSize = fontSize;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFontStyle = (fontStyle: string) => {
@@ -128,17 +128,17 @@ export class TextAnnotationStore extends RegionStore {
             default:
                 this.fontStyle = fontStyle as FontStyle;
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFont = (font: Font) => {
         this.font = font;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setPosition = (position: CARTA.TextAnnotationPosition) => {
         this.position = position;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     public getAnnotationStyles = () => {
@@ -189,17 +189,17 @@ export class VectorAnnotationStore extends RegionStore {
     ) {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
         makeObservable(this);
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     }
 
     @action setPointerWidth = (pointerWidth: number) => {
         this.pointerWidth = pointerWidth;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setPointerLength = (pointerLength: number) => {
         this.pointerLength = pointerLength;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     public getAnnotationStyles = () => {
@@ -259,7 +259,7 @@ export class CompassAnnotationStore extends RegionStore {
         dashLength: number = 0
     ) {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
         this.setLength(controlPoints[1].x, true);
         makeObservable(this);
     }
@@ -270,12 +270,12 @@ export class CompassAnnotationStore extends RegionStore {
         } else {
             this.eastLabel = label;
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFontSize = (fontSize: number) => {
         this.fontSize = fontSize;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFontStyle = (fontStyle: string) => {
@@ -292,22 +292,22 @@ export class CompassAnnotationStore extends RegionStore {
             default:
                 this.fontStyle = fontStyle as FontStyle;
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFont = (font: Font) => {
         this.font = font;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setPointerWidth = (width: number) => {
         this.pointerWidth = width;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setPointerLength = (length: number) => {
         this.pointerLength = length;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     /** Sets the length of both arrows. The backend only accepts a positive length. */
@@ -317,7 +317,7 @@ export class CompassAnnotationStore extends RegionStore {
         }
         this.length = Math.max(MIN_EDITED_REGION_DIMENSION, Math.abs(length));
         this.setControlPoint(1, {x: this.length, y: this.length}, shouldSkipUpdate);
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     protected override moveSelectedCompassPoint(deltaX: number) {
@@ -332,7 +332,7 @@ export class CompassAnnotationStore extends RegionStore {
         } else {
             this.northTextOffset = {...this.northTextOffset, y: offset};
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setEastTextOffset = (offset: number, isX: boolean) => {
@@ -341,25 +341,25 @@ export class CompassAnnotationStore extends RegionStore {
         } else {
             this.eastTextOffset = {...this.eastTextOffset, y: offset};
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setNorthArrowhead = (hasNorthArrowhead: boolean) => {
         this.hasNorthArrowhead = hasNorthArrowhead;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setEastArrowhead = (hasEastArrowhead: boolean) => {
         this.hasEastArrowhead = hasEastArrowhead;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     /** Returns the paths of the arrows. They are empty when the origin has no world coordinate, such as outside the sky. */
     public getCompassApproximation(wcsInfo: AST.FrameSet, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
         const originPoint = isSpatiallyMatched && spatialTransform ? transformPoint(spatialTransform, this.controlPoints[0], false) : this.controlPoints[0];
 
-        // Early return for invalid WCS - rendering component handles this case separately
-        if (!wcsInfo || !this.activeFrame.isValidWcs) {
+        // Early return for invalid WCS or an origin outside the sky - rendering component handles this case separately
+        if (!wcsInfo || !this.activeFrame.isValidWcs || isAstBadPoint(originPoint)) {
             return {northApproximatePoints: [], eastApproximatePoints: []};
         }
 
@@ -473,13 +473,13 @@ export class RulerAnnotationStore extends RegionStore {
         dashLength: number = 0
     ) {
         super(backendService, fileId, activeFrame, controlPoints, regionType, regionId, rotation, name, color, lineWidth, dashLength);
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
         makeObservable(this);
     }
 
     @action setFontSize = (fontSize: number) => {
         this.fontSize = fontSize;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFontStyle = (fontStyle: string) => {
@@ -496,17 +496,17 @@ export class RulerAnnotationStore extends RegionStore {
             default:
                 this.fontStyle = fontStyle as FontStyle;
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setFont = (font: Font) => {
         this.font = font;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setDecimals = (decimals: number) => {
         this.decimals = decimals;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setAuxiliaryLineVisible = (isVisible: boolean) => {
@@ -514,17 +514,17 @@ export class RulerAnnotationStore extends RegionStore {
         if (!isVisible) {
             this.setAuxiliaryTextVisible(false);
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setAuxiliaryLineDashLength = (length: number) => {
         this.auxiliaryLineDashLength = length;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setAuxiliaryTextVisible = (isVisible: boolean) => {
         this.isAuxiliaryTextVisible = isVisible;
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setTextOffset = (offset: number, isX: boolean) => {
@@ -533,7 +533,7 @@ export class RulerAnnotationStore extends RegionStore {
         } else {
             this.textOffset = {...this.textOffset, y: offset};
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setXTextOffset = (offset: number, isX: boolean) => {
@@ -542,7 +542,7 @@ export class RulerAnnotationStore extends RegionStore {
         } else {
             this.xTextOffset = {...this.xTextOffset, y: offset};
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     @action setYTextOffset = (offset: number, isX: boolean) => {
@@ -551,7 +551,7 @@ export class RulerAnnotationStore extends RegionStore {
         } else {
             this.yTextOffset = {...this.yTextOffset, y: offset};
         }
-        this.modifiedTimestamp = performance.now();
+        this.modifiedTimestamp = getUniqueTimestamp();
     };
 
     /**
@@ -565,6 +565,9 @@ export class RulerAnnotationStore extends RegionStore {
         // If matched, transform image coordinate of reference image to matched image using Mapping
         const imagePointStart = mapping ? transformPoint(mapping, this.controlPoints[0], false) : this.controlPoints[0];
         const imagePointFinish = mapping ? transformPoint(mapping, this.controlPoints[1], false) : this.controlPoints[1];
+        if (isAstBadPoint(imagePointStart) || isAstBadPoint(imagePointFinish)) {
+            return {xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [], corner: {x: NaN, y: NaN}};
+        }
         xIn[0] = imagePointStart.x;
         xIn[1] = imagePointFinish.x;
         yIn[0] = imagePointStart.y;

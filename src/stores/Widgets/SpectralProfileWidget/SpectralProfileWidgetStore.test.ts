@@ -34,6 +34,7 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
     let widgetStore: SpectralProfileWidgetStore | undefined;
 
     const createWidgetStore = (isSpectralAxisNonlinear: boolean, region?: {isClosedRegion: boolean; nameString: string}) => {
+        widgetStore?.dispose();
         const intensityConfig = {nativeIntensityUnit: "Jy/beam"};
         const frame = observable({
             channelInfo: {},
@@ -263,6 +264,49 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
             const kelvinPerJyBeam = 1.222e6 / (200 * 200 * 2 * 2);
             expect(min).toBeCloseTo(1000 / kelvinPerJyBeam);
             expect(max).toBeCloseTo(1500 / kelvinPerJyBeam);
+        });
+
+        const varyingConfig = {nativeIntensityUnit: "Jy/beam", bmaj: [1, 1, 1], bmin: [1, 1, 1], freqGHz: [100, 200, 400]};
+        const maskWarningInfo = (intensityConfig: object, intensityUnit: string, channels: [number, number] = [0, 2], mask = CARTA.MomentMask.Include, limits: [number, number] = [1000, 1500]) => {
+            const {frame, widgetStore} = createWidgetStore(false);
+            runInAction(() => {
+                Object.assign(frame, {intensityConfig, intensityUnit});
+            });
+            widgetStore.setMomentMask(mask);
+            widgetStore.setSelectedChannelRange(...channels);
+            widgetStore.setSelectedMaskRange(...limits);
+            return widgetStore.maskConversionWarning;
+        };
+
+        test("reports how far its limits are off when the factor varies across the channels", () => {
+            const ratios = maskWarningInfo(varyingConfig, "K")!;
+            expect(ratios[0]).toBeCloseTo(0.25);
+            expect(ratios[1]).toBeCloseTo(4);
+            expect(maskWarningInfo(varyingConfig, "K", [2, 0])).toEqual(ratios);
+            expect(maskWarningInfo(varyingConfig, "K", [0, 2], CARTA.MomentMask.Exclude)).toEqual(ratios);
+        });
+
+        test("warns when the middle factor is invalid and the request uses unconverted limits", () => {
+            const config = {...varyingConfig, freqGHz: [100, 0, 400]};
+            expect(requestMaskRange(config, "K")).toEqual([1000, 1500]);
+            expect(maskWarningInfo(config, "K")).toBe("unavailable");
+            expect(maskWarningInfo(config, "K", [1, 1])).toBe("unavailable");
+            expect(maskWarningInfo(config, "K", [0, 0])).toBeUndefined();
+        });
+
+        test("ignores the channels outside the range and the channels without a beam", () => {
+            expect(maskWarningInfo(varyingConfig, "K", [2, 2])).toBeUndefined();
+            const ratios = maskWarningInfo({...varyingConfig, bmaj: [NaN, 1, 1]}, "K")!;
+            expect(ratios[0]).toBeCloseTo(0.25);
+            expect(ratios[1]).toBe(1);
+        });
+
+        test("reports nothing when its limits are accurate enough or not used", () => {
+            expect(maskWarningInfo({...varyingConfig, freqGHz: [199, 200, 201]}, "K")).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "Jy/beam")).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "mJy/beam")).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "K", [0, 2], CARTA.MomentMask.None)).toBeUndefined();
+            expect(maskWarningInfo(varyingConfig, "K", [0, 2], CARTA.MomentMask.Include, [0, 0])).toBeUndefined();
         });
     });
 
@@ -634,6 +678,64 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         ]);
         expect(widgetStore.plotData?.fittingData?.x).toEqual([200, 220]);
         expect(Array.from(widgetStore.plotData?.fittingData?.y ?? [])).toEqual([4, 8]);
+    });
+
+    describe("with smoothing on a zoomed plot", () => {
+        const realGsl = require("../../../../wasm_src/gsl_wrapper/build/index.js");
+
+        beforeAll(async () => {
+            while (!realGsl.filterBinning) {
+                await new Promise(resolve => setTimeout(resolve, 5));
+            }
+        });
+
+        beforeEach(() => {
+            for (const name of ["boxcarSmooth", "gaussianSmooth", "hanningSmooth", "decimation", "binning", "savitzkyGolaySmooth"] as const) {
+                (rs.spyOn(GSL, name) as Mock).mockImplementation((...args: unknown[]) => realGsl[name](...args));
+            }
+        });
+
+        const createSmoothedStore = (type: SmoothingType) => {
+            const {frame} = createWidgetStore();
+            frame.channelValues = Array.from({length: 16}, (_value, index) => index);
+            frame.channelSecondaryValues = frame.channelValues;
+            const values = Float32Array.from(frame.channelValues, x => x * x);
+            const profile = AppStore.Instance.spectralProfiles.get(7)?.get(0) as unknown as {getProfile: Mock};
+            profile.getProfile.mockReturnValue({progress: 1, values});
+            // The frame is not observable, so the store has to start with the new profile
+            widgetStore?.dispose();
+            widgetStore = new SpectralProfileWidgetStore();
+            widgetStore.smoothingStore.setType(type);
+            return widgetStore;
+        };
+
+        test("bins the fitting data from the first channel of the profile", () => {
+            const widgetStore = createSmoothedStore(SmoothingType.BINNING);
+            widgetStore.smoothingStore.setBinWidth(4);
+            // The range starts and ends inside a bin
+            widgetStore.setXBounds(5, 10);
+
+            // The bins hold channels 4 to 7 and 8 to 11
+            expect(Array.from(widgetStore.plotData?.fittingData?.x ?? [])).toEqual([5.5, 9.5]);
+            expect(Array.from(widgetStore.plotData?.fittingData?.y ?? [])).toEqual([31.5, 91.5]);
+
+            // No channel is in this range
+            widgetStore.setXBounds(5.2, 5.8);
+            expect(widgetStore.plotData?.data[0]).toEqual([]);
+            expect(widgetStore.plotData?.fittingData).toEqual({x: [], y: new Float64Array()});
+        });
+
+        test.each([SmoothingType.BOXCAR, SmoothingType.GAUSSIAN, SmoothingType.HANNING, SmoothingType.BINNING, SmoothingType.SAVITZKY_GOLAY, SmoothingType.DECIMATION])("fits the plotted samples of %s smoothing", type => {
+            const widgetStore = createSmoothedStore(type);
+            widgetStore.setXBounds(5, 10);
+
+            const plotted = widgetStore.plotData?.smoothedData[0] ?? [];
+            const {x, y} = widgetStore.plotData?.fittingData ?? {};
+            expect(plotted.length).toBeGreaterThan(1);
+            expect(plotted.every(point => isFinite(point.y))).toBe(true);
+            expect(Array.from(x ?? [])).toEqual(plotted.map(point => point.x));
+            expect(Array.from(y ?? [])).toEqual(plotted.map(point => point.y));
+        });
     });
 
     test("applies the optional F_nu Jacobian consistently to plot data, statistics, fitting, labels, and export metadata", () => {
@@ -1444,6 +1546,138 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             expect(widgetStore.selectedMoments).toEqual([CARTA.Moment.INTEGRATED_OF_THE_SPECTRUM]);
         });
 
+        test("makes moments from the active region after the chosen region is deleted", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const regions = observable([
+                {regionId: 5, isClosedRegion: true, nameString: "Region 5"},
+                {regionId: 6, isClosedRegion: true, nameString: "Region 6"}
+            ]);
+            frame.getRegion.mockImplementation(((regionId: number) => regions.find(region => region.regionId === regionId)) as any);
+            runInAction(() => widgetStore.selectMomentRegion(5));
+            expect(widgetStore.momentRegionId).toBe(5);
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+
+            // Deleting an unrelated region keeps the selected region
+            runInAction(() => regions.splice(1, 1));
+            expect(widgetStore.momentRegionId).toBe(5);
+
+            // Deleting the selected region falls back to the active region
+            runInAction(() => regions.clear());
+            expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+        });
+
+        test("keeps making moments from the whole image when a new region gets its ID from the backend", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const regions = observable([{regionId: RegionId.CURSOR, isClosedRegion: false, nameString: "Cursor"}]);
+            frame.getRegion.mockImplementation(((regionId: number) => regions.find(region => region.regionId === regionId)) as any);
+            // Choose Image after another choice, so that the store looks it up in the regions above
+            runInAction(() => widgetStore.selectMomentRegion(RegionId.ACTIVE));
+            runInAction(() => widgetStore.selectMomentRegion(RegionId.IMAGE));
+
+            // A new region has the temporary ID -1, the same as RegionId.IMAGE, until the backend replies
+            runInAction(() => regions.push({regionId: -1, isClosedRegion: true, nameString: "Region 1"}));
+            expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
+            runInAction(() => (regions[1].regionId = 1));
+            expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
+        });
+
+        describe("when the image is matched or unmatched", () => {
+            const createRegionSet = (regions: {regionId: number; modifiedTimestamp: number}[]) => ({
+                focusedRegion: undefined,
+                regions: [{regionId: RegionId.CURSOR, isClosedRegion: false, nameString: "Cursor", modifiedTimestamp: 1}, ...regions.map(region => ({...region, isClosedRegion: true, nameString: "Region"}))]
+            });
+            /** An image with the regions 5 and 6. Region 5 is chosen. */
+            const createMatchableStore = () => {
+                const {widgetStore, frame} = createFittingWidgetStore();
+                const image = observable({
+                    regionSet: createRegionSet([
+                        {regionId: 5, modifiedTimestamp: 50},
+                        {regionId: 6, modifiedTimestamp: 60}
+                    ])
+                });
+                Object.defineProperty(frame, "regionSet", {get: () => image.regionSet});
+                frame.getRegion.mockImplementation(((regionId: number) => image.regionSet.regions.find(region => region.regionId === regionId)) as any);
+                // Choose Active first, so that the store looks up the region above
+                runInAction(() => widgetStore.selectMomentRegion(RegionId.ACTIVE));
+                runInAction(() => widgetStore.selectMomentRegion(5));
+                return {widgetStore, image};
+            };
+
+            test("chooses the copy of the region once the backend replies with its ID", () => {
+                const {widgetStore, image} = createMatchableStore();
+
+                // The copy of region 6 comes first, and has the same temporary ID as RegionId.IMAGE
+                runInAction(() => {
+                    image.regionSet = createRegionSet([
+                        {regionId: -1, modifiedTimestamp: 60},
+                        {regionId: -2, modifiedTimestamp: 50}
+                    ]);
+                });
+                expect(widgetStore.isMomentRegionValid).toBe(false);
+
+                runInAction(() => (image.regionSet.regions[1].regionId = 7));
+                expect(widgetStore.isMomentRegionValid).toBe(false);
+                runInAction(() => (image.regionSet.regions[2].regionId = 8));
+                expect(widgetStore.momentRegionId).toBe(8);
+                expect(widgetStore.isMomentRegionValid).toBe(true);
+            });
+
+            test("chooses a copy that the other image already has", () => {
+                const {widgetStore, image} = createMatchableStore();
+                runInAction(() => (image.regionSet = createRegionSet([{regionId: 9, modifiedTimestamp: 50}])));
+                expect(widgetStore.momentRegionId).toBe(9);
+            });
+
+            test("makes moments from the active region if the other image cannot show the region", () => {
+                const {widgetStore, image} = createMatchableStore();
+                runInAction(() => (image.regionSet = createRegionSet([{regionId: 9, modifiedTimestamp: 60}])));
+                expect(widgetStore.momentRegionId).toBe(RegionId.ACTIVE);
+            });
+        });
+
+        test("does not make moments from the active region until the backend replies with its ID", () => {
+            const {widgetStore, frame} = createFittingWidgetStore();
+            const focusedRegion = observable({regionId: -1, isClosedRegion: true, nameString: "Region ..."});
+            Object.assign(frame.regionSet, {focusedRegion});
+            runInAction(() => widgetStore.selectMomentRegion(RegionId.ACTIVE));
+            expect(widgetStore.isMomentRegionValid).toBe(false);
+
+            runInAction(() => (focusedRegion.regionId = 1));
+            expect(widgetStore.isMomentRegionValid).toBe(true);
+        });
+
+        test("uses the image region instead of the active region when switching to a frame without the chosen region", () => {
+            const {frame, widgetStore: createdStore} = createFittingWidgetStore();
+            createdStore.dispose();
+            const otherFrame = {...frame, frameInfo: {fileId: 8}, getRegion: rs.fn(() => undefined)};
+            const appStore = observable({
+                activeFrame: frame,
+                preferenceStore: PreferenceStore.Instance,
+                focusedRegion: undefined,
+                frameNames: [],
+                frames: [frame, otherFrame],
+                getFrame: rs.fn((fileId: number) => (fileId === 8 ? otherFrame : frame)),
+                getFrameName: rs.fn(() => "test.fits"),
+                spatialAndSpectalMatchedFileIds: [],
+                spectralProfiles: new Map()
+            });
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+            frame.getRegion.mockImplementation(((regionId: number) => (regionId === 5 ? {regionId: 5, isClosedRegion: true, nameString: "Region 5"} : undefined)) as any);
+            widgetStore = new SpectralProfileWidgetStore();
+            runInAction(() => {
+                widgetStore.setFileId(-1);
+                widgetStore.selectMomentRegion(5);
+            });
+            expect(widgetStore.momentRegionId).toBe(5);
+
+            runInAction(() => {
+                appStore.activeFrame = otherFrame;
+            });
+
+            expect(widgetStore.momentRegionId).toBe(RegionId.IMAGE);
+        });
+
         test("saves the moment generator settings, with the region by its ID", () => {
             const {widgetStore} = createFittingWidgetStore();
             runInAction(() => {
@@ -1576,5 +1810,89 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         runInAction(() => legacyWidgetStore.applyWorkspaceBinding({restFrameRedshift: 0.25}, WORKSPACE_IDS));
         expect(legacyWidgetStore.restFrameVelocityConvention).toBe(VelocityConvention.RADIO);
         expect(legacyWidgetStore.restFrameRadialVelocity).toBeCloseTo(59958.4916, 3);
+    });
+});
+
+describe("SpectralProfileWidgetStore multi-profile intensity unit reconciliation", () => {
+    afterEach(() => rs.restoreAllMocks());
+
+    const makeFrame = (fileId: number, unit: string) => {
+        const intensityConfig = {nativeIntensityUnit: unit, bmaj: [4], bmin: [2], freqGHz: [100]};
+        return {
+            channelInfo: {},
+            channelSecondaryValues: [10, 11],
+            channelValues: [100, 110],
+            channelValueBounds: undefined,
+            filename: `${fileId}.fits`,
+            frameInfo: {fileId},
+            getIntensityConfig: rs.fn(() => intensityConfig),
+            getRegion: rs.fn(() => undefined),
+            hasStokes: false,
+            headerUnit: unit,
+            intensityConfig,
+            intensityUnit: unit,
+            isCoordChannel: false,
+            isSpectralChannel: true,
+            regionSet: {focusedRegion: undefined, regions: [], regionMap: new Map()},
+            requiredPolarization: Polarizations.I,
+            requiredUnit: unit,
+            resetMomentRequestState: rs.fn(),
+            restFreqStore: {restFreqInHz: undefined},
+            setIsRequestingMoments: rs.fn(),
+            spectralReference: {},
+            spectralType: SpectralType.FREQ,
+            spectralTypeSecondary: SpectralType.FREQ,
+            spectralUnitStr: SpectralUnit.GHZ,
+            spectralLabel: "Frequency (GHz)",
+            spectralAxis: {type: {code: SpectralType.FREQ, unit: SpectralUnit.GHZ}}
+        };
+    };
+
+    test("matches Jy/arcsec2 to Jy/arcsec^2 and replaces unavailable MJy/beam when switching active frames", () => {
+        const frameArcsec2 = makeFrame(1, "Jy/arcsec2");
+        const frameJyBeam = makeFrame(2, "Jy/beam");
+        const frameMJyBeam = makeFrame(3, "MJy/beam");
+        const appStore = observable({
+            activeFrame: frameArcsec2,
+            preferenceStore: PreferenceStore.Instance,
+            focusedRegion: undefined,
+            frameNames: [],
+            frames: [frameArcsec2, frameJyBeam, frameMJyBeam],
+            getFrame: rs.fn((fileId: number) => appStore.frames.find(f => f.frameInfo.fileId === fileId)),
+            getFrameName: rs.fn(() => "test.fits"),
+            spatialAndSpectalMatchedFileIds: [],
+            spectralProfiles: new Map()
+        });
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as any);
+        const store = new SpectralProfileWidgetStore();
+        try {
+            runInAction(() => {
+                store.profileSelectionStore.activeProfileCategory = MultiProfileCategory.IMAGE;
+            });
+            runInAction(() => {
+                store.setMultiProfileIntensityUnit("Jy/arcsec2");
+            });
+            runInAction(() => {
+                appStore.activeFrame = frameJyBeam;
+            });
+            expect(store.intensityOptions).toContain("Jy/arcsec^2");
+            expect(store.intensityUnit).toBe("Jy/arcsec^2");
+            expect(store.displayIntensityUnit).toBe("Jy/arcsec^2");
+
+            runInAction(() => {
+                appStore.activeFrame = frameMJyBeam;
+            });
+            runInAction(() => {
+                store.setMultiProfileIntensityUnit("MJy/beam");
+            });
+            runInAction(() => {
+                appStore.activeFrame = frameJyBeam;
+            });
+            expect(store.intensityOptions).not.toContain("MJy/beam");
+            expect(store.intensityOptions).toContain(store.intensityUnit!);
+            expect(store.displayIntensityUnit).toBe(store.intensityUnit);
+        } finally {
+            store.dispose();
+        }
     });
 });

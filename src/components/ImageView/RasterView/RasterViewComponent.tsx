@@ -7,7 +7,7 @@ import tinycolor from "tinycolor2";
 
 import {ImageType} from "enums";
 import {type FrameView, type ImageItem, type Point2D, TileCoordinate} from "models";
-import {PreviewWebGLService, type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
+import {type RasterTile, TILE_SIZE, TileService, TileWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {add2D, copyToFP32Texture, createFP32Texture, getColorForTheme, getOwnerWindow, GetRequiredTiles, GL2, LayerToMip, multiply2D, smoothStep} from "utilities";
@@ -50,7 +50,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
     componentDidMount() {
         const isPreview = this.image?.type === ImageType.PV_PREVIEW;
-        const gl = isPreview ? PreviewWebGLService.Instance.gl : TileWebGLService.Instance.gl;
+        const gl = TileWebGLService.Instance.gl;
         if (!gl) {
             return;
         }
@@ -154,7 +154,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             return;
         }
 
-        const tileRenderService = baseFrame.isPreview ? PreviewWebGLService.Instance : TileWebGLService.Instance;
+        const tileRenderService = TileWebGLService.Instance;
         const renderWidth = this.props.renderWidth || baseFrame.renderWidth;
         const renderHeight = this.props.renderHeight || baseFrame.renderHeight;
         const canvas = this.canvas;
@@ -220,7 +220,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
     };
 
     private updateCanvasSize(frame: FrameStore, renderWidth: number, renderHeight: number, numImageColumns: number, numImageRows: number) {
-        const webGLService = frame.isPreview ? PreviewWebGLService.Instance : TileWebGLService.Instance;
+        const webGLService = TileWebGLService.Instance;
         if (!frame) {
             return;
         }
@@ -249,7 +249,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
     private updateUniforms(frame: FrameStore, renderWidth: number, renderHeight: number, pixelHighlightValue: number) {
         const appStore = AppStore.Instance;
-        const webGLService = frame.isPreview ? PreviewWebGLService.Instance : TileWebGLService.Instance;
+        const webGLService = TileWebGLService.Instance;
         const shaderUniforms = webGLService.shaderUniforms;
         const tileRenderService = webGLService;
         const renderConfig = frame.renderConfig;
@@ -417,7 +417,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
 
     private renderTile(frame: FrameStore, tile: TileCoordinate, rasterTile: RasterTile, mip: number) {
         const appStore = AppStore.Instance;
-        const webGLService = frame.isPreview ? PreviewWebGLService.Instance : TileWebGLService.Instance;
+        const webGLService = TileWebGLService.Instance;
         const tileService = TileService.Instance;
         const isTileBasedRender = this.props.image?.type !== ImageType.PV_PREVIEW;
         const shaderUniforms = webGLService.shaderUniforms;
@@ -525,6 +525,7 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
         // dummy values to trigger React's componentDidUpdate()
         /* eslint-disable @typescript-eslint/no-unused-vars */
         const appStore = AppStore.Instance;
+        const cmapTexture = TileWebGLService.Instance.cmapTexture;
         const baseFrame = this.props.image?.type === ImageType.COLOR_BLENDING ? this.props.image?.store?.baseFrame : this.props.image?.store;
 
         const frames = this.props.image?.type === ImageType.COLOR_BLENDING ? this.props.image?.store?.frames : [this.props.image?.store];

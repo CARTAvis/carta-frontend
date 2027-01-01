@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Classes, NumericInput, type NumericInputProps} from "@blueprintjs/core";
+import {Classes, Intent, NumericInput, type NumericInputProps} from "@blueprintjs/core";
 import classNames from "classnames";
 import {observer} from "mobx-react";
 
@@ -85,8 +85,35 @@ export class SafeNumericInput extends React.Component<SafeNumericInputProps, Saf
         this.setState({isFocused: true});
     };
 
-    handleOnBlur = () => {
+    // Show the value that is used after an edit, so that text that was not accepted does not stay. Do not commit the nearest limit
+    // instead: the animator uses limits outside the valid range to wrap around.
+    handleOnBlur = (ev: React.FocusEvent<HTMLInputElement>) => {
         this.setState({isFocused: false});
+        const text = ev.currentTarget.value;
+        // An input with its own onKeyDown shows props.value and commits the text itself. A parent that marks the text as wrong does not
+        // use the previous value either, such as a redshift that is out of range, so the text has to stay next to the error.
+        if (this.props.onKeyDown || this.props.intent === Intent.DANGER) {
+            return;
+        }
+        // Blueprint keeps text that it reported until the value prop takes that text, so pass the text once before the used value.
+        // Use a state updater so a value just queued by clampValueOnBlur is read instead of stale state.
+        let shouldRevert = false;
+        let acceptedText = "";
+        this.setState(
+            (state, props) => {
+                acceptedText = props.value == null ? state.valueString : SafeNumericInput.toValueString(props.value);
+                if (text === acceptedText) {
+                    return null;
+                }
+                shouldRevert = true;
+                return {valueString: text};
+            },
+            () => {
+                if (shouldRevert) {
+                    this.setState((_state, props) => ({valueString: props.value == null ? acceptedText : SafeNumericInput.toValueString(props.value)}));
+                }
+            }
+        );
     };
 
     safeHandleValueChanged = (valueAsNumber: number, valueAsString: string, inputElement: HTMLInputElement) => {

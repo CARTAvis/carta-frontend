@@ -3,12 +3,10 @@ import {Button, Divider, FormGroup, Intent, Switch, Tooltip} from "@blueprintjs/
 import {observer} from "mobx-react";
 
 import {SafeNumericInput, Slider} from "components/Shared";
-import {type HistogramWidgetStore} from "stores/Widgets";
+import {HistogramWidgetStore} from "stores/Widgets";
 
 @observer
 export class HistogramConfigPanelComponent extends React.Component<{widgetStore: HistogramWidgetStore}> {
-    private static readonly BinsLowerBound = 2;
-    private shouldResetMaxNumBins: boolean;
     private minPixIntent: Intent;
     private maxPixIntent: Intent;
 
@@ -17,22 +15,13 @@ export class HistogramConfigPanelComponent extends React.Component<{widgetStore:
     }
 
     get sliderLabelStepSize(): number {
-        return this.widgetStore.maxNumBins > HistogramConfigPanelComponent.BinsLowerBound ? this.widgetStore.maxNumBins - HistogramConfigPanelComponent.BinsLowerBound : 1;
+        return this.widgetStore.maxNumBins > HistogramWidgetStore.MIN_NUM_BINS ? this.widgetStore.maxNumBins - HistogramWidgetStore.MIN_NUM_BINS : 1;
     }
 
     get sliderValue(): number {
         const currentNumBins = this.widgetStore.currentNumBins ?? 0;
         const maxNumBins = this.widgetStore.maxNumBins;
         return currentNumBins <= maxNumBins ? currentNumBins : maxNumBins;
-    }
-
-    get sliderMaxValue(): number {
-        if (this.shouldResetMaxNumBins) {
-            const currentNumBins = this.widgetStore.currentNumBins ?? 0;
-            this.widgetStore.setMaxNumBins(currentNumBins * 2);
-            this.shouldResetMaxNumBins = false;
-        }
-        return this.widgetStore.maxNumBins;
     }
 
     private onSetAutoBounds = (isAutoBounds: boolean) => {
@@ -69,11 +58,11 @@ export class HistogramConfigPanelComponent extends React.Component<{widgetStore:
 
     private onSetAutoBins = (isAutoBin: boolean) => {
         this.widgetStore.setAutoBins(isAutoBin);
-        this.shouldResetMaxNumBins = true;
+        this.widgetStore.resetMaxNumBins();
     };
 
     private onMaxNumBinsChanged = (currentMaxNumBins: number) => {
-        if (currentMaxNumBins > HistogramConfigPanelComponent.BinsLowerBound) {
+        if (currentMaxNumBins > HistogramWidgetStore.MIN_NUM_BINS) {
             this.widgetStore.setMaxNumBins(currentMaxNumBins);
         }
     };
@@ -84,7 +73,7 @@ export class HistogramConfigPanelComponent extends React.Component<{widgetStore:
 
     private onResetConfig = () => {
         this.widgetStore.onResetConfig();
-        this.shouldResetMaxNumBins = true;
+        this.widgetStore.resetMaxNumBins();
 
         // Reset the intent for min/max pixel filler
         this.minPixIntent = Intent.NONE;
@@ -151,8 +140,8 @@ export class HistogramConfigPanelComponent extends React.Component<{widgetStore:
                     <div className="line-boundary">
                         <FormGroup label="Number of bins" inline={true}>
                             <Slider
-                                min={HistogramConfigPanelComponent.BinsLowerBound}
-                                max={this.sliderMaxValue}
+                                min={HistogramWidgetStore.MIN_NUM_BINS}
+                                max={this.widgetStore.maxNumBins}
                                 stepSize={1}
                                 labelStepSize={this.sliderLabelStepSize}
                                 onChange={this.changeNumBinsHandler}

@@ -23,6 +23,7 @@ import {
 } from "enums";
 import {
     type ConfigurableStore,
+    FindMatchingIntensityOption,
     GetCommonIntensityOptions,
     GetIntensityConversion,
     GetIntensityOptions,
@@ -43,6 +44,7 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, ProfileFittingStore, type ProfileSmoothingConfig, ProfileSmoothingStore} from "stores";
+import type {FrameStore, RegionStore} from "stores/Frame";
 import {RegionWidgetStore, type SpectralLine, SpectralProfileSelectionStore} from "stores/Widgets";
 import {applyLinePlotDataRange, type LinePlotDataRangeField} from "stores/Widgets/LinePlotDataRange";
 import {
@@ -125,6 +127,9 @@ export interface SpectralProfileWorkspaceLayoutConfig extends Omit<SpectralProfi
     smoothing: ProfileSmoothingConfig;
 }
 
+/** How far the ratio of an applied mask limit to the given limit may be from 1 before the moment generator warns. */
+const MASK_RATIO_TOLERANCE = 0.05;
+
 export class SpectralProfileWidgetStore
     extends RegionWidgetStore
     implements ConfigurableStore<SpectralProfileWidgetConfig, Persisted<SpectralProfileWidgetConfig>>, WorkspaceLayoutConfigurable<SpectralProfileWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceSpectralProfileWidgetConfig>
@@ -186,6 +191,7 @@ export class SpectralProfileWidgetStore
     readonly profileSelectionStore: SpectralProfileSelectionStore;
     readonly fittingStore: ProfileFittingStore;
 
+    private chosenMomentRegion: {regionId: number; region: RegionStore; regionSet: FrameStore["regionSet"] | undefined} | undefined;
     private readonly disposers: IReactionDisposer[] = [];
 
     /**
@@ -429,20 +435,102 @@ export class SpectralProfileWidgetStore
         }
     };
 
+    /** Returns the channels that the moment maps are made from, or nothing when a limit of the range has no channel. */
+    private getMomentChannelIndexRange = (): {min: number; max: number} | undefined => {
+        const index1 = this.effectiveFrame?.findChannelIndexByValue(this.channelValueRange[0]);
+        const index2 = this.effectiveFrame?.findChannelIndexByValue(this.channelValueRange[1]);
+        if (index1 === undefined || index2 === undefined || !isFinite(index1) || !isFinite(index2)) {
+            return undefined;
+        }
+        return {min: Math.min(index1, index2), max: Math.max(index1, index2)};
+    };
+
+    /**
+     * Returns the factors from the unit of the image to the unit that the profile shows, of the channel
+     * in the middle of the range and of each channel of the range. Returns nothing when the units are
+     * the same. An invalid middle factor means the request uses the limits without conversion.
+     */
+    private getMaskFactors = (channelRange: {min: number; max: number}): {middle: number | undefined; channels: Float32Array | Float64Array} | undefined => {
+        const conversion = this.isIntensityConvertible ? GetIntensityConversion(this.intensityConfig, this.displayIntensityUnit) : undefined;
+        if (!conversion) {
+            return undefined;
+        }
+        const first = Math.max(channelRange.min, 0);
+        const last = Math.max(channelRange.max, 0);
+        const factors = conversion(new Float64Array(last + 1).fill(1));
+        const middle = factors[Math.round((first + last) / 2)];
+        return {middle: middle > 0 && isFinite(middle) ? middle : undefined, channels: factors.subarray(first, last + 1)};
+    };
+
     /**
      * Returns the mask range in the unit of the image, which the backend compares the pixels with.
      * The range is kept in the unit that the profile shows. A factor that depends on the beam or on
-     * the frequency differs between channels, so use the channel in the middle of the range.
+     * the frequency differs between channels, but the request holds one range for all channels, so
+     * use the channel in the middle of the range.
      */
-    private getImageMaskRange = (channelRange: CARTA.IntBounds.$Properties): NumberRange => {
+    private getImageMaskRange = (channelRange: {min: number; max: number}): NumberRange => {
         const [min, max] = this.maskRange;
-        const conversion = this.isIntensityConvertible ? GetIntensityConversion(this.intensityConfig, this.displayIntensityUnit) : undefined;
-        if (!conversion) {
-            return [min, max];
+        const factor = this.getMaskFactors(channelRange)?.middle ?? 1;
+        return [min / factor, max / factor];
+    };
+
+    /**
+     * The smallest and the largest ratio, over the selected channels, of the mask limits that the
+     * backend applies to the limits that the user gave. See {@link getImageMaskRange}.
+     * Returns "unavailable" when the middle factor is invalid, and undefined when no mask is used
+     * or the ratios stay within {@link MASK_RATIO_TOLERANCE} of 1.
+     */
+    @computed get maskConversionWarning(): NumberRange | "unavailable" | undefined {
+        if (this.momentMask === CARTA.MomentMask.None || this.maskRange.every(limit => limit === 0)) {
+            return undefined;
         }
-        const channel = Math.max(Math.round(((channelRange.min ?? 0) + (channelRange.max ?? 0)) / 2), 0);
-        const factor = conversion(new Float64Array(channel + 1).fill(1))[channel];
-        return factor > 0 && isFinite(factor) ? [min / factor, max / factor] : [min, max];
+        const channelRange = this.getMomentChannelIndexRange();
+        const factors = channelRange && this.getMaskFactors(channelRange);
+        if (!factors) {
+            return undefined;
+        }
+        if (factors.middle === undefined) {
+            return "unavailable";
+        }
+        let min = 1;
+        let max = 1;
+        for (const factor of factors.channels) {
+            // A channel without a beam has no factor
+            if (factor > 0 && isFinite(factor)) {
+                min = Math.min(min, factor / factors.middle);
+                max = Math.max(max, factor / factors.middle);
+            }
+        }
+        return min < 1 - MASK_RATIO_TOLERANCE || max > 1 + MASK_RATIO_TOLERANCE ? [min, max] : undefined;
+    }
+
+    /**
+     * Keeps the choice of the region for moments valid. Matching or unmatching the image replaces its regions with copies,
+     * which have new IDs. Until the backend replies with the new ID, the old ID stays, which is not a valid region.
+     */
+    private updateMomentRegion = () => {
+        const regionId = this.momentRegionId;
+        const regionSet = this.effectiveFrame?.regionSet;
+        // Only positive IDs are regions to choose: a new region has a negative ID until the backend replies, which can equal RegionId.IMAGE.
+        const region = regionId > RegionId.CURSOR ? this.effectiveFrame?.getRegion(regionId) : undefined;
+        if (region) {
+            this.chosenMomentRegion = {regionId, region, regionSet};
+            return;
+        }
+
+        const chosen = this.chosenMomentRegion;
+        if (chosen?.regionId !== regionId) {
+            this.chosenMomentRegion = undefined;
+            return;
+        }
+
+        // A copy has the same timestamp as its source
+        const copy = regionSet !== chosen.regionSet ? regionSet?.regions.find(r => r.regionId !== RegionId.CURSOR && r.modifiedTimestamp === chosen.region.modifiedTimestamp) : undefined;
+        if (!copy) {
+            this.selectMomentRegion(RegionId.ACTIVE);
+        } else if (copy.regionId > RegionId.CURSOR) {
+            this.selectMomentRegion(copy.regionId);
+        }
     };
 
     /**
@@ -452,13 +540,8 @@ export class SpectralProfileWidgetStore
         const frame = this.effectiveFrame;
         const moments = this.supportedSelectedMoments;
         if (frame && this.isMomentRegionValid && moments.length) {
-            const channelIndex1 = frame.findChannelIndexByValue(this.channelValueRange[0]);
-            const channelIndex2 = frame.findChannelIndexByValue(this.channelValueRange[1]);
-            if (channelIndex1 !== undefined && channelIndex2 !== undefined && isFinite(channelIndex1) && isFinite(channelIndex2)) {
-                const channelIndexRange: CARTA.IntBounds.$Properties = {
-                    min: channelIndex1 <= channelIndex2 ? channelIndex1 : channelIndex2,
-                    max: channelIndex1 <= channelIndex2 ? channelIndex2 : channelIndex1
-                };
+            const channelIndexRange = this.getMomentChannelIndexRange();
+            if (channelIndexRange) {
                 const [maskMin, maskMax] = this.getImageMaskRange(channelIndexRange);
                 const regionId = this.momentRegionId === RegionId.ACTIVE ? (this.effectiveFrame?.regionSet?.focusedRegion?.regionId ?? RegionId.CURSOR) : this.momentRegionId;
                 const requestMessage: CARTA.MomentRequest.$Properties = {
@@ -479,7 +562,7 @@ export class SpectralProfileWidgetStore
                 const region = frame.regionSet.regionMap.get(regionId);
                 const width = region?.size.x;
                 const height = region?.size.y;
-                const depth = Math.abs(channelIndex1 - channelIndex2) + 1;
+                const depth = channelIndexRange.max - channelIndexRange.min + 1;
                 TelemetryService.Instance.addTelemetryEntry(TelemetryAction.MomentGeneration, {regionId: regionId, regionType: region?.regionType, width, height, depth});
             }
         }
@@ -650,7 +733,8 @@ export class SpectralProfileWidgetStore
                     if (frame) {
                         const isMultiProfileActive = this.profileSelectionStore.activeProfileCategory === MultiProfileCategory.IMAGE;
                         if (isMultiProfileActive) {
-                            this.setMultiProfileIntensityUnit(GetIntensityConversion(frame.intensityConfig, this.intensityUnit) ? this.intensityUnit : frame.headerUnit);
+                            const matchingOption = this.intensityUnit ? FindMatchingIntensityOption(this.intensityOptions, this.intensityUnit) : undefined;
+                            this.setMultiProfileIntensityUnit(matchingOption ?? this.intensityOptions[0] ?? frame.headerUnit);
                         }
                     }
                 }
@@ -696,6 +780,9 @@ export class SpectralProfileWidgetStore
                 }
             })
         );
+
+        // Follow the chosen region when matching or unmatching the image copies it, and make moments from the active region if it is deleted.
+        this.disposers.push(autorun(() => this.updateMomentRegion()));
 
         // Update boundaries
         this.disposers.push(
@@ -749,8 +836,8 @@ export class SpectralProfileWidgetStore
         const isMultiProfileActive = this.profileSelectionStore.activeProfileCategory === MultiProfileCategory.IMAGE;
         if (isMultiProfileActive) {
             const frame = this.effectiveFrame;
-            const hasSelectedUnit = this.intensityUnit && (frame?.intensityConfig.nativeIntensityUnit === this.intensityUnit || GetIntensityConversion(frame?.intensityConfig, this.intensityUnit));
-            return hasSelectedUnit ? this.intensityUnit : frame?.headerUnit;
+            const matchingOption = this.intensityUnit ? FindMatchingIntensityOption(this.intensityOptions, this.intensityUnit) : undefined;
+            return matchingOption ?? (frame?.headerUnit && this.intensityOptions.includes(frame.headerUnit) ? frame.headerUnit : (this.intensityOptions[0] ?? frame?.headerUnit));
         }
         return this.effectiveFrame?.intensityUnit;
     }
@@ -1006,21 +1093,10 @@ export class SpectralProfileWidgetStore
 
         let fittingData: {x: number[]; y: Float32Array | Float64Array | undefined} | undefined;
         if (profiles.length === 1 && dataIndexes.length === 1) {
-            let x = this.convertObservedArrayToDisplay(profiles[0].channelValues).slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            const intensityValues = this.getDisplayIntensityValues(
-                profiles[0].data?.values,
-                profiles[0].intensityConfig,
-                isMultiProfileActive ? this.intensityUnit : profiles[0].intensityUnit,
-                profiles[0].statsType,
-                profiles[0].isFluxDensityDerivedFromSum
-            );
-            let y: Float32Array | Float64Array | undefined = intensityValues?.slice(dataIndexes[0].startIndex, dataIndexes[0].endIndex + 1);
-            if (this.smoothingStore.type !== SmoothingType.NONE && y) {
-                const smoothedData = this.smoothingStore.getSmoothingValues(x, y);
-                x = smoothedData.x;
-                y = smoothedData.y;
-            }
-            fittingData = {x: x, y: y};
+            // Fit the plotted samples, so that the model and the residual have the same x values as the profile.
+            // The smoothed samples cover the whole profile when no channel is in the zoomed range.
+            const samples = this.smoothingStore.type === SmoothingType.NONE || data[0].length === 0 ? data[0] : smoothedData[0];
+            fittingData = {x: samples.map(point => point.x), y: Float64Array.from(samples, point => point.y)};
         }
 
         let xMin: number | undefined = xBound.xMin;
@@ -1118,14 +1194,14 @@ export class SpectralProfileWidgetStore
 
     // Valid region for moments:
     // 1. cursor, request moments of whole image
-    // 2. closed region
+    // 2. closed region, once the backend replies with its ID
     @computed get isMomentRegionValid(): boolean {
         if (this.effectiveFrame) {
             if (this.momentRegionId === RegionId.IMAGE) {
                 return true;
             } else if (this.momentRegionId === RegionId.ACTIVE) {
                 const region = this.effectiveFrame.regionSet?.focusedRegion;
-                return !region || region?.regionId === RegionId.CURSOR ? true : region?.isClosedRegion;
+                return !region || region.regionId === RegionId.CURSOR || (region.regionId > RegionId.CURSOR && region.isClosedRegion);
             } else {
                 const region = this.effectiveFrame.getRegion(this.momentRegionId);
                 return region?.isClosedRegion ?? false;
