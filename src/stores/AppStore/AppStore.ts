@@ -489,7 +489,7 @@ export class AppStore {
         this.shouldShowNewRelease = true;
     };
 
-    private connectToServer = async () => {
+    private connectToServer = async (ready: Promise<unknown>) => {
         // Remove query parameters and replace protocol
         let wsURL = window.location.href.replace(window.location.search, "").replace(/^http/, "ws");
         if (process.env.NODE_ENV === "development") {
@@ -512,7 +512,7 @@ export class AppStore {
         try {
             await AST.onReady;
             this.setAstReady(true);
-            const ack = await this.backendService.connect(wsURL);
+            const ack = await this.backendService.connect(wsURL, ready);
             console.log(`Connected with session ID ${ack.sessionId}`);
             this.logStore.addInfo(`Connected to server ${wsURL} (${this.backendService.serverName} ${this.backendService.serverVersion}) with session ID ${ack.sessionId}`, ["network"]);
         } catch (err) {
@@ -2452,13 +2452,22 @@ export class AppStore {
     private initCarta = async (isAstReady: boolean, isZfpReady: boolean, isCartaComputeReady: boolean, isApiServiceAuthenticated: boolean) => {
         if (isAstReady && isZfpReady && isCartaComputeReady && isApiServiceAuthenticated) {
             try {
-                await this.preferenceStore.fetchPreferences();
+                // All of this is asked for at once, and used in the order below. The session with the server starts only when the preferences are here.
+                const preferences = flowResult(this.preferenceStore.fetchPreferences());
+                const layouts = this.apiService.getLayouts();
+                const snippets = this.apiService.getSnippets();
+                [layouts, snippets].forEach(request => request.catch(() => {}));
+                if (!AppStore.startingWorkspace()) {
+                    this.lastSessionStore.prepare();
+                }
+                const connection = this.connectToServer(preferences);
+                await preferences;
                 this.whatsNewStore.start();
                 this.telemetryService.checkAndGenerateId(true);
-                await this.connectToServer();
+                await connection;
                 await this.fileBrowserStore.restoreStartingDirectory();
-                const hasLoadedLayouts = await flowResult(this.layoutStore.fetchLayouts());
-                await this.snippetStore.fetchSnippets();
+                const hasLoadedLayouts = await flowResult(this.layoutStore.fetchLayouts(layouts));
+                await this.snippetStore.fetchSnippets(snippets);
 
                 this.tileService.setCache(this.preferenceStore.gpuTileCache, this.preferenceStore.systemTileCache);
                 const startupLayout = this.preferenceStore.layout;
@@ -2751,7 +2760,9 @@ export class AppStore {
         }
 
         autorun(() => {
-            this.initCarta(this.isAstReady, this.tileService?.isZfpReady ?? false, this.isCartaComputeReady, !!this.apiService?.authenticated);
+            const isReady = [this.isAstReady, this.tileService?.isZfpReady ?? false, this.isCartaComputeReady, !!this.apiService?.authenticated] as const;
+            // What the start reads must not start CARTA again when it changes, such as the token.
+            untracked(() => this.initCarta(...isReady));
         });
 
         autorun(() => {

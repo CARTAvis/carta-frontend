@@ -224,8 +224,9 @@ export class BackendService {
         this.pingIntervalHandle = undefined;
     };
 
+    /** @param ready - What has to be there before the session starts, such as the preferences. The socket opens meanwhile. */
     @action("connect")
-    async connect(url: string): Promise<CARTA.RegisterViewerAck.$Properties> {
+    async connect(url: string, ready?: Promise<unknown>): Promise<CARTA.RegisterViewerAck.$Properties> {
         if (this.connection) {
             this.connection.onclose = null;
             this.connection.onmessage = null;
@@ -272,7 +273,7 @@ export class BackendService {
         const pendingRequest: PendingRequest = {eventType: CARTA.EventType.REGISTER_VIEWER, message: undefined, deferred: deferredResponse};
         this.pendingRequests.set(requestId, pendingRequest);
 
-        this.connection.onopen = action(() => {
+        const register = action(() => {
             if (this.connectionStatus === ConnectionStatus.CLOSED) {
                 this.hasConnectionDropped = true;
             }
@@ -287,6 +288,17 @@ export class BackendService {
                 throw new Error("Could not send event");
             }
         });
+        this.connection.onopen = () => {
+            if (!ready) {
+                register();
+                return;
+            }
+            const {connection} = this;
+            ready.then(
+                () => this.connection === connection && connection.readyState === WebSocket.OPEN && register(),
+                () => {}
+            );
+        };
 
         this.connection.onerror = ev => {
             AppStore.Instance.logStore.addInfo(`Connecting to server ${url} failed.`, ["network"]);

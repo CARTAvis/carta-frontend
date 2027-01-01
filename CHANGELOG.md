@@ -387,6 +387,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Unified the Data source dropdowns of the contour, vector overlay and profile fitting to show images as `index: filename` ([#2309](https://github.com/CARTAvis/carta-frontend/issues/2309)).
 * Changed the settings button of a widget to bring its open settings panel to the front, or to select its tab when it is docked ([#2966](https://github.com/CARTAvis/carta-frontend/issues/2966)).
 * Made the first load of CARTA faster over a slow connection: the page is sent compressed.
+* Made CARTA start faster over a slow connection.
 
 ## [6.0.1]
 * Wavelengths in m are shown in Å, µm or mm, and long intensity units are shown with superscripts, such as `×10⁻¹⁷ erg/s/cm²/Å/spaxel`.

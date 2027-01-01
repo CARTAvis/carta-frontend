@@ -63,11 +63,12 @@ export class SnippetStore {
         }
     };
 
-    @flow.bound *fetchSnippets() {
+    /** @param request - The snippets, if they have been asked for already */
+    @flow.bound *fetchSnippets(request = ApiService.Instance.getSnippets()) {
         this.setDefaultSnippets();
 
         try {
-            const userSnippets = yield ApiService.Instance.getSnippets();
+            const userSnippets = yield request;
             for (const [name, snippet] of userSnippets) {
                 this.snippets.set(name, snippet);
             }
