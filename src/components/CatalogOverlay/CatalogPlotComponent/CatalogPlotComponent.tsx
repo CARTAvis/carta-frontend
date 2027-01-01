@@ -164,6 +164,14 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             )
         );
 
+        // Or the selection would come back with the old columns.
+        this.disposers.push(
+            reaction(
+                () => this.plotted,
+                () => this.dropLatePick()
+            )
+        );
+
         // A restored plot has its statistic column before its catalog rows arrive, so the statistic
         // follows the rows as well as the column and the selection.
         this.disposers.push(
@@ -589,6 +597,10 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         } else {
             this.latePick = {plotted: this.plotted, select};
         }
+    }
+
+    @action private dropLatePick() {
+        this.latePick = undefined;
     }
 
     @action private runPendingSelection() {

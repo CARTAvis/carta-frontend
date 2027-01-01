@@ -224,6 +224,22 @@ describe("the rows of a catalog plot", () => {
         expect(sent.length).toBe(3);
     });
 
+    test("a selection that waited does not come back with its column", () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        Answer();
+        STORE.requestSortedRows(CATALOG, "FLUX", DESCENDING);
+        Answer({rowAt: (row: number) => 199 - row});
+        plot["selectHistogramRows"](plot.histogramData.binIndices[0]);
+        plot.widgetStore!.setColumnX("ID");
+        for (let i = 0; i < 3; i++) Answer({rowAt: (row: number) => 199 - row});
+        plot.widgetStore!.setColumnX("FLUX");
+        for (let i = 0; i < 3; i++) Answer({rowAt: (row: number) => 199 - row});
+
+        expect(NumDrawn(plot)).toBe(200);
+        expect(profileStore.selectedPointIndices).toEqual([]);
+    });
+
     test("an open plot follows a filter and the row limit", () => {
         const profileStore = openCatalog();
         const plot = openPlot("FLUX");
