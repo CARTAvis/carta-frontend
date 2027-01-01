@@ -289,7 +289,7 @@ describe("AppStore with several images and a simulated backend", () => {
         stop: () => appStore.animatorStore.stopAnimation(),
         "match on the sky": frame => void flowResult(appStore.setSpatialMatchingEnabled(frame, !frame.spatialReference)),
         "match the channels": frame => appStore.setSpectralMatchingEnabled(frame, !frame.spectralReference),
-        "new reference": frame => frame !== appStore.spectralReference && appStore.setSpectralReference(frame),
+        "new reference": frame => appStore.setSpectralReference(frame),
         contours: frame => setContours(frame, pick(LEVELS)),
         "no contours": frame => setContours(frame, undefined),
         export: exportView,
@@ -327,16 +327,28 @@ describe("AppStore with several images and a simulated backend", () => {
         }
     });
 
-    // `setSpectralReference` empties the list of the matched images when the new reference is the old one. "Set as all references" does this.
-    test.fails("a matched image still follows a reference that is set again", async () => {
+    // "Set as all references" does this when the image is already one of them.
+    test("the matched images still follow a reference that is set again", async () => {
         await start(1);
         const [reference, other] = appStore.frames;
         appStore.setSpectralReference(reference);
         appStore.setSpectralMatchingEnabled(other, true);
+        appStore.setRasterScalingReference(reference);
+        appStore.setRasterScalingMatchingEnabled(other, true);
+        const spatialReference = appStore.spatialReference!;
+        const spatialOther = appStore.frames.find(frame => frame !== spatialReference)!;
+        await flowResult(appStore.setSpatialMatchingEnabled(spatialOther, true));
+
+        await flowResult(appStore.setSpatialReference(spatialReference));
         appStore.setSpectralReference(reference);
+        appStore.setRasterScalingReference(reference);
+
+        expect(spatialReference.secondarySpatialImages).toEqual([spatialOther]);
         reference.setChannel(4);
         expect(other.spectralReference).toBe(reference);
         expect(other.requiredChannel).toBe(3);
+        reference.renderConfig.setCustomScale(2, 9);
+        expect([other.renderConfig.scaleMinVal, other.renderConfig.scaleMaxVal]).toEqual([2, 9]);
     });
 
     // `waitForImageData` looks at what is missing only once, before it waits for the canvas.

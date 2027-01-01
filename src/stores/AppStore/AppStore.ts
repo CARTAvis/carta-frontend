@@ -4058,6 +4058,9 @@ export class AppStore {
      */
     @flow.bound *setSpatialReference(frame: FrameStore, shouldShowColorBlendingAlert = true) {
         const oldRef = this.spatialReference;
+        if (frame === oldRef) {
+            return;
+        }
 
         if (shouldShowColorBlendingAlert && oldRef) {
             const confirmed = yield this.confirmColorBlendingRemoval(oldRef);
@@ -4187,6 +4190,9 @@ export class AppStore {
 
     @action setSpectralReference = (frame: FrameStore) => {
         const oldRef = this.spectralReference;
+        if (frame === oldRef) {
+            return;
+        }
 
         // check if the new reference is currently a secondary image of the existing reference
         const isNewRefSecondary = oldRef && oldRef.secondarySpectralImages.includes(frame);
@@ -4264,6 +4270,9 @@ export class AppStore {
 
     @action setRasterScalingReference = (frame: FrameStore) => {
         const oldRef = this.rasterScalingReference;
+        if (frame === oldRef) {
+            return;
+        }
 
         // check if the new reference is currently a secondary image of the existing reference
         const isNewRefSecondary = oldRef && oldRef.secondaryRasterScalingImages.includes(frame);
