@@ -9,8 +9,10 @@ import {requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {hasPixels} from "stores/RegionAnalysis/ClipRegionFollower";
 import {DEFAULT_HISTOGRAM} from "stores/RegionAnalysis/RegionRequirements";
 import {CLIP_RULE_TEXTS, getScalingParameterConfig, isClipRule, SUPPORTED_SCALING_TYPES} from "utilities";
+import {messageOf} from "utilities/scripting/errors";
 
 import {isAnalysisRegion} from "./AnalysisJobs";
+import {watchImage} from "./JobWatch";
 import {ScriptingError} from "./ScriptingJob";
 
 // The setters of the stores, which the GUI uses, ignore or clamp a value that is not valid. The functions here take all values of one
@@ -175,48 +177,52 @@ export async function setClip(appStore: AppStore, fileId: number, settings: Clip
     }
 
     const {renderConfig} = frame;
-    renderConfig.setClipRegion(regionId);
-    if (rule !== undefined) {
-        renderConfig.setClipRule(rule);
-    } else {
-        renderConfig.setPercentileRank(percentile as number);
-    }
-    const canWait = () =>
-        renderConfig.clipRule === (rule ?? null) &&
-        renderConfig.clipRegionId === regionId &&
-        !!renderConfig.histogram &&
-        appStore.imageViewConfigStore.visibleFrames.includes(frame) &&
-        !appStore.animatorStore.isAnimationActive &&
-        appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE;
+    const isShown = () => !!renderConfig.histogram && appStore.imageViewConfigStore.visibleFrames.includes(frame) && !appStore.animatorStore.isAnimationActive && appStore.backendService.connectionStatus === ConnectionStatus.ACTIVE;
     if (regionId !== null) {
-        await when(() => frame.isChosenPlaneShown || !canWait());
-        if (canWait()) {
-            await applyClipRegion(appStore, frame, regionId);
-        }
+        await when(() => frame.isChosenPlaneShown || !isShown());
     }
-    await when(() => frame.isRangeKnown || !canWait());
+    // A region that cannot be used is refused here, before anything changes.
+    const histogram = regionId !== null && isShown() ? await histogramOfRegion(appStore, frame, regionId) : undefined;
+    imageOf(appStore, fileId);
+    runInAction(() => {
+        renderConfig.setClipRegion(regionId);
+        if (rule !== undefined) {
+            renderConfig.setClipRule(rule);
+        } else {
+            renderConfig.setPercentileRank(percentile as number);
+        }
+        if (histogram && frame.shownChannel === histogram.channel && frame.shownStokes === histogram.stokes) {
+            renderConfig.setClipRegionHistogram(histogram.values);
+        }
+    });
+    await when(() => frame.isRangeKnown || renderConfig.clipRule !== (rule ?? null) || renderConfig.clipRegionId !== regionId || !isShown());
     if (percentile !== undefined && !RenderConfigStore.isPercentileValid(percentile) && renderConfig.clipRule === null) {
         // The GUI shows it as a custom range.
         renderConfig.setPercentileRank(-1);
     }
 }
 
-/** Uses the histogram of a region as it is now. The one that is shown can be from before the last change of the region. */
-async function applyClipRegion(appStore: AppStore, frame: FrameStore, regionId: number) {
-    const {shownChannel: channel, shownStokes: stokes, renderConfig} = frame;
-    let histogram: CARTA.Histogram.$Properties;
+/** Returns the histogram of a region as it is now. The one that is shown can be from before the last change of the region. */
+async function histogramOfRegion(appStore: AppStore, frame: FrameStore, regionId: number) {
+    const {shownChannel: channel, shownStokes: stokes} = frame;
+    let values: CARTA.Histogram.$Properties;
+    let disposeWatch = () => {};
+    const {result, cancel} = appStore.regionAnalyses.calculate({kind: "histogram", frame, channel, stokes, region: requestShapeOf(frame, regionId), histogram: DEFAULT_HISTOGRAM});
     try {
-        const {result} = await appStore.regionAnalyses.calculate({kind: "histogram", frame, channel, stokes, region: requestShapeOf(frame, regionId), histogram: DEFAULT_HISTOGRAM}).result;
-        histogram = result as CARTA.Histogram.$Properties;
+        const lost = new Promise<never>((_, reject) => {
+            disposeWatch = watchImage(appStore, frame, (reason, message) => reject(new ScriptingError(reason, message)));
+        });
+        values = (await Promise.race([result, lost])).result as CARTA.Histogram.$Properties;
     } catch (err) {
-        throw new ScriptingError("request_failed", `The pixels of region ${regionId} could not be read: ${(err as Error).message}`);
+        cancel();
+        throw err instanceof ScriptingError ? err : new ScriptingError("request_failed", `The pixels of region ${regionId} could not be read: ${messageOf(err)}`);
+    } finally {
+        disposeWatch();
     }
-    if (!hasPixels(histogram)) {
+    if (!hasPixels(values)) {
         throw new ScriptingError("unsupported_region", `Region ${regionId} has no pixels with a value`, "settings.regionId");
     }
-    if (renderConfig.clipRegionId === regionId && frame.shownChannel === channel && frame.shownStokes === stokes) {
-        renderConfig.setClipRegionHistogram(histogram);
-    }
+    return {values, channel, stokes};
 }
 
 /**

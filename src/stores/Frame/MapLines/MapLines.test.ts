@@ -65,6 +65,16 @@ describe("MapLines", () => {
         expect(lines.contourResultOf(1)).toEqual({vertices: 10, failure: expect.objectContaining({message: "too many"})});
     });
 
+    test("is complete when the image has none of the channels of the map", () => {
+        expect([lines.contourProgressOf(1), lines.vectorProgress]).toEqual([0, 0]);
+        lines.expectContours(0, []);
+        lines.expectVectors(0, []);
+        expect([lines.contourProgressOf(1), lines.vectorProgress]).toEqual([1, 1]);
+        expect(lines.contourResultOf(1)).toEqual({vertices: 0, failure: undefined});
+        lines.show(0, [3], [3]);
+        expect([lines.contourProgressOf(1), lines.vectorProgress]).toEqual([0, 0]);
+    });
+
     test("waits for new lines after new settings, keeps the old ones until then, and drops levels that are gone", () => {
         lines.show(0, [3], []);
         addLevel(3, 1, 10);

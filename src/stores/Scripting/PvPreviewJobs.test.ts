@@ -227,6 +227,10 @@ describe("PV preview scripting", () => {
         runInAction(() => previewFrames.delete(1000));
         expect(generators.size).toBe(0);
         expect(store.getPvPreview(1000)).toMatchObject({isRunning: false, isUpdating: false, updateCount: 1});
+        // Only the description is kept, not the image.
+        const {previews} = (store as unknown as {pvPreviews: {previews: Map<number, unknown>}}).pvPreviews;
+        expect(previews.size).toBe(0);
+        expect(store.listPvPreviews()).toHaveLength(1);
 
         await showPreview(session);
         runInAction(() => (state.isImageOpen = false));
