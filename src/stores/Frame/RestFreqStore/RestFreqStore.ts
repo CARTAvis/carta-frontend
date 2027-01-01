@@ -50,6 +50,11 @@ export class RestFreqStore {
         this.customRestFreq.unit = val;
     };
 
+    /** Sets the value and the unit in one step, so that nothing is computed with the new value in the old unit. */
+    @action setCustomRestFreq = (value: number, unit: FrequencyUnit) => {
+        this.customRestFreq = {value, unit};
+    };
+
     /**
      * Reset the rest frequency to the value and unit of the header.
      */
