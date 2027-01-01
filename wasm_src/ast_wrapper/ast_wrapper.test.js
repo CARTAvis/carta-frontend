@@ -301,3 +301,61 @@ describe("plot line drawing", () => {
         expect(points.some(point => !isPixelCenter(point))).toBe(true);
     });
 });
+
+test("draws the axis numbers of an image with SIP distortion", () => {
+    const quote = String.fromCharCode(39);
+    const texts = [];
+    const context = {measureText: text => ({width: text.length * 8}), fillText: text => texts.push(text)};
+    ["beginPath", "moveTo", "lineTo", "stroke", "save", "restore", "translate", "scale", "rotate", "clearRect"].forEach(method => (context[method] = () => {}));
+    const canvas = {width: 700, height: 600, getContext: () => context};
+    context.canvas = canvas;
+
+    // All the terms up to order 5. They move the corners of the image by up to about 40 pixels.
+    const distortion = [];
+    for (let i = 0; i <= 5; i++) {
+        for (let j = 0; i + j <= 5; j++) {
+            if (i + j >= 2) {
+                const value = (0.01 / Math.pow(2048, i + j - 1)).toExponential(6).toUpperCase();
+                distortion.push(`A_${i}_${j}   = ${value}`, `B_${i}_${j}   = ${value}`);
+            }
+        }
+    }
+
+    // The header has no inverse distortion, so AST starts its inverse from the linear terms of the distortion.
+    const fitsChan = AST.emptyFitsChan();
+    [
+        "NAXIS   = 2",
+        "NAXIS1  = 2048",
+        "NAXIS2  = 2048",
+        `CTYPE1  = ${quote}RA---TAN-SIP${quote}`,
+        `CTYPE2  = ${quote}DEC--TAN-SIP${quote}`,
+        `CUNIT1  = ${quote}deg${quote}`,
+        `CUNIT2  = ${quote}deg${quote}`,
+        "CRPIX1  = 1024",
+        "CRPIX2  = 1024",
+        "CRVAL1  = 180.0",
+        "CRVAL2  = -30.0",
+        "CD1_1   = -1.7E-5",
+        "CD1_2   = 1.7E-6",
+        "CD2_1   = 1.7E-6",
+        "CD2_2   = 1.7E-5",
+        "A_ORDER = 5",
+        "B_ORDER = 5",
+        ...distortion
+    ].forEach(card => AST.putFits(fitsChan, card));
+    const frameSet = AST.getFrameFromFitsChan(fitsChan, false);
+
+    try {
+        AST.clearLastErrorMessage();
+        AST.setCanvas(canvas);
+        const status = AST.plot(frameSet, 0.5, 2048.5, 0.5, 2048.5, 700, 600, 65, 20, 33, 57, "Grid=1, Labelling=Exterior, Border=1");
+
+        expect(AST.getLastErrorMessage()).toBe("");
+        expect(status).toBe(0);
+        expect(texts.length).toBeGreaterThan(5);
+    } finally {
+        AST.clearLastErrorMessage();
+        AST.deleteObject(frameSet);
+        AST.deleteObject(fitsChan);
+    }
+});
