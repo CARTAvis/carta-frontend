@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {render, screen} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
+import {autorun} from "mobx";
 
 import {CatalogPlotType, CatalogType, ImageType} from "enums";
 import {CatalogWebGLService} from "services";
@@ -433,6 +434,18 @@ describe("the rows of a catalog plot", () => {
         expect(profileStore.shouldUpdateTableView).toBe(true);
         STORE.requestFilteredRows(CATALOG);
         expect(LastRequest()!.filterConfigs!.length).toBe(1);
+    });
+
+    test("a plot is not drawn again for each part that comes", () => {
+        openCatalog(3000);
+        const plot = openPlot("FLUX");
+        const drawn: number[] = [];
+        const stop = autorun(() => drawn.push(NumDrawn(plot)));
+        for (let start = 0; start < 3000; start += 100) {
+            respond(sent[0], {start, size: 100, numMatching: 3000});
+        }
+        stop();
+        expect(drawn).toEqual([0, 100, 200, 400, 800, 1600, 3000]);
     });
 
     test("every row that came is drawn when Max rows is lowered, and after a failure", () => {

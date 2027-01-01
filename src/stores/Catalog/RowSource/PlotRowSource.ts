@@ -46,8 +46,13 @@ class PlotColumn {
 
     /** The values to draw. They stay the same object until there is more to draw. */
     @computed get values(): TypedArray {
+        return this.data.subarray(0, this.numShown);
+    }
+
+    /** Apart from `values`, which would be another object after each part otherwise. */
+    @computed private get numShown(): number {
         const numRows = this.getNumRows();
-        return this.data.subarray(0, this.numLoaded >= numRows ? numRows : this.numDrawn);
+        return this.numLoaded >= numRows ? numRows : this.numDrawn;
     }
 
     hold(data: ProcessedColumnData["data"], numRows: number) {
