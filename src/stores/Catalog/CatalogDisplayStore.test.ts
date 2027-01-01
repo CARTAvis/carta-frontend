@@ -11,7 +11,7 @@ rs.mock("services/CatalogWebGLService", () => ({
 
 import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
-import {runInAction} from "mobx";
+import {observable, runInAction} from "mobx";
 
 import {AngularSizeUnit, CatalogDisplayMode, CatalogOverlay, CatalogOverlayShape, CatalogSettingsTabs, CatalogSizeUnits, CatalogTextureType, PreferenceKeys} from "enums";
 import {CatalogWebGLService} from "services";
@@ -204,6 +204,20 @@ describe("CatalogDisplayStore overlay maps after replotting", () => {
         expect(displayStore.colorColumnMin.default).toBe(20);
         expect(displayStore.colorColumnMax.default).toBe(30);
         expect(updateDataTexture).toHaveBeenLastCalledWith(fileId, Float32Array.from([0, 10]), CatalogTextureType.Color);
+    });
+
+    test("takes the automatic ranges from the rows up to the row limit, when more are held", () => {
+        const rows = observable({rowLimit: 4});
+        const profileStore = {get1DPlotData: () => ({wcsData: columnData}), rows};
+        runInAction(() => catalogStore.catalogProfileStores.set(fileId, profileStore as unknown as CatalogProfileStore));
+        displayStore.setColorMapColumn("ANG_DIST");
+        displayStore.setSizeMap("ANG_DIST");
+        expect(displayStore.colorColumnMax.default).toBe(40);
+
+        runInAction(() => (rows.rowLimit = 2));
+        replot(2);
+        expect([displayStore.colorColumnMin.default, displayStore.colorColumnMax.default]).toEqual([10, 20]);
+        expect([displayStore.sizeColumnMin.default, displayStore.sizeColumnMax.default]).toEqual([10, 20]);
     });
 
     test("keeps a customized color range when the same sources are replotted", () => {
