@@ -14,7 +14,7 @@ import {closeTo, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, ge
 import {WCSPoint2D} from "../../../../models/Point2D/Point2D";
 
 @observer
-export class EllipticalRegionForm extends React.Component<{region: RegionStore; frame: FrameStore; wcsInfo: AST.FrameSet}> {
+export class EllipticalRegionForm extends React.Component<{region: RegionStore; frame: FrameStore; wcsInfo: AST.FrameSet | null}> {
     private static readonly RegionPixelEps = 1.0e-3;
 
     // size determined by reference frame

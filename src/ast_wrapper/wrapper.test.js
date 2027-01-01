@@ -1,7 +1,10 @@
-const AST = require("./build/index.js");
+import {readFileSync} from "node:fs";
+import {Frame, initSync, Mapping} from "starlink-ast";
+
+import * as AST from "./wrapper";
 
 beforeAll(async () => {
-    await AST.onReady;
+    initSync(readFileSync("node_modules/starlink-ast/dist/wasm/ast_js_bg.wasm"));
 });
 
 test("parseDateToMJD accepts a real UTC leap second", () => {
@@ -102,20 +105,7 @@ test("preserves valid spectral points when another point is invalid", () => {
 describe("the sky system of a header without RADESYS", () => {
     const readSystem = extraCards => {
         const fitsChan = AST.emptyFitsChan();
-        const cards = [
-            "NAXIS   = 2",
-            "NAXIS1  = 10",
-            "NAXIS2  = 10",
-            "CTYPE1  = 'RA---SIN'",
-            "CTYPE2  = 'DEC--SIN'",
-            "CRPIX1  = 5",
-            "CRPIX2  = 5",
-            "CRVAL1  = 150",
-            "CRVAL2  = 2",
-            "CDELT1  = -0.001",
-            "CDELT2  = 0.001",
-            ...extraCards
-        ];
+        const cards = ["NAXIS   = 2", "NAXIS1  = 10", "NAXIS2  = 10", "CTYPE1  = 'RA---SIN'", "CTYPE2  = 'DEC--SIN'", "CRPIX1  = 5", "CRPIX2  = 5", "CRVAL1  = 150", "CRVAL2  = 2", "CDELT1  = -0.001", "CDELT2  = 0.001", ...extraCards];
         cards.forEach(card => AST.putFits(fitsChan, card));
         const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
         try {
@@ -168,7 +158,7 @@ describe("setSpectralEpoch", () => {
         "OBSGEO-Y= -5.440061952280E+06",
         "OBSGEO-Z= -2.481682085791E+06"
     ];
-    const obsMjd = 55833.78514500;
+    const obsMjd = 55833.785145;
     const readFrameSet = (extraCards = []) => {
         const fitsChan = AST.emptyFitsChan();
         [...cards, ...extraCards].forEach(card => AST.putFits(fitsChan, card));
@@ -220,17 +210,11 @@ describe("setSpectralEpoch", () => {
 
 test("createTransformedFrameset releases its intermediate objects", () => {
     const frameSet = AST.initDummyFrame();
-    const transformRepeatedly = count => {
-        for (let i = 0; i < count; i++) {
-            const transformed = AST.createTransformedFrameset(frameSet, 1, 2, 0.5, 3, 4, 2, 2);
-            expect(transformed).toBeGreaterThan(0);
-            AST.deleteObject(transformed);
-        }
-        return AST.HEAPF64.buffer.byteLength;
-    };
-
-    const heapSize = transformRepeatedly(1000);
-    expect(transformRepeatedly(20000)).toBe(heapSize);
+    const freeMapping = rs.spyOn(Mapping.prototype, "free");
+    const freeFrame = rs.spyOn(Frame.prototype, "free");
+    AST.deleteObject(AST.createTransformedFrameset(frameSet, 1, 2, 0.5, 3, 4, 2, 2));
+    expect(freeMapping).toHaveBeenCalledTimes(6);
+    expect(freeFrame).toHaveBeenCalledTimes(2);
 
     // The result keeps working after the release: a shift by (1, 2) of the pixel coordinates.
     const shifted = AST.createTransformedFrameset(frameSet, 1, 2, 0, 0, 0, 1, 1);

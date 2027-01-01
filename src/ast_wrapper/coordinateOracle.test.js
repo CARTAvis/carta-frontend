@@ -6,35 +6,29 @@
  * - AST does not read the CASA dot-separated form, and does not fail on it either. It reads the
  *   leading decimal and stops, so "-021.57.15.4625" comes back as -21.57 -- about two arcminutes
  *   from the truth, with a success status.
- * - The wrapper's `unformat` fails only when astUnformat reads no characters at all. A partial read
- *   is still a success, so trailing garbage is accepted silently too.
+ * - The wrapper gives NaN only when AST reads no characters at all. A partial read is still a
+ *   success, so trailing garbage is accepted silently too.
  *
  * If either of those is ever fixed, the "documents why AST is not the parser" block below starts
  * failing, which is the intended prompt to revisit the decision.
  */
-// Emscripten binds console.error when loading, so install the spy before requiring AST.
-const originalConsoleError = console.error.bind(console);
-const consoleError = rs.spyOn(console, "error").mockImplementation(originalConsoleError);
-const AST = require("./build/index.js");
-const {parseCoordinateValue} = require("../../src/utilities/catalog/coordinateFormat");
+import {readFileSync} from "node:fs";
+import {initSync} from "starlink-ast";
+
+import {parseCoordinateValue} from "../utilities/catalog/coordinateFormat";
+
+import * as AST from "./wrapper";
 
 const DEGREES_PER_RADIAN = 180 / Math.PI;
-const SENTINEL = 12345.0;
+const DEGREES_TO_RADIANS = Math.PI / 180;
 const RA_AXIS = 1;
 const DEC_AXIS = 2;
-const AST_BAD = -1.7976931348623157e308;
 
 let frameSet;
-let valuePointer;
 
 function astUnformat(axis, text) {
-    AST.HEAPF64[valuePointer / 8] = SENTINEL;
-    const status = AST.unformat(frameSet, axis, text, valuePointer);
-    const radians = AST.HEAPF64[valuePointer / 8];
-    if (status !== 0 || radians === SENTINEL) {
-        return NaN;
-    }
-    return radians * DEGREES_PER_RADIAN;
+    const value = AST.getWCSValueFromFormattedString(frameSet, axis === RA_AXIS ? {x: text, y: "0"} : {x: "0", y: text});
+    return (axis === RA_AXIS ? value.x : value.y) * DEGREES_PER_RADIAN;
 }
 
 /** A gnomonic (TAN) frame set whose tangent point is the given sky position. */
@@ -65,20 +59,12 @@ function createSkyFrameSet(referenceRa, referenceDec) {
     }
 }
 
-beforeAll(async () => {
-    await AST.onReady;
+beforeAll(() => {
+    initSync(readFileSync("node_modules/starlink-ast/dist/wasm/ast_js_bg.wasm"));
     frameSet = createSkyFrameSet(187.5, -21.9);
-    valuePointer = AST._malloc(8);
 });
 
-afterAll(() => {
-    try {
-        AST.deleteObject(frameSet);
-        AST._free(valuePointer);
-    } finally {
-        consoleError.mockRestore();
-    }
-});
+afterAll(() => AST.deleteObject(frameSet));
 
 describe("catalog coordinate parser against the AST oracle", () => {
     // AST decides hours vs degrees from the axis (AsTime), which is the same decision our
@@ -122,30 +108,19 @@ describe("catalog coordinate parser against the AST oracle", () => {
     });
 
     test("agrees with AST that an out-of-range field is not a coordinate", () => {
-        consoleError.mockImplementation((...args) => {
-            // AST emits these three diagnostics when rejecting the intentionally invalid arcminutes.
-            const message = args[0];
-            const isExpectedError =
-                (typeof message === "string" && /^!! AST: Error in routine unformat at line \d+ in file ast_wrapper\.cc\.$/.test(message)) ||
-                message === '!  Invalid arcminutes value in sky coordinate "12:70:00".' ||
-                message === '!  astUnformat(SkyFrame): Unable to read "Declination" value.';
-            if (!isExpectedError) {
-                originalConsoleError(...args);
-            }
-        });
-
+        const consoleError = rs.spyOn(console, "error").mockImplementation(() => {});
         try {
             expect(astUnformat(DEC_AXIS, "12:70:00")).toBeNaN();
+            expect(AST.getLastErrorMessage()).toContain("minutes");
+            expect(consoleError).toHaveBeenCalledTimes(1);
             expect(parseCoordinateValue("12:70:00", {kind: "sexagesimal", fieldUnit: "degree", source: "units"})).toBeNaN();
         } finally {
-            consoleError.mockImplementation(originalConsoleError);
+            consoleError.mockRestore();
         }
     });
 });
 
 describe("what the sky-to-pixel transform does with out-of-range coordinates", () => {
-    const DEGREES_TO_RADIANS = Math.PI / 180;
-
     function toPixel(lonDegrees, latDegrees) {
         const result = AST.transformPointArrays(frameSet, new Float64Array([lonDegrees * DEGREES_TO_RADIANS]), new Float64Array([latDegrees * DEGREES_TO_RADIANS]), false);
         return {x: result.x[0], y: result.y[0]};
@@ -173,7 +148,7 @@ describe("what the sky-to-pixel transform does with out-of-range coordinates", (
 
     test("whether a bad latitude is silently misplaced or flagged depends on the image", () => {
         // TAN is undefined more than 90 degrees from its tangent point, so the same corrupt row
-        // gives a finite wrong pixel on one image and AST__BAD on another. AST reporting an error
+        // gives a finite wrong pixel on one image and NaN on another. AST reporting an error
         // is therefore not something a range check can rely on: hence the guard in
         // getCatalogCoordinateData, which drops these before they ever reach the transform.
         const northernFrame = createSkyFrameSet(15, 10);
@@ -181,26 +156,21 @@ describe("what the sky-to-pixel transform does with out-of-range coordinates", (
             const northernPoint = AST.transformPointArrays(northernFrame, new Float64Array([187.6 * DEGREES_TO_RADIANS]), new Float64Array([-91 * DEGREES_TO_RADIANS]), false);
 
             expect(Number.isFinite(toPixel(187.6, -91).y)).toBe(true);
-            expect(northernPoint.y[0]).toBe(AST_BAD);
+            expect(northernPoint.y[0]).toBeNaN();
         } finally {
             AST.deleteObject(northernFrame);
         }
     });
 
-    test("AST__BAD is not a corruption signal: valid far-hemisphere positions produce it too", () => {
+    test("NaN is not a corruption signal: valid far-hemisphere positions produce it too", () => {
         // The north celestial pole is 111.9 degrees from this frame's tangent point at Dec -21.9,
-        // so it is genuinely unprojectable here. A range check cannot remove these, and they reach
-        // the render path as -Infinity, which minMaxArray does not skip -- a separate problem from
-        // the one the latitude guard addresses.
-        expect(toPixel(187.6, 90).y).toBe(AST_BAD);
+        // so it is genuinely unprojectable here. A range check cannot remove these.
+        expect(toPixel(187.6, 90).y).toBeNaN();
         expect(Number.isFinite(toPixel(187.6, -90).y)).toBe(true);
-        expect(Math.fround(AST_BAD)).toBe(-Infinity);
     });
 });
 
 describe("catalog coordinate reference frames in the sky-to-pixel transform", () => {
-    const DEGREES_TO_RADIANS = Math.PI / 180;
-
     function toPixelWithCatalogFrame(settings, longitudeDegrees, latitudeDegrees) {
         const catalogFrame = AST.copy(frameSet);
         try {
@@ -249,21 +219,18 @@ describe("documents why AST is not the parser", () => {
         expect(parseCoordinateValue("275°11′15.6954″", {kind: "sexagesimal", fieldUnit: "degree", source: "units"})).toBeCloseTo(275.18769316666664, 9);
     });
 
-    test("AST accepts omitted-field spellings that we reject", () => {
-        // AST reads these positionally. Rather than adopt a second, subtly different reading of a
-        // colon-separated value, we reject them; catalogs do not write coordinates this way.
-        expect(Number.isFinite(astUnformat(DEC_AXIS, ":45:33"))).toBe(true);
+    test("AST and our parser reject a value with an omitted field", () => {
+        const consoleError = rs.spyOn(console, "error").mockImplementation(() => {});
+        expect(astUnformat(DEC_AXIS, ":45:33")).toBeNaN();
+        consoleError.mockRestore();
         expect(parseCoordinateValue(":45:33", {kind: "sexagesimal", fieldUnit: "degree", source: "units"})).toBeNaN();
         expect(parseCoordinateValue("6::2.5", {kind: "sexagesimal", fieldUnit: "degree", source: "units"})).toBeNaN();
     });
 
     test("the wrapper fails for a string AST did not read at all", () => {
-        // astUnformat leaves the output untouched and sets no error status. The wrapper fails because it
-        // read no characters, so that the caller does not read the value of an earlier conversion.
+        // AST reads no characters and reports no error. The wrapper gives NaN.
         for (const text of ["banana", ""]) {
-            AST.HEAPF64[valuePointer / 8] = SENTINEL;
-            expect(AST.unformat(frameSet, RA_AXIS, text, valuePointer)).toBe(1);
-            expect(AST.HEAPF64[valuePointer / 8]).toBe(SENTINEL);
+            expect(astUnformat(RA_AXIS, text)).toBeNaN();
         }
 
         expect(parseCoordinateValue("banana", {kind: "sexagesimal", fieldUnit: "hour", source: "units"})).toBeNaN();

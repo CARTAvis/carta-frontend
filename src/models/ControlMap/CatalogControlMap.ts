@@ -8,7 +8,7 @@ import {ControlMap} from "./ControlMap";
 export class CatalogControlMap extends ControlMap {
     private isBoundaryUpdated: boolean;
 
-    constructor(src: FrameStore, dst: FrameStore, astTransform: AST.FrameSet, width: number, height: number) {
+    constructor(src: FrameStore, dst: FrameStore, astTransform: AST.FrameSet | null, width: number, height: number) {
         super(src, dst, astTransform, width, height, false);
         this.minPoint = {x: Number.MAX_VALUE, y: Number.MAX_VALUE};
         this.maxPoint = {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE};

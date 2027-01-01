@@ -1,0 +1,626 @@
+import * as Ast from "starlink-ast";
+
+import {CanvasGrf} from "./canvasGrf";
+
+export {fonts, setColor, setColors} from "./canvasGrf";
+
+export type FitsChan = Ast.FitsChan;
+export type FrameSet = Ast.FrameSet;
+export type Frame = Ast.Frame;
+export type SpecFrame = Ast.Frame;
+export type Mapping = Ast.Mapping | Ast.FrameSet;
+export type AstObject = FitsChan | FrameSet | Frame | Mapping;
+
+type Point = {x: number; y: number};
+type Point3D = {x: number; y: number; z: number};
+
+const ARCSEC_PER_RADIAN = (180 / Math.PI) * 3600;
+const SECONDS_PER_DAY = 86400;
+
+let lastErrorMessage = "";
+let canvasContext: CanvasRenderingContext2D;
+/** The format settings that each frame set has from getFormattedCoordinates. */
+const CURRENT_FORMATS = new WeakMap<AstObject, string>();
+
+/** Runs `action`. If AST fails, keeps the message for getLastErrorMessage and returns `fallback`. */
+function attempt<T>(action: () => T, fallback: T): T {
+    try {
+        return action();
+    } catch (error) {
+        lastErrorMessage = error instanceof Error ? error.message : String(error);
+        console.error(`AST: ${lastErrorMessage}`);
+        return fallback;
+    }
+}
+
+/** Runs `action`, and then frees all objects that it gave to `keep`. They are in the memory of the WebAssembly module. */
+function scoped<T>(action: (keep: <O extends {free(): void} | null>(object: O) => O) => T): T {
+    const objects: {free(): void}[] = [];
+    try {
+        return action(object => {
+            if (object) {
+                objects.push(object);
+            }
+            return object;
+        });
+    } finally {
+        objects.forEach(object => object.free());
+    }
+}
+
+/** AST gets settings as they are, but the settings of the frontend have "%%" for a percent sign, as in a C format string. */
+function unescapePercent(settings: string): string {
+    return settings.replace(/%%/g, "%");
+}
+
+export function getLastErrorMessage(): string {
+    return lastErrorMessage;
+}
+
+export function clearLastErrorMessage(): void {
+    lastErrorMessage = "";
+}
+
+/** Sets the canvas that the next plot is drawn on, with its y axis pointing up. */
+export function setCanvas(canvas: HTMLCanvasElement): void {
+    canvasContext = canvas.getContext("2d")!;
+    canvasContext.imageSmoothingEnabled = false;
+    canvasContext.scale(1, -1);
+    canvasContext.translate(0, -canvas.height);
+}
+
+/** Draws the coordinate grid of an image that is fitted into the canvas without its padding. Returns 0, or 1 if AST fails. */
+export function plot(
+    frameSet: FrameSet,
+    imageX1: number,
+    imageX2: number,
+    imageY1: number,
+    imageY2: number,
+    width: number,
+    height: number,
+    paddingLeft: number,
+    paddingRight: number,
+    paddingTop: number,
+    paddingBottom: number,
+    options: string
+): number {
+    if (!frameSet) {
+        return 1;
+    }
+    const [x1, x2] = [paddingLeft, width - paddingRight];
+    const [y1, y2] = [paddingBottom, height - paddingTop];
+    const scale = Math.min((x2 - x1) / (imageX2 - imageX1), (y2 - y1) / (imageY2 - imageY1));
+    const [halfWidth, halfHeight] = [0.5 * (imageX2 - imageX1) * scale, 0.5 * (imageY2 - imageY1) * scale];
+    const [centerX, centerY] = [0.5 * (x1 + x2), 0.5 * (y1 + y2)];
+    const graphBox = [centerX - halfWidth, centerY - halfHeight, centerX + halfWidth, centerY + halfHeight];
+
+    return attempt(
+        () =>
+            scoped(keep => {
+                const grf = new CanvasGrf(canvasContext);
+                keep(new Ast.Plot(frameSet, graphBox, [imageX1, imageY1, imageX2, imageY2], unescapePercent(options))).grid(grf);
+                return 0;
+            }),
+        1
+    );
+}
+
+export function emptyFitsChan(): FitsChan {
+    // Without RADESYS and EQUINOX, the FITS standard gives ICRS. AST gives FK4 to headers in an older
+    // style, such as those with CROTA2, unless DefB1950 is 0.
+    return new Ast.FitsChan("DefB1950=0");
+}
+
+export function putFits(fitsChan: FitsChan, card: string): void {
+    attempt(() => fitsChan.putFits(card, true), undefined);
+}
+
+/** Reads the coordinates of the header cards. Returns null if there are none, or if `shouldCheckSkyDomain` and they are not on the sky. */
+export function getFrameFromFitsChan(fitsChan: FitsChan, shouldCheckSkyDomain: boolean): FrameSet {
+    const frameSet = attempt(() => {
+        fitsChan.clear("Card");
+        const object = fitsChan.read();
+        if (!(object instanceof Ast.FrameSet)) {
+            object?.free();
+            return null;
+        }
+        if (shouldCheckSkyDomain && !object.get("Domain").includes("SKY")) {
+            object.free();
+            return null;
+        }
+        return object;
+    }, null);
+    if (frameSet) {
+        ["X", "Y"].slice(0, frameSet.nin).forEach((name, i) => attempt(() => frameSet.setFrameAttr("base", `Label(${i + 1})=${name} coordinate`), undefined));
+    }
+    return frameSet!;
+}
+
+/** Replaces the current frame without a change of the values of its axes. A change through the frame set would convert them. */
+function replaceCurrentFrame(frameSet: FrameSet, newFrame: Frame): void {
+    const current = frameSet.current;
+    const count = frameSet.nframe;
+    scoped(keep => {
+        // Add the frames behind the current one again too, so that all frames keep their order
+        for (let i = current; i <= count; i++) {
+            const mapping = keep(frameSet.mapping(current, i));
+            frameSet.addFrame(current, mapping, i === current ? newFrame : keep(frameSet.frame(i)));
+        }
+    });
+    for (let i = count; i >= current; i--) {
+        frameSet.removeFrame(i);
+    }
+    frameSet.current = current;
+}
+
+/**
+ * Sets the epoch of the spectral axes only, from the observation time as a UTC MJD. The epoch of the sky
+ * axes does not change. An epoch that comes from the header is kept.
+ */
+export function setSpectralEpoch(frameSet: FrameSet, mjdUtc: number): void {
+    // AST takes the epoch in TDB
+    const mjd = convertMJD(mjdUtc, "UTC", "TDB");
+    if (!frameSet || !isFinite(mjd)) {
+        return;
+    }
+    attempt(
+        () =>
+            scoped(keep => {
+                const frame = keep(frameSet.frame("current"));
+                let isChanged = false;
+                for (let axis = 1; axis <= frame.naxes; axis++) {
+                    const picked = frame.pickAxes([axis]);
+                    keep(picked.map);
+                    if (keep(picked.frame).isA("SpecFrame") && !frame.test(`Epoch(${axis})`)) {
+                        frame.set(`Epoch(${axis})=MJD ${mjd.toFixed(12)}`);
+                        isChanged = true;
+                    }
+                }
+                if (isChanged) {
+                    replaceCurrentFrame(frameSet, frame);
+                }
+            }),
+        undefined
+    );
+}
+
+export function getSpectralFrame(frameSet: FrameSet): SpecFrame {
+    return attempt(
+        () =>
+            scoped(keep => {
+                const found = frameSet && keep(frameSet.findFrame(keep(Ast.Frame.spec("MaxAxes=100,MinAxes=0")), " "));
+                return found ? found.frame("current") : null;
+            }),
+        null
+    )!;
+}
+
+/** Makes a 2D frame set with the sky coordinates of the first two pixel axes. */
+export function getSkyFrameSet(frameSet: FrameSet): FrameSet {
+    return attempt(
+        () =>
+            scoped(keep => {
+                const found = frameSet && keep(frameSet.findFrame(keep(Ast.Frame.sky("MaxAxes=100,MinAxes=0")), " "));
+                const split = found && frameSet.mapSplit([1, 2]);
+                if (!split) {
+                    return null;
+                }
+                const mapping = keep(keep(split.map).simplify());
+                const pixelFrame = keep(new Ast.Frame(2, "Title=Pixel Coordinates,Domain=GRID,Label(1)=X coordinate,Label(2)=Y coordinate"));
+                const skyFrameSet = new Ast.FrameSet(pixelFrame);
+                skyFrameSet.addFrame("current", mapping, keep(found.frame("current")));
+                return skyFrameSet;
+            }),
+        null
+    )!;
+}
+
+/** The mapping from the pixels of `source` to those of `destination`, through their coordinates. */
+export function getSpatialMapping(source: FrameSet, destination: FrameSet): Mapping {
+    return attempt(
+        () =>
+            scoped(keep => {
+                const toPixels = keep(destination.mapping("base", "current"));
+                toPixels.invert();
+                return Ast.Mapping.series(source, toPixels);
+            }),
+        null
+    )!;
+}
+
+export function initDummyFrame(): FrameSet {
+    return scoped(keep => {
+        const frameSet = new Ast.FrameSet(keep(new Ast.Frame(2)));
+        frameSet.addFrame(1, keep(Ast.Mapping.shift([0, 0])), keep(new Ast.Frame(2, "Label(1)=X coordinate,Label(2)=Y coordinate,Domain=PIXEL")));
+        return frameSet;
+    });
+}
+
+/** Returns 0, or 1 if AST fails. */
+export function set(object: AstObject, settings: string): number {
+    if (!object) {
+        return 1;
+    }
+    return attempt(() => {
+        object.set(unescapePercent(settings));
+        return 0;
+    }, 1);
+}
+
+export function setI(object: AstObject, attribute: string, value: number): void {
+    attempt(() => object.setAttr(attribute, value), undefined);
+}
+
+export function getString(object: AstObject, attribute: string): string {
+    return attempt(() => (object?.has(attribute) ? object.get(attribute) : null), null)!;
+}
+
+export function geodesicDistance(frameSet: FrameSet, x1: number, y1: number, x2: number, y2: number): number {
+    return attempt(() => {
+        const {x, y} = transformPointArrays(frameSet, new Float64Array([x1, x2]), new Float64Array([y1, y2]));
+        return frameSet.distance([x[0], y[0]], [x[1], y[1]]) * ARCSEC_PER_RADIAN;
+    }, NaN);
+}
+
+export function format(frameSet: FrameSet, axis: number, value: number): string {
+    return attempt(() => frameSet?.format(axis, value) ?? null, null)!;
+}
+
+export function copy<T extends AstObject>(object: T): T {
+    return object && ((object as FrameSet).copy() as AstObject as T);
+}
+
+export function deleteObject(object: AstObject | null | undefined): void {
+    object?.free();
+}
+
+export function invert(object: FrameSet): void {
+    object.invert();
+}
+
+export function convert(from: FrameSet | Frame, to: Frame | FrameSet, domainList: string): FrameSet {
+    return attempt(() => from.convert(to, domainList), null)!;
+}
+
+export function shiftMap2D(x: number, y: number): Mapping {
+    return Ast.Mapping.shift([x, y]);
+}
+
+export function scaleMap2D(x: number, y: number): Mapping {
+    return Ast.Mapping.diagonal([x, y]);
+}
+
+export function frame(axisCount: number, options: string): Frame {
+    return new Ast.Frame(axisCount, options);
+}
+
+export function addFrame(frameSet: FrameSet, index: number, mapping: Mapping, newFrame: Frame): void {
+    attempt(() => frameSet.addFrame(index, mapping, newFrame), undefined);
+}
+
+/**
+ * Makes a mapping of two axes that multiplies the frequency of the spectral axis, whatever the system of
+ * its frame. The other axis does not change.
+ */
+export function createRestFrameMapping2D(spectralFrame: SpecFrame, spectralAxis: number, frequencyFactor: number): Mapping {
+    if (!spectralFrame || (spectralAxis !== 1 && spectralAxis !== 2) || !(isFinite(frequencyFactor) && frequencyFactor > 0)) {
+        return null!;
+    }
+    return attempt(
+        () =>
+            scoped(keep => {
+                const frequencyFrame = keep(spectralFrame.copy());
+                frequencyFrame.set("System=FREQ,Unit=Hz");
+                const toFrequency = keep(spectralFrame.convert(frequencyFrame, ""));
+                const fromFrequency = keep(frequencyFrame.convert(spectralFrame, ""));
+                if (!toFrequency || !fromFrequency) {
+                    return null;
+                }
+                const scaled = keep(Ast.Mapping.series(toFrequency, keep(Ast.Mapping.zoom(1, frequencyFactor))));
+                const spectral = keep(Ast.Mapping.series(scaled, fromFrequency));
+                const unit = keep(Ast.Mapping.unit(1));
+                return spectralAxis === 1 ? Ast.Mapping.parallel(spectral, unit) : Ast.Mapping.parallel(unit, spectral);
+            }),
+        null
+    )!;
+}
+
+/** Makes a frame set whose pixels are scaled and rotated around an origin, and then shifted. */
+export function createTransformedFrameset(frameSet: FrameSet, offsetX: number, offsetY: number, angle: number, originX: number, originY: number, scaleX: number, scaleY: number): FrameSet {
+    return attempt(
+        () =>
+            scoped(keep => {
+                const sin = Math.sin(angle);
+                const cos = Math.cos(angle);
+                const matrix = keep(Ast.Mapping.matrix(2, 2, [cos * scaleX, -sin * scaleX, sin * scaleY, cos * scaleY]));
+                const toOrigin = keep(Ast.Mapping.shift([-originX, -originY]));
+                const fromOrigin = keep(Ast.Mapping.shift([originX + offsetX, originY + offsetY]));
+                const pixelMapping = keep(Ast.Mapping.series(keep(Ast.Mapping.series(toOrigin, matrix)), fromOrigin));
+                const pixelFrame = keep(frameSet.frame("base"));
+                const transformed = new Ast.FrameSet(pixelFrame);
+                transformed.addFrame(1, pixelMapping, pixelFrame);
+                transformed.addFrame(2, keep(frameSet.mapping("base", "current")), keep(frameSet.frame("current")));
+                return transformed;
+            }),
+        null
+    )!;
+}
+
+/** Makes a frame set with coordinates relative to a position, which is the origin, or the pole if `skyRefIs` is 1. */
+export function createOffsetFrameset(frameSet: FrameSet, offsetX: number, offsetY: number, pixelOffsetX: number, pixelOffsetY: number, skyRefIs: number): FrameSet {
+    if (!frameSet) {
+        return null!;
+    }
+    return attempt(
+        () =>
+            scoped(keep => {
+                const offset = frameSet.copy();
+                try {
+                    const {current, base} = offset;
+                    // Use AST's built-in offset coordinate system which properly handles spherical geometry
+                    // Temporarily switch to the sky frame to ensure SkyRef attributes apply correctly.
+                    offset.current = 2;
+                    offset.setAttr("SkyRef(1)", offsetX);
+                    offset.setAttr("SkyRef(2)", offsetY);
+                    if (skyRefIs === 1) {
+                        offset.set("SkyRefIs=Pole");
+                        offset.set("Label(1)=Offset longitude,Label(2)=Offset colatitude");
+                        // Remap the sky frame so the latitude axis shows colatitude: lat' = pi/2 - lat.
+                        offset.remapFrame(2, keep(Ast.Mapping.series(keep(Ast.Mapping.diagonal([1, -1])), keep(Ast.Mapping.shift([0, 0.5 * Math.PI])))));
+                    } else {
+                        offset.set("SkyRefIs=Origin");
+                        offset.set("Label(1)=Offset coordinate,Label(2)=Offset coordinate");
+                    }
+                    offset.current = current;
+
+                    const gridFrame = keep(new Ast.Frame(2, "Label(1)=X offset coordinate,Label(2)=Y offset coordinate,Domain=GRID"));
+                    offset.addFrame("base", keep(Ast.Mapping.shift([-pixelOffsetX, -pixelOffsetY])), gridFrame);
+                    // If the current frame was the base (image coordinates), stay at the newly-added offset image frame.
+                    offset.current = current === base ? offset.nframe : offset.current;
+                    return offset;
+                } catch (error) {
+                    offset.free();
+                    throw error;
+                }
+            }),
+        null
+    )!;
+}
+
+/** Makes a 2D frame set of a spectral axis and one direction axis, for an image whose hidden axis is the other direction. */
+export function makeSwappedFrameSet(frameSet: FrameSet, directionAxis: number, spectralAxis: number, pixelZ: number, sampleCount: number): FrameSet {
+    return attempt(
+        () =>
+            scoped(keep => {
+                if (frameSet.nin !== 3 || frameSet.nout !== 3) {
+                    return null;
+                }
+                const split = frameSet.mapSplit([spectralAxis]);
+                if (!split || keep(split.map).nout !== 1) {
+                    return null;
+                }
+
+                // One direction axis alone cannot be converted back to pixels, so AST gets a table of its values.
+                const pixels = [1, 2, 3].map(axis => {
+                    const values = new Float64Array(sampleCount).fill(axis === spectralAxis ? 1 : Math.max(pixelZ, 0));
+                    return axis === directionAxis ? values.map((_, i) => i + 1) : values;
+                });
+                const directions = frameSet.tran(pixels)[directionAxis - 1];
+                const isCrossingZero = directions.some((value, i) => i > 0 && value < 0 !== directions[i - 1] < 0 && Math.abs(value - directions[i - 1]) >= Math.PI);
+                if (isCrossingZero) {
+                    directions.forEach((value, i) => (directions[i] = value < 0 ? value + 2 * Math.PI : value));
+                }
+                const directionMapping = keep(Ast.Mapping.lut(directions, 1, 1));
+
+                const isSpectralSecond = spectralAxis === 2;
+                const axes = isSpectralSecond ? [directionAxis, spectralAxis] : [spectralAxis, directionAxis];
+                const mapping = keep(isSpectralSecond ? Ast.Mapping.parallel(directionMapping, split.map) : Ast.Mapping.parallel(split.map, directionMapping));
+                const pixelAxes = keep(frameSet.frame("base")).pickAxes(axes);
+                const worldAxes = keep(frameSet.frame("current")).pickAxes(axes);
+                [pixelAxes, worldAxes].forEach(picked => [picked.frame, picked.map].forEach(keep));
+                const swapped = new Ast.FrameSet(pixelAxes.frame);
+                swapped.addFrame("base", mapping, worldAxes.frame);
+                return swapped;
+            }),
+        null
+    )!;
+}
+
+/**
+ * Reads the time as MJD. Returns NaN for text that is not a date, also if only its end is wrong.
+ */
+export function parseDateToMJD(dateString: string, timeScale: string): number {
+    if (!dateString) {
+        return NaN;
+    }
+    // AST cannot represent the 23:59:60 label directly in UTC MJD
+    const isUtcLeapSecond = timeScale === "UTC" && /^[^T]*T23:59:60(\.\d+)?$/.test(dateString);
+    const text = isUtcLeapSecond ? dateString.replace("T23:59:60", "T23:59:59") : dateString;
+    const mjd = attempt(
+        () =>
+            scoped(keep => {
+                const {value, nchars} = keep(makeTimeFrame(timeScale)).unformat(1, text);
+                return nchars === text.length ? value : NaN;
+            }),
+        NaN
+    );
+    if (!isUtcLeapSecond || !isFinite(mjd)) {
+        return mjd;
+    }
+
+    const dayBoundary = Math.floor(mjd) + 1;
+    const taiBeforeBoundary = convertMJD(dayBoundary - 1 / SECONDS_PER_DAY, "UTC", "TAI");
+    const taiAtBoundary = convertMJD(dayBoundary, "UTC", "TAI");
+    if (!(Math.abs((taiAtBoundary - taiBeforeBoundary) * SECONDS_PER_DAY - 2) <= 1e-3)) {
+        return NaN;
+    }
+    // Preserve the physical one-second transition in TAI, then project it back to AST's UTC MJD.
+    return convertMJD(convertMJD(mjd, "UTC", "TAI") + 1 / SECONDS_PER_DAY, "TAI", "UTC");
+}
+
+function makeTimeFrame(timeScale: string): Frame {
+    return Ast.Frame.time(`System=MJD${timeScale ? `,TimeScale=${timeScale}` : ""}`);
+}
+
+export function convertMJD(mjd: number, scaleIn: string, scaleOut: string): number {
+    return attempt(
+        () =>
+            scoped(keep => {
+                const conversion = keep(keep(makeTimeFrame(scaleIn)).convert(keep(makeTimeFrame(scaleOut || scaleIn)), ""));
+                return conversion ? conversion.tranPoint([mjd])[0] : NaN;
+            }),
+        NaN
+    );
+}
+
+export function formatMJDToDate(mjd: number, timeScale: string, digits: number): string {
+    return attempt(
+        () =>
+            scoped(keep => {
+                const timeFrame = keep(makeTimeFrame(timeScale));
+                timeFrame.set(`Format(1)=iso.${Math.min(Math.max(Math.trunc(digits), 0), 9)}T`);
+                return timeFrame.format(1, mjd);
+            }),
+        null
+    )!;
+}
+
+export function getFormattedCoordinates(frameSet: FrameSet, x: number | undefined, y: number | undefined, formatString?: string, isTemporary?: boolean): {x: string; y: string} {
+    const previousFormat = CURRENT_FORMATS.get(frameSet);
+    if (formatString && (isTemporary || previousFormat !== formatString)) {
+        set(frameSet, formatString);
+        if (!isTemporary) {
+            CURRENT_FORMATS.set(frameSet, formatString);
+        }
+    }
+    const result = {x: x === undefined ? undefined : format(frameSet, 1, x), y: y === undefined ? undefined : format(frameSet, 2, y)};
+    if (isTemporary && previousFormat) {
+        set(frameSet, previousFormat);
+    }
+    return result as {x: string; y: string};
+}
+
+/** Reads a formatted world coordinate. An axis that AST cannot read is NaN. */
+export function getWCSValueFromFormattedString(frameSet: FrameSet, formatString: Record<"x" | "y", string>): Point {
+    // AST reports no error for a string it cannot read at all, such as "banana" or "". It then reads no characters.
+    // A string with text after the value, such as "269.1deg", still gives the value.
+    const read = (axis: number, text: string) =>
+        attempt(() => {
+            const {value, nchars} = frameSet.unformat(axis, text ?? "");
+            return nchars > 0 ? value : NaN;
+        }, NaN);
+    return {x: read(1, formatString.x), y: read(2, formatString.y)};
+}
+
+export function transformPointArrays(mapping: Mapping, xIn: Float64Array, yIn: Float64Array, isForward: boolean = true): {x: Float64Array; y: Float64Array} {
+    // Return empty array if arguments are invalid
+    if (!(xIn instanceof Float64Array) || !(yIn instanceof Float64Array) || xIn.length !== yIn.length) {
+        return {x: new Float64Array(1), y: new Float64Array(1)};
+    }
+    const [x, y] = attempt(() => mapping.tran([xIn, yIn], isForward), [new Float64Array(xIn.length).fill(NaN), new Float64Array(xIn.length).fill(NaN)]);
+    return {x, y};
+}
+
+export function transform3DPointArrays(mapping: Mapping, xIn: Float64Array, yIn: Float64Array, zIn: Float64Array, isForward: boolean = true): {x: Float64Array; y: Float64Array; z: Float64Array} {
+    // Return empty array if arguments are invalid
+    if (!(xIn instanceof Float64Array) || !(yIn instanceof Float64Array) || !(zIn instanceof Float64Array) || xIn.length !== yIn.length || yIn.length !== zIn.length) {
+        return {x: new Float64Array(1), y: new Float64Array(1), z: new Float64Array(1)};
+    }
+    const [x, y, z] = attempt(
+        () => mapping.tran([xIn, yIn, zIn], isForward),
+        [xIn, yIn, zIn].map(values => new Float64Array(values.length).fill(NaN))
+    );
+    return {x, y, z};
+}
+
+export function transformPoint(mapping: Mapping, x: number, y: number, isForward: boolean = true): Point {
+    const [xOut, yOut] = attempt(() => mapping.tranPoint([x, y], isForward), [NaN, NaN]);
+    return {x: xOut, y: yOut};
+}
+
+export function transform3DPoint(mapping: Mapping, x: number, y: number, z: number, isForward: boolean = true): Point3D {
+    const [xOut, yOut, zOut] = attempt(() => mapping.tranPoint([x, y, z], isForward), [NaN, NaN, NaN]);
+    return {x: xOut, y: yOut, z: zOut};
+}
+
+/** Gets the pixels of points along the shortest line between two positions on the sky, without its end. */
+export function getGeodesicPointArray(frameSet: FrameSet, pointCount: number, start: Point, finish: Point): Float64Array {
+    return attempt(
+        () => {
+            const [from, to] = [
+                [start.x, start.y],
+                [finish.x, finish.y]
+            ];
+            const step = frameSet.distance(from, to) / pointCount;
+            return toPixelArray(
+                frameSet,
+                Array.from({length: pointCount}, (_, i) => frameSet.offset(from, to, step * i))
+            );
+        },
+        new Float64Array(pointCount * 2).fill(NaN)
+    );
+}
+
+/** Gets the pixels of points along one axis of the coordinates, without the end. */
+export function getAxisPointArray(frameSet: FrameSet, pointCount: number, axis: number, x: number, y: number, distance: number): Float64Array {
+    return attempt(
+        () =>
+            toPixelArray(
+                frameSet,
+                Array.from({length: pointCount}, (_, i) => {
+                    const offset = (distance / pointCount) * i;
+                    return axis === 1 ? [frameSet.axOffset(1, x, offset), y] : [x, frameSet.axOffset(2, y, offset)];
+                })
+            ),
+        new Float64Array(pointCount * 2).fill(NaN)
+    );
+}
+
+function toPixelArray(frameSet: FrameSet, points: number[][]): Float64Array {
+    const [x, y] = frameSet.tran(
+        [0, 1].map(i => Float64Array.from(points, point => point[i])),
+        false
+    );
+    return Float64Array.from({length: 2 * points.length}, (_, i) => (i % 2 ? y : x)[i >> 1]);
+}
+
+export function transformSpectralPoint(spectralFrame: SpecFrame | null, type: string | null, unit: string | null, system: string | null, value: number, isForward: boolean = true): number {
+    return transformSpectralPointArray(spectralFrame, type, unit, system, [value], isForward)[0];
+}
+
+/** Converts values of a spectral frame to another type, unit and rest frame, or back. A value that cannot be converted is NaN. */
+export function transformSpectralPointArray(spectralFrame: SpecFrame | null, type: string | null, unit: string | null, system: string | null, values: Float64Array | Array<number> | undefined, isForward: boolean = true): Float64Array {
+    if (!values?.length) {
+        return new Float64Array([]);
+    }
+    const failed = new Float64Array(values.length).fill(NaN);
+    if (!spectralFrame) {
+        return failed;
+    }
+    return attempt(
+        () =>
+            scoped(keep => {
+                const target = keep(spectralFrame.copy());
+                Object.entries({System: type, Unit: unit, StdOfRest: system}).forEach(([name, value]) => value && target.set(`${name}=${value}`));
+                const conversion = keep(spectralFrame.convert(target, ""));
+                return conversion ? conversion.tran([Float64Array.from(values)], isForward)[0].map(value => (isFinite(value) ? value : NaN)) : failed;
+            }),
+        failed
+    );
+}
+
+export function normalizeCoordinates(frameSet: FrameSet, x: number, y: number): Point {
+    const [xOut, yOut] = attempt(() => frameSet.norm([x, y]), [x, y]);
+    return {x: xOut, y: yOut};
+}
+
+/** Gets a grid of converted positions, as x and y of each, row by row. */
+export function getTransformGrid(mapping: Mapping, xMin: number, xMax: number, xCount: number, yMin: number, yMax: number, yCount: number, isForward: boolean): Float32Array {
+    const count = xCount * yCount;
+    const deltaX = (xMax - xMin) / xCount;
+    const deltaY = (yMax - yMin) / yCount;
+    const xIn = Float64Array.from({length: count}, (_, i) => xMin + (i % xCount) * deltaX);
+    const yIn = Float64Array.from({length: count}, (_, i) => yMin + Math.floor(i / xCount) * deltaY);
+    const {x, y} = transformPointArrays(mapping, xIn, yIn, isForward);
+    return Float32Array.from({length: 2 * count}, (_, i) => (i % 2 ? y : x)[i >> 1]);
+}

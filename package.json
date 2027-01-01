@@ -136,6 +136,7 @@
         ]
     },
     "dependencies": {
+        "starlink-ast": "file:vendor/starlink-ast-0.1.0.tgz",
         "usehooks-ts": "^3.1.1"
     },
     "optionalDependencies": {

@@ -355,7 +355,7 @@ export class CompassAnnotationStore extends RegionStore {
     };
 
     /** Returns the paths of the arrows. They are empty when the origin has no world coordinate, such as outside the sky. */
-    public getCompassApproximation(wcsInfo: AST.FrameSet, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
+    public getCompassApproximation(wcsInfo: AST.FrameSet | null, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
         const originPoint = isSpatiallyMatched && spatialTransform ? transformPoint(spatialTransform, this.controlPoints[0], false) : this.controlPoints[0];
 
         // Early return for invalid WCS or an origin outside the sky - rendering component handles this case separately
@@ -558,7 +558,12 @@ export class RulerAnnotationStore extends RegionStore {
      * Returns the paths of the ruler and its auxiliary lines. They are empty when an end has no world coordinate, such as
      * outside the sky. The auxiliary lines are also empty when only their corner is outside the sky.
      */
-    public getCurveApproximation(wcsInfo: AST.FrameSet, mapping?: AST.Mapping): {xApproximatePoints: number[]; yApproximatePoints: number[]; hypotenuseApproximatePoints: number[]; corner: Point2D} {
+    public getCurveApproximation(wcsInfo: AST.FrameSet | null, mapping?: AST.Mapping): {xApproximatePoints: number[]; yApproximatePoints: number[]; hypotenuseApproximatePoints: number[]; corner: Point2D} {
+        const emptyCurves = {xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [], corner: {x: NaN, y: NaN}};
+        if (!wcsInfo) {
+            return emptyCurves;
+        }
+
         const xIn = new Float64Array(2);
         const yIn = new Float64Array(2);
 
@@ -586,7 +591,7 @@ export class RulerAnnotationStore extends RegionStore {
         const start = {x: startX, y: startY};
         const finish = {x: finishX, y: finishY};
         if (isAstBadPoint(start) || isAstBadPoint(finish)) {
-            return {xApproximatePoints: [], yApproximatePoints: [], hypotenuseApproximatePoints: [], corner: {x: NaN, y: NaN}};
+            return emptyCurves;
         }
 
         const hypotenuseApproximatePoints = getValidPath(AST.getGeodesicPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, start, finish), false);

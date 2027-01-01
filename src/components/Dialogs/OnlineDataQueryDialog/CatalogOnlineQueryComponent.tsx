@@ -104,7 +104,7 @@ export class CatalogQueryComponent extends React.Component {
         const frame = appStore.activeFrame.spatialReference ?? appStore.activeFrame;
         const formatX = appStore.overlaySettings.numbers.formatTypeX;
         const formatY = appStore.overlaySettings.numbers.formatTypeY;
-        const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : 0;
+        const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : null;
         const centerWcsPoint = getFormattedWCSPoint(wcsInfo, configStore.centerPixelCoordAsPoint2D);
         const isVizier = configStore.catalogDB === CatalogDatabase.VIZIER;
 
@@ -762,7 +762,7 @@ export class CatalogQueryComponent extends React.Component {
         }
         const frame = activeFrame.spatialReference ?? activeFrame;
         const configStore = CatalogOnlineQueryConfigStore.Instance;
-        const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : 0;
+        const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : null;
         const centerWcsPoint = getFormattedWCSPoint(wcsInfo, configStore.centerPixelCoordAsPoint2D);
         if (!centerWcsPoint) {
             return;
@@ -792,7 +792,7 @@ export class CatalogQueryComponent extends React.Component {
         }
         const frame = activeFrame.spatialReference ?? activeFrame;
         const configStore = CatalogOnlineQueryConfigStore.Instance;
-        const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : 0;
+        const wcsInfo = frame.isValidWcs ? frame.wcsInfoForTransformation : null;
         const centerWcsPoint = getFormattedWCSPoint(wcsInfo, configStore.centerPixelCoordAsPoint2D);
         if (!centerWcsPoint) {
             return;

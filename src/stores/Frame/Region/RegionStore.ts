@@ -99,7 +99,7 @@ export class RegionStore {
     private static readonly TargetVertexCount = 200;
 
     private readonly backendService: BackendService;
-    protected readonly regionApproximationMap: Map<AST.FrameSet, Point2D[]>;
+    protected readonly regionApproximationMap: Map<AST.Mapping, Point2D[]>;
     public modifiedTimestamp: number;
 
     public static regionTypeString(regionType: CARTA.RegionType): string {
@@ -532,7 +532,7 @@ export class RegionStore {
             this.rotation = 0;
         }
 
-        this.regionApproximationMap = new Map<number, Point2D[]>();
+        this.regionApproximationMap = new Map<AST.Mapping, Point2D[]>();
         if (this.regionType === CARTA.RegionType.POLYGON || this.regionType === CARTA.RegionType.ANNPOLYGON) {
             this.simplePolygonTest();
         }

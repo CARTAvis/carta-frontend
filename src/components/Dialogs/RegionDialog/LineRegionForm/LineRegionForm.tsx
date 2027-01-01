@@ -14,7 +14,7 @@ import {closeTo, formattedArcsec, getFormattedWCSPoint, getPixelValueFromWCS, ge
 import "./LineRegionForm.scss";
 
 @observer
-export class LineRegionForm extends React.Component<{region: RegionStore; frame: FrameStore; wcsInfo: AST.FrameSet}> {
+export class LineRegionForm extends React.Component<{region: RegionStore; frame: FrameStore; wcsInfo: AST.FrameSet | null}> {
     get startPoint(): Point2D {
         const region = this.props.region;
         if (!region || region.controlPoints.length !== 2) {

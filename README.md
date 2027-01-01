@@ -105,6 +105,9 @@ Additional build steps (building WebAssembly wrappers, protocol buffer modules a
 
 To run a development build server, simply run `npm run start`.
 
+### World coordinates
+The npm package `vendor/starlink-ast-0.1.0.tgz`, the [Rust version of AST](https://github.com/Starlink/starlink-ast-rs) as WebAssembly, calculates world coordinates. `npm install` installs it, so it needs no Emscripten.
+
 ## Developer documentation
 
 Automatically generated documentation can be found at [cartavis.org/carta-frontend](https://cartavis.org/carta-frontend/).

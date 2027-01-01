@@ -86,7 +86,7 @@ describe("CatalogStore.plotImageOverlay", () => {
         expect(catalogStore.plotImageOverlay(1, {xAxis: "RA", yAxis: "DEC", system: CatalogSystemType.ICRS})).toBe(true);
 
         expect(catalogStore.getCatalogDisplayStore(1)?.plottedImageOverlaySystem).toBe(CatalogSystemType.ICRS);
-        expect(convertSpy).toHaveBeenCalledWith(1, [0, 1], [1, 2], 0, "deg", "deg", expect.objectContaining({system: CatalogSystemType.ICRS}), 0, 0, 2);
+        expect(convertSpy).toHaveBeenCalledWith(1, [0, 1], [1, 2], null, "deg", "deg", expect.objectContaining({system: CatalogSystemType.ICRS}), 0, 0, 2);
     });
 
     test("reports an overlay whose columns a re-run query no longer returns as not drawn", () => {

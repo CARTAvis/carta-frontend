@@ -31,7 +31,7 @@ WORKDIR /opt/carta
 
 COPY wasm_libs/ ./wasm_libs/
 
-# Build AST, ZFP, Zstandard and GSL
+# Build ZFP, Zstandard and GSL
 RUN bash -c 'set -e; \
     source /emsdk/emsdk_env.sh; \
     cd /opt/carta; \

@@ -14,7 +14,7 @@ import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, hasPointMoved, isWC
 import {WCSPoint2D} from "../../../../models/Point2D/Point2D";
 
 @observer
-export class PointRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet}> {
+export class PointRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet | null}> {
     private static readonly RegionPixelEps = 1.0e-3;
 
     get centerWCS(): WCSPoint2D | null {
