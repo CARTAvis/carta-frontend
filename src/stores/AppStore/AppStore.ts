@@ -427,6 +427,8 @@ export class AppStore {
 
     private appContainer: HTMLElement | null = null;
     private fileCounter = 0;
+    /** How often all images were closed, also those that were being opened */
+    private closeAllCount = 0;
     private previousConnectionStatus: ConnectionStatus;
     private canvasUpdatedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -566,19 +568,7 @@ export class AppStore {
 
         try {
             if (fileList?.length) {
-                this.setLoadingMultipleFiles(true);
-                try {
-                    for (const file of fileList) {
-                        // `loadFile` alerts the user. A file that cannot be opened keeps none of the others from opening.
-                        try {
-                            yield this.loadFile(folderSearchParam ?? "", file, "", false);
-                        } catch (err) {
-                            console.error(err);
-                        }
-                    }
-                } finally {
-                    this.setLoadingMultipleFiles(false);
-                }
+                yield this.loadFiles(fileList.map(filename => ({directory: folderSearchParam ?? "", filename})));
             } else if (this.preferenceStore.shouldAutoLaunch && !hasWorkspaceParam && !isSessionRestored) {
                 if (folderSearchParam) {
                     this.fileBrowserStore.setStartingDirectory(folderSearchParam);
@@ -1041,12 +1031,13 @@ export class AppStore {
      * @param shouldSetAsActive - Whether the loaded frame should be set as the active frame.
      * @param shouldUpdateStartingDirectory - Whether to update the starting directory in the file browser. Required for carta-python.
      * @param axes - What the axes of the file are used for, and the places on the others. Left out for the usual use.
+     * @param turn - The file before this one in a list. This one is asked for at once, but it is added, or its error shown, after that one.
      * @returns The added frame.
      *
      * @throws If there is an error loading the file.
      */
     @flow.bound
-    *loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties) {
+    *loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties, turn?: Promise<unknown>) {
         const isRestoring = this.isLoadingWorkspace;
         this.startFileLoading();
         this.openingImageCount++;
@@ -1076,7 +1067,23 @@ export class AppStore {
             const fileId = this.fileCounter++;
             // Take the AIPS beam support of a restore only while a workspace loads. Then a value that a stopped restore left does not apply to the images that the user opens.
             const hasAipsBeamSupport = (isRestoring ? this.preferenceStore.hasAipsBeamSupportForRestore : undefined) ?? this.preferenceStore.hasAipsBeamSupport;
-            const ack = yield this.backendService.loadFile(path, filename, hdu, fileId, isImageArithmetic, hasAipsBeamSupport, axes);
+            const {connectionNumber, connectionStatus} = this.backendService;
+            const {closeAllCount} = this;
+            const request = this.backendService.loadFile(path, filename, hdu, fileId, isImageArithmetic, hasAipsBeamSupport, axes);
+            if (turn) {
+                request.catch(() => {});
+                yield turn;
+                // The file before this one has ended the loading for all.
+                this.startFileLoading();
+            }
+            const ack = yield request;
+            // The backend can have closed the file while it waited for its turn.
+            if (this.backendService.connectionNumber !== connectionNumber || this.backendService.connectionStatus !== connectionStatus) {
+                throw new Error("The connection to the server was lost");
+            }
+            if (this.closeAllCount !== closeAllCount) {
+                throw new Error("The file was closed.");
+            }
             if (!this.addFrame(ack, path, isImageArithmetic, hdu, false, shouldSetAsActive, shouldUpdateStartingDirectory)) {
                 AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
             }
@@ -1107,6 +1114,28 @@ export class AppStore {
             this.openingImageCount--;
         }
     }
+
+    /**
+     * Loads several files at once, and adds them in the order of the list. The user gets an alert about a file that cannot be opened,
+     * and the others still open.
+     * @returns The added frames.
+     */
+    loadFiles = async (files: {directory: string; filename: string; hdu?: string}[]): Promise<FrameStore[]> => {
+        this.setLoadingMultipleFiles(true);
+        const loads: Promise<FrameStore | null | undefined>[] = [];
+        for (const {directory, filename, hdu} of files) {
+            const load = flowResult(this.loadFile(directory, filename, hdu ?? "", false, true, true, undefined, loads.at(-1)));
+            loads.push(
+                load.catch(err => {
+                    console.error(err);
+                    return undefined;
+                })
+            );
+        }
+        const frames = await Promise.all(loads);
+        this.setLoadingMultipleFiles(false);
+        return frames.filter(frame => !!frame);
+    };
 
     /**
      * Loads a file by HiPS data queries and adds it as a frame.
@@ -1508,6 +1537,7 @@ export class AppStore {
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
         if (this.backendService.closeFile(-1)) {
+            this.closeAllCount++;
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);

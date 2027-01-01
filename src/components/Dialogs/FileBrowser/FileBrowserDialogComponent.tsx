@@ -9,7 +9,7 @@ import {observer} from "mobx-react";
 import {DraggableDialogComponent, TaskProgressDialogComponent} from "components/Dialogs";
 import {FileInfoComponent} from "components/FileInfo/FileInfoComponent";
 import {AppToaster, ErrorToast, type SimpleTableComponentProps} from "components/Shared";
-import {AnimationMode, BrowserMode, ColormapSet, DialogId, FileFilteringType, FileInfoType, HelpType, ImageType, PreferenceKeys} from "enums";
+import {AnimationMode, BrowserMode, ColormapSet, DialogId, FileFilteringType, FileInfoType, HelpType, ImageType, PreferenceKeys, SystemType} from "enums";
 import {NONLINEAR_SPECTRAL_AXIS_MESSAGE} from "models";
 import {AppStore, FileBrowserStore, type ISelectedFile, PreferenceStore, StreamingRowSource} from "stores";
 import {type FrameStore} from "stores/Frame";
@@ -134,6 +134,9 @@ export class FileBrowserDialogComponent extends React.Component {
 
         dynamicLayoutStore.applyMatchedLayout();
 
+        if (fileBrowserStore.selectedFiles.length > 1 && fileBrowserStore.browserMode === BrowserMode.File) {
+            return this.loadSelectedImages();
+        }
         if (fileBrowserStore.selectedFiles.length > 1) {
             appStore.setLoadingMultipleFiles(true);
             for (let i = 0; i < fileBrowserStore.selectedFiles.length; i++) {
@@ -154,6 +157,28 @@ export class FileBrowserDialogComponent extends React.Component {
             }
         }
         return loadedFrames;
+    };
+
+    private loadSelectedImages = async (): Promise<FrameStore[]> => {
+        const appStore = AppStore.Instance;
+        const {fileBrowserStore} = appStore;
+        const directory = fileBrowserStore.fileList?.directory;
+        const files = fileBrowserStore.selectedFiles.flatMap(({fileInfo, hdu}) => (directory != null && fileInfo?.name ? [{directory, filename: fileInfo.name, hdu}] : []));
+        if (!files.length) {
+            return [];
+        }
+        // As `AppStore.openFile` and `appendFile`
+        if (!fileBrowserStore.isAppendingFrame || !appStore.frames.length) {
+            appStore.removeAllFrames();
+            appStore.overlaySettings.global.setSystem(SystemType.Auto);
+        } else {
+            appStore.animatorStore.stopAnimation();
+        }
+        const frames = await appStore.loadFiles(files);
+        if (frames.length) {
+            fileBrowserStore.saveStartingDirectory();
+        }
+        return frames;
     };
 
     @flow.bound private *loadExpression() {

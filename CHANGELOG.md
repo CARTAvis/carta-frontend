@@ -388,6 +388,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Changed the settings button of a widget to bring its open settings panel to the front, or to select its tab when it is docked ([#2966](https://github.com/CARTAvis/carta-frontend/issues/2966)).
 * Made the first load of CARTA faster over a slow connection: the page is sent compressed.
 * Made CARTA start faster over a slow connection.
+* Made opening several images at once faster over a slow connection: all files are asked for together.
 
 ## [6.0.1]
 * Wavelengths in m are shown in Å, µm or mm, and long intensity units are shown with superscripts, such as `×10⁻¹⁷ erg/s/cm²/Å/spaxel`.
