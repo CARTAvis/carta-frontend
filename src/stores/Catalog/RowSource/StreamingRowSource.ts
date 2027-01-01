@@ -121,7 +121,8 @@ export class StreamingRowSource implements CatalogRowSource {
 
     @action fetchColumns(filters: CatalogRowFilters, columnIndices: number[]): CARTA.CatalogFilterRequest {
         this.mode = CatalogUpdateMode.TableUpdate;
-        this.isFetchingColumns = true;
+        // Without a row, such as just after a filter, these are the first rows, not more columns of those that are here.
+        this.isFetchingColumns = this.loadedRowCount > 0;
         return this.applyFilters(filters, columnIndices);
     }
 

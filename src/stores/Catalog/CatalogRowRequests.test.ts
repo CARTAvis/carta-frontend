@@ -269,6 +269,20 @@ describe("file catalog rows", () => {
         expect(tableOf(profileStore)).toMatchObject({visibleRows: 50, loadedRows: 50, filteredRows: 200});
     });
 
+    test("changing another column before the rows are here still reads the first ones", () => {
+        const profileStore = openFileCatalog();
+        profileStore.setColumnFilter("> 1", "FLUX");
+        CatalogStore.Instance.requestFilteredRows(CATALOG_FILE_ID);
+        respond(20);
+        const displayStore = CatalogStore.Instance.getCatalogDisplayStore(CATALOG_FILE_ID)!;
+        displayStore.setColumnDisplayed("FLUX", false);
+        displayStore.setColumnDisplayed("MAG", true);
+
+        expect(sent[2].payload).toMatchObject({columnIndices: [0, 1, 3], subsetDataSize: 50});
+        respond();
+        expect(tableOf(profileStore)).toMatchObject({visibleRows: 50, loadedRows: 50, filteredRows: 200, isLoading: false, columns: {RA: "0-49", DEC: "0-49", MAG: "0-49"}});
+    });
+
     test("resetting asks for the first rows with nothing applied", () => {
         const profileStore = openFileCatalog();
         profileStore.setColumnFilter("> 1", "FLUX");
