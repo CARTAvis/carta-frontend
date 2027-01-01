@@ -263,19 +263,6 @@ function capitalized(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/**
- * Brings a workspace back into the running session, one named stage at a time.
- *
- * Restoring is not a single step: images have to exist before catalogs can be attached to them, a
- * catalog's rows have to match its saved query before its overlay is drawn, and the widgets and
- * plots showing a catalog can only be bound once it is loaded. Running the stages in a fixed order
- * makes what a restored session looks like a property of the workspace, rather than of which store
- * happened to be ready first.
- *
- * The restorer owns the order and the loading. What each piece of state means stays with whoever
- * owns it: a frame's own config stores, a catalog's profile store for its table and query, and its
- * display store for how it is drawn.
- */
 /** What a workspace saves of an image in its pixels, its channels, its coordinates or its unit */
 const PLACE_FIELDS = [
     "center",
@@ -304,6 +291,19 @@ const PLACE_FIELDS = [
 const RANGE_FIELDS = ["scaleMin", "scaleMax", "selectedPercentile", "clipRule", "clipRegionId", "useCubeHistogram", "useCubeHistogramContours"];
 const PLOT_PLACE_FIELDS = ["minX", "maxX", "minY", "maxY", "pixelBounds", "ranges", "channelRange", "channelUnit", "fitting"];
 
+/**
+ * Brings a workspace back into the running session, one named stage at a time.
+ *
+ * Restoring is not a single step: images have to exist before catalogs can be attached to them, a
+ * catalog's rows have to match its saved query before its overlay is drawn, and the widgets and
+ * plots showing a catalog can only be bound once it is loaded. Running the stages in a fixed order
+ * makes what a restored session looks like a property of the workspace, rather than of which store
+ * happened to be ready first.
+ *
+ * The restorer owns the order and the loading. What each piece of state means stays with whoever
+ * owns it: a frame's own config stores, a catalog's profile store for its table and query, and its
+ * display store for how it is drawn.
+ */
 export class WorkspaceRestorer implements WorkspaceIdReader {
     /**
      * The number of workspace loads that have started. A later load uses it to take over from an
