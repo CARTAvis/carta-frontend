@@ -125,7 +125,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
             return;
         }
         const {axis, length} = slider;
-        const index = frame.chosen.pixels.axisPositions.get(axis) ?? 0;
+        const index = frame.chosenPixels.axisPositions.get(axis) ?? 0;
         const places = {first: 0, last: length - 1, next: (index + 1) % length, prev: (index - 1 + length) % length};
         void AppStore.Instance.goToAxisPosition(frame, axis, places[target]);
     }
@@ -491,7 +491,7 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
 
         // The other axes that are neither shown nor stepped through, such as energy
         const fixedAxisSliders = (activeFrame?.sliderAxes ?? []).map(({axis, name, length}) => {
-            const index = activeFrame?.chosen.pixels.axisPositions.get(axis) ?? 0;
+            const index = activeFrame?.chosenPixels.axisPositions.get(axis) ?? 0;
             const description = activeFrame?.axesWithPlaces.get(axis);
             const onChange = (value: number) => activeFrame && appStore.goToAxisPosition(activeFrame, axis, this.wrapIndex(value, length));
             return (

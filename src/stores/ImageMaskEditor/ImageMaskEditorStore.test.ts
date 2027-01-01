@@ -1,28 +1,27 @@
 import {rs} from "@rstest/core";
-import {makeAutoObservable, runInAction} from "mobx";
+import {action, makeAutoObservable, observable, runInAction} from "mobx";
 import type {AppStore} from "stores";
 
 import {AppToaster} from "components/Shared";
 import type {FrameStore, ImageMask} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 
 import {ImageMaskEditorStore} from "./ImageMaskEditorStore";
 
 function createFrame(fileId: number) {
-    return makeAutoObservable(
-        {
-            frameInfo: {fileId},
-            chosen: {channel: 0, stokes: 0},
-            stokesNumbers: [0, 1, 14],
-            masks: [] as readonly ImageMask[],
-            maskOf(stokes: number) {
-                return this.masks.find(mask => mask.stokes === stokes);
+    const frame = withPlanes(
+        observable(
+            {
+                frameInfo: {fileId},
+                stokesNumbers: [0, 1, 14],
+                maskOf: (stokes: number): ImageMask | undefined => frame.chosen.pixels.masks.find(mask => mask.stokes === stokes),
+                setStokesByIndex: action((index: number) => (frame.chosen = {...frame.chosen, stokes: frame.stokesNumbers[index]}))
             },
-            setStokesByIndex(index: number) {
-                this.chosen = {...this.chosen, stokes: this.stokesNumbers[index]};
-            }
-        },
-        {maskOf: false}
+            {},
+            {deep: false}
+        )
     );
+    return frame;
 }
 
 describe("ImageMaskEditorStore", () => {
@@ -37,7 +36,7 @@ describe("ImageMaskEditorStore", () => {
     beforeEach(() => {
         frames = [createFrame(0), createFrame(1)];
         session = makeAutoObservable({activeFrame: frames[0]}, {}, {deep: false});
-        applyMasks = rs.fn(async (frame: ReturnType<typeof createFrame>, masks: ImageMask[]) => runInAction(() => (frame.masks = masks)));
+        applyMasks = rs.fn(async (frame: ReturnType<typeof createFrame>, masks: ImageMask[]) => frame.pixelChanges.choose({masks}));
         const appStore = {
             get activeFrame() {
                 return session.activeFrame;
@@ -56,7 +55,7 @@ describe("ImageMaskEditorStore", () => {
     });
 
     test("shows the mask of the active image and of the polarization that it shows", () => {
-        runInAction(() => (frames[1].masks = [{stokes: 1, min: 0.5, isInsideHidden: true}]));
+        frames[1].pixelChanges.choose({masks: [{stokes: 1, min: 0.5, isInsideHidden: true}]});
         expect([editor.min, editor.isInsideHidden, editor.problem]).toEqual(["", false, "Enter at least one limit"]);
         runInAction(() => (session.activeFrame = frames[1]));
         expect(editor.min).toBe("");
@@ -66,7 +65,7 @@ describe("ImageMaskEditorStore", () => {
 
     test("replaces and removes only the mask of the chosen polarization", async () => {
         const other: ImageMask = {stokes: 14, max: 3, isInsideHidden: true};
-        runInAction(() => (frames[0].masks = [other]));
+        frames[0].pixelChanges.choose({masks: [other]});
         editor.setMin("1e-3");
         await editor.apply();
         const mask = {stokes: 0, min: 0.001, max: undefined, isInsideHidden: false};
@@ -91,10 +90,15 @@ describe("ImageMaskEditorStore", () => {
     test("keeps the text when the backend refuses it, and says why", async () => {
         rs.spyOn(console, "error").mockImplementation(() => {});
         const show = rs.spyOn(AppToaster, "show").mockReturnValue("");
-        applyMasks.mockRejectedValue(new Error("no memory"));
+        applyMasks.mockImplementation(async (frame: ReturnType<typeof createFrame>, masks: ImageMask[]) => {
+            frame.pixelChanges.choose({masks});
+            await Promise.resolve();
+            frame.pixelChanges.choose({masks: []});
+            throw new Error("no memory");
+        });
         editor.setMin("2");
         await editor.apply();
-        expect([editor.min, editor.isApplying]).toEqual(["2", false]);
+        expect([editor.min, editor.isApplying, editor.mask]).toEqual(["2", false, undefined]);
         expect(show).toHaveBeenCalledWith(expect.objectContaining({message: "The mask could not be applied: no memory"}));
     });
 

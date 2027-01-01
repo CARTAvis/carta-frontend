@@ -51,7 +51,8 @@ function createFrame(fileId: number, overrides: Record<string, any> = {}) {
         vectorOverlayConfig: {toConfig: rs.fn(() => undefined), toUnappliedConfig: rs.fn(() => undefined)},
         ...overrides
     };
-    return withPlanes(frame, {channel: 3, stokes: 1});
+    const fake = withPlanes(frame, {channel: 3, stokes: 1});
+    return Object.defineProperty(fake, "isMasked", {get: () => fake.chosen.pixels.masks.length > 0});
 }
 
 /** What the snapshotter reads off a loaded catalog. */
@@ -954,7 +955,7 @@ describe("WorkspaceSnapshotter", () => {
         test("saves the masks of an image, and those of a moment image that was made with others", () => {
             const {appStore, frame} = createSession();
             const [old, now] = [[{stokes: 0, max: 5, isInsideHidden: true}], [{stokes: 0, min: 0.5, isInsideHidden: false}]];
-            Object.assign(frame, {masks: now});
+            (frame as FrameStore).pixelChanges.choose({masks: now});
             appStore.frames.push(
                 createMomentImage(3, {...momentRequestOf(frame, -1), masks: old}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
                 createMomentImage(4, {...momentRequestOf(frame, -1), masks: []}, CARTA.Moment.MAX_OF_THE_SPECTRUM) as never,
@@ -1120,7 +1121,7 @@ describe("WorkspaceSnapshotter", () => {
             const {appStore} = createSession();
             const description = {axes: [8, 8, 4, 5].map(length => ({length})), selectedAxes: {y: 1, channel: 2}};
             const moment = createMomentImage(10, momentRequestOf(createFrame(8), RegionId.IMAGE), CARTA.Moment.MAX_OF_THE_SPECTRUM);
-            withPlanes(Object.assign(moment, {masks: []}), {description, axisPositions: new Map([[3, 2]])});
+            withPlanes(moment, {description, axisPositions: new Map([[3, 2]])});
             WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 11);
             const fitting = {type: "fitting", source: moment, regionId: -1, initialValues: [], fixedParams: [], offset: 0, solver: 0, masks: [], axisPositions: new Map([[3, 2]])};
             const residual = createFrame(11, {frameInfo: {fileId: 11, directory: "", hdu: "", fileInfo: {name: "residual.fits"}, generated: true}, generation: {request: fitting, fittingImage: "residual"}});

@@ -10,7 +10,7 @@ import {closedSchema} from "utilities/schema/closedSchema";
 
 import {TelemetryService} from "../../../services";
 import {AppStore, PreferenceStore, PV_DEFAULT_WIDTH} from "../..";
-import {type ImageMask, type RegionStore} from "../../Frame";
+import {type RegionStore} from "../../Frame";
 import {withPlanes} from "../../Frame/ImagePixels/planes.fixture";
 import {ACTIVE_FILE_ID} from "../RegionWidgetStore/RegionWidgetStore";
 
@@ -225,8 +225,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
                 regionSet: {focusedRegion: undefined, regions: [region]},
                 resetPvRequestState: rs.fn(),
                 setIsRequestingPV: rs.fn(),
-                stokesNumbers: [0],
-                masks: [] as ImageMask[]
+                stokesNumbers: [0]
             },
             {description: {axes: [{length: 9}, {length: 9}, {length: 5}], selectedAxes: {x: 0, y: 1}}}
         );
@@ -507,14 +506,12 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         const frame = appStore.activeFrame;
         const ids = {imageIdOf: () => 1};
         const pixels = {masks: [{stokes: 0, min: 2, max: undefined, isInsideHidden: false}], axisPositions: new Map([[2, 3]])};
-        frame.masks = pixels.masks;
         frame.pixelChanges.choose(pixels);
         frame.pixelChanges.confirm(pixels);
         await store.requestPV(true, "pv-generator-0");
         // The cube is saved with the same, so the request does not repeat them.
         expect(store.toWorkspaceConfig(ids).preview?.request).not.toHaveProperty("masks");
 
-        frame.masks = [];
         const others = {masks: [], axisPositions: new Map([[2, 0]])};
         frame.pixelChanges.choose(others);
         frame.pixelChanges.confirm(others);

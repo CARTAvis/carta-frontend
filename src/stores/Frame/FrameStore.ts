@@ -760,8 +760,18 @@ export class FrameStore {
         return this.requiredUnit && FormatIntensityUnit(this.requiredUnit);
     }
 
+    /** The Stokes of `chosen`. What reads only this does not run again for another channel. */
+    @computed get chosenStokes(): number {
+        return this.chosen.stokes;
+    }
+
+    /** The pixels of `chosen`, for the same reason */
+    @computed get chosenPixels(): Pixels {
+        return this.chosen.pixels;
+    }
+
     @computed get isMasked(): boolean {
-        return this.masks.length > 0;
+        return this.chosenPixels.masks.length > 0;
     }
 
     /** The numbers of the polarizations, in the order of `polarizationInfo`: the index in the file, or the type of a computed polarization. */
@@ -780,34 +790,12 @@ export class FrameStore {
     }
 
     maskOf(stokes: number): ImageMask | undefined {
-        return this.masks.find(mask => mask.stokes === stokes);
-    }
-
-    /** How many changes of the masks wait or are on their way */
-    @observable private maskChangeCount = 0;
-
-    get isChangingMasks(): boolean {
-        return this.maskChangeCount > 0;
-    }
-
-    @action noteMaskChange(isBeginning: boolean) {
-        this.maskChangeCount += isBeginning ? 1 : -1;
-    }
-
-    /** Only keeps the masks. `AppStore.applyMasks` tells the backend, too. */
-    @action setMasks = (masks: readonly ImageMask[]) => {
-        this.pixelChanges.choose({masks});
-        this.pixelChanges.confirm({masks});
-    };
-
-    /** The masks that the backend has for the image */
-    get masks(): readonly ImageMask[] {
-        return this.backendPixels.masks;
+        return this.chosenPixels.masks.find(mask => mask.stokes === stokes);
     }
 
     /** Whether the backend does not have the chosen pixels yet. */
     @computed get isChangingPixels(): boolean {
-        return this.chosen.pixels !== this.backendPixels;
+        return this.chosenPixels !== this.backendPixels;
     }
 
     /** The axes with more than one place that the image neither shows nor steps through, such as time. `AppStore.setAxisPositions` goes to other places. */
@@ -818,7 +806,7 @@ export class FrameStore {
     /** What the axes are used for, with the chosen places, to open the image again. Undefined if the backend does not say it. */
     get axesSelection(): CARTA.ImageAxesSelection.$Properties | undefined {
         const selected = this.imageDescription?.selectedAxes;
-        return selected ? {...selected, positions: axisPositionMessagesOf(this.chosen.pixels.axisPositions)} : undefined;
+        return selected ? {...selected, positions: axisPositionMessagesOf(this.chosenPixels.axisPositions)} : undefined;
     }
 
     /** Whether the beams belong to channels. Each channel of the channel map then shows its own. */
@@ -910,7 +898,7 @@ export class FrameStore {
     };
 
     @computed get beamAllChannels(): CARTA.Beam.$Properties[] {
-        return this.getBeamsForStokes(this.chosen.stokes);
+        return this.getBeamsForStokes(this.chosenStokes);
     }
 
     /** Returns the beam of each channel. Its axes are NaN in a channel without a beam. */
@@ -1413,7 +1401,7 @@ export class FrameStore {
 
     /** The place on the time axis that the user chose, or undefined without a time axis. */
     get requiredTimeIndex(): number | undefined {
-        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.chosen.channel : this.chosen.pixels.axisPositions.get(this.timeAxis.axis));
+        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.chosen.channel : this.chosenPixels.axisPositions.get(this.timeAxis.axis));
     }
 
     get dirXLabel(): string {
@@ -1891,7 +1879,7 @@ export class FrameStore {
     }
 
     @computed get requiredPolarizationIndex(): number {
-        return this.polarizationIndexOf(this.chosen.stokes);
+        return this.polarizationIndexOf(this.chosenStokes);
     }
 
     /** Returns the index of a Stokes in the list of polarizations, where the computed ones come after the stored ones. */
@@ -1931,7 +1919,7 @@ export class FrameStore {
 
     /** The Stokes on the screen, or the chosen one until the first plane arrives */
     @computed get shownStokes(): number {
-        return this.shown?.stokes ?? this.chosen.stokes;
+        return this.shown?.stokes ?? this.chosenStokes;
     }
 
     /** Whether the plane that was chosen last is on the screen: its channel, its Stokes and its places on the other axes. It is there too if it could not be read. */
@@ -1948,11 +1936,6 @@ export class FrameStore {
     /** Whether the plane that was chosen last still has to be asked for. `PlaneRequests` does it. */
     get isPlaneDue(): boolean {
         return this.chosen.channel !== this.requested.channel || this.chosen.stokes !== this.requested.stokes;
-    }
-
-    /** The image has another mask, or its file can have changed. The shown plane has to arrive again. */
-    @action expectNewPixels() {
-        this.pixelChanges.forgetFile();
     }
 
     /** The rest frequency of the file in Hz, or NaN if it has none, such as in a cube of velocities. */

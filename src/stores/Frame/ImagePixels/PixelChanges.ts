@@ -1,17 +1,19 @@
-import type {CARTA} from "carta-protobuf";
+import {isEqual} from "lodash";
 import {action, makeObservable, runInAction} from "mobx";
 
-import type {AxisPositions} from "../AxisPlaces/axisPositions";
 import type {FrameStore} from "../FrameStore";
 
 import {type Pixels, PixelsOfImage, type PixelState} from "./imagePixels";
 
+/** The masks or the places. Each has its own message, so each changes on its own. */
+type Part = keyof PixelState;
+
 /** What `PixelChanges.send` needs from the session */
-interface PixelMover {
-    /** Tells the backend the places on the axes that change. */
-    send: (positions: AxisPositions) => Promise<CARTA.SetAxisPositionsAck.$Properties>;
+interface PixelSender<K extends Part, T> {
+    /** Tells the backend the new masks or places. The second argument has those that it has now. */
+    send: (wanted: PixelState[K], current: PixelState[K]) => Promise<T>;
     /** Shows the image with the pixels that the backend has now. */
-    show: (answer: CARTA.SetAxisPositionsAck.$Properties) => void;
+    show: (answer: T) => void;
     /** Whether the backend has the image. After a lost connection, the image is opened again with the pixels that the user chose. */
     isAvailable: () => boolean;
 }
@@ -19,7 +21,7 @@ interface PixelMover {
 /** Changes the pixels of an image: what the user chose, what the backend was told, and what it has. */
 export class PixelChanges {
     private ofFile: PixelsOfImage;
-    private sending: Promise<void> | undefined;
+    private readonly sending = new Map<Part, Promise<void>>();
 
     constructor(private readonly frame: FrameStore) {
         this.ofFile = new PixelsOfImage(frame);
@@ -29,6 +31,12 @@ export class PixelChanges {
     /** Returns these pixels of the file as it is now. */
     of(state: PixelState): Pixels {
         return this.ofFile.of(state);
+    }
+
+    /** Whether the backend does not have the chosen masks or places yet. */
+    isDue(part: Part): boolean {
+        const {chosen, backendPixels} = this.frame;
+        return !isEqual(chosen.pixels[part], backendPixels[part]);
     }
 
     /** Notes what the user chose. `send` tells the backend. */
@@ -44,8 +52,8 @@ export class PixelChanges {
         this.frame.backendPixels = this.of({...backendPixels, ...change});
     }
 
-    /** The file can be another one now. So all pixels are others, and the shown plane has to arrive again. */
-    @action forgetFile() {
+    /** Makes all pixels others, because the file can be another one now, or because what came last can be of others. The shown plane has to arrive again. */
+    @action renew() {
         const {frame} = this;
         this.ofFile = new PixelsOfImage(frame);
         frame.backendPixels = this.of(frame.backendPixels);
@@ -54,17 +62,17 @@ export class PixelChanges {
     }
 
     /**
-     * Brings the backend to the chosen pixels. Only one request runs at a time. What is chosen meanwhile waits, and only the last choice
-     * is sent.
+     * Brings the backend to the chosen masks or places. Only one request for them runs at a time. What is chosen meanwhile waits, and
+     * only the last choice is sent.
      *
      * @returns a promise that ends when the backend has the last choice. It fails with the error of the backend, and then the image goes
-     * back to the pixels that the backend has.
+     * back to what the backend has.
      */
-    send(mover: PixelMover): Promise<void> {
-        if (!this.sending && this.frame.isChangingPixels && mover.isAvailable()) {
-            this.sending = this.sendUntilThere(mover);
+    send<K extends Part, T>(part: K, sender: PixelSender<K, T>): Promise<void> {
+        if (!this.sending.has(part) && this.isDue(part) && sender.isAvailable()) {
+            this.sending.set(part, this.sendUntilThere(part, sender));
         }
-        return this.sending ?? Promise.resolve();
+        return this.sending.get(part) ?? Promise.resolve();
     }
 
     private request(change: Partial<PixelState>) {
@@ -72,17 +80,21 @@ export class PixelChanges {
         this.frame.requested = {...requested, pixels: this.of({...requested.pixels, ...change})};
     }
 
-    private async sendUntilThere({send, show, isAvailable}: PixelMover): Promise<void> {
+    private async sendUntilThere<K extends Part, T>(part: K, {send, show, isAvailable}: PixelSender<K, T>): Promise<void> {
         const {frame} = this;
         try {
-            while (frame.isChangingPixels && isAvailable()) {
-                const {axisPositions} = frame.chosen.pixels;
-                runInAction(() => this.request({axisPositions}));
+            while (this.isDue(part) && isAvailable()) {
+                const wanted = frame.chosen.pixels[part];
                 try {
-                    const answer = await send(new Map([...axisPositions].filter(([axis, index]) => frame.backendPixels.axisPositions.get(axis) !== index)));
+                    const answer = await runInAction(() => {
+                        const sent = send(wanted, frame.backendPixels[part]);
+                        // What sees this can send a request for the new pixels, so it comes after the message.
+                        this.request({[part]: wanted});
+                        return sent;
+                    });
                     // In one step, so that nothing asks for the new pixels before `show` does
                     runInAction(() => {
-                        this.confirm({axisPositions});
+                        this.confirm({[part]: wanted});
                         if (isAvailable()) {
                             show(answer);
                         }
@@ -91,11 +103,12 @@ export class PixelChanges {
                     if (!isAvailable()) {
                         return;
                     }
-                    const isLast = frame.chosen.pixels === this.of({...frame.chosen.pixels, axisPositions});
+                    const isLast = isEqual(frame.chosen.pixels[part], wanted);
+                    const current = {[part]: frame.backendPixels[part]};
                     runInAction(() => {
-                        this.request(frame.backendPixels);
+                        this.request(current);
                         if (isLast) {
-                            this.choose(frame.backendPixels);
+                            this.choose(current);
                         }
                     });
                     if (isLast) {
@@ -104,7 +117,7 @@ export class PixelChanges {
                 }
             }
         } finally {
-            this.sending = undefined;
+            this.sending.delete(part);
         }
     }
 }

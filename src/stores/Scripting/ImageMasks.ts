@@ -35,13 +35,15 @@ function stokesOf(frame: FrameStore, polarization: number | null | undefined): n
     return frame.stokesNumbers[index];
 }
 
-export function masksOf(frame: FrameStore): MaskState[] {
-    return frame.masks.map(mask => stateOf(frame, mask));
+/** Returns masks as scripts read them. The default is what a calculation gets if it is sent now. */
+export function masksOf(frame: FrameStore, masks = frame.requested.pixels.masks): MaskState[] {
+    return masks.map(mask => stateOf(frame, mask));
 }
 
 /** @throws A `ScriptingError` when the image is not open. */
 export function getMasks(appStore: AppStore, fileId: number): MaskState[] {
-    return masksOf(imageOf(appStore, fileId));
+    const frame = imageOf(appStore, fileId);
+    return masksOf(frame, frame.chosen.pixels.masks);
 }
 
 /**

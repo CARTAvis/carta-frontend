@@ -260,7 +260,8 @@ export class ImageFittingJob extends ScriptingJob {
                 runInAction(() => (this.fitProgress = Math.min(Math.max(progress.progress ?? 0, 0), 1)));
             }
         });
-        const pixels = {masks: frame.masks, axisPositions: frame.requested.pixels.axisPositions};
+        const {masks, axisPositions} = frame.requested.pixels;
+        const pixels = {masks, axisPositions};
         this.axisIndices = axisIndicesOf(frame);
         this.masks = masksOf(frame);
         let ack: CARTA.FittingCalculationAck.$Properties;

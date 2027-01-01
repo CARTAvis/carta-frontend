@@ -252,13 +252,11 @@ describe("AnimatorComponent", () => {
                 [2, time],
                 [3, energy]
             ]),
-            chosen: {
-                pixels: {
-                    axisPositions: new Map([
-                        [2, 0],
-                        [3, 1]
-                    ])
-                }
+            chosenPixels: {
+                axisPositions: new Map([
+                    [2, 0],
+                    [3, 1]
+                ])
             }
         };
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({

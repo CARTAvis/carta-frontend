@@ -41,7 +41,7 @@ export class ImageMaskEditorStore {
 
     /** The polarization that the user chose, or the one that the image shows */
     @computed get stokes(): number {
-        return this.selectedStokes ?? this.frame?.chosen.stokes ?? 0;
+        return this.selectedStokes ?? this.frame?.chosenStokes ?? 0;
     }
 
     @computed get mask(): ImageMask | undefined {
@@ -142,7 +142,7 @@ export class ImageMaskEditorStore {
         imageViewConfigStore.setSettingsTab(ImageViewSettingsPanelTabs.MASK);
         widgetsStore.createFloatingSettingsWidget("Image View", "image-view", "image-view");
         this.selectImage(frame.frameInfo.fileId);
-        const {masks} = frame;
+        const {masks} = frame.chosen.pixels;
         if (masks.length && !frame.maskOf(frame.chosen.stokes)) {
             this.selectedStokes = masks[0].stokes;
         }
@@ -157,13 +157,13 @@ export class ImageMaskEditorStore {
 
     /** Replaces the mask of the chosen polarization, and keeps the others. */
     private async send(masks: ImageMask[]): Promise<void> {
-        const {frame, stokes} = this;
+        const {frame, stokes, min, max, isInsideHidden} = this;
         if (!frame || this.isApplying) {
             return;
         }
         runInAction(() => (this.isApplying = true));
         try {
-            const others = frame.masks.filter(mask => mask.stokes !== stokes);
+            const others = frame.chosen.pixels.masks.filter(mask => mask.stokes !== stokes);
             await this.appStore.applyMasks(
                 frame,
                 [...others, ...masks].sort((a, b) => a.stokes - b.stokes)
@@ -171,6 +171,10 @@ export class ImageMaskEditorStore {
         } catch (err) {
             console.error(err);
             AppToaster.show(ErrorToast(`The mask could not be applied: ${err instanceof Error ? err.message : err}`));
+            // The image is back at its last mask. The input stays, so that the user can correct it.
+            if (this.frame === frame && this.stokes === stokes) {
+                runInAction(() => Object.assign(this, {min, max, isInsideHidden}));
+            }
         } finally {
             runInAction(() => (this.isApplying = false));
         }

@@ -158,7 +158,8 @@ describe("AppStore with a simulated backend", () => {
             tiles: appStore.tileService.remainingTiles > 0,
             plane: !frame.isChosenPlaneShown,
             "clip rule": frame.renderConfig.isClipRulePending,
-            time: frame.isChangingPixels,
+            time: frame.pixelChanges.isDue("axisPositions"),
+            mask: frame.pixelChanges.isDue("masks"),
             restore: appStore.sessionRestore.isRunning,
             animation: appStore.animatorStore.isAnimationActive
         }).flatMap(([name, isWaiting]) => (isWaiting ? [name] : []));
@@ -199,7 +200,7 @@ describe("AppStore with a simulated backend", () => {
             channel: frame.chosen.channel,
             stokes: frame.chosen.stokes,
             time: frame.chosen.pixels.axisPositions.get(TIME_AXIS) ?? 0,
-            masks: frame.masks,
+            masks: frame.chosen.pixels.masks,
             center: frame.center,
             zoomLevel: frame.zoomLevel,
             cursor,

@@ -2,6 +2,7 @@ import {rs} from "@rstest/core";
 import type {AppStore} from "stores";
 
 import type {ImageMask} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 
 import "stores";
 
@@ -12,10 +13,12 @@ describe("masks of scripts", () => {
     let appStore: any;
 
     beforeEach(() => {
-        frame = {frameInfo: {fileId: 3}, chosen: {channel: 0, stokes: 0}, polarizations: [1, 2, 14], stokesNumbers: [0, 1, 14], masks: []};
-        appStore = {frames: [frame], isLoadingWorkspace: false, applyMasks: rs.fn(async (_frame: unknown, change: (masks: ImageMask[]) => ImageMask[]) => (frame.masks = change(frame.masks)))} satisfies Partial<
-            Record<keyof AppStore, unknown>
-        >;
+        frame = withPlanes({frameInfo: {fileId: 3}, polarizations: [1, 2, 14], stokesNumbers: [0, 1, 14]});
+        appStore = {
+            frames: [frame],
+            isLoadingWorkspace: false,
+            applyMasks: rs.fn(async (_frame: unknown, change: (masks: ImageMask[]) => ImageMask[]) => frame.pixelChanges.choose({masks: change(frame.chosen.pixels.masks)}))
+        } satisfies Partial<Record<keyof AppStore, unknown>>;
     });
 
     test("are set for one polarization, or the shown one, and removed again", async () => {
@@ -26,9 +29,9 @@ describe("masks of scripts", () => {
         expect(await setMask(appStore, 3, 1, null)).toEqual([polarized]);
         expect(getMasks(appStore, 3)).toEqual([polarized]);
         // The same list, so that nothing is sent
-        const {masks} = frame;
+        const {masks} = frame.chosen.pixels;
         await setMask(appStore, 3, 2, null);
-        expect(frame.masks).toBe(masks);
+        expect(frame.chosen.pixels.masks).toBe(masks);
     });
 
     test("have no polarization for an image without that axis", async () => {

@@ -7,6 +7,7 @@ import {runInAction} from "mobx";
 import {ConnectionStatus, ImageType, IsoTimePrecision, Polarizations, RegionId, RelativeTimeReference, RelativeTimeUnit, TimeScale, TimeZoneMode} from "enums";
 import {BackendService, RequestError} from "services";
 import {AppStore, PhotometryStore, TimeSeriesStore} from "stores";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {PhotometryMethod, withoutJanskyPrefix} from "stores/Photometry/measurement";
 import {PhotometrySource} from "stores/Photometry/PhotometrySource";
 import {BelowLimitStyle, LightCurveScale, LightCurveTimeFormat, LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
@@ -44,10 +45,10 @@ const MakeFrame = (
     obsTimeMjdUtc: mjd,
     timeAxis: times && {axis: 3, isChannelAxis, unit: "d", times: times.map(value => ({value, mjdUtc: mjd + value}))},
     requiredTimeIndex: times && 0,
-    chosen: {
-        channel: 5,
-        stokes: 0,
-        pixels: {
+    ...withPlanes(
+        {},
+        {
+            channel: 5,
             axisPositions: new Map(
                 times && !isChannelAxis
                     ? [
@@ -57,8 +58,7 @@ const MakeFrame = (
                     : []
             )
         }
-    },
-    masks: [],
+    ),
     hasStokes: polarizations.length > 0,
     polarizations,
     requiredPolarization: polarizations[0],

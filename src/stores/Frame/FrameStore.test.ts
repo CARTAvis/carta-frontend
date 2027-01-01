@@ -172,7 +172,7 @@ describe("FrameStore", () => {
         runInAction(() => (frame.cursorInfo = {posImageSpace} as any));
         frame.setCursorValue({x: 128, y: 128}, plane, 1);
         expect(frame.isCursorValueCurrent).toBe(isCurrent);
-        frame.expectNewPixels();
+        frame.pixelChanges.renew();
         expect(frame.isCursorValueCurrent).toBe(false);
     });
 
@@ -2647,7 +2647,7 @@ describe("FrameStore.show", () => {
     test("waits for the same plane again when the file can have changed", () => {
         const frame = createFrame();
         frame.show({channel: 0, stokes: 0, histogram});
-        frame.expectNewPixels();
+        frame.pixelChanges.renew();
         expect([frame.isChosenPlaneShown, frame.shown?.histogram]).toEqual([false, histogram]);
         frame.show({channel: 0, stokes: 0, histogram});
         expect(frame.isChosenPlaneShown).toBe(true);

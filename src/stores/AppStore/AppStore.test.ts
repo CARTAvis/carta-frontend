@@ -1853,10 +1853,6 @@ describe("AppStore after a reconnect", () => {
                 contourStores: new Map([[1, {expectNew: rs.fn()}]]),
                 vectorOverlayStore: {expectNew: rs.fn()},
                 mapLines: {expectNew: rs.fn()},
-                setMasks(this: FrameStore, masks: ImageMask[]) {
-                    this.pixelChanges.choose({masks});
-                    this.pixelChanges.confirm({masks});
-                },
                 ...properties
             });
         let setImageMask: MockInstance<typeof backendService.setImageMask>;
@@ -1881,7 +1877,7 @@ describe("AppStore after a reconnect", () => {
             await applied;
 
             expect(setImageMask).toHaveBeenCalledWith(0, [{stokes: {index: 0}, min: 0.5, isInsideHidden: false}]);
-            expect(frame.masks).toEqual([mask]);
+            expect(frame.backendPixels.masks).toEqual([mask]);
             // What was asked for after the mask still comes.
             expect(forgetTiles).toHaveBeenCalledWith(0, 7);
             expect(appStore.regionAnalyses.forgetPixelResults).toHaveBeenCalledWith(frame);
@@ -1890,12 +1886,14 @@ describe("AppStore after a reconnect", () => {
             expect(requestTiles.mock.calls.map(([, , isNewPlane]) => !!isNewPlane)).toEqual([!isPlaneShown]);
         });
 
-        test("an image keeps its mask when the backend refuses the new one", async () => {
+        test("an image has a new mask at once, and goes back to its own one when the backend refuses it", async () => {
             const frame = createMaskedFrame();
             openImages(frame);
             setImageMask.mockRejectedValue(new Error("no memory"));
-            await expect(appStore.applyMasks(frame, [mask])).rejects.toThrow("no memory");
-            expect([frame.masks, forgetTiles.mock.calls]).toEqual([[], []]);
+            const applied = appStore.applyMasks(frame, [mask]);
+            expect([frame.isMasked, frame.chosen.pixels.masks, frame.backendPixels.masks]).toEqual([true, [mask], []]);
+            await expect(applied).rejects.toThrow("no memory");
+            expect([frame.isMasked, frame.chosen.pixels.masks, forgetTiles.mock.calls]).toEqual([false, [], []]);
         });
 
         test("two changes at the same time come one after the other, and keep each other", async () => {
@@ -1905,16 +1903,15 @@ describe("AppStore after a reconnect", () => {
             const add = (added: typeof mask) => appStore.applyMasks(frame, masks => [...masks, added]);
             const changes = [add(mask), add(other)];
             await Promise.all(changes);
-            expect(frame.masks).toEqual([mask, other]);
+            expect(frame.backendPixels.masks).toEqual([mask, other]);
             expect(setImageMask.mock.calls.map(([, ranges]) => ranges.length)).toEqual([1, 2]);
 
             // One that fails does not hold up the next one.
             setImageMask.mockRejectedValueOnce(new Error("no memory"));
             const failing = appStore.applyMasks(frame, []);
             const last = appStore.applyMasks(frame, [other]);
-            await expect(failing).rejects.toThrow("no memory");
-            await last;
-            expect(frame.masks).toEqual([other]);
+            await Promise.all([failing, last]);
+            expect(frame.backendPixels.masks).toEqual([other]);
         });
 
         test("a mask waits until the backend has the image again", async () => {
@@ -1930,7 +1927,8 @@ describe("AppStore after a reconnect", () => {
             expect(setImageMask).not.toHaveBeenCalled();
             isOpened.resolve({fileId: 0, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}});
             await Promise.all([restored, applied]);
-            expect(setImageMask.mock.calls.map(([, ranges]) => ranges[0].min)).toEqual([0.25, 0.5]);
+            expect(setImageMask.mock.calls.map(([, ranges]) => ranges[0].min)).toEqual([0.5]);
+            expect(frame.isChangingPixels).toBe(false);
         });
 
         test("a moment of an earlier mask is made with it, and the image gets its own mask back", async () => {

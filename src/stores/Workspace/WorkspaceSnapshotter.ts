@@ -267,7 +267,7 @@ export class WorkspaceSnapshotter {
                     closed: true,
                     aipsBeamSupport: frame.hasAipsBeamSupport,
                     contents: imageContentsOf(frame),
-                    ...(frame.masks?.length ? {masks: savedMasksOf(frame.masks)} : {}),
+                    ...(frame.isMasked ? {masks: savedMasksOf(frame.chosen.pixels.masks)} : {}),
                     ...savedAxesOf(frame)
                 });
             }
@@ -580,8 +580,8 @@ export class WorkspaceSnapshotter {
                 workspaceFile.scaleBar = scaleBar;
             }
         }
-        if (frame.masks?.length) {
-            workspaceFile.masks = savedMasksOf(frame.masks);
+        if (frame.isMasked) {
+            workspaceFile.masks = savedMasksOf(frame.chosen.pixels.masks);
         }
         Object.assign(workspaceFile, savedAxesOf(frame));
         if (frame.titleCustomText !== frame.defaultTitleText) {
@@ -736,7 +736,7 @@ export class WorkspaceSnapshotter {
         // A closed generated image is saved without its masks and places.
         const {source} = request;
         const isBare = this.closedImageIds.has(source) && source.frameInfo.generated;
-        return savedPixelsOf(request, {masks: isBare ? [] : source.masks, axisPositions: isBare ? new Map(Array.from(source.axesWithPlaces.keys(), axis => [axis, 0])) : source.chosen.pixels.axisPositions});
+        return savedPixelsOf(request, isBare ? {masks: [], axisPositions: new Map(Array.from(source.axesWithPlaces.keys(), axis => [axis, 0]))} : source.chosen.pixels);
     }
 
     /** Returns a request as the workspace saves it, with its image and region named by their workspace IDs. */

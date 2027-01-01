@@ -177,7 +177,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
                             position={"bottom"}
                             content={
                                 <span>
-                                    Hides pixels {maskedFrame.masks.map(mask => describeMaskOf(maskedFrame, mask)).join(", ")}
+                                    Hides pixels {maskedFrame.chosenPixels.masks.map(mask => describeMaskOf(maskedFrame, mask)).join(", ")}
                                     <br />
                                     <i>
                                         <small>Click to change the mask</small>
@@ -551,7 +551,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         const currentRasterScalingReference = appStore.rasterScalingReference;
         const timeSeriesMembership = appStore.frames.map(frame => appStore.timeSeriesStore.isMember(frame));
         const isAnimationActive = appStore.animatorStore.isAnimationActive;
-        const masks = appStore.frames.map(f => f.masks);
+        const masks = appStore.frames.map(f => f.chosenPixels.masks);
         const filenames = this.filenames;
         const cellRendererDependencies = [
             masks,

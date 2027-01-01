@@ -142,7 +142,7 @@ describe("AppStore with several images and a simulated backend", () => {
 
     /** The part of a text that says which pixels a value is of */
     const pixelsOf = (frame: FrameStore, channel: number, stokes: number = frame.chosen.stokes) => {
-        const mask = frame.masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
+        const mask = frame.chosen.pixels.masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
         return ` in ${nameOf(frame)} of version ${server.settings.fileVersion}, mask ${mask}, time ${frame.chosen.pixels.axisPositions.get(TIME_AXIS) ?? 0}, Stokes ${stokes}, channel ${channel}`;
     };
 
@@ -181,9 +181,13 @@ describe("AppStore with several images and a simulated backend", () => {
 
     const waiting = () => [
         ...appStore.frames.flatMap(frame =>
-            Object.entries({plane: !frame.isChosenPlaneShown, time: frame.isChangingPixels, mask: frame.isChangingMasks, "clip rule": frame.renderConfig.isClipRulePending, contours: frame.isWaitingForContours}).flatMap(
-                ([name, isWaiting]) => (isWaiting ? [`${name} of ${nameOf(frame)}`] : [])
-            )
+            Object.entries({
+                plane: !frame.isChosenPlaneShown,
+                time: frame.pixelChanges.isDue("axisPositions"),
+                mask: frame.pixelChanges.isDue("masks"),
+                "clip rule": frame.renderConfig.isClipRulePending,
+                contours: frame.isWaitingForContours
+            }).flatMap(([name, isWaiting]) => (isWaiting ? [`${name} of ${nameOf(frame)}`] : []))
         ),
         ...appStore.pendingDrawing,
         ...work.filter(({problems}) => !problems).map(({name}) => name)

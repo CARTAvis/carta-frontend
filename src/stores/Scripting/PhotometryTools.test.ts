@@ -6,6 +6,7 @@ import {Subject} from "rxjs";
 import {ConnectionStatus, ImageType, Polarizations, SpectralType} from "enums";
 import {RequestError} from "services";
 import {AppStore, type PhotometryResult, ScriptingStore, TimeSeriesStore} from "stores";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {PhotometryMethod} from "stores/Photometry/measurement";
 import {PhotometryStore} from "stores/Photometry/PhotometryStore";
 import {LightCurveWidgetStore} from "stores/Widgets/LightCurveWidgetStore/LightCurveWidgetStore";
@@ -36,7 +37,7 @@ const MakeRegion = (regionId: number, regionType: CARTA.RegionType, more = {}) =
 const REGIONS = [MakeRegion(1, CARTA.RegionType.ELLIPSE), MakeRegion(2, CARTA.RegionType.LINE), MakeRegion(3, CARTA.RegionType.ANNTEXT, {isAnnotation: true})];
 
 /** The chosen plane */
-const At = (channel: number, positions: [number, number][] = []) => ({chosen: {channel, stokes: 0, pixels: {axisPositions: new Map(positions)}}});
+const At = (channel: number, positions: [number, number][] = []) => withPlanes({}, {channel, axisPositions: new Map(positions)});
 
 const MakeFrame = (fileId: number, more: object = {}) => ({
     id: fileId,
@@ -45,7 +46,6 @@ const MakeFrame = (fileId: number, more: object = {}) => ({
     isPreview: false,
     ...At(5),
     numChannels: 10,
-    masks: [],
     hasStokes: false,
     polarizations: [] as number[],
     spatialReference: null,

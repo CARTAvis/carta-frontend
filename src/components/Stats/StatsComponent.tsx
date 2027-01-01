@@ -146,7 +146,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
         const coordinate = this.widgetStore.coordinate;
         const stokesIndex = frame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
         const stokes = stokesIndex >= frame.frameInfo.fileInfoExtended.stokes ? frame.polarizations[stokesIndex] : stokesIndex;
-        return stokes === -1 ? frame.chosen.stokes : stokes;
+        return stokes === -1 ? frame.chosenStokes : stokes;
     };
 
     private getWidgetBeamProperties = () => {

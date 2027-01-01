@@ -793,7 +793,7 @@ export class AppStore {
     }
 
     @computed get frameStokes(): number[] {
-        return this.frames.map(frame => frame.chosen.stokes);
+        return this.frames.map(frame => frame.chosenStokes);
     }
 
     private spatialGroup(baseFrame: FrameStore): FrameStore[] {
@@ -1882,7 +1882,7 @@ export class AppStore {
         }
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
-        const masks = options.masks ?? frame.masks;
+        const masks = options.masks ?? frame.requested.pixels.masks;
         const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
@@ -2016,7 +2016,7 @@ export class AppStore {
         }
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
-        const masks = options.masks ?? frame.masks;
+        const masks = options.masks ?? frame.requested.pixels.masks;
         const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
@@ -2284,7 +2284,7 @@ export class AppStore {
             }
             const region = requestShapeOf(frame, message.regionId, options);
             const plane = requestPlaneOf(frame, options.plane);
-            const masks = options.masks ?? frame.masks;
+            const masks = options.masks ?? frame.requested.pixels.masks;
             const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
             const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
@@ -3029,13 +3029,14 @@ export class AppStore {
         const {fileId} = frame.frameInfo;
         if (hasChanged) {
             this.tileService.forgetPixels(fileId);
-            frame.expectNewPixels();
+            frame.pixelChanges.renew();
             renderConfig.updateCubeHistogram(null, 0);
             PhotometryStore.Instance.forget(frame);
         }
         if (frame.isChangingPixels) {
             // Chosen while the image was opened
             this.setAxisPositions(frame, new Map()).catch(error => this.alertStore.showAlert(`Could not go to the selected place of ${frame.filename}: ${error.message}`));
+            this.applyMasks(frame, masks => masks).catch(error => this.alertStore.showAlert(`Could not apply the chosen mask of ${frame.filename}: ${error.message}`));
         }
         this.planeRequests.sendNow([frame]);
         if (frame.contourConfig?.isEnabled) {
@@ -3050,57 +3051,31 @@ export class AppStore {
         }
     };
 
-    /** The last change of the masks of each image, while it runs */
-    private readonly maskChanges = new WeakMap<FrameStore, Promise<void>>();
-
     /**
-     * Replaces the masks of an image, and shows it with the new ones. The changes of an image come one after the other.
+     * Replaces the masks of an image. They are chosen at once, and the picture changes when the new pixels come. While the connection is
+     * lost, the image only keeps the masks, and is opened again with them.
      *
-     * @param masks - the new masks, or a function that makes them from those that the image has when its turn comes
-     * @throws the error of the backend. Then the image keeps its masks.
+     * @param masks - the new masks, or a function that makes them from those that are chosen now
+     * @throws the error of the backend. Then the image goes back to the masks that it has.
      */
     applyMasks = async (frame: FrameStore, masks: readonly ImageMask[] | ((current: readonly ImageMask[]) => readonly ImageMask[])): Promise<void> => {
-        const run = async () => {
-            const wanted = typeof masks === "function" ? masks(frame.masks) : masks;
-            if (wanted !== frame.masks) {
-                await this.replaceMasks(frame, wanted);
-            }
-        };
-        const earlier = this.maskChanges.get(frame);
-        frame.noteMaskChange(true);
-        const change = earlier ? earlier.then(run, run) : run();
-        this.maskChanges.set(frame, change);
-        try {
-            await change;
-        } finally {
-            frame.noteMaskChange(false);
-            if (this.maskChanges.get(frame) === change) {
-                this.maskChanges.delete(frame);
-            }
+        frame.pixelChanges.choose({masks: typeof masks === "function" ? masks(frame.chosen.pixels.masks) : masks});
+        if (frame.pixelChanges.isDue("masks")) {
+            this.animatorStore.stopAnimation();
         }
+        await frame.pixelChanges.send("masks", {
+            isAvailable: () => this.isOpenOnBackend(frame),
+            send: wanted => {
+                const isSet = this.sendMasks(frame, wanted);
+                const requestId = this.backendService.newestRequestId;
+                return isSet.then(() => this.forgetTiles(frame, requestId));
+            },
+            show: () => this.showNewPixels(frame)
+        });
     };
 
-    private async replaceMasks(frame: FrameStore, masks: readonly ImageMask[]): Promise<void> {
-        this.animatorStore.stopAnimation();
-        // A restore sends the masks that the image has now. The new ones have to come after them.
-        const canSend = () => this.isImageAvailable(frame) || !this.isResumingSession;
-        if (!canSend()) {
-            await when(canSend);
-            if (this.getFrame(frame.frameInfo.fileId) !== frame) {
-                return;
-            }
-        }
-        const isSet = this.sendMasks(frame, masks);
-        const maskRequestId = this.backendService.newestRequestId;
-        await isSet;
-        if (this.getFrame(frame.frameInfo.fileId) === frame) {
-            frame.setMasks(masks);
-            this.showNewPixels(frame, maskRequestId);
-        }
-    }
-
     /** Tells the backend the masks of an image, and changes nothing here. */
-    sendMasks(frame: FrameStore, masks: readonly ImageMask[] = frame.masks) {
+    sendMasks(frame: FrameStore, masks: readonly ImageMask[]) {
         return this.backendService.setImageMask(
             frame.frameInfo.fileId,
             masks.map(mask => maskRangeMessageOf(frame, mask))
@@ -3112,7 +3087,7 @@ export class AppStore {
      * gets its own ones back. The backend handles the messages in their order, and a calculation keeps the pixels that it began with.
      */
     async sendWith<T>(frame: FrameStore, {masks, axisPositions}: Partial<PixelState>, send: () => Promise<T>): Promise<T> {
-        const own = {masks: frame.masks, axisPositions: frame.requested.pixels.axisPositions};
+        const own = frame.requested.pixels;
         const setters: ((state: PixelState) => Promise<unknown>)[] = [];
         if (masks && !_.isEqual(masks, own.masks)) {
             setters.push(state => this.sendMasks(frame, state.masks));
@@ -3123,7 +3098,7 @@ export class AppStore {
         if (!setters.length) {
             return send();
         }
-        const other = {...own, ...(masks ? {masks} : {}), ...(axisPositions ? {axisPositions} : {})};
+        const other = {masks: masks ?? own.masks, axisPositions: axisPositions ?? own.axisPositions};
         const isSet = Promise.all(setters.map(set => set(other)));
         const answer = send();
         const areSentBack = setters.map(set => set(own));
@@ -3131,7 +3106,9 @@ export class AppStore {
         const isBack = Promise.all(areSentBack).then(() => {
             // Some tiles can have come with the other pixels.
             if (this.isOpenOnBackend(frame)) {
-                this.showNewPixels(frame, lastRequestId);
+                this.forgetTiles(frame, lastRequestId);
+                frame.pixelChanges.renew();
+                this.showNewPixels(frame);
             }
         });
         return (await Promise.all([answer, isSet, isBack]))[0];
@@ -3180,9 +3157,12 @@ export class AppStore {
         }
         checkPositions(positions, frame.axesWithPlaces);
         frame.pixelChanges.choose({axisPositions: new Map([...frame.chosen.pixels.axisPositions, ...positions])});
-        await frame.pixelChanges.send({
+        await frame.pixelChanges.send("axisPositions", {
             isAvailable: () => this.isOpenOnBackend(frame),
-            send: changed => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(changed)),
+            send: (wanted, current) => {
+                const changed = new Map([...wanted].filter(([axis, index]) => current.get(axis) !== index));
+                return this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(changed));
+            },
             show: action(({beamTable}) => {
                 frame.frameInfo.beamTable = beamTable ?? [];
                 this.warnAboutCoordinates(frame);
@@ -3195,11 +3175,19 @@ export class AppStore {
         });
     }
 
-    /** Asks for the tiles of an image again, because it has another mask since the request with this ID. */
-    @action private showNewPixels(frame: FrameStore, maskRequestId: number) {
+    /**
+     * Forgets the tiles of an image, because it has another mask since the request with this ID. This can show a frame that only waited for
+     * them, so it has to come before the image has the new pixels.
+     */
+    private forgetTiles(frame: FrameStore, maskRequestId: number) {
+        if (this.isOpenOnBackend(frame)) {
+            this.tileService.forgetTiles(frame.frameInfo.fileId, maskRequestId);
+        }
+    }
+
+    /** Asks for the tiles of an image again, because it has other pixels at the same plane. */
+    @action private showNewPixels(frame: FrameStore) {
         const {fileId} = frame.frameInfo;
-        this.tileService.forgetTiles(fileId, maskRequestId);
-        frame.expectNewPixels();
         this.expectNewResults(frame);
         if (!this.tileService.isPlaneShown(fileId)) {
             // The backend has cancelled the frame of the new plane.
@@ -4559,10 +4547,11 @@ export class AppStore {
         if (isChannelKnown && frames.some(frame => this.isImageAvailable(frame) && !frame.isChosenPlaneShown)) {
             pending.push("channel");
         }
-        if (this.channelMapStore.isWaitingForRange) {
+        if (this.channelMapStore.isWaitingForRange || (isChannelMapEnabled && this.channelMapStore.mappedFrames.some(({pixelChanges}) => pixelChanges.isDue("masks")))) {
             pending.push("channel");
         }
-        if ((isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).some(frame => frame.isChangingPixels)) {
+        const changing = (isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).filter(frame => frame.isChangingPixels);
+        if (changing.some(({pixelChanges}) => pixelChanges.isDue("axisPositions"))) {
             pending.push("axisPositions");
         }
         // The lines of an animation are not of the plane that the image is set to.

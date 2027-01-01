@@ -38,6 +38,7 @@ test("displays and exports only enabled statistics with the image intensity unit
         getBeamProperties: () => null,
         polarizationInfo: [],
         chosen: {channel: 0, stokes: 0},
+        chosenStokes: 0,
         coordinateOptionsZ: [],
         regionSet: {regions: []}
     };
@@ -84,6 +85,7 @@ test.each([
         getBeamProperties: () => null,
         filename: "cube.fits",
         chosen: {channel: 4, stokes: 0},
+        chosenStokes: 0,
         polarizations: [],
         polarizationInfo: [],
         coordinateOptionsZ: [],
@@ -114,6 +116,7 @@ test.each([
         polarizations: [1, 2],
         requiredPolarizationInfo: "Stokes I",
         chosen: {channel: 0, stokes: 0},
+        chosenStokes: 0,
         coordinateOptionsZ: [
             {value: "Iz", label: "Stokes I"},
             {value: "Qz", label: "Stokes Q"}

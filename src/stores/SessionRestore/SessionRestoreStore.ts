@@ -305,9 +305,14 @@ class SessionRestoreRound {
         }
         const restored = (frame.frameInfo.generated ? this.make(frame) : this.count(this.open(frame))).then(async () => {
             // Before anything is made from the image
-            if (frame.masks.length) {
-                await this.appStore.sendMasks(frame);
+            const {masks} = frame.chosen.pixels;
+            if (masks.length) {
+                await this.appStore.sendMasks(frame, masks);
             }
+            if (!isEqual(masks, frame.backendPixels.masks)) {
+                this.noteChange(frame);
+            }
+            frame.pixelChanges.confirm({masks});
             this.done.add(frame);
             if (!this.isLost && this.shownImages.includes(frame) && !(this.isCancelled && frame.frameInfo.generated)) {
                 this.store.markRestored(frame);

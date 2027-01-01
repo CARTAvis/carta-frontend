@@ -7,7 +7,6 @@ import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, Spe
 import {WorkspaceExistsError} from "models/Workspace";
 import {ApiService, RequestError, SplatalogueService} from "services";
 import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
-import {type ImageMask} from "stores/Frame";
 import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
@@ -73,9 +72,7 @@ function createSession() {
         observable(
             {
                 frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100, description: AXES}},
-                masks: [] as ImageMask[],
                 stokesNumbers: [0, 1, 2, 3],
-                isChangingMasks: false,
                 restFreqStore: {restFreqInHz: 1.4e9},
                 hasStokes: true,
                 polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
@@ -325,7 +322,7 @@ describe("ScriptingStore", () => {
             rs.spyOn(appStore.regionAnalyses as never, "refresh").mockImplementation(() => {});
             let arrive = () => {};
             frame.pixelChanges.choose({axisPositions: new Map([[2, 2]])});
-            const moved = frame.pixelChanges.send({
+            const moved = frame.pixelChanges.send("axisPositions", {
                 isAvailable: () => true,
                 send: () => new Promise(resolve => (arrive = () => resolve({}))),
                 // The widgets are not part of this test.
@@ -344,14 +341,12 @@ describe("ScriptingStore", () => {
 
         test("wait for a mask that is being set, and say which mask the image has", async () => {
             const {store, frame, answer, sent} = createSession();
-            runInAction(() => (frame.isChangingMasks = true));
+            const pixels = {masks: [{stokes: 0, min: 5, isInsideHidden: false}]};
+            frame.pixelChanges.choose(pixels);
             const job = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
             await settle();
             expect(sent()).toHaveLength(0);
-            runInAction(() => {
-                frame.masks = [{stokes: 0, min: 5, isInsideHidden: false}];
-                frame.isChangingMasks = false;
-            });
+            frame.pixelChanges.confirm(pixels);
             await settle();
             answer(1, {statistics: STATISTICS});
             expect(await job).toMatchObject({status: "done", result: {masks: [{min: 5, max: null, hides: "outside"}], shape: {controlPoints: RECTANGLE_POINTS}}});

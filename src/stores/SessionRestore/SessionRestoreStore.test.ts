@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {ConnectionStatus} from "enums";
 import {Deferred, RequestError} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
-import {axisPositionMessagesOf, type AxisPositions, type FrameStore, type ImageGeneration} from "stores/Frame";
+import {axisPositionMessagesOf, type AxisPositions, type FrameStore, type ImageGeneration, type ImageMask} from "stores/Frame";
 import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice} from "stores/Workspace/WorkspaceRecoveryStore";
 
@@ -20,19 +20,18 @@ const LINE = {
 };
 
 function makeFrame(fileId: number, name: string, settings: object = {}): FrameStore {
-    const {description} = settings as {description?: CARTA.ImageDescription.$Properties};
+    const {description, masks, ...others} = settings as {description?: CARTA.ImageDescription.$Properties; masks?: ImageMask[]};
     const frame = {
         frameInfo: {fileId, directory: "data", hdu: "", lelExpr: false, renderMode: 0, generated: false, fileInfo: {name}, fileInfoExtended: {width: 10, height: 20, depth: 5, stokes: 1}},
         stokesFiles: [],
         hasAipsBeamSupport: false,
         setFile: rs.fn(),
-        masks: [],
         get axesSelection() {
             return description && {...description.selectedAxes, positions: axisPositionMessagesOf(frame.chosen.pixels.axisPositions)};
         },
-        ...settings
+        ...others
     } as unknown as FrameStore;
-    return withPlanes(frame, {description});
+    return withPlanes(frame, {description, masks});
 }
 
 function makeGenerated(fileId: number, name: string, generation: ImageGeneration): FrameStore {
@@ -143,8 +142,8 @@ describe("SessionRestoreStore", () => {
             },
             fileBrowserStore: {cancelFilePick: rs.fn()},
             widgetsStore: {pvGeneratorWidgets: new Map<string, object>()},
-            sendMasks: rs.fn((frame: FrameStore, masks = frame.masks) => answer(`mask ${frame.frameInfo.fileId} from ${masks.map(({min}: {min?: number}) => min)}`)),
-            sendWith: rs.fn((_frame: FrameStore, {masks, axisPositions}: {masks?: FrameStore["masks"]; axisPositions?: AxisPositions}, send: () => Promise<unknown>) => {
+            sendMasks: rs.fn((frame: FrameStore, masks: readonly {min?: number}[]) => answer(`mask ${frame.frameInfo.fileId} from ${masks.map(({min}: {min?: number}) => min)}`)),
+            sendWith: rs.fn((_frame: FrameStore, {masks, axisPositions}: {masks?: readonly ImageMask[]; axisPositions?: AxisPositions}, send: () => Promise<unknown>) => {
                 if (masks) {
                     log.push(`with mask from ${masks.map(({min}) => min)}`);
                 }
@@ -566,7 +565,7 @@ describe("SessionRestoreStore", () => {
         const mask = (min: number) => [{stokes: 0, min, isInsideHidden: false}];
         const source = makeFrame(0, "cube.fits", {masks: mask(3)});
         const moment = makeGenerated(6, "max", {request: MomentRequest(source, {masks: mask(1)}), moment: CARTA.Moment.MAX_OF_THE_SPECTRUM});
-        (moment as {masks: unknown}).masks = mask(5);
+        withPlanes(moment, {masks: mask(5)});
         frames = [source, moment];
         lose();
         await reconnect();
@@ -582,7 +581,7 @@ describe("SessionRestoreStore", () => {
         // While the connection is lost, only the image keeps the place.
         const send = rs.fn();
         source.pixelChanges.choose({axisPositions: new Map([[3, 2]])});
-        await source.pixelChanges.send({send, show: rs.fn(), isAvailable: () => store.isAvailable(source)});
+        await source.pixelChanges.send("axisPositions", {send, show: rs.fn(), isAvailable: () => store.isAvailable(source)});
         const beamTable = [{majorAxis: 7}];
         appStore.backendService.loadFile.mockImplementationOnce((_directory, _name, _hdu, fileId) => {
             log.push(`open ${fileId}`);

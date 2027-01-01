@@ -194,7 +194,7 @@ export function calculationOf(
         const times = timeAxis && {axis: timeAxis.axis, bounds: {min: 0, max: timeAxis.times.length - 1}};
         const channel = timeAxis?.isChannelAxis ? 0 : channelOf(frame);
         images.push({frame, message: {plane: {fileId: frame.frameInfo.fileId, channel, stokes: stokesSelectionOf(frame, stokes)}, positions, ...(times ? {times} : {})}});
-        keys.push(JSON.stringify([frame.id, channel, stokes, positions, times, frame.masks]));
+        keys.push(JSON.stringify([frame.id, channel, stokes, positions, times, frame.requested.pixels.masks]));
     }
     const shape = regionShapeMessageOf(region, owner);
     const [min, max] = noiseRing;

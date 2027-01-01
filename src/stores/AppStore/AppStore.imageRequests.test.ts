@@ -351,7 +351,7 @@ describe("AppStore requests that make moment and PV images", () => {
 describe("AppStore PV previews", () => {
     const appStore = AppStore.Instance;
     const id = "pv-generator-4";
-    const frame = withPlanes({frameInfo: {fileId: 5}, masks: [], resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()}) as unknown as FrameStore;
+    const frame = withPlanes({frameInfo: {fileId: 5}, resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()}) as unknown as FrameStore;
     const pixels = new Float32Array([1]);
     const answer = {previewId: 4, outcome: {}, pixels: {width: 1, height: 1}};
     // A class instance, so that MobX keeps it as it is instead of making an observable copy of it.
