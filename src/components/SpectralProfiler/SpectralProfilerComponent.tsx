@@ -10,6 +10,7 @@ import {type LineMarker, LinePlotComponent, type LinePlotComponentProps} from "c
 import {FittingContinuum, HelpType, LinePlotSelectingMode, PlotType, SmoothingType, SpectralType, TickType} from "enums";
 import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {inputCommentsOf} from "stores/Frame";
 import {type MultiPlotData, SpectralProfileWidgetStore} from "stores/Widgets";
 import {binarySearchByX, clamp, formatNumber, getColorForTheme, getPixelValueDecimals, toFixed, toFormattedNotationByDiff} from "utilities";
 import {getDateTicks} from "utilities/axis/channelAxis";
@@ -368,7 +369,7 @@ export class SpectralProfilerComponent extends React.Component<WidgetProps> {
         }
 
         const frame = AppStore.Instance.getFrame(profile.fileId ?? NaN);
-        const regionComments = frame ? frame.getRegionProperties(profile.regionId ?? NaN) : [];
+        const regionComments = frame ? inputCommentsOf(frame, profile.regionId ?? NaN) : [];
         const restFrameComments = this.widgetStore.restFrameCorrectionExportComments;
         if (seriesType === "smoothedProfile") {
             return [...regionComments, ...restFrameComments, ...this.widgetStore.smoothingStore.comments];

@@ -12,9 +12,7 @@ import {calculationInputOf, fittingCalculationOf, type FittingImageRequest} from
 import {type GaussianInPixels, type GaussianOnSky, gaussianOnSky} from "utilities/fitting/gaussianOnSky";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
-import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
-import {axisIndicesOf} from "./ImageAxes";
-import {masksOf, type MaskState} from "./ImageMasks";
+import {channelOf, finiteOrNull, type InputFields, inputFieldsOf, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
@@ -75,7 +73,7 @@ export interface FittedComponent {
 }
 
 /** What an image fitting job returns. */
-export interface ImageFittingResult {
+export interface ImageFittingResult extends InputFields {
     fileId: number;
     regionId: number;
     channel: number;
@@ -96,12 +94,6 @@ export interface ImageFittingResult {
     log: string;
     /** The notes of the job as one text, such as fewer components than asked for, or null. */
     message: string | null;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The masks of the image */
-    masks: MaskState[];
-    /** The region as it was when the job began, or null for the whole image */
-    shape: Required<ScriptingShape> | null;
     /** The system on the sky of `centerWorld`. It is null when the image shows none. */
     worldSystem: string | null;
 }
@@ -186,8 +178,6 @@ export class ImageFittingJob extends ScriptingJob {
     private disposeWatch: (() => void) | undefined;
     /** The message that was sent. Its identity tells the request from a fit of the dialog. */
     private sent: CARTA.FittingCalculation.$Properties | undefined;
-    private axisIndices: Record<string, number> = {};
-    private masks: MaskState[] = [];
 
     private constructor(
         id: number,
@@ -260,8 +250,6 @@ export class ImageFittingJob extends ScriptingJob {
                 runInAction(() => (this.fitProgress = Math.min(Math.max(progress.progress ?? 0, 0), 1)));
             }
         });
-        this.axisIndices = axisIndicesOf(frame);
-        this.masks = masksOf(frame);
         let ack: CARTA.FittingCalculationAck.$Properties;
         try {
             this.sent = fittingCalculationOf(message, input, appStore.reserveFileId);
@@ -323,9 +311,7 @@ export class ImageFittingJob extends ScriptingJob {
             regionId: this.message.regionId,
             channel: this.input.plane.channel,
             stokes: this.stokes,
-            axisIndices: this.axisIndices,
-            masks: this.masks,
-            shape: scriptingShapeOf(this.input.region),
+            ...inputFieldsOf(this.input),
             worldSystem: frame.shownSky?.system ?? null,
             initialValues: (ack.initialValues ?? []).map(valuesOf),
             components,

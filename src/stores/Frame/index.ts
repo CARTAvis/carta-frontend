@@ -9,6 +9,7 @@ export * from "./ImageMask/imageMask";
 export * from "./imageOverlayRules";
 export * from "./ImagePixels/imagePixels";
 export * from "./ImagePixels/PixelChanges";
+export * from "./ImagePixels/pixelComments";
 export * from "./MapLines/MapLines";
 export * from "./OverlayBeamStore/OverlayBeamStore";
 export * from "./OverlayScaleBarStore/OverlayScaleBarStore";

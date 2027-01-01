@@ -6,8 +6,9 @@ import {AppToaster, SuccessToast} from "components/Shared";
 import {AngularSizeUnit, CoordinateMode, NumberFormatType} from "enums";
 import {AngularSize, IsValidWcsPoint, MAX_WORKSPACE_FITTING_COMPONENTS, type Point2D, type WCSPoint2D, type WorkspaceImageFitting} from "models";
 import {AppStore} from "stores";
-import {type FrameStore, WCS_PRECISION} from "stores/Frame";
+import {type FrameStore, pixelCommentsOf, WCS_PRECISION} from "stores/Frame";
 import {type DrawnEllipse, ellipseInReference} from "stores/Frame/Region/ellipseInReference";
+import type {CalculationInput} from "stores/ImageGeneration/CalculationInput";
 import {type FittingImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type ShapeInPixels} from "stores/ImageGeneration/ImageSelections";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
@@ -437,8 +438,8 @@ export class ImageFittingStore {
      * @param request - What was fitted.
      * @param answer - The answer of the backend, with the values and errors of each Gaussian component.
      */
-    setResultString = (frame: FrameStore, request: Pick<FittingImageRequest, "regionId" | "fovInfo" | "fixedParams" | "initialValues">, answer: CARTA.FittingCalculationAck.$Properties) => {
-        const {regionId, fovInfo, fixedParams} = request;
+    setResultString = (frame: FrameStore, request: Pick<FittingImageRequest, "fixedParams" | "initialValues">, answer: CARTA.FittingCalculationAck.$Properties, inputLog: string) => {
+        const {fixedParams} = request;
         const values = answer.resultValues ?? [];
         const errors = answer.resultErrors ?? [];
         const integratedFluxValues = answer.integratedFluxValues ?? [];
@@ -455,7 +456,7 @@ export class ImageFittingStore {
         let log = "";
 
         log += `Image: ${frame.filename}\n`;
-        log += this.getRegionInfoLog(frame, regionId, fovInfo) + "\n";
+        log += inputLog + "\n";
         log += (answer.log ?? "") + "\n";
 
         const toShownFormat = (param: string, value: number | string | null | undefined, error: number | null | undefined, unit: string | undefined, isFixed: boolean): string => {
@@ -716,6 +717,17 @@ export class ImageFittingStore {
         const regionType = CARTA.RegionType.RECTANGLE;
         const regionInfo = {regionType, rotation, controlPoints};
         return regionInfo;
+    };
+
+    /** Returns the lines of the log that say what is fitted. Call it when the request is sent, because the user can move the region. */
+    inputLogOf = ({plane}: CalculationInput, {regionId, fovInfo}: Pick<FittingImageRequest, "regionId" | "fovInfo">): string => {
+        const {pixels} = plane;
+        return (
+            this.getRegionInfoLog(pixels.frame, regionId, fovInfo) +
+            pixelCommentsOf(pixels)
+                .map(comment => `${comment}\n`)
+                .join("")
+        );
     };
 
     private getRegionInfoLog = (frame: FrameStore | null, regionId: number, fovInfo: ShapeInPixels | null | undefined): string => {

@@ -7,9 +7,10 @@ import {observer} from "mobx-react";
 
 import {RegionSelectorComponent, ResizeDetector, ScrollingRow} from "components/Shared";
 import {ToolbarComponent} from "components/Shared/LinePlot/Toolbar/ToolbarComponent";
-import {HelpType, Polarizations} from "enums";
+import {HelpType, Polarizations, RegionId} from "enums";
 import {BEAM_AREA_STATS_TYPE, BEAM_PIXELS_STATS_TYPE, FormatIntensityUnit, FULL_POLARIZATIONS, NUM_BEAMS_STATS_TYPE, STATISTICS_NAME_MAP, type StatsDisplayType} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {inputCommentsOf} from "stores/Frame";
 import {type ShownStatistics} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {StatsWidgetStore} from "stores/Widgets";
 import {exportTsvFile, formatNumber, pixelToFluxDensityUnit, withUnit} from "utilities";
@@ -250,18 +251,12 @@ export class StatsComponent extends React.Component<WidgetProps> {
             const plotName = "statistics";
             const title = `# ${fileName} ${plotName}\n`;
 
-            let regionInfo = "";
-            const regionId = this.widgetStore.effectiveRegionId;
-            if (regionId !== -1 && regionId !== null) {
-                const regionProperties = frame.getRegionProperties(regionId);
-                regionProperties?.forEach(regionProperty => (regionInfo += `# ${regionProperty}\n`));
-            } else {
-                regionInfo += "# full image\n";
-            }
+            const regionId = this.widgetStore.effectiveRegionId ?? RegionId.IMAGE;
+            const inputInfo = [...(regionId === RegionId.IMAGE ? ["full image"] : []), ...inputCommentsOf(frame, regionId)].map(comment => `# ${comment}\n`).join("");
             const channelInfo = frame.channelInfo ? `# channel: ${this.statsData.channel}\n` : "";
             const polarization = frame.coordinateOptionsZ.find(option => option.value === this.widgetStore.coordinate)?.label ?? frame.requiredPolarizationInfo;
             const stokesInfo = frame.hasStokes ? `# stokes: ${polarization}\n` : "";
-            const comment = `${channelInfo}${stokesInfo}${regionInfo}`;
+            const comment = `${channelInfo}${stokesInfo}${inputInfo}`;
 
             const header = "# Statistic\tValue\tUnit\n";
 

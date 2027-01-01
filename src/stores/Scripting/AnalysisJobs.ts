@@ -5,7 +5,7 @@ import {ConnectionStatus, Polarizations, RegionId} from "enums";
 import {FULL_POLARIZATIONS} from "models/PolarizationDefinition/PolarizationDefinition";
 import {type AppStore} from "stores";
 import {type FrameStore, LINE_REGION_SAMPLE_WIDTH_MAX, LINE_REGION_SAMPLE_WIDTH_MIN, type RegionStore} from "stores/Frame";
-import {type OwnedRegionShape, planeToSend} from "stores/ImageGeneration/CalculationInput";
+import {type CalculationInput, type OwnedRegionShape, planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {isRegionShape, requestShapeOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {type SingleAnalysis, type SingleResult} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {ProtobufProcessing} from "utilities/Processed/Processed";
@@ -174,6 +174,21 @@ export function scriptingShapeOf(region: OwnedRegionShape | undefined): Required
     return {regionType: shape.regionType, controlPoints: shape.controlPoints.map(({x, y}) => ({x, y})), rotation: shape.rotation, fileId: owner.frameInfo.fileId};
 }
 
+/** What the result of every job says about the pixels that it was made from */
+export interface InputFields {
+    /** The place on each axis that the image did not use, by the name of the axis */
+    axisIndices: Record<string, number>;
+    /** The masks of the image */
+    masks: MaskState[];
+    /** The region as it was when the job began, or null for the whole image */
+    shape: Required<ScriptingShape> | null;
+}
+
+export function inputFieldsOf({plane: {pixels}, region}: CalculationInput): InputFields {
+    const {frame, masks, axisPositions} = pixels;
+    return {axisIndices: axisIndicesOf(frame, axisPositions), masks: masksOf(frame, masks), shape: scriptingShapeOf(region)};
+}
+
 /** Checks the settings of an analysis job. Leaving them out is fine. */
 function settingsGiven<T extends object>(settings: T | null | undefined): T {
     if (settings !== undefined && settings !== null && (typeof settings !== "object" || Array.isArray(settings))) {
@@ -321,7 +336,7 @@ export interface RegionStatisticsSettings extends PlaneSettings {
 }
 
 /** What a statistics job returns. */
-export interface RegionStatisticsResult {
+export interface RegionStatisticsResult extends InputFields {
     fileId: number;
     /** It is -1 for the whole image, and null for a shape. */
     regionId: number | null;
@@ -331,12 +346,6 @@ export interface RegionStatisticsResult {
     values: Record<string, number | null>;
     /** The unit of each statistic. */
     units: Record<string, string>;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The masks of the image */
-    masks: MaskState[];
-    /** The region as it was when the job began, or null for the whole image */
-    shape: Required<ScriptingShape> | null;
 }
 
 /**
@@ -353,10 +362,9 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
     const hasQuantiles = settings.quantiles === true;
     const base = {plane: planeToSend(frame, {channel, stokes}), region};
     const analyses: SingleAnalysis[] = [{kind: "statistics", ...base}, ...(hasQuantiles ? [{kind: "quantiles" as const, ...base}] : [])];
-    const axisIndices = axisIndicesOf(frame);
-    const masks = masksOf(frame);
+    const inputFields = inputFieldsOf(base);
     const valueUnit = valueUnitOf(frame, polarization);
-    const used = {fileId, regionId, channel, stokes: name, quantiles: hasQuantiles, shape: scriptingShapeOf(region)};
+    const used = {fileId, regionId, channel, stokes: name, quantiles: hasQuantiles, shape: inputFields.shape};
     return new AnalysisJob(id, "regionStatistics", appStore, used, analyses, ([basic, quantiles]) => {
         const basicValues = basic.result as BasicValues;
         const values: Record<string, number | null> = {};
@@ -371,7 +379,7 @@ export function startRegionStatistics(id: number, appStore: AppStore, fileId: nu
         if (quantiles) {
             QUANTILE_TYPES.forEach(type => add(type, quantileStatistic(type, quantiles.result as QuantileValues)));
         }
-        return {fileId, regionId, channel, stokes: name, values, units, axisIndices, masks, shape: used.shape};
+        return {fileId, regionId, channel, stokes: name, values, units, ...inputFields};
     });
 }
 
@@ -385,7 +393,7 @@ export interface SpectralProfileSettings extends ChannelSettings, Omit<PlaneSett
 }
 
 /** What a spectral profile job returns. */
-export interface SpectralProfileResult {
+export interface SpectralProfileResult extends InputFields {
     fileId: number;
     /** It is null for a shape. */
     regionId: number | null;
@@ -405,12 +413,6 @@ export interface SpectralProfileResult {
     yUnit: string;
     /** The rest frequency that `x` was converted with. It is null when the image has none. */
     restFrequencyHz: number | null;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The masks of the image */
-    masks: MaskState[];
-    /** The region as it was when the job began, or null for the whole image */
-    shape: Required<ScriptingShape> | null;
 }
 
 /**
@@ -437,10 +439,9 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
     const channelRange = channelRangeOf(frame, settings) ?? {min: 0, max: frame.numChannels - 1};
     const isQuantile = IsQuantileType(statsType);
     const analysis: SingleAnalysis = {kind: isQuantile ? "quantileSpectrum" : "spectrum", plane: planeToSend(frame, {stokes}), region, channels: channelRange};
-    const axisIndices = axisIndicesOf(frame);
-    const masks = masksOf(frame);
+    const inputFields = inputFieldsOf(analysis);
     const valueUnit = valueUnitOf(frame, polarization);
-    const used = {fileId, regionId, statistic, stokes: name, channelRange, shape: scriptingShapeOf(region)};
+    const used = {fileId, regionId, statistic, stokes: name, channelRange, shape: inputFields.shape};
     // The user can change the spectral settings of the image before the answer comes.
     const channels = Array.from({length: channelRange.max + 1 - channelRange.min}, (_, index) => channelRange.min + index);
     const spectralFields = {
@@ -459,9 +460,7 @@ export function startSpectralProfile(id: number, appStore: AppStore, fileId: num
             regionId,
             statistic,
             stokes: name,
-            axisIndices,
-            masks,
-            shape: used.shape,
+            ...inputFields,
             ...spectralFields,
             y: Array.from(values, value => finiteOrNull(value)),
             yUnit: statisticUnitOf(valueUnit, statsType)
@@ -476,7 +475,7 @@ export interface SpatialProfileSettings extends PlaneSettings {
 }
 
 /** What a spatial profile job returns. */
-export interface SpatialProfileResult {
+export interface SpatialProfileResult extends InputFields {
     fileId: number;
     /** It is null for a shape. */
     regionId: number | null;
@@ -492,12 +491,6 @@ export interface SpatialProfileResult {
     yUnit: string;
     /** The width of the line, in pixels, that the values are averaged over. */
     width: number;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The masks of the image */
-    masks: MaskState[];
-    /** The region as it was when the job began, or null for the whole image */
-    shape: Required<ScriptingShape> | null;
 }
 
 const DEFAULT_LINE_WIDTH = 3;
@@ -518,10 +511,9 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
         throw new ScriptingError("invalid_settings", `The width must be a whole number from ${LINE_REGION_SAMPLE_WIDTH_MIN} to ${LINE_REGION_SAMPLE_WIDTH_MAX}`, "settings.width");
     }
     const analysis: SingleAnalysis = {kind: "point", plane: planeToSend(frame, {channel, stokes}), region, profiles: [{coordinate: "", axis: "", isFollowingStokes: false, mip: 1, width}]};
-    const axisIndices = axisIndicesOf(frame);
-    const masks = masksOf(frame);
+    const inputFields = inputFieldsOf(analysis);
     const valueUnit = valueUnitOf(frame, polarization);
-    const used = {fileId, regionId, channel, stokes: name, width, shape: scriptingShapeOf(region)};
+    const used = {fileId, regionId, channel, stokes: name, width, shape: inputFields.shape};
     return new AnalysisJob(id, "spatialProfile", appStore, used, [analysis], ([{result}]) => {
         const profile = (result as CARTA.PointProfiles).profiles?.[0];
         const values = profile && ProtobufProcessing.processSpatialProfile(profile).values;
@@ -535,9 +527,7 @@ export function startSpatialProfile(id: number, appStore: AppStore, fileId: numb
             regionId,
             channel,
             stokes: name,
-            axisIndices,
-            masks,
-            shape: used.shape,
+            ...inputFields,
             // As the Spatial Profiler shows it
             x: Array.from(values, (_, index) => (index - (isOffset ? (crpix ?? 0) : 0)) * (cdelt ?? 1)),
             xUnit: unit ?? "",
@@ -558,7 +548,7 @@ export interface HistogramSettings extends PlaneSettings {
 }
 
 /** What a histogram job returns. */
-export interface HistogramResult {
+export interface HistogramResult extends InputFields {
     fileId: number;
     /** It is -1 for the whole image, and null for a shape. */
     regionId: number | null;
@@ -571,12 +561,6 @@ export interface HistogramResult {
     mean: number | null;
     stdDev: number | null;
     unit: string;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The masks of the image */
-    masks: MaskState[];
-    /** The region as it was when the job began, or null for the whole image */
-    shape: Required<ScriptingShape> | null;
 }
 
 /**
@@ -599,20 +583,18 @@ export function startHistogram(id: number, appStore: AppStore, fileId: number, r
         throw new ScriptingError("invalid_settings", "Give the bounds as [min, max], with min below max", "settings.bounds");
     }
     const histogram = {coordinate: "z", isFixedNumBins: bins !== null, numBins: bins ?? -1, isFixedBounds: bounds !== null, minPix: bounds?.[0] ?? 0, maxPix: bounds?.[1] ?? 0};
-    const axisIndices = axisIndicesOf(frame);
-    const masks = masksOf(frame);
+    const analysis: SingleAnalysis = {kind: "histogram", plane: planeToSend(frame, {channel, stokes}), region, histogram};
+    const inputFields = inputFieldsOf(analysis);
     const valueUnit = valueUnitOf(frame, polarization);
-    const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: scriptingShapeOf(region)};
-    return new AnalysisJob(id, "histogram", appStore, used, [{kind: "histogram", plane: planeToSend(frame, {channel, stokes}), region, histogram}], ([{result}]) => {
+    const used = {fileId, regionId, channel, stokes: name, bins, bounds: bounds && [...bounds], shape: inputFields.shape};
+    return new AnalysisJob(id, "histogram", appStore, used, [analysis], ([{result}]) => {
         const {binWidth, firstBinCenter, bins: counts, mean, stdDev} = result as CARTA.Histogram.$Properties;
         return {
             fileId,
             regionId,
             channel,
             stokes: name,
-            axisIndices,
-            masks,
-            shape: used.shape,
+            ...inputFields,
             binWidth: binWidth ?? 0,
             firstBinCenter: firstBinCenter ?? 0,
             bins: [...(counts ?? [])],

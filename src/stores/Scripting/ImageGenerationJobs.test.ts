@@ -351,6 +351,7 @@ describe("ImageGenerationJobs", () => {
                 pixelRange: {min: 0, max: 0},
                 stokes: "I",
                 axisIndices: {},
+                masks: [],
                 shape: null,
                 restFreq: null,
                 keep: false
@@ -372,6 +373,7 @@ describe("ImageGenerationJobs", () => {
                 pixelRange: {min: 0.5, max: 2},
                 stokes: "I",
                 axisIndices: {},
+                masks: [],
                 shape: {
                     regionType: CARTA.RegionType.RECTANGLE,
                     controlPoints: [
@@ -546,6 +548,7 @@ describe("ImageGenerationJobs", () => {
                 reverse: true,
                 stokes: "I",
                 axisIndices: {},
+                masks: [],
                 shape: {
                     regionType: CARTA.RegionType.LINE,
                     controlPoints: [

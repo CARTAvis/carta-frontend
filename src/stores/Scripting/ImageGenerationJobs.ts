@@ -8,9 +8,8 @@ import {type FrameStore} from "stores/Frame";
 import {planeToSend} from "stores/ImageGeneration/CalculationInput";
 import {calculationInputOf, ImageRequestCancelledError, momentMessageOf, momentProblemOf, PV_DEFAULT_WIDTH, pvMessageOf, pvProblemOf} from "stores/ImageGeneration/ImageGenerationRequests";
 
-import {finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf} from "./AnalysisJobs";
+import {finiteOrNull, type InputFields, inputFieldsOf, isAnalysisRegion, openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
 import {channelParameterOf, channelRangeOf, type ChannelSettings} from "./ChannelRange";
-import {axisIndicesOf} from "./ImageAxes";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, type ScriptingErrorReason, ScriptingJob} from "./ScriptingJob";
 
@@ -56,7 +55,7 @@ interface ChannelRange {
 }
 
 /** The settings that a moment job used, after the defaults are filled in. */
-export interface MomentJobRequest {
+export interface MomentJobRequest extends InputFields {
     /** The file ID of the image that the moments are made of. */
     fileId: number;
     /** The region that the moments are made over. It is -1 for the whole image. */
@@ -71,10 +70,6 @@ export interface MomentJobRequest {
     pixelRange: {min: number; max: number};
     /** The Stokes parameter, or null when the image does not name it. */
     stokes: string | null;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The shape of the region when the job started. It is null for the whole image. */
-    shape: Required<ScriptingShape> | null;
     /** The rest frequency in Hz. It is null when the job left it to the image. */
     restFreq: number | null;
     /** Whether the job keeps the moment images made before. */
@@ -82,7 +77,7 @@ export interface MomentJobRequest {
 }
 
 /** The settings that a PV job used, after the defaults are filled in. */
-export interface PvJobRequest {
+export interface PvJobRequest extends InputFields {
     /** The file ID of the image that the PV image is made of. */
     fileId: number;
     /** The line or polyline region that the cut follows. */
@@ -95,10 +90,6 @@ export interface PvJobRequest {
     reverse: boolean;
     /** The Stokes parameter, or null when the image does not name it. */
     stokes: string | null;
-    /** The place on each axis that the image did not use, by the name of the axis. */
-    axisIndices: Record<string, number>;
-    /** The shape of the region when the job started. It is null for the whole image. */
-    shape: Required<ScriptingShape> | null;
     /** Whether the job keeps the PV images made before. */
     keep: boolean;
 }
@@ -312,8 +303,7 @@ export class ImageGenerationJobs {
             mask,
             pixelRange,
             stokes: name,
-            axisIndices: axisIndicesOf(frame),
-            shape: scriptingShapeOf(input.region),
+            ...inputFieldsOf(input),
             restFreq: finiteOrNull(message.restFreq),
             keep: shouldKeep
         });
@@ -363,8 +353,7 @@ export class ImageGenerationJobs {
             channelRange: channelRange ?? null,
             reverse: isReverse === true,
             stokes: name,
-            axisIndices: axisIndicesOf(frame),
-            shape: scriptingShapeOf(input.region),
+            ...inputFieldsOf(input),
             keep: shouldKeep
         });
         frame.resetPvRequestState();

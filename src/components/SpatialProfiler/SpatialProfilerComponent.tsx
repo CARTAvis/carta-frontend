@@ -11,7 +11,7 @@ import {LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, R
 import {HelpType, PlotType, Polarizations, SmoothingType, TickType} from "enums";
 import {FormatIntensityUnit, type Point2D, type WCSPoint2D} from "models";
 import {AppStore, type DefaultWidgetConfig, type SpatialProfileStore, type WidgetProps} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, inputCommentsOf} from "stores/Frame";
 import {SpatialProfileWidgetStore} from "stores/Widgets";
 import {ASTSettingsString, binarySearchByX, clamp, formatNumber, getColorForTheme, getPixelValueDecimals, isAstBadPoint, isAstBadWCSPoint, MeanRms, setAstStringSystem, toFixed, transformPoint, TRANSPARENT_COLOR} from "utilities";
 
@@ -265,7 +265,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
     @computed get exportHeader(): string[] {
         const headerString: string[] = [];
         if (this.widgetStore.effectiveRegion && this.widgetStore.effectiveFrame && this.widgetStore.effectiveRegionId !== null) {
-            headerString.push(...this.widgetStore.effectiveFrame.getRegionProperties(this.widgetStore.effectiveRegionId));
+            headerString.push(...inputCommentsOf(this.widgetStore.effectiveFrame, this.widgetStore.effectiveRegionId));
         }
         return headerString;
     }

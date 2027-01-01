@@ -10,7 +10,7 @@ import {LinePlotComponent, type LinePlotComponentProps, ProfilerInfoComponent, R
 import {HelpType, PlotType, SmoothingType, SpectralColorMap, SpectralType, StokesCoordinate, TickType} from "enums";
 import {type Point2D} from "models";
 import {AnimatorStore, AppStore, type DefaultWidgetConfig, type SpectralProfileStore, type WidgetProps} from "stores";
-import {type FrameStore} from "stores/Frame";
+import {type FrameStore, inputCommentsOf} from "stores/Frame";
 import {StokesAnalysisWidgetStore} from "stores/Widgets";
 import {binarySearchByX, clamp, closestPointIndexToCursor, formatNumber, getColorForTheme, minMaxArray, minMaxPointArrayZ, normalising, polarizationAngle, polarizedIntensity, toFixed, TRANSPARENT_COLOR} from "utilities";
 
@@ -101,13 +101,8 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
     }
 
     @computed get exportHeaders(): string[] {
-        const headerString: string[] = [];
-        const regionId = this.widgetStore.effectiveRegionId;
-        if (regionId !== null) {
-            const regionProperties = this.widgetStore.effectiveFrame?.getRegionProperties(regionId);
-            regionProperties?.forEach(regionProperty => headerString.push(regionProperty));
-        }
-        return headerString;
+        const {effectiveFrame: frame, effectiveRegionId: regionId} = this.widgetStore;
+        return frame && regionId !== null ? inputCommentsOf(frame, regionId) : [];
     }
 
     @computed get exportQUScatterHeaders(): string[] {

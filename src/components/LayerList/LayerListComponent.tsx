@@ -10,17 +10,12 @@ import {ResizeDetector, ShortName} from "components/Shared";
 import {HelpType, ImageType, LayerListSettingsTabs} from "enums";
 import {type ImageItem} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
-import {describeMask, type FrameStore, type ImageMask} from "stores/Frame";
+import {describeMaskOf} from "stores/Frame";
 import {DEFAULT_LAYER_LIST_COLUMN_WIDTHS} from "stores/Widgets";
 
 import "./LayerListComponent.scss";
 
 /** Says what a mask of an image hides, with the polarization if the image has several. */
-function describeMaskOf(frame: FrameStore, mask: ImageMask): string {
-    const text = describeMask(mask, frame.shownUnitOf(mask.stokes));
-    return frame.stokesNumbers.length > 1 ? `${text} (${frame.polarizationInfo[frame.stokesNumbers.indexOf(mask.stokes)]})` : text;
-}
-
 @observer
 export class LayerListComponent extends React.Component<WidgetProps> {
     public static get WidgetConfig(): DefaultWidgetConfig {

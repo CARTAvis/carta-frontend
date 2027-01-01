@@ -9,6 +9,7 @@ import {genMeanRmsMarkers, LinePlotComponent, type LinePlotComponentProps, Profi
 import {HelpType, LinePlotSelectingMode, Polarizations, TickType} from "enums";
 import {FormatIntensityUnit} from "models";
 import {AppStore, type DefaultWidgetConfig, type WidgetProps} from "stores";
+import {inputCommentsOf} from "stores/Frame";
 import {histogramKey, type ShownHistogram, stokesOfCoordinate} from "stores/RegionAnalysis/RegionAnalysisStore";
 import {HistogramWidgetStore} from "stores/Widgets";
 import {binarySearchByX, formatNumber, getColorForTheme, getHistogramEnds, getHistogramPlotData, type HistogramPlotData, withUnit} from "utilities";
@@ -81,7 +82,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
     @computed get exportHeaders(): string[] {
         const frame = this.widgetStore.effectiveFrame;
         const regionId = this.widgetStore.effectiveRegionId;
-        return frame && regionId !== null ? frame.getRegionProperties(regionId) : [];
+        return frame && regionId !== null ? inputCommentsOf(frame, regionId) : [];
     }
 
     constructor(props: WidgetProps) {

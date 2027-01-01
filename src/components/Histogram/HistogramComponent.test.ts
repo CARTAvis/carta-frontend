@@ -1,4 +1,5 @@
 import {RegionId} from "enums";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 
 import "stores";
 
@@ -13,14 +14,14 @@ describe("HistogramComponent export headers", () => {
         const world = 'ellipse(wcs:ICRS)[[18:20:21.0000000240, -16:12:10.0000000440], [40.0000000000", 20.0000000000"], 30.000000deg]';
         const getRegionProperties = rs.fn().mockReturnValue([pixel, world]);
 
-        expect(getExportHeaders({effectiveFrame: {getRegionProperties}, effectiveRegionId: 1})).toEqual([pixel, world]);
+        expect(getExportHeaders({effectiveFrame: withPlanes({getRegionProperties}), effectiveRegionId: 1})).toEqual([pixel, world]);
         expect(getRegionProperties).toHaveBeenCalledWith(1);
     });
 
     test("has no region lines without a frame or a region", () => {
         const getRegionProperties = rs.fn().mockReturnValue([]);
         expect(getExportHeaders({effectiveFrame: null, effectiveRegionId: 1})).toEqual([]);
-        expect(getExportHeaders({effectiveFrame: {getRegionProperties}, effectiveRegionId: null})).toEqual([]);
-        expect(getExportHeaders({effectiveFrame: {getRegionProperties}, effectiveRegionId: RegionId.IMAGE})).toEqual([]);
+        expect(getExportHeaders({effectiveFrame: withPlanes({getRegionProperties}), effectiveRegionId: null})).toEqual([]);
+        expect(getExportHeaders({effectiveFrame: withPlanes({getRegionProperties}), effectiveRegionId: RegionId.IMAGE})).toEqual([]);
     });
 });
