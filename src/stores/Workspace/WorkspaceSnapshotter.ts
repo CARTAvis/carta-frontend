@@ -1036,7 +1036,7 @@ export class WorkspaceSnapshotter {
             this.workspace.plotWidgets = plotWidgets;
         }
         const {photometryWidgets, lightCurveWidgets} = this.appStore.widgetsStore;
-        if (photometryWidgets?.size || lightCurveWidgets?.size) {
+        if (photometryWidgets?.size || lightCurveWidgets?.size || PhotometryStore.Instance.hasSettings) {
             this.workspace.photometry = PhotometryStore.Instance.toWorkspace(ids);
         }
         this.captureImageFitting(savedImageIds);

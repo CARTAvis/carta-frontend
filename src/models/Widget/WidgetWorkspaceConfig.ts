@@ -80,6 +80,12 @@ export interface WorkspaceIdReader {
     wasCursorRestoredOn?(fileId: number): boolean;
 }
 
+/** For what belongs to the session, and not to an image */
+export interface WorkspaceSessionIdReader extends WorkspaceIdReader {
+    /** Returns the ID that a saved region of any image has in this session. No two regions of a session have the same ID. */
+    regionIdInSession(savedRegionId: number): number | undefined;
+}
+
 /**
  * A widget store that saves a Widget Config in a workspace.
  *

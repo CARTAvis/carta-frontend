@@ -3,7 +3,7 @@ import {isEqual, uniqBy} from "lodash";
 import {action, computed, makeObservable, observable, reaction} from "mobx";
 
 import {RegionId} from "enums";
-import {VALID_COORDINATES, type WorkspaceIdReader, type WorkspaceIdWriter, type WorkspacePhotometry, type WorkspacePhotometrySource} from "models";
+import {VALID_COORDINATES, type WorkspaceIdWriter, type WorkspacePhotometry, type WorkspacePhotometrySource, type WorkspaceSessionIdReader} from "models";
 import {BackendService} from "services";
 import {AppStore, type TimeSeriesElement} from "stores";
 import type {FrameStore} from "stores/Frame";
@@ -275,12 +275,18 @@ export class PhotometryStore {
         };
     }
 
+    /** Whether the user has changed anything that a workspace saves */
+    get hasSettings(): boolean {
+        const [source] = this.sources;
+        return this.sources.length > 1 || !isEqual(source.settings, new PhotometrySource(0, SOURCE_COLORS[0]).settings) || this.unusedKeys.size > 0 || this.calibrationPercent !== undefined || this.imageCalibrations.size > 0;
+    }
+
     /**
      * Replaces the sources with those of a workspace, which keep their numbers. Without any, the active region is the only source.
      *
      * @returns how many sources did not get back all of their regions
      */
-    @action applyWorkspace(saved: WorkspacePhotometry | undefined, ids: WorkspaceIdReader): number {
+    @action applyWorkspace(saved: WorkspacePhotometry | undefined, ids: WorkspaceSessionIdReader): number {
         this.reset();
         if (!Array.isArray(saved?.sources) || !saved.sources.length) {
             return 0;
@@ -291,9 +297,9 @@ export class PhotometryStore {
             .map(savedSource => {
                 const {id, regionId, method, coordinate, fitRadius: savedRadius, noiseRing, nearbyRegionIds, backgroundRegionId: savedBackgroundId} = savedSource;
                 const {backgroundFitted: isBackgroundFitted, positionFitted: isPositionFitted} = savedSource;
-                const restoredId = regionId === undefined ? undefined : ids.regionIdOf(undefined, regionId);
-                const nearbyIds = (nearbyRegionIds ?? []).slice(0, MAX_NEARBY_REGIONS).map(nearbyId => ids.regionIdOf(undefined, nearbyId));
-                const backgroundRegionId = savedBackgroundId === undefined ? undefined : ids.regionIdOf(undefined, savedBackgroundId);
+                const restoredId = regionId === undefined ? undefined : ids.regionIdInSession(regionId);
+                const nearbyIds = (nearbyRegionIds ?? []).slice(0, MAX_NEARBY_REGIONS).map(nearbyId => ids.regionIdInSession(nearbyId));
+                const backgroundRegionId = savedBackgroundId === undefined ? undefined : ids.regionIdInSession(savedBackgroundId);
                 if ((regionId !== undefined && restoredId === undefined) || (savedBackgroundId !== undefined && backgroundRegionId === undefined) || nearbyIds.includes(undefined)) {
                     lostCount++;
                 }

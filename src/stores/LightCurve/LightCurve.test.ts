@@ -506,7 +506,7 @@ describe("LightCurve", () => {
         test("a workspace keeps its settings, and leaves out those that are as usual", () => {
             show([MakeFrame(1, 59000, {hasBeam: false, regions: [MakeRegion(1), MakeRegion(2)]})]);
             const photometry = PhotometryStore.Instance;
-            const ids = {imageIdOf: (id: number) => id, fileIdOf: (id: number) => id, regionIdOf: (_: unknown, id: number) => id, wasActiveImageRestored: () => true};
+            const ids = {imageIdOf: (id: number) => id, fileIdOf: (id: number) => id, regionIdInSession: (id: number) => id, wasActiveImageRestored: () => true};
             expect(Object.keys(photometry.toWorkspace(ids).sources[0])).not.toContain("background");
             expect(photometry.toWorkspace(ids).sources[0].method).toBe("automatic");
             photometry.selectedSource.set({
@@ -527,7 +527,7 @@ describe("LightCurve", () => {
             expect(photometry.selectedSource.settings).toEqual(settings);
             expect(photometry.applyWorkspace({sources: [{...saved.sources[0], backgroundRing: [4, 2], gain: -1}]}, ids)).toBe(0);
             expect(photometry.selectedSource).toMatchObject({backgroundRing: [1.5, 2.5], gain: undefined});
-            expect(photometry.applyWorkspace(saved, {...ids, regionIdOf: (_: unknown, id: number) => (id === 2 ? undefined : id)})).toBe(1);
+            expect(photometry.applyWorkspace(saved, {...ids, regionIdInSession: (id: number) => (id === 2 ? undefined : id)})).toBe(1);
         });
     });
 
@@ -562,7 +562,7 @@ describe("LightCurve", () => {
 
         /** Opens a new widget as a workspace does, with the same sources. */
         const reopen = () => {
-            const ids = {imageIdOf: (id: number) => id, fileIdOf: (id: number) => id, regionIdOf: (_: unknown, id: number) => id, wasActiveImageRestored: () => true};
+            const ids = {imageIdOf: (id: number) => id, fileIdOf: (id: number) => id, regionIdInSession: (id: number) => id, wasActiveImageRestored: () => true};
             const sources = PhotometryStore.Instance.toWorkspace(ids);
             const widget = new LightCurveWidgetStore();
             widget.photometry.applyWorkspace(sources, ids);
@@ -956,7 +956,7 @@ describe("LightCurve", () => {
             widget.setDetectionLimit(5);
             widget.setBelowLimitStyle(BelowLimitStyle.Arrows);
             widget.setUpperLimitLevel(2);
-            const ids = {imageIdOf: (fileId: number) => fileId + 10, fileIdOf: (imageId: number) => imageId - 10, regionIdOf: (_: unknown, regionId: number) => regionId, wasActiveImageRestored: () => true};
+            const ids = {imageIdOf: (fileId: number) => fileId + 10, fileIdOf: (imageId: number) => imageId - 10, regionIdInSession: (regionId: number) => regionId, wasActiveImageRestored: () => true};
             const sources = photometry.toWorkspace(ids);
             const [first, second] = widget.curves.map(({id}) => id);
             expect(sources).toEqual({
@@ -1014,7 +1014,7 @@ describe("LightCurve", () => {
             expect([restored.applyWorkspaceBinding(saved), restored.applyWorkspaceConfig(saved)]).toEqual([[], []]);
             restored.applyWorkspaceView(saved);
             expect([photometry.toWorkspace(ids), restored.toWorkspaceConfig()]).toEqual([sources, saved]);
-            expect(photometry.applyWorkspace(sources, {...ids, regionIdOf: () => undefined})).toBe(2);
+            expect(photometry.applyWorkspace(sources, {...ids, regionIdInSession: () => undefined})).toBe(2);
         });
 
         describe("with a model", () => {

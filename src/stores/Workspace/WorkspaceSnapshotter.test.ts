@@ -584,12 +584,13 @@ describe("WorkspaceSnapshotter", () => {
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
     });
 
-    test("saves the measured sources once for all widgets that show them, and nothing without such a widget", () => {
+    test("saves the measured sources once for all widgets that show them, also without such a widget if the user has changed them", () => {
         const {appStore} = createSession();
-        expect(new WorkspaceSnapshotter().capture().workspace.photometry).toBeUndefined();
         const photometry = PhotometryStore.Instance;
         photometry.reset();
+        expect(new WorkspaceSnapshotter().capture().workspace.photometry).toBeUndefined();
         photometry.addSource({fitRadius: 2});
+        expect(new WorkspaceSnapshotter().capture().workspace.photometry?.sources).toHaveLength(2);
         Object.assign(appStore.widgetsStore, {lightCurveWidgets: new Map([["light-curve-0", {}]])});
         expect(new WorkspaceSnapshotter().capture().workspace.photometry?.sources).toHaveLength(2);
         Object.assign(appStore.widgetsStore, {lightCurveWidgets: new Map(), photometryWidgets: new Map([["photometry-0", {}]])});
@@ -597,6 +598,7 @@ describe("WorkspaceSnapshotter", () => {
         expect(workspace.photometry?.sources.map(({id, fitRadius}) => [id, fitRadius])).toEqual(photometry.sources.map(({id, fitRadius}) => [id, fitRadius]));
         expect(workspace.photometry?.selectedSource).toBe(photometry.sources[1].id);
         expect(new Ajv().compile(WORKSPACE_SCHEMA)(JSON.parse(JSON.stringify(workspace)))).toBe(true);
+        photometry.reset();
     });
 
     test("saves no catalog widgets when no widget shows a loaded catalog", () => {

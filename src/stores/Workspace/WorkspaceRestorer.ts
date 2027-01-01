@@ -2792,6 +2792,10 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         return this.regionIds.get(ownerId)?.get(savedRegionId);
     }
 
+    public regionIdInSession(savedRegionId: number): number | undefined {
+        return this.regionIdOf(undefined, savedRegionId) ?? Array.from(this.regionIds.values(), ids => ids.get(savedRegionId)).find(regionId => regionId !== undefined);
+    }
+
     /**
      * Stage 3a: compute again the cube histograms that the percentile ranges of images came from.
      *

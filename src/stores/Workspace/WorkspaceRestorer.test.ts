@@ -2825,6 +2825,15 @@ describe("WorkspaceRestorer", () => {
 
             expect(restorer.regionIdOf(2, 1)).toBe(101);
         });
+
+        test("finds a region of any image for what belongs to no image, such as the photometry", async () => {
+            createSession();
+            const other = {id: 2, source: {type: "file" as const, filename: "other.fits"}, regionsSet: {regions: [region(5)]}};
+
+            const restorer = await restored(createWorkspace({files: [{...IMAGE, regionsSet: {regions: [region(1)]}}, other], selectedFile: 1}));
+
+            expect([1, 5, 7].map(id => restorer.regionIdInSession(id))).toEqual([101, 105, undefined]);
+        });
     });
 
     describe("the image fitting", () => {
