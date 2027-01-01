@@ -1,7 +1,28 @@
 import * as React from "react";
 import {List} from "react-window";
-import {Button, ButtonGroup, Classes, ControlGroup, Divider, FormGroup, HTMLSelect, Icon, InputGroup, NonIdealState, type OptionProps, PopoverInteractionKind, PopoverNext, Pre, Spinner, Tab, type TabId, Tabs, Text} from "@blueprintjs/core";
-import {type CARTA} from "carta-protobuf";
+import {
+    Button,
+    ButtonGroup,
+    Classes,
+    ControlGroup,
+    Divider,
+    FormGroup,
+    HTMLSelect,
+    Icon,
+    InputGroup,
+    NonIdealState,
+    type OptionProps,
+    PopoverInteractionKind,
+    PopoverNext,
+    Pre,
+    Spinner,
+    Tab,
+    type TabId,
+    Tabs,
+    Text,
+    Tooltip
+} from "@blueprintjs/core";
+import {CARTA} from "carta-protobuf";
 import classNames from "classnames";
 import {action, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
@@ -17,6 +38,14 @@ import "./FileInfoComponent.scss";
 
 /** The number of rows to keep outside the visible part, so that a selection can go on while the list scrolls. */
 const OVERSCAN_COUNT = 1000;
+
+/** The general reasons why an image cannot be opened, in the order that they are shown */
+const UNREADABLE_REASONS: readonly [CARTA.UnreadableKind, string][] = [
+    [CARTA.UnreadableKind.UNREADABLE_NOT_SUPPORTED, "This kind of data is not supported"],
+    [CARTA.UnreadableKind.UNREADABLE_DAMAGED, "The data is incomplete or damaged"],
+    [CARTA.UnreadableKind.UNREADABLE_IN_OTHER_FILES, "The data is in other files"],
+    [CARTA.UnreadableKind.UNREADABLE_OTHER, "The image cannot be read"]
+];
 
 /** The width in pixels of a level of the tree of metadata */
 const INDENT = 16;
@@ -58,6 +87,8 @@ const HandleHeaderCopy = (ev: React.ClipboardEvent<HTMLElement>) => {
 export class FileInfoComponent extends React.Component<{
     infoTypes: FileInfoType[];
     HDUOptions?: {HDUList: OptionProps[]; handleSelectedHDUChange: (hdu: string) => void};
+    /** The images of the file that cannot be opened, each with the reason */
+    unreadableImages?: CARTA.UnreadableImage.$Properties[];
     fileInfoExtended: CARTA.FileInfoExtended.$Properties | null;
     regionFileInfo: string;
     catalogFileInfo: CARTA.CatalogFileInfo.$Properties | null;
@@ -72,6 +103,8 @@ export class FileInfoComponent extends React.Component<{
     /** Called with the text of the header search, or with undefined when the search closes. */
     onSearchChange?: (searchString: string | undefined) => void;
 }> {
+    /** The list of images that is unfolded. Another file has another list, which is folded again. */
+    @observable.ref unfoldedImages: CARTA.UnreadableImage.$Properties[] | undefined = undefined;
     @observable searchString: string = "";
     @observable matchedIter: number = 0;
     @observable isMouseEntered: boolean = false;
@@ -342,6 +375,45 @@ export class FileInfoComponent extends React.Component<{
         ) : undefined;
     };
 
+    private renderUnreadableImages = () => {
+        const images = this.props.unreadableImages ?? [];
+        const isUnfolded = images === this.unfoldedImages;
+        const groups = UNREADABLE_REASONS.map(([kind, text]) => ({text, images: images.filter(image => (UNREADABLE_REASONS.some(([known]) => known === image.kind) ? image.kind : CARTA.UnreadableKind.UNREADABLE_OTHER) === kind)}));
+        return (
+            <div className="unreadable-images" data-testid="unreadable-images">
+                <Button
+                    variant="minimal"
+                    size="small"
+                    icon={isUnfolded ? "chevron-down" : "chevron-right"}
+                    text={images.length === 1 ? "1 image of the file cannot be opened" : `${images.length} images of the file cannot be opened`}
+                    aria-expanded={isUnfolded}
+                    onClick={action(() => (this.unfoldedImages = isUnfolded ? undefined : images))}
+                />
+                {isUnfolded && (
+                    <div className="unreadable-groups">
+                        {groups
+                            .filter(group => group.images.length > 0)
+                            .map(group => (
+                                <div key={group.text}>
+                                    <b>{group.text}</b>
+                                    <div>
+                                        {group.images.map(({name, reason}, index) => (
+                                            <React.Fragment key={index}>
+                                                {index > 0 && ", "}
+                                                <Tooltip content={reason ?? ""} disabled={!reason} popoverClassName="unreadable-reason">
+                                                    <span tabIndex={reason ? 0 : undefined}>{name}</span>
+                                                </Tooltip>
+                                            </React.Fragment>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
     private renderInfoPanel = () => {
         switch (this.props.selectedTab) {
             // Here is only controls for save, no need to wait file info
@@ -606,12 +678,14 @@ export class FileInfoComponent extends React.Component<{
     };
 
     render() {
+        const hasUnreadableImages = this.props.selectedTab === FileInfoType.IMAGE_FILE && !this.props.isLoading && !this.props.errorMessage && !!this.props.unreadableImages?.length;
         return (
-            <div className="file-info" onMouseEnter={this.onMouseEnter} onMouseLeave={this.onMouseLeave} data-testid="file-info">
+            <div className={classNames("file-info", {"has-unreadable-images": hasUnreadableImages})} onMouseEnter={this.onMouseEnter} onMouseLeave={this.onMouseLeave} data-testid="file-info">
                 <div className="file-info-panel-top">
                     {this.renderInfoTabs()}
                     {this.renderHDUList()}
                 </div>
+                {hasUnreadableImages && this.renderUnreadableImages()}
                 {this.renderInfoPanel()}
                 {this.renderHeaderToolbar()}
             </div>

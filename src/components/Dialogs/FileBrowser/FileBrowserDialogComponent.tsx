@@ -1066,6 +1066,7 @@ export class FileBrowserDialogComponent extends React.Component {
                             <FileInfoComponent
                                 infoTypes={FileBrowserDialogComponent.getFileInfoTypes(fileBrowserStore.browserMode)}
                                 HDUOptions={{HDUList: fileBrowserStore.HDUList || [], handleSelectedHDUChange: fileBrowserStore.selectHDU}}
+                                unreadableImages={fileBrowserStore.browserMode === BrowserMode.File ? fileBrowserStore.unreadableImages : undefined}
                                 fileInfoExtended={fileBrowserStore.fileInfoExtended}
                                 regionFileInfo={fileBrowserStore.regionFileInfo ? fileBrowserStore.regionFileInfo.join("\n") : ""}
                                 catalogFileInfo={fileBrowserStore.catalogFileInfo}

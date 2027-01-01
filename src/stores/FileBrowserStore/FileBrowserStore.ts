@@ -70,6 +70,8 @@ export class FileBrowserStore {
     @observable fileList: CARTA.FileListResponse.$Properties | null = null;
     @observable selectedFile: CARTA.FileInfo.$Properties | CARTA.CatalogFileInfo.$Properties | null | undefined = undefined;
     @observable selectedHDU: string | null = null;
+    /** The images of the selected file that the backend cannot open. */
+    @observable.ref unreadableImages: CARTA.UnreadableImage.$Properties[] = [];
     @observable HDUfileInfoExtended: {[k: string]: CARTA.FileInfoExtended.$Properties} | null = null;
     @observable regionFileInfo: string[] | null = null;
     @observable selectedTab: TabId = FileInfoType.IMAGE_FILE;
@@ -336,6 +338,7 @@ export class FileBrowserStore {
         this.responseErrorMessage = "";
         this.selectedFile = null;
         this.selectedHDU = null;
+        this.unreadableImages = [];
         this.HDUfileInfoExtended = null;
         this.regionFileInfo = null;
         this.catalogFileInfo = null;
@@ -425,6 +428,7 @@ export class FileBrowserStore {
         const requestId = ++this.fileInfoRequestCounter;
         this.isLoadingInfo = true;
         this.isFileInfoResp = false;
+        this.unreadableImages = [];
         this.HDUfileInfoExtended = null;
         this.responseErrorMessage = "";
 
@@ -435,6 +439,7 @@ export class FileBrowserStore {
             }
             if (res.fileInfo && this.selectedFile && res.fileInfo.name === this.selectedFile.name) {
                 const names = hdusOf(res);
+                this.unreadableImages = res.unreadableImages ?? [];
                 this.HDUfileInfoExtended = Object.fromEntries(names.map(name => [name, res.fileInfoExtended[name]]));
                 if (names.length) {
                     this.selectedHDU = names[0];

@@ -1,5 +1,6 @@
 import {rs} from "@rstest/core";
 import {fireEvent, render} from "@testing-library/react";
+import {CARTA} from "carta-protobuf";
 
 import {FileInfoType} from "enums";
 
@@ -142,5 +143,66 @@ describe("the metadata of a file such as ASDF", () => {
         expect(copy()).toBe("exposure.start_time = 2026");
         window.getSelection()!.selectAllChildren(row.querySelector(".header-name")!);
         expect(copy()).toBe("start_time");
+    });
+});
+
+describe("the images of a file that cannot be opened", () => {
+    const info = (unreadableImages?: CARTA.UnreadableImage.$Properties[], errorMessage = "") => (
+        <FileInfoComponent
+            infoTypes={[FileInfoType.IMAGE_FILE]}
+            unreadableImages={unreadableImages}
+            fileInfoExtended={{headerEntries: [], computedEntries: []} as any}
+            regionFileInfo=""
+            catalogFileInfo={null}
+            selectedTab={FileInfoType.IMAGE_FILE}
+            handleTabChange={rs.fn()}
+            isLoading={false}
+            errorMessage={errorMessage}
+        />
+    );
+    const kinds = CARTA.UnreadableKind;
+
+    test("are folded, also again for another file", () => {
+        const {getByRole, queryByText, rerender} = render(info([{name: "WEIGHT", kind: kinds.UNREADABLE_DAMAGED}]));
+        const button = getByRole("button", {name: "1 image of the file cannot be opened"});
+        expect(button).toHaveAttribute("aria-expanded", "false");
+        expect(queryByText("WEIGHT")).toBeNull();
+        fireEvent.click(button);
+        expect(button).toHaveAttribute("aria-expanded", "true");
+        expect(queryByText("WEIGHT")).not.toBeNull();
+        rerender(info([{name: "WEIGHT"}, {name: "OTHER"}]));
+        expect(getByRole("button", {name: "2 images of the file cannot be opened"})).toHaveAttribute("aria-expanded", "false");
+        expect(queryByText("WEIGHT")).toBeNull();
+    });
+
+    test("are grouped by the general reason, with the exact one as a tooltip", async () => {
+        const {container, getByRole, getByText, findByText} = render(
+            info([
+                {name: "a", kind: kinds.UNREADABLE_OTHER},
+                {name: "b", kind: kinds.UNREADABLE_IN_OTHER_FILES},
+                {name: "c", kind: kinds.UNREADABLE_DAMAGED, reason: "100 bytes are missing"},
+                {name: "d", kind: kinds.UNREADABLE_NOT_SUPPORTED},
+                {name: "e", kind: kinds.UNREADABLE_DAMAGED},
+                {name: "f", kind: 99 as CARTA.UnreadableKind}
+            ])
+        );
+        fireEvent.click(getByRole("button", {name: /^6 images/}));
+        expect([...container.querySelectorAll(".unreadable-groups > div")].map(group => [...group.children].map(child => child.textContent))).toEqual([
+            ["This kind of data is not supported", "d"],
+            ["The data is incomplete or damaged", "c, e"],
+            ["The data is in other files", "b"],
+            ["The image cannot be read", "a, f"]
+        ]);
+        expect(getByText("c")).toHaveAttribute("tabindex", "0");
+        fireEvent.focus(getByText("c"));
+        expect(await findByText("100 bytes are missing")).toBeInTheDocument();
+    });
+
+    test.each([
+        ["there are none", [], ""],
+        ["the backend does not tell", undefined, ""],
+        ["the file cannot be read", [{name: "3", reason: "no"}], "No such file."]
+    ])("show nothing when %s", (_case, images, errorMessage) => {
+        expect(render(info(images, errorMessage)).queryByTestId("unreadable-images")).toBeNull();
     });
 });

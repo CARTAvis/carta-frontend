@@ -55,6 +55,20 @@ describe("FileBrowserStore late replies about a file", () => {
         expect(names).toEqual(["data", "err"]);
     });
 
+    test("keeps the images that cannot be opened until another file is selected", async () => {
+        runInAction(() => (fileBrowserStore.selectedFile = {name: "mixed.fits"}));
+        const info = flowResult(fileBrowserStore.getFileInfo("", "mixed.fits", ""));
+        const unreadableImages = [{name: "3", reason: "it has no pixels"}];
+        replies.get("mixed.fits")?.resolve({fileInfo: {name: "mixed.fits"}, hduOrder: ["0"], fileInfoExtended: {"0": {}}, unreadableImages});
+        await info;
+        expect(fileBrowserStore.unreadableImages).toEqual(unreadableImages);
+        expect(fileBrowserStore.HDUList?.map(({value}) => value)).toEqual(["0"]);
+
+        runInAction(() => (fileBrowserStore.selectedFile = {name: "next.fits"}));
+        flowResult(fileBrowserStore.getFileInfo("", "next.fits", ""));
+        expect(fileBrowserStore.unreadableImages).toEqual([]);
+    });
+
     test("an error of a file in the previous folder is not shown in the next one", async () => {
         rs.spyOn(AppStore.Instance.backendService, "getFileList").mockResolvedValue({directory: "next", files: [], subdirectories: []} as any);
         const info = flowResult(fileBrowserStore.getFileInfo("", "absent", ""));
