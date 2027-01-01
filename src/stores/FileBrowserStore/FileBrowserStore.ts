@@ -64,6 +64,8 @@ export class FileBrowserStore {
     }
 
     private static readonly ExtendedLoadingDelay = 500;
+    /** The requests about selected files that wait at the same time. Others can come between them, also when many files are selected. */
+    private static readonly MaxInfoRequests = 16;
 
     @observable browserMode: BrowserMode = BrowserMode.File;
     @observable isAppendingFrame: boolean = false;
@@ -111,6 +113,7 @@ export class FileBrowserStore {
 
     /** Counts the requests for file information. Only the latest one is about the selected file. */
     private fileInfoRequestCounter = 0;
+    private selectionCounter = 0;
 
     private extendedDelayHandle: ReturnType<typeof setTimeout> | undefined;
 
@@ -836,36 +839,40 @@ export class FileBrowserStore {
 
     @flow.bound *setSelectedFiles(selection: ISelectedFile[]) {
         this.selectedFiles = selection;
+        const selectionNumber = ++this.selectionCounter;
 
         // for dynamic layout (skip catalog mode — catalog files are not image files)
         if (PreferenceStore.Instance.isDynamicLayoutEnabled && this.browserMode !== BrowserMode.Catalog && selection.length > 0 && selection.every(item => item.isFile)) {
-            this.selectedFilesCtypes = yield this.selectedFilesCtypeInfo();
-            AppStore.Instance.dynamicLayoutStore.matchLayoutMapping(this.selectedFilesCtypes);
+            const ctypes: FileBrowserStore["selectedFilesCtypes"] = yield this.fetchCtypes(selection, () => this.selectionCounter === selectionNumber);
+            if (this.selectionCounter === selectionNumber) {
+                this.selectedFilesCtypes = ctypes;
+                AppStore.Instance.dynamicLayoutStore.matchLayoutMapping(ctypes);
+            }
         }
     }
 
-    @flow.bound *selectedFilesCtypeInfo() {
-        const backendService = BackendService.Instance;
-
-        const filesCtype: string[] = [];
-        const filesCtypeRank: number[] = [];
-
-        for (let i = 0; i < this.selectedFiles.length; i++) {
-            const res = yield backendService.getFileInfo(this.fileList?.directory, this.selectedFiles[i].fileInfo?.name, this.selectedFiles[i].hdu);
-
-            if (!res.fileInfo || !res.fileInfoExtended) {
-                continue;
+    /** Asks for the axes of several files at a time, and returns them in the order of the files. It stops when they are not wanted any more. */
+    private async fetchCtypes(files: ISelectedFile[], isWanted: () => boolean): Promise<FileBrowserStore["selectedFilesCtypes"]> {
+        const directory = this.fileList?.directory;
+        const answers: CARTA.FileInfoResponse.$Properties[] = new Array(files.length);
+        let next = 0;
+        const askOneByOne = async () => {
+            while (next < files.length && isWanted()) {
+                const i = next++;
+                answers[i] = await BackendService.Instance.getFileInfo(directory, files[i].fileInfo?.name, files[i].hdu);
             }
+        };
+        await Promise.all(Array.from({length: FileBrowserStore.MaxInfoRequests}, askOneByOne));
 
-            const [firstHdu] = hdusOf(res);
-            const fileInfo = firstHdu === undefined ? res.fileInfoExtended : res.fileInfoExtended[firstHdu];
-            const ctypeInfo = FileCtypeInfo(fileInfo.description);
-
-            filesCtype.push(ctypeInfo.ctype);
-            filesCtypeRank.push(ctypeInfo.rank);
-        }
-
-        return {ctype: filesCtype, rank: filesCtypeRank};
+        const ctypes = answers.flatMap(answer => {
+            if (!answer.fileInfo || !answer.fileInfoExtended) {
+                return [];
+            }
+            const [firstHdu] = hdusOf(answer);
+            const fileInfo: CARTA.FileInfoExtended.$Properties = firstHdu === undefined ? answer.fileInfoExtended : answer.fileInfoExtended[firstHdu];
+            return [FileCtypeInfo(fileInfo.description)];
+        });
+        return {ctype: ctypes.map(({ctype}) => ctype), rank: ctypes.map(({rank}) => rank)};
     }
 
     @action showLoadingDialog = () => {

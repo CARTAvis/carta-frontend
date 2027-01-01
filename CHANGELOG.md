@@ -390,6 +390,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Made CARTA start faster over a slow connection.
 * Made opening several images at once faster over a slow connection: all files are asked for together.
 * Made scrolling through a catalog faster over a slow connection: the table asks for more rows at once, before its end is in view.
+* Made the choice of the dynamic layout for several selected files faster over a slow connection.
 
 ## [6.0.1]
 * Wavelengths in m are shown in Å, µm or mm, and long intensity units are shown with superscripts, such as `×10⁻¹⁷ erg/s/cm²/Å/spaxel`.
