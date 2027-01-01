@@ -1501,7 +1501,8 @@ export class FrameStore {
         const entries = this.frameInfo?.fileInfoExtended?.headerEntries;
         // RESTFRQ is the FITS standard keyword. Older images have RESTFREQ instead.
         const entry = entries?.find(entry => entry.name === "RESTFRQ") ?? entries?.find(entry => entry.name === "RESTFREQ");
-        return entry?.numericValue ?? NaN;
+        const frequency = entry?.numericValue ?? NaN;
+        return Number.isFinite(frequency) && frequency > 0 ? frequency : NaN;
     }
 
     @computed get centerWCS(): WCSPoint2D | null {

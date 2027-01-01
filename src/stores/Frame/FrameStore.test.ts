@@ -723,6 +723,15 @@ describe("FrameStore", () => {
                 expect(makeFrame(restFreq, restFrq).headerRestFreq).toBe(115271201800);
             });
 
+            test.each([restFrq, restFreq])("rejects non-positive $name values", entry => {
+                for (const numericValue of [0, -1]) {
+                    const frame = makeFrame({...entry, value: String(numericValue), numericValue});
+                    expect(frame.headerRestFreq).toBeNaN();
+                    expect(frame.restFreqStore.restFreqInHz).toBeUndefined();
+                    expect(frame.spectralCoordsSupported?.has("Frequency (GHz)")).toBe(false);
+                }
+            });
+
             test("is NaN when neither is present", () => {
                 const frame = makeFrame();
                 expect(frame.headerRestFreq).toBeNaN();
