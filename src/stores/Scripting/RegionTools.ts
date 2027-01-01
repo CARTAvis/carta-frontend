@@ -152,14 +152,14 @@ function checkRegionOwner(frame: FrameStore, ownerId: number) {
 }
 
 /**
- * Adds a region whose numbers are in the pixels of the image `ownerId`, and returns its ID.
+ * Adds a region whose numbers are in the pixels of the image `ownerId`, and returns it.
  *
  * @throws A `ScriptingError` when the image is not open, or when its regions belong to another image now. Then nothing has changed.
  */
-export async function addRegion(appStore: AppStore, fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number, name: string): Promise<number> {
+export async function addRegion(appStore: AppStore, fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number, name: string): Promise<RegionStore> {
     const frame = imageOf(appStore, fileId);
     checkRegionOwner(frame, ownerId);
-    return (await frame.regionSet.addRegionAsync(type, points, rotation, name)).regionId;
+    return frame.regionSet.addRegionAsync(type, points, rotation, name);
 }
 
 /**
@@ -185,7 +185,7 @@ export function changeRegion(appStore: AppStore, fileId: number, ownerId: number
  *
  * @throws A `ScriptingError` when the image is not open, or when the spatial reference has no place for one of them. Nothing is drawn then.
  */
-export async function addEllipses(appStore: AppStore, fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<{regionId: number; regionType: CARTA.RegionType}[]> {
+export async function addEllipses(appStore: AppStore, fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<RegionStore[]> {
     const frame = imageOf(appStore, fileId);
     const isPoint = (value: Point2D | undefined) => Number.isFinite(value?.x) && Number.isFinite(value?.y);
     if (!Array.isArray(ellipses) || !ellipses.every(ellipse => isPoint(ellipse?.center) && isPoint(ellipse.radii) && Number.isFinite(ellipse.rotation))) {
@@ -198,8 +198,7 @@ export async function addEllipses(appStore: AppStore, fileId: number, ellipses: 
         }
         return {...converted, name: ellipse.name ?? ""};
     });
-    const regions = await Promise.all(drawn.map(({isPolygon, points, rotation, name}) => frame.regionSet.addRegionAsync(isPolygon ? CARTA.RegionType.ANNPOLYGON : CARTA.RegionType.ANNELLIPSE, points, rotation, name)));
-    return regions.map(({regionId, regionType}) => ({regionId, regionType}));
+    return Promise.all(drawn.map(({isPolygon, points, rotation, name}) => frame.regionSet.addRegionAsync(isPolygon ? CARTA.RegionType.ANNPOLYGON : CARTA.RegionType.ANNELLIPSE, points, rotation, name)));
 }
 
 /**

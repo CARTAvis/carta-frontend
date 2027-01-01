@@ -16,6 +16,13 @@ describe("the export of the view for scripts", () => {
                     numChannels: 5,
                     requiredChannel: 2,
                     requiredStokes: 0,
+                    requestedChannel: 2,
+                    get isPlaneDue(): boolean {
+                        return this.requiredChannel !== this.requestedChannel;
+                    },
+                    get spectralGroup(): any[] {
+                        return [this];
+                    },
                     isAxisZoomable: false,
                     effectiveZoomLevel: {x: 2, y: 2},
                     // The margins for the labels take 100 pixels.
@@ -39,7 +46,7 @@ describe("the export of the view for scripts", () => {
                 {},
                 {deep: false, autoBind: true}
             );
-        const drawn: {waits: Deferred<string[]>[]; seen: unknown[]; failure?: Error} = {waits: [], seen: []};
+        const drawn: {waits: Deferred<string[]>[]; seen: unknown[]; requested: unknown[]; failure?: Error} = {waits: [], seen: [], requested: []};
         const appStore = observable(
             {
                 isExportingImage: false,
@@ -58,6 +65,7 @@ describe("the export of the view for scripts", () => {
                     return {visibleFrames: [this.activeFrame]};
                 },
                 animatorStore: {isAnimationActive: false},
+                planeRequests: {sendNow: (frames: any[]) => drawn.requested.push(...frames.map(({id, requiredChannel}) => [id, requiredChannel]))},
                 setIsExportingImage(isExporting: boolean) {
                     this.isExportingImage = isExporting;
                 },
@@ -128,6 +136,7 @@ describe("the export of the view for scripts", () => {
     test("shows the image, the channel and the field in the wanted size, and then the view from before", async () => {
         const {drawn, stateOf, start} = createView();
         const {result} = await start(settings);
+        expect(drawn.requested).toEqual([[1, 4]]);
         drawn.waits[0].resolve(["canvas"]);
         expect(await result).toEqual({data: "data:image/png;base64,AA==", pixelRatio: 2, scale: 1, pending: ["canvas"]});
         // The drawn area grows from 400 x 200 to 800 x 440, and the field stays visible on both axes.

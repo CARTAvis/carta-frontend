@@ -794,8 +794,10 @@ export class ScriptingStore {
      *
      * @throws A `ScriptingError` when the image is not open, or when its regions belong to another image now.
      */
-    addRegion = (fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number = 0, name: string = ""): Promise<number> => {
-        return addRegion(this.appStore, fileId, ownerId, type, points, rotation, name);
+    addRegion = async (fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number = 0, name: string = ""): Promise<number> => {
+        const region = await addRegion(this.appStore, fileId, ownerId, type, points, rotation, name);
+        this.activity.add(region);
+        return region.regionId;
     };
 
     /**
@@ -812,8 +814,12 @@ export class ScriptingStore {
      *
      * @throws A `ScriptingError` when the image is not open, or when the image that has the regions has no place for one of them.
      */
-    addEllipses = (fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<{regionId: number; regionType: CARTA.RegionType}[]> => {
-        return addEllipses(this.appStore, fileId, ellipses);
+    addEllipses = async (fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<{regionId: number; regionType: CARTA.RegionType}[]> => {
+        const regions = await addEllipses(this.appStore, fileId, ellipses);
+        return regions.map(region => {
+            this.activity.add(region);
+            return {regionId: region.regionId, regionType: region.regionType};
+        });
     };
 
     /**

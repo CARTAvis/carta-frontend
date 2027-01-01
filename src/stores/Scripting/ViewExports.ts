@@ -103,6 +103,8 @@ export class ViewExports {
                     this.show(frame, settings.channel, restores);
                 }
                 this.prepare(settings, scale, restores);
+                // Exports of several channels come one after the other. Without this, each would wait for the time between two requests.
+                appStore.planeRequests.sendNow(frame?.spectralGroup.filter(image => image.isPlaneDue) ?? []);
             });
             const shown = this.shownPlane();
             const pending = await appStore.waitForImageData(Number(settings.timeoutMs) > 0 ? Number(settings.timeoutMs) : DEFAULT_WAIT_MS, signal);

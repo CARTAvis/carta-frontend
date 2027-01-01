@@ -7,6 +7,7 @@ import {type Point2D} from "models";
 import {type AppStore, PreferenceStore, ScriptingStore} from "stores";
 import {type FrameStore, OverlayScaleBarStore} from "stores/Frame";
 import {forgetRegionIds} from "stores/Frame/Region/RegionIds";
+import {isAddedByScript} from "stores/Frame/Region/regionOrigin";
 import {RegionSetStore} from "stores/Frame/Region/RegionSetStore";
 
 import RegionType = CARTA.RegionType;
@@ -80,6 +81,7 @@ describe("regions for scripts", () => {
         const ellipse = {center: {x: 4, y: 6}, radii: {x: 2, y: 1}, rotation: 10, name: "Fit 1"};
         const [{regionId}] = await store.addEllipses(4, [ellipse]);
         const region = first.getRegion(regionId)!;
+        expect(isAddedByScript(region)).toBe(true);
         expect(region).toMatchObject({regionType: RegionType.ANNELLIPSE, name: "Fit 1", center: {x: 97, y: 52}, size: {x: 1, y: 0.5}});
         expect(region.rotation).toBeCloseTo(100);
 
@@ -111,6 +113,7 @@ describe("regions for scripts", () => {
 
         const id = await store.addRegion(4, 3, RegionType.RECTANGLE, points, 0, "new");
         expect(first.getRegion(id)).toMatchObject({name: "new", center: {x: 1, y: 2}});
+        expect(isAddedByScript(first.getRegion(id)!)).toBe(true);
         store.changeRegion(4, 3, 71, "setCenter", [{x: 1, y: 1}]);
         expect(first.getRegion(71)?.center).toEqual({x: 1, y: 1});
         expect(errorOf(() => store.changeRegion(4, 3, 71, "setLocked", [true]))).toMatchObject({reason: "unsupported_region"});
