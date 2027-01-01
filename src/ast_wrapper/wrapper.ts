@@ -22,15 +22,19 @@ let canvasContext: CanvasRenderingContext2D;
 /** The format settings that each frame set has from getFormattedCoordinates. */
 const CURRENT_FORMATS = new WeakMap<AstObject, string>();
 
-/** Runs `action`. If AST fails, keeps the message for getLastErrorMessage and returns `fallback`. */
-function attempt<T>(action: () => T, fallback: T): T {
+/** Runs `action`. If AST fails, keeps the message for getLastErrorMessage and returns `fallback`. A function makes the fallback only then. */
+function attempt<T>(action: () => T, fallback: T | (() => T)): T {
     try {
         return action();
     } catch (error) {
         lastErrorMessage = error instanceof Error ? error.message : String(error);
         console.error(`AST: ${lastErrorMessage}`);
-        return fallback;
+        return fallback instanceof Function ? fallback() : fallback;
     }
+}
+
+function createNaNArray(length: number): Float64Array {
+    return new Float64Array(length).fill(NaN);
 }
 
 /** Runs `action`, and then frees all objects that it gave to `keep`. They are in the memory of the WebAssembly module. */
@@ -520,7 +524,10 @@ export function transformPointArrays(mapping: Mapping, xIn: Float64Array, yIn: F
     if (!(xIn instanceof Float64Array) || !(yIn instanceof Float64Array) || xIn.length !== yIn.length) {
         return {x: new Float64Array(1), y: new Float64Array(1)};
     }
-    const [x, y] = attempt(() => mapping.tran([xIn, yIn], isForward), [new Float64Array(xIn.length).fill(NaN), new Float64Array(xIn.length).fill(NaN)]);
+    const [x, y] = attempt(
+        () => mapping.tran([xIn, yIn], isForward),
+        () => [createNaNArray(xIn.length), createNaNArray(xIn.length)]
+    );
     return {x, y};
 }
 
@@ -531,7 +538,7 @@ export function transform3DPointArrays(mapping: Mapping, xIn: Float64Array, yIn:
     }
     const [x, y, z] = attempt(
         () => mapping.tran([xIn, yIn, zIn], isForward),
-        [xIn, yIn, zIn].map(values => new Float64Array(values.length).fill(NaN))
+        () => [xIn, yIn, zIn].map(values => createNaNArray(values.length))
     );
     return {x, y, z};
 }
@@ -560,7 +567,7 @@ export function getGeodesicPointArray(frameSet: FrameSet, pointCount: number, st
                 Array.from({length: pointCount}, (_, i) => frameSet.offset(from, to, step * i))
             );
         },
-        new Float64Array(pointCount * 2).fill(NaN)
+        () => createNaNArray(pointCount * 2)
     );
 }
 
@@ -575,7 +582,7 @@ export function getAxisPointArray(frameSet: FrameSet, pointCount: number, axis: 
                     return axis === 1 ? [frameSet.axOffset(1, x, offset), y] : [x, frameSet.axOffset(2, y, offset)];
                 })
             ),
-        new Float64Array(pointCount * 2).fill(NaN)
+        () => createNaNArray(pointCount * 2)
     );
 }
 
@@ -596,9 +603,9 @@ export function transformSpectralPointArray(spectralFrame: SpecFrame | null, typ
     if (!values?.length) {
         return new Float64Array([]);
     }
-    const failed = new Float64Array(values.length).fill(NaN);
+    const createFailed = () => createNaNArray(values.length);
     if (!spectralFrame) {
-        return failed;
+        return createFailed();
     }
     return attempt(
         () =>
@@ -606,9 +613,9 @@ export function transformSpectralPointArray(spectralFrame: SpecFrame | null, typ
                 const target = keep(spectralFrame.copy());
                 Object.entries({System: type, Unit: unit, StdOfRest: system}).forEach(([name, value]) => value && target.set(`${name}=${value}`));
                 const conversion = keep(spectralFrame.convert(target, ""));
-                return conversion ? conversion.tran([Float64Array.from(values)], isForward)[0].map(value => (isFinite(value) ? value : NaN)) : failed;
+                return conversion ? conversion.tran([Float64Array.from(values)], isForward)[0].map(value => (isFinite(value) ? value : NaN)) : createFailed();
             }),
-        failed
+        createFailed
     );
 }
 

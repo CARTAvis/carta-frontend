@@ -128,6 +128,42 @@ describe("the sky system of a header without RADESYS", () => {
     });
 });
 
+describe("the NaN arrays of a failed transform", () => {
+    const values = new Float64Array([1, 2, 3]);
+    const nans = new Float64Array(3).fill(NaN);
+
+    test("are not made when the transform succeeds", () => {
+        const mapping = {tran: inputs => inputs};
+        const fill = rs.spyOn(Float64Array.prototype, "fill");
+        try {
+            expect(AST.transformPointArrays(mapping, values, values).x).toBe(values);
+            expect(AST.transform3DPointArrays(mapping, values, values, values).z).toBe(values);
+            expect(fill).not.toHaveBeenCalled();
+        } finally {
+            fill.mockRestore();
+        }
+    });
+
+    test("are as long as the input", () => {
+        const consoleError = rs.spyOn(console, "error").mockImplementation(() => {});
+        const mapping = {
+            tran: () => {
+                throw new Error("failed");
+            }
+        };
+        try {
+            expect(AST.transformPointArrays(mapping, values, values)).toEqual({x: nans, y: nans});
+            expect(AST.transform3DPointArrays(mapping, values, values, values)).toEqual({x: nans, y: nans, z: nans});
+            expect(AST.getGeodesicPointArray(mapping, 2, {x: 0, y: 0}, {x: 1, y: 1})).toEqual(new Float64Array(4).fill(NaN));
+            expect(AST.getAxisPointArray(mapping, 2, 1, 0, 0, 1)).toEqual(new Float64Array(4).fill(NaN));
+            expect(AST.transformSpectralPointArray(mapping, null, null, null, values)).toEqual(nans);
+        } finally {
+            AST.clearLastErrorMessage();
+            consoleError.mockRestore();
+        }
+    });
+});
+
 describe("precession of FK5 coordinates", () => {
     // Converts the reference position of an FK5 J2000 image, and gives degrees
     const convertFromFK5 = (ra, dec, settings) => {
