@@ -363,6 +363,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 * Fixed catalog plots that used only the rows that the table had loaded, 50 at first: histograms, scatter plots, their statistics and fits now use all rows, up to "Max rows" ([#3331](https://github.com/CARTAvis/carta-frontend/issues/3331)).
 * Fixed the automatic color and size ranges of catalog sources, which could include rows beyond "Max rows".
+* Fixed showing or hiding a catalog column, which applied filters that were typed but not applied yet, and could leave the wrong rows in the table.
 
 ### Changed
 * With the coordinate system Auto, each image is shown in the system of its own file, with its equinox and number format. Before, all images changed to the system of the image that was opened last. A matched image is shown in the system of its reference image.
