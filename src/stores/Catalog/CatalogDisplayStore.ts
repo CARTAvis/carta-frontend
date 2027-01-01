@@ -405,7 +405,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             reaction(
                 () => this.sizeMapData,
                 column => {
-                    const {minVal, maxVal} = getDefaultRange(column);
+                    const {minVal, maxVal} = getDefaultRange(this.rowsWithinLimit(column));
                     const isRangeChanged = minVal !== this.sizeColumnMin.default || maxVal !== this.sizeColumnMax.default;
                     if (minVal !== this.sizeColumnMin.default) {
                         this.setSizeColumnMin(minVal, "default");
@@ -463,7 +463,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             reaction(
                 () => this.sizeMinorMapData,
                 column => {
-                    const {minVal, maxVal} = getDefaultRange(column);
+                    const {minVal, maxVal} = getDefaultRange(this.rowsWithinLimit(column));
                     const isRangeChanged = minVal !== this.sizeMinorColumnMin.default || maxVal !== this.sizeMinorColumnMax.default;
                     if (minVal !== this.sizeMinorColumnMin.default) {
                         this.setSizeMinorColumnMin(minVal, "default");
@@ -522,7 +522,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             reaction(
                 () => this.colorMapData,
                 column => {
-                    const {minVal, maxVal} = getDefaultRange(column);
+                    const {minVal, maxVal} = getDefaultRange(this.rowsWithinLimit(column));
                     if (minVal !== this.colorColumnMin.default) {
                         this.setColorColumnMin(minVal, "default");
                     }
@@ -549,7 +549,7 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             reaction(
                 () => this.orientationMapData,
                 column => {
-                    const {minVal, maxVal} = getDefaultRange(column);
+                    const {minVal, maxVal} = getDefaultRange(this.rowsWithinLimit(column));
                     const isRangeChanged = minVal !== this.orientationMin.default || maxVal !== this.orientationMax.default;
                     if (minVal !== this.orientationMin.default) {
                         this.setOrientationMin(minVal, "default");
@@ -2208,6 +2208,12 @@ export class CatalogDisplayStore implements ConfigurableStore<WorkspaceCatalogCo
             min: hasValue && isFinite(min) ? min : 0,
             max: hasValue && isFinite(max) ? max : 0
         };
+    }
+
+    /** The rows of a column that the table and the plots show too. More can be held, after the row limit was lowered. */
+    private rowsWithinLimit(column: Float64Array): Float64Array {
+        const rows = this.profileStore?.rows;
+        return rows && column.length > rows.rowLimit ? column.subarray(0, rows.rowLimit) : column;
     }
 
     private catalogDataState(profileStore: CatalogProfileStore | CatalogOnlineQueryProfileStore): string {
