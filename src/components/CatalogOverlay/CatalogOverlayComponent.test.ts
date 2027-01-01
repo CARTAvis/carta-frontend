@@ -118,7 +118,7 @@ const CreateProfileStore = (system: CatalogSystemType, columns: MockColumn[]): M
         activedSystem: SYSTEM_OVERLAY_MAP.get(system),
         catalogControlHeader,
         catalogCoordinateSystem: {system},
-        rows: {data: catalogData, rowLimit: 100, canLoadMore: false},
+        rows: {data: catalogData, rowLimit: 200, visibleRowCount: 200, canLoadMore: false},
         catalogHeader,
         get displayedNumericColumnNames(): string[] {
             return Array.from(catalogControlHeader)
@@ -228,6 +228,7 @@ const CreateConstructedComponentHarness = (
     }
 
     runInAction(() => {
+        profileStore.rows.visibleRowCount = 200;
         WidgetsStore.Instance.getCatalogWidgetStore(componentId, catalogFileId);
         CatalogStore.Instance.catalogProfileStores.set(catalogFileId, profileStore);
         CatalogStore.Instance.catalogDisplayStores.set(catalogFileId, displayStore);
@@ -353,6 +354,19 @@ describe("CatalogOverlayComponent", () => {
         });
         const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
 
+        component["onCompleteRender"]();
+
+        expect(scrollToRegion).not.toHaveBeenCalled();
+    });
+
+    test("does not scroll to a selected row that the table has not read", () => {
+        const {component, profileStore, displayStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
+        runInAction(() => {
+            profileStore.selectedPointIndices = [5000];
+        });
+        const scrollToRegion = rs.spyOn(component, "scrollToRegion").mockImplementation(() => undefined);
+
+        displayStore.requestCatalogTableAutoScroll();
         component["onCompleteRender"]();
 
         expect(scrollToRegion).not.toHaveBeenCalled();
