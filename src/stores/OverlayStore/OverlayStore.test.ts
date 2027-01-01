@@ -397,11 +397,9 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.WCS_OVERLAY_WCS_TYPE));
     });
 
-    test("saves the system that AUTO shows, with its equinox and epoch, only when an open image has world coordinates", () => {
+    test("saves the system of the image that was opened last, without an equinox, only when an open image has world coordinates", () => {
         const overlay = createOverlay();
         overlay.global.setDefaultSystem(SystemType.FK4);
-        overlay.global.setDefaultEquinox("1950.0");
-        overlay.global.setDefaultEpoch("B1950.0");
         mockAppStore.frames = [{isValidWcs: true}];
         expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
 
@@ -412,57 +410,26 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
 
         mockAppStore.frames = [{isValidWcs: false}, {isValidWcs: true}];
         const global = overlay.toConfig().global;
-        expect(global).toMatchObject({defaultSystem: SystemType.FK4, defaultEquinox: "1950.0", defaultEpoch: "B1950.0"});
+        expect(global).toMatchObject({defaultSystem: SystemType.FK4});
+        expect(Object.keys(global)).toEqual(expect.not.arrayContaining(["defaultEquinox", "defaultEpoch"]));
         const validateWidget = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/layout-carta-widget", definitions: WORKSPACE_SCHEMA.definitions});
         expect(validateWidget({type: "component", id: "image-view", widgetSettings: {wcsOverlay: overlay.toConfig()}})).toBe(true);
 
-        // A system of the header that the overlay cannot select, and values that AST would not take, are left out.
+        // A system of the header that the overlay cannot select is left out.
         overlay.global.setDefaultSystem("SUPERGALACTIC" as SystemType);
         expect(overlay.toConfig().global).not.toHaveProperty("defaultSystem");
-        overlay.global.setDefaultSystem(SystemType.FK5);
-        overlay.global.setDefaultEquinox("2000.0, System=GALACTIC");
-        expect(overlay.toConfig().global).toEqual(expect.not.objectContaining({defaultEquinox: expect.anything()}));
     });
 
-    test("takes the default system of the workspace, whichever image was loaded last, and updates the WCS of each image", () => {
-        const frame = {isValidWcs: true, updateWcsSystem: rs.fn()};
-        mockAppStore.frames = [frame];
-        const overlay = createOverlay();
-        overlay.global.setValidWcs(true);
-        overlay.numbers.setValidWcs(true);
-        overlay.global.setDefaultSystem(SystemType.ICRS);
-        overlay.global.setDefaultEquinox("2000.0");
-        overlay.global.setDefaultEpoch("2000.0");
-
-        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"}});
-
-        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK4, "B1950.0", "B1950.0"]);
-        expect(frame.updateWcsSystem).toHaveBeenCalled();
-
-        // Saving the same system again does not set the WCS of the images again.
-        frame.updateWcsSystem.mockClear();
-        expect(overlay.applySavedDefaults({defaultSystem: SystemType.FK4, defaultEquinox: "B1950.0", defaultEpoch: "B1950.0"})).toBe(true);
-        expect(frame.updateWcsSystem).not.toHaveBeenCalled();
-    });
-
-    test("takes the equinox and the epoch of the saved system when the workspace saved none or one that is not valid", () => {
+    test("takes the default system of the workspace, whichever image was loaded last", () => {
         mockAppStore.frames = [{isValidWcs: true, updateWcsSystem: rs.fn()}];
         const overlay = createOverlay();
         overlay.global.setValidWcs(true);
-        overlay.global.setDefaultSystem(SystemType.FK4);
-        overlay.global.setDefaultEquinox("1950.0");
-        overlay.global.setDefaultEpoch("1950.0");
+        overlay.numbers.setValidWcs(true);
+        overlay.global.setDefaultSystem(SystemType.Galactic);
 
-        // Another system does not take the equinox of FK4.
-        overlay.applySavedDefaults({defaultSystem: SystemType.FK5, defaultEquinox: "J2000, Epoch=0"});
-        expect([overlay.global.explicitSystem, overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual([SystemType.FK5, "J2000.0", "J2000.0"]);
-        overlay.applySavedDefaults({defaultSystem: SystemType.FK4, defaultEquinox: "0"});
-        expect([overlay.global.defaultEquinox, overlay.global.defaultEpoch]).toEqual(["B1950.0", "B1950.0"]);
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK4}});
 
-        // The same system keeps the equinox of the image.
-        overlay.global.setDefaultEquinox("1975.0");
-        overlay.applySavedDefaults({defaultSystem: SystemType.FK4});
-        expect(overlay.global.defaultEquinox).toBe("1975.0");
+        expect([overlay.global.explicitSystem, overlay.numbers.formatTypeX]).toEqual([SystemType.FK4, NumberFormatType.HMS]);
     });
 
     test("shows the saved system when an image without world coordinates was opened last", () => {
@@ -473,7 +440,7 @@ describe("the WCS overlay in the layout copy of a workspace", () => {
         const overlay = createOverlay();
         overlay.global.setDefaultSystem(SystemType.ICRS);
 
-        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5, defaultEquinox: "2000.0"}});
+        overlay.applyConfig({global: {system: SystemType.Auto, defaultSystem: SystemType.FK5}});
 
         expect([overlay.global.isValidWcs, overlay.numbers.isValidWcs, overlay.global.explicitSystem]).toEqual([true, true, SystemType.FK5]);
         expect(overlay.numbers.formatTypeX).toBe(NumberFormatType.HMS);

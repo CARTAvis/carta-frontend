@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, test} from "@rstest/core";
+import Ajv from "ajv";
 import {CARTA} from "carta-protobuf";
 import {runInAction} from "mobx";
 import type {Point2D} from "models";
@@ -13,6 +14,8 @@ import * as AST from "../../ast_wrapper/wrapper";
 import type {FrameStore} from "../index";
 
 import {drawnOverlay, FK4_1975, FK5_1975, GALACTIC, ICRS, openSkyImage} from "./frame.testUtils";
+
+const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
 const CENTER = {x: 50, y: 50};
 const DEGREES = {x: NumberFormatType.Degrees, y: NumberFormatType.Degrees};
@@ -189,11 +192,20 @@ describe("the coordinate system AUTO", () => {
             expect(degreesAt(matched)).toEqual(near(fk5InJ2000));
         });
 
-        test("ignores the equinox that a workspace saved", () => {
+        test.each([
+            [SystemType.Auto, FK5_1975.position!],
+            [SystemType.FK5, fk5InJ2000]
+        ])("ignores the equinox and the epoch that an older workspace saved, with the system %s", (system, expected) => {
             const [frame] = open(FK5_1975);
             const config = overlaySettings.toConfig();
-            overlaySettings.applyConfig({...config, global: {...config.global, system: SystemType.FK5, defaultSystem: SystemType.FK5, defaultEquinox: "1975.0", defaultEpoch: "1975.0"}});
-            expect(degreesAt(frame)).toEqual(near(fk5InJ2000));
+            // The schema accepts both values.
+            const global = {...config.global, system, defaultEquinox: "B1875.0", defaultEpoch: "9999.5"};
+            const validateWidget = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/layout-carta-widget", definitions: WORKSPACE_SCHEMA.definitions});
+            expect(validateWidget({type: "component", id: "image-view", widgetSettings: {wcsOverlay: {...config, global}}})).toBe(true);
+            expect(overlaySettings.applyConfig({...config, global})).toEqual([]);
+            expect(degreesAt(frame)).toEqual(near(expected));
+            expect(shownBy(frame).style).not.toMatch(/1875|9999/);
+            expect(Object.keys(overlaySettings.toConfig().global)).toEqual(Object.keys(config.global));
         });
 
         test.each([SystemType.Auto, SystemType.FK5, SystemType.Image])("sends the center of a catalog query in J2000 and ICRS while the system is %s", async system => {

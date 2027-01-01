@@ -36,16 +36,6 @@ function validOr<T>(value: unknown, rule: SettingRule<T>, fallback: T): T {
     return isValidSetting(rule, value) ? (value as T) : fallback;
 }
 
-/** Returns whether the value is an equinox or an epoch that AST gives, such as "2000.0" or "B1950.0". */
-function isEquinox(value: unknown): value is string {
-    return typeof value === "string" && /^[BJ]?\d{4}(\.\d+)?$/.test(value);
-}
-
-/** The equinox and the epoch that AST uses for a system without its own: B1950 for FK4, J2000 for the others. */
-function standardEquinoxOf(system: SystemType): string {
-    return system === SystemType.FK4 ? "B1950.0" : "J2000.0";
-}
-
 /**
  * Returns whether an open image has world coordinates. A PV image or an image with swapped axes does
  * not count, although the overlay can have a system while only such an image is open.
@@ -66,12 +56,10 @@ export interface OverlayGlobalConfig {
     tolerance: number;
     system: SystemType;
     /**
-     * The system that AUTO shows, with its equinox and epoch. They come from the header of the image
-     * that was loaded last. They are left out when no open image has world coordinates.
+     * The system in the header of the image that was loaded last, for the default number formats. It
+     * is left out when no open image has world coordinates.
      */
     defaultSystem?: SystemType;
-    defaultEquinox?: string;
-    defaultEpoch?: string;
 }
 
 export interface OverlayTitleConfig {
@@ -226,8 +214,6 @@ export class OverlayGlobalSettings {
 
     // We need this so that we know what to do if it's set to native
     @observable defaultSystem: SystemType = SystemType.Auto;
-    @observable defaultEquinox: string;
-    @observable defaultEpoch: string;
     @observable isValidWcs: boolean = false;
 
     public styleString(frame?: FrameStore) {
@@ -302,12 +288,6 @@ export class OverlayGlobalSettings {
         const config: OverlayGlobalConfig = {labelType: this.labelType, color: this.color, tolerance: this.tolerance, system: this.system};
         if (this.isValidWcs && hasImageWithWcs() && isSkySystem(this.defaultSystem)) {
             config.defaultSystem = this.defaultSystem;
-            if (isEquinox(this.defaultEquinox)) {
-                config.defaultEquinox = this.defaultEquinox;
-            }
-            if (isEquinox(this.defaultEpoch)) {
-                config.defaultEpoch = this.defaultEpoch;
-            }
         }
         return config;
     }
@@ -394,14 +374,6 @@ export class OverlayGlobalSettings {
 
     @action setDefaultSystem(system: SystemType) {
         this.defaultSystem = system;
-    }
-
-    @action setDefaultEquinox(equinox: string) {
-        this.defaultEquinox = equinox;
-    }
-
-    @action setDefaultEpoch(epoch: string) {
-        this.defaultEpoch = epoch;
     }
 
     @action setValidWcs(isValidWcs: boolean) {
@@ -1387,7 +1359,7 @@ export class OverlaySettings {
             this.setFormatsFromSystem();
         });
         // Here and not only in each image, so that the coordinates change before a widget reads them.
-        autorun(() => this.updateFrameSystems());
+        autorun(() => AppStore.Instance.frames.forEach(frame => frame?.isValidWcs && frame.updateWcsSystem()));
 
         reaction(
             () => this.isLabelsHidden,
@@ -1592,12 +1564,9 @@ export class OverlaySettings {
     }
 
     /**
-     * Takes the system of the image that was opened last when the workspace was saved, with its equinox
-     * and epoch. A restore can open the images in another order, or fail to open one. In AUTO, each
-     * image shows the system of its own file.
-     *
-     * A workspace restore calls this as soon as the images are open, before it restores what uses
-     * the system, such as the offset coordinates and the cursor.
+     * Takes the system of the image that was opened last when the workspace was saved, for the
+     * default number formats. A restore can open the images in another order, or fail to open one.
+     * Older workspaces also have an equinox and an epoch, which are ignored.
      *
      * @param global - the global settings of the overlay, as the layout copy of the workspace saved them
      * @returns whether the saved system is taken. It is not taken when no open image has world coordinates.
@@ -1606,26 +1575,11 @@ export class OverlaySettings {
         if (!hasImageWithWcs() || !isSkySystem(global?.defaultSystem)) {
             return false;
         }
-        // A saved equinox or epoch that is missing or not valid is not taken from another system.
-        const isSameSystem = this.global.isValidWcs && this.global.defaultSystem === global.defaultSystem;
-        const equinox = savedOr(global.defaultEquinox, isEquinox, isSameSystem && isEquinox(this.global.defaultEquinox) ? this.global.defaultEquinox : standardEquinoxOf(global.defaultSystem));
-        const epoch = savedOr(global.defaultEpoch, isEquinox, isSameSystem && isEquinox(this.global.defaultEpoch) ? this.global.defaultEpoch : standardEquinoxOf(global.defaultSystem));
-        if (isSameSystem && equinox === this.global.defaultEquinox && epoch === this.global.defaultEpoch) {
-            return true;
-        }
         this.global.setValidWcs(true);
         this.numbers.setValidWcs(true);
         this.global.setDefaultSystem(global.defaultSystem);
-        this.global.setDefaultEquinox(equinox);
-        this.global.setDefaultEpoch(epoch);
         this.setFormatsFromSystem();
-        this.updateFrameSystems();
         return true;
-    }
-
-    /** Sets the system and the number formats that each image shows on its WCS. Not an action, because an autorun follows what it reads. */
-    private updateFrameSystems() {
-        AppStore.Instance.frames.forEach(frame => frame?.isValidWcs && frame.updateWcsSystem());
     }
 
     /**
@@ -1719,8 +1673,6 @@ export class OverlaySettings {
         this.numbers.setValidWcs(frame.isValidWcs);
 
         this.global.setDefaultSystem(frame.defaultWcsSystem);
-        this.global.setDefaultEquinox(frame.defaultWcsEquinox);
-        this.global.setDefaultEpoch(frame.defaultWcsEpoch);
 
         this.setFormatsFromSystem();
     }

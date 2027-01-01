@@ -4,7 +4,7 @@ import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
 
 const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
-/** The settings that a workspace saves, but that no control sets. */
+/** The settings of a workspace that no control sets. Only older versions saved the equinox and the epoch. */
 const SAVED_STATE = ["isHidden", "defaultSystem", "defaultEquinox", "defaultEpoch"];
 
 /** Returns what the workspace schema says about a setting, without the description. */

@@ -4,7 +4,7 @@ import {COLOR, FONT, type SettingRule, SWITCH, TEXT} from "utilities/settings/se
 import type {WcsOverlayConfig} from "./OverlayStore";
 
 /** The settings that say what a workspace was showing. No control sets them. */
-type SavedStateKey = "isHidden" | "defaultSystem" | "defaultEquinox" | "defaultEpoch";
+type SavedStateKey = "isHidden" | "defaultSystem";
 type SectionKey = Exclude<keyof WcsOverlayConfig, "isVisible">;
 type SectionRules = {[S in SectionKey]: {[K in Exclude<keyof WcsOverlayConfig[S], SavedStateKey>]: SettingRule<WcsOverlayConfig[S][K]>}};
 

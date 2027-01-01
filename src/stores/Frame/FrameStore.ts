@@ -2018,11 +2018,7 @@ export class FrameStore {
                 // update default system from the sky axes of the image
                 const skySystem = AST.getString(astFrameSet, `System(${this.dirX})`);
                 if (Object.values(SystemType).includes(skySystem as SystemType)) {
-                    const equinox = AST.getString(astFrameSet, `Equinox(${this.dirX})`);
-                    const epoch = AST.getString(astFrameSet, `Epoch(${this.dirX})`);
                     overlaySettings.global.setDefaultSystem(skySystem as SystemType);
-                    overlaySettings.global.setDefaultEquinox(equinox);
-                    overlaySettings.global.setDefaultEpoch(epoch);
                     overlaySettings.global.setValidWcs(true);
                     overlaySettings.defaultsFrame = this;
                 }

@@ -665,10 +665,9 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
     }
 
     /**
-     * Takes the default system, equinox and epoch that the workspace saved, once all images are open.
-     * They are those of the image loaded last, and the restore can load another image last. A chosen
-     * system can take its equinox from them, and the offset coordinates and the cursor that are
-     * restored next use it. In AUTO, each image shows the system of its own file.
+     * Takes the default system that the workspace saved, once all images are open. It is that of the
+     * image loaded last, and the restore can load another image last. The default number formats
+     * follow it. In AUTO, each image shows the system of its own file.
      */
     private restoreDefaultSystem(): void {
         this.appStore.overlaySettings.applySavedDefaults?.(this.savedWcsOverlay()?.global);
