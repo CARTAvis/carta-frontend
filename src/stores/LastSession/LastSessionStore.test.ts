@@ -284,6 +284,19 @@ describe("LastSessionStore", () => {
         expect(sessions.map.get("old")?.shouldAsk).toBe(true);
     });
 
+    test("keeps a session of a server with other files in the menu, which can open it", async () => {
+        const sessions = new FakeSessions({...SESSION, filesId: "there"});
+        const {store} = makeStore(sessions, {filesId: "here", mode: LastSessionMode.Always});
+        expect(await store.start(false)).toBe(false);
+        await store.loadRecentSessions();
+        expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
+
+        // The menu opens a new window, whose address names the session.
+        const named = makeStore(sessions, {filesId: "here", namedId: "old"});
+        expect(await named.store.start(false)).toBe(true);
+        expect(named.appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
+    });
+
     test("offers a session on a server with the same files, or if one of them did not tell which it has", async () => {
         for (const [filesId, savedId] of [
             ["here", "here"],

@@ -201,10 +201,14 @@ export class LastSessionStore {
 
     private async listUnopened(): Promise<SavedSession[]> {
         const [all, open] = await Promise.all([this.sessions.list(this.owner!), this.peers.findOpen()]);
-        const {filesId: ownFilesId} = this.appStore.backendService;
-        const isOfServer = ({filesId}: SavedSession) => !filesId || !ownFilesId || filesId === ownFilesId;
         // An open window also has the copy that it was restored from, until it makes its own.
-        return all.filter(session => isOfServer(session) && !open.has(session.id) && !(session.claimedBy && open.has(session.claimedBy)));
+        return all.filter(session => !open.has(session.id) && !(session.claimedBy && open.has(session.claimedBy)));
+    }
+
+    /** Whether the server has the files of the session, as far as both are known. Only the menu has the sessions of other servers. */
+    private isOfServer({filesId}: SavedSession): boolean {
+        const {filesId: ownFilesId} = this.appStore.backendService;
+        return !filesId || !ownFilesId || filesId === ownFilesId;
     }
 
     /** Whether the session may fail again: its last restore did not finish, ended the program soon after it, or did not bring everything back. */
@@ -234,12 +238,12 @@ export class LastSessionStore {
             return undefined;
         }
         // A copied tab has the ID of a session that is still open in the other tab.
-        const ofTab = free.find(({id}) => id === previousId);
+        const ofTab = free.find(session => session.id === previousId && this.isOfServer(session));
         if (namedId && !ofTab) {
             AppToaster.show(WarningToast("The session cannot be opened. It is open in another window, or it does not exist any more."));
             return undefined;
         }
-        const left = free.filter(({isClosed}) => !isClosed);
+        const left = free.filter(session => !session.isClosed && this.isOfServer(session));
 
         if (mode === LastSessionMode.Never) {
             return undefined;
