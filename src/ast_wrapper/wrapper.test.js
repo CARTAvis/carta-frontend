@@ -128,6 +128,54 @@ describe("the sky system of a header without RADESYS", () => {
     });
 });
 
+describe("precession of FK5 coordinates", () => {
+    // Converts the reference position of an FK5 J2000 image, and gives degrees
+    const convertFromFK5 = (ra, dec, settings) => {
+        const fitsChan = AST.emptyFitsChan();
+        const cards = [
+            "NAXIS   = 2",
+            "NAXIS1  = 10",
+            "NAXIS2  = 10",
+            "CTYPE1  = 'RA---TAN'",
+            "CTYPE2  = 'DEC--TAN'",
+            "CRPIX1  = 5",
+            "CRPIX2  = 5",
+            `CRVAL1  = ${ra}`,
+            `CRVAL2  = ${dec}`,
+            "CDELT1  = -0.001",
+            "CDELT2  = 0.001",
+            "RADESYS = 'FK5'",
+            "EQUINOX = 2000.0"
+        ];
+        cards.forEach(card => AST.putFits(fitsChan, card));
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
+        try {
+            AST.set(frameSet, settings);
+            const {x, y} = AST.transformPoint(frameSet, 5, 5);
+            return {x: (x * 180) / Math.PI, y: (y * 180) / Math.PI};
+        } finally {
+            AST.deleteObject(frameSet);
+            AST.deleteObject(fitsChan);
+        }
+    };
+    // The ICRS frame bias, which must not be included, is about 0.02 arcsec
+    const tolerance = 0.0001 / 3600;
+
+    test("agrees with astropy for the equinox B1950", () => {
+        const {x, y} = convertFromFK5(150, 30, "System=FK5,Equinox=B1950");
+
+        expect(Math.abs(x - 149.27788295834767)).toBeLessThan(tolerance);
+        expect(Math.abs(y - 30.240212384590738)).toBeLessThan(tolerance);
+    });
+
+    test("keeps the J2000 equinox at the origin of ecliptic coordinates", () => {
+        const {x, y} = convertFromFK5(0, 0, "System=ECLIPTIC,Equinox=J2000");
+
+        expect(Math.abs(Math.sin((x * Math.PI) / 180))).toBeLessThan((tolerance * Math.PI) / 180);
+        expect(Math.abs(y)).toBeLessThan(tolerance);
+    });
+});
+
 describe("setSpectralEpoch", () => {
     // The header of small_perplanebeam.fits, without DATE-OBS
     const cards = [
