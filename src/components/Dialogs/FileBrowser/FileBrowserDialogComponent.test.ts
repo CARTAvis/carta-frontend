@@ -259,4 +259,46 @@ describe("FileBrowserDialogComponent", () => {
         expect(setSpatialMatchingEnabled).not.toHaveBeenCalledWith(existingFrame, true);
         expect(setTimeSeriesMember.mock.calls.map(([frame]) => frame)).toEqual(loadedFrames);
     });
+
+    describe("several images", () => {
+        const names = ["a.fits", "b.fits", "c.fits"];
+
+        const makeDialog = (numFrames: number, isAppendingFrame: boolean) => {
+            const fileBrowserStore = {
+                browserMode: BrowserMode.File,
+                fileList: {directory: "data"},
+                selectedFiles: names.map((name, i) => ({fileInfo: {name}, hdu: `${i}`})),
+                isAppendingFrame,
+                saveStartingDirectory: rs.fn()
+            };
+            const calls: string[] = [];
+            const appStore = {
+                fileBrowserStore,
+                dynamicLayoutStore: {applyMatchedLayout: rs.fn()},
+                frames: Array(numFrames).fill({}),
+                overlaySettings: {global: {setSystem: rs.fn()}},
+                animatorStore: {stopAnimation: () => calls.push("stop")},
+                removeAllFrames: () => calls.push("close"),
+                setLoadingMultipleFiles: rs.fn(),
+                openFile: async (_directory: string, filename: string) => calls.push(`open ${filename} alone`),
+                appendFile: async (_directory: string, filename: string) => calls.push(`append ${filename} alone`),
+                loadFiles: async (files: {directory: string; filename: string; hdu: string}[]) => {
+                    calls.push(...files.map(({directory, filename, hdu}) => `${directory}/${filename}[${hdu}]`));
+                    return files;
+                }
+            };
+            rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
+            return {component: new FileBrowserDialogComponent({}) as unknown as TestableFileBrowserDialogComponent, calls};
+        };
+
+        test.each([
+            {action: "Load", numFrames: 1, isAppendingFrame: false, first: "close"},
+            {action: "Append", numFrames: 1, isAppendingFrame: true, first: "stop"},
+            {action: "Append without an open image", numFrames: 0, isAppendingFrame: true, first: "close"}
+        ])("are asked for together, and the old ones are closed once before ($action)", async ({numFrames, isAppendingFrame, first}) => {
+            const {component, calls} = makeDialog(numFrames, isAppendingFrame);
+            expect(await component.loadSelectedFiles()).toHaveLength(3);
+            expect(calls).toEqual([first, "data/a.fits[0]", "data/b.fits[1]", "data/c.fits[2]"]);
+        });
+    });
 });

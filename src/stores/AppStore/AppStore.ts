@@ -428,6 +428,8 @@ export class AppStore {
 
     private appContainer: HTMLElement | null = null;
     private fileCounter = 0;
+    /** How often all images were closed, also those that were being opened */
+    private closeAllCount = 0;
     private previousConnectionStatus: ConnectionStatus;
     private canvasUpdatedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -490,7 +492,7 @@ export class AppStore {
         this.shouldShowNewRelease = true;
     };
 
-    private connectToServer = async () => {
+    private connectToServer = async (ready: Promise<unknown>) => {
         // Remove query parameters and replace protocol
         let wsURL = window.location.href.replace(window.location.search, "").replace(/^http/, "ws");
         if (process.env.NODE_ENV === "development") {
@@ -513,7 +515,7 @@ export class AppStore {
         try {
             await AST.onReady;
             this.setAstReady(true);
-            const ack = await this.backendService.connect(wsURL);
+            const ack = await this.backendService.connect(wsURL, ready);
             console.log(`Connected with session ID ${ack.sessionId}`);
             this.logStore.addInfo(`Connected to server ${wsURL} (${this.backendService.serverName} ${this.backendService.serverVersion}) with session ID ${ack.sessionId}`, ["network"]);
         } catch (err) {
@@ -567,19 +569,7 @@ export class AppStore {
 
         try {
             if (fileList?.length) {
-                this.setLoadingMultipleFiles(true);
-                try {
-                    for (const file of fileList) {
-                        // `loadFile` alerts the user. A file that cannot be opened keeps none of the others from opening.
-                        try {
-                            yield this.loadFile(folderSearchParam ?? "", file, "", false);
-                        } catch (err) {
-                            console.error(err);
-                        }
-                    }
-                } finally {
-                    this.setLoadingMultipleFiles(false);
-                }
+                yield this.loadFiles(fileList.map(filename => ({directory: folderSearchParam ?? "", filename})));
             } else if (this.preferenceStore.shouldAutoLaunch && !hasWorkspaceParam && !isSessionRestored) {
                 if (folderSearchParam) {
                     this.fileBrowserStore.setStartingDirectory(folderSearchParam);
@@ -1042,12 +1032,13 @@ export class AppStore {
      * @param shouldSetAsActive - Whether the loaded frame should be set as the active frame.
      * @param shouldUpdateStartingDirectory - Whether to update the starting directory in the file browser. Required for carta-python.
      * @param axes - What the axes of the file are used for, and the places on the others. Left out for the usual use.
+     * @param turn - The file before this one in a list. This one is asked for at once, but it is added, or its error shown, after that one.
      * @returns The added frame.
      *
      * @throws If there is an error loading the file.
      */
     @flow.bound
-    *loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties) {
+    *loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true, axes?: CARTA.ImageAxesSelection.$Properties, turn?: Promise<unknown>) {
         const isRestoring = this.isLoadingWorkspace;
         this.startFileLoading();
         this.openingImageCount++;
@@ -1077,7 +1068,23 @@ export class AppStore {
             const fileId = this.fileCounter++;
             // Take the AIPS beam support of a restore only while a workspace loads. Then a value that a stopped restore left does not apply to the images that the user opens.
             const hasAipsBeamSupport = (isRestoring ? this.preferenceStore.hasAipsBeamSupportForRestore : undefined) ?? this.preferenceStore.hasAipsBeamSupport;
-            const ack = yield this.backendService.loadFile(path, filename, hdu, fileId, isImageArithmetic, hasAipsBeamSupport, axes);
+            const {connectionNumber, connectionStatus} = this.backendService;
+            const {closeAllCount} = this;
+            const request = this.backendService.loadFile(path, filename, hdu, fileId, isImageArithmetic, hasAipsBeamSupport, axes);
+            if (turn) {
+                request.catch(() => {});
+                yield turn;
+                // The file before this one has ended the loading for all.
+                this.startFileLoading();
+            }
+            const ack = yield request;
+            // The backend can have closed the file while it waited for its turn.
+            if (this.backendService.connectionNumber !== connectionNumber || this.backendService.connectionStatus !== connectionStatus) {
+                throw new Error("The connection to the server was lost");
+            }
+            if (this.closeAllCount !== closeAllCount) {
+                throw new Error("The file was closed.");
+            }
             if (!this.addFrame(ack, path, isImageArithmetic, hdu, false, shouldSetAsActive, shouldUpdateStartingDirectory)) {
                 AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
             }
@@ -1108,6 +1115,28 @@ export class AppStore {
             this.openingImageCount--;
         }
     }
+
+    /**
+     * Loads several files at once, and adds them in the order of the list. The user gets an alert about a file that cannot be opened,
+     * and the others still open.
+     * @returns The added frames.
+     */
+    loadFiles = async (files: {directory: string; filename: string; hdu?: string}[]): Promise<FrameStore[]> => {
+        this.setLoadingMultipleFiles(true);
+        const loads: Promise<FrameStore | null | undefined>[] = [];
+        for (const {directory, filename, hdu} of files) {
+            const load = flowResult(this.loadFile(directory, filename, hdu ?? "", false, true, true, undefined, loads.at(-1)));
+            loads.push(
+                load.catch(err => {
+                    console.error(err);
+                    return undefined;
+                })
+            );
+        }
+        const frames = await Promise.all(loads);
+        this.setLoadingMultipleFiles(false);
+        return frames.filter(frame => !!frame);
+    };
 
     /**
      * Loads a file by HiPS data queries and adds it as a frame.
@@ -1509,6 +1538,7 @@ export class AppStore {
         // The preferences of a workspace belong to its images. A restore applies its own after this.
         this.preferenceStore.clearSessionPreferences();
         if (this.backendService.closeFile(-1)) {
+            this.closeAllCount++;
             // Nothing this session opened is left to name, so give every workspace ID back. A close
             // that did not go through leaves everything loaded, still to be named by a later save.
             WorkspaceIdRegistry.Instance.clear(WorkspaceItemKind.Image);
@@ -2453,13 +2483,22 @@ export class AppStore {
     private initCarta = async (isAstReady: boolean, isZfpReady: boolean, isCartaComputeReady: boolean, isApiServiceAuthenticated: boolean) => {
         if (isAstReady && isZfpReady && isCartaComputeReady && isApiServiceAuthenticated) {
             try {
-                await this.preferenceStore.fetchPreferences();
+                // All of this is asked for at once, and used in the order below. The session with the server starts only when the preferences are here.
+                const preferences = flowResult(this.preferenceStore.fetchPreferences());
+                const layouts = this.apiService.getLayouts();
+                const snippets = this.apiService.getSnippets();
+                [layouts, snippets].forEach(request => request.catch(() => {}));
+                if (!AppStore.startingWorkspace()) {
+                    this.lastSessionStore.prepare();
+                }
+                const connection = this.connectToServer(preferences);
+                await preferences;
                 this.whatsNewStore.start();
                 this.telemetryService.checkAndGenerateId(true);
-                await this.connectToServer();
+                await connection;
                 await this.fileBrowserStore.restoreStartingDirectory();
-                const hasLoadedLayouts = await flowResult(this.layoutStore.fetchLayouts());
-                await this.snippetStore.fetchSnippets();
+                const hasLoadedLayouts = await flowResult(this.layoutStore.fetchLayouts(layouts));
+                await this.snippetStore.fetchSnippets(snippets);
 
                 this.tileService.setCache(this.preferenceStore.gpuTileCache, this.preferenceStore.systemTileCache);
                 const startupLayout = this.preferenceStore.layout;
@@ -2752,7 +2791,9 @@ export class AppStore {
         }
 
         autorun(() => {
-            this.initCarta(this.isAstReady, this.tileService?.isZfpReady ?? false, this.isCartaComputeReady, !!this.apiService?.authenticated);
+            const isReady = [this.isAstReady, this.tileService?.isZfpReady ?? false, this.isCartaComputeReady, !!this.apiService?.authenticated] as const;
+            // What the start reads must not start CARTA again when it changes, such as the token.
+            untracked(() => this.initCarta(...isReady));
         });
 
         autorun(() => {

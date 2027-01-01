@@ -5,6 +5,7 @@ import {pluginSass} from "@rsbuild/plugin-sass";
 import {pluginTypeCheck} from '@rsbuild/plugin-type-check';
 
 import blueprintColorCompat from "./config/postcss-blueprint-color-compat.cjs";
+import {pluginGzip} from "./config/rsbuild-plugin-gzip";
 import {pluginRslint} from "./config/rsbuild-plugin-rslint";
 
 // Fails the build when no stylesheet has the colors of the PostCSS plugin, such as when
@@ -28,7 +29,8 @@ export default defineConfig({
         pluginSass(),
         pluginNodePolyfill(),
         pluginTypeCheck(),
-        pluginBlueprintColorCompatCheck()
+        pluginBlueprintColorCompatCheck(),
+        pluginGzip()
     ],
     source: {
         decorators: {

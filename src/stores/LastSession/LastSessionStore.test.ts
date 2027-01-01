@@ -376,6 +376,50 @@ describe("LastSessionStore", () => {
     });
 });
 
+describe("The wait for the other windows", () => {
+    beforeEach(() => {
+        rs.useFakeTimers();
+        rs.spyOn(AppToaster, "show").mockImplementation(() => "");
+    });
+    afterEach(() => {
+        rs.useRealTimers();
+        rs.restoreAllMocks();
+    });
+
+    /** A store that really waits for the answers of other windows. */
+    function makeWaiting(sessions: FakeSessions) {
+        const {appStore} = makeStore(sessions, {mode: LastSessionMode.Never});
+        const peers = new SessionPeers("1", {postMessage: rs.fn(), close: rs.fn(), onmessage: null});
+        return new LastSessionStore(appStore as unknown as AppStore, sessions as unknown as SavedSessions, peers, {previousId: null, isBrowserReload: false});
+    }
+
+    test("is left out without a saved session", async () => {
+        const onStarted = rs.fn();
+        makeWaiting(new FakeSessions()).start(false).then(onStarted);
+        await rs.advanceTimersByTimeAsync(0);
+        expect(onStarted).toHaveBeenCalledWith(false);
+    });
+
+    test("runs while CARTA connects", async () => {
+        const sessions = new FakeSessions(SESSION);
+        const list = rs.spyOn(sessions, "list");
+        const store = makeWaiting(sessions);
+        store.prepare();
+        await rs.advanceTimersByTimeAsync(300);
+        const onStarted = rs.fn();
+        store.start(false).then(onStarted);
+        await rs.advanceTimersByTimeAsync(99);
+        expect(onStarted).not.toHaveBeenCalled();
+        await rs.advanceTimersByTimeAsync(1);
+        expect(onStarted).toHaveBeenCalledWith(false);
+        expect(list).toHaveBeenCalledTimes(1);
+
+        // The menu looks again.
+        store.loadRecentSessions();
+        expect(list).toHaveBeenCalledTimes(2);
+    });
+});
+
 describe("SessionPeers", () => {
     beforeEach(() => void rs.useFakeTimers());
     afterEach(() => void rs.useRealTimers());

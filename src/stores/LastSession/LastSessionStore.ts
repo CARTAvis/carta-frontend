@@ -71,6 +71,8 @@ export class LastSessionStore {
     private readonly id = uuidv1();
     private readonly peers: SessionPeers;
     private owner: string | undefined;
+    /** The sessions that `prepare` looks for, for the start only */
+    private prepared: Promise<SavedSession[]> | undefined;
     private answer: ((session: SavedSession | undefined) => void) | undefined;
     /** The copy that this session came from. It goes when this session has one of its own. */
     private restoredId: string | undefined;
@@ -96,6 +98,15 @@ export class LastSessionStore {
     /** Whether a script works in the page already. Another session must not replace its images. */
     @computed private get isInUse(): boolean {
         return this.appStore.frames.length > 0 || this.appStore.isFileLoading || this.appStore.isLoadingWorkspace || this.appStore.scripting.connection.isShown;
+    }
+
+    /** Looks for the sessions before `start` needs them, because the other windows take a while to answer. */
+    prepare() {
+        this.owner = ownerOf(this.appStore.apiService.accessToken);
+        if (this.owner !== undefined) {
+            this.prepared = this.listUnopened();
+            this.prepared.catch(() => {});
+        }
     }
 
     /**
@@ -200,7 +211,12 @@ export class LastSessionStore {
     };
 
     private async listUnopened(): Promise<SavedSession[]> {
-        const [all, open] = await Promise.all([this.sessions.list(this.owner!), this.peers.findOpen()]);
+        const answers = this.peers.findOpen();
+        const all = await this.sessions.list(this.owner!);
+        if (!all.length) {
+            return [];
+        }
+        const open = await answers;
         // An open window also has the copy that it was restored from, until it makes its own.
         return all.filter(session => !open.has(session.id) && !(session.claimedBy && open.has(session.claimedBy)));
     }
@@ -223,7 +239,8 @@ export class LastSessionStore {
 
     private async chooseSession(hasTarget: boolean): Promise<SavedSession | undefined> {
         const {previousId, isBrowserReload, namedId} = this.page;
-        const free = await this.listUnopened();
+        const free = await (this.prepared ?? this.listUnopened());
+        this.prepared = undefined;
         const named = free.find(({id}) => id === namedId);
         const mode = this.appStore.preferenceStore.lastSessionMode;
         if (named) {

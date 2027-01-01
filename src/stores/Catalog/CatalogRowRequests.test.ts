@@ -211,7 +211,7 @@ describe("file catalog rows", () => {
         profileStore.setColumnFilter("< 5", "FLUX");
 
         CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
-        respond(120);
+        // Only one request at a time
         CatalogStore.Instance.requestMoreRows(CATALOG_FILE_ID);
         respond(120);
         // Every row that passes the filter is in.
@@ -219,8 +219,8 @@ describe("file catalog rows", () => {
 
         const applied = {...INITIAL_REQUEST, filterConfigs: [FLUX_ABOVE_ONE]};
         const sorted = {...applied, sortColumn: "RA", sortingType: CARTA.SortingType.Descending};
-        // The last chunk asks for a full chunk, though only 20 rows are left to pass the filter.
-        expect(sent.map(request => request.payload)).toEqual([applied, sorted, {...sorted, subsetStartIndex: 50}, {...sorted, subsetStartIndex: 100}]);
+        // The last chunk asks for the rest of the catalog, though only 70 rows are left to pass the filter.
+        expect(sent.map(request => request.payload)).toEqual([applied, sorted, {...sorted, subsetStartIndex: 50, subsetDataSize: 150}]);
         expect(tableOf(profileStore)).toEqual({visibleRows: 120, loadedRows: 120, filteredRows: 120, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-119", DEC: "0-119", FLUX: "0-119", MAG: "-"}});
     });
 
@@ -243,14 +243,14 @@ describe("file catalog rows", () => {
         const displayStore = CatalogStore.Instance.getCatalogDisplayStore(CATALOG_FILE_ID)!;
 
         displayStore.setColumnDisplayed("MAG", true);
-        expect(tableOf(profileStore)).toMatchObject({visibleRows: 100, loadedRows: 100, isLoading: true});
+        expect(tableOf(profileStore)).toMatchObject({visibleRows: 200, loadedRows: 200, isLoading: true});
         respond();
 
         expect(sent.map(request => request.payload)).toEqual([
-            {...INITIAL_REQUEST, subsetStartIndex: 50},
-            {...INITIAL_REQUEST, columnIndices: [0, 1, 2, 3], subsetDataSize: 100, filterConfigs: [FLUX_ABOVE_ONE]}
+            {...INITIAL_REQUEST, subsetStartIndex: 50, subsetDataSize: 150},
+            {...INITIAL_REQUEST, columnIndices: [0, 1, 2, 3], subsetDataSize: 200, filterConfigs: [FLUX_ABOVE_ONE]}
         ]);
-        expect(tableOf(profileStore)).toEqual({visibleRows: 100, loadedRows: 100, filteredRows: 200, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-99", DEC: "0-99", FLUX: "0-99", MAG: "0-99"}});
+        expect(tableOf(profileStore)).toEqual({visibleRows: 200, loadedRows: 200, filteredRows: 200, progress: 1, isLoading: false, isStreaming: false, columns: {RA: "0-199", DEC: "0-199", FLUX: "0-199", MAG: "0-199"}});
         expect(profileStore.rows.isFetchingColumns).toBe(false);
     });
 
@@ -377,9 +377,9 @@ describe("file catalog rows on restore", () => {
 
         expect(sent.map(request => request.payload)).toEqual([
             {...configured, subsetDataSize: 60},
-            {...configured, subsetStartIndex: 60, subsetDataSize: 50}
+            {...configured, subsetStartIndex: 60, subsetDataSize: 90}
         ]);
-        expect(tableOf(profileStore)).toMatchObject({visibleRows: 110, loadedRows: 110});
+        expect(tableOf(profileStore)).toMatchObject({visibleRows: 150, loadedRows: 150});
     });
 });
 

@@ -57,10 +57,13 @@ export class LayoutStore {
         this.layoutNameToBeSaved = layoutName ? layoutName : "Empty";
     };
 
-    /** Loads the layouts of the user. Returns whether they could be loaded. */
-    @flow.bound *fetchLayouts() {
+    /**
+     * Loads the layouts of the user. Returns whether they could be loaded.
+     * @param request - The layouts, if they have been asked for already
+     */
+    @flow.bound *fetchLayouts(request = ApiService.Instance.getLayouts()) {
         try {
-            const userLayouts = yield ApiService.Instance.getLayouts();
+            const userLayouts = yield request;
             for (const name of Object.keys(userLayouts)) {
                 if (name) {
                     this.layouts[name] = userLayouts[name];
