@@ -1896,6 +1896,25 @@ describe("AppStore after a reconnect", () => {
             expect([frame.masks, forgetTiles.mock.calls]).toEqual([[], []]);
         });
 
+        test("two changes at the same time come one after the other, and keep each other", async () => {
+            const frame = createMaskedFrame();
+            openImages(frame);
+            const other = {...mask, stokes: 1, min: 10};
+            const add = (added: typeof mask) => appStore.applyMasks(frame, masks => [...masks, added]);
+            const changes = [add(mask), add(other)];
+            await Promise.all(changes);
+            expect(frame.masks).toEqual([mask, other]);
+            expect(setImageMask.mock.calls.map(([, ranges]) => ranges.length)).toEqual([1, 2]);
+
+            // One that fails does not hold up the next one.
+            setImageMask.mockRejectedValueOnce(new Error("no memory"));
+            const failing = appStore.applyMasks(frame, []);
+            const last = appStore.applyMasks(frame, [other]);
+            await expect(failing).rejects.toThrow("no memory");
+            await last;
+            expect(frame.masks).toEqual([other]);
+        });
+
         test("a mask waits until the backend has the image again", async () => {
             const frame = createMaskedFrame({masks: [{...mask, min: 0.25}]});
             openImages(frame);

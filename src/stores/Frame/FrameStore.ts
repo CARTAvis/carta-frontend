@@ -775,6 +775,17 @@ export class FrameStore {
         return this.masks.find(mask => mask.stokes === stokes);
     }
 
+    /** How many changes of the masks wait or are on their way */
+    @observable private maskChangeCount = 0;
+
+    get isChangingMasks(): boolean {
+        return this.maskChangeCount > 0;
+    }
+
+    @action noteMaskChange(isBeginning: boolean) {
+        this.maskChangeCount += isBeginning ? 1 : -1;
+    }
+
     /** Only keeps the masks. `AppStore.applyMasks` tells the backend, too. */
     @action setMasks = (masks: readonly ImageMask[]) => {
         this.masks = masks;

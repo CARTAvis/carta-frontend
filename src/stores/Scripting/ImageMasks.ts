@@ -35,10 +35,13 @@ function stokesOf(frame: FrameStore, polarization: number | null | undefined): n
     return frame.stokesNumbers[index];
 }
 
+export function masksOf(frame: FrameStore): MaskState[] {
+    return frame.masks.map(mask => stateOf(frame, mask));
+}
+
 /** @throws A `ScriptingError` when the image is not open. */
 export function getMasks(appStore: AppStore, fileId: number): MaskState[] {
-    const frame = imageOf(appStore, fileId);
-    return frame.masks.map(mask => stateOf(frame, mask));
+    return masksOf(imageOf(appStore, fileId));
 }
 
 /**
@@ -56,11 +59,8 @@ export async function setMask(appStore: AppStore, fileId: number, polarization: 
         throw new ScriptingError("unsupported_image", "A preview cannot have a mask. Mask the image that it is made from");
     }
     const stokes = stokesOf(frame, polarization);
-    const others = frame.masks.filter(mask => mask.stokes !== stokes);
     if (!settings) {
-        if (others.length < frame.masks.length) {
-            await appStore.applyMasks(frame, others);
-        }
+        await appStore.applyMasks(frame, masks => (masks.some(mask => mask.stokes === stokes) ? masks.filter(mask => mask.stokes !== stokes) : masks));
         return getMasks(appStore, fileId);
     }
     checkObject(settings, "settings");
@@ -81,9 +81,6 @@ export async function setMask(appStore: AppStore, fileId: number, polarization: 
     if (hides !== "outside" && hides !== "inside") {
         throw new ScriptingError("invalid_settings", 'A mask hides the pixels "outside" or "inside" the range', "settings.hides");
     }
-    await appStore.applyMasks(
-        frame,
-        [...others, {stokes, ...range, isInsideHidden: hides === "inside"}].sort((a, b) => a.stokes - b.stokes)
-    );
+    await appStore.applyMasks(frame, masks => [...masks.filter(mask => mask.stokes !== stokes), {stokes, ...range, isInsideHidden: hides === "inside"}].sort((a, b) => a.stokes - b.stokes));
     return getMasks(appStore, fileId);
 }

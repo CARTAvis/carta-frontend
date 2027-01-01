@@ -3049,12 +3049,37 @@ export class AppStore {
         }
     };
 
+    /** The last change of the masks of each image, while it runs */
+    private readonly maskChanges = new WeakMap<FrameStore, Promise<void>>();
+
     /**
-     * Replaces the masks of an image, and shows it with the new ones.
+     * Replaces the masks of an image, and shows it with the new ones. The changes of an image come one after the other.
      *
+     * @param masks - the new masks, or a function that makes them from those that the image has when its turn comes
      * @throws the error of the backend. Then the image keeps its masks.
      */
-    applyMasks = async (frame: FrameStore, masks: readonly ImageMask[]): Promise<void> => {
+    applyMasks = async (frame: FrameStore, masks: readonly ImageMask[] | ((current: readonly ImageMask[]) => readonly ImageMask[])): Promise<void> => {
+        const run = async () => {
+            const wanted = typeof masks === "function" ? masks(frame.masks) : masks;
+            if (wanted !== frame.masks) {
+                await this.replaceMasks(frame, wanted);
+            }
+        };
+        const earlier = this.maskChanges.get(frame);
+        frame.noteMaskChange(true);
+        const change = earlier ? earlier.then(run, run) : run();
+        this.maskChanges.set(frame, change);
+        try {
+            await change;
+        } finally {
+            frame.noteMaskChange(false);
+            if (this.maskChanges.get(frame) === change) {
+                this.maskChanges.delete(frame);
+            }
+        }
+    };
+
+    private async replaceMasks(frame: FrameStore, masks: readonly ImageMask[]): Promise<void> {
         this.animatorStore.stopAnimation();
         // A restore sends the masks that the image has now. The new ones have to come after them.
         const canSend = () => this.isImageAvailable(frame) || !this.isResumingSession;
@@ -3071,7 +3096,7 @@ export class AppStore {
             frame.setMasks(masks);
             this.showNewPixels(frame, maskRequestId);
         }
-    };
+    }
 
     /** Tells the backend the masks of an image, and changes nothing here. */
     sendMasks(frame: FrameStore, masks: readonly ImageMask[] = frame.masks) {

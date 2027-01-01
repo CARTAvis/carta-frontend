@@ -7,7 +7,7 @@ import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, Spe
 import {WorkspaceExistsError} from "models/Workspace";
 import {ApiService, RequestError, SplatalogueService} from "services";
 import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
-import {AxisPlaces} from "stores/Frame";
+import {AxisPlaces, type ImageMask} from "stores/Frame";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -26,6 +26,16 @@ const LINE_POINTS = [
     {x: 9, y: 9}
 ];
 const STATISTICS = {validPixelCount: 2, regionPixelCount: 3, sum: 8, squares: 2, min: 3, max: 5, fluxFactor: 0.5};
+
+/** An image with a time axis that it neither shows nor steps through */
+const AXES = {
+    axes: [
+        {type: "RA", length: 100},
+        {type: "DEC", length: 100},
+        {type: "TIME", length: 3, kind: CARTA.AxisKind.AXIS_TIME}
+    ],
+    selectedAxes: {x: 0, y: 1}
+};
 
 /** Lets the pending promise callbacks run. */
 function settle() {
@@ -60,8 +70,12 @@ function createSession() {
     ]);
     const frame = observable(
         {
-            frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100}},
-            axisPlaces: new AxisPlaces(() => undefined),
+            frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100, description: AXES}},
+            axisPlaces: new AxisPlaces(() => AXES),
+            masks: [] as ImageMask[],
+            stokesNumbers: [0, 1, 2, 3],
+            isChangingMasks: false,
+            restFreqStore: {restFreqInHz: 1.4e9},
             hasStokes: true,
             polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
             requiredPolarization: Polarizations.I,
@@ -301,6 +315,46 @@ describe("ScriptingStore", () => {
             expect(sent()).toHaveLength(1);
         });
 
+        test("wait for the pixels of a new time, and do not give the known value of the old one", async () => {
+            const {store, appStore, frame, answer, sent} = createSession();
+            const first = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            answer(1, {statistics: STATISTICS});
+            expect(await first).toMatchObject({result: {axisIndices: {time: 0}}});
+
+            rs.spyOn(appStore.regionAnalyses as never, "refresh").mockImplementation(() => {});
+            let arrive = () => {};
+            const moved = frame.axisPlaces.move(new Map([[2, 2]]), {
+                isAvailable: () => true,
+                send: () => new Promise(resolve => (arrive = () => resolve({}))),
+                // The widgets are not part of this test.
+                show: () => appStore.regionAnalyses.forgetPixelResults(frame as never)
+            });
+            const second = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            await settle();
+            expect(sent()).toHaveLength(1);
+            arrive();
+            await moved;
+            await settle();
+            expect(sent()).toHaveLength(2);
+            answer(2, {statistics: {...STATISTICS, sum: 80}});
+            expect(await second).toMatchObject({status: "done", result: {values: {Sum: 80}, axisIndices: {time: 2}}});
+        });
+
+        test("wait for a mask that is being set, and say which mask the image has", async () => {
+            const {store, frame, answer, sent} = createSession();
+            runInAction(() => (frame.isChangingMasks = true));
+            const job = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
+            await settle();
+            expect(sent()).toHaveLength(0);
+            runInAction(() => {
+                frame.masks = [{stokes: 0, min: 5, isInsideHidden: false}];
+                frame.isChangingMasks = false;
+            });
+            await settle();
+            answer(1, {statistics: STATISTICS});
+            expect(await job).toMatchObject({status: "done", result: {masks: [{min: 5, max: null, hides: "outside"}], shape: {controlPoints: RECTANGLE_POINTS}}});
+        });
+
         test("go on when the user changes the region or the channel", async () => {
             const {store, regions, frame, answer} = createSession();
             const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
@@ -391,7 +445,10 @@ describe("ScriptingStore", () => {
                 xSystem: "LSRK",
                 y: [1, 2, 3],
                 yUnit: "Jy/beam",
-                axisIndices: {}
+                axisIndices: {time: 0},
+                masks: [],
+                shape: {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotation: 0, fileId: 1},
+                restFrequencyHz: 1.4e9
             });
         });
 
@@ -439,7 +496,21 @@ describe("ScriptingStore", () => {
         answer(1, {point: {value: NaN, profiles: [{start: 0, end: 3, rawValuesFp32: floats(1, NaN, 3), coordinate: "", lineAxis}]}});
         await settle();
         const result = store.getJob(id).result as SpatialProfileResult;
-        expect(result).toEqual({fileId: 1, regionId: LINE_REGION, channel: 3, stokes: "I", x: [-0.5, 0, 0.5], xUnit: "arcsec", xType: "Offset", y: [1, null, 3], yUnit: "Jy/beam", width: 5, axisIndices: {}});
+        expect(result).toEqual({
+            fileId: 1,
+            regionId: LINE_REGION,
+            channel: 3,
+            stokes: "I",
+            x: [-0.5, 0, 0.5],
+            xUnit: "arcsec",
+            xType: "Offset",
+            y: [1, null, 3],
+            yUnit: "Jy/beam",
+            width: 5,
+            axisIndices: {time: 0},
+            masks: [],
+            shape: {regionType: RegionType.LINE, controlPoints: LINE_POINTS, rotation: 0, fileId: 1}
+        });
         expect(errorOf(() => store.startSpatialProfile(1, CLOSED_REGION))).toMatchObject({reason: "unsupported_region"});
         expect(errorOf(() => store.startSpatialProfile(1, LINE_REGION, {width: 21}))).toMatchObject({reason: "invalid_settings"});
     });
@@ -451,7 +522,21 @@ describe("ScriptingStore", () => {
         answer(1, {histogram: {binWidth: 2, firstBinCenter: 1, bins: [3, 4], statistics: STATISTICS}});
         await settle();
         const result = store.getJob(id).result as HistogramResult;
-        expect(result).toEqual({fileId: 1, regionId: CLOSED_REGION, channel: 2, stokes: "I", binWidth: 2, firstBinCenter: 1, bins: [3, 4], mean: 4, stdDev: Math.SQRT2, unit: "Jy/beam", axisIndices: {}});
+        expect(result).toEqual({
+            fileId: 1,
+            regionId: CLOSED_REGION,
+            channel: 2,
+            stokes: "I",
+            binWidth: 2,
+            firstBinCenter: 1,
+            bins: [3, 4],
+            mean: 4,
+            stdDev: Math.SQRT2,
+            unit: "Jy/beam",
+            axisIndices: {time: 0},
+            masks: [],
+            shape: {regionType: RegionType.RECTANGLE, controlPoints: RECTANGLE_POINTS, rotation: 0, fileId: 1}
+        });
         expect(errorOf(() => store.startHistogram(1, POINT_REGION))).toMatchObject({reason: "unsupported_region"});
         expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bounds: [4, 0]}))).toMatchObject({reason: "invalid_settings"});
         expect(errorOf(() => store.startHistogram(1, CLOSED_REGION, {bins: 0}))).toMatchObject({reason: "invalid_settings"});

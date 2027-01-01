@@ -65,6 +65,7 @@ import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
 import {PhotometryJob, type PhotometryJobSettings, showLightCurve, showPhotometry, type ShowPhotometrySettings} from "./PhotometryTools";
+import {whenPixelsAreKnown} from "./PixelState";
 import {getPreferences, resetPreferences, type ScriptingPreference, setPreference, type SetPreferenceOptions} from "./PreferenceTools";
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
@@ -195,7 +196,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startMoments = (fileId: number, settings: MomentJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.generation.startMoments(fileId, settings), options);
+        return this.calculate([fileId], () => this.waitFor(this.generation.startMoments(fileId, settings), options));
     };
 
     /**
@@ -204,7 +205,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startPv = (fileId: number, settings: PvJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.generation.startPv(fileId, settings), options);
+        return this.calculate([fileId], () => this.waitFor(this.generation.startPv(fileId, settings), options));
     };
 
     /**
@@ -213,8 +214,10 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startImageFitting = (fileId: number, regionId: number, settings: ImageFittingSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        const isFitting = Array.from(this.jobs.values()).some(job => job instanceof ImageFittingJob && job.isRunning && job.fileId === fileId);
-        return this.waitFor(this.add(ImageFittingJob.start(this.nextId++, this.appStore, fileId, regionId, settings, isFitting)), options);
+        return this.calculate([fileId], () => {
+            const isFitting = Array.from(this.jobs.values()).some(job => job instanceof ImageFittingJob && job.isRunning && job.fileId === fileId);
+            return this.waitFor(this.add(ImageFittingJob.start(this.nextId++, this.appStore, fileId, regionId, settings, isFitting)), options);
+        });
     };
 
     /**
@@ -224,7 +227,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startRegionStatistics = (fileId: number, regionId: number | null, settings?: RegionStatisticsSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startRegionStatistics(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startRegionStatistics(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -234,7 +237,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startSpectralProfile = (fileId: number, regionId: number | null, settings?: SpectralProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startSpectralProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startSpectralProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -244,7 +247,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startSpatialProfile = (fileId: number, regionId: number | null, settings?: SpatialProfileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startSpatialProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startSpatialProfile(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -254,7 +257,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startHistogram = (fileId: number, regionId: number | null, settings?: HistogramSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(startHistogram(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(startHistogram(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -264,7 +267,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startPhotometry = (fileId: number, regionId: number, settings: PhotometryJobSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(PhotometryJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options);
+        return this.calculate(undefined, () => this.waitFor(this.add(PhotometryJob.start(this.nextId++, this.appStore, fileId, regionId, settings)), options));
     };
 
     /**
@@ -273,7 +276,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when the job cannot start.
      */
     startSaveFile = (fileId: number, settings: SaveFileSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
-        return this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options);
+        return this.calculate([fileId], () => this.waitFor(this.add(SaveFileJob.start(this.nextId++, this.appStore, fileId, settings)), options));
     };
 
     /**
@@ -1253,6 +1256,11 @@ export class ScriptingStore {
         this.activity.followJob(job, () => this.noteAdded(job));
         this.removeOldJobs();
         return job;
+    }
+
+    /** Starts a calculation when it is known which pixels the images have. */
+    private calculate<T>(fileIds: number[] | undefined, start: () => Promise<T>): Promise<T> {
+        return whenPixelsAreKnown(this.appStore, fileIds, start);
     }
 
     /** Notes the images and the catalogs that a job has added. */
