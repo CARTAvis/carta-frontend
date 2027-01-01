@@ -29,6 +29,12 @@ describe("getSortedIndexMap", () => {
         expect(getSortedIndexMap(controlHeader, {columnName: "ID", sortingType: CARTA.SortingType.Ascending}, [0, 1, 2], false, 3, columns)).toEqual([1, 2, 0]);
     });
 
+    test("sorts a missing text like an empty one, not as the word undefined", () => {
+        const controlHeader = new Map<string, ControlHeader>([["NAME", {columnIndex: 0, dataIndex: 0, display: true, filter: "", columnWidth: null}]]);
+        const columns = new Map([[0, {dataType: CARTA.ColumnType.String, data: ["z", undefined, "a"]}]]);
+        expect(getSortedIndexMap(controlHeader, {columnName: "NAME", sortingType: CARTA.SortingType.Ascending}, [0, 1, 2], false, 3, columns)).toEqual([1, 2, 0]);
+    });
+
     test("keeps the order of equal values", () => {
         expect(sort([2, 1, 2, 1], CARTA.SortingType.Ascending)).toEqual([1, 3, 0, 2]);
         expect(sort([2, 1, 2, 1], CARTA.SortingType.Descending)).toEqual([0, 2, 1, 3]);
