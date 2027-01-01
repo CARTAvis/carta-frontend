@@ -156,6 +156,14 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
 
         this.disposers.push(
             autorun(() => {
+                if (this.displayStore?.isShowingSelectedData) {
+                    this.profileStore?.extraRows?.selected.setView(this.linesInView.first, this.linesInView.last);
+                }
+            })
+        );
+
+        this.disposers.push(
+            autorun(() => {
                 const appStore = AppStore.Instance;
                 const frame = appStore.activeFrame;
                 const catalogFileIds = CatalogStore.Instance.activeCatalogFiles;
@@ -523,10 +531,13 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
         AppStore.Instance.widgetsStore.createFloatingSettingsWidget(CatalogOverlayComponent.WidgetConfig.title ?? "", this.widgetId, CatalogOverlayComponent.WidgetConfig.type);
     };
 
-    private onTableViewportChange = (rowIndices: RowIndices) => {
-        if (this.displayStore?.isShowingSelectedData) {
-            this.profileStore?.extraRows?.selected.setView(rowIndices.rowIndexStart, rowIndices.rowIndexEnd);
-        }
+    /** The lines that the table shows, whatever its rows are. `last` is undefined when more would fit. */
+    @observable.ref private linesInView: {first: number; last?: number} = {first: 0};
+
+    @action private onTableViewportChange = (rowIndices: RowIndices) => {
+        // The table says it only when it is scrolled or resized, so this also counts for the rows that it shows next.
+        const isAtEnd = rowIndices.rowIndexEnd >= this.catalogDataInfo.numVisibleRows - 1;
+        this.linesInView = {first: rowIndices.rowIndexStart, last: isAtEnd ? undefined : rowIndices.rowIndexEnd};
         // The selected rows alone are a different list, scrolled independently of the full table.
         const viewportRect = this.catalogTableRef?.locator?.getViewportRect();
         if (viewportRect && !this.displayStore?.isShowingSelectedData) {

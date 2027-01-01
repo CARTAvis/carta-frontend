@@ -277,6 +277,27 @@ describe("CatalogOverlayComponent", () => {
         expect(scrollToRegion).not.toHaveBeenCalled();
     });
 
+    test("reads the selected rows at the lines that the table shows, also if it was not scrolled since", () => {
+        const {component, profileStore, displayStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
+        const {selected} = profileStore.extraRows;
+        const view = () => selected["view"];
+        runInAction(() => (profileStore.selectedPointIndices = Array.from({length: 1000}, (_, i) => 500 + i)));
+        displayStore.setShowSelectedData(true);
+        component["onTableViewportChange"]({rowIndexStart: 300, rowIndexEnd: 320});
+        expect(view()).toEqual({first: 300, last: 320});
+
+        displayStore.setShowSelectedData(false);
+        component["onTableViewportChange"]({rowIndexStart: 5, rowIndexEnd: 25});
+        displayStore.setShowSelectedData(true);
+        expect(view()).toEqual({first: 5, last: 25});
+
+        // All 200 rows of the table are in view, so more lines can be.
+        displayStore.setShowSelectedData(false);
+        component["onTableViewportChange"]({rowIndexStart: 190, rowIndexEnd: 199});
+        displayStore.setShowSelectedData(true);
+        expect(view().last).toBeGreaterThan(250);
+    });
+
     test("a newly opened table ignores previous scroll requests", () => {
         const first = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
         runInAction(() => {

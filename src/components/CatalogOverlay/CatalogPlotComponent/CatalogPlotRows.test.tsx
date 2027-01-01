@@ -402,6 +402,90 @@ describe("the rows of a catalog plot", () => {
         await refused;
     });
 
+    test("a plot takes no old rows when a script changes the filter and then asks for the rows", () => {
+        const profileStore = openCatalog(40);
+        const plot = openPlot("FLUX");
+        // The answer also says how many rows there are.
+        STORE.requestSortedRows(CATALOG, "ID", CARTA.SortingType.Descending);
+        Answer({numMatching: 40, rowAt: (row: number) => 39 - row});
+        expect(NumDrawn(plot)).toBe(40);
+
+        profileStore.applyTableConfig({columnSettings: {FLUX: {filter: "> 1029"}}});
+        expect(textOf(plot)).toBe("Loading rows");
+        void STORE.restoreCatalogFromWorkspace(CATALOG, {});
+        Answer({numMatching: 10, rowAt: (row: number) => 39 - row});
+        expect(textOf(plot)).toBe("10 filtered rows");
+        expect(NumDrawn(plot)).toBe(10);
+        expect(plot.histogramData.start).toBe(ValueAt(30, FLUX));
+    });
+
+    test("a filter that is typed but not applied stays out when a column is shown", () => {
+        const profileStore = openCatalog(40);
+        const plot = openPlot("FLUX");
+        profileStore.setColumnFilter("> 1029", "FLUX");
+        STORE.getCatalogDisplayStore(CATALOG)!.setColumnDisplayed("MAG", false);
+        STORE.getCatalogDisplayStore(CATALOG)!.setColumnDisplayed("MAG", true);
+        expect(LastRequest()).toMatchObject({filterConfigs: [], subsetDataSize: 40});
+        Answer({numMatching: 40});
+        expect(profileStore.rows.visibleRowCount).toBe(40);
+        expect(textOf(plot)).toBe("40 rows");
+        // It can still be applied.
+        expect(profileStore.shouldUpdateTableView).toBe(true);
+        STORE.requestFilteredRows(CATALOG);
+        expect(LastRequest()!.filterConfigs!.length).toBe(1);
+    });
+
+    test("every row that came is drawn when Max rows is lowered, and after a failure", () => {
+        const profileStore = openCatalog(3000);
+        const plot = openPlot("FLUX");
+        for (let start = 0; start < 1500; start += 100) {
+            respond(sent[0], {start, size: 100, numMatching: 3000});
+        }
+        expect(NumDrawn(plot)).toBeLessThan(1200);
+        profileStore.setMaxRows(1200);
+        expect(textOf(plot)).toBe("First 1,200 of 3,000 rows");
+        expect(NumDrawn(plot)).toBe(1200);
+    });
+
+    test.each(["failure", "lost connection"])("the rows that came are drawn after a %s", reason => {
+        openCatalog(3000);
+        const plot = openPlot("FLUX");
+        for (let start = 0; start < 1500; start += 100) {
+            respond(sent[0], {start, size: 100, numMatching: 3000});
+        }
+        if (reason === "failure") {
+            STORE.handleFilterStream({requestId: sent[0].requestId, message: new CARTA.CatalogFilterResponse({fileId: CATALOG, progress: 1, outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "No memory"}})});
+        } else {
+            STORE.resetRequests("lost");
+        }
+        expect(textOf(plot)).toBe("Not complete: 1,500 of 3,000 rows");
+        expect(NumDrawn(plot)).toBe(1500);
+    });
+
+    test.each([
+        ["another column", (plot: CatalogPlotComponent) => plot["handleColumnNameChange"]("X", "ID")],
+        ["a deselection", (plot: CatalogPlotComponent) => plot["onDeselect"]()],
+        ["a selection in the table", () => STORE.catalogProfileStores.get(CATALOG)!.setSelectedPointIndices([7], false)],
+        ["another order", () => STORE.requestSortedRows(CATALOG, "ID", CARTA.SortingType.Descending)]
+    ])("a selection that waits for the order of the table is dropped after %s", (_name, change) => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX", "ID");
+        Answer();
+        STORE.requestSortedRows(CATALOG, "FLUX", CARTA.SortingType.Descending);
+        Answer({rowAt: (row: number) => 199 - row});
+        plot["onBoxSelected"](0, 1020, -1000, 1000);
+        expect(profileStore.selectedPointIndices).toEqual([]);
+
+        const numSent = sent.length;
+        change(plot as CatalogPlotComponent);
+        const selected = profileStore.selectedPointIndices;
+        for (let i = numSent - 1; i < sent.length; i++) {
+            respond(sent[i], {rowAt: (row: number) => 199 - row});
+        }
+        expect(profileStore.selectedPointIndices).toBe(selected);
+        expect(selected.length).toBeLessThan(2);
+    });
+
     test("the text files say which rows they have", () => {
         const exported = rs.spyOn(exportUtilities, "exportTsvFile").mockImplementation(() => {});
         const profileStore = openCatalog();

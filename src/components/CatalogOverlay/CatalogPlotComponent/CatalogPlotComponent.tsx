@@ -7,7 +7,7 @@ import {BarController, BarElement, Chart, type ChartArea, type ChartOptions, Leg
 import {type AnnotationOptions} from "chartjs-plugin-annotation";
 import FuzzySearch from "fuzzy-search";
 import * as GSL from "gsl_wrapper";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
+import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
 
@@ -79,8 +79,8 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     private histogramHoverData: object | undefined;
     private pendingHistogramClickHandle: ReturnType<typeof setTimeout> | undefined;
     private hasHistogramBarDoubleClickHandled = false;
-    /** A selection in a plot whose rows are not in the order of the table. It is made when they are. */
-    @observable.ref private pendingSelection: (() => void) | undefined = undefined;
+    /** A selection in a plot whose rows are not in the order of the table. It is made when they are, unless the plot has changed. */
+    @observable.ref private latePick: {plotted: unknown[]; select: () => void} | undefined = undefined;
 
     private static readonly UnsupportedDataTypes = [CARTA.ColumnType.String, CARTA.ColumnType.Bool, CARTA.ColumnType.UnsupportedType];
 
@@ -268,6 +268,17 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         }
         const columns = [...drawn, widgetStore.statisticColumnName].filter(name => this.isDrawnColumn(name) && profileStore.isNumericColumn(name));
         return columns.map(name => profileStore.getColumnHeader(name!)?.columnIndex).filter(index => index !== undefined);
+    }
+
+    /** What a selection in the plot refers to */
+    @computed({equals: comparer.shallow}) private get plotted(): unknown[] {
+        const {widgetStore, profileStore} = this;
+        const {query, numRows} = profileStore?.extraRows?.plots ?? {};
+        return [profileStore, widgetStore, widgetStore?.plotType, widgetStore?.xColumnName, widgetStore?.yColumnName, query?.filters, query?.order, numRows, profileStore?.selectedPointIndices];
+    }
+
+    @computed private get pendingSelection(): (() => void) | undefined {
+        return this.latePick && comparer.shallow(this.latePick.plotted, this.plotted) ? this.latePick.select : undefined;
     }
 
     @computed private get shouldHaveRowNumbers(): boolean {
@@ -572,16 +583,17 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
 
     /** Selects rows when the row numbers of the plot are those of the table. */
     @action private selectInTableOrder(select: () => void) {
+        this.latePick = undefined;
         if (this.hasTableOrder) {
             select();
         } else {
-            this.pendingSelection = select;
+            this.latePick = {plotted: this.plotted, select};
         }
     }
 
     @action private runPendingSelection() {
         const select = this.pendingSelection;
-        this.pendingSelection = undefined;
+        this.latePick = undefined;
         select?.();
     }
 
