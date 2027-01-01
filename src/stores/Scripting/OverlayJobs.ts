@@ -2,9 +2,10 @@ import {CARTA} from "carta-protobuf";
 import {comparer, makeObservable, observable, reaction, runInAction} from "mobx";
 import tinycolor from "tinycolor2";
 
-import {VectorOverlaySource} from "enums";
+import {ContourDashMode, VectorOverlaySource} from "enums";
 import {type AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {COLOR_MAPS_ALL} from "utilities";
 import {messageOf} from "utilities/scripting/errors";
 
 import {openFrameOf} from "./AnalysisJobs";
@@ -15,6 +16,10 @@ import {ScriptingError, ScriptingJob, type ScriptingJobKind} from "./ScriptingJo
 interface LineStyleSettings {
     /** A CSS color, such as "white" or "#ff0000". Giving a color turns the colormap of the lines off. */
     color?: string;
+    /** Giving a colormap turns it on, also beside a color. */
+    colormap?: string;
+    colormapBias?: number;
+    colormapContrast?: number;
     /** The thickness of the lines, in pixels. */
     thickness?: number;
 }
@@ -26,6 +31,7 @@ export interface ContourSettings extends LineStyleSettings {
     smoothingMode?: CARTA.SmoothingMode;
     /** The smoothing factor, in pixels. */
     smoothingFactor?: number;
+    dashMode?: ContourDashMode;
 }
 
 /** What a contour job drew. */
@@ -43,11 +49,22 @@ export interface VectorOverlaySettings extends LineStyleSettings {
     /** The width of the squares that the pixels are averaged over, in pixels. */
     pixelAveraging?: number;
     fractionalIntensity?: boolean;
-    /** Pixels below it have no vector. Null turns the threshold off. */
-    threshold?: number | null;
+    isThresholdEnabled?: boolean;
+    /** Pixels below it have no vector, if the threshold is enabled. */
+    threshold?: number;
     thresholdOption?: CARTA.PolarizationType.I | CARTA.PolarizationType.Plinear;
-    /** The errors of Stokes Q and U, for debiasing. Null turns the debiasing off. */
-    debiasing?: {qError: number; uError: number} | null;
+    isDebiasing?: boolean;
+    /** The errors of Stokes Q and U, for debiasing. */
+    qError?: number;
+    uError?: number;
+    /** The ends of the intensity range. Null calculates an end automatically. */
+    intensityMin?: number | null;
+    intensityMax?: number | null;
+    /** The ends of the range of the lengths, in pixels. */
+    lengthMin?: number;
+    lengthMax?: number;
+    /** In degrees. */
+    rotationOffset?: number;
 }
 
 /** What a vector overlay job drew. */
@@ -60,20 +77,53 @@ function invalid(message: string, parameter?: string) {
     return new ScriptingError("invalid_settings", message, parameter);
 }
 
+/** @throws A `ScriptingError` when one of the settings is given and is not a number. */
+function checkNumbers<T extends object>(settings: T, names: (keyof T & string)[]) {
+    names.forEach(name => {
+        if (settings[name] !== undefined && !Number.isFinite(settings[name])) {
+            throw invalid(`${name} must be a number`, `settings.${name}`);
+        }
+    });
+}
+
+/** @throws A `ScriptingError` when one of the settings is given and is not a boolean. */
+function checkBooleans<T extends object>(settings: T, names: (keyof T & string)[]) {
+    names.forEach(name => {
+        if (settings[name] !== undefined && typeof settings[name] !== "boolean") {
+            throw invalid(`${name} must be true or false`, `settings.${name}`);
+        }
+    });
+}
+
 /** @throws A `ScriptingError` when a style is not valid. */
-function checkStyle({color, thickness}: LineStyleSettings) {
+function checkStyle(settings: LineStyleSettings) {
+    const {color, colormap, thickness} = settings;
     if (color !== undefined && !tinycolor(color).isValid()) {
         throw invalid(`"${color}" is not a color`, "settings.color");
     }
     if (thickness !== undefined && !(Number.isFinite(thickness) && thickness > 0)) {
         throw invalid("The thickness must be larger than 0", "settings.thickness");
     }
+    if (colormap !== undefined && !COLOR_MAPS_ALL.includes(colormap)) {
+        throw invalid(`There is no colormap "${colormap}"`, "settings.colormap");
+    }
+    checkNumbers(settings, ["colormapBias", "colormapContrast"]);
 }
 
-function applyStyle(config: FrameStore["contourConfig"] | FrameStore["vectorOverlayConfig"], {color, thickness}: LineStyleSettings) {
+function applyStyle(config: FrameStore["contourConfig"] | FrameStore["vectorOverlayConfig"], {color, colormap, colormapBias, colormapContrast, thickness}: LineStyleSettings) {
     if (color !== undefined) {
         config.setColor(color);
         config.setColormapEnabled(false);
+    }
+    if (colormap !== undefined) {
+        config.setColormap(colormap);
+        config.setColormapEnabled(true);
+    }
+    if (colormapBias !== undefined) {
+        config.setColormapBias(colormapBias);
+    }
+    if (colormapContrast !== undefined) {
+        config.setColormapContrast(colormapContrast);
     }
     if (thickness !== undefined) {
         config.setThickness(thickness);
@@ -237,12 +287,17 @@ export function startContours(id: number, appStore: AppStore, fileId: number, se
     if (!isWholeNumberFromOne(smoothingFactor)) {
         throw invalid("The smoothing factor must be a whole number from 1", "settings.smoothingFactor");
     }
+    const {dashMode = config.dashMode} = settings;
+    if (!Object.values(ContourDashMode).includes(dashMode)) {
+        throw invalid(`There is no dash mode "${String(dashMode)}"`, "settings.dashMode");
+    }
     checkStyle(settings);
     const levels = [...new Set(given)];
     const channel = frame.requiredChannel;
     runInAction(() => {
         sendChannel(appStore, frame);
         config.setContourConfiguration([...levels], smoothingMode, smoothingFactor);
+        config.setDashMode(dashMode);
         applyStyle(config, settings);
         frame.applyContours();
     });
@@ -278,7 +333,23 @@ export function startContours(id: number, appStore: AppStore, fileId: number, se
 export function startVectorOverlay(id: number, appStore: AppStore, fileId: number, settings: VectorOverlaySettings = {}): OverlayJob<VectorOverlayResult> {
     const frame = overlayFrameOf(appStore, fileId, settings);
     const config = frame.vectorOverlayConfig;
-    const {angularSource = config.angularSource, intensitySource = config.intensitySource, pixelAveraging = config.pixelAveraging, thresholdOption = config.thresholdOption, threshold, debiasing} = settings;
+    const {
+        angularSource = config.angularSource,
+        intensitySource = config.intensitySource,
+        pixelAveraging = config.pixelAveraging,
+        fractionalIntensity: isFractionalIntensity = config.isFractionalIntensity,
+        isThresholdEnabled = config.isThresholdEnabled,
+        threshold = config.threshold,
+        thresholdOption = config.thresholdOption,
+        isDebiasing = config.isDebiasing,
+        qError = config.qError,
+        uError = config.uError,
+        intensityMin = config.intensityMin,
+        intensityMax = config.intensityMax,
+        lengthMin = config.lengthMin,
+        lengthMax = config.lengthMax,
+        rotationOffset = config.rotationOffset
+    } = settings;
     checkChoice("vector source", "angularSource", angularSource, VectorOverlaySource);
     checkChoice("vector source", "intensitySource", intensitySource, VectorOverlaySource);
     if (angularSource === VectorOverlaySource.None && intensitySource === VectorOverlaySource.None) {
@@ -290,27 +361,23 @@ export function startVectorOverlay(id: number, appStore: AppStore, fileId: numbe
     if (!isWholeNumberFromOne(pixelAveraging)) {
         throw invalid("The pixel averaging must be a whole number from 1", "settings.pixelAveraging");
     }
-    if (settings.fractionalIntensity !== undefined && typeof settings.fractionalIntensity !== "boolean") {
-        throw invalid("fractionalIntensity must be true or false", "settings.fractionalIntensity");
-    }
-    if (threshold !== undefined && threshold !== null && !Number.isFinite(threshold)) {
-        throw invalid("The threshold must be a number or null", "settings.threshold");
+    checkBooleans(settings, ["fractionalIntensity", "isThresholdEnabled", "isDebiasing"]);
+    checkNumbers(settings, ["threshold", "qError", "uError", "lengthMin", "lengthMax", "rotationOffset"]);
+    checkNumbers({intensityMin: intensityMin ?? undefined, intensityMax: intensityMax ?? undefined}, ["intensityMin", "intensityMax"]);
+    if (lengthMin > lengthMax) {
+        throw invalid("The smallest length is larger than the largest", "settings.lengthMin");
     }
     if (![CARTA.PolarizationType.I, CARTA.PolarizationType.Plinear].includes(thresholdOption)) {
         throw invalid("The threshold is for Stokes I or for the linear polarization", "settings.thresholdOption");
     }
-    if (debiasing !== undefined && debiasing !== null && !(Number.isFinite(debiasing.qError) && Number.isFinite(debiasing.uError))) {
-        throw invalid("Give the debiasing as {qError, uError}, or null", "settings.debiasing");
-    }
     checkStyle(settings);
-    const isFractional = settings.fractionalIntensity ?? config.isFractionalIntensity;
-    const isThresholdEnabled = threshold === undefined ? config.isThresholdEnabled : threshold !== null;
-    const isDebiasing = debiasing === undefined ? config.isDebiasing : debiasing !== null;
-    const {qError, uError} = debiasing ?? config;
     const channel = frame.requiredChannel;
     runInAction(() => {
         sendChannel(appStore, frame);
-        config.setVectorOverlayConfiguration(angularSource, intensitySource, pixelAveraging, isFractional, isThresholdEnabled, threshold ?? config.threshold, isDebiasing, qError, uError, thresholdOption);
+        config.setVectorOverlayConfiguration(angularSource, intensitySource, pixelAveraging, isFractionalIntensity, isThresholdEnabled, threshold, isDebiasing, qError, uError, thresholdOption);
+        config.setIntensityRange(intensityMin ?? undefined, intensityMax ?? undefined);
+        config.setLengthRange(lengthMin, lengthMax);
+        config.setRotationOffset(rotationOffset);
         applyStyle(config, settings);
         frame.applyVectorOverlay();
     });
@@ -330,8 +397,8 @@ export function startVectorOverlay(id: number, appStore: AppStore, fileId: numbe
         angularSource,
         intensitySource,
         pixelAveraging,
-        fractionalIntensity: isFractional,
-        threshold: isThresholdEnabled ? config.threshold : null,
+        fractionalIntensity: isFractionalIntensity,
+        threshold: isThresholdEnabled ? threshold : null,
         thresholdOption,
         debiasing: isDebiasing ? {qError, uError} : null
     };
