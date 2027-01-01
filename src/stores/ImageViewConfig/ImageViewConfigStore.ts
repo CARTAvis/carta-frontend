@@ -107,6 +107,17 @@ export class ImageViewConfigStore implements ConfigurableStore<ImageViewLayoutCo
         }
     };
 
+    /** Sets how many images the view shows, for this session only. The stored preferences stay. A setting that is left out keeps its value. */
+    @action setSessionPanels = ({isEnabled, mode, columns, rows}: {isEnabled?: boolean; mode?: ImagePanelMode.Dynamic | ImagePanelMode.Fixed; columns?: number; rows?: number}) => {
+        const values: [PreferenceKeys, unknown][] = [
+            [PreferenceKeys.IMAGE_MULTI_PANEL_ENABLED, isEnabled],
+            [PreferenceKeys.IMAGE_PANEL_MODE, mode],
+            [PreferenceKeys.IMAGE_PANEL_COLUMNS, isPanelCount(columns) ? columns : undefined],
+            [PreferenceKeys.IMAGE_PANEL_ROWS, isPanelCount(rows) ? rows : undefined]
+        ];
+        values.filter(([, value]) => value !== undefined).forEach(([key, value]) => PreferenceStore.Instance.setSessionValue(key, value));
+    };
+
     @action setSettingsTab = (tab: ImageViewSettingsPanelTabs) => {
         this.settingsTab = tab;
     };

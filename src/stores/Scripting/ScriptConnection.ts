@@ -18,7 +18,7 @@ const LOG_TAG = "script";
 /** The requests that wait, or that only ask for the state of a job. */
 const WAITING_ACTIONS = /^(getChanges|waitForDrawn|getJob|cancelJob|deleteJob|alerts)$/;
 /** The requests that an export or a job sends beside its real one. */
-const INTERNAL_ACTIONS = /^(cancelJob|deleteJob|introduce|setAlertsShown|setImageRatio|setIsExportingImage|setImageViewDimensions|saveStartingDirectory)$/;
+const INTERNAL_ACTIONS = /^(cancelJob|deleteJob|introduce|setAlertsShown|setImageRatio|setIsExportingImage|setImageViewDimensions|saveStartingDirectory|setStartingDirectory)$/;
 
 /** What the user reads about a request, by the start of the name of its action. The first that fits is used. */
 const ACTION_TEXTS: readonly [RegExp, string][] = [

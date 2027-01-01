@@ -58,9 +58,10 @@ rs.mock("stores", () => {
             nanColorHex: "#137CBD",
             shouldUseSmoothedBiasContrast: true,
             cursorInfoVisible: "activeImage",
-            setPreference: rs.fn()
+            setPreference: rs.fn(),
+            setSessionValue: rs.fn()
         },
-        {setPreference: false}
+        {setPreference: false, setSessionValue: false}
     );
 
     return {
@@ -377,6 +378,16 @@ describe("ImageViewConfigStore", () => {
                 [PreferenceKeys.IMAGE_PANEL_COLUMNS, 3],
                 [PreferenceKeys.IMAGE_PANEL_ROWS, 1]
             ]);
+        });
+
+        it("lets a script set the panels for the session only", () => {
+            imageViewConfigStore.setSessionPanels({isEnabled: true, mode: ImagePanelMode.Fixed, columns: 3, rows: 0});
+            expect(mockPreferenceStore.setSessionValue.mock.calls).toEqual([
+                [PreferenceKeys.IMAGE_MULTI_PANEL_ENABLED, true],
+                [PreferenceKeys.IMAGE_PANEL_MODE, ImagePanelMode.Fixed],
+                [PreferenceKeys.IMAGE_PANEL_COLUMNS, 3]
+            ]);
+            expect(mockPreferenceStore.setPreference).not.toHaveBeenCalled();
         });
 
         it("ignores a panel count the controls would not accept", () => {
