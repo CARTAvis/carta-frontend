@@ -85,6 +85,18 @@ describe("FrameStore.getPixels", () => {
         expect((await pixels).channel).toBe(3);
     });
 
+    test.each([
+        ["changes to another channel", (frame: FrameStore) => (frame.requiredChannel = 1)],
+        ["is closed", (frame: FrameStore) => (frame.isDisposed = true)]
+    ])("fails when the image %s while its tiles are decompressed", async (_, change) => {
+        const frame = CreateFrame();
+        rs.spyOn(TileService.Instance, "readTiles").mockImplementation(async tiles => {
+            runInAction(() => void change(frame));
+            return ReadTiles(tiles);
+        });
+        await expect(frame.getPixels({xMin: 0, xMax: 10, yMin: 0, yMax: 10, mip: 1})).rejects.toThrow("The image");
+    });
+
     test("sends the channel of an image that is not on screen", async () => {
         const frame = CreateFrame();
         rs.spyOn(TileService.Instance, "updateHiddenFileChannels").mockImplementation(rs.fn());

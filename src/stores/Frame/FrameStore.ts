@@ -691,7 +691,14 @@ export class FrameStore {
         const {channel, stokes} = this;
         const quality = GetTileCompressionQuality(this.headerUnit, PreferenceStore.Instance.imageCompressionQuality);
         const data = new Float32Array(width * height).fill(NaN);
-        for (const tile of await TileService.Instance.readTiles(tiles, this.frameInfo.fileId, channel, stokes, quality)) {
+        const loadedTiles = await TileService.Instance.readTiles(tiles, this.frameInfo.fileId, channel, stokes, quality);
+        // The image can also change while the tiles are decompressed
+        if (this.isDisposed) {
+            throw new Error("The image is closed");
+        } else if (this.requiredChannel !== channel || this.requiredStokes !== stokes) {
+            throw new Error("The image changed to another channel or polarization before its pixels were loaded");
+        }
+        for (const tile of loadedTiles) {
             const [tileLeft, tileBottom] = [tile.coordinate.x * TILE_SIZE - left, tile.coordinate.y * TILE_SIZE - bottom];
             for (let y = Math.max(0, -tileBottom); y < Math.min(tile.height, height - tileBottom); y++) {
                 for (let x = Math.max(0, -tileLeft); x < Math.min(tile.width, width - tileLeft); x++) {
@@ -719,7 +726,8 @@ export class FrameStore {
      * Returns the spectral profile of a region, with one value for each channel. It does not need a Spectral Profiler widget.
      * `channelValues` has the spectral coordinate of each channel.
      *
-     * @param regionId - the ID of a point or a closed region, or 0 for the cursor.
+     * @param regionId - the ID of a point or a closed region, or 0 for the cursor. The profile of the cursor fails when it moves
+     *                   to another pixel first.
      * @param statsType - what to calculate over the region. It is not used for a point.
      * @param coordinate - "z" for the current polarization, or with a polarization before it, such as "Qz".
      */
