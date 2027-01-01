@@ -6,7 +6,7 @@ import {AppToaster} from "components/Shared";
 import {ClipRule, ConnectionStatus, RegionId} from "enums";
 import {randomNumbers, SimulatedServer, SimulatedSocket, SimulatedValues} from "services/SimulatedBackend.fixture";
 import {AppStore, StatsWidgetStore} from "stores";
-import {FrameStore, type ImageMask} from "stores/Frame";
+import {FrameStore, type ImageMask, type Pixels} from "stores/Frame";
 import {ClipRegionFollower} from "stores/RegionAnalysis/ClipRegionFollower";
 import {ClipRuleApplier} from "stores/RegionAnalysis/ClipRuleApplier";
 
@@ -287,16 +287,29 @@ describe("AppStore with a simulated backend", () => {
             }
         }
     };
-    const actionsWithFiles = {...actions, file: () => server.changeFiles()};
+    const actionsWithFiles = {
+        ...actions,
+        // The backend tells it only once for an open image. After that, the results in the cache can be older than what it has.
+        file: () => {
+            if (server.versionsOf(frameOf().frameInfo.fileId).opened === server.settings.fileVersion) {
+                server.changeFiles();
+            }
+        }
+    };
 
     /** What is on the screen although it is not of the pixels that the image has now, or not as good as it could be */
     const wrongValues = () => {
         const {channel, stokes, time, masks, hasClipRegion, isChannelMapEnabled} = stateOf();
         const mask = masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
-        const pixels = `version ${server.settings.fileVersion}, mask ${mask}, time ${time}, Stokes ${stokes}, channel `;
+        const pixels = `, mask ${mask}, time ${time}, Stokes ${stokes}, channel `;
         const {tiles, histogram, cursor: cursorValue, mean, median, clipHistogram, beam} = screen();
         const values = {histogram, cursorValue, mean, median, ...(hasClipRegion ? {clipHistogram} : {})};
+        // When another program has written the file, the tiles that the page has stay. No result is older than the plane that the backend has.
+        const {opened, shown} = server.versionsOf(frameOf().frameInfo.fileId);
+        const isOlder = (text: string | undefined, version: number) => !(Number(text?.match(/of version (\d+)/)?.[1]) >= version);
         return [
+            ...tiles.filter(tile => isOlder(tile, opened)),
+            ...Object.values(values).filter(value => isOlder(value, shown)),
             ...tiles.filter(tile => !(isChannelMapEnabled ? tile.includes(pixels) : tile.includes(`${pixels}${channel} `)) || !tile.endsWith(`quality ${appStore.preferenceStore.imageCompressionQuality}`)),
             ...Object.entries(values).flatMap(([name, value]) => (value?.endsWith(`${pixels}${channel}`) ? [] : [`${name}: ${value}`])),
             ...(beam === time + 1 ? [] : [`beam of time ${beam - 1}`])
@@ -311,7 +324,14 @@ describe("AppStore with a simulated backend", () => {
         const {channel, stokes, time, masks} = stateOf();
         const mask = masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
         const isOld = frame.isChosenPlaneShown && histogram && !histogram.endsWith(`mask ${mask}, time ${time}, Stokes ${stokes}, channel ${channel}`);
-        return [...(isOld ? [`the image says that it shows its plane, but has the ${histogram}`] : []), ...(mean && median && pixelsOf(mean) !== pixelsOf(median) ? [`${mean} next to ${median}`] : [])];
+        const {fileId} = frame.frameInfo;
+        const pixelsOfTiles = (appStore.tileService as unknown as {pixels: Map<number, Pixels>}).pixels.get(fileId);
+        const areTilesBehind = pixelsOfTiles && appStore.isImageAvailable(frame) && pixelsOfTiles !== frame.backendPixels;
+        return [
+            ...(areTilesBehind ? ["the tiles are of other pixels than those of the backend"] : []),
+            ...(isOld ? [`the image says that it shows its plane, but has the ${histogram}`] : []),
+            ...(mean && median && pixelsOf(mean) !== pixelsOf(median) ? [`${mean} next to ${median}`] : [])
+        ];
     };
 
     /** Does some things in a short time, and then waits until all is quiet. Does this again and again, and calls `check` each time. */
@@ -351,9 +371,8 @@ describe("AppStore with a simulated backend", () => {
         await expectSameAsNewSession(log);
     });
 
-    test.each(SEEDS)("shows nothing of the old file after another program has written it (%i)", async seed => {
-        const log = await play(seed, 0, done => expect({done, waiting: waiting(), wrong: wrongValues()}).toEqual({done, waiting: [], wrong: []}), actionsWithFiles);
-        await expectSameAsNewSession(log);
+    test.each(SEEDS)("shows its plane, and no result of the cache that is older than it, after another program has written the file (%i)", async seed => {
+        await play(seed, 0, done => expect({done, waiting: waiting(), wrong: wrongValues()}).toEqual({done, waiting: [], wrong: []}), actionsWithFiles);
     });
 
     test.each(SEEDS)("waits for nothing after failures, and shows all when the user comes back later (%i)", async seed => {

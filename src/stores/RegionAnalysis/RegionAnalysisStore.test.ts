@@ -645,11 +645,10 @@ describe("RegionAnalysisStore", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
             answer(1, {statistics: STATISTICS});
-            frame.pixelChanges.renewFile();
-            store.changePixels(frame as never);
-            expect(sent()).toHaveLength(2);
-            // This one is of the old file.
-            answer(1, {statistics: {...STATISTICS, sum: 5}});
+            store.forgetResults(1);
+            expect(store.cache.size).toBe(0);
+            expect([cancelled(), sent().length]).toEqual([[1], 2]);
+            // What is shown stays until the new results come.
             expect(shown(StatsType.Sum)).toBe(8);
             answer(2, {statistics: {...STATISTICS, sum: 9}});
             expect(shown(StatsType.Sum)).toBe(9);
@@ -663,8 +662,8 @@ describe("RegionAnalysisStore", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
             answer(1, {statistics: STATISTICS});
-            reference.pixelChanges.renewFile();
-            store.changePixels(reference as never);
+            appStore.frames.push(reference);
+            store.forgetResults(9);
             expect(sent()).toHaveLength(2);
         });
     });
@@ -903,8 +902,7 @@ describe("RegionAnalysisStore", () => {
         test("is found again after the file has changed, and after a reconnect", async () => {
             store.refresh();
             await answerQuantiles();
-            frame.pixelChanges.renewFile();
-            store.changePixels(frame as never);
+            store.forgetResults(1);
             expect(store.histogramAxes.find(frame as never, 0)).toBeUndefined();
             expect(sent()).toHaveLength(3);
             store.reset();

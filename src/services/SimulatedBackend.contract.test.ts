@@ -55,13 +55,14 @@ function receivedOf(data: ArrayBuffer): Received {
     return {type: new Uint16Array(bytes.buffer, 0, 1)[0], requestId: new Uint32Array(bytes.buffer, 4, 1)[0], payload: bytes.slice(8)};
 }
 
-async function connectToSimulation(seed: number, onMessage: (message: Received) => void): Promise<Peer> {
+async function connectToSimulation(seed: number, onMessage: (message: Received) => void): Promise<Peer & {server: SimulatedServer}> {
     const server = new SimulatedServer({random: randomNumbers(seed), values: new SimulatedValues(), shape: SHAPE, failureRate: 0, fileVersion: 1});
     SimulatedSocket.server = server;
     const socket = new SimulatedSocket();
     socket.onmessage = ({data}) => onMessage(receivedOf(data));
     await new Promise<void>(resolve => (socket.onopen = resolve));
     return {
+        server,
         send: (type, requestId, payload) => socket.send(messageOf(type, requestId, payload)),
         waitUntilQuiet: async () => {
             do {
@@ -112,7 +113,7 @@ async function connectToEngine(onMessage: (message: Received) => void): Promise<
 }
 
 /** Writes a cube with the axes RA, DEC, FREQ, STOKES and TIME. Its values depend on all of them, and have contours. */
-async function writeCube(path: string) {
+async function writeCube(path: string, offsetOfValues = 0) {
     const fs = await import("node:fs");
     const {width, height, depth, stokes, times} = SHAPE;
     const axes = [
@@ -140,7 +141,7 @@ async function writeCube(path: string) {
     for (let plane = 0, offset = 0; plane < planeCount; plane++) {
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++, offset += 4) {
-                data.writeFloatBE(10 * Math.exp(-((x - 256) ** 2 + (y - 256) ** 2) / 5000) + 0.1 * plane + 0.01 * ((x * 7 + y * 13) % 5), offset);
+                data.writeFloatBE(10 * Math.exp(-((x - 256) ** 2 + (y - 256) ** 2) / 5000) + 0.1 * plane + 0.01 * ((x * 7 + y * 13) % 5) + offsetOfValues, offset);
             }
         }
     }
@@ -434,6 +435,48 @@ describe.each([["the simulated backend"], ...(ENGINE ? [["carta-engine"]] : [])]
         },
         60000
     );
+
+    test("a file that another program writes: the shown plane stays, other planes are new, and one warning", async () => {
+        const client = new Client();
+        const server = isReal ? undefined : await connectToSimulation(1, client.note);
+        client.peer = server ?? (await connectToEngine(client.note));
+        const offset = 50;
+        const write = async (version: number) => {
+            if (server) {
+                server.server.changeFiles();
+            } else {
+                await writeCube((await import("node:path")).join(folder, "cube.fits"), offset * version);
+            }
+        };
+        /** Goes to a channel. Returns the version of the file that its histogram is of, and how often the backend warned of the file. */
+        const show = async (channel: number) => {
+            client.received = [];
+            client.view(0, channel);
+            await client.peer.waitUntilQuiet();
+            const messagesOf = (wanted: CARTA.EventType) => client.received.filter(({type}) => type === wanted).map(({payload}) => payload);
+            const [statistics] = messagesOf(EVENTS.PLANE_HISTOGRAM).map(payload => CARTA.PlaneHistogram.decode(payload).histogram!.statistics!);
+            const warnings = messagesOf(EVENTS.ERROR_DATA).filter(payload => CARTA.ErrorData.decode(payload).tags.includes("file_changed"));
+            const mean = statistics.sum! / Number(statistics.validPixelCount);
+            const version = server ? Number(server.server.settings.values.textOf(mean)?.match(/of version (\d+)/)?.[1]) - 1 : Math.floor(mean / offset);
+            return [version, warnings.length];
+        };
+        try {
+            client.register();
+            client.open(0);
+            expect(await show(0)).toEqual([0, 0]);
+            await write(1);
+            expect(await show(0)).toEqual([0, 0]);
+            expect(await show(3)).toEqual([1, 1]);
+            await write(2);
+            expect(await show(3)).toEqual([1, 0]);
+            expect(await show(0)).toEqual([2, 0]);
+        } finally {
+            client.peer.close();
+            if (isReal) {
+                await write(0);
+            }
+        }
+    }, 60000);
 
     test.each(Object.entries(PLAYS))("%s", async (_name, {prepare, matchedFrames, steps}) => {
         const client = new Client();

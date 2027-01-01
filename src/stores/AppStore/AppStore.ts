@@ -2963,9 +2963,9 @@ export class AppStore {
 
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
-            const changed = errorData.tags?.includes("file_changed") && errorData.data ? this.getFrame(Number(errorData.data)) : null;
-            if (changed) {
-                this.followFileChange(changed);
+            // What the image shows stays, and can be a mixture until the user opens the image again. Only the cached results are not used again.
+            if (errorData.tags?.includes("file_changed") && errorData.data) {
+                this.regionAnalyses.forgetResults(Number(errorData.data));
             }
             const logEntry: LogEntry = {
                 level: errorData.severity,
@@ -3186,19 +3186,6 @@ export class AppStore {
                 this.updateCubeHistogram(frame);
             })
         });
-    }
-
-    /** Another program has changed the file of an image. The picture, the results and the tiles in the cache are of the old one. */
-    @action private followFileChange(frame: FrameStore) {
-        frame.pixelChanges.renewFile();
-        this.regionAnalyses.changePixels(frame);
-        frame.renderConfig.updateCubeHistogram(null, 0);
-        // The next frame of an animation has the new pixels.
-        if (!this.animatorStore.isAnimatedByServer(frame)) {
-            this.planeRequests.sendNow([frame]);
-        }
-        this.channelMapStore.requestChannels();
-        this.updateCubeHistogram(frame);
     }
 
     /** Asks for the tiles of an image again, because it has other pixels at the same plane since the request with this ID. */

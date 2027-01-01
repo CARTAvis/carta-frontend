@@ -99,8 +99,11 @@ interface Contours {
 interface OpenFile {
     fileId: number;
     name: string;
-    version: number;
+    /** What the backend knows about the version of the file. The user hears only once that it has changed. */
+    disk: {openedVersion: number; knowsChange: boolean};
     plane: Plane;
+    /** The version that the shown plane was read from. It stays in the memory, and is not read again. */
+    planeVersion: number;
     place: number;
     masks: string;
     /** Changes whenever the frames of the image lose their tiles */
@@ -234,13 +237,21 @@ class SimulatedSession {
         this.updateFrames();
     }
 
-    /** Another program has written the files. The real backend says it when it reads them, and calculates nothing again by itself. */
-    changeFiles() {
-        for (const file of this.files.values()) {
-            file.version = this.settings.fileVersion;
-            const message = {severity: CARTA.ErrorSeverity.WARNING, tags: ["image", "file_changed"], message: "Another program has changed this file", data: String(file.fileId)};
+    /** The versions of an open file that its tiles and its other results can be of */
+    versionsOf(fileId: number): {opened: number; shown: number} {
+        const file = this.files.get(fileId);
+        return {opened: file?.disk.openedVersion ?? NaN, shown: file?.planeVersion ?? NaN};
+    }
+
+    /** Reads the file, and returns the version that it has now. */
+    private read({fileId, disk}: OpenFile): number {
+        const {fileVersion} = this.settings;
+        if (fileVersion !== disk.openedVersion && !disk.knowsChange) {
+            disk.knowsChange = true;
+            const message = {severity: CARTA.ErrorSeverity.WARNING, tags: ["image", "file_changed"], message: "Another program has changed this file", data: String(fileId)};
             this.send(CARTA.EventType.ERROR_DATA, 0, CARTA.ErrorData.encode(message));
         }
+        return fileVersion;
     }
 
     /** Whether something is still to do, not counting an animation, which has no end */
@@ -291,7 +302,9 @@ class SimulatedSession {
         return this.settings.random() < this.settings.failureRate;
     }
 
-    private textOf({name, version, masks, place}: OpenFile, {channel, stokes}: Plane, what: string): string {
+    private textOf(file: OpenFile, {channel, stokes}: Plane, what: string): string {
+        const {name, masks, place, plane} = file;
+        const version = channel === plane.channel && stokes === plane.stokes ? file.planeVersion : this.read(file);
         return `${what} in ${name} of version ${version}, mask ${masks || "none"}, time ${place}, Stokes ${stokes}, channel ${channel}`;
     }
 
@@ -334,7 +347,8 @@ class SimulatedSession {
     private openFile(requestId: number, {fileId, file, axes}: CARTA.OpenFile) {
         const {shape, fileVersion} = this.settings;
         const place = axes?.positions?.[0]?.index ?? 0;
-        const opened: OpenFile = {fileId, name: file, version: fileVersion, plane: {channel: 0, stokes: 0}, place, masks: "", view: 0, groups: [], hasHistogram: false, live: new Map()};
+        const disk = {openedVersion: fileVersion, knowsChange: false};
+        const opened: OpenFile = {fileId, name: file, disk, plane: {channel: 0, stokes: 0}, planeVersion: fileVersion, place, masks: "", view: 0, groups: [], hasHistogram: false, live: new Map()};
         this.files.set(fileId, opened);
         const kinds = CARTA.AxisKind;
         const {width, height, depth, stokes, times} = shape;
@@ -421,6 +435,7 @@ class SimulatedSession {
         file.groups = [];
         file.plane = plane;
         if (hasMoved) {
+            file.planeVersion = this.read(file);
             file.hasHistogram = false;
             file.live.forEach(job => (job.isDone = false));
             this.restartContours(file);
@@ -517,7 +532,7 @@ class SimulatedSession {
     private setPixels(fileId: number, pixels: Partial<Pick<OpenFile, "masks" | "place">>) {
         const file = this.files.get(fileId);
         if (file) {
-            Object.assign(file, pixels, {view: file.view + 1, groups: [], hasHistogram: false});
+            Object.assign(file, pixels, {planeVersion: this.read(file), view: file.view + 1, groups: [], hasHistogram: false});
             file.map?.owed.clear();
             file.live.forEach(job => (job.isDone = false));
             this.restartContours(file);
@@ -766,9 +781,13 @@ export class SimulatedServer {
         return !this.messageCount && !this.session?.isBusy;
     }
 
+    /** Another program writes the files. */
     changeFiles() {
         this.settings.fileVersion++;
-        this.session?.changeFiles();
+    }
+
+    versionsOf(fileId: number): {opened: number; shown: number} {
+        return this.session?.versionsOf(fileId) ?? {opened: NaN, shown: NaN};
     }
 
     loseConnection() {

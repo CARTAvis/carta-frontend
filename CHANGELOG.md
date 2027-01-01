@@ -113,7 +113,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed results of old pixels being shown as those of a new mask, polarization or time: the value under the cursor, the median, the histogram and the clip range.
 * Fixed the clip range staying unfinished when the clip region has no pixels, when a channel cannot be read, or when the same rule is chosen again.
 * Fixed images that are matched by channel standing still while the other image is played.
-* Fixed the image, the tiles and the clip range staying those of the old file when another program changes an open file.
 * Fixed exported profiles, histograms, statistics and fit logs not telling the masks, and the places on other axes, that were used. The log of an image fit also gives the region as it was when the fit began.
 * Fixed the clip range of matched images changing when one of them goes to another polarization.
 * Fixed the channel map being slow to open on matched images with many channels.

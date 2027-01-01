@@ -272,10 +272,24 @@ export class RegionAnalysisStore {
         this.refresh();
     }
 
-    /**
-     * An image has other pixels now. The backend calculates the live analyses again by itself for another mask or another time, but not for
-     * another version of the file.
-     */
+    /** Another program has changed the file of an image. */
+    forgetResults(fileId: number) {
+        const frame = this.appStore.getFrame(fileId);
+        if (!frame) {
+            return;
+        }
+        this.cache.clearImage(frame);
+        this.histogramAxes.forget(frame);
+        this.live.forEach(live => {
+            if (live.wish.shape.images.includes(frame)) {
+                this.stop(live);
+                live.shownKey = undefined;
+            }
+        });
+        this.refresh();
+    }
+
+    /** An image has other pixels now, because of another mask or another time. The backend calculates the live analyses again by itself. */
     changePixels(frame: FrameStore) {
         this.histogramAxes.stop(frame);
         this.cancelCubeHistogram(frame);
@@ -384,10 +398,6 @@ export class RegionAnalysisStore {
         }
 
         const wish = wishOfAnswer(request);
-        // The result is of an older version of the file.
-        if (live && wish.pixels.fileVersion !== request.wish.pixels.fileVersion) {
-            return;
-        }
         const stokes = numberOfStokes(message.plane?.stokes);
         const channel = message.plane?.channel ?? 0;
         const result = resultOf(message);
@@ -727,8 +737,8 @@ export class RegionAnalysisStore {
         return [frame.id, regionId, kind, isFollowingStokes ? "shown" : stokes, coordinate, histogram ? settingsKeyOf(histogram) : ""].join("|");
     }
 
-    private requestKeyOf({kind, pixels, shape, statsTypes, profiles}: AnalysisWish, isDraft: boolean): string {
-        return [isDraft, pixels.fileVersion, kind === "point" ? profilesKeyOf(profiles) : typesKeyOf({statsTypes}), shape.key].join("|");
+    private requestKeyOf({kind, shape, statsTypes, profiles}: AnalysisWish, isDraft: boolean): string {
+        return [isDraft, kind === "point" ? profilesKeyOf(profiles) : typesKeyOf({statsTypes}), shape.key].join("|");
     }
 
     /** What a result is of. Spectra do not depend on the channel. */

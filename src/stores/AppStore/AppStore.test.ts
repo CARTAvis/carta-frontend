@@ -390,6 +390,14 @@ describe("AppStore.handleErrorStream", () => {
         return catalogStore.restoreCatalogFromWorkspace(catalogFileId);
     }
 
+    test("forgets the results in the cache when another program has changed the file, and keeps what the image shows", () => {
+        const forgetResults = rs.spyOn(appStore.regionAnalyses, "forgetResults").mockImplementation(() => {});
+        const sendNow = rs.spyOn(appStore.planeRequests, "sendNow").mockImplementation(() => {});
+        appStore.handleErrorStream({severity: 1, tags: ["image", "file_changed"], data: "10", message: "Another program has changed this file"} as any);
+        expect(forgetResults).toHaveBeenCalledWith(10);
+        expect(sendNow).not.toHaveBeenCalled();
+    });
+
     test("does not fail catalog restores for unrelated or non-fatal errors", async () => {
         startPendingRestore(1);
 
