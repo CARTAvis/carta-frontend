@@ -1,4 +1,5 @@
 import Ajv from "ajv";
+import {pick, pickBy} from "lodash";
 
 import {createFlexLayoutModel, extractAbstractConfig, getComponentTabJson, getImageViewWeight, type LayoutPersistence, PresetLayout} from "models";
 import {AppStore, CatalogStore, type WidgetConfig} from "stores";
@@ -207,11 +208,11 @@ export class LayoutConfig {
      * session's images.
      *
      * @param persistence - the kind of layout. A regular layout keeps no maximized stack. It saves
-     *                      the floating widgets in the order of the list of floating widgets, and
-     *                      saves a position of 0 as an empty value. The layout
+     *                      the floating widgets in the order of the list of floating widgets, without
+     *                      the PV Preview Viewers. The layout
      *                      copy of a workspace also keeps the own ID of each widget and the settings
-     *                      that only a workspace needs, a maximized stack, and a floating widget at
-     *                      the left or top edge. It saves the floating widgets in their stacking order.
+     *                      that only a workspace needs, and a maximized stack. It saves the floating
+     *                      widgets in their stacking order.
      */
     public static createConfigToSave = (appStore: AppStore, modelJson: any, persistence: LayoutPersistence) => {
         if (!appStore || !modelJson) {
@@ -230,6 +231,10 @@ export class LayoutConfig {
 
         // Enrich docked widgets with widget settings
         LayoutConfig.enrichSaveConfig(appStore, configToSave.docked, persistence);
+        if (!isWorkspace) {
+            // A regular layout has no preview to show.
+            LayoutConfig.removeDockedPvPreviews(configToSave.docked);
+        }
 
         // The layout copy of a workspace saves the floating widgets from the bottom one to the top
         // one. A layout adds them again in this order, and each widget it adds is put on top. So they
@@ -242,17 +247,14 @@ export class LayoutConfig {
         }
         floatingWidgets.forEach((config: WidgetConfig) => {
             // skip saving floating settings panel
-            if (config?.type === "floating-settings") {
+            if (config?.type === "floating-settings" || (config?.type === "pv-preview" && !isWorkspace)) {
                 return;
             }
             const floatingConfig: any = {
                 type: "component",
                 id: config.type,
-                defaultWidth: config.defaultWidth ? config.defaultWidth : "",
-                defaultHeight: config.defaultHeight ? config.defaultHeight : "",
-                // The layout copy of a workspace saves a position of 0 too. It is at the left or top edge.
-                defaultX: (isWorkspace ? typeof config.defaultX === "number" : config.defaultX) ? config.defaultX : "",
-                defaultY: (isWorkspace ? typeof config.defaultY === "number" : config.defaultY) ? config.defaultY : ""
+                // 0 is at the left or top edge. What is not known is left out.
+                ...pickBy(pick(config, ["defaultWidth", "defaultHeight", "defaultX", "defaultY"]), Number.isFinite)
             };
             // add widget settings
             const widgetSettingsConfig = LayoutConfig.widgetSettingsToSave(appStore, config.type, config.id, persistence);
@@ -269,6 +271,40 @@ export class LayoutConfig {
 
         return configToSave;
     };
+
+    /**
+     * Removes the PV Preview Viewers that name no PV generator from a docked layout. Removes a
+     * container that is left empty, because a layout does not accept an empty one. Keeps the shown
+     * tab of a stack on the same widget.
+     *
+     * @returns whether the container still has content.
+     */
+    public static removeDockedPvPreviews(container: {content?: any[]; activeItemIndex?: number}): boolean {
+        if (!Array.isArray(container.content)) {
+            return true;
+        }
+        const isPvPreview = (item: any) => item?.type === "component" && typeof item.id === "string" && /(^|-)pv-preview$/.test(item.id) && typeof item.widgetSettings?.pvGeneratorId !== "string";
+        const kept: any[] = [];
+        let activeIndex = container.activeItemIndex ?? 0;
+        container.content.forEach((item, index) => {
+            const isKept = !isPvPreview(item) && (item?.type === "component" || LayoutConfig.removeDockedPvPreviews(item));
+            if (isKept) {
+                kept.push(item);
+            } else if (index < (container.activeItemIndex ?? 0)) {
+                activeIndex--;
+            }
+        });
+        container.content = kept;
+        if (container.activeItemIndex !== undefined) {
+            activeIndex = Math.min(Math.max(activeIndex, 0), kept.length - 1);
+            if (activeIndex > 0) {
+                container.activeItemIndex = activeIndex;
+            } else {
+                delete container.activeItemIndex;
+            }
+        }
+        return kept.length > 0;
+    }
 
     /** Returns the settings that a layout saves for a widget, or undefined when the widget saves none. */
     private static widgetSettingsToSave = (appStore: AppStore, widgetType: string, instanceId: string, persistence: LayoutPersistence): object | undefined => {

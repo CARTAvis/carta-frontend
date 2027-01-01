@@ -609,17 +609,19 @@ describe("WidgetsStore initWidgets", () => {
         expect(zIndexManager.findIndex("workspace-dialog")).toBe(1);
     });
 
-    test("places a floating widget at the left or top edge only in the layout copy of a workspace", () => {
+    test("places a floating widget at the left or top edge, and one without a position at the default offset", () => {
         const widgetsStore = new (WidgetsStore as any)() as WidgetsStore;
         const floating = [{type: "component", id: "log", defaultWidth: 300, defaultHeight: 200, defaultX: 0, defaultY: 0}];
 
         widgetsStore.initWidgets([], floating, "regular");
         widgetsStore.initWidgets([], floating, "workspace");
+        // As older layouts saved an edge
+        widgetsStore.initWidgets([], [{...floating[0], defaultX: "", defaultY: ""}], "regular");
 
-        // A regular layout places a widget at a position of 0 by the default offset.
         expect(widgetsStore.floatingWidgets.map(widget => [widget.defaultX, widget.defaultY])).toEqual([
-            [125, 125],
-            [0, 0]
+            [0, 0],
+            [0, 0],
+            [125, 125]
         ]);
         // Only the workspace copy gives the widget a stacking order.
         expect((AppStore.Instance.zIndexManager.assignIndex as Mock).mock.calls).toEqual([[widgetsStore.floatingWidgets[1].id]]);

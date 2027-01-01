@@ -68,11 +68,11 @@ describe("LayoutConfig.createConfigToSave", () => {
         MOCK_CATALOG_STORE.widgetBindings.layoutSettingsFor.mockImplementation(widgetId => (widgetId === "catalog-plot-0" ? {plotType: "Histogram"} : undefined));
     });
 
-    test("saves the floating widgets in the order of their list, and a position of 0 as an empty value, in a regular layout", () => {
+    test("saves the floating widgets in the order of their list, with a position at the edge, in a regular layout", () => {
         const config = LayoutConfig.createConfigToSave(CreateSession() as never, MODEL_JSON, "regular");
 
         expect(config?.floating).toEqual([
-            {type: "component", id: "log", defaultWidth: 300, defaultHeight: 200, defaultX: "", defaultY: ""},
+            {type: "component", id: "log", defaultWidth: 300, defaultHeight: 200, defaultX: 0, defaultY: 0},
             {type: "component", id: "stats", defaultWidth: 400, defaultHeight: 300, defaultX: 40, defaultY: 60}
         ]);
     });
@@ -188,7 +188,7 @@ describe("LayoutConfig.prepareLayout", () => {
         };
 
         expect(LayoutConfig.prepareLayout(layout, "workspace")).toEqual(layout);
-        // The layout schema does not allow these yet.
+        // A regular layout has no viewer of a PV preview.
         expect(LayoutConfig.layoutValidator(JSON.parse(JSON.stringify(layout)))).toBe(false);
     });
 

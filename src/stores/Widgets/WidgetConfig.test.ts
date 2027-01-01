@@ -18,6 +18,12 @@ import {SpectralProfileWidgetStore} from "./SpectralProfileWidget/SpectralProfil
 import {StatsWidgetStore} from "./StatsWidgetStore/StatsWidgetStore";
 import {StokesAnalysisWidgetStore} from "./StokesAnalysisWidgetStore/StokesAnalysisWidgetStore";
 
+// Loaded after the stores, because loading the models first runs into an import cycle.
+/* eslint-disable @typescript-eslint/naming-convention */
+const {LayoutConfig} = require("models");
+const {getWidgetMap} = require("models/Widget/Widget");
+/* eslint-enable @typescript-eslint/naming-convention */
+
 const LAYOUT_SCHEMA = require("carta-schemas/layout_schema_2.json");
 const WORKSPACE_SCHEMA = require("carta-schemas/workspace_schema_100.json");
 
@@ -147,6 +153,34 @@ describe("widget config in the layout schema", () => {
         const widget = JSON.parse(JSON.stringify({type: "component", id: type, widgetSettings: createStore().toConfig()}));
 
         expect(validateWidget(widget)).toBe(true);
+    });
+});
+
+describe.each(["regular", "workspace"] as const)("a %s layout with one widget", persistence => {
+    afterEach(() => AppStore.Instance.widgetsStore.removeFloatingWidgets());
+
+    test.each([...getWidgetMap().keys(), "placeholder"])("is valid with a %s widget, docked or at the edge of the window", type => {
+        const {widgetsStore} = AppStore.Instance;
+        const validate = persistence === "regular" ? LayoutConfig.layoutValidator : LayoutConfig.workspaceLayoutValidator;
+        widgetsStore.createFloatingWidget({id: type, defaultX: 0, defaultY: 0}, persistence);
+        const id = type === "pv-preview" ? "pv-generator-0-pv-preview-0" : (widgetsStore.addWidgetByType(type) ?? type);
+        const model = {
+            layout: {
+                type: "row",
+                children: [
+                    {type: "tabset", children: [{type: "tab", id: "image-view", component: "image-view"}]},
+                    {type: "tabset", children: [{type: "tab", id, component: type}]}
+                ]
+            }
+        };
+        const layout = JSON.parse(JSON.stringify(LayoutConfig.createConfigToSave(AppStore.Instance, model, persistence)));
+
+        expect([validate(layout), validate.errors]).toEqual([true, null]);
+        // The viewer of a preview is not in a regular layout. A workspace saves it with its PV generator.
+        const isKept = type !== "pv-preview" || persistence === "workspace";
+        expect(layout.floating).toEqual(isKept ? [expect.objectContaining({id: type, defaultX: 0, defaultY: 0})] : []);
+        expect(layout.docked.content).toHaveLength(isKept ? 2 : 1);
+        expect(widgetsStore.floatingWidgets.map(({defaultX, defaultY}) => [defaultX, defaultY])).toEqual([[0, 0]]);
     });
 });
 

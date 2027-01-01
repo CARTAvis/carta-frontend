@@ -151,8 +151,7 @@ describe("the table of the colormap preferences", () => {
 
     test("has the names and the limits of the preferences schema", () => {
         const {properties} = require("carta-schemas/preferences_schema_2.json");
-        // The schema does not have the inversion yet.
-        expect(Object.keys(COLORMAP_PREFERENCES).filter(name => !(name in properties))).toEqual([PreferenceKeys.RENDER_CONFIG_COLORMAP_INVERTED]);
+        expect(Object.keys(COLORMAP_PREFERENCES).filter(name => !(name in properties))).toEqual([]);
 
         const {minimum, maximum} = properties[PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA];
         const {isValid} = COLORMAP_PREFERENCES[PreferenceKeys.RENDER_CONFIG_COLORMAP_GAMMA];

@@ -183,6 +183,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the regions, channel, masks, value ranges and other settings of an image being put on another image that has its name now, when a workspace is opened. They are left out if the size, the coordinates or the unit is another one, and the report says so. It also says when a file was written again.
 * Fixed an image showing nothing when a workspace is opened with a computed polarization that the image does not have.
+* Fixed a layout not being saved with a PV generator, a PV preview or a channel map control open, or with a floating widget at the left or top edge of the window.
 * Fixed the whole layout of a workspace being lost when one of its settings is not valid. Saving now names the setting, and opening leaves out only that setting.
 * Fixed a custom color of a workspace that is not a color becoming black. It is left out now.
 * Fixed the channel map going back to an earlier channel when the user moved on within half a second.

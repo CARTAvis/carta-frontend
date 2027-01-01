@@ -1092,7 +1092,7 @@ export class WorkspaceSnapshotter {
             layout.floating = layout.floating.filter((widget: {id?: string}) => widget?.id !== "pv-preview");
         }
         if (layout?.docked) {
-            WorkspaceSnapshotter.removeDockedPvPreviews(layout.docked);
+            LayoutConfig.removeDockedPvPreviews(layout.docked);
         }
         this.saveRestFrequencyImages(layout);
         this.workspace.layout = layout;
@@ -1115,40 +1115,6 @@ export class WorkspaceSnapshotter {
                 viewport: {width: window.innerWidth, height: window.innerHeight}
             };
         }
-    }
-
-    /**
-     * Removes the PV Preview Viewers that name no PV generator from a docked layout. Removes a
-     * container that is left empty, because a layout does not accept an empty one. Keeps the shown
-     * tab of a stack on the same widget.
-     *
-     * @returns whether the container still has content.
-     */
-    private static removeDockedPvPreviews(container: {content?: any[]; activeItemIndex?: number}): boolean {
-        if (!Array.isArray(container.content)) {
-            return true;
-        }
-        const isPvPreview = (item: any) => item?.type === "component" && typeof item.id === "string" && /(^|-)pv-preview$/.test(item.id) && typeof item.widgetSettings?.pvGeneratorId !== "string";
-        const kept: any[] = [];
-        let activeIndex = container.activeItemIndex ?? 0;
-        container.content.forEach((item, index) => {
-            const isKept = !isPvPreview(item) && (item?.type === "component" || WorkspaceSnapshotter.removeDockedPvPreviews(item));
-            if (isKept) {
-                kept.push(item);
-            } else if (index < (container.activeItemIndex ?? 0)) {
-                activeIndex--;
-            }
-        });
-        container.content = kept;
-        if (container.activeItemIndex !== undefined) {
-            activeIndex = Math.min(Math.max(activeIndex, 0), kept.length - 1);
-            if (activeIndex > 0) {
-                container.activeItemIndex = activeIndex;
-            } else {
-                delete container.activeItemIndex;
-            }
-        }
-        return kept.length > 0;
     }
 
     /**
