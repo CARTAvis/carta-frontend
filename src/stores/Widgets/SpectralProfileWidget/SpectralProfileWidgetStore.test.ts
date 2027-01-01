@@ -38,6 +38,7 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         const intensityConfig = {nativeIntensityUnit: "Jy/beam"};
         const frame = observable({
             channelInfo: {},
+            chosen: {channel: 0, stokes: 0},
             channelValues: [100, 110],
             channelValueBounds: undefined,
             filename: "test.fits",
@@ -173,7 +174,7 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         const selection = widgetStore.profileSelectionStore;
         const isOffered = () => selection.statsTypeOptions.some(option => option.value === CARTA.StatsType.MeanOfComponents && !option.disabled);
         const coordinateOptionsZ = ["Iz", "Panglez"].map(value => ({value, label: value}));
-        runInAction(() => Object.assign(frame, {frameInfo: {fileId: 7, fileInfoExtended: {stokes: 4}}, hasStokes: true, coordinateOptionsZ, polarizations: [1, 2, 3, 4, Polarizations.Pangle], requiredStokes: 0}));
+        runInAction(() => Object.assign(frame, {frameInfo: {fileId: 7, fileInfoExtended: {stokes: 4}}, hasStokes: true, coordinateOptionsZ, polarizations: [1, 2, 3, 4, Polarizations.Pangle], chosen: {channel: 0, stokes: 0}}));
         expect(isOffered()).toBe(false);
 
         runInAction(() => selection.selectCoordinateSingleMode("Panglez"));
@@ -370,6 +371,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
         const intensityConfig = {nativeIntensityUnit};
         const frame = {
             channelInfo: {},
+            chosen: {channel: 0, stokes: 0},
             channelSecondaryValues: [10, 11],
             channelValues: [100, 110],
             channelValueBounds: undefined,
@@ -1131,7 +1133,7 @@ describe("SpectralProfileWidgetStore rest-frame coordinates", () => {
             const region = observable({controlPoints: [{x: 1, y: 1}], rotation: 0});
             frame.getRegion.mockReturnValue(region as never);
             const stokes = observable.box(0);
-            Object.defineProperty(frame, "requiredStokes", {get: () => stokes.get()});
+            Object.defineProperty(frame, "chosen", {configurable: true, get: () => ({channel: 0, stokes: stokes.get()})});
             Object.assign(frame, {
                 hasStokes: true,
                 coordinateOptionsZ: [

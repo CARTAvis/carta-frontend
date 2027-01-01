@@ -12,7 +12,7 @@ describe("masks of scripts", () => {
     let appStore: any;
 
     beforeEach(() => {
-        frame = {frameInfo: {fileId: 3}, requiredStokes: 0, polarizations: [1, 2, 14], stokesNumbers: [0, 1, 14], masks: []};
+        frame = {frameInfo: {fileId: 3}, chosen: {channel: 0, stokes: 0}, polarizations: [1, 2, 14], stokesNumbers: [0, 1, 14], masks: []};
         appStore = {frames: [frame], isLoadingWorkspace: false, applyMasks: rs.fn(async (_frame: unknown, change: (masks: ImageMask[]) => ImageMask[]) => (frame.masks = change(frame.masks)))} satisfies Partial<
             Record<keyof AppStore, unknown>
         >;

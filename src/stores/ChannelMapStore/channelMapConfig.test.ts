@@ -20,7 +20,7 @@ const SAVED: WorkspaceChannelMap = {
 describe("the channel map of a workspace", () => {
     /** A map over an image with some channels, or without an image */
     function createMap(depth?: number): ChannelMapStore {
-        const frame = {filename: "cube.fits", frameInfo: {fileInfoExtended: {depth}}, requiredChannel: 4, setChannel: rs.fn(), mapLines: {clear: rs.fn()}};
+        const frame = {filename: "cube.fits", frameInfo: {fileInfoExtended: {depth}}, chosen: {channel: 4, stokes: 0}, setChannel: rs.fn(), mapLines: {clear: rs.fn()}};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
             animatorStore: {stopAnimation: rs.fn()},
             frames: [],

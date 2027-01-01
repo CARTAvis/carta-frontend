@@ -88,9 +88,8 @@ describe("CatalogViewGLComponent angular size NaN handling", () => {
             spatialReference: null,
             spatialSiblings: [],
             spectralSiblings: [],
-            requiredChannel: 0,
             channel: 0,
-            requiredStokes: 0,
+            chosen: {channel: 0, stokes: 0},
             stokes: 0
         } as unknown as FrameStore;
 

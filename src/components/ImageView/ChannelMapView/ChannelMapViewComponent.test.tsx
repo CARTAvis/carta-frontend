@@ -27,7 +27,7 @@ test("names the polarization of the displayed channel map frame, not of the acti
         cursorValue: {value: 0},
         isCursorValueCurrent: true,
         requiredPolarizationInfo: "Stokes Q",
-        requiredChannel: 0,
+        chosen: {channel: 0, stokes: 0},
         requiredUnit: "Jy/beam",
         isPreview: false
     };

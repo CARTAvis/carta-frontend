@@ -146,7 +146,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
         const coordinate = this.widgetStore.coordinate;
         const stokesIndex = frame.polarizationInfo.findIndex(polarization => polarization.replace("Stokes ", "") === coordinate.slice(0, coordinate.length - 1));
         const stokes = stokesIndex >= frame.frameInfo.fileInfoExtended.stokes ? frame.polarizations[stokesIndex] : stokesIndex;
-        return stokes === -1 ? frame.requiredStokes : stokes;
+        return stokes === -1 ? frame.chosen.stokes : stokes;
     };
 
     private getWidgetBeamProperties = () => {
@@ -305,7 +305,7 @@ export class StatsComponent extends React.Component<WidgetProps> {
 
             // The statistics can be slower than the image, such as during an animation.
             const {channel} = this.statsData;
-            const isOtherChannel = widgetStore.effectiveFrame && channel !== widgetStore.effectiveFrame.requiredChannel;
+            const isOtherChannel = widgetStore.effectiveFrame && channel !== widgetStore.effectiveFrame.chosen.channel;
             formContent = (
                 <HTMLTable data-testid="statistics-table">
                     {isOtherChannel && <caption data-testid="statistics-channel">Channel {channel}</caption>}

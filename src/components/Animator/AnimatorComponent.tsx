@@ -144,10 +144,10 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 appStore.setActiveImageByIndex(0);
                 break;
             case AnimationMode.CHANNEL:
-                frame.setChannels(0, frame.requiredStokes, true);
+                frame.setChannels(0, frame.chosen.stokes, true);
                 break;
             case AnimationMode.STOKES:
-                frame.setChannels(frame.requiredChannel, 0, true);
+                frame.setChannels(frame.chosen.channel, 0, true);
                 break;
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.first();
@@ -175,11 +175,11 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                 break;
             case AnimationMode.CHANNEL:
                 const depth = frame.frameInfo.fileInfoExtended.depth;
-                frame.setChannels(depth - 1, frame.requiredStokes, true);
+                frame.setChannels(depth - 1, frame.chosen.stokes, true);
                 break;
             case AnimationMode.STOKES:
                 const stokes = frame.frameInfo.fileInfoExtended.stokes;
-                frame.setChannels(frame.requiredChannel, stokes < frame.polarizations.length ? frame.polarizations[frame.polarizations.length - 1] : stokes - 1, true);
+                frame.setChannels(frame.chosen.channel, stokes < frame.polarizations.length ? frame.polarizations[frame.polarizations.length - 1] : stokes - 1, true);
                 break;
             case AnimationMode.TIME_SERIES:
                 appStore.timeSeriesStore.last();
@@ -313,14 +313,12 @@ export class AnimatorComponent extends React.Component<WidgetProps> {
                         onChange={this.onAnimationModeChanged}
                         label={activeFrame.channelType}
                     />
-                    {shouldHideSliders && (
-                        <SafeNumericInput value={activeFrame.requiredChannel} min={-1} max={numChannels} stepSize={1} onValueChange={this.onChannelChanged} fill={true} disabled={appStore.animatorStore.isAnimationActive} />
-                    )}
+                    {shouldHideSliders && <SafeNumericInput value={activeFrame.chosen.channel} min={-1} max={numChannels} stepSize={1} onValueChange={this.onChannelChanged} fill={true} disabled={appStore.animatorStore.isAnimationActive} />}
                     {!shouldHideSliders && (
                         <React.Fragment>
                             <Slider
                                 className="channel-slider"
-                                value={activeFrame.requiredChannel}
+                                value={activeFrame.chosen.channel}
                                 min={0}
                                 max={numChannels - 1}
                                 labelValues={channelTick}

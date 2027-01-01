@@ -59,7 +59,7 @@ describe("the contents of an image", () => {
         const frame = openSkyImage();
         for (const stokes of [14, 5, -100]) {
             frame.setChannels(0, stokes, false);
-            expect(frame.requiredStokes).toBe(0);
+            expect(frame.chosen.stokes).toBe(0);
         }
     });
 

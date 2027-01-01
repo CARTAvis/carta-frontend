@@ -141,7 +141,7 @@ describe("AppStore with several images and a simulated backend", () => {
     };
 
     /** The part of a text that says which pixels a value is of */
-    const pixelsOf = (frame: FrameStore, channel: number, stokes: number = frame.requiredStokes) => {
+    const pixelsOf = (frame: FrameStore, channel: number, stokes: number = frame.chosen.stokes) => {
         const mask = frame.masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
         return ` in ${nameOf(frame)} of version ${server.settings.fileVersion}, mask ${mask}, time ${frame.axisPlaces.required.get(TIME_AXIS) ?? 0}, Stokes ${stokes}, channel ${channel}`;
     };
@@ -167,13 +167,13 @@ describe("AppStore with several images and a simulated backend", () => {
 
     /** What the images show that is not of the pixels that they are set to */
     const wrongValues = () => {
-        const wrong = appStore.frames.flatMap(frame => shownTexts(frame).filter(text => !text.endsWith(pixelsOf(frame, frame.requiredChannel))));
+        const wrong = appStore.frames.flatMap(frame => shownTexts(frame).filter(text => !text.endsWith(pixelsOf(frame, frame.chosen.channel))));
         for (const frame of appStore.frames.filter(({spectralReference}) => spectralReference)) {
             const reference = frame.spectralReference!;
             // The channel of one of the two follows that of the other, as far as it has that channel.
-            const followsFrom = (from: FrameStore, to: FrameStore) => to.requiredChannel === Math.min(Math.max(from.requiredChannel + FILES[nameOf(from)] - FILES[nameOf(to)], 0), SHAPE.depth - 1);
+            const followsFrom = (from: FrameStore, to: FrameStore) => to.chosen.channel === Math.min(Math.max(from.chosen.channel + FILES[nameOf(from)] - FILES[nameOf(to)], 0), SHAPE.depth - 1);
             if (!followsFrom(reference, frame) && !followsFrom(frame, reference)) {
-                wrong.push(`${nameOf(frame)} at channel ${frame.requiredChannel}, but ${nameOf(reference)} at ${reference.requiredChannel}`);
+                wrong.push(`${nameOf(frame)} at channel ${frame.chosen.channel}, but ${nameOf(reference)} at ${reference.chosen.channel}`);
             }
         }
         return wrong;
@@ -278,8 +278,8 @@ describe("AppStore with several images and a simulated backend", () => {
     const actions: Record<string, (frame: FrameStore) => unknown> = {
         open,
         close: frame => appStore.frames.length > 1 && flowResult(appStore.closeFile(frame, false)),
-        channel: frame => frame.setChannels(Math.floor(random() * SHAPE.depth), frame.requiredStokes, true),
-        stokes: frame => frame.setChannels(frame.requiredChannel, Math.floor(random() * SHAPE.stokes), true),
+        channel: frame => frame.setChannels(Math.floor(random() * SHAPE.depth), frame.chosen.stokes, true),
+        stokes: frame => frame.setChannels(frame.chosen.channel, Math.floor(random() * SHAPE.stokes), true),
         time: frame => void appStore.setAxisPositions(frame, new Map([[TIME_AXIS, Math.floor(random() * SHAPE.times)]])).catch(() => {}),
         mask: frame => void appStore.applyMasks(frame, random() < 0.3 ? [] : [{stokes: 0, min: Math.floor(random() * 3), isInsideHidden: false}]).catch(() => {}),
         pan: frame => frame.setCenter(random() * SHAPE.width, random() * SHAPE.height),
@@ -345,7 +345,7 @@ describe("AppStore with several images and a simulated backend", () => {
         expect(spatialReference.secondarySpatialImages).toEqual([spatialOther]);
         reference.setChannel(4);
         expect(other.spectralReference).toBe(reference);
-        expect(other.requiredChannel).toBe(3);
+        expect(other.chosen.channel).toBe(3);
         reference.renderConfig.setCustomScale(2, 9);
         expect([other.renderConfig.scaleMinVal, other.renderConfig.scaleMaxVal]).toEqual([2, 9]);
     });

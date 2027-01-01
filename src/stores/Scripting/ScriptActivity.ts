@@ -382,11 +382,11 @@ export class ScriptActivity {
         const isAnimated = () => appStore.animatorStore.isAnimationActive;
         return [
             follow(
-                () => frame.requiredChannel,
+                () => frame.chosen.channel,
                 channel => !isAnimated() && this.record("channelChanged", target, {channel})
             ),
             follow(
-                () => frame.requiredStokes,
+                () => frame.chosen.stokes,
                 stokes => !isAnimated() && this.record("stokesChanged", target, {stokes})
             ),
             on("colorMapChanged", () => ({colorMap: renderConfig.colorMap, isInverted: renderConfig.isInverted})),

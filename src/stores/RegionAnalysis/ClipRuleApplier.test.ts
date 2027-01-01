@@ -16,7 +16,7 @@ const HISTOGRAM = {numBins: 4, binWidth: 100, firstBinCenter: 50, bins: [1, 1, 1
 const PIXELS = {tag: 1} as Pixels;
 
 function createSession() {
-    const frame = observable({frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], shown: undefined, requiredStokes: 0} as unknown as FrameStore, {frameInfo: false}, {deep: false});
+    const frame = observable({frameInfo: {fileId: 1, fileInfoExtended: {depth: 9}}, polarizations: [], shown: undefined, chosen: {channel: 0, stokes: 0}} as unknown as FrameStore, {frameInfo: false}, {deep: false});
     const preference = {percentile: 99.9, scaling: FrameScaling.LINEAR, colormap: "inferno"} as PreferenceStore;
     const renderConfig = new RenderConfigStore(preference, frame);
     Object.assign(frame, {renderConfig});

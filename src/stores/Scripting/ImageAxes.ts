@@ -168,10 +168,10 @@ export function getImageAxes(appStore: AppStore, fileId: number): ImageAxisState
     const frame = imageOf(appStore, fileId);
     return statesOf(descriptionOf(frame.frameInfo.fileInfoExtended), (axis, role) => {
         if (role === "channel") {
-            return frame.requiredChannel;
+            return frame.chosen.channel;
         }
         if (role === "polarization") {
-            return frame.requiredStokes < frame.frameInfo.fileInfoExtended.stokes ? frame.requiredStokes : null;
+            return frame.chosen.stokes < frame.frameInfo.fileInfoExtended.stokes ? frame.chosen.stokes : null;
         }
         return frame.axisPlaces.required.get(axis) ?? 0;
     });

@@ -210,7 +210,7 @@ export class RegionAnalysisStore {
             }
         );
         reaction(
-            () => this.appStore.frames.map(frame => `${frame.requiredChannel},${frame.requiredStokes}`).join(),
+            () => this.appStore.frames.map(frame => `${frame.chosen.channel},${frame.chosen.stokes}`).join(),
             () => this.refresh()
         );
     }
@@ -498,7 +498,7 @@ export class RegionAnalysisStore {
 
         const {activeFrame} = this.appStore;
         if (activeFrame && this.appStore.frames.includes(activeFrame) && this.appStore.isImageAvailable(activeFrame) && Array.from(widgetsStore.renderConfigWidgets.values()).some(widget => widget.isLogScaleX)) {
-            const axis = this.histogramAxes.require(activeFrame, activeFrame.requiredStokes);
+            const axis = this.histogramAxes.require(activeFrame, activeFrame.chosen.stokes);
             // The user has to start the histogram of a cube.
             if (axis && !activeFrame.renderConfig.isUsingCubeHistogram) {
                 const histogram = {...DEFAULT_HISTOGRAM, asinh: axis.settings};
@@ -561,7 +561,7 @@ export class RegionAnalysisStore {
                 }
                 // The value under the cursor is that of the polarization that the image shows.
                 const frame = this.appStore.getFrame(fileId);
-                const isShownIncluded = Array.from(byStokes.keys()).some(name => !name || (frame && stokesOfCoordinate(frame, `${name}z`) === frame.requiredStokes));
+                const isShownIncluded = Array.from(byStokes.keys()).some(name => !name || (frame && stokesOfCoordinate(frame, `${name}z`) === frame.chosen.stokes));
                 if (regionId === RegionId.CURSOR && !isShownIncluded) {
                     byStokes.set("", []);
                 }
@@ -621,7 +621,7 @@ export class RegionAnalysisStore {
         if (known) {
             const shownKey = shownKeyOf(known.key, wish);
             if (live.shownKey !== shownKey) {
-                this.show(wish, known.result, wish.stokes, wish.frame.requiredChannel);
+                this.show(wish, known.result, wish.stokes, wish.frame.chosen.channel);
                 live.shownKey = shownKey;
             }
             // The next channel needs a request with the present settings. A complete spectrum has all channels.
@@ -631,8 +631,8 @@ export class RegionAnalysisStore {
             return;
         }
         if (live.requestId !== undefined && live.requestKey === requestKey) {
-            if (live.failedKey === this.resultKeyOf(wish, wish.stokes, wish.frame.requiredChannel)) {
-                this.showFailure(live, wish, wish.stokes, wish.frame.requiredChannel);
+            if (live.failedKey === this.resultKeyOf(wish, wish.stokes, wish.frame.chosen.channel)) {
+                this.showFailure(live, wish, wish.stokes, wish.frame.chosen.channel);
                 return;
             }
             // The backend calculates the spectrum of the new polarization by itself. Until then, the shown one is of the old one.
@@ -683,7 +683,7 @@ export class RegionAnalysisStore {
         const {frame, stokes, isFollowingStokes, shape} = wish;
         return {
             analysisId,
-            plane: {fileId: frame.frameInfo.fileId, channel: frame.requiredChannel, stokes: stokesSelectionOf(frame, stokes)},
+            plane: {fileId: frame.frameInfo.fileId, channel: frame.chosen.channel, stokes: stokesSelectionOf(frame, stokes)},
             region: shape.message,
             isLive: true,
             isFollowingStokes,
@@ -781,7 +781,7 @@ export class RegionAnalysisStore {
     }
 
     /** The result for the plane that the image shows. The statistics of a channel are also in a complete spectrum. */
-    private findResult(wish: AnalysisWish, channel: number = wish.frame.requiredChannel): {key: string; result: AnalysisResult; isFromSpectrum?: boolean} | undefined {
+    private findResult(wish: AnalysisWish, channel: number = wish.frame.chosen.channel): {key: string; result: AnalysisResult; isFromSpectrum?: boolean} | undefined {
         if (wish.kind === "statistics" || wish.kind === "quantiles") {
             const key = this.resultKeyOf({...wish, kind: wish.kind === "statistics" ? "spectrum" : "quantileSpectrum"}, wish.stokes, channel);
             const spectrum = this.cache.get<SpectralValues | SpectralQuantileValues>(key);
@@ -811,7 +811,7 @@ export class RegionAnalysisStore {
             return true;
         }
         const isSpectrum = wish.kind === "spectrum" || wish.kind === "quantileSpectrum";
-        return stokes === (wish.isFollowingStokes ? wish.frame.requiredStokes : wish.stokes) && (isSpectrum || channel === wish.frame.requiredChannel);
+        return stokes === (wish.isFollowingStokes ? wish.frame.chosen.stokes : wish.stokes) && (isSpectrum || channel === wish.frame.chosen.channel);
     }
 
     private show(wish: AnalysisWish, result: AnalysisResult, stokes: number, channel: number) {
@@ -904,7 +904,7 @@ export class RegionAnalysisStore {
         // A spatial profiler can show another polarization than the image. A polarization animation gives the value before the image.
         const {animatorStore} = this.appStore;
         const isAnimatingStokes = animatorStore.isServerAnimationActive && animatorStore.animationMode === AnimationMode.STOKES;
-        if (regionId === RegionId.CURSOR && ((isAnimatingStokes && wish.isFollowingStokes) || stokes === frame.requiredStokes)) {
+        if (regionId === RegionId.CURSOR && ((isAnimatingStokes && wish.isFollowingStokes) || stokes === frame.chosen.stokes)) {
             this.cursorImages.add(frame);
             frame.setCursorValue({x: point.x ?? 0, y: point.y ?? 0}, {channel, stokes}, point.value ?? 0);
         }
@@ -922,7 +922,7 @@ export class RegionAnalysisStore {
             }
         }
         const {renderConfig} = frame;
-        if (stokes === frame.requiredStokes && (renderConfig.isUsingCubeHistogram || renderConfig.isUsingCubeHistogramContours)) {
+        if (stokes === frame.chosen.stokes && (renderConfig.isUsingCubeHistogram || renderConfig.isUsingCubeHistogramContours)) {
             if (result) {
                 renderConfig.updateCubeHistogram(result, progress);
             } else {
@@ -1041,7 +1041,7 @@ function isShownPolarization(coordinate: string): boolean {
 /** The number of the polarization that a coordinate such as "Iz" names. Undefined if the image does not have it. */
 export function stokesOfCoordinate(frame: FrameStore, coordinate: string): number | undefined {
     if (isShownPolarization(coordinate)) {
-        return frame.requiredStokes;
+        return frame.chosen.stokes;
     }
     const name = coordinate.slice(0, -1);
     const index = frame.polarizations.findIndex(polarization => FULL_POLARIZATIONS.get(polarization) === name);
@@ -1117,7 +1117,7 @@ function typesKeyOf({statsTypes}: Pick<AnalysisWish, "statsTypes">): string {
 /** What is shown of a result. The widgets can ask for other statistics of the same spectrum. */
 function shownKeyOf(resultKey: string, wish: AnalysisWish): string {
     // The image can come to the polarization of a profile that is shown already. Then it needs the value under the cursor too.
-    const isCursorValue = wish.regionId === RegionId.CURSOR && wish.stokes === wish.frame.requiredStokes;
+    const isCursorValue = wish.regionId === RegionId.CURSOR && wish.stokes === wish.frame.chosen.stokes;
     return `${resultKey}|${typesKeyOf(wish)}|${isCursorValue}`;
 }
 

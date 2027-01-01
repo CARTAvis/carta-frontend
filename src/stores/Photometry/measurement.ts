@@ -179,7 +179,7 @@ export interface PhotometrySettings {
 export function calculationOf(
     elements: readonly TimeSeriesElement[],
     {region, owner, coordinate, method: chosenMethod, fitRadius, noiseRing, nearbyRegions, isBackgroundFitted, isPositionFitted, aperture}: PhotometrySettings,
-    channelOf: (frame: FrameStore) => number = frame => frame.requiredChannel
+    channelOf: (frame: FrameStore) => number = frame => frame.chosen.channel
 ): {images: ImageOfRequest[]; message: CARTA.LightCurveCalculation.$Properties; key: string} {
     const images: ImageOfRequest[] = [];
     const keys: string[] = [];

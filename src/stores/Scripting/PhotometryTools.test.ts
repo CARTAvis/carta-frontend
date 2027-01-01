@@ -40,8 +40,7 @@ const MakeFrame = (fileId: number, more: object = {}) => ({
     filename: `image${fileId}.fits`,
     frameInfo: {fileId, beamTable: [{majorAxis: 2}], fileInfoExtended: {stokes: 1}},
     isPreview: false,
-    requiredChannel: 5,
-    requiredStokes: 0,
+    chosen: {channel: 5, stokes: 0},
     numChannels: 10,
     axisPlaces: {required: new Map()},
     masks: [],
@@ -243,8 +242,8 @@ describe("photometry of scripts", () => {
 
     test("use the matching channel in images that are matched in the spectrum, and the shown one in the others", async () => {
         const matched = MakeFrame(11, {obsTimeMjdUtc: 1});
-        const short = MakeFrame(12, {obsTimeMjdUtc: 2, numChannels: 4, requiredChannel: 1});
-        const other = MakeFrame(13, {obsTimeMjdUtc: 3, requiredChannel: 2});
+        const short = MakeFrame(12, {obsTimeMjdUtc: 2, numChannels: 4, chosen: {channel: 1, stokes: 0}});
+        const other = MakeFrame(13, {obsTimeMjdUtc: 3, chosen: {channel: 2, stokes: 0}});
         const source = MakeFrame(10, {obsTimeMjdUtc: 0, spectralSiblings: [matched, short]});
         appStore.spectralMatchingType = SpectralType.CHANNEL;
         state.frames = [source, matched, short, other];

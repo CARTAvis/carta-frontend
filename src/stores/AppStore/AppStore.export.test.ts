@@ -28,7 +28,7 @@ describe("AppStore image export lifecycle", () => {
         runInAction(() => {
             store.activeImage = {
                 type: ImageType.FRAME,
-                store: {frameInfo: {fileId: 1}, axisPlaces: new AxisPlaces(() => undefined), isChosenPlaneShown: true, overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}
+                store: {frameInfo: {fileId: 1}, axisPlaces: new AxisPlaces(() => undefined), chosen: {channel: 0, stokes: 0}, isChosenPlaneShown: true, overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}
             } as any;
         });
         rs.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
@@ -105,6 +105,7 @@ describe("AppStore image export lifecycle", () => {
 
     test.each(["vectorOverlay", "contours"])("waits for the %s of a matched image outside the current page", layer => {
         const source = {
+            chosen: {channel: 0, stokes: 0},
             contourConfig: {isEnabled: true, isVisible: true},
             vectorOverlayConfig: {isEnabled: true, isVisible: true},
             // Nothing has come yet of what was asked for.
@@ -123,7 +124,16 @@ describe("AppStore image export lifecycle", () => {
     });
 
     describe("while data arrives", () => {
-        const frame = observable({frameInfo: {fileId: 1}, overlayStore: {}, axisPlaces: new AxisPlaces(() => undefined), isChosenPlaneShown: true, isWaitingForVectorOverlay: true, contourProgress: -1, vectorOverlayStore: {progress: 0.5}});
+        const frame = observable({
+            frameInfo: {fileId: 1},
+            overlayStore: {},
+            axisPlaces: new AxisPlaces(() => undefined),
+            chosen: {channel: 0, stokes: 0},
+            isChosenPlaneShown: true,
+            isWaitingForVectorOverlay: true,
+            contourProgress: -1,
+            vectorOverlayStore: {progress: 0.5}
+        });
         beforeEach(() => {
             runInAction(() => {
                 frame.isWaitingForVectorOverlay = true;
@@ -159,6 +169,7 @@ describe("AppStore image export lifecycle", () => {
 
         test("waits as long as more of the vectors of a matched image outside the current page arrives", async () => {
             const source = observable({
+                chosen: {channel: 0, stokes: 0},
                 contourConfig: {isEnabled: false},
                 vectorOverlayConfig: {isEnabled: true, isVisible: true},
                 isWaitingForContours: false,

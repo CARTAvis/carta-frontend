@@ -46,8 +46,8 @@ export class PlaneRequests {
         const {channelMapStore, tileService} = appStore;
         const quality = appStore.preferenceStore.imageCompressionQuality;
         for (const frame of frames) {
-            const isSameStokes = frame.requested.stokes === frame.requiredStokes;
-            frame.request({channel: frame.requiredChannel, stokes: frame.requiredStokes});
+            const isSameStokes = frame.requested.stokes === frame.chosen.stokes;
+            frame.request(frame.chosen);
 
             // The restored image takes the last plane.
             if (!appStore.isImageAvailable(frame)) {

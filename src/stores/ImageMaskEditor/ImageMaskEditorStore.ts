@@ -41,7 +41,7 @@ export class ImageMaskEditorStore {
 
     /** The polarization that the user chose, or the one that the image shows */
     @computed get stokes(): number {
-        return this.selectedStokes ?? this.frame?.requiredStokes ?? 0;
+        return this.selectedStokes ?? this.frame?.chosen.stokes ?? 0;
     }
 
     @computed get mask(): ImageMask | undefined {
@@ -96,7 +96,7 @@ export class ImageMaskEditorStore {
         if (this.appStore.activeFrame !== frame) {
             this.appStore.updateActiveImageByFrame(frame);
         }
-        if (frame.requiredStokes !== stokes) {
+        if (frame.chosen.stokes !== stokes) {
             frame.setStokesByIndex(frame.stokesNumbers.indexOf(stokes));
         }
         const {widgetsStore} = this.appStore;
@@ -143,7 +143,7 @@ export class ImageMaskEditorStore {
         widgetsStore.createFloatingSettingsWidget("Image View", "image-view", "image-view");
         this.selectImage(frame.frameInfo.fileId);
         const {masks} = frame;
-        if (masks.length && !frame.maskOf(frame.requiredStokes)) {
+        if (masks.length && !frame.maskOf(frame.chosen.stokes)) {
             this.selectedStokes = masks[0].stokes;
         }
     };

@@ -67,7 +67,7 @@ export class ClipRuleApplier {
         if (isUsingCubeHistogram) {
             // The range of a whole cube must not depend on the channel that is shown, so the noise is that of the middle channel.
             const channel = Math.floor((frame.frameInfo.fileInfoExtended.depth || 1) / 2);
-            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.requiredStokes, regionId: null, histogram: cubeHistogram, isOfHistogram: false} : "waiting";
+            return cubeHistogram && cubeHistogramProgress >= 1 ? {rule, channel, stokes: frame.chosen.stokes, regionId: null, histogram: cubeHistogram, isOfHistogram: false} : "waiting";
         }
         if (!shown) {
             return "waiting";

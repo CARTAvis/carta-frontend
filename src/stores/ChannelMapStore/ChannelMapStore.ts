@@ -45,7 +45,7 @@ export class ChannelMapStore {
             () => this.channelArray,
             channelArray => {
                 const frame = this.displayedFrame;
-                if (this.isChannelMapEnabled && channelArray.length && frame?.requiredChannel !== undefined && !channelArray.includes(frame.requiredChannel)) {
+                if (this.isChannelMapEnabled && channelArray.length && frame?.chosen.channel !== undefined && !channelArray.includes(frame.chosen.channel)) {
                     this.throttledSetActiveChannel(frame, channelArray[0]);
                 } else {
                     this.throttledSetActiveChannel.cancel();
@@ -55,7 +55,7 @@ export class ChannelMapStore {
 
         // Not the shown channel: it comes up to half a second later, and would move the map back to where it was.
         reaction(
-            () => this.displayedFrame?.requiredChannel,
+            () => this.displayedFrame?.chosen.channel,
             channel => {
                 if (channel === undefined) {
                     this.setStartChannel(0);
@@ -101,7 +101,7 @@ export class ChannelMapStore {
     /** At once for the first new page, so that its histogram comes with its tiles. Then at intervals, while the user goes through many pages. */
     private throttledSetActiveChannel = throttle((frame: FrameStore, channel: number) => {
         // The user can switch to another image before a delayed call.
-        if (frame === this.displayedFrame && !this.channelArray.includes(frame.requiredChannel)) {
+        if (frame === this.displayedFrame && !this.channelArray.includes(frame.chosen.channel)) {
             frame.setChannel(channel);
         }
     }, 200);
@@ -361,7 +361,7 @@ export class ChannelMapStore {
      * quantiles for its clip rule are not here yet. All panels have one range, which follows the channel of the image.
      */
     @computed get isWaitingForRange(): boolean {
-        const channel = this.displayedFrame?.requiredChannel;
+        const channel = this.displayedFrame?.chosen.channel;
         const isPageNew = channel !== undefined && !this.channelArray.includes(channel);
         return this.isChannelMapEnabled && this.streamedFrames.some(({isRangeKnown, renderConfig}) => renderConfig.isRangeOfChannel && (isPageNew || !isRangeKnown));
     }
@@ -393,7 +393,7 @@ export class ChannelMapStore {
         if (frame === this.displayedFrame) {
             return this.channelArray;
         }
-        return this.matchedChannels.get(frame) ?? this.channelArray.map(() => frame.requiredChannel);
+        return this.matchedChannels.get(frame) ?? this.channelArray.map(() => frame.chosen.channel);
     }
 
     /** The number of channels of the displayed image. Returns 1 if the information is unavailable. */

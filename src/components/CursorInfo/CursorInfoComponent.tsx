@@ -162,7 +162,7 @@ export class CursorInfoComponent extends React.Component<WidgetProps> {
             }
 
             zCoords[index] = this.genZCoordContent(frame);
-            channels[index] = frame.requiredChannel;
+            channels[index] = frame.chosen.channel;
             stokes[index] = frame.requiredPolarizationInfo;
         });
 

@@ -56,7 +56,7 @@ describe("overlay jobs", () => {
             isImageAvailable: () => true,
             backendService: {connectionStatus: ConnectionStatus.ACTIVE},
             animatorStore: state,
-            planeRequests: {sendNow: rs.fn((frames: FrameStore[]) => runInAction(() => frames.forEach(image => image.request({channel: image.requiredChannel, stokes: 0}))))}
+            planeRequests: {sendNow: rs.fn((frames: FrameStore[]) => runInAction(() => frames.forEach(image => image.request({channel: image.chosen.channel, stokes: 0}))))}
         };
         const partOf = (more: CARTA.PartOfResult.$Properties = {}): CARTA.PartOfResult.$Properties => ({plane: {fileId: 7, channel: frame.requested.channel, stokes: {index: 0}}, part: 0, isLast: true, outcome: {}, ...more});
         return {
@@ -142,7 +142,7 @@ describe("overlay jobs", () => {
             runInAction(change);
             return store.getJob(id).reason;
         };
-        expect(await codeAfter(() => (frame.requiredChannel = 1), 2)).toBe("channel_changed");
+        expect(await codeAfter(() => (frame.chosen = {...frame.chosen, channel: 1}), 2)).toBe("channel_changed");
         expect(await codeAfter(() => frame.contourConfig.setContourConfiguration([4], CARTA.SmoothingMode.NoSmoothing, 1), 3)).toBe("overlay_changed");
         expect(await codeAfter(() => frame.clearContours(), 4)).toBe("overlay_changed");
         expect(await codeAfter(() => (state.isOpen = false), 5)).toBe("image_closed");
@@ -150,7 +150,7 @@ describe("overlay jobs", () => {
 
     test("a cancel removes the drawing, and an image that is not shown gets its channel first", async () => {
         const {store, appStore, frame} = createSession();
-        runInAction(() => (frame.requiredChannel = 2));
+        runInAction(() => (frame.chosen = {...frame.chosen, channel: 2}));
         const {id} = await store.startContours(7, {levels: [1]});
         expect(appStore.planeRequests.sendNow).toHaveBeenCalledWith([frame]);
         store.cancelJob(id);

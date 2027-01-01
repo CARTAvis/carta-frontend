@@ -51,8 +51,7 @@ function createSession() {
             hasStokes: true,
             polarizations: [Polarizations.I, Polarizations.Q],
             requiredPolarization: Polarizations.I,
-            requiredChannel: 4,
-            requiredStokes: 0,
+            chosen: {channel: 4, stokes: 0},
             isRequestingPV: false,
             isSpectralAxisNonlinear: false,
             getRegion: (regionId: number) => regions.get(regionId)

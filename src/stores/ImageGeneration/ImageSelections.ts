@@ -38,7 +38,7 @@ export function shownRegionShapeMessageOf(frame: FrameStore, regionId: number): 
  *
  * @param stokes - the number that the frontend uses: the index in the file, or the type of a computed polarization.
  */
-export function stokesSelectionOf(frame: FrameStore, stokes: number = frame.requiredStokes): CARTA.StokesSelection.$Properties {
+export function stokesSelectionOf(frame: FrameStore, stokes: number = frame.chosen.stokes): CARTA.StokesSelection.$Properties {
     const isStored = stokes < (frame.frameInfo?.fileInfoExtended?.stokes ?? 0);
     return !isStored && COMPUTED_POLARIZATIONS.has(stokes) ? {computed: stokes as CARTA.PolarizationType} : {index: stokes};
 }

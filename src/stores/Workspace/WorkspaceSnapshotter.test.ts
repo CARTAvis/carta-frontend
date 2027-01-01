@@ -32,8 +32,7 @@ function createFrame(fileId: number, overrides: Record<string, any> = {}) {
         effectiveZoomLevel: {x: 2, y: 2},
         zoomAxis: "both",
         // An image that is not shown keeps the channel and Stokes of its last tiles until it is shown.
-        requiredChannel: 3,
-        requiredStokes: 1,
+        chosen: {channel: 3, stokes: 1},
         spectralCoordsSupported: new Map([["Radio velocity (km/s)", {}]]),
         spectralCoordinate: "Radio velocity (km/s)",
         spectralCoordinateSecondary: "Channel",

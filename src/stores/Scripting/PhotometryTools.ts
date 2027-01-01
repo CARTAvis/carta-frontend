@@ -272,13 +272,13 @@ function measuringOf(appStore: AppStore, fileId: number, regionId: number, setti
 /** Returns the channel of an image. `given` is one of `source`, whose matched images use the matching one, as when the user changes the channel. */
 function channelIn(appStore: AppStore, frame: FrameStore, source: FrameStore, given: number | undefined): number {
     if (given === undefined || frame === source) {
-        return given ?? frame.requiredChannel;
+        return given ?? frame.chosen.channel;
     }
     if (!source.spectralSiblings.includes(frame)) {
-        return frame.requiredChannel;
+        return frame.chosen.channel;
     }
     const channel = getTransformedChannel(source.wcsInfo3D!, frame.wcsInfo3D!, appStore.spectralMatchingType, given);
-    return Number.isFinite(channel) ? Math.round(clamp(channel, 0, frame.numChannels - 1)) : frame.requiredChannel;
+    return Number.isFinite(channel) ? Math.round(clamp(channel, 0, frame.numChannels - 1)) : frame.chosen.channel;
 }
 
 /** A job that measures the brightness of a source. It changes nothing on the screen, and does not need a photometry widget. */

@@ -405,7 +405,7 @@ export class AnimatorStore {
 
     private genAnimationFrames = (frame: FrameStore): AnimationFrames | undefined => {
         const startFrame: CARTA.AnimationFrame.$Properties = {
-            channel: frame.requiredChannel,
+            channel: frame.chosen.channel,
             stokes: frame.requiredPolarizationIndex
         };
         let firstFrame: CARTA.AnimationFrame.$Properties;
@@ -430,11 +430,11 @@ export class AnimatorStore {
         } else if (this.animationMode === AnimationMode.STOKES) {
             valueKey = "stokes";
             firstFrame = {
-                channel: frame.requiredChannel,
+                channel: frame.chosen.channel,
                 stokes: 0
             };
             lastFrame = {
-                channel: frame.requiredChannel,
+                channel: frame.chosen.channel,
                 stokes: frame.polarizations.length - 1
             };
             deltaFrame = {

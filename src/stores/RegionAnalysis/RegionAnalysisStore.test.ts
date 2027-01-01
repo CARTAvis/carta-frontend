@@ -40,8 +40,7 @@ function makeFrame(fileId: number, regions: ReturnType<typeof makeRegion>[], set
         polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Pangle],
         polarizationInfo: ["Stokes I", "Stokes Q", "Stokes U", "Stokes V", "Pangle"],
         hasStokes: true,
-        requiredChannel: 0,
-        requiredStokes: 0,
+        chosen: {channel: 0, stokes: 0},
         spatialReference: null as unknown,
         cursorRegion,
         backendPixels: {tag: 1},
@@ -208,7 +207,7 @@ describe("RegionAnalysisStore", () => {
             spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Mean, StatsType.Max]});
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
-            frame.requiredChannel = 2;
+            frame.chosen = {...frame.chosen, channel: 2};
             spectra = want(5, {coordinate: "z", statsTypes: [StatsType.Max, StatsType.Mean]});
             store.refresh();
             expect(sent()).toHaveLength(2);
@@ -279,10 +278,10 @@ describe("RegionAnalysisStore", () => {
         store.refresh();
         expect(frame.setCursorValue).toHaveBeenCalledTimes(1);
 
-        frame.requiredChannel = 1;
+        frame.chosen = {...frame.chosen, channel: 1};
         answer(1, {point: {x: 1, y: 2, value: 6}}, 1);
         store.refresh();
-        frame.requiredChannel = 0;
+        frame.chosen = {...frame.chosen, channel: 0};
         store.refresh();
         expect(frame.setCursorValue.mock.calls.map(([, {channel}, value]) => [channel, value])).toEqual([
             [0, 4],
@@ -382,7 +381,7 @@ describe("RegionAnalysisStore", () => {
             expect([shown(StatsType.Quartile), shown(StatsType.Mean)]).toEqual([2, 4]);
 
             // The quantiles of the last channel do not stand next to the statistics of the next one.
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             answer(1, {statistics: {...STATISTICS, fluxFactor: undefined}}, 1);
             expect([shown(StatsType.Mean), shown(StatsType.Median), shown(StatsType.FluxDensity)]).toEqual([4, undefined, undefined]);
         });
@@ -390,11 +389,11 @@ describe("RegionAnalysisStore", () => {
         test("of a channel that the image has left are kept, but not shown", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             answer(1, {statistics: STATISTICS}, 0);
             expect(shown(StatsType.Sum)).toBeUndefined();
 
-            frame.requiredChannel = 0;
+            frame.chosen = {...frame.chosen, channel: 0};
             store.refresh();
             expect(shown(StatsType.Sum)).toBe(8);
             expect(sent()).toHaveLength(1);
@@ -404,7 +403,7 @@ describe("RegionAnalysisStore", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
             appStore.animatorStore.isServerAnimationActive = true;
-            frame.requiredChannel = 2;
+            frame.chosen = {...frame.chosen, channel: 2};
             answer(1, {statistics: STATISTICS}, 1);
             expect(appStore.regionStats.get(1)?.get(5)?.get(0)).toMatchObject({channel: 1});
         });
@@ -414,7 +413,7 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {statistics: STATISTICS}, 0, {computed: CARTA.PolarizationType.Pangle});
             expect(shown(StatsType.Sum, 5, 0)).toBeUndefined();
-            frame.requiredStokes = Polarizations.Pangle;
+            frame.chosen = {...frame.chosen, stokes: Polarizations.Pangle};
             store.refresh();
             expect(shown(StatsType.Sum, 5, Polarizations.Pangle)).toBe(8);
         });
@@ -423,7 +422,7 @@ describe("RegionAnalysisStore", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
             answer(1, {statistics: STATISTICS});
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}}, 1);
             expect(shown(StatsType.Sum)).toBeUndefined();
             expect(appStore.logStore.addError).toHaveBeenCalledWith("The statistics of image1.fits: The file is damaged", ["analysis"]);
@@ -462,12 +461,12 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {spectrum: SPECTRUM});
             expect(shownProfile("z", StatsType.Sum)?.progress).toBe(1);
-            frame.requiredStokes = 1;
+            frame.chosen = {...frame.chosen, stokes: 1};
             store.refresh();
             expect(sent()).toHaveLength(1);
             expect(shownProfile("z", StatsType.Sum)?.progress).toBe(0);
             // Back at the first one, the cache has its spectrum.
-            frame.requiredStokes = 0;
+            frame.chosen = {...frame.chosen, stokes: 0};
             store.refresh();
             expect(shownProfile("z", StatsType.Sum)?.progress).toBe(1);
         });
@@ -486,7 +485,7 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {statistics: STATISTICS});
             expect(shown(StatsType.MeanOfComponents)).toBeUndefined();
-            frame.requiredStokes = Polarizations.Pangle;
+            frame.chosen = {...frame.chosen, stokes: Polarizations.Pangle};
             answer(1, {statistics: {...STATISTICS, polarizationOfMeans: 5}}, 0, {computed: CARTA.PolarizationType.Pangle});
             expect([StatsType.Mean, StatsType.MeanOfComponents].map(type => shown(type, 5, Polarizations.Pangle))).toEqual([5, 5]);
         });
@@ -507,7 +506,7 @@ describe("RegionAnalysisStore", () => {
             answer(1, {outcome: {code: CARTA.ErrorCode.ERROR_READ_FAILED, message: "The file is damaged"}}, 1);
             expect(bins()).toMatchObject({channel: 0, histogram: {bins: [1, 2]}});
             // The backend has not seen the short visit, so it does not calculate channel 1 again.
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             store.refresh();
             expect(bins()).toMatchObject({channel: 1, histogram: {bins: []}});
             expect(sent()).toHaveLength(1);
@@ -561,10 +560,10 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             expect(shownProfile("z", StatsType.Max)?.values).toEqual(Float64Array.of(1, 5, NaN));
             expect([shown(StatsType.NumPixels), shown(StatsType.Mean)]).toEqual([1, 1]);
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             store.refresh();
             expect([shown(StatsType.NumPixels), shown(StatsType.NanCount), shown(StatsType.Mean)]).toEqual([2, 1, 4]);
-            frame.requiredChannel = 2;
+            frame.chosen = {...frame.chosen, channel: 2};
             store.refresh();
             expect([shown(StatsType.NumPixels), shown(StatsType.Mean)]).toEqual([0, NaN]);
             expect(sent()).toHaveLength(1);
@@ -595,7 +594,7 @@ describe("RegionAnalysisStore", () => {
             expect(cancelled()).toEqual([2]);
             expect(sent()).toHaveLength(2);
 
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             store.refresh();
             expect(sent()).toHaveLength(3);
             expect(sent()[2]).toMatchObject({plane: {channel: 1}, region: {controlPoints: original}});
@@ -631,7 +630,7 @@ describe("RegionAnalysisStore", () => {
         answer(1, {statistics: STATISTICS});
         answer(1, {statistics: {...STATISTICS, sum: 9}}, 1);
         expect(shown(StatsType.Sum)).toBe(8);
-        runInAction(() => (followed.requiredChannel = 1));
+        runInAction(() => (followed.chosen = {...followed.chosen, channel: 1}));
         expect(shown(StatsType.Sum)).toBe(9);
 
         runInAction(() => (followed.spatialReference = {}));
@@ -666,7 +665,7 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {point: {x: 1, y: 2, value: 4}});
             profiles = new Map();
-            frame.requiredChannel = 1;
+            frame.chosen = {...frame.chosen, channel: 1};
             store.refresh();
             expect(sent().at(-1)).toMatchObject({plane: {channel: 1}, point: {profiles: []}});
         });
@@ -714,7 +713,7 @@ describe("RegionAnalysisStore", () => {
             answer(2, {point: {x: 1, y: 2, value: 12}});
             store.refresh();
             expect(frame.setCursorValue.mock.lastCall).toEqual([{x: 1, y: 2}, {channel: 0, stokes: 0}, 12]);
-            frame.requiredStokes = 1;
+            frame.chosen = {...frame.chosen, stokes: 1};
             store.refresh();
             expect(frame.setCursorValue.mock.lastCall).toEqual([{x: 1, y: 2}, {channel: 0, stokes: 1}, 7]);
         });
@@ -738,7 +737,7 @@ describe("RegionAnalysisStore", () => {
             profiles = want(5, profile("I", {axis: "", isFollowingStokes: true, width: 3}));
             store.refresh();
             expect(sent()[0]).toMatchObject({isFollowingStokes: true, point: {profiles: [{coordinate: "", width: 3}]}});
-            frame.requiredStokes = 2;
+            frame.chosen = {...frame.chosen, stokes: 2};
             answer(1, {point: {profiles: [{rawValuesFp32: floats(4)}]}}, 0, {index: 2});
             expect(appStore.spatialProfiles.get("1-5")?.getProfile("U")?.values).toEqual(Float32Array.of(4));
         });
@@ -823,7 +822,7 @@ describe("RegionAnalysisStore", () => {
             expect(sent()).toHaveLength(3);
             expect(sent()[2]).toMatchObject({plane: {channel: 0}, isLive: true, histogram: {asinh: axis?.settings}});
 
-            frame.requiredChannel = 2;
+            frame.chosen = {...frame.chosen, channel: 2};
             store.refresh();
             expect(store.histogramAxes.find(frame as never, 0)).toBe(axis);
             appStore.widgetsStore.renderConfigWidgets.clear();

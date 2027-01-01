@@ -359,16 +359,16 @@ export class FrameStore {
     @observable zoomLevel: number = 1;
     @observable axisZoomLevel: Point2D = {x: 1, y: 1};
     @observable zoomAxis: ZoomAxis = "x";
+    /** The plane that the user chose last */
+    @observable.ref chosen: PlaneNumbers = {channel: 0, stokes: 0};
     /** The plane that the backend was asked for last. It is on the screen when `shown` has it too. */
     @observable.ref requested: PlaneNumbers = {channel: 0, stokes: 0};
     /** The pixels of the file as it is now, with the masks that the image has now */
     @observable.ref private pixelsOfFile = new PixelsOfImage(this);
     /** What is on the screen. Undefined until the first plane of the image arrives. Each change makes a new object. */
     @observable.ref shown: ShownPlane | undefined = undefined;
-    @observable requiredStokes: number = 0;
     /** The masks that the backend has for the image, at most one for each Stokes */
     @observable.ref masks: readonly ImageMask[] = [];
-    @observable requiredChannel: number = 0;
     /** The places on the axes that the image neither shows nor steps through, such as time. `AppStore.setAxisPositions` changes them. */
     readonly axisPlaces: AxisPlaces;
     @observable animationChannelRange: NumberRange;
@@ -813,7 +813,7 @@ export class FrameStore {
     }
 
     getBeamProperties = (options: {stokes?: number; channel?: number} = {}): BeamProperties | null => {
-        const {stokes = this.requiredStokes, channel = this.requiredChannel} = options;
+        const {stokes = this.chosen.stokes, channel = this.chosen.channel} = options;
         const pixelUnitSizeArcsec = this.pixelUnitSizeArcsec;
         if (
             !this.isSwappedZ &&
@@ -892,7 +892,7 @@ export class FrameStore {
     };
 
     @computed get beamAllChannels(): CARTA.Beam.$Properties[] {
-        return this.getBeamsForStokes(this.requiredStokes);
+        return this.getBeamsForStokes(this.chosen.stokes);
     }
 
     /** Returns the beam of each channel. Its axes are NaN in a channel without a beam. */
@@ -1395,7 +1395,7 @@ export class FrameStore {
 
     /** The place on the time axis that the user chose, or undefined without a time axis. */
     get requiredTimeIndex(): number | undefined {
-        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.requiredChannel : this.axisPlaces.required.get(this.timeAxis.axis));
+        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.chosen.channel : this.axisPlaces.required.get(this.timeAxis.axis));
     }
 
     get dirXLabel(): string {
@@ -1413,7 +1413,7 @@ export class FrameStore {
         const coord = [0, 0];
         for (let i = 0; i < checkPoints.length; i++) {
             coord[this.dirAxis - 1] = checkPoints[i];
-            const value = AST.transform3DPoint(this.wcsInfo3D, coord[0], coord[1], this.requiredChannel, true);
+            const value = AST.transform3DPoint(this.wcsInfo3D, coord[0], coord[1], this.chosen.channel, true);
             wcsValues[i] = value.z;
         }
 
@@ -1456,8 +1456,8 @@ export class FrameStore {
             return AST.format(this.wcsInfo3D, 3, wcsVal);
         };
 
-        const wcs1 = wcs(this.requiredChannel);
-        const wcs2 = wcs(this.requiredChannel + 1);
+        const wcs1 = wcs(this.chosen.channel);
+        const wcs2 = wcs(this.chosen.channel + 1);
 
         // Only show effective digit number
         let endPos = wcs1.length;
@@ -1689,7 +1689,7 @@ export class FrameStore {
         const pixel = round2D(this.isPreview && this.previewCursorValue ? this.previewCursorValue?.position : this.cursorValue.position);
         // The center of an image with an even size is between two pixels. The position in a matched image has rounding errors there.
         const halfPixel = 0.5 + 1e-6;
-        const shown = this.shown ?? {channel: this.requiredChannel, stokes: this.requiredStokes, pixels: this.backendPixels};
+        const shown = this.shown ?? {...this.chosen, pixels: this.backendPixels};
         return isSamePlane(this.cursorValue, shown) && Math.abs(cursor.x - pixel.x) <= halfPixel && Math.abs(cursor.y - pixel.y) <= halfPixel;
     }
 
@@ -1872,7 +1872,7 @@ export class FrameStore {
     }
 
     @computed get requiredPolarizationIndex(): number {
-        return this.polarizationIndexOf(this.requiredStokes);
+        return this.polarizationIndexOf(this.chosen.stokes);
     }
 
     /** Returns the index of a Stokes in the list of polarizations, where the computed ones come after the stored ones. */
@@ -1907,18 +1907,18 @@ export class FrameStore {
 
     /** The channel on the screen, or the chosen one until the first plane arrives */
     @computed get shownChannel(): number {
-        return this.shown?.channel ?? this.requiredChannel;
+        return this.shown?.channel ?? this.chosen.channel;
     }
 
     /** The Stokes on the screen, or the chosen one until the first plane arrives */
     @computed get shownStokes(): number {
-        return this.shown?.stokes ?? this.requiredStokes;
+        return this.shown?.stokes ?? this.chosen.stokes;
     }
 
     /** Whether the plane that was chosen last is on the screen: its channel, its Stokes and its places on the other axes. It is there too if it could not be read. */
     @computed get isChosenPlaneShown(): boolean {
         const {shown, axisPlaces} = this;
-        return this.isPreview || (!!shown && !axisPlaces.isMoving && isSamePlane(shown, {channel: this.requiredChannel, stokes: this.requiredStokes, pixels: this.backendPixels}));
+        return this.isPreview || (!!shown && !axisPlaces.isMoving && isSamePlane(shown, {...this.chosen, pixels: this.backendPixels}));
     }
 
     /** Whether the clip range of the chosen plane is there too. The quantiles of a clip rule can come after the plane. */
@@ -1928,7 +1928,7 @@ export class FrameStore {
 
     /** Whether the plane that was chosen last still has to be asked for. `PlaneRequests` does it. */
     get isPlaneDue(): boolean {
-        return this.requiredChannel !== this.requested.channel || this.requiredStokes !== this.requested.stokes;
+        return this.chosen.channel !== this.requested.channel || this.chosen.stokes !== this.requested.stokes;
     }
 
     /** The image has another mask, or its file can have changed. The shown plane has to arrive again. */
@@ -2641,7 +2641,7 @@ export class FrameStore {
             if (this.wcsInfo && this.wcsInfo !== this.wcsInfo3D) {
                 AST.deleteObject(this.wcsInfo);
             }
-            this.wcsInfo = AST.makeSwappedFrameSet(this.wcsInfo3D, this.dirAxis, this.spectral, this.requiredChannel, this.dirAxisSize);
+            this.wcsInfo = AST.makeSwappedFrameSet(this.wcsInfo3D, this.dirAxis, this.spectral, this.chosen.channel, this.dirAxisSize);
             this.applySwappedZWcsSettings();
         }
     };
@@ -2687,7 +2687,7 @@ export class FrameStore {
 
     private sanitizeChannelNumber(channel: number) {
         if (!isFinite(channel)) {
-            return this.requiredChannel;
+            return this.chosen.channel;
         }
 
         return Math.round(clamp(channel, 0, this.frameInfo.fileInfoExtended.depth - 1));
@@ -3519,7 +3519,7 @@ export class FrameStore {
      * @param isRecursive - Whether to update channels of spectrally matched frames.
      */
     @action setChannel = (channel: number, isRecursive: boolean = true) => {
-        this.setChannels(channel, this.requiredStokes, isRecursive);
+        this.setChannels(channel, this.chosen.stokes, isRecursive);
     };
 
     /**
@@ -3550,7 +3550,7 @@ export class FrameStore {
         const isComputedPolarization = polarizationIndex >= this.frameInfo.fileInfoExtended.stokes;
         // request standard polarization by the stokes index of image. (eg. "I": 0)
         // request computed polarization by PolarizationDefinition. (eg. "Pangle": 17)
-        this.setChannels(this.requiredChannel, isComputedPolarization ? this.polarizations[polarizationIndex] : polarizationIndex, isRecursive);
+        this.setChannels(this.chosen.channel, isComputedPolarization ? this.polarizations[polarizationIndex] : polarizationIndex, isRecursive);
     };
 
     /**
@@ -3570,20 +3570,21 @@ export class FrameStore {
 
         const sanitizedChannel = this.sanitizeChannelNumber(channel);
         // Automatically switch to per-channel histograms when Stokes parameter changes
-        if (this.requiredStokes !== stokes) {
+        if (this.chosen.stokes !== stokes) {
             this.renderConfig.setUseCubeHistogram(false);
             this.renderConfig.setUseCubeHistogramContours(false);
             this.renderConfig.updateCubeHistogram(null, 0);
         }
 
-        this.requiredChannel = sanitizedChannel;
+        if (sanitizedChannel !== this.chosen.channel || stokes !== this.chosen.stokes) {
+            this.chosen = {channel: sanitizedChannel, stokes};
+        }
         this.channelSelectionToken = {};
-        this.requiredStokes = stokes;
 
         if (isRecursive) {
             this.spectralSiblings.forEach(frame => {
                 const siblingChannel = getTransformedChannel(this.wcsInfo3D, frame.wcsInfo3D, AppStore.Instance.spectralMatchingType, sanitizedChannel);
-                frame.setChannels(siblingChannel, frame.requiredStokes, false);
+                frame.setChannels(siblingChannel, frame.chosen.stokes, false);
             });
         }
 
@@ -3597,7 +3598,7 @@ export class FrameStore {
         const depth = Math.max(1, this.frameInfo.fileInfoExtended.depth);
         const numStokes = Math.max(1, this.polarizations?.length);
 
-        let newChannel = this.requiredChannel + deltaChannel;
+        let newChannel = this.chosen.channel + deltaChannel;
         let newStokes = this.requiredPolarizationIndex + deltaStokes;
         if (shouldWrap) {
             newChannel = (newChannel + depth) % depth;
@@ -4292,7 +4293,7 @@ export class FrameStore {
 
         this.spectralReference = frame;
         this.spectralReference.addSecondarySpectralImage(this);
-        const matchedChannel = getTransformedChannel(frame.wcsInfo3D, this.wcsInfo3D, appStore.spectralMatchingType, frame.requiredChannel);
+        const matchedChannel = getTransformedChannel(frame.wcsInfo3D, this.wcsInfo3D, appStore.spectralMatchingType, frame.chosen.channel);
         this.setChannel(matchedChannel, false);
 
         // Align spectral settings to spectral reference

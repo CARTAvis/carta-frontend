@@ -33,8 +33,7 @@ describe("the axes of an image for scripts", () => {
         description = {axes: [RA, DEC, FREQ, STOKES, TIME], selectedAxes: {x: 0, y: 1, channel: 2, stokes: 3}};
         frame = {
             frameInfo: {fileId: 3, fileInfoExtended: {stokes: 4, description}},
-            requiredChannel: 5,
-            requiredStokes: 1,
+            chosen: {channel: 5, stokes: 1},
             axisPlaces: new AxisPlaces(() => description)
         };
         appStore = {
@@ -58,7 +57,7 @@ describe("the axes of an image for scripts", () => {
             {name: "time", fileName: "TIME", length: 3, unit: "s", role: null, index: 0}
         ]);
         // A computed polarization is not on the axis.
-        frame.requiredStokes = 14;
+        frame.chosen = {...frame.chosen, stokes: 14};
         expect(getImageAxes(appStore, 3)[3].index).toBeNull();
         expect((await getFileAxes(appStore, "data", "cube.fits", "")).map(({index}) => index)).toEqual([null, null, 0, 0, 0]);
         expect(await getFileAxes(appStore, "data", "cube.fits", "1")).toHaveLength(2);

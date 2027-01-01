@@ -317,7 +317,7 @@ export class ImageGenerationJobs {
         });
         frame.resetMomentRequestState();
         frame.setIsRequestingMoments(true);
-        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, plane: {channel: frame.requiredChannel, stokes}, onAnswer: job.noteAnswer.bind(job)};
+        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, plane: {channel: frame.chosen.channel, stokes}, onAnswer: job.noteAnswer.bind(job)};
         void this.run(job, async () => {
             const made = this.appStore.requestMoment(message, frame, options) as unknown as Promise<FrameStore[] | undefined>;
             return (await made) ?? [];
@@ -366,7 +366,7 @@ export class ImageGenerationJobs {
         });
         frame.resetPvRequestState();
         frame.setIsRequestingPV(true);
-        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, plane: {channel: frame.requiredChannel, stokes}, onAnswer: job.noteAnswer.bind(job)};
+        const options = {isStillWanted: () => job.isRunning, shouldThrow: true, plane: {channel: frame.chosen.channel, stokes}, onAnswer: job.noteAnswer.bind(job)};
         void this.run(job, async () => {
             const made = this.appStore.requestPV(message, frame, shouldKeep, options) as unknown as Promise<FrameStore | undefined>;
             const image = await made;

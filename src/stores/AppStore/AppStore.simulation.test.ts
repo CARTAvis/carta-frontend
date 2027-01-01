@@ -196,8 +196,8 @@ describe("AppStore with a simulated backend", () => {
     const stateOf = (): FinalState => {
         const frame = frameOf();
         return {
-            channel: frame.requiredChannel,
-            stokes: frame.requiredStokes,
+            channel: frame.chosen.channel,
+            stokes: frame.chosen.stokes,
             time: frame.axisPlaces.required.get(TIME_AXIS) ?? 0,
             masks: frame.masks,
             center: frame.center,
@@ -259,8 +259,8 @@ describe("AppStore with a simulated backend", () => {
 
     /** Everything that the user, the network and other programs can do in between */
     const actions: Record<string, () => void | Promise<unknown>> = {
-        channel: () => frameOf().setChannels(Math.floor(random() * SHAPE.depth), frameOf().requiredStokes, true),
-        stokes: () => frameOf().setChannels(frameOf().requiredChannel, Math.floor(random() * SHAPE.stokes), true),
+        channel: () => frameOf().setChannels(Math.floor(random() * SHAPE.depth), frameOf().chosen.stokes, true),
+        stokes: () => frameOf().setChannels(frameOf().chosen.channel, Math.floor(random() * SHAPE.stokes), true),
         time: () => void setTime(Math.floor(random() * SHAPE.times)),
         mask: () => void setMasks(random() < 0.3 ? [] : [{stokes: 0, min: Math.floor(random() * 3), isInsideHidden: false}]),
         pan: () => frameOf().setCenter(random() * SHAPE.width, random() * SHAPE.height),
@@ -355,7 +355,7 @@ describe("AppStore with a simulated backend", () => {
         server.settings.failureRate = 0;
         WORKERS.failureRate = 0;
         const frame = frameOf();
-        const {requiredChannel: channel, requiredStokes: stokes} = frame;
+        const {channel, stokes} = frame.chosen;
         for (let i = 1; i <= SHAPE.depth; i++) {
             frame.setChannels((channel + i) % SHAPE.depth, stokes, true);
             await settle();

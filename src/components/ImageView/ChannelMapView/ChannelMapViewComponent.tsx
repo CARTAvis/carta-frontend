@@ -126,7 +126,7 @@ export const ChannelMapViewComponent: React.FC<ChannelMapViewComponentProps> = o
                             height={innerRenderHeight}
                             isDocked={props.isDocked}
                             channel={channel}
-                            isHighlighted={channel === frame.requiredChannel}
+                            isHighlighted={channel === frame.chosen.channel}
                         />
                     )}
                     <RegionViewComponent

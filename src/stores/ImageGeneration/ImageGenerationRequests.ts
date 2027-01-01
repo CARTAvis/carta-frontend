@@ -384,7 +384,7 @@ export function fittingCalculationOf(request: FittingImageRequest, frame: FrameS
     const fov = request.regionId === 0 && fovInfo ? regionShapeMessageOf(fovInfo) : undefined;
     const shape = fov ?? (region && regionShapeMessageOf(region.shape, region.owner));
     return {
-        plane: {fileId: frame.frameInfo.fileId, channel: plane?.channel ?? frame.requiredChannel, stokes: stokesSelectionOf(frame, plane?.stokes)},
+        plane: {fileId: frame.frameInfo.fileId, channel: plane?.channel ?? frame.chosen.channel, stokes: stokesSelectionOf(frame, plane?.stokes)},
         ...(shape ? {region: shape} : {}),
         initialValues: request.initialValues,
         fixedParams: request.fixedParams,
@@ -446,7 +446,7 @@ export function requestPlaneOf(frame: FrameStore | null | undefined, plane?: Wor
     if (plane !== undefined) {
         return plane ?? undefined;
     }
-    return frame ? {channel: frame.requiredChannel, stokes: frame.requiredStokes} : undefined;
+    return frame?.chosen;
 }
 
 /**

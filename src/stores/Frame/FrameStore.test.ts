@@ -376,7 +376,7 @@ describe("FrameStore", () => {
         const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
         const token = frame.channelSelectionToken;
 
-        frame.setChannel(frame.requiredChannel);
+        frame.setChannel(frame.chosen.channel);
 
         expect(frame.channelSelectionToken).not.toBe(token);
     });
@@ -757,7 +757,7 @@ describe("FrameStore", () => {
             frame["frameInfo"] = ROTATED_STOKES_CUBEFRAME_INFO;
             frame["wcsInfo3D"] = 11;
             frame["wcsInfo"] = 7;
-            frame["requiredChannel"] = 4;
+            frame.chosen = {...frame.chosen, channel: 4};
             frame["spectralType"] = SpectralType.FREQ;
             frame["spectralUnit"] = SpectralUnit.GHZ;
             frame["spectralSystem"] = SpectralSystem.LSRK;
@@ -1311,7 +1311,7 @@ describe("FrameStore", () => {
             expect(frame.stokesInfo).toEqual(["Stokes I", "Polarization 2", "Stokes Q", "Stokes U"]);
             expect(frame.coordinateOptions.map(option => option.value)).toEqual(["I", "Q", "U", "Plinear", "PFlinear", "Pangle"]);
             frame.setStokes(Polarizations.Q);
-            expect(frame.requiredStokes).toBe(2);
+            expect(frame.chosen.stokes).toBe(2);
             expect(frame.requiredPolarizationInfo).toBe("Stokes Q");
             frame.setStokesByIndex(1);
             expect(frame.requiredPolarizationInfo).toBe("Polarization 2");
@@ -1841,7 +1841,7 @@ describe("FrameStore coordinates from the backend", () => {
         expect(fixed.timeAxis).toMatchObject({axis: 4, isChannelAxis: false, times: [{mjdUtc: 59000}, {mjdUtc: 59001}]});
         expect(fixed.requiredTimeIndex).toBe(1);
         const stepped = open({x: 0, y: 1, channel: 4, stokes: 3});
-        expect([stepped.timeAxis?.isChannelAxis, stepped.requiredTimeIndex]).toEqual([true, stepped.requiredChannel]);
+        expect([stepped.timeAxis?.isChannelAxis, stepped.requiredTimeIndex]).toEqual([true, stepped.chosen.channel]);
         const single = open({x: 0, y: 1, channel: 2, stokes: 3}, 1);
         expect([single.timeAxis, single.requiredTimeIndex]).toEqual([undefined, undefined]);
         expect(open({x: 4, y: 1, channel: 2, stokes: 3}).timeAxis).toBeUndefined();

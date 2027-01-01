@@ -37,7 +37,7 @@ test("displays and exports only enabled statistics with the image intensity unit
         headerUnit: "Jy/beam",
         getBeamProperties: () => null,
         polarizationInfo: [],
-        requiredStokes: 0,
+        chosen: {channel: 0, stokes: 0},
         coordinateOptionsZ: [],
         regionSet: {regions: []}
     };
@@ -83,8 +83,7 @@ test.each([
         frameInfo: {fileId: 0, fileInfoExtended: {stokes: 1}},
         getBeamProperties: () => null,
         filename: "cube.fits",
-        requiredStokes: 0,
-        requiredChannel: 4,
+        chosen: {channel: 4, stokes: 0},
         polarizations: [],
         polarizationInfo: [],
         coordinateOptionsZ: [],
@@ -114,7 +113,7 @@ test.each([
         polarizationInfo: ["Stokes I", "Stokes Q"],
         polarizations: [1, 2],
         requiredPolarizationInfo: "Stokes I",
-        requiredStokes: 0,
+        chosen: {channel: 0, stokes: 0},
         coordinateOptionsZ: [
             {value: "Iz", label: "Stokes I"},
             {value: "Qz", label: "Stokes Q"}

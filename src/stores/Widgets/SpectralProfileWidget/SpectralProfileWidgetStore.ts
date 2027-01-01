@@ -910,7 +910,7 @@ export class SpectralProfileWidgetStore
             selection.selectedCoordinates,
             // The coordinate "z" follows the Stokes of the image. When that Stokes changes, the
             // profile changes. A profile in a fixed Stokes, such as "Iz", stays the same.
-            selection.selectedCoordinates[0] === "z" ? frame?.requiredStokes : undefined,
+            selection.selectedCoordinates[0] === "z" ? frame?.chosen.stokes : undefined,
             channelValues?.[0],
             channelValues?.[channelValues.length - 1],
             channelValues?.length,

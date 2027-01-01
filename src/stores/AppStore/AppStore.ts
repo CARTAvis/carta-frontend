@@ -788,11 +788,11 @@ export class AppStore {
     }
 
     @computed get frameChannels(): number[] {
-        return this.frames.map(frame => frame.requiredChannel);
+        return this.frames.map(frame => frame.chosen.channel);
     }
 
     @computed get frameStokes(): number[] {
-        return this.frames.map(frame => frame.requiredStokes);
+        return this.frames.map(frame => frame.chosen.stokes);
     }
 
     private spatialGroup(baseFrame: FrameStore): FrameStore[] {
@@ -1588,7 +1588,7 @@ export class AppStore {
         const frame = this.activeFrame;
         const {isChannelMapEnabled, channelStep} = this.channelMapStore;
         if (frame && isChannelMapEnabled && channelStep > 1) {
-            frame.setChannel(this.channelMapStore.getAdjacentChannel(frame.requiredChannel, direction));
+            frame.setChannel(this.channelMapStore.getAdjacentChannel(frame.chosen.channel, direction));
         } else {
             frame?.incrementChannels(direction, 0);
         }
@@ -1848,7 +1848,7 @@ export class AppStore {
         if (frame && frame.renderConfig.cubeHistogramProgress < 1.0 && !frame.renderConfig.isCubeHistogramRequested) {
             frame.renderConfig.markCubeHistogramRequested();
             this.restartTaskProgress();
-            this.regionAnalyses.requestCubeHistogram(frame, stokesOfCoordinate(frame, coordinate ?? "z") ?? frame.requiredStokes);
+            this.regionAnalyses.requestCubeHistogram(frame, stokesOfCoordinate(frame, coordinate ?? "z") ?? frame.chosen.stokes);
         }
     };
 

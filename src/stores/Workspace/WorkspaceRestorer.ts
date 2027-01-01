@@ -1811,7 +1811,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
 
         frame.setChannels(fileInfo.channel ?? 0, fileInfo.stokes ?? 0, false);
         const computed = COMPUTED_POLARIZATIONS.get(fileInfo.stokes ?? 0);
-        if (computed && frame.requiredStokes !== fileInfo.stokes) {
+        if (computed && frame.chosen.stokes !== fileInfo.stokes) {
             const imageName = this.nameOf(fileInfo);
             this.report(WorkspaceItemKind.Image, imageName, `${imageName} has no polarization ${computed}, so it shows its first one`);
         }

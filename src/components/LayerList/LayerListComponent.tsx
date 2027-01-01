@@ -110,7 +110,7 @@ export class LayerListComponent extends React.Component<WidgetProps> {
         }
 
         const className = classNames("row-cell", {active: rowIndex === appStore.activeImageIndex});
-        return <Cell className={className}>{image?.store?.requiredChannel}</Cell>;
+        return <Cell className={className}>{image?.store?.chosen.channel}</Cell>;
     };
 
     private stokesRenderer = (rowIndex: number) => {

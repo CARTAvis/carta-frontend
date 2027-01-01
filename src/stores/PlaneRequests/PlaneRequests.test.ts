@@ -17,12 +17,11 @@ function createSession(numImages: number, numVisible = numImages) {
                 frameInfo: {fileId},
                 requested: {channel: 0, stokes: 0},
                 request: action((plane: {channel: number; stokes: number}) => (frame.requested = plane)),
-                requiredChannel: 0,
-                requiredStokes: 0,
+                chosen: {channel: 0, stokes: 0},
                 spectralSiblings: [] as unknown[],
                 requiredTiles: [VIEW.tiles, VIEW.focusPoint],
                 get isPlaneDue() {
-                    return frame.requiredChannel !== frame.requested.channel || frame.requiredStokes !== frame.requested.stokes;
+                    return frame.chosen.channel !== frame.requested.channel || frame.chosen.stokes !== frame.requested.stokes;
                 }
             },
             {},
@@ -42,7 +41,7 @@ function createSession(numImages: number, numVisible = numImages) {
     const channelMapStore = {isChannelMapEnabled: false, streamedFrames: [frames[0]], requestChannels: () => calls.push("map")};
     const appStore = {tileService, animatorStore, imageViewConfigStore, channelMapStore, preferenceStore: {imageCompressionQuality: 11}, isImageAvailable: (frame: unknown) => !missing.has(frame)};
     const requests = new PlaneRequests(appStore as unknown as AppStore);
-    const choose = action((index: number, channel: number, stokes = 0) => Object.assign(frames[index], {requiredChannel: channel, requiredStokes: stokes}));
+    const choose = action((index: number, channel: number, stokes = 0) => Object.assign(frames[index], {chosen: {channel, stokes}}));
     /** Returns the calls since the last time. */
     const taken = () => calls.splice(0);
     const wait = (time: number) => {

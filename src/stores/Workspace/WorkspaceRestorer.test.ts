@@ -2510,7 +2510,7 @@ describe("WorkspaceRestorer", () => {
                 frameOverrides = {
                     frameInfo: {fileId: 0, fileInfo: {name: "image.fits", size: 100, date: 5, ...now}, fileInfoExtended: {width: 100, height: 100, description: {unit: "Jy/beam"}, ...now}},
                     stokesNumbers: [0, 14],
-                    requiredStokes: 14
+                    chosen: {channel: 0, stokes: 14}
                 };
                 const {appStore} = createSession();
                 const applyMasks = rs.fn(async () => {});
@@ -2553,7 +2553,7 @@ describe("WorkspaceRestorer", () => {
             });
 
             test("opens as before without saved contents, and tells a polarization that the image does not have", async () => {
-                frameOverrides = {requiredStokes: 0};
+                frameOverrides = {chosen: {channel: 0, stokes: 0}};
                 const {appStore} = createSession();
                 const problems = await restore(createWorkspace({files: [{...saved, contents: undefined, masks: undefined} as never]}));
                 expect(appStore.frames[0].center).toEqual({x: 7, y: 8});

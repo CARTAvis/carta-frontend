@@ -70,8 +70,8 @@ function polarizationIndexOf({polarizations, frameInfo}: FrameStore, stokes: num
 export function animationStateOf({animatorStore, activeFrame, activeImageIndex}: AppStore): AnimationState {
     // Give the plane on the screen while an animation plays. Otherwise the image shows the plane that it is set to a moment later.
     const {isAnimationActive} = animatorStore;
-    const channel = isAnimationActive ? activeFrame?.shownChannel : activeFrame?.requiredChannel;
-    const stokes = isAnimationActive ? activeFrame?.shownStokes : activeFrame?.requiredStokes;
+    const channel = isAnimationActive ? activeFrame?.shownChannel : activeFrame?.chosen.channel;
+    const stokes = isAnimationActive ? activeFrame?.shownStokes : activeFrame?.chosen.stokes;
     return {
         isPlaying: isAnimationActive,
         mode: nameOf(MODES, animatorStore.animationMode) ?? null,
@@ -334,8 +334,8 @@ export class AnimationJob extends ScriptingJob {
         } else if (mode === AnimationMode.CHANNEL) {
             // A loop goes on from the channel that the image is set to, which it may not show yet.
             const [first, last] = frame.animationChannelRange;
-            const {requiredChannel} = frame;
-            this.goTo(frame, mode, requiredChannel >= first && requiredChannel <= last ? requiredChannel : start);
+            const {channel} = frame.chosen;
+            this.goTo(frame, mode, channel >= first && channel <= last ? channel : start);
         }
         const started = flowResult(animatorStore.startAnimation());
         this.disposers.push(
@@ -369,7 +369,7 @@ export class AnimationJob extends ScriptingJob {
             appStore.timeSeriesStore.setIndex(position);
         } else {
             const isStored = position < (frame.frameInfo.fileInfoExtended.stokes ?? 1);
-            const [channel, stokes] = mode === AnimationMode.CHANNEL ? [position, frame.requiredStokes] : [frame.requiredChannel, isStored ? position : frame.polarizations[position]];
+            const [channel, stokes] = mode === AnimationMode.CHANNEL ? [position, frame.chosen.stokes] : [frame.chosen.channel, isStored ? position : frame.polarizations[position]];
             frame.setChannels(channel, stokes, true);
             // The animation starts at the shown channel, so do not wait for the throttled update.
             appStore.planeRequests.sendNow(frame.spectralGroup);

@@ -223,8 +223,7 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             regionSet: {focusedRegion: undefined, regions: [region]},
             resetPvRequestState: rs.fn(),
             setIsRequestingPV: rs.fn(),
-            requiredChannel: 0,
-            requiredStokes: 0,
+            chosen: {channel: 0, stokes: 0},
             stokesNumbers: [0],
             masks: [] as ImageMask[],
             axisPlaces: new AxisPlaces(() => ({axes: [{length: 9}, {length: 9}, {length: 5}], selectedAxes: {x: 0, y: 1}}))
@@ -540,11 +539,11 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
 
     test("saves the plane that the cube showed when the preview was asked for, and keeps the saved plane after a restore", async () => {
         const {store, appStore} = createSession(1);
-        const cube = appStore.activeFrame as unknown as {requiredChannel: number; requiredStokes: number};
-        Object.assign(cube, {requiredChannel: 4, requiredStokes: 1});
+        const cube = appStore.activeFrame as unknown as {chosen: {channel: number; stokes: number}};
+        Object.assign(cube, {chosen: {channel: 4, stokes: 1}});
         await store.requestPV(true, "pv-generator-0");
         // The cube shows another plane by the time the workspace is saved.
-        Object.assign(cube, {requiredChannel: 0, requiredStokes: 0});
+        Object.assign(cube, {chosen: {channel: 0, stokes: 0}});
         const ids = {imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)};
 
         const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));

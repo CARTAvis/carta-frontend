@@ -1136,7 +1136,7 @@ describe("AppStore.showAdjacentChannel", () => {
     ])("%s", (_name, isChannelMapEnabled, channelStep, expected) => {
         const appStore = AppStore.Instance;
         const calls: unknown[] = [];
-        const frame = {requiredChannel: 4, setChannel: (channel: number) => calls.push(["setChannel", channel]), incrementChannels: (...deltas: number[]) => calls.push(["incrementChannels", ...deltas])};
+        const frame = {chosen: {channel: 4, stokes: 0}, setChannel: (channel: number) => calls.push(["setChannel", channel]), incrementChannels: (...deltas: number[]) => calls.push(["incrementChannels", ...deltas])};
         rs.spyOn(appStore, "activeFrame", "get").mockReturnValue(frame as unknown as FrameStore);
         rs.spyOn(appStore.channelMapStore, "channelStep", "get").mockReturnValue(channelStep);
         rs.spyOn(appStore.channelMapStore, "totalChannelNum", "get").mockReturnValue(20);
@@ -1160,7 +1160,7 @@ describe("AppStore.requestCubeHistogram", () => {
 
     test("asks only once for a cube histogram that is still being computed", () => {
         const renderConfig = {cubeHistogramProgress: 0, isCubeHistogramRequested: false, markCubeHistogramRequested: rs.fn(() => (renderConfig.isCubeHistogramRequested = true))};
-        const frame = {frameInfo: {fileId: 3, fileInfoExtended: {stokes: 4}}, polarizations: [1, 2, 3, 4], requiredStokes: 0, renderConfig} as any;
+        const frame = {frameInfo: {fileId: 3, fileInfoExtended: {stokes: 4}}, polarizations: [1, 2, 3, 4], chosen: {channel: 0, stokes: 0}, renderConfig} as any;
         rs.spyOn(appStore, "getFrame").mockReturnValue(frame);
         const request = rs.spyOn(appStore.regionAnalyses, "requestCubeHistogram").mockImplementation(() => {});
 
@@ -1184,9 +1184,8 @@ describe("AppStore.handleFrameStream", () => {
             frameInfo: {fileId: 7},
             filename: "a.fits",
             requested: {channel: 3, stokes: 0},
-            requiredChannel: 32,
-            requiredStokes: 0,
-            setChannels: rs.fn((channel: number, stokes: number) => Object.assign(frame, {requiredChannel: channel, requiredStokes: stokes})),
+            chosen: {channel: 32, stokes: 0},
+            setChannels: rs.fn((channel: number, stokes: number) => Object.assign(frame, {chosen: {channel, stokes}})),
             show: rs.fn(({channel, stokes}: {channel: number; stokes: number}) => Object.assign(frame, {requested: {channel, stokes}})),
             ...properties
         };
@@ -1238,7 +1237,7 @@ describe("AppStore.handleFrameStream", () => {
         arrive(planes, animationRequest - 1);
         expect(frames.map(({requested}) => requested.channel)).toEqual([3, 3]);
         arrive(planes, animationRequest);
-        expect(frames.map(({requested, requiredChannel}) => [requested.channel, requiredChannel])).toEqual([
+        expect(frames.map(({requested, chosen}) => [requested.channel, chosen.channel])).toEqual([
             [40, 40],
             [41, 41]
         ]);
@@ -1784,8 +1783,7 @@ describe("AppStore after a reconnect", () => {
         Object.assign(Object.create(FrameStore.prototype), {
             frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", generated: false, fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}},
             requested: {channel: 1, stokes: 0},
-            requiredChannel: 4,
-            requiredStokes: 0,
+            chosen: {channel: 4, stokes: 0},
             contourConfig: {isEnabled: false},
             vectorOverlayConfig: {isEnabled: false},
             applyContours: rs.fn(),
@@ -2033,13 +2031,13 @@ describe("AppStore after a reconnect", () => {
         const frame = createFrame(0);
         openImages(frame);
         setStatus(ConnectionStatus.ACTIVE);
-        runInAction(() => (frame.requiredChannel = 2));
+        runInAction(() => (frame.chosen = {...frame.chosen, channel: 2}));
         appStore.planeRequests.sendNow([frame]);
         expect(requestTiles).toHaveBeenCalledTimes(1);
 
         setStatus(ConnectionStatus.CLOSED);
         expect(appStore.isImageAvailable(frame)).toBe(false);
-        runInAction(() => (frame.requiredChannel = 3));
+        runInAction(() => (frame.chosen = {...frame.chosen, channel: 3}));
         appStore.planeRequests.sendNow([frame]);
         expect(requestTiles).toHaveBeenCalledTimes(1);
         // The restored image takes the last channel.

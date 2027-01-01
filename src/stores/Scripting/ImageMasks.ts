@@ -26,7 +26,7 @@ function stateOf(frame: FrameStore, {stokes, min, max, isInsideHidden}: ImageMas
 /** Returns the number of a polarization in the messages, or that of the shown one. */
 function stokesOf(frame: FrameStore, polarization: number | null | undefined): number {
     if (polarization === undefined || polarization === null) {
-        return frame.requiredStokes;
+        return frame.chosen.stokes;
     }
     const index = frame.polarizations.indexOf(polarization);
     if (index < 0) {

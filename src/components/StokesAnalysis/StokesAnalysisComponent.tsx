@@ -215,7 +215,7 @@ export class StokesAnalysisComponent extends React.Component<WidgetProps> {
         if (!frame || !frame.channelValues) {
             return null;
         }
-        const channel = frame.requiredChannel;
+        const channel = frame.chosen.channel;
         if (channel < 0 || channel >= frame.channelValues.length) {
             return null;
         }

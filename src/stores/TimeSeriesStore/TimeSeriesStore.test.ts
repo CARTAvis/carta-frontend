@@ -41,12 +41,12 @@ const MakeTimeCube = (id: number, start: number | undefined, {length = 3, isChan
         get spectralGroup(): unknown[] {
             return [frame];
         },
-        requiredChannel: 0,
+        chosen: {channel: 0, stokes: 0},
         isChosenPlaneShown: true,
         timeAxis: {axis: 4, isChannelAxis, unit, times: Array.from({length}, (_, i) => ({value: hasValues ? i * 0.1 * 3 : undefined, mjdUtc: start === undefined ? undefined : start + i}))},
         requiredTimeIndex: 0
     };
-    frame.setChannel.mockImplementation((channel: number) => (frame.requiredTimeIndex = frame.requiredChannel = channel));
+    frame.setChannel.mockImplementation((channel: number) => (frame.requiredTimeIndex = frame.chosen = {...frame.chosen, channel: channel}));
     return frame;
 };
 

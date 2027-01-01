@@ -174,7 +174,7 @@ export class PvPreviews {
             previewRegionId: settings.previewRegionId,
             xyRebin: settings.xyRebin,
             zRebin: settings.zRebin,
-            plane: {channel: frame.requiredChannel, stokes}
+            plane: {channel: frame.chosen.channel, stokes}
         };
         const isShown = await generator.startPreview(frame, request, generatorId, err => (failure = err));
         if (!isShown) {

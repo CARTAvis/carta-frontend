@@ -184,7 +184,7 @@ export class OverlayJob<T> extends ScriptingJob {
         job.disposers.push(
             watchImage(appStore, frame, (reason, message) => job.fail(reason, message)),
             reaction(
-                () => [frame.requiredChannel, frame.requiredStokes],
+                () => [frame.chosen.channel, frame.chosen.stokes],
                 () => job.fail("channel_changed", "the image was set to another channel or polarization"),
                 {equals: comparer.structural}
             ),
@@ -293,7 +293,7 @@ export function startContours(id: number, appStore: AppStore, fileId: number, se
     }
     checkStyle(settings);
     const levels = [...new Set(given)];
-    const channel = frame.requiredChannel;
+    const channel = frame.chosen.channel;
     runInAction(() => {
         sendChannel(appStore, frame);
         config.setContourConfiguration([...levels], smoothingMode, smoothingFactor);
@@ -371,7 +371,7 @@ export function startVectorOverlay(id: number, appStore: AppStore, fileId: numbe
         throw invalid("The threshold is for Stokes I or for the linear polarization", "settings.thresholdOption");
     }
     checkStyle(settings);
-    const channel = frame.requiredChannel;
+    const channel = frame.chosen.channel;
     runInAction(() => {
         sendChannel(appStore, frame);
         config.setVectorOverlayConfiguration(angularSource, intensitySource, pixelAveraging, isFractionalIntensity, isThresholdEnabled, threshold, isDebiasing, qError, uError, thresholdOption);

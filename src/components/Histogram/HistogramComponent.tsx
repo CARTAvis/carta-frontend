@@ -147,7 +147,7 @@ export class HistogramComponent extends React.Component<WidgetProps> {
         const profilerInfo: string[] = [];
         // The histogram can be slower than the image, such as during an animation.
         const channel = this.shownHistogram?.channel;
-        if (channel !== undefined && channel !== this.widgetStore.effectiveFrame?.requiredChannel) {
+        if (channel !== undefined && channel !== this.widgetStore.effectiveFrame?.chosen.channel) {
             profilerInfo.push(`Channel ${channel}`);
         }
         if (this.plotData) {

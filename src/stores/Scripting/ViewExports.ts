@@ -181,7 +181,7 @@ export class ViewExports {
     /** What the view shows: the image, the channel and the polarization */
     private shownPlane(): unknown[] {
         const {activeImage, activeFrame} = this.appStore;
-        return [activeImage?.store, activeFrame?.requiredChannel, activeFrame?.requiredStokes];
+        return [activeImage?.store, activeFrame?.chosen.channel, activeFrame?.chosen.stokes];
     }
 
     private show(frame: FrameStore, channel: number | undefined, restores: (() => void)[]) {
@@ -196,11 +196,11 @@ export class ViewExports {
                 }
             });
         }
-        const channelBefore = frame.requiredChannel;
+        const channelBefore = frame.chosen.channel;
         if (channel !== undefined && channel !== channelBefore) {
             frame.setChannel(channel);
             restores.push(() => {
-                if (appStore.frames.includes(frame) && frame.requiredChannel === channel) {
+                if (appStore.frames.includes(frame) && frame.chosen.channel === channel) {
                     frame.setChannel(channelBefore);
                 }
             });

@@ -14,11 +14,10 @@ describe("the export of the view for scripts", () => {
                     frameInfo: {fileId},
                     id: fileId,
                     numChannels: 5,
-                    requiredChannel: 2,
-                    requiredStokes: 0,
+                    chosen: {channel: 2, stokes: 0},
                     requestedChannel: 2,
                     get isPlaneDue(): boolean {
-                        return this.requiredChannel !== this.requestedChannel;
+                        return this.chosen.channel !== this.requestedChannel;
                     },
                     get spectralGroup(): any[] {
                         return [this];
@@ -34,7 +33,7 @@ describe("the export of the view for scripts", () => {
                         return appStore.fullViewHeight - 100;
                     },
                     setChannel(channel: number) {
-                        runInAction(() => (this.requiredChannel = channel));
+                        runInAction(() => (this.chosen = {...this.chosen, channel: channel}));
                     },
                     setZoom(zoom: number) {
                         this.effectiveZoomLevel = {x: zoom, y: zoom};
@@ -69,7 +68,7 @@ describe("the export of the view for scripts", () => {
                 backendService: {connectionStatus: ConnectionStatus.ACTIVE},
                 isLoadingWorkspace: false,
                 isImageAvailable: () => true,
-                planeRequests: {sendNow: (frames: any[]) => drawn.requested.push(...frames.map(({id, requiredChannel}) => [id, requiredChannel]))},
+                planeRequests: {sendNow: (frames: any[]) => drawn.requested.push(...frames.map(({id, chosen}) => [id, chosen.channel]))},
                 setIsExportingImage(isExporting: boolean) {
                     this.isExportingImage = isExporting;
                 },
@@ -106,7 +105,7 @@ describe("the export of the view for scripts", () => {
         });
         const stateOf = () => ({
             active: appStore.activeFrame.id,
-            channels: [first.requiredChannel, second.requiredChannel],
+            channels: [first.chosen.channel, second.chosen.channel],
             size: [appStore.fullViewWidth, appStore.fullViewHeight],
             zooms: [first, second].map(({effectiveZoomLevel: {x, y}}) => [x, y]),
             ratio: appStore.imageRatio,

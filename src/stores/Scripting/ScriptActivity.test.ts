@@ -21,8 +21,7 @@ describe("the changes of a session, and what scripts add to it", () => {
                 center: {x: 0, y: 0},
                 hasSquarePixels: true,
                 isValidWcs: false,
-                requiredChannel: 0,
-                requiredStokes: 0,
+                chosen: {channel: 0, stokes: 0},
                 renderConfig: observable({colorMap: "inferno", isInverted: false, scaling: 0, selectedPercentileVal: 99.9, bias: 0, contrast: 1}),
                 spectralType: "FREQ",
                 spectralUnit: "GHz",
@@ -86,10 +85,10 @@ describe("the changes of a session, and what scripts add to it", () => {
 
     test("list who changed what, from the first request on", async () => {
         const {store, first, script, user} = createSession();
-        user(() => (first.requiredChannel = 1));
+        user(() => (first.chosen = {...first.chosen, channel: 1}));
         await store.activity.run("getState", () => {});
         expect(await store.getChanges()).toEqual({latest: 0, isIncomplete: false, changes: []});
-        user(() => (first.requiredChannel = 5));
+        user(() => (first.chosen = {...first.chosen, channel: 5}));
         await script(action(() => (first.renderConfig.colorMap = "viridis")));
         const {latest, changes} = await store.getChanges();
         expect(changes).toMatchObject([
@@ -126,12 +125,12 @@ describe("the changes of a session, and what scripts add to it", () => {
         const {store, first, user} = createSession();
         let answer = () => {};
         const request = store.activity.run("setSomething", () => new Promise<void>(resolve => (answer = resolve)));
-        user(() => (first.requiredChannel = 2));
+        user(() => (first.chosen = {...first.chosen, channel: 2}));
         answer();
         await request;
         // A request that only reads or waits does not hide the user.
         const reading = store.activity.run("waitForDrawn", () => new Promise<void>(resolve => (answer = resolve)));
-        user(() => (first.requiredStokes = 1));
+        user(() => (first.chosen = {...first.chosen, stokes: 1}));
         answer();
         await reading;
         expect((await store.getChanges()).changes.map(change => [change.event, change.source])).toEqual([
@@ -144,8 +143,8 @@ describe("the changes of a session, and what scripts add to it", () => {
         const {store, first, user} = createSession();
         await store.activity.run("getState", () => {});
         const waiting = store.getChanges(0, {source: "user", waitMs: 5000});
-        user(() => (first.requiredChannel = 7));
-        user(() => (first.requiredChannel = 8));
+        user(() => (first.chosen = {...first.chosen, channel: 7}));
+        user(() => (first.chosen = {...first.chosen, channel: 8}));
         expect((await waiting).changes).toMatchObject([{details: {channel: 8}}]);
         const start = Date.now();
         expect((await store.getChanges(2, {waitMs: 60})).changes).toEqual([]);
@@ -158,7 +157,7 @@ describe("the changes of a session, and what scripts add to it", () => {
         const {store, appStore, first, user} = createSession();
         await store.activity.run("getState", () => {});
         user(() => (appStore.isLoadingWorkspace = true));
-        user(() => (first.requiredChannel = 3));
+        user(() => (first.chosen = {...first.chosen, channel: 3}));
         user(() => appStore.frames.push(createFrame(8)));
         user(() => Object.assign(appStore, {activeWorkspace: {name: "figure"}, isLoadingWorkspace: false}));
         expect((await store.getChanges()).changes).toMatchObject([{event: "workspaceLoaded", details: {name: "figure"}}]);

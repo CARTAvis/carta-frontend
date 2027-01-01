@@ -82,11 +82,11 @@ describe("AnimatorComponent", () => {
 
     test.each([7, 10])("preserves a later panel selection of channel %i", channel => {
         const frame = {
-            requiredChannel: 0,
+            chosen: {channel: 0, stokes: 0},
             channelSelectionToken: {},
             frameInfo: {fileInfoExtended: {depth: 100}},
             setChannel: rs.fn((selectedChannel: number) => {
-                frame.requiredChannel = selectedChannel;
+                frame.chosen = {...frame.chosen, channel: selectedChannel};
                 frame.channelSelectionToken = {};
             })
         };
@@ -98,7 +98,7 @@ describe("AnimatorComponent", () => {
 
         rs.advanceTimersByTime(50);
 
-        expect(frame.requiredChannel).toBe(channel);
+        expect(frame.chosen.channel).toBe(channel);
         expect(frame.setChannel).toHaveBeenCalledTimes(2);
         component.componentWillUnmount();
     });
@@ -123,8 +123,7 @@ describe("AnimatorComponent", () => {
         let selectedChannel = 5;
         const frame = {
             frameInfo: {fileInfoExtended: {depth: 100, stokes: 1}},
-            requiredChannel: 5,
-            requiredStokes: 0,
+            chosen: {channel: 5, stokes: 0},
             polarizations: [0],
             setChannel: rs.fn((channel: number) => {
                 selectedChannel = channel;
@@ -170,7 +169,7 @@ describe("AnimatorComponent", () => {
             axisPlaces: {axes: new Map()},
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 4}},
             polarizations: [1, 2, 3, 4, 13, 14],
-            requiredStokes: 14,
+            chosen: {channel: 0, stokes: 14},
             requiredPolarizationIndex: 5,
             setStokesByIndex: rs.fn()
         };

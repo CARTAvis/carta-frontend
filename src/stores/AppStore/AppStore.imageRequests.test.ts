@@ -29,6 +29,7 @@ describe("AppStore requests that make moment and PV images", () => {
                 : undefined,
         momentImages: [],
         pvImages: [],
+        chosen: {channel: 0, stokes: 0},
         axisPlaces: new AxisPlaces(() => undefined),
         removeMomentImage: rs.fn(),
         removePvImage: rs.fn(),
@@ -148,8 +149,8 @@ describe("AppStore requests that make moment and PV images", () => {
 
     describe("record the plane of the source", () => {
         /** A source on channel 2 and Stokes 1, which shows channel 0 and Stokes 0 once the request is sent. */
-        const movingSource = () => Object.assign({}, frame, {requiredChannel: 2, requiredStokes: 1, addMomentImage: rs.fn(), addPvImage: rs.fn(), resetFitting: rs.fn(), addFittingModelImage: rs.fn()}) as unknown as FrameStore;
-        const showFirstPlane = (source: FrameStore) => Object.assign(source, {requiredChannel: 0, requiredStokes: 0});
+        const movingSource = () => Object.assign({}, frame, {chosen: {channel: 2, stokes: 1}, addMomentImage: rs.fn(), addPvImage: rs.fn(), resetFitting: rs.fn(), addFittingModelImage: rs.fn()}) as unknown as FrameStore;
+        const showFirstPlane = (source: FrameStore) => Object.assign(source, {chosen: {channel: 0, stokes: 0}});
 
         test.each([
             ["moment", undefined, {channel: 2, stokes: 1}],

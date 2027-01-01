@@ -350,7 +350,7 @@ describe("the messages that make images", () => {
         owner: {frameInfo: {fileId: 2}} as unknown as FrameStore
     };
     const sentRegion = {regionType: CARTA.RegionType.LINE, controlPoints: region.shape.controlPoints, rotationDegrees: 45, referenceFileId: 2};
-    const frame = {frameInfo: {fileId: 5, fileInfoExtended: {stokes: 3}}, requiredChannel: 7, requiredStokes: 2} as unknown as FrameStore;
+    const frame = {frameInfo: {fileId: 5, fileInfoExtended: {stokes: 3}}, chosen: {channel: 7, stokes: 2}} as unknown as FrameStore;
     const counter = (next: number) => () => next++;
     const moment = {
         fileId: 5,

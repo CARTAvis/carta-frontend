@@ -79,8 +79,7 @@ function createSession() {
             hasStokes: true,
             polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
             requiredPolarization: Polarizations.I,
-            requiredChannel: 2,
-            requiredStokes: 0,
+            chosen: {channel: 2, stokes: 0},
             requiredUnit: "Jy/beam",
             numChannels: 4,
             headerUnit: "Jy/beam",
@@ -252,7 +251,7 @@ describe("ScriptingStore", () => {
             expect(JSON.parse(JSON.stringify(done))).toEqual(done);
             // The widgets and the image stay as they are.
             expect(appStore.regionStats.size).toBe(0);
-            expect(frame.requiredChannel).toBe(2);
+            expect(frame.chosen.channel).toBe(2);
         });
 
         test("take the quantiles too when the script asks for them", async () => {
@@ -359,7 +358,7 @@ describe("ScriptingStore", () => {
             const {store, regions, frame, answer} = createSession();
             const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
             regions.delete(CLOSED_REGION);
-            runInAction(() => (frame.requiredChannel = 0));
+            runInAction(() => (frame.chosen = {...frame.chosen, channel: 0}));
             answer(1, {statistics: STATISTICS});
             await settle();
             expect(store.getJob(id)).toMatchObject({status: "done", result: {channel: 2}});

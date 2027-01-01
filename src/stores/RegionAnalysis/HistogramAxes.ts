@@ -135,7 +135,7 @@ export class HistogramAxes {
             onStart(cancel);
             return (await result).result as T;
         };
-        for (const channel of new Set([middle, frame.requiredChannel])) {
+        for (const channel of new Set([middle, frame.chosen.channel])) {
             const quantiles = await get<QuantileValues>("quantiles", channel);
             const settings = getAsinhSettings(quantiles, await get<BasicValues>("statistics", channel));
             if (settings) {

@@ -181,7 +181,7 @@ export class OverlayComponent extends React.Component<OverlayComponentProps> {
         const offsetWcs = frame.wcsInfoOffset;
 
         if (frame.isSwappedZ) {
-            const requiredChannel = frame.requiredChannel;
+            void frame.chosen.channel;
         }
         /* eslint-enable @typescript-eslint/no-unused-vars */
         // Trigger switching AST overlay axis for PV image and swapped Z

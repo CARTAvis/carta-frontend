@@ -63,7 +63,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
             return undefined;
         }
         const {histogramAxes} = appStore.regionAnalyses;
-        const stokes = frame.requiredStokes;
+        const stokes = frame.chosen.stokes;
         const axis = histogramAxes.find(frame, stokes);
         if (!axis) {
             return undefined;
@@ -355,7 +355,7 @@ export class RenderConfigComponent extends React.Component<WidgetProps> {
         }
 
         const ends = getHistogramEnds(logPlot?.histogram ?? histogram, {min: linePlotProps.xMin, max: linePlotProps.xMax}, axisX);
-        const setSelectedRange = appStore.maskEditor.receiverOf(frame, frame.requiredStokes, ends);
+        const setSelectedRange = appStore.maskEditor.receiverOf(frame, frame.chosen.stokes, ends);
         if (setSelectedRange) {
             Object.assign(linePlotProps, {selectingMode: LinePlotSelectingMode.HORIZONTAL, setSelectedRange, graphClicked: undefined, graphRightClicked: undefined});
         }

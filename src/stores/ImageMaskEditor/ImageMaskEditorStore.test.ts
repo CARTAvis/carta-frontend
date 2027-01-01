@@ -11,14 +11,14 @@ function createFrame(fileId: number) {
     return makeAutoObservable(
         {
             frameInfo: {fileId},
-            requiredStokes: 0,
+            chosen: {channel: 0, stokes: 0},
             stokesNumbers: [0, 1, 14],
             masks: [] as readonly ImageMask[],
             maskOf(stokes: number) {
                 return this.masks.find(mask => mask.stokes === stokes);
             },
             setStokesByIndex(index: number) {
-                this.requiredStokes = this.stokesNumbers[index];
+                this.chosen = {...this.chosen, stokes: this.stokesNumbers[index]};
             }
         },
         {maskOf: false}
@@ -60,7 +60,7 @@ describe("ImageMaskEditorStore", () => {
         expect([editor.min, editor.isInsideHidden, editor.problem]).toEqual(["", false, "Enter at least one limit"]);
         runInAction(() => (session.activeFrame = frames[1]));
         expect(editor.min).toBe("");
-        runInAction(() => (frames[1].requiredStokes = 1));
+        runInAction(() => (frames[1].chosen = {...frames[1].chosen, stokes: 1}));
         expect([editor.min, editor.max, editor.isInsideHidden, editor.hasChanged]).toEqual(["0.5", "", true, false]);
     });
 
@@ -105,7 +105,7 @@ describe("ImageMaskEditorStore", () => {
         editor.toggleSelecting();
         // Render Configuration shows this histogram now.
         expect(selectDockedWidgetTab).toHaveBeenCalledWith("render-config");
-        expect([session.activeFrame, frames[1].requiredStokes]).toEqual([frames[1], 14]);
+        expect([session.activeFrame, frames[1].chosen.stokes]).toEqual([frames[1], 14]);
         expect(editor.receiverOf(store(frames[0]), 14, ends)).toBeUndefined();
         expect(editor.receiverOf(store(frames[1]), 0, ends)).toBeUndefined();
 

@@ -102,7 +102,7 @@ export function stokesChoiceOf(frame: FrameStore, name?: string | null): StokesC
         // An axis with one Stokes parameter still names it.
         const polarization = frame.hasStokes ? frame.requiredPolarization : frame.polarizations[0];
         const shownName = nameOf(polarization);
-        return {name: shownName ?? null, stokes: frame.requiredStokes, polarization: shownName ? polarization : undefined};
+        return {name: shownName ?? null, stokes: frame.chosen.stokes, polarization: shownName ? polarization : undefined};
     }
     const index = frame.polarizations.findIndex(polarization => nameOf(polarization) === name);
     if (index === -1) {
@@ -239,7 +239,7 @@ export function analysisRegionOf(
 /** @throws A `ScriptingError` when the image does not have the channel. */
 export function channelOf(frame: FrameStore, channel: number | null | undefined): number {
     if (channel === undefined || channel === null) {
-        return frame.requiredChannel;
+        return frame.chosen.channel;
     }
     const last = Math.max(frame.numChannels, 1) - 1;
     if (!Number.isInteger(channel) || channel < 0 || channel > last) {
