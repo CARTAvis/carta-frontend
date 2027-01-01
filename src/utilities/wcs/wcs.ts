@@ -240,20 +240,21 @@ export function getReferencePixel(frame: FrameStore): Point2D {
  * Calculates the pixel sizes (in arcseconds per pixel) along the rendered X and Y axes by
  * measuring WCS geodesic distances around the reference pixel (CRPIX).
  *
- * @param frame - The `FrameStore` providing WCS transform (`frame.wcsInfo`) and FITS headers
+ * @param frame - The `FrameStore` providing the FITS headers
  * @param rounding - Optional number of decimal places to round the pixel size in arcseconds.
  *                   If omitted, raw (unrounded) arcsecond values are returned.
+ * @param wcsInfo - The WCS transform to measure with. The default, `frame.wcsInfo`, gives no angles while image coordinates are shown.
  * @returns An object with `{ x, y }` pixel sizes in arcseconds; `NaN` values if they cannot be determined
  */
-export function getPixelSizes(frame: FrameStore, rounding?: number): {x: number; y: number} {
+export function getPixelSizes(frame: FrameStore, rounding?: number, wcsInfo: AST.FrameSet = frame?.wcsInfo): {x: number; y: number} {
     const crpixX = frame?.frameInfo?.fileInfoExtended?.headerEntries.find(entry => entry.name === `CRPIX${frame.dirXNumber}`);
     const crpixY = frame?.frameInfo?.fileInfoExtended?.headerEntries.find(entry => entry.name === `CRPIX${frame.dirYNumber}`);
 
     if (crpixX && crpixY) {
         const crpixXVal = getHeaderNumericValue(crpixX);
         const crpixYVal = getHeaderNumericValue(crpixY);
-        const xPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, crpixXVal - 0.5, crpixYVal, crpixXVal + 0.5, crpixYVal);
-        const yPixelSizeArcsec = AST.geodesicDistance(frame.wcsInfo, crpixXVal, crpixYVal - 0.5, crpixXVal, crpixYVal + 0.5);
+        const xPixelSizeArcsec = AST.geodesicDistance(wcsInfo, crpixXVal - 0.5, crpixYVal, crpixXVal + 0.5, crpixYVal);
+        const yPixelSizeArcsec = AST.geodesicDistance(wcsInfo, crpixXVal, crpixYVal - 0.5, crpixXVal, crpixYVal + 0.5);
 
         if (!isFinite(xPixelSizeArcsec) || !isFinite(yPixelSizeArcsec)) {
             return {x: NaN, y: NaN};

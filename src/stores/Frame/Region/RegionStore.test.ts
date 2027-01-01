@@ -497,6 +497,39 @@ describe("annotations outside the sky", () => {
         expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
     });
 
+    test("the arrows of a compass keep their length when the image shows image coordinates", () => {
+        // `frame.wcsInfo` gives pixels then, where 1 pixel is 1 radian. `wcsInfo` always gives the sky.
+        const shownWcsInfo = 2;
+        const headerEntries = [
+            {name: "CRPIX1", value: "1"},
+            {name: "CRPIX2", value: "1"}
+        ];
+        const imageFrame = MakeFrame({...frame, dirXNumber: 1, dirYNumber: 2, wcsInfo: shownWcsInfo, frameInfo: {fileInfoExtended: {headerEntries}}});
+        const geodesicDistance = (AST.geodesicDistance as Mock).getMockImplementation();
+        (AST.geodesicDistance as Mock).mockImplementation((transform: unknown) => (transform === shownWcsInfo ? (180 / Math.PI) * 3600 : 1));
+        (AST.getAxisPointArray as Mock).mockClear();
+        try {
+            new CompassAnnotationStore(
+                BACKEND_SERVICE as any,
+                1,
+                imageFrame,
+                [
+                    {x: 1, y: 2},
+                    {x: 5, y: 5}
+                ],
+                CARTA.RegionType.ANNCOMPASS,
+                1
+            ).getCompassApproximation(wcsInfo);
+
+            // 40 pixels of 1 arcsec, in radians
+            const distances = (AST.getAxisPointArray as Mock).mock.calls.map(call => call[5]);
+            expect(distances).toHaveLength(2);
+            distances.forEach(distance => expect(distance).toBeCloseTo((40 / 3600) * (Math.PI / 180), 12));
+        } finally {
+            (AST.geodesicDistance as Mock).mockImplementation(geodesicDistance as any);
+        }
+    });
+
     test("filters AST bad points out of getRegionApproximation", () => {
         mockTransformForApproximation();
         const ellipse = MakeRegion(CARTA.RegionType.ELLIPSE, [
