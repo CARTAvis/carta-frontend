@@ -1856,13 +1856,13 @@ describe("AppStore after a reconnect", () => {
                 ...properties
             });
         let setImageMask: MockInstance<typeof backendService.setImageMask>;
-        let forgetTiles: MockInstance;
+        let changeMask: MockInstance;
 
         beforeEach(() => {
             setStatus(ConnectionStatus.ACTIVE);
             setImageMask = rs.spyOn(backendService, "setImageMask").mockResolvedValue({outcome: {}});
-            forgetTiles = rs.spyOn(tileService, "forgetTiles").mockImplementation(() => {});
-            rs.spyOn(appStore.regionAnalyses, "forgetPixelResults").mockImplementation(() => {});
+            changeMask = rs.spyOn(tileService, "changeMask").mockImplementation(() => {});
+            rs.spyOn(appStore.regionAnalyses, "changePixels").mockImplementation(() => {});
         });
 
         test.each([true, false])("an image forgets what it has, and asks for its tiles again. Its plane is shown: %s", async isPlaneShown => {
@@ -1879,8 +1879,8 @@ describe("AppStore after a reconnect", () => {
             expect(setImageMask).toHaveBeenCalledWith(0, [{stokes: {index: 0}, min: 0.5, isInsideHidden: false}]);
             expect(frame.backendPixels.masks).toEqual([mask]);
             // What was asked for after the mask still comes.
-            expect(forgetTiles).toHaveBeenCalledWith(0, 7);
-            expect(appStore.regionAnalyses.forgetPixelResults).toHaveBeenCalledWith(frame);
+            expect(changeMask).toHaveBeenCalledWith(frame, 7);
+            expect(appStore.regionAnalyses.changePixels).toHaveBeenCalledWith(frame);
             expect(frame.contourStores.get(1)?.expectNew).toHaveBeenCalled();
             // The backend sends the histogram of the shown plane by itself.
             expect(requestTiles.mock.calls.map(([, , isNewPlane]) => !!isNewPlane)).toEqual([!isPlaneShown]);
@@ -1893,7 +1893,7 @@ describe("AppStore after a reconnect", () => {
             const applied = appStore.applyMasks(frame, [mask]);
             expect([frame.isMasked, frame.chosen.pixels.masks, frame.backendPixels.masks]).toEqual([true, [mask], []]);
             await expect(applied).rejects.toThrow("no memory");
-            expect([frame.isMasked, frame.chosen.pixels.masks, forgetTiles.mock.calls]).toEqual([false, [], []]);
+            expect([frame.isMasked, frame.chosen.pixels.masks, changeMask.mock.calls]).toEqual([false, [], []]);
         });
 
         test("two changes at the same time come one after the other, and keep each other", async () => {
@@ -1942,7 +1942,7 @@ describe("AppStore after a reconnect", () => {
             const send = async () => sent.push("moment");
             await appStore.sendWith(frame, {masks: []}, send);
             expect(sent).toEqual([[], "moment", [0.5]]);
-            expect(forgetTiles).toHaveBeenCalledTimes(1);
+            expect(changeMask).toHaveBeenCalledTimes(1);
 
             sent.length = 0;
             await appStore.sendWith(frame, {masks: [{...mask}]}, send);
@@ -1962,13 +1962,13 @@ describe("AppStore after a reconnect", () => {
                 },
                 description
             );
-        let forgetTiles: MockInstance;
+        let changeMask: MockInstance;
         let setAxisPositions: MockInstance<typeof backendService.setAxisPositions>;
 
         beforeEach(() => {
             setStatus(ConnectionStatus.ACTIVE);
-            forgetTiles = rs.spyOn(tileService, "forgetTiles").mockImplementation(() => {});
-            rs.spyOn(appStore.regionAnalyses, "forgetPixelResults").mockImplementation(() => {});
+            changeMask = rs.spyOn(tileService, "changeMask").mockImplementation(() => {});
+            rs.spyOn(appStore.regionAnalyses, "changePixels").mockImplementation(() => {});
             setAxisPositions = rs.spyOn(backendService, "setAxisPositions").mockResolvedValue({beamTable: [{majorAxis: 2}]});
         });
 
@@ -1982,8 +1982,8 @@ describe("AppStore after a reconnect", () => {
             expect(setAxisPositions.mock.calls).toEqual([[0, [{axis: 3, index: 2}]]]);
             expect(frame.frameInfo.beamTable).toEqual([{majorAxis: 2}]);
             expect(frame.contourStores.get(1)?.expectNew).toHaveBeenCalledTimes(1);
-            expect(appStore.regionAnalyses.forgetPixelResults).toHaveBeenCalledWith(frame);
-            expect(forgetTiles).not.toHaveBeenCalled();
+            expect(appStore.regionAnalyses.changePixels).toHaveBeenCalledWith(frame);
+            expect(changeMask).not.toHaveBeenCalled();
             expect(requestTiles.mock.calls.map(([image, , isNewPlane]) => [Array.from(image.backendPixels.axisPositions), isNewPlane])).toEqual([[[[3, 2]], true]]);
         });
 
@@ -2017,7 +2017,7 @@ describe("AppStore after a reconnect", () => {
             });
             await appStore.sendWith(frame, {axisPositions: new Map([[3, 1]])}, async () => sent.push("moment"));
             expect(sent).toEqual([[1], "moment", [0]]);
-            expect(forgetTiles).toHaveBeenCalledTimes(1);
+            expect(changeMask).toHaveBeenCalledTimes(1);
         });
 
         test("a place that was chosen while the image was opened again is sent when it is there", () => {

@@ -7,6 +7,7 @@ import ZFPWorker from "zfp_wrapper";
 import {type Point2D, TileCoordinate} from "models";
 import {BackendService, TileWebGLService} from "services";
 import {type FrameStore, PREVIEW_NO_VALUE} from "stores";
+import type {Pixels} from "stores/Frame";
 import {stokesSelectionOf} from "stores/ImageGeneration/ImageSelections";
 import {clamp, copyToFP32Texture, createFP32Texture, GL2} from "utilities";
 
@@ -120,19 +121,19 @@ export class TileService {
 
     private readonly backendService: BackendService;
     private readonly cacheMapCompressedTiles: Map<number, LRUCache<bigint, CompressedTile>>;
-    /** The tiles that the backend still owes, by plane. */
+    /** The tiles that the backend still owes, by plane. They are all of the pixels that it has now. */
     private readonly owedTiles = new Map<string, Map<number, OwedTile>>();
     /** The tiles that a worker has, by plane. */
     private readonly decompressingTiles = new Map<string, Map<number, DecompressingTile>>();
     /** The planes that the backend could read, because some of their pixels came. */
     private readonly readablePlanes = new Set<string>();
-    /** The first tile given to a worker after the pixels of an image were forgotten. The worker returns only some fields of its message. */
+    /** The first tile given to a worker after an image got other pixels. The worker returns only some fields of its message. */
     private readonly firstValidDecompressions = new Map<number, number>();
     /** How often a tile could not be decompressed. */
     private readonly failedTiles = new Map<bigint, number>();
     private readonly images = new Map<number, ImageView>();
-    /** The places of the images on their other axes, such as time, by file ID. Every pixel that comes from the backend is of these. */
-    private readonly places = new Map<number, string>();
+    /** What the backend has of the images, by file ID. Every pixel that comes from it is of these. */
+    private readonly pixels = new Map<number, Pixels>();
     /** Contours and vectors of planes that their images do not show yet, by file ID */
     private readonly heldUntilShown = new Map<number, {planeKey: string; show: () => void}[]>();
     /** The views of the channel map, by file ID. */
@@ -291,21 +292,19 @@ export class TileService {
         }
     }
 
-    /** The key of a plane at the place that its image has now. The tiles of other places keep their own keys. */
+    /** The key of a plane with its pixels. The tiles of other masks and places stay in the caches, up to their limits, under their own keys. */
     private keyOf(plane: PlaneOfImage): string {
-        const place = this.places.get(plane.fileId);
-        return place ? `${planeKeyOf(plane)}_${place}` : planeKeyOf(plane);
+        return `${planeKeyOf(plane)}_${(plane.pixels ?? this.pixels.get(plane.fileId))?.tag}`;
     }
 
     /**
-     * Follows the image to another place, such as another time. The tiles that are here stay in the caches for when it comes back.
-     * @returns whether the image has moved since the last request. Its plane is another one then.
+     * Follows the image to other pixels, such as those of another time.
+     * @returns whether the image has others than at the last request. Its plane is another one then.
      */
-    private followPlace({frameInfo: {fileId}, backendPixels}: FrameStore): boolean {
-        const placeKey = Array.from(backendPixels.axisPositions, ([axis, index]) => `${axis}:${index}`).join();
-        const previous = this.places.get(fileId);
-        this.places.set(fileId, placeKey);
-        if (previous === undefined || previous === placeKey) {
+    private followPixels({frameInfo: {fileId}, backendPixels}: FrameStore): boolean {
+        const previous = this.pixels.get(fileId);
+        this.pixels.set(fileId, backendPixels);
+        if (previous === undefined || previous === backendPixels) {
             return false;
         }
         this.forgetOwedTiles(owed => owed.fileId === fileId);
@@ -358,7 +357,7 @@ export class TileService {
         return tiles.filter(tile => {
             const coordinate = tile.encode();
             const cacheKey = TileCoordinate.addPlane(coordinate, planeNumber);
-            const qualities = [this.owedTiles.get(key)?.get(coordinate), this.decompressingTiles.get(key)?.get(coordinate), this.cachedTiles?.peek(cacheKey)].map(known => known?.quality ?? -1);
+            const qualities = [this.owedTiles.get(planeKeyOf(plane))?.get(coordinate), this.decompressingTiles.get(key)?.get(coordinate), this.cachedTiles?.peek(cacheKey)].map(known => known?.quality ?? -1);
             if (tile.layer < 0 || Math.max(...qualities) >= quality || (this.failedTiles.get(cacheKey) ?? 0) > MAX_TILE_RETRIES) {
                 return false;
             }
@@ -372,7 +371,7 @@ export class TileService {
     }
 
     private addOwedTiles(plane: PlaneOfImage, tiles: number[], requestId: number, quality: number) {
-        const key = this.keyOf(plane);
+        const key = planeKeyOf(plane);
         const owed = this.owedTiles.get(key) ?? new Map<number, OwedTile>();
         tiles.forEach(tile => owed.set(tile, {requestId, quality}));
         this.owedTiles.set(key, owed);
@@ -410,7 +409,7 @@ export class TileService {
         const {channel, stokes} = frame.requested;
         const {fileId} = frame.frameInfo;
         const plane = {fileId, channel, stokes};
-        const hasMoved = this.followPlace(frame);
+        const hasMoved = this.followPixels(frame);
         const visibleTiles = tiles.map(tile => tile.encode());
         const known = this.images.get(fileId);
         const shouldSendPlane = isNewPlane || hasMoved || !known?.isPlaneSent;
@@ -486,7 +485,7 @@ export class TileService {
     requestChannelMapTiles(frame: FrameStore, {tiles, focusPoint, quality}: TilesOfView, channels: number[], newLines: {contours: number[]; vectors: number[]} = {contours: [], vectors: []}) {
         const {fileId} = frame.frameInfo;
         const {stokes} = frame.requested;
-        this.followPlace(frame);
+        this.followPixels(frame);
         // The backend opens an image with its first Stokes. A map of another one has to come after the plane, or its tiles are dropped.
         if (!this.hasPlane(fileId)) {
             this.requestTiles(frame, {tiles: [], focusPoint, quality});
@@ -566,15 +565,6 @@ export class TileService {
         }
     }
 
-    /** Forgets the pixels of an image, because its file can be another one now. */
-    forgetPixels(fileId: number) {
-        const image = this.images.get(fileId);
-        if (image) {
-            image.shownPlane = undefined;
-        }
-        this.forgetTiles(fileId);
-    }
-
     /** Whether an image shows the plane that it was sent to last. */
     isPlaneShown(fileId: number): boolean {
         const image = this.images.get(fileId);
@@ -582,23 +572,25 @@ export class TileService {
     }
 
     /**
-     * Forgets the tiles of an image, because it has another mask. The backend has forgotten those that it still owed. The image still shows the same plane.
+     * Takes another mask of an image. The backend has forgotten the tiles that it still owed. The image still shows the same plane, whose
+     * tiles have to be asked for again.
      *
      * @param maskRequestId - The request with the mask. What was asked for after it still comes, and has the mask.
      */
-    forgetTiles(fileId: number, maskRequestId: number = Infinity) {
+    changeMask({frameInfo: {fileId}, backendPixels}: FrameStore, maskRequestId: number) {
         this.forgetOwedTiles((owed, _tile, requestId) => owed.fileId === fileId && requestId < maskRequestId);
-        this.clearCompressedCache(fileId);
-        this.clearGPUCache(fileId);
-        for (const [key, planeNumber] of this.planeNumbers) {
-            if (this.fileOfPlane.get(planeNumber) === fileId) {
-                this.forgetFailures(planeNumber);
-                this.readablePlanes.delete(key);
-            }
-        }
-        this.images.get(fileId)?.failedPlanes.clear();
         this.dropDecompressions(fileId);
+        // This can show a frame that only waited for the old tiles.
         this.frames.update();
+        const isShown = this.isPlaneShown(fileId);
+        this.pixels.set(fileId, backendPixels);
+        const image = this.images.get(fileId);
+        if (image) {
+            const plane = {...image, fileId};
+            image.failedPlanes.clear();
+            this.forgetFailures(this.getPlaneNumber(plane));
+            image.shownPlane = isShown ? this.keyOf(plane) : undefined;
+        }
     }
 
     private forgetFailures(planeNumber: number) {
@@ -640,7 +632,7 @@ export class TileService {
     handleFileClosed(fileId: number) {
         this.channelMaps.delete(fileId);
         this.images.delete(fileId);
-        this.places.delete(fileId);
+        this.pixels.delete(fileId);
         this.heldUntilShown.delete(fileId);
         this.forgetOwedTiles(owed => owed.fileId === fileId);
         this.clearCompressedCache(fileId);
@@ -724,7 +716,7 @@ export class TileService {
                 }
             }
         }
-        this.frames.sync(requestId, message);
+        this.frames.sync(requestId, message, fileId => this.pixels.get(fileId));
     }
 
     /** Keeps a change of the screen until a frame is complete. Returns false if the frame does not exist. */
@@ -761,6 +753,9 @@ export class TileService {
                 const image = this.images.get(plane.fileId);
                 if (!image || plane.failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
                     return true;
+                }
+                if (plane.pixels !== this.pixels.get(plane.fileId)) {
+                    return false;
                 }
                 const isAnimation = frame.requestId === this.backendService.animationRequestId;
                 if (isAnimation) {
@@ -803,7 +798,7 @@ export class TileService {
             return;
         }
         const key = this.keyOf(plane);
-        const owed = this.owedTiles.get(key);
+        const owed = this.owedTiles.get(planeKeyOf(plane));
         const quality = compressionType === CARTA.CompressionType.NONE ? Infinity : (tileMessage.compressionQuality ?? 0);
         this.readablePlanes.add(key);
         for (const tile of tileMessage.tiles ?? []) {

@@ -340,15 +340,6 @@ export class PhotometrySource {
         }
     }
 
-    /** Measures again if it has points of an image whose pixels are others now. */
-    @action forget(frame: FrameStore) {
-        const {wish} = this;
-        if (typeof wish !== "string" && wish.images.some(image => image.frame === frame)) {
-            this.cancel();
-            this.measuredKey = undefined;
-        }
-    }
-
     /** Asks the backend for the points if it was not asked for the same before. A calculation that is not needed any more is stopped. */
     @action update() {
         this.takeFirstPolarization();

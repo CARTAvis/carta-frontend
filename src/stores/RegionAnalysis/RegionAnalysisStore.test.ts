@@ -5,6 +5,7 @@ import {observable, type ObservableMap, runInAction} from "mobx";
 import {AnimationMode, ConnectionStatus, Polarizations, RegionId} from "enums";
 import {TelemetryService} from "services";
 import {type AppStore, type SpatialProfileStore, type SpectralProfileStore} from "stores";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {HistogramWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 
 import {histogramKey, RegionAnalysisStore} from "./RegionAnalysisStore";
@@ -35,21 +36,20 @@ function makeRegion(regionId: number, x: number, settings: object = {}) {
 function makeFrame(fileId: number, regions: ReturnType<typeof makeRegion>[], settings: object = {}) {
     const cursorRegion = makeRegion(RegionId.CURSOR, 1, {regionType: CARTA.RegionType.POINT, controlPoints: [{x: 1, y: 2}], rotation: 0});
     const frame = {
+        id: fileId,
         frameInfo: {fileId, fileInfoExtended: {stokes: 4, depth: 3}},
         filename: `image${fileId}.fits`,
         polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Pangle],
         polarizationInfo: ["Stokes I", "Stokes Q", "Stokes U", "Stokes V", "Pangle"],
         hasStokes: true,
-        chosen: {channel: 0, stokes: 0},
         spatialReference: null as unknown,
         cursorRegion,
-        backendPixels: {tag: 1},
         getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
         setCursorValue: rs.fn(),
         renderConfig: {isUsingCubeHistogram: true, isUsingCubeHistogramContours: false, updateCubeHistogram: rs.fn(), setCubeHistogramProgress: rs.fn(), failCubeHistogram: rs.fn()},
         ...settings
     };
-    return frame;
+    return withPlanes(frame);
 }
 
 /** The numbers of a float64 or float32 list as a message has them */
@@ -131,6 +131,12 @@ describe("RegionAnalysisStore", () => {
             ?.get(regionId)
             ?.get(stokes)
             ?.statistics.find(({statsType}) => statsType === type)?.value;
+    /** The backend has another mask of the image now. */
+    const mask = (min?: number) => {
+        frame.pixelChanges.choose({masks: min === undefined ? [] : [{stokes: 0, min, isInsideHidden: false}]});
+        frame.pixelChanges.confirm(frame.chosen.pixels);
+        store.changePixels(frame as never);
+    };
     const shownProfile = (coordinate: string, type: CARTA.StatsType) => appStore.spectralProfiles.get(1)?.get(5)?.getProfile(coordinate, type);
 
     beforeEach(() => {
@@ -258,16 +264,42 @@ describe("RegionAnalysisStore", () => {
             store.refresh();
             answer(1, {statistics: STATISTICS});
             const {result} = store.calculate({kind: "quantiles", frame: frame as never, channel: 0, stokes: 0});
-            store.forgetPixelResults(frame as never);
-            expect([store.cache.size, cancelled(), sent().length]).toEqual([0, [], 2]);
+            mask(0.5);
+            expect([cancelled(), sent().length]).toEqual([[], 2]);
 
             answer(1, {statistics: {...STATISTICS, sum: 3}});
             expect(shown(StatsType.Sum)).toBe(3);
-            const {size} = store.cache;
             // This one began before the mask.
-            answer(2, {quantiles: {}});
+            answer(2, {quantiles: {median: 7}});
             await result;
-            expect(store.cache.size).toBe(size);
+            const quantiles = {kind: "quantiles", frame: frame as never, channel: 0, stokes: 0} as const;
+            void store.calculate(quantiles);
+            expect(sent()).toHaveLength(3);
+
+            // Without the mask, both are right again.
+            mask();
+            expect(shown(StatsType.Sum)).toBe(8);
+            expect((await store.calculate(quantiles).result).result).toMatchObject({median: 7});
+            expect(sent()).toHaveLength(3);
+        });
+
+        test("is not kept for a mask that the backend refused after the request", async () => {
+            let refuse = (_error: Error) => {};
+            const masks = [{stokes: 0, min: 1, isInsideHidden: false}];
+            const send = () => {
+                frame.pixelChanges.choose({masks});
+                return frame.pixelChanges.send("masks", {isAvailable: () => true, send: () => new Promise((_resolve, reject) => (refuse = reject)), show: () => {}});
+            };
+            const masked = send();
+            const quantiles = {kind: "quantiles", frame: frame as never, channel: 0, stokes: 0} as const;
+            const {result} = store.calculate(quantiles);
+            refuse(new Error("no memory"));
+            await expect(masked).rejects.toThrow("no memory");
+            answer(1, {quantiles: {median: 7}});
+            await result;
+            void send();
+            void store.calculate(quantiles);
+            expect(sent()).toHaveLength(2);
         });
     });
 
@@ -448,8 +480,7 @@ describe("RegionAnalysisStore", () => {
             answer(2, {quantiles: {median: 10}});
             expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([10, 10]);
             // Another mask or another time
-            frame.backendPixels = {tag: 2};
-            store.forgetPixelResults(frame as never);
+            mask(0.5);
             answer(1, {statistics: {...STATISTICS, validPixelCount: 1, sum: 1}});
             expect([shown(StatsType.Mean), shown(StatsType.Median)]).toEqual([1, undefined]);
             answer(2, {quantiles: {median: 1}});
@@ -613,9 +644,26 @@ describe("RegionAnalysisStore", () => {
             stats = want(5, {coordinate: "z", statsTypes: []});
             store.refresh();
             answer(1, {statistics: STATISTICS});
-            store.forgetResults(1);
-            expect(store.cache.size).toBe(0);
-            expect(cancelled()).toEqual([1]);
+            frame.pixelChanges.renewFile();
+            store.changePixels(frame as never);
+            expect(sent()).toHaveLength(2);
+            // This one is of the old file.
+            answer(1, {statistics: {...STATISTICS, sum: 5}});
+            expect(shown(StatsType.Sum)).toBe(8);
+            answer(2, {statistics: {...STATISTICS, sum: 9}});
+            expect(shown(StatsType.Sum)).toBe(9);
+            store.refresh();
+            expect(sent()).toHaveLength(2);
+        });
+
+        test("is not used after the file of the image that the region belongs to has changed", () => {
+            const reference = makeFrame(9, [region]);
+            frame.spatialReference = reference;
+            stats = want(5, {coordinate: "z", statsTypes: []});
+            store.refresh();
+            answer(1, {statistics: STATISTICS});
+            reference.pixelChanges.renewFile();
+            store.changePixels(reference as never);
             expect(sent()).toHaveLength(2);
         });
     });
@@ -854,11 +902,27 @@ describe("RegionAnalysisStore", () => {
         test("is found again after the file has changed, and after a reconnect", async () => {
             store.refresh();
             await answerQuantiles();
-            store.forgetResults(1);
+            frame.pixelChanges.renewFile();
+            store.changePixels(frame as never);
             expect(store.histogramAxes.find(frame as never, 0)).toBeUndefined();
             expect(sent()).toHaveLength(3);
             store.reset();
             expect(sent()).toHaveLength(4);
+        });
+
+        test("and the histogram of a cube are there again with an earlier mask. What is not complete stops", async () => {
+            store.refresh();
+            await answerQuantiles();
+            const axes = store.histogramAxes;
+            const image = frame as never;
+            const axis = axes.find(image, 0);
+            axes.startCube(image, 0);
+            answer(3, {histogram: {binWidth: 1, firstBinCenter: -1, bins: [1, 2], statistics: STATISTICS}});
+            await settle();
+            mask(0.5);
+            expect([axes.find(image, 0), axes.findCube(image, 0), sent().length]).toEqual([undefined, undefined, 4]);
+            mask();
+            expect([axes.find(image, 0), axes.findCube(image, 0)?.progress, cancelled()]).toEqual([axis, 1, [4]]);
         });
 
         test("does not exist for an image that cannot be read, or that is not in the backend", async () => {

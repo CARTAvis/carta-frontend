@@ -21,6 +21,8 @@ export class Pixels implements Readonly<PixelState> {
 
     constructor(
         readonly frame: FrameStore,
+        /** A number that no other version of any file has */
+        readonly fileVersion: number,
         readonly masks: readonly ImageMask[],
         readonly axisPositions: AxisPositions
     ) {}
@@ -44,14 +46,28 @@ export function isSamePlane(a: Plane, b: Plane): boolean {
 
 /** The pixels that one version of the file of an image has had */
 export class PixelsOfImage {
+    private static lastVersion = 0;
     private readonly known = new Map<string, Pixels>();
 
-    constructor(private readonly frame: FrameStore) {}
+    constructor(
+        private readonly frame: FrameStore,
+        readonly fileVersion = ++PixelsOfImage.lastVersion
+    ) {}
 
     of({masks, axisPositions}: PixelState): Pixels {
-        const key = JSON.stringify([Array.from(axisPositions), masks.map(({stokes, min, max, isInsideHidden}) => [stokes, min, max, isInsideHidden])]);
-        const pixels = this.known.get(key) ?? new Pixels(this.frame, masks, axisPositions);
+        const key = keyOf({masks, axisPositions});
+        const pixels = this.known.get(key) ?? new Pixels(this.frame, this.fileVersion, masks, axisPositions);
         this.known.set(key, pixels);
         return pixels;
     }
+
+    /** Makes the same content another object the next time. */
+    forget(pixels: Pixels) {
+        this.known.delete(keyOf(pixels));
+    }
+}
+
+/** A limit that is missing or not finite keeps its name, which JSON would lose. */
+function keyOf({masks, axisPositions}: PixelState): string {
+    return JSON.stringify([Array.from(axisPositions), masks.map(({stokes, min, max, isInsideHidden}) => [stokes, String(min), String(max), isInsideHidden])]);
 }

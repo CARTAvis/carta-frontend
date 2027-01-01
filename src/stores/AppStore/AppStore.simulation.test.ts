@@ -41,7 +41,7 @@ const ROUND_COUNT = 8;
 const MAX_STEPS = 6;
 const REFRESH_INTERVAL = 200;
 /** `SIMULATION_SEEDS=1-500` tries others. The last ones have each found a problem that the first ones do not find. */
-const SEEDS = (process.env.SIMULATION_SEEDS ?? "1-12,22,23,24,32,35,36,59,128,130,606,867,1233").split(",").flatMap(range => {
+const SEEDS = (process.env.SIMULATION_SEEDS ?? "1-12,22,23,24,32,35,36,59,128,130,167,606,867,1233").split(",").flatMap(range => {
     const [first, last = first] = range.split("-").map(Number);
     return Array.from({length: last - first + 1}, (_, i) => first + i);
 });
@@ -287,6 +287,7 @@ describe("AppStore with a simulated backend", () => {
             }
         }
     };
+    const actionsWithFiles = {...actions, file: () => server.changeFiles()};
 
     /** What is on the screen although it is not of the pixels that the image has now, or not as good as it could be */
     const wrongValues = () => {
@@ -314,14 +315,14 @@ describe("AppStore with a simulated backend", () => {
     };
 
     /** Does some things in a short time, and then waits until all is quiet. Does this again and again, and calls `check` each time. */
-    const play = async (seed: number, failureRate: number, check: (log: string) => void) => {
+    const play = async (seed: number, failureRate: number, check: (log: string) => void, possible = actions) => {
         await start(seed, failureRate);
         const log: string[] = [];
         for (let round = 0; round < ROUND_COUNT; round++) {
             for (let steps = Math.ceil(random() * MAX_STEPS); steps > 0; steps--) {
-                const name = pick(Object.keys(actions));
+                const name = pick(Object.keys(possible));
                 log.push(name);
-                await actions[name]();
+                await possible[name]();
                 for (let time = random() < 0.4 ? 0 : random() ** 2 * 300; time > 0; time -= 20) {
                     await advance(Math.min(time, 20));
                     expect({done: log.join(", "), wrong: contradictions()}).toEqual({done: log.join(", "), wrong: []});
@@ -347,6 +348,11 @@ describe("AppStore with a simulated backend", () => {
 
     test.each(SEEDS)("shows what belongs to its settings, and the same as a new session with them (%i)", async seed => {
         const log = await play(seed, 0, done => expect({done, waiting: waiting(), wrong: wrongValues()}).toEqual({done, waiting: [], wrong: []}));
+        await expectSameAsNewSession(log);
+    });
+
+    test.each(SEEDS)("shows nothing of the old file after another program has written it (%i)", async seed => {
+        const log = await play(seed, 0, done => expect({done, waiting: waiting(), wrong: wrongValues()}).toEqual({done, waiting: [], wrong: []}), actionsWithFiles);
         await expectSameAsNewSession(log);
     });
 

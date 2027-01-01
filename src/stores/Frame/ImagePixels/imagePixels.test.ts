@@ -16,11 +16,15 @@ describe("the pixels of an image", () => {
             {...state, masks: []},
             {...state, masks: [{...mask, isInsideHidden: true}]},
             {...state, masks: [{...mask, min: undefined, max: 1}]},
+            // The backend refuses these. JSON would write all of them as null.
+            {...state, masks: [{...mask, min: -Infinity, max: 1}]},
+            {...state, masks: [{...mask, min: Infinity, max: 1}]},
+            {...state, masks: [{...mask, min: NaN, max: 1}]},
             {...state, axisPositions: new Map([[3, 2]])}
         ].map(other => ofFile.of(other));
         // Another image, and another version of the file
         others.push(new PixelsOfImage({} as FrameStore).of(state), new PixelsOfImage(frame).of(state));
-        expect(new Set([pixels, ...others].map(({tag}) => tag)).size).toBe(7);
+        expect(new Set([pixels, ...others].map(({tag}) => tag)).size).toBe(10);
         expect(isSamePlane({channel: 1, stokes: 0, pixels}, {channel: 1, stokes: 0, pixels})).toBe(true);
         expect(isSamePlane({channel: 1, stokes: 0, pixels}, {channel: 1, stokes: 0, pixels: others[0]})).toBe(false);
     });

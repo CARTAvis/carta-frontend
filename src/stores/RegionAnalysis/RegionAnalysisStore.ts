@@ -74,6 +74,8 @@ interface PlacedShape {
 interface AnalysisWish {
     kind: AnalysisKind;
     frame: FrameStore;
+    /** What the backend has when it handles the request. A live analysis goes on with other masks and places. */
+    pixels: Pixels;
     regionId: number;
     /** The region of the session, also the cursor. Undefined for the whole image. */
     region?: RegionStore;
@@ -103,6 +105,8 @@ interface LiveAnalysis {
     sentAt: number;
     /** The request of the result that is shown */
     shownRequestId: number;
+    /** What the widgets need now */
+    resultKey?: string;
     /** The result from the cache that is shown */
     shownKey?: string;
     /** What the newest answer could not calculate. The backend tries it again only after the image was at another plane. */
@@ -122,8 +126,6 @@ interface SentRequest {
     /** Undefined for what is calculated only once: the histogram of a cube, and what `calculate` asks for */
     live?: LiveAnalysis;
     single?: SingleReceiver;
-    /** Whether the image got another mask after the request. The result is still that of the old mask, so it is not kept. */
-    isOutdated?: boolean;
 }
 
 /** One calculation of one plane, or of a spectrum, that no widget shows */
@@ -185,9 +187,7 @@ export class RegionAnalysisStore {
     private readonly cursorImages = new Set<FrameStore>();
     /** The basic statistics and the quantiles that make the shown statistics together */
     private readonly shownParts = new Map<string, {basic?: ShownPart<BasicValues>; quantiles?: ShownPart<QuantileValues>}>();
-    private readonly imageNumbers = new WeakMap<FrameStore, number>();
     private readonly shapes = new WeakMap<RegionStore, {stamp: string; key: string; message: CARTA.RegionShape.$Properties}>();
-    private imageCount = 0;
     private analysisCount = 0;
     /** The connection that the requests were sent on. Requests on the next one wait until the session is resumed. */
     private connectionNumber?: number;
@@ -280,42 +280,13 @@ export class RegionAnalysisStore {
         this.refresh();
     }
 
-    /** Another program has changed the file of an image. */
-    forgetResults(fileId: number) {
-        const frame = this.appStore.getFrame(fileId);
-        if (!frame) {
-            return;
-        }
-        this.cache.clearImage(frame);
-        this.histogramAxes.forget(frame);
-        this.live.forEach(live => {
-            if (live.wish.shape.images.includes(frame)) {
-                this.stop(live);
-                live.shownKey = undefined;
-            }
-        });
-        this.refresh();
-    }
-
-    /** An image has other pixels now, because of another mask or another time. The backend calculates the live analyses again by itself. */
-    forgetPixelResults(frame: FrameStore) {
-        this.cache.clearImage(frame);
-        this.histogramAxes.forget(frame);
+    /**
+     * An image has other pixels now. The backend calculates the live analyses again by itself for another mask or another time, but not for
+     * another version of the file.
+     */
+    changePixels(frame: FrameStore) {
+        this.histogramAxes.stop(frame);
         this.cancelCubeHistogram(frame);
-        this.live.forEach(live => {
-            if (live.wish.shape.images.includes(frame)) {
-                live.shownKey = undefined;
-                live.failedKey = undefined;
-                if (live.requestId !== undefined) {
-                    this.markUnfinished(live.wish);
-                }
-            }
-        });
-        this.sent.forEach(request => {
-            if (request.single && request.wish.shape.images.includes(frame)) {
-                request.isOutdated = true;
-            }
-        });
         this.refresh();
     }
 
@@ -324,6 +295,7 @@ export class RegionAnalysisStore {
         const wish: AnalysisWish = {
             kind: "histogram",
             frame,
+            pixels: frame.requested.pixels,
             regionId: RegionId.IMAGE,
             shape: this.shapeOf(frame),
             stokes,
@@ -366,7 +338,7 @@ export class RegionAnalysisStore {
     calculate({kind, frame, channel, stokes, region, channels, histogram, profiles}: SingleAnalysis, onProgress?: (progress: number) => void): {result: Promise<SingleResult>; cancel: () => void} {
         const shape = region ? this.placeShape(frame, region.shape, region.owner) : this.shapeOf(frame);
         const isPart = channels && (channels.min > 0 || channels.max < frame.frameInfo.fileInfoExtended.depth - 1);
-        const wish: AnalysisWish = {kind, frame, regionId: RegionId.NONE, shape, stokes, isFollowingStokes: false, coordinate: "", histogram, profiles};
+        const wish: AnalysisWish = {kind, frame, pixels: frame.requested.pixels, regionId: RegionId.NONE, shape, stokes, isFollowingStokes: false, coordinate: "", histogram, profiles};
         // A part of a complete spectrum needs no request.
         const known = this.findResult(wish, channel);
         if (known) {
@@ -411,17 +383,22 @@ export class RegionAnalysisStore {
             this.fail(requestId, request, message);
             return;
         }
-        const {wish, live, isDraft, single} = request;
+        const {live, isDraft, single} = request;
         if (!live && !single) {
             this.handleCubeHistogram(requestId, request, message);
             return;
         }
 
+        const wish = wishOfAnswer(request);
+        // The result is of an older version of the file.
+        if (live && wish.pixels.fileVersion !== request.wish.pixels.fileVersion) {
+            return;
+        }
         const stokes = numberOfStokes(message.plane?.stokes);
         const channel = message.plane?.channel ?? 0;
         const result = resultOf(message);
         const resultKey = this.resultKeyOf(wish, stokes, channel);
-        if (result && isComplete && !request.isOutdated) {
+        if (result && isComplete) {
             this.cache.set(resultKey, result, wish.shape.images);
         }
         if (single) {
@@ -481,7 +458,7 @@ export class RegionAnalysisStore {
             const shape = this.shapeOf(frame, region);
             // The backend knows no image that is still being restored.
             if (stokes !== undefined && shape.images.every(image => this.appStore.isImageAvailable(image))) {
-                wishes.push({kind, frame, regionId, region, shape, stokes, isFollowingStokes: isShownPolarization(coordinate), coordinate, ...settings});
+                wishes.push({kind, frame, pixels: frame.backendPixels, regionId, region, shape, stokes, isFollowingStokes: isShownPolarization(coordinate), coordinate, ...settings});
             }
         };
 
@@ -597,7 +574,7 @@ export class RegionAnalysisStore {
         if (owner === frame) {
             return {message, key, images: [frame]};
         }
-        return {message: {...message, referenceFileId: owner.frameInfo.fileId}, key: `${this.numberOf(owner)}:${key}`, images: [frame, owner]};
+        return {message: {...message, referenceFileId: owner.frameInfo.fileId}, key: `${owner.requested.pixels.fileVersion}:${key}`, images: [frame, owner]};
     }
 
     // ---------- Requests ----------
@@ -613,8 +590,9 @@ export class RegionAnalysisStore {
         if (wish.region && (!wish.region.isValid || wish.region.isCreating)) {
             return;
         }
-        const isOtherStokes = live.wish.stokes !== wish.stokes;
-        live.wish = wish;
+        const resultKey = this.resultKeyOf(wish, wish.stokes, wish.frame.chosen.channel);
+        const isOtherResult = live.resultKey !== resultKey;
+        Object.assign(live, {wish, resultKey});
         const isDraft = isDragged(wish);
         const requestKey = this.requestKeyOf(wish, isDraft);
         const known = this.findResult(wish);
@@ -631,12 +609,12 @@ export class RegionAnalysisStore {
             return;
         }
         if (live.requestId !== undefined && live.requestKey === requestKey) {
-            if (live.failedKey === this.resultKeyOf(wish, wish.stokes, wish.frame.chosen.channel)) {
+            if (live.failedKey === resultKey) {
                 this.showFailure(live, wish, wish.stokes, wish.frame.chosen.channel);
                 return;
             }
-            // The backend calculates the spectrum of the new polarization by itself. Until then, the shown one is of the old one.
-            if (isOtherStokes) {
+            // The backend calculates the spectrum of the new polarization or mask by itself. Until then, the shown one is of the old one.
+            if (isOtherResult) {
                 live.shownKey = undefined;
                 this.markUnfinished(wish);
             }
@@ -750,30 +728,20 @@ export class RegionAnalysisStore {
 
     // ---------- Keys ----------
 
-    /** An opened image has its own number. File IDs can be used again. */
-    private numberOf(frame: FrameStore): number {
-        let number = this.imageNumbers.get(frame);
-        if (number === undefined) {
-            number = ++this.imageCount;
-            this.imageNumbers.set(frame, number);
-        }
-        return number;
-    }
-
     /** Which analysis a wish is. A new shape does not make another one. */
     private identityOf({frame, regionId, kind, stokes, isFollowingStokes, coordinate, histogram}: AnalysisWish): string {
-        return [this.numberOf(frame), regionId, kind, isFollowingStokes ? "shown" : stokes, coordinate, histogram ? settingsKeyOf(histogram) : ""].join("|");
+        return [frame.id, regionId, kind, isFollowingStokes ? "shown" : stokes, coordinate, histogram ? settingsKeyOf(histogram) : ""].join("|");
     }
 
-    private requestKeyOf({kind, shape, statsTypes, profiles}: AnalysisWish, isDraft: boolean): string {
-        return [isDraft, kind === "point" ? profilesKeyOf(profiles) : typesKeyOf({statsTypes}), shape.key].join("|");
+    private requestKeyOf({kind, pixels, shape, statsTypes, profiles}: AnalysisWish, isDraft: boolean): string {
+        return [isDraft, pixels.fileVersion, kind === "point" ? profilesKeyOf(profiles) : typesKeyOf({statsTypes}), shape.key].join("|");
     }
 
     /** What a result is of. Spectra do not depend on the channel. */
-    private resultKeyOf({frame, kind, channels, histogram, profiles, shape}: AnalysisWish, stokes: number, channel: number): string {
+    private resultKeyOf({pixels, kind, channels, histogram, profiles, shape}: AnalysisWish, stokes: number, channel: number): string {
         const isSpectrum = kind === "spectrum" || kind === "quantileSpectrum";
         const settings = histogram ? settingsKeyOf(histogram) : profiles ? profilesKeyOf(profiles) : channels ? `${channels.min}-${channels.max}` : "";
-        return [this.numberOf(frame), kind, stokes, isSpectrum ? "" : channel, settings, shape.key].join("|");
+        return [pixels.tag, kind, stokes, isSpectrum ? "" : channel, settings, shape.key].join("|");
     }
 
     private cubeKeyOf(wish: AnalysisWish): string {
@@ -815,7 +783,7 @@ export class RegionAnalysisStore {
     }
 
     private show(wish: AnalysisWish, result: AnalysisResult, stokes: number, channel: number) {
-        const {backendPixels: pixels} = wish.frame;
+        const {pixels} = wish;
         switch (wish.kind) {
             case "statistics":
                 this.showStatistics(wish, {basic: {channel, pixels, shapeKey: wish.shape.key, values: result as BasicValues}}, stokes);
@@ -934,7 +902,8 @@ export class RegionAnalysisStore {
     }
 
     private fail(requestId: number, request: SentRequest, {outcome, plane}: CARTA.RegionAnalysisData) {
-        const {wish, live, single} = request;
+        const {live, single} = request;
+        const wish = wishOfAnswer(request);
         const {code, message} = outcome ?? {code: CARTA.ErrorCode.ERROR_INTERNAL, message: "The answer of the server is not complete"};
         if (single) {
             this.sent.delete(requestId);
@@ -979,7 +948,7 @@ export class RegionAnalysisStore {
                 break;
             case "histogram":
                 // Without an entry, the widget would keep the last plot.
-                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixels: frame.backendPixels, histogram: {bins: []}});
+                this.showHistogram(fileId, regionId, histogramKey(stokes, wish.histogram), {channel, stokes, pixels: wish.pixels, histogram: {bins: []}});
                 break;
             case "spectrum":
             case "quantileSpectrum":
@@ -1023,6 +992,11 @@ const KIND_NAMES: Record<AnalysisKind | "cube", string> = {
     point: "The spatial profile",
     cube: "The histogram of the cube"
 };
+
+/** What an answer is of. The backend calculates a live analysis again when the image gets other pixels. */
+function wishOfAnswer({wish, live}: SentRequest): AnalysisWish {
+    return live ? {...wish, pixels: wish.frame.backendPixels} : wish;
+}
 
 /** Whether the user drags the region. The cursor is not sent as a draft, because its results are small. */
 function isDragged({region, regionId}: AnalysisWish): boolean {

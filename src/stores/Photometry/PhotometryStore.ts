@@ -186,11 +186,6 @@ export class PhotometryStore {
         return error === undefined || value === undefined || !percent ? error : Math.hypot(error, (value * percent) / 100);
     }
 
-    /** Measures the sources again that have points of an image whose pixels are others now. */
-    forget(frame: FrameStore) {
-        this.sources.forEach(source => source.forget(frame));
-    }
-
     /**
      * Keeps the sources measured while a widget needs them.
      *

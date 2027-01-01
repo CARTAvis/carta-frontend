@@ -23,6 +23,7 @@ rs.mock("stores", () => ({PREVIEW_NO_VALUE: -3}));
 
 import {TileCoordinate} from "models";
 import {type FrameStore} from "stores/Frame";
+import {type Pixels, PixelsOfImage} from "stores/Frame/ImagePixels/imagePixels";
 
 import {type CompleteFrame} from "./PlaneFrames";
 import {NO_CHANNEL, type RasterTile, TileService} from "./TileService";
@@ -47,13 +48,21 @@ describe("TileService", () => {
     let subscription: {unsubscribe: () => void};
     let decompressions: {coordinate: number; finish: (isFailed?: boolean) => void}[];
 
-    let axisPositions = new Map<number, number>();
+    /** The same content gives the same object. */
+    let pixelsOfFile: PixelsOfImage;
+    const pixelsAt = (time: number, min = 0) => pixelsOfFile.of({axisPositions: new Map([[4, time]]), masks: min ? [{stokes: 0, min, max: undefined, isInsideHidden: false}] : []});
+    let pixels: Pixels;
     let shouldAskForQuartiles = false;
     const imageAt = (channel: number, stokes = 0, id = fileId) =>
-        ({requested: {channel, stokes}, backendPixels: {axisPositions}, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
+        ({requested: {channel, stokes}, backendPixels: pixels, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
     const view = (channel: number, tiles: TileCoordinate[], isNewPlane = false, stokes = 0) => {
         service.requestTiles(imageAt(channel, stokes), {tiles, focusPoint, quality}, isNewPlane);
         return nextRequest - 1;
+    };
+    /** The backend has confirmed a mask with this lower limit, or none for 0. */
+    const mask = (min: number, requestId = nextRequest++) => {
+        pixels = pixelsAt(0, min);
+        service.changeMask(imageAt(0), requestId);
     };
     const planeMessage = (channel: number, stokes = 0, id = fileId): CARTA.ImagePlane.$Properties => ({fileId: id, channel, stokes: stokes > 12 ? {computed: stokes} : {index: stokes}});
     const start = (requestId: number, planes: CARTA.ImagePlane.$Properties[]) => {
@@ -89,7 +98,8 @@ describe("TileService", () => {
             send.mockReset();
             send.mockImplementation(() => nextRequest++);
         }
-        axisPositions = new Map();
+        pixelsOfFile = new PixelsOfImage({} as FrameStore);
+        pixels = pixelsAt(0);
         shouldAskForQuartiles = false;
         shown = [];
         subscription = service.frameStream.subscribe(({frame, showHeld}) => {
@@ -173,17 +183,21 @@ describe("TileService", () => {
             start(view(0, [coarse]), [planeMessage(0)])();
             receive(0, coarse);
             expect(drawn(0)).toEqual([coarse]);
-            service.forgetPixels(fileId);
-            expect(drawn(0)).toEqual([]);
-            view(0, [coarse], true);
+            pixelsOfFile = new PixelsOfImage({} as FrameStore);
+            pixels = pixelsAt(0);
+            const end = start(view(0, [coarse], true), [planeMessage(0)]);
             expect(lastView().newTiles).toEqual(codesOf(coarse));
+            expect(drawn(0)).toEqual([]);
+            receive(0, coarse);
+            end();
+            expect(drawn(0)).toEqual([coarse]);
         });
 
         test("asks for the same tiles after another mask, still shows its plane, and ignores the old pixels in a worker", () => {
             start(view(0, [coarse, right]), [planeMessage(0)])();
             receive(0, coarse);
             receive(0, right, {isCompressed: true});
-            service.forgetTiles(fileId);
+            mask(0.5);
             decompressions[0].finish();
             expect(drawn(0)).toEqual([]);
             expect(service.isPlaneShown(fileId)).toBe(true);
@@ -196,18 +210,61 @@ describe("TileService", () => {
             expect(shownChannels().slice(count)).toEqual([[0]]);
         });
 
+        test.each([false, true])("shows the tiles of an earlier mask again without asking for them. They are compressed: %s", isCompressed => {
+            start(view(0, [coarse]), [planeMessage(0)])();
+            receive(0, coarse, {isCompressed});
+            decompressions.at(-1)?.finish();
+            mask(0.5);
+            view(0, [coarse]);
+            expect([drawn(0), lastView().newTiles]).toEqual([[], codesOf(coarse)]);
+            receive(0, coarse, {isCompressed});
+            decompressions.at(-1)?.finish();
+
+            const calls = BACKEND.setImageView.mock.calls.length;
+            mask(0);
+            view(0, [coarse]);
+            expect([drawn(0), BACKEND.setImageView.mock.calls.length]).toEqual([[coarse], calls]);
+        });
+
+        test("drops the tiles of old masks when the caches are full, in the memory and on the GPU", () => {
+            const compressed = () => (service as unknown as {cacheMapCompressedTiles: Map<number, LRUCache<bigint, unknown>>}).cacheMapCompressedTiles.get(fileId)?.size ?? 0;
+            start(view(0, [coarse]), [planeMessage(0)])();
+            // Each cache has room for 16 tiles.
+            for (let i = 1; i <= 40; i++) {
+                mask(i);
+                view(0, [coarse]);
+                receive(0, coarse, {isCompressed: true});
+                decompressions.at(-1)?.finish();
+                expect(drawn(0)).toEqual([coarse]);
+                expect([internals.cachedTiles.size, compressed()]).toEqual([Math.min(i, 16), Math.min(i, 16)]);
+                // Each tile has its own place in the textures, and no place is lost.
+                const places = [...internals.textureCoordinateQueue, ...Array.from(internals.cachedTiles.values(), tile => tile.textureCoordinate)];
+                expect(places.toSorted((a = NaN, b = NaN) => a - b)).toEqual(Array.from({length: 16}, (_, place) => place));
+            }
+            // The newest ones are still here, and the first one is not.
+            for (const [min, tiles] of [
+                [30, []],
+                [1, codesOf(coarse)]
+            ] as const) {
+                BACKEND.setImageView.mockClear();
+                mask(min);
+                view(0, [coarse]);
+                expect(BACKEND.setImageView.mock.calls.flatMap(([{newTiles}]) => newTiles)).toEqual(tiles);
+            }
+        });
+
         test("keeps the tiles of each place on another axis, and shows a new place only when all of it is there", () => {
             const answer = (request: number, tiles: TileCoordinate[]) => {
                 const end = start(request, [planeMessage(0)]);
                 tiles.forEach(tile => receive(0, tile));
                 return end();
             };
-            axisPositions = new Map([[4, 0]]);
+            pixels = pixelsAt(0);
             answer(view(0, [coarse, right]), [coarse, right]);
             expect(drawn(0)).toEqual([coarse, right]);
 
             // Also without being told that the plane is new
-            axisPositions = new Map([[4, 1]]);
+            pixels = pixelsAt(1);
             const request = view(0, [coarse, right]);
             expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: codesOf(coarse, right)});
             const end = start(request, [planeMessage(0)]);
@@ -218,7 +275,7 @@ describe("TileService", () => {
             end();
             expect(drawn(0)).toEqual([coarse, right]);
 
-            axisPositions = new Map([[4, 0]]);
+            pixels = pixelsAt(0);
             const back = view(0, [coarse, right], true);
             expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: []});
             expect(service.remainingTiles).toBe(0);
@@ -228,14 +285,14 @@ describe("TileService", () => {
         });
 
         test("ignores what is left of the old place: its frame, its contours and the tiles in a worker", () => {
-            axisPositions = new Map([[4, 0]]);
+            pixels = pixelsAt(0);
             const end = start(view(0, [coarse]), [planeMessage(0)]);
             receive(0, coarse, {isCompressed: true});
             const [old] = decompressions;
             const show = rs.fn();
             expect(service.holdUntilShown({fileId, channel: 0, stokes: 0}, show)).toBe(true);
 
-            axisPositions = new Map([[4, 1]]);
+            pixels = pixelsAt(1);
             const request = view(0, [coarse], true);
             old.finish();
             end();
@@ -247,16 +304,16 @@ describe("TileService", () => {
         });
 
         test("does not take a frame of another place for one of its own, when the image is back at the first place", () => {
-            axisPositions = new Map([[4, 0]]);
+            pixels = pixelsAt(0);
             start(view(0, []), [planeMessage(0)])();
-            axisPositions = new Map([[4, 1]]);
+            pixels = pixelsAt(1);
             const end = start(view(0, [coarse]), [planeMessage(0)]);
             receive(0, coarse, {isCompressed: true});
             // The histogram is that of the other place.
             const frameId = end();
             expect(shown).toHaveLength(1);
 
-            axisPositions = new Map([[4, 0]]);
+            pixels = pixelsAt(0);
             const request = view(0, []);
             expect(shown.slice(1).flatMap(({planes}) => planes.map(({failure}) => failure?.code))).toEqual([CARTA.ErrorCode.ERROR_CANCELLED]);
             // The backend waits for the answer.
@@ -297,7 +354,7 @@ describe("TileService", () => {
 
             decompressions[0].finish();
             expect(drawn(0)).toEqual([coarse, right]);
-            expect(shown).toEqual([expect.objectContaining({planes: [{fileId, channel: 0, stokes: 0, histogram: {bins: [0]}}]})]);
+            expect(shown).toEqual([expect.objectContaining({planes: [{fileId, channel: 0, stokes: 0, pixels, histogram: {bins: [0]}}]})]);
 
             // More tiles of the same channel appear one by one.
             view(0, [coarse, right, fine]);
@@ -368,13 +425,13 @@ describe("TileService", () => {
         test("are asked for again after another mask, because the backend has forgotten them", () => {
             start(view(0, [coarse, right]), [planeMessage(0)]);
             receive(0, coarse);
-            service.forgetTiles(fileId);
+            mask(0.5);
             expect(service.remainingTiles).toBe(0);
             view(0, [coarse, right]);
             expect(lastView().newTiles).toEqual(codesOf(coarse, right));
 
             service.requestChannelMapTiles(imageAt(0), {tiles: [coarse], focusPoint, quality}, [4, 5]);
-            service.forgetTiles(fileId);
+            mask(0.25);
             BACKEND.setChannelMapView.mockClear();
             service.requestChannelMapTiles(imageAt(0), {tiles: [coarse], focusPoint, quality}, [4, 5]);
             expect(BACKEND.setChannelMapView.mock.lastCall?.[0]).toMatchObject({newChannels: [4, 5], newTiles: codesOf(coarse)});
@@ -385,7 +442,7 @@ describe("TileService", () => {
             const maskRequest = nextRequest++;
             // The backend has the new mask already, but its answer is still on its way.
             const request = view(1, [coarse, right], true);
-            service.forgetTiles(fileId, maskRequest);
+            mask(0.5, maskRequest);
             expect(service.remainingTiles).toBe(2);
             service.requestChannelMapTiles(imageAt(1), {tiles: [coarse, right], focusPoint, quality}, [1, 2]);
             expect(BACKEND.setChannelMapView.mock.calls.map(([{newChannels}]) => newChannels)).toEqual([[2]]);

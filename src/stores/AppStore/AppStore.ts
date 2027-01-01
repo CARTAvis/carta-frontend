@@ -75,7 +75,6 @@ import {
     type LogEntry,
     LogStore,
     OverlaySettings,
-    PhotometryStore,
     PreferenceStore,
     type RegionFileType,
     ScriptingStore,
@@ -2848,7 +2847,7 @@ export class AppStore {
     @action handleFrameStream = ({frame: {requestId, planes}, showHeld}: {frame: CompleteFrame; showHeld: () => void}) => {
         const isAnimation = requestId === this.backendService.animationRequestId;
         let isShown = false;
-        for (const {fileId, channel, stokes, failure, isPartial, histogram} of planes) {
+        for (const {fileId, channel, stokes, pixels, failure, isPartial, histogram} of planes) {
             const frame = this.getFrame(fileId);
             if (!frame || failure?.code === CARTA.ErrorCode.ERROR_CANCELLED) {
                 continue;
@@ -2861,9 +2860,9 @@ export class AppStore {
             }
             isShown = true;
             const shownHistogram = histogram ? histogramOf(histogram) : undefined;
-            frame.show({channel, stokes, histogram: shownHistogram, hasFailed: !!failure && !isPartial, isPartial});
+            frame.show({channel, stokes, pixels, histogram: shownHistogram, hasFailed: !!failure && !isPartial, isPartial});
             if (shownHistogram) {
-                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, pixels: frame.backendPixels, histogram: shownHistogram});
+                this.regionAnalyses.showHistogram(fileId, RegionIdType.IMAGE, histogramKey(stokes), {channel, stokes, pixels: pixels ?? frame.backendPixels, histogram: shownHistogram});
             }
             if (failure) {
                 const message = `${isPartial ? "A part of channel" : "Channel"} ${channel} of ${frame.filename} cannot be shown: ${failure.message || "it could not be read"}`;
@@ -2988,9 +2987,9 @@ export class AppStore {
 
     handleErrorStream = (errorData: CARTA.ErrorData) => {
         if (errorData) {
-            // The results in the cache are of the old pixels.
-            if (errorData.tags?.includes("file_changed") && errorData.data) {
-                this.regionAnalyses.forgetResults(Number(errorData.data));
+            const changed = errorData.tags?.includes("file_changed") && errorData.data ? this.getFrame(Number(errorData.data)) : null;
+            if (changed) {
+                this.followFileChange(changed);
             }
             const logEntry: LogEntry = {
                 level: errorData.severity,
@@ -3069,10 +3068,8 @@ export class AppStore {
         const {renderConfig} = frame;
         const {fileId} = frame.frameInfo;
         if (hasChanged) {
-            this.tileService.forgetPixels(fileId);
-            frame.pixelChanges.renew();
+            frame.pixelChanges.renewFile();
             renderConfig.updateCubeHistogram(null, 0);
-            PhotometryStore.Instance.forget(frame);
         }
         if (frame.isChangingPixels) {
             // Chosen while the image was opened
@@ -3109,9 +3106,9 @@ export class AppStore {
             send: wanted => {
                 const isSet = this.sendMasks(frame, wanted);
                 const requestId = this.backendService.newestRequestId;
-                return isSet.then(() => this.forgetTiles(frame, requestId));
+                return isSet.then(() => requestId);
             },
-            show: () => this.showNewPixels(frame)
+            show: requestId => this.showNewPixels(frame, requestId)
         });
     };
 
@@ -3147,9 +3144,8 @@ export class AppStore {
         const isBack = Promise.all(areSentBack).then(() => {
             // Some tiles can have come with the other pixels.
             if (this.isOpenOnBackend(frame)) {
-                this.forgetTiles(frame, lastRequestId);
                 frame.pixelChanges.renew();
-                this.showNewPixels(frame);
+                this.showNewPixels(frame, lastRequestId);
             }
         });
         return (await Promise.all([answer, isSet, isBack]))[0];
@@ -3216,19 +3212,23 @@ export class AppStore {
         });
     }
 
-    /**
-     * Forgets the tiles of an image, because it has another mask since the request with this ID. This can show a frame that only waited for
-     * them, so it has to come before the image has the new pixels.
-     */
-    private forgetTiles(frame: FrameStore, maskRequestId: number) {
-        if (this.isOpenOnBackend(frame)) {
-            this.tileService.forgetTiles(frame.frameInfo.fileId, maskRequestId);
+    /** Another program has changed the file of an image. The picture, the results and the tiles in the cache are of the old one. */
+    @action private followFileChange(frame: FrameStore) {
+        frame.pixelChanges.renewFile();
+        this.regionAnalyses.changePixels(frame);
+        frame.renderConfig.updateCubeHistogram(null, 0);
+        // The next frame of an animation has the new pixels.
+        if (!this.animatorStore.isAnimatedByServer(frame)) {
+            this.planeRequests.sendNow([frame]);
         }
+        this.channelMapStore.requestChannels();
+        this.updateCubeHistogram(frame);
     }
 
-    /** Asks for the tiles of an image again, because it has other pixels at the same plane. */
-    @action private showNewPixels(frame: FrameStore) {
+    /** Asks for the tiles of an image again, because it has other pixels at the same plane since the request with this ID. */
+    @action private showNewPixels(frame: FrameStore, maskRequestId: number) {
         const {fileId} = frame.frameInfo;
+        this.tileService.changeMask(frame, maskRequestId);
         this.expectNewResults(frame);
         if (!this.tileService.isPlaneShown(fileId)) {
             // The backend has cancelled the frame of the new plane.
@@ -3241,9 +3241,9 @@ export class AppStore {
         this.updateCubeHistogram(frame);
     }
 
-    /** Forgets the results of the old pixels of an image. The backend sends the live analyses, the contours and the vectors again. */
+    /** Waits for the results of the new pixels of an image. The backend sends the live analyses, the contours and the vectors again. */
     private expectNewResults(frame: FrameStore) {
-        this.regionAnalyses.forgetPixelResults(frame);
+        this.regionAnalyses.changePixels(frame);
         frame.renderConfig.updateCubeHistogram(null, 0);
         frame.contourStores.forEach(contourStore => contourStore.expectNew());
         if (frame.vectorOverlayConfig.isEnabled) {

@@ -1892,8 +1892,8 @@ export class FrameStore {
      *
      * @param plane - The plane. It has no `histogram` if only more tiles of the shown plane have arrived, and if the plane could not be read.
      */
-    @action show({channel, stokes, histogram, hasFailed, isPartial}: {channel: number; stokes: number; histogram?: HistogramWithQuartiles; hasFailed?: boolean; isPartial?: boolean}) {
-        const {shown, renderConfig, backendPixels: pixels} = this;
+    @action show({channel, stokes, pixels = this.backendPixels, histogram, hasFailed, isPartial}: PlaneNumbers & {pixels?: Pixels; histogram?: HistogramWithQuartiles; hasFailed?: boolean; isPartial?: boolean}) {
+        const {shown, renderConfig} = this;
         const plane = {channel, stokes, pixels};
         this.request(plane);
         renderConfig.setStokesIndex(this.polarizationIndexOf(stokes));

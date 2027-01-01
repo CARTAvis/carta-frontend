@@ -1,5 +1,6 @@
 import {CARTA} from "carta-protobuf";
 
+import type {Pixels} from "stores/Frame";
 import {stokesNumberOf} from "stores/ImageGeneration/ImageSelections";
 
 /** A channel and Stokes of an image. The Stokes is the index in the file, or the type of a computed polarization. */
@@ -7,6 +8,8 @@ export interface PlaneOfImage {
     fileId: number;
     channel: number;
     stokes: number;
+    /** Those that the backend has now if this is left out */
+    pixels?: Pixels;
 }
 
 export interface PlaneOfFrame extends PlaneOfImage {
@@ -60,11 +63,15 @@ export class PlaneFrames {
         private readonly onComplete: (frame: CompleteFrame, showHeld: () => void) => void
     ) {}
 
-    /** Handles the start or the end of a frame. */
-    sync(requestId: number, {frameId, planes, isEnd}: CARTA.FrameSync.$Properties) {
+    /** Handles the start or the end of a frame. Its planes have the pixels that `pixelsOf` gives at the start. */
+    sync(requestId: number, {frameId, planes, isEnd}: CARTA.FrameSync.$Properties, pixelsOf: (fileId: number) => Pixels | undefined = () => undefined) {
         const id = frameId ?? 0;
         const frame: OpenFrame = this.frames.get(id) ?? {requestId, hasEnded: false, hasOnlyLines: false, planes: [], histograms: new Map(), held: []};
-        frame.planes = (planes ?? []).map(({plane, outcome}) => ({...planeOf(plane), ...(outcome?.code ? {failure: outcome} : {})}));
+        const known = new Map(frame.planes.map(plane => [planeKeyOf(plane), plane.pixels]));
+        frame.planes = (planes ?? []).map(({plane: message, outcome}) => {
+            const plane = planeOf(message);
+            return {...plane, pixels: known.get(planeKeyOf(plane)) ?? pixelsOf(plane.fileId), ...(outcome?.code ? {failure: outcome} : {})};
+        });
         frame.hasOnlyLines = !!planes?.length && planes.every(({content}) => !!content);
         frame.hasEnded = !!isEnd;
         this.frames.set(id, frame);

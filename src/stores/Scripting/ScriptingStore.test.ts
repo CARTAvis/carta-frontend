@@ -326,7 +326,7 @@ describe("ScriptingStore", () => {
                 isAvailable: () => true,
                 send: () => new Promise(resolve => (arrive = () => resolve({}))),
                 // The widgets are not part of this test.
-                show: () => appStore.regionAnalyses.forgetPixelResults(frame as never)
+                show: () => appStore.regionAnalyses.changePixels(frame as never)
             });
             const second = store.startRegionStatistics(1, CLOSED_REGION, {}, {waitMs: 1000});
             await settle();

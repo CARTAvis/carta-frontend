@@ -234,6 +234,15 @@ class SimulatedSession {
         this.updateFrames();
     }
 
+    /** Another program has written the files. The real backend says it when it reads them, and calculates nothing again by itself. */
+    changeFiles() {
+        for (const file of this.files.values()) {
+            file.version = this.settings.fileVersion;
+            const message = {severity: CARTA.ErrorSeverity.WARNING, tags: ["image", "file_changed"], message: "Another program has changed this file", data: String(file.fileId)};
+            this.send(CARTA.EventType.ERROR_DATA, 0, CARTA.ErrorData.encode(message));
+        }
+    }
+
     /** Whether something is still to do, not counting an animation, which has no end */
     get isBusy(): boolean {
         return this.jobs().length > 0 || this.frames.length > 0;
@@ -755,6 +764,11 @@ export class SimulatedServer {
     /** Whether nothing is on its way, and nothing is to do */
     get isQuiet(): boolean {
         return !this.messageCount && !this.session?.isBusy;
+    }
+
+    changeFiles() {
+        this.settings.fileVersion++;
+        this.session?.changeFiles();
     }
 
     loseConnection() {

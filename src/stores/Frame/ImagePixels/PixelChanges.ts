@@ -52,10 +52,19 @@ export class PixelChanges {
         this.frame.backendPixels = this.of({...backendPixels, ...change});
     }
 
-    /** Makes all pixels others, because the file can be another one now, or because what came last can be of others. The shown plane has to arrive again. */
-    @action renew() {
+    /** Makes all pixels others, because what came last can be of others. The shown plane has to arrive again. */
+    renew() {
+        this.replaceBy(new PixelsOfImage(this.frame, this.ofFile.fileVersion));
+    }
+
+    /** The file can have other contents now. The shown plane has to arrive again. */
+    renewFile() {
+        this.replaceBy(new PixelsOfImage(this.frame));
+    }
+
+    @action private replaceBy(pixelsOfImage: PixelsOfImage) {
         const {frame} = this;
-        this.ofFile = new PixelsOfImage(frame);
+        this.ofFile = pixelsOfImage;
         frame.backendPixels = this.of(frame.backendPixels);
         this.choose({});
         this.request({});
@@ -105,6 +114,8 @@ export class PixelChanges {
                     }
                     const isLast = isEqual(frame.chosen.pixels[part], wanted);
                     const current = {[part]: frame.backendPixels[part]};
+                    // A calculation that was asked for meanwhile has the old pixels.
+                    this.ofFile.forget(frame.requested.pixels);
                     runInAction(() => {
                         this.request(current);
                         if (isLast) {

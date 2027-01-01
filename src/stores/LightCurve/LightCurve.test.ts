@@ -37,16 +37,25 @@ const MakeFrame = (
     id: number,
     mjd: number,
     {regions = [MakeRegion()] as ReturnType<typeof MakeRegion>[], times = undefined as number[] | undefined, isChannelAxis = false, polarizations = [] as number[], hasBeam = true, header = {} as Record<string, string>} = {}
-) => ({
-    id,
-    filename: `image${id}.fits`,
-    isPreview: false,
-    frameInfo: {fileId: id, beamTable: hasBeam ? [{majorAxis: 2, minorAxis: 1, pa: 0}] : [], fileInfoExtended: {stokes: polarizations.length || 1, headerEntries: Object.entries(header).map(([name, value]) => ({name, value}))}},
-    obsTimeMjdUtc: mjd,
-    timeAxis: times && {axis: 3, isChannelAxis, unit: "d", times: times.map(value => ({value, mjdUtc: mjd + value}))},
-    requiredTimeIndex: times && 0,
-    ...withPlanes(
-        {},
+) =>
+    withPlanes(
+        {
+            id,
+            filename: `image${id}.fits`,
+            isPreview: false,
+            frameInfo: {fileId: id, beamTable: hasBeam ? [{majorAxis: 2, minorAxis: 1, pa: 0}] : [], fileInfoExtended: {stokes: polarizations.length || 1, headerEntries: Object.entries(header).map(([name, value]) => ({name, value}))}},
+            obsTimeMjdUtc: mjd,
+            timeAxis: times && {axis: 3, isChannelAxis, unit: "d", times: times.map(value => ({value, mjdUtc: mjd + value}))},
+            requiredTimeIndex: times && 0,
+            hasStokes: polarizations.length > 0,
+            polarizations,
+            requiredPolarization: polarizations[0],
+            coordinateOptionsZ: polarizations.map(polarization => ({value: `${CARTA.PolarizationType[polarization]}z`, label: `Stokes ${CARTA.PolarizationType[polarization]}`})),
+            regionSet: {focusedRegion: regions[0] ?? {...MakeRegion(RegionId.CURSOR, CARTA.RegionType.POINT)}, regions},
+            spatialReference: null,
+            getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
+            getRegionProperties: () => ["circle"]
+        },
         {
             channel: 5,
             axisPositions: new Map(
@@ -58,16 +67,7 @@ const MakeFrame = (
                     : []
             )
         }
-    ),
-    hasStokes: polarizations.length > 0,
-    polarizations,
-    requiredPolarization: polarizations[0],
-    coordinateOptionsZ: polarizations.map(polarization => ({value: `${CARTA.PolarizationType[polarization]}z`, label: `Stokes ${CARTA.PolarizationType[polarization]}`})),
-    regionSet: {focusedRegion: regions[0] ?? {...MakeRegion(RegionId.CURSOR, CARTA.RegionType.POINT)}, regions},
-    spatialReference: null,
-    getRegion: (regionId: number) => regions.find(region => region.regionId === regionId),
-    getRegionProperties: () => ["circle"]
-});
+    );
 
 type TestFrame = ReturnType<typeof MakeFrame>;
 
@@ -252,9 +252,9 @@ describe("LightCurve", () => {
         curve.update();
         answers[0].finish();
         await Promise.resolve();
-        curve.forget(MakeFrame(3, 59002) as any);
+        frames[1].pixelChanges.renew();
         expect(curve.isUpdateNeeded).toBe(false);
-        curve.forget(frames[1] as any);
+        frames[1].pixelChanges.renewFile();
         expect(curve.isUpdateNeeded).toBe(true);
         curve.update();
         expect(request).toHaveBeenCalledTimes(2);

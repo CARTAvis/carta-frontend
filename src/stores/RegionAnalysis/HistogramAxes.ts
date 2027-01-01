@@ -22,7 +22,7 @@ export interface CubeHistogram {
 }
 
 /**
- * The logarithmic axes of the histograms. Each polarization of an image has one axis for all channels and regions, so that it does not
+ * The logarithmic axes of the histograms. Each polarization of the pixels of an image has one axis for all channels and regions, so that it does not
  * move while the user goes through the channels or drags a region.
  */
 export class HistogramAxes {
@@ -88,33 +88,43 @@ export class HistogramAxes {
             err => {
                 console.error(err);
                 if (isCurrent()) {
-                    this.cancelCube(frame, stokes);
+                    this.endCube(key);
                 }
             }
         );
     }
 
-    @action cancelCube(frame: FrameStore, stokes: number) {
-        const key = keyOf(frame, stokes);
+    cancelCube(frame: FrameStore, stokes: number) {
+        this.endCube(keyOf(frame, stokes));
+    }
+
+    @action private endCube(key: string) {
         this.cubeCancels.get(key)?.();
         this.cubeCancels.delete(key);
         this.cubes.delete(key);
     }
 
-    /** Forgets the axes of an image that is closed, or whose file has changed. */
-    @action forget(frame: FrameStore) {
-        const isOfFrame = (key: string) => key.startsWith(keyOf(frame, ""));
-        for (const cancels of [this.cancels, this.cubeCancels]) {
-            Array.from(cancels)
-                .filter(([key]) => isOfFrame(key))
-                .forEach(([key, cancel]) => {
-                    cancels.delete(key);
-                    cancel();
-                });
+    /** Stops the calculations of an image that has other pixels now. What is complete stays for when it has the old ones again. */
+    @action stop({frameInfo: {fileId}}: FrameStore) {
+        for (const [key, cancel] of Array.from(this.cancels)) {
+            if (isOfFile(key, fileId)) {
+                this.cancels.delete(key);
+                cancel();
+            }
         }
-        for (const map of [this.axes, this.cubes]) {
+        for (const [key, {progress}] of Array.from(this.cubes)) {
+            if (isOfFile(key, fileId) && progress < 1) {
+                this.endCube(key);
+            }
+        }
+    }
+
+    /** Forgets a closed image. */
+    @action forget(frame: FrameStore) {
+        this.stop(frame);
+        for (const map of [this.axes, this.cubes, this.cubeCancels]) {
             Array.from(map.keys())
-                .filter(isOfFrame)
+                .filter(key => isOfFile(key, frame.frameInfo.fileId))
                 .forEach(key => map.delete(key));
         }
     }
@@ -146,6 +156,10 @@ export class HistogramAxes {
     }
 }
 
-function keyOf(frame: FrameStore, stokes: number | ""): string {
-    return `${frame.frameInfo.fileId}|${stokes}`;
+function keyOf({frameInfo, backendPixels}: FrameStore, stokes: number): string {
+    return `${frameInfo.fileId}|${backendPixels.tag}|${stokes}`;
+}
+
+function isOfFile(key: string, fileId: number): boolean {
+    return key.startsWith(`${fileId}|`);
 }
