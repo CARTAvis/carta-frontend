@@ -59,7 +59,7 @@ export class PlaneRequests {
                 // image without a plane, such as after a reconnect, sends the plane first. A map of another Stokes has to come after its plane.
                 const {fileId} = frame.frameInfo;
                 const isPlaneKnown = tileService.hasPlane(fileId);
-                if (channelMapStore.streamedFrames.includes(frame) && (isSameStokes || !tileService.isChannelMapShown(fileId))) {
+                if (channelMapStore.streamedFrames.includes(frame) && isSameStokes) {
                     channelMapStore.requestChannels();
                 }
                 if (isPlaneKnown || !tileService.hasPlane(fileId)) {

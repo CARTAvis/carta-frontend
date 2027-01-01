@@ -33,7 +33,6 @@ function createSession(numImages: number, numVisible = numImages) {
     const missing = new Set<unknown>();
     const tileService = {
         hasPlane: rs.fn(() => true),
-        isChannelMapShown: rs.fn(() => false),
         requestTiles: rs.fn(({frameInfo: {fileId}, requested: {channel, stokes}}: FrameStore) => calls.push([fileId, channel, stokes]))
     };
     const animatorStore = observable({isAnimationActive: false});
@@ -204,7 +203,6 @@ describe("PlaneRequests", () => {
         requests.sendNow(frames);
         expect(taken()).toEqual(["map", [0, 5, 0]]);
         // The backend would drop the tiles of another Stokes that it does not know yet.
-        tileService.isChannelMapShown.mockReturnValue(true);
         choose(0, 5, 1);
         requests.sendNow(frames);
         expect(taken()).toEqual([[0, 5, 1]]);
