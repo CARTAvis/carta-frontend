@@ -11,8 +11,9 @@ import {fittingCalculationOf, type FittingImageRequest, type OwnedRegionShape, r
 import {type GaussianInPixels, type GaussianOnSky, gaussianOnSky} from "utilities/fitting/gaussianOnSky";
 import {getFormattedWCSPoint} from "utilities/wcs/wcs";
 
-import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
+import {channelOf, finiteOrNull, isAnalysisRegion, openFrameOf, type ScriptingShape, scriptingShapeOf, stokesChoiceOf, valueUnitOf} from "./AnalysisJobs";
 import {axisIndicesOf} from "./ImageAxes";
+import {masksOf, type MaskState} from "./ImageMasks";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 
@@ -96,6 +97,12 @@ export interface ImageFittingResult {
     message: string | null;
     /** The place on each axis that the image did not use, by the name of the axis. */
     axisIndices: Record<string, number>;
+    /** The masks of the image */
+    masks: MaskState[];
+    /** The region as it was when the job began, or null for the whole image */
+    shape: Required<ScriptingShape> | null;
+    /** The system on the sky of `centerWorld`. It is null when the image shows none. */
+    worldSystem: string | null;
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -179,6 +186,7 @@ export class ImageFittingJob extends ScriptingJob {
     /** The message that was sent. Its identity tells the request from a fit of the dialog. */
     private sent: CARTA.FittingCalculation.$Properties | undefined;
     private axisIndices: Record<string, number> = {};
+    private masks: MaskState[] = [];
 
     private constructor(
         id: number,
@@ -254,6 +262,7 @@ export class ImageFittingJob extends ScriptingJob {
         });
         const pixels = {masks: frame.masks, axisPositions: frame.axisPlaces.sent};
         this.axisIndices = axisIndicesOf(frame);
+        this.masks = masksOf(frame);
         let ack: CARTA.FittingCalculationAck.$Properties;
         try {
             this.sent = fittingCalculationOf(message, frame, region, plane, appStore.reserveFileId);
@@ -316,6 +325,9 @@ export class ImageFittingJob extends ScriptingJob {
             channel: this.plane.channel,
             stokes: this.stokes,
             axisIndices: this.axisIndices,
+            masks: this.masks,
+            shape: scriptingShapeOf(this.region),
+            worldSystem: frame.shownSky?.system ?? null,
             initialValues: (ack.initialValues ?? []).map(valuesOf),
             components,
             integratedFlux: fluxValues.length === values.length ? fluxValues.map((value, index) => ({value: finiteOrNull(value), error: finiteOrNull(fluxErrors[index]), unit: ack.integratedFluxUnit ?? ""})) : [],

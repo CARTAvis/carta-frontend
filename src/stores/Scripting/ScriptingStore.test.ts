@@ -584,6 +584,7 @@ describe("ScriptingStore", () => {
                 log: "log"
             });
             expect(result.components[0].values).toMatchObject({amplitude: 2, angle: 0, centerWorld: null, fwhmArcsec: null, pa: null});
+            expect(result).toMatchObject({masks: [], worldSystem: null});
             // The next fit of the dialog does not close the image, and the active image stays.
             expect(appStore.addFittingImages.mock.calls[0][6]).toBe(false);
             expect(appStore.setActiveImageById).toHaveBeenCalledWith(ImageType.FRAME, 1);

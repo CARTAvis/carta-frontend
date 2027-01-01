@@ -39,7 +39,8 @@ import {elementsOf, seriesOf, type TimeSeriesElement} from "stores/TimeSeriesSto
 import {clamp} from "utilities/math/math";
 import {getTransformedChannel} from "utilities/wcs/wcs";
 
-import {channelOf, finiteOrNull, openFrameOf, stokesChoiceOf} from "./AnalysisJobs";
+import {channelOf, finiteOrNull, openFrameOf, type ScriptingShape, stokesChoiceOf} from "./AnalysisJobs";
+import {masksOf, type MaskState} from "./ImageMasks";
 import {watchImage} from "./JobWatch";
 import {ScriptingError, ScriptingJob} from "./ScriptingJob";
 import {closeWidget, type ScriptingWidget, showWidget} from "./WidgetTools";
@@ -105,6 +106,8 @@ export interface PhotometryJobPoint {
     unit: string;
     /** Why there is no value */
     problem: string | null;
+    /** The masks of the image */
+    masks: MaskState[];
 }
 
 export interface PhotometryResult {
@@ -126,6 +129,8 @@ export interface PhotometryResult {
     /** How many times the position was found from. 0 if no source was bright enough, so that it is the center of the region. Null if it was not looked for */
     numPositionTimes: number | null;
     notes: string[];
+    /** The region as it was when the job began */
+    shape: Required<ScriptingShape>;
     /** In the order of time */
     points: PhotometryJobPoint[];
 }
@@ -284,6 +289,8 @@ export class PhotometryJob extends ScriptingJob {
     private readonly channels = new Map<FrameStore, number>();
     /** Of the region when the job began, in the pixels of `owner` */
     private readonly center: Point2D;
+    private readonly shape: PhotometryResult["shape"];
+    private readonly masks = new Map<FrameStore, MaskState[]>();
     private foundPosition: LightCurvePosition | undefined;
     private subscriptions: Subscription[] = [];
     private disposeWatch: (() => void) | undefined;
@@ -298,7 +305,10 @@ export class PhotometryJob extends ScriptingJob {
     ) {
         super(id, "photometry");
         makeObservable(this);
-        this.center = measuring.frame.getRegion(measuring.regionId)!.center;
+        const region = measuring.frame.getRegion(measuring.regionId)!;
+        this.center = region.center;
+        this.shape = {regionType: region.regionType, controlPoints: region.controlPoints.map(({x, y}) => ({x, y})), rotation: region.rotation, fileId: measuring.owner.frameInfo.fileId};
+        measuring.elements.forEach(({frame}) => this.masks.set(frame, masksOf(frame)));
     }
 
     /** Where the source was measured, in the pixels of the image of the region */
@@ -395,6 +405,7 @@ export class PhotometryJob extends ScriptingJob {
             position: this.position,
             numPositionTimes: this.foundPosition?.position ? (this.foundPosition.usedCount ?? 0) : null,
             notes: this.notes,
+            shape: this.shape,
             points: samples.map(({element, info, value, error, unit, problem}) => ({
                 fileId: element.frame.frameInfo.fileId,
                 fileName: element.frame.filename,
@@ -405,7 +416,8 @@ export class PhotometryJob extends ScriptingJob {
                 value: finiteOrNull(value),
                 error: finiteOrNull(error),
                 unit,
-                problem: problem ?? (finiteOrNull(value) === null ? "It could not be measured" : null)
+                problem: problem ?? (finiteOrNull(value) === null ? "It could not be measured" : null),
+                masks: this.masks.get(element.frame) ?? []
             }))
         };
     }

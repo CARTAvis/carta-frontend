@@ -164,12 +164,22 @@ describe("photometry of scripts", () => {
         const job = scripting.getJob(id);
         expect(job.status).toBe("done");
         const result = job.result as PhotometryResult;
-        expect(result).toMatchObject({fileId: 1, regionId: 1, method: "pointSource", statistic: null, stokes: null, isBackgroundFitted: true, position: {x: 11, y: 22}, numPositionTimes: 3});
+        expect(result).toMatchObject({
+            fileId: 1,
+            regionId: 1,
+            method: "pointSource",
+            statistic: null,
+            stokes: null,
+            isBackgroundFitted: true,
+            position: {x: 11, y: 22},
+            numPositionTimes: 3,
+            shape: {regionType: CARTA.RegionType.ELLIPSE, rotation: 0, fileId: 1}
+        });
         expect(result.points).toEqual([
-            {fileId: 3, fileName: "image3.fits", timeIndex: null, mjdUtc: 10, channel: 5, frequencyHz: 1e11, value: 1, error: 0.1, unit: "Jy", problem: null},
-            {fileId: 2, fileName: "image2.fits", timeIndex: 0, mjdUtc: 11, channel: 5, frequencyHz: 2e11, value: 2, error: 0.1, unit: "Jy", problem: null},
-            {fileId: 1, fileName: "image1.fits", timeIndex: null, mjdUtc: 12, channel: 5, frequencyHz: 1e11, value: null, error: null, unit: "", problem: "The source is outside the image"},
-            {fileId: 2, fileName: "image2.fits", timeIndex: 1, mjdUtc: 13, channel: 5, frequencyHz: 2e11, value: -4, error: 0.1, unit: "Jy", problem: null}
+            {fileId: 3, fileName: "image3.fits", timeIndex: null, mjdUtc: 10, channel: 5, frequencyHz: 1e11, value: 1, error: 0.1, unit: "Jy", problem: null, masks: []},
+            {fileId: 2, fileName: "image2.fits", timeIndex: 0, mjdUtc: 11, channel: 5, frequencyHz: 2e11, value: 2, error: 0.1, unit: "Jy", problem: null, masks: []},
+            {fileId: 1, fileName: "image1.fits", timeIndex: null, mjdUtc: 12, channel: 5, frequencyHz: 1e11, value: null, error: null, unit: "", problem: "The source is outside the image", masks: []},
+            {fileId: 2, fileName: "image2.fits", timeIndex: 1, mjdUtc: 13, channel: 5, frequencyHz: 2e11, value: -4, error: 0.1, unit: "Jy", problem: null, masks: []}
         ]);
         // Each point says its own problem.
         expect(job.notes).toEqual(["The images have different frequencies. A source can be brighter at one frequency than at another, even if it does not change in time."]);
@@ -212,8 +222,8 @@ describe("photometry of scripts", () => {
         const {statistic, points} = scripting.getJob(id).result as PhotometryResult;
         expect(statistic).toBe("Mean");
         expect(points).toEqual([
-            {fileId: 5, fileName: "image5.fits", timeIndex: 0, mjdUtc: null, channel: null, frequencyHz: 1e11, value: 0.002, error: null, unit: "Jy/beam", problem: null},
-            {fileId: 5, fileName: "image5.fits", timeIndex: 1, mjdUtc: null, channel: null, frequencyHz: null, value: null, error: null, unit: "", problem: "It could not be measured"}
+            {fileId: 5, fileName: "image5.fits", timeIndex: 0, mjdUtc: null, channel: null, frequencyHz: 1e11, value: 0.002, error: null, unit: "Jy/beam", problem: null, masks: []},
+            {fileId: 5, fileName: "image5.fits", timeIndex: 1, mjdUtc: null, channel: null, frequencyHz: null, value: null, error: null, unit: "", problem: "It could not be measured", masks: []}
         ]);
     });
 
