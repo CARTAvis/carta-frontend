@@ -17,7 +17,7 @@ import {
 } from "models";
 import {TelemetryService} from "services";
 import {AppStore, PreferenceStore, restoreWorkspaceZoom, scaleFrameZoom} from "stores";
-import {type FrameStore, type RegionStore} from "stores/Frame";
+import {type FrameStore, pixelsOf, type PixelState, type RegionStore, savedPixelsOf} from "stores/Frame";
 import {PV_DEFAULT_WIDTH, pvPreviewRequestOf, type PvPreviewSettings, pvProblemOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {regionShapeMessageOf} from "stores/ImageGeneration/ImageSelections";
 import {getFieldOfViewScale, isValidImageViewSize} from "stores/Workspace/WorkspaceFieldOfView";
@@ -26,7 +26,7 @@ import {length2D, toFixed} from "utilities";
 import {ACTIVE_FILE_ID, RegionWidgetStore} from "../RegionWidgetStore/RegionWidgetStore";
 
 /** The settings of a PV request, by the IDs of this session. */
-interface PvRequestSettings extends PvPreviewSettings {
+interface PvRequestSettings extends PvPreviewSettings, Partial<PixelState> {
     fileId: number;
 }
 
@@ -251,6 +251,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         if (previewRegionId === undefined) {
             return "the region that the PV preview showed was not restored, so the preview was not made again";
         }
+        const frame = AppStore.Instance.getFrame(fileId);
         const channels = saved.channels;
         const plane = saved.plane as Partial<WorkspaceImagePlane> | undefined;
         const hasChannels = Array.isArray(channels) && channels.length === 2 && channels.every(channel => isInteger(channel) && channel >= 0) && channels[0] <= channels[1];
@@ -264,7 +265,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             xyRebin: isPositiveInteger(saved.xyRebin, MAX_WORKSPACE_REBIN) ? saved.xyRebin : 1,
             zRebin: isPositiveInteger(saved.zRebin, MAX_WORKSPACE_REBIN) ? saved.zRebin : 1,
             // Keep the saved plane, so that the next save keeps it too. Do not take the plane that the cube shows now.
-            ...(plane && isInteger(plane.channel) && plane.channel >= 0 && isInteger(plane.stokes) ? {plane: {channel: plane.channel, stokes: plane.stokes}} : {})
+            ...(plane && isInteger(plane.channel) && plane.channel >= 0 && isInteger(plane.stokes) ? {plane: {channel: plane.channel, stokes: plane.stokes}} : {}),
+            ...(frame ? pixelsOf(saved, frame) : {})
         };
     }
 
@@ -332,11 +334,13 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         return shown;
     };
 
-    private requestPreview = async (frame: FrameStore, settings: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties, onFailure?: (err: unknown) => void): Promise<boolean> => {
+    private requestPreview = async (frame: FrameStore, chosen: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties, onFailure?: (err: unknown) => void): Promise<boolean> => {
+        const pixels = {masks: chosen.masks ?? frame.masks, axisPositions: chosen.axisPositions ?? frame.axisPlaces.sent};
+        const settings = {...chosen, ...pixels};
         const shownRequest = this.previewRequest;
         runInAction(() => (this.previewRequest = settings));
         // A flow is typed as the generator that it was written as, but it returns a promise.
-        const isMade = (await AppStore.Instance.requestPreviewPV(message, frame, pvGeneratorId, settings.regionId, onFailure)) as unknown as boolean;
+        const isMade = (await AppStore.Instance.requestPreviewPV(message, frame, pvGeneratorId, settings.regionId, onFailure, pixels)) as unknown as boolean;
         if (isMade) {
             this.previewMessage = message;
         } else {
@@ -376,9 +380,10 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         if (!message) {
             return Promise.resolve();
         }
-        const line = this.pvCutRegionId === null ? undefined : AppStore.Instance.getFrame(message.cube?.fileId ?? NaN)?.getRegion(this.pvCutRegionId);
+        const frame = AppStore.Instance.getFrame(message.cube?.fileId ?? NaN);
+        const line = this.pvCutRegionId === null ? undefined : frame?.getRegion(this.pvCutRegionId);
         const current = line ? {...message, line: {...regionShapeMessageOf(line), referenceFileId: message.line?.referenceFileId}} : message;
-        return AppStore.Instance.updatePreviewPV(current, this);
+        return AppStore.Instance.updatePreviewPV(current, this, frame ? {frame, pixels: this.previewRequest ?? {}} : undefined);
     };
 
     /** Returns the number of the next request for an image of the preview. */
@@ -568,6 +573,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         const isPlaced = [panel?.defaultX, panel?.defaultY, panel?.defaultWidth, panel?.defaultHeight].every(value => typeof value === "number" && Number.isFinite(value));
         const request = this.previewRequest;
         const imageId = request ? ids.imageIdOf(request.fileId) : undefined;
+        const source = request && AppStore.Instance.getFrame(request.fileId);
         // A restored preview behind another tab has no render size until the user selects it.
         const frame = this.previewFrame;
         const view = frame && frame.renderWidth > 1 && frame.renderHeight > 1 ? PvGeneratorWidgetStore.workspaceViewOf(frame) : this.pendingViewForCurrentPreview();
@@ -583,7 +589,8 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                           previewRegionId: request.previewRegionId,
                           xyRebin: request.xyRebin,
                           zRebin: request.zRebin,
-                          ...(request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {})
+                          ...(request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {}),
+                          ...savedPixelsOf(request, {masks: source?.masks, axisPositions: source?.axisPlaces.required})
                       }
                   }
                 : {}),
@@ -661,7 +668,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
             return [`the PV preview needs about ${cubeSize} GB, more than the PV preview cube size limit of ${limit} GB, so it was not made again. Raise the limit in Preferences > Performance to make it`];
         }
         const cut = request ? frame?.getRegion(request.regionId) : this.effectiveRegion;
-        if (!frame || cut?.regionType !== CARTA.RegionType.LINE) {
+        if (!frame || (cut?.regionType !== CARTA.RegionType.LINE && cut?.regionType !== CARTA.RegionType.POLYLINE)) {
             return ["the line region of the PV preview was not restored, so the preview was not made again"];
         }
         if (request) {

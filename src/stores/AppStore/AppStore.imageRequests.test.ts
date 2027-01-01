@@ -351,7 +351,7 @@ describe("AppStore requests that make moment and PV images", () => {
 describe("AppStore PV previews", () => {
     const appStore = AppStore.Instance;
     const id = "pv-generator-4";
-    const frame = {frameInfo: {fileId: 5}, resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()} as unknown as FrameStore;
+    const frame = {frameInfo: {fileId: 5}, masks: [], axisPlaces: {sent: new Map()}, resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()} as unknown as FrameStore;
     const pixels = new Float32Array([1]);
     const answer = {previewId: 4, outcome: {}, pixels: {width: 1, height: 1}};
     // A class instance, so that MobX keeps it as it is instead of making an observable copy of it.
@@ -389,6 +389,20 @@ describe("AppStore PV previews", () => {
         expect(openViewer).toHaveBeenCalledTimes(1);
         expect(generator.previewFrame?.updatePreviewData).toHaveBeenCalledWith(answer, pixels);
         expect(generator.pvCutRegionId).toBe(3);
+    });
+
+    test("are made with the masks of an earlier request, and the image gets its own back", async () => {
+        const generator = createGenerator();
+        rs.spyOn(appStore, "addPreviewFrame").mockReturnValue(makePreviewFrame());
+        rs.spyOn(WidgetsStore.Instance, "openPvPreviewViewer").mockImplementation(() => {});
+        const order: unknown[] = [];
+        rs.spyOn(appStore, "sendMasks").mockImplementation(async (_frame, masks) => void order.push(masks) as never);
+        rs.spyOn(appStore.backendService, "requestPvPreview").mockImplementation(async () => void order.push("preview") ?? (answer as never));
+        const masks = [{stokes: 0, min: 1, max: undefined, isInsideHidden: false}];
+        await appStore.requestPreviewPV({previewId: 4}, frame, id, 2, undefined, {masks});
+        expect(order).toEqual([masks, "preview", []]);
+        await appStore.updatePreviewPV({previewId: 4}, generator, {frame, pixels: {masks}});
+        expect(order).toEqual([masks, "preview", [], masks, "preview", []]);
     });
 
     test("stay as they are after a failure, which is shown, and after a cancel, which is not", async () => {

@@ -18,3 +18,4 @@ export * from "./RenderConfigStore/RenderConfigStore";
 export * from "./RestFreqStore/RestFreqStore";
 export * from "./VectorOverlayStore/VectorOverlayConfigStore";
 export * from "./VectorOverlayStore/VectorOverlayStore";
+export * from "./workspacePixels";

@@ -3642,6 +3642,25 @@ describe("WorkspaceRestorer", () => {
             expect(problems).toEqual(["Could not make the moment images of image.fits: the region it is made over was not restored"]);
         });
 
+        test.each(["hips", "moment"])("puts the masks and the places on the slider axes back on a generated image (%s)", async type => {
+            const session = createGeneratingSession();
+            const description = {axes: [{length: 30}, {length: 20}, {length: 4}, {length: 5}], selectedAxes: {x: 0, y: 1, channel: 2, stokes: -1}};
+            Object.assign(frameOverrides, {axisPlaces: new AxisPlaces(() => description), stokesNumbers: [0]});
+            const calls: unknown[] = [];
+            const [applyMasks, setAxisPositions] = ["masks", "places"].map(name => rs.fn(async (_frame: unknown, value: unknown) => void calls.push([name, value])));
+            Object.assign(session.appStore, {applyMasks, setAxisPositions});
+            const hips = {type: "hips" as const, survey: "CDS/P/DSS2/red", width: 100, height: 80, center: {x: 10, y: -20}, fov: 1, coordsys: HipsCoord.Icrs, projection: HipsProjection.TAN, rotationAngle: 0};
+            const request = type === "hips" ? hips : {...momentRequest, regionId: -1, moments: [CARTA.Moment.MAX_OF_THE_SPECTRUM]};
+            const image = {id: 2, name: "made.fits", moment: CARTA.Moment.MAX_OF_THE_SPECTRUM, masks: [{stokes: 0, min: 1, hides: "outside" as const}], axisPositions: [{axis: 3, index: 2}]};
+
+            await restore(createWorkspace({files: [IMAGE], generatedImages: [{request, images: [image]}]}));
+
+            expect(calls).toEqual([
+                ["places", new Map([[3, 2]])],
+                ["masks", [{stokes: 0, min: 1, max: undefined, isInsideHidden: false}]]
+            ]);
+        });
+
         test("queries a HiPS image again with the images opened, so an image can be matched to it", async () => {
             const {appStore, loadRemoteFile} = createGeneratingSession();
             const hips = {type: "hips" as const, survey: "CDS/P/DSS2/red", width: 100, height: 80, center: {x: 10, y: -20}, fov: 1, coordsys: HipsCoord.Icrs, projection: HipsProjection.TAN, rotationAngle: 0};

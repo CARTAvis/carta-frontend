@@ -1248,6 +1248,10 @@ export interface WorkspacePvPreviewRequest {
     zRebin: number;
     /** The plane of the cube when the preview was requested. Left out by earlier versions. */
     plane?: WorkspaceImagePlane;
+    /** The masks that the cube had then. Left out if it is saved with the same. */
+    masks?: WorkspaceMask[];
+    /** The places on the slider axes that the cube had then. Left out if it is saved with the same. */
+    axisPositions?: WorkspaceAxisPosition[];
 }
 
 /** What the Log widget shows: the lowest level of the entries that it shows, and the tags that it hides. */

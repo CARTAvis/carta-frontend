@@ -97,6 +97,7 @@ import {
     FrameStore,
     type ImageGenerationRequest,
     type ImageMask,
+    type PixelState,
     type PointAnnotationStore,
     type RegionStore,
     type RulerAnnotationStore,
@@ -167,12 +168,6 @@ interface FrameOption extends OptionProps {
 }
 
 type ExportFormat = "png" | VectorGraphicFormat;
-
-/** What the pixels of an image depend on, besides its channel and Stokes */
-interface PixelState {
-    masks: readonly ImageMask[];
-    axisPositions: AxisPositions;
-}
 
 type LinesName = "contours" | "vector overlay";
 
@@ -2113,9 +2108,10 @@ export class AppStore {
      * @param id - the PV generator widget.
      * @param regionId - the line that the preview follows.
      * @param onFailure - called with the error in place of the message for the user.
+     * @param pixels - the masks and the places on other axes to make it with. Those of the image if they are left out.
      * @returns whether the preview is shown.
      */
-    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number, onFailure?: (err: unknown) => void) {
+    @flow.bound *requestPreviewPV(message: CARTA.PvPreviewRequest.$Properties, frame: FrameStore, id: string, regionId: number, onFailure?: (err: unknown) => void, pixels: Partial<PixelState> = {}) {
         if (frame.isSpectralAxisNonlinear) {
             throw new Error(NONLINEAR_SPECTRAL_AXIS_MESSAGE);
         }
@@ -2125,16 +2121,16 @@ export class AppStore {
         try {
             this.startFileLoading();
             this.restartTaskProgress();
-            const {preview, pixels} = yield this.makePreview(message);
+            const {preview, pixels: values} = yield this.sendWith(frame, pixels, () => this.makePreview(message));
             const generator = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
             if (!generator || requestNumber === undefined) {
                 // The user closed the widget. The backend does not need the small cube any more.
                 this.backendService.closePvPreview(message.previewId ?? 0);
             } else if (generator.acceptPreview(requestNumber)) {
                 if (generator.previewFrame) {
-                    generator.previewFrame.updatePreviewData(preview, pixels);
+                    generator.previewFrame.updatePreviewData(preview, values);
                 } else {
-                    generator.setPreviewFrame(this.addPreviewFrame(preview, pixels, frame.frameInfo.fileId, generator));
+                    generator.setPreviewFrame(this.addPreviewFrame(preview, values, frame.frameInfo.fileId, generator));
                     WidgetsStore.Instance.openPvPreviewViewer(id, generator);
                 }
                 generator.setPvCutRegionId(regionId);
@@ -2155,12 +2151,16 @@ export class AppStore {
         return isShown;
     }
 
-    /** Shows a PV preview again after its line has moved. */
-    updatePreviewPV = async (message: CARTA.PvPreviewRequest.$Properties, generator: PvGeneratorWidgetStore) => {
+    /**
+     * Shows a PV preview again after its line has moved.
+     *
+     * @param remake - the image, and the masks and places to make the preview with, if the backend does not have its small cube any more.
+     */
+    updatePreviewPV = async (message: CARTA.PvPreviewRequest.$Properties, generator: PvGeneratorWidgetStore, remake?: {frame: FrameStore; pixels: Partial<PixelState>}) => {
         const previewFrame = generator.previewFrame;
         const requestNumber = generator.takePreviewNumber();
         try {
-            const {preview, pixels} = await this.makePreview(message);
+            const {preview, pixels} = await (remake ? this.sendWith(remake.frame, remake.pixels, () => this.makePreview(message)) : this.makePreview(message));
             // The user can close the preview while the backend works.
             if (previewFrame && generator.previewFrame === previewFrame && generator.acceptPreview(requestNumber)) {
                 previewFrame.updatePreviewData(preview, pixels);

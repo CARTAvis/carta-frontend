@@ -183,6 +183,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed catalog sources without a size being drawn on Windows.
 * Fixed the regions, channel, masks, value ranges and other settings of an image being put on another image that has its name now, when a workspace is opened. They are left out if the size, the coordinates or the unit is another one, and the report says so. It also says when a file was written again.
 * Fixed an image showing nothing when a workspace is opened with a computed polarization that the image does not have.
+* Fixed masks and places on other axes of HiPS and generated images, and those that a PV preview was made with, not coming back when a workspace is opened.
+* Fixed a PV preview along a polyline not coming back when a workspace is opened.
 * Fixed the last session being restored at each start when it ends the program or cannot be opened completely. CARTA asks first now. It does not offer a session again that was refused, or a session of a server with other files, and says what the copy of the session does not have.
 * Fixed the last changes not being in the copy of the session when the page closed while an older copy was being saved.
 * Fixed a layout not being saved with a PV generator, a PV preview or a channel map control open, or with a floating widget at the left or top edge of the window.

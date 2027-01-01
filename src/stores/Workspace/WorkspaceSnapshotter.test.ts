@@ -1115,6 +1115,25 @@ describe("WorkspaceSnapshotter", () => {
             expect([validate(workspace), validate.errors]).toEqual([true, null]);
         });
 
+        test("saves the places on the slider axes that a closed generated image had, because it comes back without them", () => {
+            const {appStore} = createSession();
+            const description = {axes: [8, 8, 4, 5].map(length => ({length})), selectedAxes: {y: 1, channel: 2}};
+            const moment = createMomentImage(10, momentRequestOf(createFrame(8), RegionId.IMAGE), CARTA.Moment.MAX_OF_THE_SPECTRUM);
+            const axisPlaces = new AxisPlaces(() => description);
+            axisPlaces.required = new Map([[3, 2]]);
+            Object.assign(moment, {axisPlaces, masks: []});
+            WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 11);
+            const fitting = {type: "fitting", source: moment, regionId: -1, initialValues: [], fixedParams: [], offset: 0, solver: 0, masks: [], axisPositions: new Map([[3, 2]])};
+            const residual = createFrame(11, {frameInfo: {fileId: 11, directory: "", hdu: "", fileInfo: {name: "residual.fits"}, generated: true}, generation: {request: fitting, fittingImage: "residual"}});
+            appStore.frames.push(residual as never);
+            const savedRequest = () => new WorkspaceSnapshotter().capture().workspace.generatedImages?.find(({request}) => request.type === "fitting");
+            expect(savedRequest()).toMatchObject({axisPositions: [{axis: 3, index: 2}]});
+
+            // An open image has them again.
+            appStore.frames.push(moment as never);
+            expect(savedRequest()).not.toHaveProperty("axisPositions");
+        });
+
         test("saves no closed image that the shown images do not need, and no rest frequency when there was none", () => {
             const {appStore, frame} = createSession();
             const moment = createMomentImage(3, {...momentRequestOf(frame, RegionId.IMAGE), restFreq: undefined}, CARTA.Moment.MAX_OF_THE_SPECTRUM);

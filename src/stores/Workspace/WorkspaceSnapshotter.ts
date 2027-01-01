@@ -8,7 +8,6 @@ import {
     LayoutConfig,
     type Workspace,
     WORKSPACE_VERSION,
-    type WorkspaceAxisPosition,
     type WorkspaceCatalog,
     type WorkspaceCatalogSelection,
     type WorkspaceCatalogSource,
@@ -21,7 +20,6 @@ import {
     type WorkspaceImagePlane,
     type WorkspaceImageSource,
     type WorkspaceIssue,
-    type WorkspaceMask,
     type WorkspaceOverlayPlacement,
     type WorkspaceRegionShape,
     type WorkspaceScaleBar,
@@ -30,7 +28,7 @@ import {
 import {ApiService} from "services";
 import {AppStore, CatalogOnlineQueryConfigStore, type DialogSettings, HipsQueryStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, SESSION_PREFERENCES} from "stores";
 import {captureChannelMap} from "stores/ChannelMapStore/channelMapConfig";
-import {type AxisPositions, CURSOR_REGION_ID, type FrameStore, imageContentsOf, type ImageGenerationRequest, type ImageMask, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore} from "stores/Frame";
+import {CURSOR_REGION_ID, type FrameStore, imageContentsOf, type ImageGenerationRequest, type OverlayBeamStore, OverlayScaleBarStore, type RegionStore, savedMasksOf, savedPixelsOf, savedPositionsOf} from "stores/Frame";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
 import {catalogColumnsHolding, hashCatalogContent, hashCatalogRows, isAstBadPoint, toCatalogTableColumns, toRowRanges} from "utilities";
@@ -58,10 +56,6 @@ function captureScaleBar(scaleBar: OverlayScaleBarStore): WorkspaceScaleBar {
     };
 }
 
-function savedPositionsOf(positions: AxisPositions): WorkspaceAxisPosition[] {
-    return Array.from(positions, ([axis, index]) => ({axis, index}));
-}
-
 /** Returns the axes that were chosen for an image, and its places on the slider axes. A field with nothing to tell is left out. */
 function savedAxesOf(frame: FrameStore): Pick<WorkspaceFile, "axes" | "axisPositions"> {
     const {x, y, channel, stokes} = frame.frameInfo.fileInfoExtended?.description?.selectedAxes ?? {};
@@ -70,10 +64,6 @@ function savedAxesOf(frame: FrameStore): Pick<WorkspaceFile, "axes" | "axisPosit
         ...(frame.hasChosenAxes ? {axes: {x: x ?? 0, y: y ?? 0, ...(channel == null ? {} : {channel}), ...(stokes == null ? {} : {stokes})}} : {}),
         ...(positions.some(({index}) => index > 0) ? {axisPositions: positions} : {})
     };
-}
-
-function savedMasksOf(masks: readonly ImageMask[]): WorkspaceMask[] {
-    return masks.map(({stokes, min, max, isInsideHidden}) => ({stokes, ...(min === undefined ? {} : {min}), ...(max === undefined ? {} : {max}), hides: isInsideHidden ? "inside" : "outside"}));
 }
 
 /** What a capture produced, and what it could not take with it. */
@@ -729,30 +719,22 @@ export class WorkspaceSnapshotter {
                 const image = this.captureImage(frame, workspaceImageId, undefined);
                 return [{...image, ...origin}];
             });
-            return images.length ? [{request: workspaceRequest, ...this.maskFieldOf(request), ...this.axisFieldOf(request), images}] : [];
+            return images.length ? [{request: workspaceRequest, ...this.pixelFieldsOf(request), images}] : [];
         });
         if (generatedImages.length) {
             this.workspace.generatedImages = generatedImages;
         }
     }
 
-    /** Returns the places on the slider axes that the source of a request had then, or no field when they are those that it has now. */
-    private axisFieldOf(request: ImageGenerationRequest): {axisPositions?: WorkspaceAxisPosition[]} {
-        if (request.type === "hips" || !request.axisPositions || isEqual(request.axisPositions, request.source.axisPlaces.required)) {
+    /** Returns the masks and the places on the slider axes that the source of a request had then, without those that it has again after a restore. */
+    private pixelFieldsOf(request: ImageGenerationRequest): ReturnType<typeof savedPixelsOf> {
+        if (request.type === "hips") {
             return {};
         }
-        return {axisPositions: savedPositionsOf(request.axisPositions)};
-    }
-
-    /** Returns the masks that the source of a request had then, or no field when they are those that the workspace saves for it. */
-    private maskFieldOf(request: ImageGenerationRequest): {masks?: WorkspaceMask[]} {
-        if (request.type === "hips" || !request.masks) {
-            return {};
-        }
-        // A closed generated image is saved without its masks.
-        const {source, masks} = request;
-        const isSavedWithoutMasks = this.closedImageIds.has(source) && source.frameInfo.generated;
-        return isEqual(masks, isSavedWithoutMasks ? [] : source.masks) ? {} : {masks: savedMasksOf(masks)};
+        // A closed generated image is saved without its masks and places.
+        const {source} = request;
+        const isBare = this.closedImageIds.has(source) && source.frameInfo.generated;
+        return savedPixelsOf(request, {masks: isBare ? [] : source.masks, axisPositions: isBare ? new Map(Array.from(source.axisPlaces?.axes.keys() ?? [], axis => [axis, 0])) : source.axisPlaces?.required});
     }
 
     /** Returns a request as the workspace saves it, with its image and region named by their workspace IDs. */

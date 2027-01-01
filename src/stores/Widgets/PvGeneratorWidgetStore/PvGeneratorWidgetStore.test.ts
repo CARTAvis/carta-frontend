@@ -10,7 +10,7 @@ import {closedSchema} from "utilities/schema/closedSchema";
 
 import {TelemetryService} from "../../../services";
 import {AppStore, PreferenceStore, PV_DEFAULT_WIDTH} from "../..";
-import {type RegionStore} from "../../Frame";
+import {AxisPlaces, type ImageMask, type RegionStore} from "../../Frame";
 import {ACTIVE_FILE_ID} from "../RegionWidgetStore/RegionWidgetStore";
 
 import {PvGeneratorWidgetStore} from "./PvGeneratorWidgetStore";
@@ -224,7 +224,10 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             resetPvRequestState: rs.fn(),
             setIsRequestingPV: rs.fn(),
             requiredChannel: 0,
-            requiredStokes: 0
+            requiredStokes: 0,
+            stokesNumbers: [0],
+            masks: [] as ImageMask[],
+            axisPlaces: new AxisPlaces(() => ({axes: [{length: 9}, {length: 9}, {length: 5}], selectedAxes: {x: 0, y: 1}}))
         };
         const panel = {type: "pv-preview", parentId: "pv-generator-0", defaultX: 10, defaultY: 20, defaultWidth: 300, defaultHeight: 200, setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()};
         const previewFrame = {renderConfig: {toConfig: rs.fn(() => ({colorMap: "viridis"})), applyConfig: rs.fn()}};
@@ -496,6 +499,43 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         restored.applyWorkspaceConfig(config, {...reader, fileIdOf: () => undefined} as never);
         expect(await restored.restoreWorkspaceResult(config)).toEqual(["the image or the line region that the PV preview was made from was not restored, so the preview was not made again"]);
         expect(appStore.requestPreviewPV).not.toHaveBeenCalled();
+    });
+
+    test("makes the preview again with the masks and the places on the slider axes that it was made with", async () => {
+        const {store, appStore} = createSession(1);
+        const frame = appStore.activeFrame;
+        const ids = {imageIdOf: () => 1};
+        const pixels = {masks: [{stokes: 0, min: 2, max: undefined, isInsideHidden: false}], axisPositions: new Map([[2, 3]])};
+        frame.masks = pixels.masks;
+        frame.axisPlaces.required = frame.axisPlaces.sent = pixels.axisPositions;
+        await store.requestPV(true, "pv-generator-0");
+        // The cube is saved with the same, so the request does not repeat them.
+        expect(store.toWorkspaceConfig(ids).preview?.request).not.toHaveProperty("masks");
+
+        frame.masks = [];
+        frame.axisPlaces.required = frame.axisPlaces.sent = new Map([[2, 0]]);
+        const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));
+        expect(config.preview.request).toMatchObject({masks: [{stokes: 0, min: 2, hides: "outside"}], axisPositions: [{axis: 2, index: 3}]});
+        const validate = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/plot-widget-config", definitions: closedSchema(require("carta-schemas/workspace_schema_100.json")).definitions});
+        expect([validate({type: "pv-generator", ...config}), validate.errors]).toEqual([true, null]);
+
+        appStore.requestPreviewPV.mockClear();
+        store.applyWorkspaceConfig(config, {fileIdOf: () => 3, regionIdOf: (_: unknown, id: number) => id, wasActiveImageRestored: () => true} as never);
+        expect(await store.restoreWorkspaceResult(config)).toEqual([]);
+        expect((appStore.requestPreviewPV.mock.calls[0] as unknown[])[5]).toEqual(pixels);
+        // The backend makes its small cube anew after a reconnect.
+        await store.remakePreview();
+        expect(appStore.updatePreviewPV.mock.lastCall?.slice(2)).toEqual([{frame, pixels: expect.objectContaining(pixels)}]);
+    });
+
+    test("makes a preview along a polyline again", async () => {
+        const {store, appStore} = createSession(1);
+        appStore.activeFrame.regionSet.regions[0].regionType = CARTA.RegionType.POLYLINE;
+        await store.requestPV(true, "pv-generator-0");
+        const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig({imageIdOf: () => 1})));
+        store.applyWorkspaceConfig(config, {fileIdOf: () => 3, regionIdOf: (_: unknown, id: number) => id, wasActiveImageRestored: () => true} as never);
+        expect(await store.restoreWorkspaceResult(config)).toEqual([]);
+        expect(appStore.requestPreviewPV).toHaveBeenCalledTimes(2);
     });
 
     test("saves the plane that the cube showed when the preview was asked for, and keeps the saved plane after a restore", async () => {

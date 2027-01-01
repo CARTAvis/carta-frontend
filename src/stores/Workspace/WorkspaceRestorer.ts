@@ -62,7 +62,7 @@ import {
     type WorkspaceRegion,
     type WorkspaceVectorOverlayDialogSettings
 } from "models";
-import type {WorkspaceAxisPosition, WorkspaceImageAxes, WorkspaceMask} from "models/Workspace";
+import type {WorkspaceImageAxes} from "models/Workspace";
 import {CatalogApiService, MirrorTimeoutError} from "services";
 import {
     AppStore,
@@ -81,19 +81,18 @@ import {
 import {axisLabelOf, canUseAxes} from "stores/AxesDialogStore/axisSelection";
 import {restoreChannelMap} from "stores/ChannelMapStore/channelMapConfig";
 import {
-    type AxisPositions,
     BEAM_SETTING_RULES,
     describeOtherImage,
     type FrameStore,
     getWorkspaceAnnotationStyles,
     imageContentsOf,
-    type ImageMask,
     isFileChanged,
     LINE_REGION_SAMPLE_WIDTH_MAX,
     LINE_REGION_SAMPLE_WIDTH_MIN,
-    maskProblemOf,
+    masksOf,
     type OverlayBeamStore,
     type OverlayScaleBarStore,
+    pixelsOf,
     RegionStore,
     SCALE_BAR_SETTING_RULES
 } from "stores/Frame";
@@ -262,13 +261,6 @@ function withReason(sentence: string, reason: string | undefined): string {
 /** Returns the text with its first letter in upper case, such as "The moment images of cube.fits". */
 function capitalized(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/** Returns the saved masks that an image can have. */
-function masksOf(saved: WorkspaceMask[], frame: FrameStore): ImageMask[] {
-    const limit = (value: unknown) => (typeof value === "number" ? value : undefined);
-    const masks = saved.map(({stokes, min, max, hides}) => ({stokes, min: limit(min), max: limit(max), isInsideHidden: hides === "inside"}));
-    return masks.filter((mask, index) => frame.stokesNumbers.includes(mask.stokes) && !maskProblemOf(mask) && masks.findIndex(({stokes}) => stokes === mask.stokes) === index);
 }
 
 /**
@@ -1537,7 +1529,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
 
     /** Goes to the saved places on the slider axes, or to the nearest ones that the file has. */
     private *restoreAxisPositions(fileInfo: WorkspaceFile, frame: FrameStore): Generator<Promise<unknown>, void, any> {
-        const positions = this.axisPositionsOf(fileInfo.axisPositions, frame);
+        const positions = pixelsOf({axisPositions: fileInfo.axisPositions}, frame).axisPositions;
         if (!positions) {
             return;
         }
@@ -1559,13 +1551,17 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         }
     }
 
-    /** Returns saved places as an image can have them. Undefined if none were saved. */
-    private axisPositionsOf(saved: WorkspaceAxisPosition[] | undefined, frame: FrameStore): AxisPositions | undefined {
-        if (!Array.isArray(saved)) {
-            return undefined;
+    /** Goes to the saved places of generated images, and hides the pixels that they hid, before anything is made from them. */
+    private *restorePixels(images: WorkspaceFile[]): Generator<Promise<unknown>, void, any> {
+        for (const image of images) {
+            const frame = this.frameOf(image.id);
+            if (frame && this.isCurrent) {
+                yield* this.restoreAxisPositions(image, frame);
+            }
         }
-        const valid = saved.filter(position => Number.isInteger(position?.axis) && Number.isInteger(position.index) && position.index >= 0 && frame.axisPlaces.axes.has(position.axis));
-        return new Map(valid.map(({axis, index}) => [axis, Math.min(index, (frame.axisPlaces.axes.get(axis)?.length ?? 1) - 1)]));
+        if (this.isCurrent) {
+            yield* this.restoreMasks(images);
+        }
     }
 
     /** Hides the pixels that the images hid, before anything is made from them. */
@@ -1855,6 +1851,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             };
         }
         this.adoptImage(images[0], frame);
+        yield* this.restorePixels(images);
         return "done";
     }
 
@@ -2128,7 +2125,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             return "done";
         }
         this.restoreRestFrequencies(images);
-        yield* this.restoreMasks(images);
+        yield* this.restorePixels(images);
         yield* awaited(Promise.resolve());
         if (!this.isCurrent) {
             return "done";
@@ -2200,8 +2197,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             regionShape: region?.shape,
             regionShapeOwner: region?.owner,
             plane: WorkspaceRestorer.savedPlaneOf(request),
-            masks: Array.isArray(generated.masks) ? masksOf(generated.masks, source) : undefined,
-            axisPositions: this.axisPositionsOf(generated.axisPositions, source)
+            ...pixelsOf(generated, source)
         });
         const {images} = generated;
 
