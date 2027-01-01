@@ -20,5 +20,5 @@ export function pixelCommentsOf({frame, masks, axisPositions}: Pixels): string[]
 
 /** Returns the lines of an exported file that say what the results of a region were made from. */
 export function inputCommentsOf(frame: FrameStore, regionId: number): string[] {
-    return [...frame.getRegionProperties(regionId), ...pixelCommentsOf(frame.requested.pixels)];
+    return [...frame.getRegionProperties(regionId), ...pixelCommentsOf(frame.requestedPixels)];
 }

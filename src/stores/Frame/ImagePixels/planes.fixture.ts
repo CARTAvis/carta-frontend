@@ -16,6 +16,7 @@ interface FakePlanes {
     readonly pixelChanges: PixelChanges;
     readonly chosenStokes: number;
     readonly chosenPixels: Pixels;
+    readonly requestedPixels: Pixels;
     readonly isChangingPixels: boolean;
     readonly axesWithPlaces: PlaceAxes;
 }
@@ -35,6 +36,7 @@ export function withPlanes<T extends object>(image: T, {channel = 0, stokes = 0,
     return Object.defineProperties(frame, {
         pixelChanges: {value: pixelChanges, configurable: true, enumerable: true},
         chosenStokes: {get: () => frame.chosen.stokes, configurable: true},
+        requestedPixels: {get: () => frame.requested.pixels, configurable: true},
         chosenPixels: {get: () => frame.chosen.pixels, configurable: true},
         isChangingPixels: {get: () => frame.chosen.pixels !== frame.backendPixels, configurable: true},
         axesWithPlaces: {value: placeAxesOf(description), configurable: true, enumerable: true}
