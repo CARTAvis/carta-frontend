@@ -615,7 +615,7 @@ export class AppStore {
      * Images asked for that are not frames yet. Counted apart from isFileLoading, which every load
      * and generator shares and the first of them to finish clears for all.
      */
-    @observable private openingImageCount = 0;
+    @observable openingImageCount = 0;
     @observable isFileSaving: boolean = false;
     @observable isLoadingWorkspace: boolean = false;
     /** The step that a workspace load is waiting for, with its progress and its Skip. It is undefined when the load waits for nothing. */

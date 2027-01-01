@@ -42,7 +42,7 @@ import {
 import {CodeJob} from "./CodeJob";
 import {SaveFileJob, type SaveFileSettings} from "./FileJobs";
 import {type HipsImageSettings, HipsJob} from "./HipsJob";
-import {type AxisValues, getAxisValues, getFileAxes, getImageAxes, type ImageAxisState, openImageWithAxes, type OpenWithAxesSettings, setAxisIndex} from "./ImageAxes";
+import {type AxisValues, getAxisValues, getFileAxes, getImageAxes, type ImageAxisState, setAxisIndex} from "./ImageAxes";
 import {ImageFittingJob, type ImageFittingSettings} from "./ImageFittingJob";
 import {ImageGenerationJob, ImageGenerationJobs, type MomentJobSettings, type PvJobSettings} from "./ImageGenerationJobs";
 import {getMasks, type MaskSettings, type MaskState, setMask} from "./ImageMasks";
@@ -63,6 +63,7 @@ import {
 import {applyLayout, deleteLayout, listLayouts, saveLayout, type SaveLayoutOptions, type ScriptingLayouts} from "./LayoutTools";
 import {LineSearchJob, type LineSearchSettings} from "./LineJobs";
 import {type Notice, NoticeLog} from "./NoticeLog";
+import {OpenImageJob, type OpenImageSettings} from "./OpenImageJob";
 import {type ContourSettings, startContours, startVectorOverlay, type VectorOverlaySettings} from "./OverlayJobs";
 import {PhotometryJob, type PhotometryJobSettings, showLightCurve, showPhotometry, type ShowPhotometrySettings} from "./PhotometryTools";
 import {whenPixelsAreKnown} from "./PixelState";
@@ -102,8 +103,10 @@ interface MethodDescription {
 const CLOSE_DELAY_MS = 200;
 const MAX_WAIT_MS = 10000;
 
-/** How many ended jobs are kept before the oldest are removed. */
+/** How many ended jobs are kept that a script has read, before the oldest are removed. */
 const MAX_ENDED_JOBS = 100;
+/** The same for the jobs whose end no script has read. A script that is gone never reads them. */
+const MAX_UNREAD_JOBS = 1000;
 
 /** How long `waitForDrawn` waits when the script does not say */
 const DEFAULT_DRAWING_WAIT_MS = 60000;
@@ -133,6 +136,8 @@ export class ScriptingStore {
     /** The ID of the latest notice that `alerts` returned */
     private lastNoticeId = 0;
     private readonly jobs = observable.map<number, ScriptingJob>({}, {deep: false});
+    private readonly readJobs = new WeakSet<ScriptingJob>();
+    private readonly expiredJobs = new Set<number>();
     private readonly generation: ImageGenerationJobs;
     private readonly pvPreviews: PvPreviews;
     private readonly viewExports: ViewExports;
@@ -626,12 +631,13 @@ export class ScriptingStore {
     };
 
     /**
-     * Opens an image with other uses of its axes than usual, such as `{axes: {x: "frequency", y: "time"}, axisIndices: {ra: 10, dec: 12}}`.
+     * Starts a job that opens an image, such as `{directory: "data", file: "a.fits", append: true}`, also with other uses of its axes than
+     * usual, such as `{axes: {x: "frequency", y: "time"}, axisIndices: {ra: 10, dec: 12}}`.
      *
-     * @throws A `ScriptingError` for a choice that cannot be made. Then the open images stay open.
+     * @throws A `ScriptingError` when a workspace is loading, or when images are open and `append` is not given.
      */
-    openImageWithAxes = (directory: string, file: string, hdu: string, settings: OpenWithAxesSettings): Promise<{fileId: number}> => {
-        return openImageWithAxes(this.appStore, directory, file, hdu, settings);
+    startOpenImage = (settings: OpenImageSettings, options?: JobStartOptions): Promise<ScriptingJobState> => {
+        return this.waitFor(this.add(OpenImageJob.start(this.nextId++, this.appStore, settings, execute => this.activity.runCall(execute))), options);
     };
 
     /**
@@ -993,7 +999,7 @@ export class ScriptingStore {
      * @throws A `ScriptingError` when there is no job with the ID `jobId`.
      */
     getJob = (jobId: number): ScriptingJobState => {
-        return this.jobOf(jobId).state;
+        return this.read(this.jobOf(jobId));
     };
 
     /**
@@ -1283,7 +1289,7 @@ export class ScriptingStore {
     private add<T extends ScriptingJob>(job: T): T {
         this.jobs.set(job.id, job);
         this.activity.followJob(job, () => this.noteAdded(job));
-        this.removeOldJobs();
+        void job.ended.then(() => this.removeOldJobs());
         return job;
     }
 
@@ -1296,7 +1302,7 @@ export class ScriptingStore {
     private noteAdded(job: ScriptingJob) {
         if (job instanceof ImageGenerationJob) {
             this.activity.addImages(job.images.map(image => image.fileId));
-        } else if (job instanceof HipsJob) {
+        } else if (job instanceof HipsJob || job instanceof OpenImageJob) {
             this.activity.addImages([job.result?.fileId]);
         } else if (job instanceof ImageFittingJob) {
             this.activity.addImages([job.result?.modelImage, job.result?.residualImage]);
@@ -1307,16 +1313,30 @@ export class ScriptingStore {
         }
     }
 
-    /** Removes the oldest ended jobs when more than `MAX_ENDED_JOBS` have ended. */
+    /** Returns what a script reads about a job, and remembers that it knows the end. */
+    private read(job: ScriptingJob): ScriptingJobState {
+        if (!job.isRunning) {
+            this.readJobs.add(job);
+            this.removeOldJobs();
+        }
+        return job.state;
+    }
+
+    /** Removes the oldest ended jobs when there are too many. Those that a script has read go first. */
     private removeOldJobs() {
         const ended = Array.from(this.jobs.values()).filter(job => !job.isRunning);
-        for (const job of ended.slice(0, Math.max(ended.length - MAX_ENDED_JOBS, 0))) {
+        const [read, unread] = [ended.filter(job => this.readJobs.has(job)), ended.filter(job => !this.readJobs.has(job))];
+        for (const job of [...read.slice(0, Math.max(read.length - MAX_ENDED_JOBS, 0)), ...unread.slice(0, Math.max(unread.length - MAX_UNREAD_JOBS, 0))]) {
             this.jobs.delete(job.id);
+            this.expiredJobs.add(job.id);
         }
     }
 
     private jobOf(jobId: number): ScriptingJob {
         const job = this.jobs.get(jobId);
+        if (!job && this.expiredJobs.has(jobId)) {
+            throw new ScriptingError("job_expired", `The result of job ${jobId} is not kept any more, because too many jobs ended after it. Read each result before starting many more jobs`);
+        }
         if (!job) {
             throw new ScriptingError("unknown_job", `There is no job with the ID ${jobId}`);
         }
@@ -1331,7 +1351,7 @@ export class ScriptingStore {
             await Promise.race([job.ended, new Promise<void>(resolve => (timer = setTimeout(resolve, waitMs)))]);
             clearTimeout(timer);
         }
-        return job.state;
+        return this.read(job);
     }
 
     /** The methods that `describe` lists. */
@@ -1404,7 +1424,7 @@ export class ScriptingStore {
         setBeam: {params: ["fileId", "settings"], job: false},
         getImageAxes: {params: ["fileId"], job: false},
         getFileAxes: {params: ["directory", "file", "hdu"], job: false},
-        openImageWithAxes: {params: ["directory", "file", "hdu", "settings"], job: false},
+        startOpenImage: {params: ["settings", "options"], job: true},
         setAxisIndex: {params: ["fileId", "axis", "index"], job: false},
         getAxisValues: {params: ["fileId", "axis"], job: false},
         getTimeSeries: {params: [], job: false},

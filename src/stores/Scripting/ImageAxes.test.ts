@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {AppStore} from "stores";
 import {AxisPlaces} from "stores/Frame";
 
-import {axisIndicesOf, axisRangeSettingsOf, axisRangesOf, getAxisValues, getFileAxes, getImageAxes, openImageWithAxes, setAxisIndex} from "./ImageAxes";
+import {axesSelectionOf, axisIndicesOf, axisRangeSettingsOf, axisRangesOf, getAxisValues, getFileAxes, getImageAxes, setAxisIndex} from "./ImageAxes";
 
 const {AXIS_LONGITUDE, AXIS_LATITUDE, AXIS_SPECTRAL, AXIS_STOKES, AXIS_TIME, AXIS_LINEAR, AXIS_OTHER} = CARTA.AxisKind;
 
@@ -37,15 +37,12 @@ describe("the axes of an image for scripts", () => {
             requiredStokes: 1,
             axisPlaces: new AxisPlaces(() => description)
         };
-        const opened = {frameInfo: {fileId: 9}};
         appStore = {
             frames: [frame],
             isLoadingWorkspace: false,
             isImageAvailable: () => true,
             setAxisPositions: rs.fn((_frame: unknown, positions: ReadonlyMap<number, number>) => frame.axisPlaces.move(positions, {isAvailable: () => true, send: async () => ({}), show: () => undefined})),
-            backendService: {getFileInfo: rs.fn(async () => ({fileInfoExtended: {"0": {description}, "1": {description: {axes: [RA, DEC], selectedAxes: {x: 0, y: 1}}}}}))},
-            openFile: rs.fn(async () => opened),
-            appendFile: rs.fn(async () => opened)
+            backendService: {getFileInfo: rs.fn(async () => ({fileInfoExtended: {"0": {description}, "1": {description: {axes: [RA, DEC], selectedAxes: {x: 0, y: 1}}}}}))}
         };
         // The names are those of the store.
         const names: Record<keyof typeof appStore, unknown> = appStore;
@@ -151,10 +148,7 @@ describe("the axes of an image for scripts", () => {
         ["no channels", {axes: {channel: null}}, {x: 0, y: 1, channel: undefined, stokes: 3, positions: []}],
         ["another time", {axisIndices: {time: 2}}, {x: 0, y: 1, channel: 2, stokes: 3, positions: [{axis: 4, index: 2}]}]
     ])("can be chosen for a new image: %s", async (_name, settings, selection) => {
-        expect(await openImageWithAxes(appStore, "data", "cube.fits", "", settings)).toEqual({fileId: 9});
-        expect(appStore.openFile).toHaveBeenCalledWith("data", "cube.fits", "", false, false, selection);
-        await openImageWithAxes(appStore, "data", "cube.fits", "", {...settings, append: true, makeActive: false, updateDirectory: true});
-        expect(appStore.appendFile).toHaveBeenCalledWith("data", "cube.fits", "", false, false, true, selection);
+        expect(await axesSelectionOf(appStore, "data", "cube.fits", "", settings)).toEqual(selection);
     });
 
     test.each([
@@ -166,9 +160,8 @@ describe("the axes of an image for scripts", () => {
         [{axisIndices: {frequency: 1}}, "settings.axisIndices.frequency"],
         [{axisIndices: {time: 3}}, "settings.axisIndices.time"],
         [{axisIndices: [1]}, "settings.axisIndices"]
-    ])("that cannot be chosen, %j, leave the open images", async (settings, parameter) => {
-        expect(await reasonOf(() => openImageWithAxes(appStore, "data", "cube.fits", "", settings as never))).toEqual(["invalid_settings", parameter, expect.any(String)]);
-        expect(appStore.openFile).not.toHaveBeenCalled();
+    ])("that cannot be chosen, %j, are refused", async (settings, parameter) => {
+        expect(await reasonOf(() => axesSelectionOf(appStore, "data", "cube.fits", "", settings as never))).toEqual(["invalid_settings", parameter, expect.any(String)]);
     });
 
     test("can be saved in part", async () => {

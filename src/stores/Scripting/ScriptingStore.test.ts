@@ -403,14 +403,30 @@ describe("ScriptingStore", () => {
             expect(store.listJobs()).toEqual([]);
         });
 
-        test("keeps at most 100 ended jobs", async () => {
+        test("keeps at most 100 ended jobs that were read, and says that the others are gone", async () => {
             const {store} = createSession();
             for (let i = 0; i < 103; i++) {
-                store.cancelJob((await store.startRegionStatistics(1, CLOSED_REGION)).id);
+                const {id} = await store.startRegionStatistics(1, CLOSED_REGION);
+                store.cancelJob(id);
             }
-            await store.startRegionStatistics(1, CLOSED_REGION);
-            expect(store.listJobs()).toHaveLength(101);
+            await settle();
+            // Nobody has read the end of them.
+            expect(store.listJobs()).toHaveLength(103);
+            for (let id = 1; id <= 103; id++) {
+                expect(store.getJob(id).status).toBe("cancelled");
+            }
+            expect(store.listJobs()).toHaveLength(100);
             expect(store.listJobs()[0].id).toBe(4);
+            expect(errorOf(() => store.getJob(3))).toMatchObject({reason: "job_expired"});
+            expect(errorOf(() => store.getJob(999))).toMatchObject({reason: "unknown_job"});
+        });
+
+        test("keeps at most 1000 ended jobs that were not read, also when no other job starts", async () => {
+            const {store} = createSession();
+            const jobs = await Promise.all(Array.from({length: 1002}, () => store.startRegionStatistics(1, CLOSED_REGION)));
+            jobs.forEach(({id}) => store.cancelJob(id));
+            await settle();
+            expect(store.listJobs()).toHaveLength(1000);
         });
     });
 
