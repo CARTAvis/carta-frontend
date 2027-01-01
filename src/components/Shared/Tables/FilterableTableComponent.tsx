@@ -14,6 +14,9 @@ import {AppStore, type ControlHeader} from "stores";
 
 import "./FilterableTableComponent.scss";
 
+/** After the user has started to scroll, the next rows are asked for when fewer than these are left below. */
+const ROWS_AHEAD = 200;
+
 export type ColumnFilter = {index: number; columnFilter: string};
 
 export class FilterableTableComponentProps {
@@ -298,7 +301,8 @@ export class FilterableTableComponent extends React.Component<FilterableTableCom
         this.props.onViewportChange?.();
         // rowIndices offset around 5 form blueprintjs tabel
         const currentIndex = rowIndices.rowIndexEnd + 1;
-        if (rowIndices.rowIndexEnd > 0 && currentIndex >= this.props.numVisibleRows && !this.props.isLoadingCell && !this.props.shouldShowSelectedData) {
+        const rowsAhead = rowIndices.rowIndexStart > 0 ? ROWS_AHEAD : 0;
+        if (rowIndices.rowIndexEnd > 0 && currentIndex + rowsAhead >= this.props.numVisibleRows && !this.props.isLoadingCell && !this.props.shouldShowSelectedData) {
             this.props.updateByInfiniteScroll?.(rowIndices.rowIndexEnd);
         }
     };

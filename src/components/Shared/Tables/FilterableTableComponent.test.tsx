@@ -50,3 +50,16 @@ test("leaves the cell of a missing integer or logical value empty, and shows NaN
     expect(textsOf(0)).toEqual(["3", "false", "1.5"]);
     expect(textsOf(1)).toEqual(["", "", "NaN"]);
 });
+
+test.each([
+    {where: "at the top, with rows below", view: [0, 30], isLoading: false, isAsked: false},
+    {where: "at the top, at the last row", view: [0, 49], numRows: 50, isLoading: false, isAsked: true},
+    {where: "far from the end", view: [300, 330], isLoading: false, isAsked: false},
+    {where: "near the end", view: [780, 810], isLoading: false, isAsked: true},
+    {where: "near the end, while rows are on their way", view: [780, 810], isLoading: true, isAsked: false}
+])("asks for more rows only when it has to: $where", ({view: [rowIndexStart, rowIndexEnd], numRows = 1000, isLoading, isAsked}) => {
+    const updateByInfiniteScroll = rs.fn();
+    const component = new FilterableTableComponent({columnHeaders: [], dataset: new Map(), numVisibleRows: numRows, isLoadingCell: isLoading, updateByInfiniteScroll});
+    component["infiniteScroll"]({rowIndexStart, rowIndexEnd});
+    expect(updateByInfiniteScroll).toHaveBeenCalledTimes(isAsked ? 1 : 0);
+});

@@ -2,7 +2,7 @@ import {CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
 import {CatalogUpdateMode} from "enums";
-import {joinWholeNumbers, type ProcessedColumnData, ProtobufProcessing} from "utilities";
+import {clamp, joinWholeNumbers, type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
 import {type CatalogActiveQuery, type CatalogRowFilters, type CatalogRowRestore, type CatalogRowSource, NO_ACTIVE_QUERY} from "./CatalogRowSource";
 
@@ -15,6 +15,9 @@ export class StreamingRowSource implements CatalogRowSource {
     /** How many rows a catalog shows before any are asked for. A reset asks for this many again. */
     public static readonly INIT_TABLE_ROWS = 50;
     private static readonly DataChunkSize = 50;
+    /** The rows that a scroll asks for. A table with many columns gets fewer, but not fewer than `DataChunkSize`. */
+    private static readonly ScrollChunkSize = 1000;
+    private static readonly ScrollChunkCells = 20_000;
 
     /**
      * Shallow so that replacing a column marks the data as changed. Rows stream in a chunk at a
@@ -123,7 +126,9 @@ export class StreamingRowSource implements CatalogRowSource {
         if (this.isLoading || this.mode !== CatalogUpdateMode.TableUpdate || !this.canLoadMore) {
             return undefined;
         }
-        const range = this.nextRange();
+        const scrollSize = Math.floor(StreamingRowSource.ScrollChunkCells / Math.max(columnIndices.length, 1));
+        // Without a row, this asks again for the first ones, which a lost connection interrupted.
+        const range = this.nextRange(this.loadedRowCount > 0 ? clamp(scrollSize, StreamingRowSource.DataChunkSize, StreamingRowSource.ScrollChunkSize) : undefined);
         this.columnIndices = columnIndices;
         this.isLoading = true;
         return this.buildRequest(range);
@@ -235,13 +240,13 @@ export class StreamingRowSource implements CatalogRowSource {
     }
 
     /** Where the next request starts and how many rows it asks for, from the rows held and what they are wanted for. */
-    private nextRange(): {start: number; size: number} {
+    private nextRange(chunkSize = StreamingRowSource.DataChunkSize): {start: number; size: number} {
         if (this.rowLimit <= this.visibleRowCount || this.isFetchingColumns) {
             return {start: 0, size: this.isFetchingColumns ? this.loadedRowCount : this.rowLimit};
         }
         const remaining = this.rowLimit - this.visibleRowCount;
         if (this.mode === CatalogUpdateMode.TableUpdate) {
-            return {start: this.loadedRowCount, size: remaining < StreamingRowSource.DataChunkSize && remaining > 0 ? remaining : StreamingRowSource.DataChunkSize};
+            return {start: this.loadedRowCount, size: remaining < chunkSize && remaining > 0 ? remaining : chunkSize};
         }
         return {start: this.loadedRowCount, size: remaining};
     }

@@ -74,14 +74,27 @@ describe("StreamingRowSource", () => {
 
         const request = source.loadMore(COLUMNS);
 
-        expect(wire(request)).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetStartIndex: 50, subsetDataSize: 50});
+        expect(wire(request)).toEqual({fileId: FILE_ID, columnIndices: COLUMNS, subsetStartIndex: 50, subsetDataSize: 150});
         expect(source.isLoading).toBe(true);
         expect(source.loadMore(COLUMNS)).toBeUndefined();
 
         respond(source, request);
 
         expect(source.isLoading).toBe(false);
-        expect(shownRows(source, 1)).toEqual([0, 99]);
+        expect(shownRows(source, 1)).toEqual([0, 199]);
+    });
+
+    test.each([
+        [3, 1000],
+        [40, 500],
+        [1000, 50]
+    ])("asks for fewer rows at once for a table with many columns (%i columns)", (numColumns, numRows) => {
+        const source = openSource(100_000);
+        const columns = Array.from({length: numColumns}, (_, i) => i);
+        const request = source.loadMore(columns);
+        expect(request).toMatchObject({subsetStartIndex: 50, subsetDataSize: numRows});
+        // The first rows after a filter stay as few as when the catalog opens.
+        expect(source.applyFilters(NO_FILTERS, columns).subsetDataSize).toBe(50);
     });
 
     test("asks for no more rows than the row limit leaves", () => {
@@ -115,7 +128,7 @@ describe("StreamingRowSource", () => {
         expect([applied, sorted, more].map(wire)).toEqual([
             withFilters,
             {...withFilters, sortColumn: "RA", sortingType: CARTA.SortingType.Descending},
-            {...withFilters, sortColumn: "RA", sortingType: CARTA.SortingType.Descending, subsetStartIndex: 50}
+            {...withFilters, sortColumn: "RA", sortingType: CARTA.SortingType.Descending, subsetStartIndex: 50, subsetDataSize: 150}
         ]);
         expect(source.activeQuery.filters.texts).toEqual(new Map([["FLUX", "> 1"]]));
     });
@@ -126,14 +139,14 @@ describe("StreamingRowSource", () => {
 
         const request = source.fetchColumns(FLUX_ABOVE_ONE, [0, 1, 2, 3]);
         expect(source.isFetchingColumns).toBe(true);
-        expect(source.visibleRowCount).toBe(100);
+        expect(source.visibleRowCount).toBe(200);
         respond(source, request);
 
-        expect(wire(request)).toMatchObject({columnIndices: [0, 1, 2, 3], subsetDataSize: 100});
+        expect(wire(request)).toMatchObject({columnIndices: [0, 1, 2, 3], subsetDataSize: 200});
         expect(wire(request)?.subsetStartIndex).toBeUndefined();
         expect(source.isFetchingColumns).toBe(false);
-        expect(source.visibleRowCount).toBe(100);
-        expect(shownRows(source, 3)).toEqual([0, 99]);
+        expect(source.visibleRowCount).toBe(200);
+        expect(shownRows(source, 3)).toEqual([0, 199]);
     });
 
     test("keeps fetching columns after a send that failed, until a final response comes", () => {
