@@ -11,6 +11,7 @@ import {
     NewerWorkspaceError,
     newerWorkspaceVersion,
     type Snippet,
+    UserDataExistsError,
     UserDataWriteError,
     type Workspace,
     WORKSPACE_VERSION,
@@ -246,7 +247,17 @@ export class ApiService {
                 return undefined;
             }
         } else {
-            preferences = JSON.parse(localStorage.getItem("preferences") ?? "{}");
+            const stored = localStorage.getItem("preferences") ?? "{}";
+            try {
+                preferences = JSON.parse(stored);
+            } catch (err) {
+                // As the server does with a file that it cannot read. Else no preference could be saved again.
+                console.error(err);
+                localStorage.setItem("preferences.bak", stored);
+                localStorage.removeItem("preferences");
+                AppStore.Instance.alertStore.showAlert("The preferences in the browser storage cannot be read, so they are the default ones now. A copy is in the browser storage as preferences.bak.");
+                preferences = {};
+            }
         }
 
         if (preferences) {
@@ -489,33 +500,47 @@ export class ApiService {
         }
     };
 
-    public setLayout = async (layoutName: string, layout: any): Promise<boolean> => {
+    /** @throws A `UserDataWriteError` when the storage refuses it, and a `UserDataExistsError` when there is one with the name and `canOverwrite` is false. */
+    public setLayout = async (layoutName: string, layout: any, canOverwrite: boolean = false): Promise<boolean> => {
         const isValid = LayoutConfig.layoutValidator(layout);
         if (!isValid) {
             console.error("Layout validation failed:", LayoutConfig.layoutValidator.errors);
             return false;
         }
-        if (ApiService.isUserDataOnServer) {
-            try {
-                const url = `${ApiService.runtimeConfig.apiAddress}/database/layout`;
-                const response = await this.axiosInstance.put(url, {layoutName, layout});
-                return response?.data?.success;
-            } catch (err) {
-                console.error(err);
-                throw new UserDataWriteError(ApiService.writeFailure(err, "layout", "save"));
-            }
-        } else {
-            try {
-                const obj = JSON.parse(localStorage.getItem("savedLayouts") ?? "{}");
-                obj[layoutName] = layout;
-                localStorage.setItem("savedLayouts", JSON.stringify(obj));
-                return true;
-            } catch (err) {
-                console.error(err);
-                throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
-            }
-        }
+        return this.saveNamed("layout", layoutName, layout, canOverwrite);
     };
+
+    private async saveNamed(item: "layout" | "snippet", name: string, value: unknown, canOverwrite: boolean): Promise<boolean> {
+        try {
+            if (ApiService.isUserDataOnServer) {
+                // Only the server knows whether another window has saved the name since. carta-controller does not know the field, and overwrites.
+                const body = {[`${item}Name`]: name, [item]: value, ...(canOverwrite ? {} : {overwrite: false})};
+                const response = await this.axiosInstance.put(`${ApiService.runtimeConfig.apiAddress}/database/${item}`, body);
+                return !!response?.data?.success;
+            }
+            const key = item === "layout" ? "savedLayouts" : "savedSnippets";
+            const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+            if (!canOverwrite && Object.hasOwn(saved, name)) {
+                throw new UserDataExistsError(item, name);
+            }
+            saved[name] = value;
+            localStorage.setItem(key, JSON.stringify(saved));
+            return true;
+        } catch (err) {
+            if (err instanceof UserDataExistsError) {
+                throw err;
+            }
+            if (ApiService.isUserDataOnServer) {
+                if (!canOverwrite && (err as {response?: {status: number}}).response?.status === 409) {
+                    throw new UserDataExistsError(item, name);
+                }
+                console.error(err);
+                throw new UserDataWriteError(ApiService.writeFailure(err, item, "save"));
+            }
+            console.error(err);
+            throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
+        }
+    }
 
     public clearLayout = async (layoutName: string) => {
         if (ApiService.isUserDataOnServer) {
@@ -580,32 +605,14 @@ export class ApiService {
         }
     };
 
-    public setSnippet = async (snippetName: string, snippet: Snippet) => {
+    /** @throws As `setLayout` */
+    public setSnippet = async (snippetName: string, snippet: Snippet, canOverwrite: boolean = false): Promise<boolean> => {
         const isValid = ApiService.snippetValidator(snippet);
         if (!isValid) {
             console.error("Snippet validation failed:", ApiService.snippetValidator.errors);
             return false;
         }
-        if (ApiService.isUserDataOnServer) {
-            try {
-                const url = `${ApiService.runtimeConfig.apiAddress}/database/snippet`;
-                const response = await this.axiosInstance.put(url, {snippetName, snippet});
-                return response?.data?.success;
-            } catch (err) {
-                console.error(err);
-                throw new UserDataWriteError(ApiService.writeFailure(err, "snippet", "save"));
-            }
-        } else {
-            try {
-                const obj = JSON.parse(localStorage.getItem("savedSnippets") ?? "{}");
-                obj[snippetName] = snippet;
-                localStorage.setItem("savedSnippets", JSON.stringify(obj));
-                return true;
-            } catch (err) {
-                console.error(err);
-                throw new UserDataWriteError(err instanceof DOMException && err.name === "QuotaExceededError" ? "The browser storage is full." : "The browser storage could not be written.");
-            }
-        }
+        return this.saveNamed("snippet", snippetName, snippet, canOverwrite);
     };
 
     public clearSnippet = async (snippetName: string) => {
@@ -676,7 +683,7 @@ export class ApiService {
 
     /** Whether a restore can read a workspace. Those of earlier versions have the same form after the upgrade, apart from their version. */
     private static canRead(workspace: Workspace): boolean {
-        const isEarlier = Number.isInteger(workspace.workspaceVersion) && workspace.workspaceVersion < WORKSPACE_VERSION;
+        const isEarlier = Number.isInteger(workspace.workspaceVersion) && workspace.workspaceVersion >= 0 && workspace.workspaceVersion < WORKSPACE_VERSION;
         return ApiService.workspaceValidator(isEarlier ? {...workspace, workspaceVersion: WORKSPACE_VERSION} : workspace);
     }
 

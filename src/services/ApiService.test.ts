@@ -1,7 +1,7 @@
 import {rs} from "@rstest/core";
 
 import {REGULAR_LAYOUT} from "models/Layout/RegularLayout.fixture";
-import {NewerWorkspaceError, UserDataWriteError, WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
+import {NewerWorkspaceError, UserDataExistsError, UserDataWriteError, WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
 import {AppStore} from "stores";
 
 import {ApiService, type RuntimeConfig} from "./ApiService";
@@ -159,6 +159,52 @@ describe("ApiService saves of layouts and snippets that the server refuses", () 
     ])("says that a %s is too large for the server", async (item, save) => {
         rs.spyOn((AppStore.Instance.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(413));
         await expect(save()).rejects.toThrow(`The ${item} is too large for the server.`);
+    });
+
+    test.each([
+        ["layout", (canOverwrite?: boolean) => AppStore.Instance.apiService.setLayout("mine", REGULAR_LAYOUT, canOverwrite)],
+        ["snippet", (canOverwrite?: boolean) => AppStore.Instance.apiService.setSnippet("mine", snippet, canOverwrite)]
+    ])("replace no %s without being told to, on the server and in the browser", async (item, save) => {
+        const put = rs.spyOn((AppStore.Instance.apiService as any).axiosInstance, "put").mockRejectedValue(httpError(409));
+        await expect(save()).rejects.toThrow(`A ${item} named "mine" already exists.`);
+        expect(put.mock.calls[0]).toEqual([`/api/database/${item}`, expect.objectContaining({[`${item}Name`]: "mine", overwrite: false})]);
+        put.mockResolvedValue({data: {success: true}});
+        expect(await save(true)).toBe(true);
+        expect(put.mock.lastCall?.[1]).not.toHaveProperty("overwrite");
+
+        ApiService.runtimeConfig = {};
+        const key = item === "layout" ? "savedLayouts" : "savedSnippets";
+        try {
+            expect(await save()).toBe(true);
+            await expect(save()).rejects.toBeInstanceOf(UserDataExistsError);
+            expect(await save(true)).toBe(true);
+        } finally {
+            localStorage.removeItem(key);
+        }
+    });
+});
+
+describe("ApiService reads of broken user data", () => {
+    afterEach(() => {
+        localStorage.clear();
+        rs.restoreAllMocks();
+    });
+
+    test("starts with the default preferences when those in the browser cannot be read, and keeps a copy", async () => {
+        ApiService.runtimeConfig = {};
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        localStorage.setItem("preferences", "{broken");
+        expect(await AppStore.Instance.apiService.getPreferences()).toEqual({});
+        expect(AppStore.Instance.alertStore.alertText).toContain("preferences.bak");
+        AppStore.Instance.alertStore.dismissAlert();
+        expect([localStorage.getItem("preferences"), localStorage.getItem("preferences.bak")]).toEqual([null, "{broken"]);
+    });
+
+    test("does not read a workspace with a negative version", () => {
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        const workspace = {workspaceVersion: 2, frontendVersion: "6.0.0", files: []};
+        expect(ApiService.readWorkspace(workspace)).toBeDefined();
+        expect(ApiService.readWorkspace({...workspace, workspaceVersion: -1})).toBeUndefined();
     });
 });
 

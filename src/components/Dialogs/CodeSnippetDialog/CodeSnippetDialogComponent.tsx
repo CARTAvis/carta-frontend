@@ -2,17 +2,17 @@ import * as React from "react";
 import Editor from "react-simple-code-editor";
 import {AnchorButton, Classes, type DialogProps, Intent} from "@blueprintjs/core";
 import classNames from "classnames";
-import {action, makeObservable, observable} from "mobx";
+import {action, flowResult, makeObservable, observable} from "mobx";
 import {observer} from "mobx-react";
 import * as prism from "prismjs";
 
 import {DraggableDialogComponent} from "components/Dialogs";
 import {AppToaster, WarningToast} from "components/Shared";
 import {DialogId} from "enums";
-import {Snippet} from "models";
-import {AppStore, SnippetStore} from "stores";
+import {Snippet, UserDataExistsError} from "models";
+import {AlertStore, AppStore, SnippetStore} from "stores";
 
-import {SaveSnippetDialogComponent} from "./SaveSnippetDialog/SaveSnippetDialogComponent";
+import {overwriteQuestionOf, SaveSnippetDialogComponent} from "./SaveSnippetDialog/SaveSnippetDialogComponent";
 import {ThemeProvider} from "./ThemeProvider";
 
 import "./CodeSnippetDialogComponent.scss";
@@ -56,7 +56,8 @@ export class CodeSnippetDialogComponent extends React.Component {
             .join("\n");
     };
 
-    handleSaveClicked = async (snippetName: string, categories: string[]) => {
+    /** @param canOverwrite - Whether the user has agreed to replace the snippet of the name. */
+    handleSaveClicked = async (snippetName: string, categories: string[], canOverwrite: boolean) => {
         const snippetStore = SnippetStore.Instance;
         const snippet: Snippet = {
             code: snippetStore.activeSnippet?.code,
@@ -64,8 +65,17 @@ export class CodeSnippetDialogComponent extends React.Component {
             snippetVersion: Snippet.SNIPPET_VERSION,
             frontendVersion: Snippet.FRONTEND_VERSION
         };
-        const success = await snippetStore.saveSnippet(snippetName, snippet);
-        if (success) {
+        let isSaved: boolean;
+        try {
+            isSaved = await flowResult(snippetStore.saveSnippet(snippetName, snippet, {canOverwrite}));
+        } catch (err) {
+            if (!(err instanceof UserDataExistsError) || !(await AlertStore.Instance.showInteractiveAlert(overwriteQuestionOf(snippetName)))) {
+                return;
+            }
+            // Another window has saved the name since.
+            isSaved = await flowResult(snippetStore.saveSnippet(snippetName, snippet, {canOverwrite: true}));
+        }
+        if (isSaved) {
             this.hideSaveDialog();
             snippetStore.setActiveSnippet(snippet, snippetName);
         }

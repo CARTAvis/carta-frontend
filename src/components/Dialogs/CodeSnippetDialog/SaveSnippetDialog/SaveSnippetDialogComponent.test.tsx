@@ -29,7 +29,7 @@ describe("SaveSnippetDialogComponent", () => {
 
     test.each([
         {isConfirmed: false, saves: []},
-        {isConfirmed: true, saves: [["Two", []]]}
+        {isConfirmed: true, saves: [["Two", [], true]]}
     ])("keeps the current snippet while a new name is typed (overwrite confirmed: $isConfirmed)", async ({isConfirmed, saves}) => {
         rs.spyOn(AlertStore.Instance, "showInteractiveAlert").mockResolvedValue(isConfirmed);
         const handleSave = rs.fn();

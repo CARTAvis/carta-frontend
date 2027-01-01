@@ -14,7 +14,7 @@ describe("layouts for scripts", () => {
             layoutExists: (name: string) => names.includes(name),
             applyLayout: rs.fn(() => true),
             setLayoutToBeSaved: rs.fn(),
-            saveLayout: rs.fn(async () => canStore),
+            saveLayout: rs.fn(async (_canOverwrite: boolean) => canStore),
             removeLayout: rs.fn(async () => canStore)
         };
         return {layoutStore, store: new ScriptingStore({layoutStore} as unknown as AppStore)};
@@ -49,6 +49,13 @@ describe("layouts for scripts", () => {
         const full = createSession({saved: Array.from({length: 10}, (_, i) => `Layout ${i}`)});
         await expect(full.store.saveLayout("One more")).rejects.toMatchObject({reason: "save_blocked"});
         await full.store.saveLayout("Layout 3", {canOverwrite: true});
+    });
+
+    test("do not replace a layout that another window has saved since", async () => {
+        const {store, layoutStore} = createSession();
+        layoutStore.saveLayout.mockRejectedValue(new Error('A layout named "New" already exists.'));
+        await expect(store.saveLayout("New")).rejects.toMatchObject({reason: "layout_exists", parameter: "name"});
+        expect(layoutStore.saveLayout).toHaveBeenCalledWith(false);
     });
 
     test("delete a saved layout only", async () => {

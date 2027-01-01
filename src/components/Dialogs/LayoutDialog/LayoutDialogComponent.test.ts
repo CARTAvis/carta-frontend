@@ -1,6 +1,7 @@
 import {rs} from "@rstest/core";
 import {flowResult} from "mobx";
 
+import {UserDataExistsError} from "models/Workspace";
 import {AppStore} from "stores";
 
 import {LayoutDialogComponent} from "./LayoutDialogComponent";
@@ -39,6 +40,25 @@ describe("LayoutDialogComponent", () => {
 
         expect(showInteractiveAlert).toHaveBeenCalledWith("Are you sure to overwrite the existing layout Named?");
         expect(layoutStore.saveLayout).not.toHaveBeenCalled();
+    });
+
+    test.each([true, false])("asks before it replaces a layout that another window has saved since (%s)", async isConfirmed => {
+        const saveLayout = rs.fn(async (canOverwrite: boolean) => {
+            if (!canOverwrite) {
+                throw new UserDataExistsError("layout", "New");
+            }
+            return true;
+        });
+        const showInteractiveAlert = rs.fn().mockResolvedValue(isConfirmed);
+        const layoutStore = {setLayoutToBeSaved: rs.fn(), layoutExists: () => false, saveLayout};
+        rs.spyOn(AppStore, "Instance", "get").mockReturnValue({layoutStore, dynamicLayoutStore: {}, alertStore: {showInteractiveAlert}} as unknown as AppStore);
+        const component = new LayoutDialogComponent({});
+        component["handleInput"]({currentTarget: {value: "New"}} as React.ChangeEvent<HTMLInputElement>);
+
+        await flowResult(component["saveLayout"]());
+
+        expect(showInteractiveAlert.mock.calls).toEqual([["Are you sure to overwrite the existing layout New?"]]);
+        expect(saveLayout.mock.calls).toEqual(isConfirmed ? [[false], [true]] : [[false]]);
     });
 
     test.each([

@@ -67,7 +67,14 @@ export async function saveLayout({layoutStore}: AppStore, name: string, {canOver
         throw new ScriptingError("save_blocked", "The layout cannot be saved while an image view is in a window of its own");
     }
     layoutStore.setLayoutToBeSaved(name);
-    if (!(await flowResult(layoutStore.saveLayout()))) {
+    let isSaved: boolean;
+    try {
+        isSaved = await flowResult(layoutStore.saveLayout(canOverwrite));
+    } catch (err) {
+        // Another window can have saved the name since.
+        throw new ScriptingError("layout_exists", (err as Error).message, "name");
+    }
+    if (!isSaved) {
         throw new ScriptingError("storage_failed", `The layout "${name}" could not be saved`);
     }
 }

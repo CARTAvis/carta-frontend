@@ -3,7 +3,7 @@ import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
 import {LayoutDialogMode, PreferenceKeys} from "enums";
-import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} from "models";
+import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataExistsError, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
 
@@ -229,8 +229,12 @@ export class LayoutStore {
         return LayoutConfig.createConfigToSave(AppStore.Instance, modelJson, persistence) ?? undefined;
     };
 
-    /** Saves the current layout under the name to be saved. Returns whether it was saved. */
-    @flow.bound *saveLayout() {
+    /**
+     * Saves the current layout under the name to be saved. Returns whether it was saved.
+     *
+     * @throws A `UserDataExistsError` when there is one with the name and `canOverwrite` is false. Another window can have saved it.
+     */
+    @flow.bound *saveLayout(canOverwrite: boolean = false) {
         const appStore = AppStore.Instance;
         if (!this.layouts || !this.layoutNameToBeSaved || !this.layoutModel) {
             appStore.alertStore.showAlert("Save layout failed! Empty layouts or name.");
@@ -268,7 +272,7 @@ export class LayoutStore {
         const layoutName = this.layoutNameToBeSaved;
         let reason: string | undefined;
         try {
-            const success = yield appStore.apiService.setLayout(layoutName, configToSave);
+            const success = yield appStore.apiService.setLayout(layoutName, configToSave, canOverwrite);
             if (success) {
                 this.layouts[layoutName] = configToSave;
                 this.currentLayoutName = layoutName;
@@ -276,6 +280,9 @@ export class LayoutStore {
                 return true;
             }
         } catch (err) {
+            if (err instanceof UserDataExistsError) {
+                throw err;
+            }
             console.error(err);
             reason = err instanceof UserDataWriteError ? err.message : undefined;
         }

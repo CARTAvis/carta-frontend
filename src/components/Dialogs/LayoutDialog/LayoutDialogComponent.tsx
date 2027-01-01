@@ -8,7 +8,7 @@ import {observer} from "mobx-react";
 import {DraggableDialogComponent} from "components/Dialogs";
 import {ScrollShadow} from "components/Shared";
 import {DialogId, HelpType, LayoutDialogMode} from "enums";
-import {CtypeAbbrToName, PresetLayout} from "models";
+import {CtypeAbbrToName, PresetLayout, UserDataExistsError} from "models";
 import {AppStore, type FrameStore, INITIAL_LAYOUT_ITEM, isValidLayoutName, PreferenceStore} from "stores";
 
 import "./LayoutDialogComponent.scss";
@@ -99,19 +99,29 @@ export class LayoutDialogComponent extends React.Component {
         const {layoutStore, dynamicLayoutStore, activeFrame, alertStore} = AppStore.Instance;
         const layoutName = this.layoutName.trim();
         const ctype = this.isSaveDynamicLayoutEnabled ? activeFrame?.dynamicLayout.ctype : undefined;
+        const confirmOverwrite = () => alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
         try {
-            if (layoutStore.layoutExists(layoutName)) {
+            const isKnown = layoutStore.layoutExists(layoutName);
+            if (isKnown) {
                 if (PresetLayout.isPreset(layoutName)) {
                     alertStore.showAlert("Layout name cannot be the same as system presets.");
                     return;
                 }
-                const confirmed = yield alertStore.showInteractiveAlert(`Are you sure to overwrite the existing layout ${layoutName}?`);
-                if (!confirmed) {
+                if (!(yield confirmOverwrite())) {
                     return;
                 }
             }
             layoutStore.setLayoutToBeSaved(layoutName);
-            const isSaved = yield layoutStore.saveLayout();
+            let isSaved: boolean;
+            try {
+                isSaved = yield layoutStore.saveLayout(isKnown);
+            } catch (err) {
+                if (!(err instanceof UserDataExistsError) || !(yield confirmOverwrite())) {
+                    return;
+                }
+                // Another window has saved the name since.
+                isSaved = yield layoutStore.saveLayout(true);
+            }
             if (isSaved && ctype) {
                 yield dynamicLayoutStore.saveLayoutMapping(layoutName, ctype);
             }

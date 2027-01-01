@@ -47,6 +47,11 @@ export const ShareWorkspaceDialogComponent = observer(() => {
 
         try {
             if (activeWorkspace.name && shouldSaveBeforeShare && !appStore.isWorkspaceStorageReadOnly) {
+                const stored = await appStore.apiService.getStoredWorkspace(activeWorkspace.name);
+                const question = `The workspace "${activeWorkspace.name}" has been saved by another window since. Replace it?`;
+                if (stored && stored.date !== activeWorkspace.date && !(await appStore.alertStore.showInteractiveAlert(question))) {
+                    return;
+                }
                 await appStore.saveWorkspace(activeWorkspace.name, {canOverwrite: true});
             }
             const shareKey = await appStore.apiService.getSharedWorkspaceKey(activeWorkspace.id);

@@ -7,15 +7,16 @@ import {DialogId} from "enums";
 const MOCK_APP_STORE = observable(
     {
         dialogStore: {dialogVisible: new Map([[DialogId.ShareWorkspace, true]]), hideDialog: rs.fn()},
-        apiService: {getSharedWorkspaceKey: rs.fn((_id: string) => Promise.resolve("key"))},
-        activeWorkspace: {id: "w1", name: "survey", editable: true},
+        apiService: {getSharedWorkspaceKey: rs.fn((_id: string) => Promise.resolve("key")), getStoredWorkspace: rs.fn((_name: string) => Promise.resolve({date: 1}))},
+        alertStore: {showInteractiveAlert: rs.fn((_question: string) => Promise.resolve(false))},
+        activeWorkspace: {id: "w1", name: "survey", editable: true, date: 1},
         // The controller reports that it does not accept changes to workspaces. The backend writes files.
         isWorkspaceStorageReadOnly: true,
         isReadOnly: false,
         saveWorkspace: rs.fn((_name: string) => Promise.resolve(true)),
         isDarkTheme: false
     },
-    {saveWorkspace: false, apiService: false, activeWorkspace: observable.ref}
+    {saveWorkspace: false, apiService: false, alertStore: false, activeWorkspace: observable.ref}
 );
 
 rs.mock("stores", () => ({
@@ -71,6 +72,18 @@ describe("ShareWorkspaceDialogComponent", () => {
         });
 
         expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledWith("survey", {canOverwrite: true});
+    });
+
+    test.each([true, false])("asks before it replaces a workspace that another window has saved since (%s)", async isConfirmed => {
+        runInAction(() => (MOCK_APP_STORE.isWorkspaceStorageReadOnly = false));
+        MOCK_APP_STORE.apiService.getStoredWorkspace.mockResolvedValueOnce({date: 2});
+        MOCK_APP_STORE.alertStore.showInteractiveAlert.mockResolvedValueOnce(isConfirmed);
+        render(<ShareWorkspaceDialogComponent />);
+        fireEvent.click(screen.getByLabelText("Save workspace before sharing"));
+        await act(async () => void fireEvent.click(screen.getByText("Generate link")));
+        expect(MOCK_APP_STORE.alertStore.showInteractiveAlert).toHaveBeenCalledTimes(1);
+        expect(MOCK_APP_STORE.saveWorkspace).toHaveBeenCalledTimes(isConfirmed ? 1 : 0);
+        expect(MOCK_APP_STORE.apiService.getSharedWorkspaceKey).toHaveBeenCalledTimes(isConfirmed ? 1 : 0);
     });
 
     test.each([

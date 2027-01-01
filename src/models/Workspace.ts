@@ -77,6 +77,14 @@ export class UserDataWriteError extends Error {
     }
 }
 
+/** A layout or a snippet that is not saved, because there is one with its name. */
+export class UserDataExistsError extends UserDataWriteError {
+    constructor(item: "layout" | "snippet", name: string) {
+        super(`A ${item} named "${name}" already exists.`);
+        this.name = "UserDataExistsError";
+    }
+}
+
 /** A save or a delete of a workspace that the storage refused. The message says why, for the user. */
 export class WorkspaceWriteError extends UserDataWriteError {
     constructor(message: string) {

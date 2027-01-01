@@ -186,6 +186,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed masks and places on other axes of HiPS and generated images, and those that a PV preview was made with, not coming back when a workspace is opened.
 * Fixed a PV preview along a polyline not coming back when a workspace is opened.
 * Fixed photometry losing the regions of images that are not active, and its settings if its widgets were closed, when a workspace is opened.
+* Fixed a layout or a snippet being replaced without a question when another window has saved one with the same name, and a workspace when it is saved before sharing.
+* Fixed the preferences that the browser keeps never being saved again after they could not be read.
+* Fixed an image or a catalog of a workspace staying open without its settings when another one has the same ID.
 * Fixed the last session being restored at each start when it ends the program or cannot be opened completely. CARTA asks first now. It does not offer a session again that was refused, or a session of a server with other files, and says what the copy of the session does not have.
 * Fixed the last changes not being in the copy of the session when the page closed while an older copy was being saved.
 * Fixed a layout not being saved with a PV generator, a PV preview or a channel map control open, or with a floating widget at the left or top edge of the window.

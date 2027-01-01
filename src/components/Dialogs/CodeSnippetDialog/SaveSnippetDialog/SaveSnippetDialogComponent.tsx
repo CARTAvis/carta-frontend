@@ -9,9 +9,13 @@ import {AlertStore, AppStore, SnippetStore} from "stores";
 import "./SaveSnippetDialogComponent.scss";
 
 interface SaveSnippetDialogProps {
-    onSaveClicked: (layoutName: string, categories: string[]) => void;
+    onSaveClicked: (snippetName: string, categories: string[], canOverwrite: boolean) => void;
     onCancelClicked: () => void;
     isOpen: boolean;
+}
+
+export function overwriteQuestionOf(snippetName: string): string {
+    return `Are you sure to overwrite the existing snippet ${snippetName}?`;
 }
 
 @observer
@@ -80,13 +84,11 @@ export class SaveSnippetDialogComponent extends React.Component<SaveSnippetDialo
             return;
         }
 
-        if (snippetStore.snippets.has(name)) {
-            const isConfirmed = await AlertStore.Instance.showInteractiveAlert(`Are you sure to overwrite the existing snippet ${name}?`);
-            if (!isConfirmed) {
-                return;
-            }
+        const isKnown = snippetStore.snippets.has(name);
+        if (isKnown && !(await AlertStore.Instance.showInteractiveAlert(overwriteQuestionOf(name)))) {
+            return;
         }
-        this.props.onSaveClicked(name, snippetStore.activeSnippet.categories);
+        this.props.onSaveClicked(name, snippetStore.activeSnippet.categories, isKnown);
     };
 
     render() {

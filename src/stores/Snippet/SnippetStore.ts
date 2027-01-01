@@ -1,7 +1,7 @@
 import {action, computed, flow, makeObservable, observable} from "mobx";
 
 import {AppToaster, SuccessToast} from "components/Shared";
-import {Snippet, UserDataWriteError} from "models";
+import {Snippet, UserDataExistsError, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore} from "stores";
 import {asyncFunctionOf} from "utilities/scripting/code";
@@ -134,13 +134,15 @@ export class SnippetStore {
         this.activeSnippet.code = val;
     };
 
-    @flow.bound *saveSnippet(name: string, snippet: Snippet, isSilent: boolean = false) {
+    /** @throws A `UserDataExistsError` when there is one with the name and `canOverwrite` is false. Another window can have saved it. */
+    @flow.bound *saveSnippet(name: string, snippet: Snippet, {isSilent = false, canOverwrite = false}: {isSilent?: boolean; canOverwrite?: boolean} = {}) {
         const previousSnippet = this.snippets.get(name);
         this.snippets.set(name, snippet);
 
         let reason: string | undefined;
+        let existsError: UserDataExistsError | undefined;
         try {
-            const success = yield ApiService.Instance.setSnippet(name, snippet);
+            const success = yield ApiService.Instance.setSnippet(name, snippet, canOverwrite);
             if (success) {
                 // Silently exit on success if silent flag is set
                 if (!isSilent) {
@@ -149,8 +151,12 @@ export class SnippetStore {
                 return true;
             }
         } catch (err) {
-            console.error(err);
-            reason = err instanceof UserDataWriteError ? err.message : undefined;
+            if (err instanceof UserDataExistsError) {
+                existsError = err;
+            } else {
+                console.error(err);
+                reason = err instanceof UserDataWriteError ? err.message : undefined;
+            }
         }
 
         // Put back the snippet that was saved under the name before
@@ -158,6 +164,9 @@ export class SnippetStore {
             this.snippets.set(name, previousSnippet);
         } else {
             this.snippets.delete(name);
+        }
+        if (existsError) {
+            throw existsError;
         }
         AlertStore.Instance.showAlert(reason ? `Saving snippet ${name} failed! ${reason}` : `Saving snippet ${name} failed!`);
         return false;
@@ -204,7 +213,7 @@ export class SnippetStore {
                     requires: [],
                     code: this.activeSnippet?.code
                 };
-                yield this.saveSnippet("_previous", snippet, true);
+                yield this.saveSnippet("_previous", snippet, {isSilent: true, canOverwrite: true});
                 return true;
             } catch (err) {
                 this.setSnippetExecuting(false);
