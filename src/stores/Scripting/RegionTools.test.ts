@@ -96,6 +96,26 @@ describe("regions for scripts", () => {
         expect(first.regionSet.regions).toHaveLength(length);
     });
 
+    test("are refused when they belong to another image than the one that their numbers were converted for", async () => {
+        const {store, first} = createSession({isMatched: true});
+        const points = [
+            {x: 1, y: 2},
+            {x: 3, y: 4}
+        ];
+        const {length} = first.regionSet.regions;
+        await expect(store.addRegion(4, 4, RegionType.RECTANGLE, points)).rejects.toMatchObject({reason: "region_owner_changed"});
+        expect(errorOf(() => store.changeRegion(4, 4, 71, "setCenter", [{x: 1, y: 1}]))).toMatchObject({reason: "region_owner_changed"});
+        expect(errorOf(() => store.setAnnulusAxes(4, 71, {x: 2, y: 2}, {x: 1, y: 1}, 4))).toMatchObject({reason: "region_owner_changed"});
+        expect(first.regionSet.regions).toHaveLength(length);
+        expect(first.getRegion(71)?.center).toEqual({x: 10, y: 20});
+
+        const id = await store.addRegion(4, 3, RegionType.RECTANGLE, points, 0, "new");
+        expect(first.getRegion(id)).toMatchObject({name: "new", center: {x: 1, y: 2}});
+        store.changeRegion(4, 3, 71, "setCenter", [{x: 1, y: 1}]);
+        expect(first.getRegion(71)?.center).toEqual({x: 1, y: 1});
+        expect(errorOf(() => store.changeRegion(4, 3, 71, "setLocked", [true]))).toMatchObject({reason: "unsupported_region"});
+    });
+
     test("read and change the axes of an annulus", () => {
         const {store, first} = createSession();
         const annulus = first.regionSet.addExistingRegion({

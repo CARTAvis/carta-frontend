@@ -37,6 +37,7 @@ export type ScriptingJobStatus = "running" | "done" | "failed" | "cancelled";
  */
 const ERROR_CODES = {
     unknown_job: CARTA.ErrorCode.ERROR_NOT_FOUND,
+    region_owner_changed: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     job_expired: CARTA.ErrorCode.ERROR_NOT_FOUND,
     job_running: CARTA.ErrorCode.ERROR_INVALID_REQUEST,
     workspace_loading: CARTA.ErrorCode.ERROR_INVALID_REQUEST,

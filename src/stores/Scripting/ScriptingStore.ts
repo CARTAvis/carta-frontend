@@ -71,7 +71,21 @@ import {getPreferences, resetPreferences, type ScriptingPreference, setPreferenc
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
-import {addEllipses, clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, setAnnulusAxes, stateOf, type TextBoxOptions} from "./RegionTools";
+import {
+    addEllipses,
+    addRegion,
+    changeRegion,
+    clearRegions,
+    type ClearRegionsOptions,
+    exportRegions,
+    type ExportRegionsSettings,
+    measureText,
+    type ScriptingState,
+    selectRegions,
+    setAnnulusAxes,
+    stateOf,
+    type TextBoxOptions
+} from "./RegionTools";
 import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
 import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -771,8 +785,26 @@ export class ScriptingStore {
      *
      * @throws A `ScriptingError` when the image has no such annulus, or when the axes cannot form one.
      */
-    setAnnulusAxes = (fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D): void => {
-        setAnnulusAxes(this.appStore, fileId, regionId, outerSize, innerSize);
+    setAnnulusAxes = (fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D, ownerId?: number): void => {
+        setAnnulusAxes(this.appStore, fileId, regionId, outerSize, innerSize, ownerId);
+    };
+
+    /**
+     * Adds a region whose numbers are in the pixels of the image `ownerId`, and returns its ID.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when its regions belong to another image now.
+     */
+    addRegion = (fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number = 0, name: string = ""): Promise<number> => {
+        return addRegion(this.appStore, fileId, ownerId, type, points, rotation, name);
+    };
+
+    /**
+     * Calls a method of a region that changes its place or size, with numbers in the pixels of the image `ownerId`.
+     *
+     * @throws A `ScriptingError` when there is no such region or method, or when the regions belong to another image now.
+     */
+    changeRegion = (fileId: number, ownerId: number, regionId: number, method: string, args: unknown[]): void => {
+        changeRegion(this.appStore, fileId, ownerId, regionId, method, args);
     };
 
     /**
@@ -1438,7 +1470,9 @@ export class ScriptingStore {
         startHipsImage: {params: ["settings", "options"], job: true},
         getState: {params: ["isDetailed"], job: false},
         selectRegions: {params: ["fileId", "regionIds"], job: false},
-        setAnnulusAxes: {params: ["fileId", "regionId", "outerSize", "innerSize"], job: false},
+        setAnnulusAxes: {params: ["fileId", "regionId", "outerSize", "innerSize", "ownerId"], job: false},
+        addRegion: {params: ["fileId", "ownerId", "type", "points", "rotation", "name"], job: false},
+        changeRegion: {params: ["fileId", "ownerId", "regionId", "method", "args"], job: false},
         addEllipses: {params: ["fileId", "ellipses"], job: false},
         clearRegions: {params: ["fileId", "options"], job: false},
         exportRegions: {params: ["fileId", "settings"], job: false},

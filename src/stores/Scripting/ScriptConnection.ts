@@ -42,7 +42,7 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^exportRegions/, "Exported regions"],
     [/^(deleteRegion|clearRegions)/, "Deleted regions"],
     [/^selectRegions/, "Selected regions"],
-    [/^(setControlPoint|setRegionStyle|setRegionRotation|setRotation$|setAnnulusAxes|setAnnulusGeometry|setInnerSize|setName|setText|setLocked|measureText|setSize|setPosition)/, "Changed a region"],
+    [/^(changeRegion|setControlPoint|setRegionStyle|setRegionRotation|setRotation$|setAnnulusAxes|setAnnulusGeometry|setInnerSize|setName|setText|setLocked|measureText|setSize|setPosition)/, "Changed a region"],
     [/^startMoments/, "Made moment images"],
     [/^startPv/, "Made a PV image"],
     [/^startImageFitting/, "Fitted an image"],

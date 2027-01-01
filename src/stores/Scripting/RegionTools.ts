@@ -136,6 +136,49 @@ export function selectRegions(appStore: AppStore, fileId: number, regionIds: num
     frame.regionSet.setSelectionByIds(regions.map(region => region.regionId));
 }
 
+/** The methods of a region that take numbers in the pixels of the image that has the regions. */
+const PIXEL_METHODS = ["setCenter", "setControlPoint", "setControlPoints", "setLength", "setSize"];
+
+/**
+ * Checks that the regions still belong to the image that a script converted its coordinates with. A user can match or unmatch the image in between.
+ *
+ * @throws A `ScriptingError` when they belong to another image now.
+ */
+function checkRegionOwner(frame: FrameStore, ownerId: number) {
+    const {fileId} = (frame.spatialReference ?? frame).frameInfo;
+    if (fileId !== ownerId) {
+        throw new ScriptingError("region_owner_changed", `The regions are in the pixels of image ${fileId} now, and not of image ${ownerId}, because the matching was changed at the same time`);
+    }
+}
+
+/**
+ * Adds a region whose numbers are in the pixels of the image `ownerId`, and returns its ID.
+ *
+ * @throws A `ScriptingError` when the image is not open, or when its regions belong to another image now. Then nothing has changed.
+ */
+export async function addRegion(appStore: AppStore, fileId: number, ownerId: number, type: CARTA.RegionType, points: Point2D[], rotation: number, name: string): Promise<number> {
+    const frame = imageOf(appStore, fileId);
+    checkRegionOwner(frame, ownerId);
+    return (await frame.regionSet.addRegionAsync(type, points, rotation, name)).regionId;
+}
+
+/**
+ * Changes the place or the size of a region, with numbers in the pixels of the image `ownerId`.
+ *
+ * @param method - one of `PIXEL_METHODS`.
+ * @throws A `ScriptingError` when there is no such region or method, or when the regions belong to another image now. Then nothing has changed.
+ */
+export function changeRegion(appStore: AppStore, fileId: number, ownerId: number, regionId: number, method: string, args: unknown[]): void {
+    const frame = imageOf(appStore, fileId);
+    checkRegionOwner(frame, ownerId);
+    const region = regionOf(frame, regionId, "regionId");
+    const change = PIXEL_METHODS.includes(method) ? (region as unknown as Record<string, unknown>)[method] : undefined;
+    if (typeof change !== "function") {
+        throw new ScriptingError("unsupported_region", `Region ${regionId} has no method ${method}`, "method");
+    }
+    change.apply(region, args);
+}
+
 /**
  * Draws ellipses of an image, such as the components of a fit, as annotations. Their numbers are in the pixels of this image, also if it is
  * matched and another image has the regions.
@@ -164,7 +207,10 @@ export async function addEllipses(appStore: AppStore, fileId: number, ellipses: 
  *
  * @throws A `ScriptingError` when the image has no such annulus, or when the axes cannot form one. Then nothing has changed.
  */
-export function setAnnulusAxes(appStore: AppStore, fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D): void {
+export function setAnnulusAxes(appStore: AppStore, fileId: number, regionId: number, outerSize: Point2D, innerSize: Point2D, ownerId?: number): void {
+    if (ownerId !== undefined) {
+        checkRegionOwner(imageOf(appStore, fileId), ownerId);
+    }
     const region = regionOf(imageOf(appStore, fileId), regionId, "regionId");
     if (!isAnnulusRegionType(region.regionType)) {
         throw new ScriptingError("unsupported_region", `Region ${regionId} of image ${fileId} is not an annulus`, "regionId");
