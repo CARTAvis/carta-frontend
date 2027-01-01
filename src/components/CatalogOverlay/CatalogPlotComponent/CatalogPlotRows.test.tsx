@@ -1,0 +1,361 @@
+import {rs} from "@rstest/core";
+import {render, screen} from "@testing-library/react";
+import {CARTA} from "carta-protobuf";
+
+import {CatalogPlotType, CatalogType, ImageType} from "enums";
+import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, WidgetsStore} from "stores";
+import {type ProcessedColumnData} from "utilities";
+import * as exportUtilities from "utilities/export/export";
+
+import {CatalogPlotComponent} from "./CatalogPlotComponent";
+
+/*
+ * Which rows a plot of a catalog shows, and what it asks the backend for.
+ *
+ * The first 50 rows of FLUX, which the table holds, are 0 to 49. The later ones are 1000 and more.
+ */
+
+const CATALOG = 50_001;
+const IMAGE = {frameInfo: {fileId: 10, fileInfo: {}}, restFreqStore: {customRestFreq: {}}, isValidWcs: false, wcsInfo: 0};
+const NAMES = ["ID", "FLUX", "MAG"];
+const HEADER = NAMES.map((name, columnIndex) => new CARTA.CatalogHeader({columnIndex, dataType: CARTA.ColumnType.Double, name}));
+const [ID, FLUX, MAG] = [0, 1, 2];
+const DESCENDING = CARTA.SortingType.Descending;
+
+const ValueAt = (row: number, column: number) => (column === FLUX ? (row < 50 ? row : 950 + row) : column === MAG ? (row % 10 === 0 ? NaN : -row) : row);
+
+interface Sent {
+    requestId: number;
+    request: CARTA.CatalogFilterRequest.$Properties;
+}
+let sent: Sent[];
+let plots: CatalogPlotComponent[];
+let canSend: boolean;
+
+const STORE = CatalogStore.Instance;
+const LastRequest = () => sent[sent.length - 1]?.request;
+
+beforeEach(() => {
+    rs.restoreAllMocks();
+    sent = [];
+    plots = [];
+    canSend = true;
+    AppStore.Instance.setActiveImage({type: ImageType.FRAME, store: IMAGE} as any);
+    rs.spyOn(AppStore.Instance, "getFrame").mockImplementation(fileId => (fileId === 10 ? IMAGE : undefined) as any);
+    let nextId = 200;
+    rs.spyOn(AppStore.Instance.backendService, "setCatalogFilterRequest").mockImplementation(request => {
+        if (!canSend) {
+            return false;
+        }
+        sent.push({requestId: nextId++, request: CARTA.CatalogFilterRequest.toObject(CARTA.CatalogFilterRequest.decode(CARTA.CatalogFilterRequest.encode(request).finish()), {defaults: true}) as CARTA.CatalogFilterRequest.$Properties});
+        return nextId - 1;
+    });
+});
+
+afterEach(() => {
+    plots.forEach(plot => plot.componentWillUnmount());
+    STORE.widgetBindings.componentIds().forEach(id => STORE.widgetBindings.closeComponent(id));
+    WidgetsStore.Instance.catalogPlotWidgets.clear();
+    STORE.resetRequests("test cleanup");
+    STORE.catalogProfileStores.clear();
+    STORE.catalogImageIds.clear();
+    STORE.catalogDisplayStores.forEach(store => store.dispose());
+    STORE.catalogDisplayStores.clear();
+    AppStore.Instance.setActiveImage(null);
+});
+
+function columnsOf(numRows: number) {
+    return new Map<number, ProcessedColumnData>(NAMES.map((_, column) => [column, {dataType: CARTA.ColumnType.Double, data: Array.from({length: numRows}, (_value, row) => ValueAt(row, column))}]));
+}
+
+/** A file catalog as it is after it was opened: the table has the first 50 rows. */
+function openCatalog(dataSize = 200): CatalogProfileStore {
+    const profileStore = new CatalogProfileStore({dataSize, directory: "", fileId: CATALOG, fileInfo: new CARTA.CatalogFileInfo({name: "a.vot"})}, HEADER, columnsOf(Math.min(50, dataSize)), CatalogType.FILE);
+    STORE.catalogProfileStores.set(CATALOG, profileStore);
+    STORE.catalogImageIds.set(CATALOG, 10);
+    STORE.getOrCreateCatalogDisplayStore(CATALOG);
+    return profileStore;
+}
+
+function openPlot(xColumnName: string, yColumnName?: string): CatalogPlotComponent {
+    const plotType = yColumnName ? CatalogPlotType.D2Scatter : CatalogPlotType.Histogram;
+    const id = WidgetsStore.Instance.addCatalogPlotWidget({xColumnName, yColumnName, plotType})!;
+    STORE.widgetBindings.register(`component-${id}`, CATALOG, id);
+    const plot = new CatalogPlotComponent({id, docked: false} as any);
+    plots.push(plot);
+    return plot;
+}
+
+/** Answers a request with one part of its rows, as the backend does. The values are those of the file in the order `rowAt`. */
+function respond({requestId, request}: Sent, {size = Infinity, start = request.subsetStartIndex!, numMatching = 200, rowAt = (row: number) => row} = {}) {
+    const requestEnd = Math.min(request.subsetStartIndex! + request.subsetDataSize!, numMatching);
+    const end = Math.max(start, Math.min(requestEnd, start + size));
+    const columns: {[column: number]: CARTA.ColumnData.$Properties} = {};
+    for (const column of request.columnIndices ?? []) {
+        const values = Float64Array.from({length: end - start}, (_, i) => ValueAt(rowAt(start + i), column));
+        columns[column] = {dataType: CARTA.ColumnType.Double, binaryData: new Uint8Array(values.buffer)};
+    }
+    const message = new CARTA.CatalogFilterResponse({fileId: CATALOG, filterDataSize: numMatching, requestEndIndex: requestEnd, subsetDataSize: end - start, subsetEndIndex: end, progress: end >= requestEnd ? 1 : 0.5, columns});
+    STORE.handleFilterStream({requestId, message});
+    return end;
+}
+const Answer = (options = {}) => respond(sent[sent.length - 1], options);
+
+const NumDrawn = (plot: CatalogPlotComponent) => plot.histogramData.bins.reduce((sum, {y}) => sum + y, 0);
+
+/** The text at the lower left of the plot */
+function textOf(plot: CatalogPlotComponent): string | null {
+    const {unmount} = render(<>{(plot as any).renderRowsText()}</>);
+    const text = screen.getByTestId("catalog-plot-rows").textContent;
+    unmount();
+    return text;
+}
+
+describe("the rows of a catalog plot", () => {
+    test("a histogram and its statistic use every row, not only those of the table", () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        plot.widgetStore!.setStatisticColumn("FLUX");
+        sent.forEach(request => respond(request));
+
+        expect(NumDrawn(plot)).toBe(200);
+        expect(plot.widgetStore!.statistic).toMatchObject({count: 200, max: 1149});
+        // Only the column of the plot, and the table stays as it was.
+        expect(sent.map(({request}) => [request.columnIndices, request.subsetStartIndex, request.subsetDataSize])).toEqual([[[FLUX], 0, 200]]);
+        expect(profileStore.rows.visibleRowCount).toBe(50);
+        expect(textOf(plot)).toBe("200 rows");
+    });
+
+    test("a scatter plot asks for its two columns, and counts the rows without a value", () => {
+        openCatalog();
+        const plot = openPlot("FLUX", "MAG");
+        sent.forEach(request => respond(request));
+
+        expect(plot.scatterData.xData.length).toBe(200);
+        expect(plot.scatterData.border).toMatchObject({xMax: 1149, yMin: -199});
+        expect(sent.map(({request}) => request.columnIndices)).toEqual([[FLUX, MAG]]);
+        expect(plot.numRowsWithoutValue).toBe(20);
+    });
+
+    test("nothing is asked for when the table has all rows, and after a sort the values stay", () => {
+        openCatalog(40);
+        const plot = openPlot("FLUX");
+        expect(NumDrawn(plot)).toBe(40);
+
+        STORE.requestSortedRows(CATALOG, "ID", DESCENDING);
+        expect(NumDrawn(plot)).toBe(40);
+        Answer({numMatching: 40, rowAt: (row: number) => 39 - row});
+
+        expect(sent.length).toBe(1);
+        expect(sent[0].request.columnIndices).toEqual([ID, FLUX, MAG]);
+        expect(textOf(plot)).toBe("40 rows");
+    });
+
+    test("scrolling goes first, and the plot goes on where it was", () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        Answer({size: 80});
+        expect(textOf(plot)).toBe("Loading: 80 of 200 rows");
+
+        const plotRequest = sent[0];
+        STORE.requestMoreRows(CATALOG);
+        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 50});
+        // The backend stopped this one. What is still on its way does not count.
+        respond(plotRequest, {start: 80, size: 20});
+        expect(textOf(plot)).toBe("Loading: 80 of 200 rows");
+
+        // The table takes only its own answer.
+        Answer({size: 60});
+        expect(sent.length).toBe(2);
+        respond(sent[1], {start: 110});
+        expect(profileStore.rows.visibleRowCount).toBe(200);
+        // Now the table has every row, so the plot needs no request.
+        expect(sent.length).toBe(2);
+        expect(NumDrawn(plot)).toBe(200);
+    });
+
+    test("the plot goes on after the table has read a part of the rows", () => {
+        openCatalog(5000);
+        const plot = openPlot("FLUX");
+        Answer({size: 2000, numMatching: 5000});
+        STORE.requestMoreRows(CATALOG);
+        Answer({numMatching: 5000});
+
+        expect(sent.length).toBe(3);
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX], subsetStartIndex: 2000, subsetDataSize: 3000});
+        Answer({numMatching: 5000});
+        expect(NumDrawn(plot)).toBe(5000);
+    });
+
+    test("a plot of the first rows is read again after a sort", () => {
+        const profileStore = openCatalog();
+        profileStore.setMaxRows(100);
+        const plot = openPlot("FLUX");
+        Answer();
+        expect(textOf(plot)).toBe("First 100 of 200 rows");
+
+        STORE.requestSortedRows(CATALOG, "FLUX", DESCENDING);
+        Answer({rowAt: (row: number) => 199 - row});
+        Answer({rowAt: (row: number) => 199 - row});
+
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX], sortColumn: "FLUX", subsetStartIndex: 0, subsetDataSize: 100});
+        expect(plot.histogramData.start).toBe(1050);
+        expect(textOf(plot)).toBe("First 100 of 200 rows, sorted by FLUX");
+    });
+
+    test("a selection after a sort selects the same sources in the table", () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        Answer();
+        STORE.requestSortedRows(CATALOG, "FLUX", DESCENDING);
+        Answer({rowAt: (row: number) => 199 - row});
+        expect(sent.length).toBe(2);
+
+        // The first bin has the 50 rows with the lowest fluxes, which are the last ones of the table now.
+        plot["selectHistogramRows"](plot.histogramData.binIndices[0]);
+        expect(profileStore.selectedPointIndices).toEqual([]);
+        Answer({rowAt: (row: number) => 199 - row});
+
+        expect(profileStore.selectedPointIndices).toEqual(Array.from({length: 50}, (_, i) => 150 + i));
+        expect(plot.histogramData.binIndices[0]).toEqual(profileStore.selectedPointIndices);
+        expect(sent.length).toBe(3);
+    });
+
+    test("an open plot follows a filter and the row limit", () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        Answer();
+
+        profileStore.setColumnFilter("> 1000", "FLUX");
+        STORE.requestFilteredRows(CATALOG);
+        expect(textOf(plot)).toBe("Loading rows");
+        Answer({numMatching: 149, rowAt: (row: number) => row + 51});
+        Answer({numMatching: 149, rowAt: (row: number) => row + 51});
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX], filterConfigs: [{columnName: "FLUX"}]});
+        expect(plot.histogramData.start).toBe(1001);
+        expect(textOf(plot)).toBe("149 filtered rows");
+
+        profileStore.setMaxRows(20);
+        expect(NumDrawn(plot)).toBe(20);
+        expect(profileStore.rows.visibleRowCount).toBe(20);
+        expect(textOf(plot)).toBe("First 20 of 149 filtered rows");
+        const numRequests = sent.length;
+        profileStore.setMaxRows(200);
+        expect(NumDrawn(plot)).toBe(149);
+        expect(sent.length).toBe(numRequests);
+    });
+
+    test("another column is read instead of the old one, and a closed plot stops the backend and frees its values", () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        Answer({size: 50});
+        plot["handleColumnNameChange"]("X", "MAG");
+        expect(LastRequest()).toMatchObject({columnIndices: [MAG], subsetStartIndex: 0, subsetDataSize: 200});
+        expect((profileStore.extraRows.plots as any).columns.size).toBe(0);
+
+        Answer({size: 50});
+        plot.componentWillUnmount();
+        expect(LastRequest()).toMatchObject({columnIndices: [], subsetDataSize: 0});
+        expect((profileStore.extraRows.plots as any).columns.size).toBe(0);
+        Answer();
+        expect(sent.length).toBe(3);
+    });
+
+    test("the parts are drawn in a few large steps", () => {
+        openCatalog(3200);
+        const plot = openPlot("FLUX");
+        const drawn: number[] = [];
+        for (let start = 0; start < 3200; start = respond(sent[0], {start, size: 100, numMatching: 3200})) {
+            drawn.push(NumDrawn(plot));
+        }
+        expect([...new Set(drawn)]).toEqual([0, 100, 200, 400, 800, 1600]);
+        expect(NumDrawn(plot)).toBe(3200);
+    });
+
+    test("a failed load says so, and the Plot button tries again", () => {
+        openCatalog();
+        const plot = openPlot("FLUX");
+        Answer({size: 80});
+        STORE.handleFilterStream({requestId: sent[0].requestId, message: new CARTA.CatalogFilterResponse({fileId: CATALOG, progress: 1, outcome: {code: CARTA.ErrorCode.ERROR_OUT_OF_MEMORY, message: "No memory"}})});
+        expect(textOf(plot)).toBe("Not complete: 80 of 200 rows");
+        expect(plot.rowsState.failure).toBe("No memory");
+        expect(sent.length).toBe(1);
+
+        canSend = false;
+        plot["handlePlotClick"]();
+        expect(textOf(plot)).toBe("Not complete: 80 of 200 rows");
+        canSend = true;
+        plot["handlePlotClick"]();
+        expect(LastRequest()).toMatchObject({subsetStartIndex: 80, subsetDataSize: 120});
+        Answer();
+        expect(textOf(plot)).toBe("200 rows");
+        plot["handlePlotClick"]();
+        expect(sent.length).toBe(2);
+    });
+
+    test("an interrupted load goes on after the connection is back", () => {
+        openCatalog();
+        const plot = openPlot("FLUX");
+        Answer({size: 80});
+        STORE.resetRequests("The connection was lost");
+        expect(textOf(plot)).toBe("Not complete: 80 of 200 rows");
+        expect(sent.length).toBe(1);
+
+        STORE.requestInterruptedRows(CATALOG);
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX], subsetStartIndex: 80});
+        Answer();
+        expect(NumDrawn(plot)).toBe(200);
+    });
+
+    test("the table can show selected rows alone that it has not read", () => {
+        const profileStore = openCatalog(5000);
+        const displayStore = STORE.getCatalogDisplayStore(CATALOG)!;
+        profileStore.setSelectedPointIndices([3, 1000, 1002, 4000], false);
+        expect(sent).toEqual([]);
+
+        displayStore.setShowSelectedData(true);
+        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 1000, subsetDataSize: 3});
+        Answer({numMatching: 5000});
+        expect(LastRequest()).toMatchObject({subsetStartIndex: 4000, subsetDataSize: 1});
+        Answer({numMatching: 5000});
+
+        expect(profileStore.selectedData.get(ID)?.data).toEqual([3, 1000, 1002, 4000]);
+        expect(profileStore.rows.visibleRowCount).toBe(50);
+        expect(sent.length).toBe(2);
+        expect(textOf(openPlot("FLUX"))).toBe("Loading: 0 of 5,000 rows");
+    });
+
+    test("the text files say which rows they have", () => {
+        const exported = rs.spyOn(exportUtilities, "exportTsvFile").mockImplementation(() => {});
+        const profileStore = openCatalog();
+        profileStore.setMaxRows(100);
+        const histogram = openPlot("FLUX");
+        const scatter = openPlot("FLUX", "MAG");
+        while (histogram.rowsState.numLoaded < 100 || scatter.rowsState.numLoaded < 100) {
+            Answer();
+        }
+        histogram["exportHistogramData"]();
+        scatter["exportScatterData"]();
+
+        expect(exported.mock.calls.map(call => call[2].split("\n").slice(0, 2))).toEqual([
+            ["# Catalog Histogram: FLUX", "# First 100 of 200 rows"],
+            ["# Catalog Scatter: FLUX vs MAG", "# First 100 of 200 rows"]
+        ]);
+    });
+
+    test("an online catalog has every row here", () => {
+        const profileStore = new CatalogOnlineQueryProfileStore({dataSize: 60, directory: "", fileId: CATALOG, fileInfo: new CARTA.CatalogFileInfo({name: "online"})}, HEADER, columnsOf(60), CatalogType.VIZIER);
+        STORE.catalogProfileStores.set(CATALOG, profileStore);
+        STORE.catalogImageIds.set(CATALOG, 10);
+        STORE.getOrCreateCatalogDisplayStore(CATALOG);
+        const plot = openPlot("FLUX");
+        expect(NumDrawn(plot)).toBe(60);
+        expect(textOf(plot)).toBe("60 rows");
+
+        profileStore.setHeaderDisplay(true, "FLUX");
+        profileStore.setColumnFilter("> 1000", "FLUX");
+        STORE.requestFilteredRows(CATALOG);
+        expect(textOf(plot)).toBe("9 filtered rows");
+        expect(sent).toEqual([]);
+    });
+});

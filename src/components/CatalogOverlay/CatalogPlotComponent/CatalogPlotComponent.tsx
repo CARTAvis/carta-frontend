@@ -7,7 +7,6 @@ import {BarController, BarElement, Chart, type ChartArea, type ChartOptions, Leg
 import {type AnnotationOptions} from "chartjs-plugin-annotation";
 import FuzzySearch from "fuzzy-search";
 import * as GSL from "gsl_wrapper";
-import * as _ from "lodash";
 import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, reaction} from "mobx";
 import {observer} from "mobx-react";
 import tinycolor from "tinycolor2";
@@ -19,13 +18,16 @@ import {ScatterPlotComponent} from "components/Shared/ScatterPlot/ScatterPlotCom
 import {CatalogPlotType, DragMode, PlotType, TickType} from "enums";
 import {CustomIcon} from "icons/CustomIcons";
 import {type Point2D} from "models";
-import {AppStore, type CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type CatalogProfileStore, CatalogStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
-import {type Border, type CatalogPlotWidgetStore, type XBorder} from "stores/Widgets";
+import {AppStore, type CatalogDisplayStore, type CatalogExtraRows, type CatalogOnlineQueryProfileStore, type CatalogProfileStore, CatalogStore, type DefaultWidgetConfig, type WidgetProps, WidgetsStore} from "stores";
+import {type Border, type CatalogPlotWidgetStore} from "stores/Widgets";
 import {
     CatalogHistogramInteraction,
+    type CatalogPlotRows,
     CatalogScatterSpatialIndex,
     clamp,
     computeHistogramBins,
+    countRowsWithoutValue,
+    describeCatalogPlotRows,
     downloadBlob,
     exportTsvFile,
     formatCatalogPlotTick,
@@ -36,9 +38,11 @@ import {
     PendingFrame,
     requestElementFrame,
     toExponential,
-    toFixed
+    toFixed,
+    type TypedArray
 } from "utilities";
 
+import {CatalogPlotRowsText} from "./CatalogPlotRowsText";
 import {CatalogScatterWebGL} from "./CatalogScatterWebGL";
 
 import "./CatalogPlotComponent.scss";
@@ -75,6 +79,8 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     private histogramHoverData: object | undefined;
     private pendingHistogramClickHandle: ReturnType<typeof setTimeout> | undefined;
     private hasHistogramBarDoubleClickHandled = false;
+    /** A selection in a plot whose rows are not in the order of the table. It is made when they are. */
+    @observable.ref private pendingSelection: (() => void) | undefined = undefined;
 
     private static readonly UnsupportedDataTypes = [CARTA.ColumnType.String, CARTA.ColumnType.Bool, CARTA.ColumnType.UnsupportedType];
 
@@ -103,7 +109,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             getData: () => this.histogramData,
             getBorder: () => this.widgetStore?.histogramBorder,
             setBorder: border => this.widgetStore?.setHistogramXBorder(border),
-            selectPoints: indices => this.selectCatalogPoints(indices)
+            selectPoints: indices => this.selectHistogramRows(indices)
         });
 
         makeObservable(this);
@@ -122,9 +128,9 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                     const fileName = catalogFile.fileInfo.name || "";
                     const appStore = AppStore.Instance;
                     const frame = appStore.activeFrame;
-                    const progress = profileStore.rows.progress;
-                    if (progress && isFinite(progress) && progress < 1) {
-                        progressString = `[${toFixed(progress * 100)}% complete]`;
+                    const {numLoaded, numRows} = this.rowsState;
+                    if (numRows && numLoaded > 0 && numLoaded < numRows) {
+                        progressString = `[${toFixed((numLoaded / numRows) * 100)}% complete]`;
                     }
                     if (frame && catalogFileIds?.length) {
                         WidgetsStore.Instance.setWidgetTitle(this.widgetId, `Catalog ${this.plotType} : ${fileName} ${progressString}`);
@@ -135,6 +141,27 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                     WidgetsStore.Instance.setWidgetTitle(this.widgetId, `Catalog ${this.plotType}`);
                 }
             })
+        );
+
+        this.disposers.push(
+            autorun(() => {
+                const {extraRows} = this.profileStore ?? {};
+                const columns = this.plotColumnIndices;
+                const shouldHaveRowNumbers = this.shouldHaveRowNumbers;
+                if (this.demandedRows !== extraRows) {
+                    // The plot shows another catalog now.
+                    this.demandedRows?.setPlot(this.widgetId, undefined);
+                    this.demandedRows = extraRows;
+                }
+                extraRows?.setPlot(this.widgetId, columns.length ? {columns, shouldHaveRowNumbers} : undefined);
+            })
+        );
+
+        this.disposers.push(
+            reaction(
+                () => this.pendingSelection !== undefined && this.hasTableOrder && this.rowsState.numLoaded >= (this.rowsState.numRows ?? Infinity),
+                isReady => isReady && this.runPendingSelection()
+            )
         );
 
         // A restored plot has its statistic column before its catalog rows arrive, so the statistic
@@ -149,7 +176,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                         widgetStore,
                         column,
                         selectedPointIndices: profileStore?.selectedPointIndices,
-                        wcsData: column ? profileStore?.get1DPlotData(column).wcsData : undefined
+                        wcsData: column ? this.getColumnValues(column) : undefined
                     };
                 },
                 () => this.updateStatistic(),
@@ -164,7 +191,8 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                     profileStore: this.profileStore,
                     selectedPointIndices: this.profileStore?.selectedPointIndices.slice(),
                     xColumnName: this.widgetStore?.xColumnName,
-                    yColumnName: this.widgetStore?.yColumnName
+                    yColumnName: this.widgetStore?.yColumnName,
+                    rows: this.widgetStore?.isFittingEnabled ? this.fitData : undefined
                 }),
                 ({enabled: isEnabled, profileStore, selectedPointIndices}) => {
                     if (isEnabled) {
@@ -190,6 +218,8 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     componentWillUnmount() {
         this.disposers.forEach(disposer => disposer());
         this.disposers.length = 0;
+        this.demandedRows?.setPlot(this.widgetId, undefined);
+        this.demandedRows = undefined;
         this.histogramInteraction.stopTracking();
         this.onHistogramContainerRef(null);
         this.scatterCursorFrame.cancel();
@@ -215,125 +245,135 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     }
 
     @action handleCatalogFileChange = (fileId: number) => {
-        const widgetStore = WidgetsStore.Instance;
-        const catalogStore = CatalogStore.Instance;
         // Point this plot tab at the catalog that the user chose.
-        catalogStore.widgetBindings.show(this.componentId, fileId);
-        const plotWidgetStoreId = catalogStore.widgetBindings.displayedForComponent(this.componentId)?.widgetId;
-        if (plotWidgetStoreId) {
-            const plotWidgetStore = widgetStore.catalogPlotWidgets.get(plotWidgetStoreId);
-            const profileStore = catalogStore.catalogProfileStores.get(fileId);
-            const isXColumnEmpty = plotWidgetStore?.xColumnName === CatalogPlotComponent.emptyColumn;
-            const isYColumnEmpty = plotWidgetStore?.yColumnName === CatalogPlotComponent.emptyColumn;
-            switch (plotWidgetStore?.plotType) {
-                case CatalogPlotType.D2Scatter:
-                    if (!isXColumnEmpty && !isYColumnEmpty && plotWidgetStore.scatterBorder === undefined) {
-                        const xColumnName = plotWidgetStore.xColumnName;
-                        const yColumnName = plotWidgetStore.yColumnName;
-                        if (xColumnName && yColumnName) {
-                            const scatterCoords = profileStore?.get2DPlotData(xColumnName, yColumnName, profileStore.rows.data);
-                            if (scatterCoords?.wcsX && scatterCoords?.wcsY) {
-                                const scatterBorder = getCatalogScatterBorder(scatterCoords.wcsX, scatterCoords.wcsY);
-                                plotWidgetStore.setScatterborder(scatterBorder);
-                            }
-                        }
-                    }
-                    break;
-                case CatalogPlotType.Histogram:
-                    if (!isXColumnEmpty && plotWidgetStore.histogramBorder === undefined) {
-                        const xColumnName = plotWidgetStore.xColumnName;
-                        if (xColumnName) {
-                            const histogramCoords = profileStore?.get1DPlotData(xColumnName);
-                            if (histogramCoords?.wcsData) {
-                                const histogramXBorder = this.initHistogramXBorder;
-                                if (histogramXBorder) {
-                                    plotWidgetStore.setHistogramXBorder(histogramXBorder);
-                                }
-                            }
-                        }
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
+        CatalogStore.Instance.widgetBindings.show(this.componentId, fileId);
     };
 
-    @computed get initScatterBorder(): Border | undefined {
+    /** The rows of the catalog that this plot asked for */
+    private demandedRows: CatalogExtraRows | undefined;
+
+    private isDrawnColumn(columnName: string | undefined): columnName is string {
+        return !!columnName && columnName !== CatalogPlotComponent.emptyColumn;
+    }
+
+    /** The columns that the plot draws, and the one of the statistic. Empty until all columns of the plot are chosen. */
+    @computed.struct private get plotColumnIndices(): number[] {
+        const {widgetStore, profileStore} = this;
+        if (!widgetStore || !profileStore?.extraRows) {
+            return [];
+        }
+        const drawn = widgetStore.plotType === CatalogPlotType.D2Scatter ? [widgetStore.xColumnName, widgetStore.yColumnName] : [widgetStore.xColumnName];
+        if (!drawn.every(name => this.isDrawnColumn(name))) {
+            return [];
+        }
+        const columns = [...drawn, widgetStore.statisticColumnName].filter(name => this.isDrawnColumn(name) && profileStore.isNumericColumn(name));
+        return columns.map(name => profileStore.getColumnHeader(name!)?.columnIndex).filter(index => index !== undefined);
+    }
+
+    @computed private get shouldHaveRowNumbers(): boolean {
+        return this.pendingSelection !== undefined || !!this.profileStore?.selectedPointIndices.length;
+    }
+
+    @computed private get hasTableOrder(): boolean {
+        return this.profileStore?.extraRows?.plots.hasTableOrder(this.widgetId) ?? true;
+    }
+
+    /** The values of a column, in the rows that the plot has. Undefined when the column has no numbers. */
+    private getColumnValues(columnName: string): ArrayLike<number> | undefined {
+        const {profileStore} = this;
+        const plots = profileStore?.extraRows?.plots;
+        if (!profileStore || !plots) {
+            return profileStore?.get1DPlotData(columnName).wcsData;
+        }
+        const columnIndex = profileStore.getColumnHeader(columnName)?.columnIndex;
+        return columnIndex !== undefined && profileStore.isNumericColumn(columnName) ? plots.getValues(this.widgetId, columnIndex) : undefined;
+    }
+
+    private getPairValues(xColumnName: string, yColumnName: string): {x?: ArrayLike<number>; y?: ArrayLike<number>} {
+        const {profileStore} = this;
+        if (!profileStore?.extraRows) {
+            const coords = profileStore?.get2DPlotData(xColumnName, yColumnName, profileStore.rows.data);
+            return {x: coords?.wcsX, y: coords?.wcsY};
+        }
+        const x = this.getColumnValues(xColumnName) as TypedArray | undefined;
+        const y = this.getColumnValues(yColumnName) as TypedArray | undefined;
+        if (x && y && x.length !== y.length) {
+            const length = Math.min(x.length, y.length);
+            return {x: x.subarray(0, length), y: y.subarray(0, length)};
+        }
+        return {x, y};
+    }
+
+    /** Which rows the plot has, and which ones it is to have. */
+    @computed.struct get rowsState(): CatalogPlotRows {
+        const {profileStore} = this;
+        const query = profileStore?.rows.activeQuery;
+        const numSelected = this.catalogDisplayStore?.isShowingSelectedData ? (profileStore?.selectedPointIndices.length ?? 0) : 0;
+        const shared = {isFiltered: !!query?.filters?.configs.length, sortColumn: query?.sortingType == null ? null : query.sortColumn, numSelected};
+        const extraRows = profileStore?.extraRows;
+        if (!extraRows) {
+            const numRows = profileStore?.rows.visibleRowCount ?? 0;
+            return {...shared, numLoaded: numRows, numRows, numMatching: numRows};
+        }
+        const {numLoaded, numRows} = extraRows.plots.getState(this.widgetId);
+        return {...shared, numLoaded, numRows, numMatching: extraRows.plots.numMatching, failure: extraRows.isInterrupted ? "The connection to the server is interrupted" : extraRows.failure};
+    }
+
+    @computed private get isLoadingRows(): boolean {
+        const {numLoaded, numRows, failure} = this.rowsState;
+        return failure === undefined && numLoaded < (numRows ?? Infinity);
+    }
+
+    /** The rows that the plot cannot draw. */
+    @computed get numRowsWithoutValue(): number {
+        const {widgetStore, profileStore} = this;
+        const isScatter = widgetStore?.plotType === CatalogPlotType.D2Scatter;
+        const columns = isScatter ? [this.scatterData.xData, this.scatterData.yData] : [this.histogramValues ?? []];
+        const selected = this.rowsState.numSelected > 0 && profileStore ? profileStore.rows.getSortedIndices(profileStore.selectedPointIndices) : undefined;
+        return countRowsWithoutValue(columns, selected);
+    }
+
+    @computed get scatterData(): {xData: ArrayLike<number>; yData: ArrayLike<number>; border: Border | undefined} {
         const widgetStore = this.widgetStore;
         const profileStore = this.profileStore;
         if (!widgetStore || !profileStore || !widgetStore.xColumnName || !widgetStore.yColumnName) {
-            return undefined;
+            return {xData: [], yData: [], border: undefined};
         }
-        const coords = profileStore.get2DPlotData(widgetStore.xColumnName, widgetStore.yColumnName, profileStore.rows.data);
-        return coords.wcsX && coords.wcsY ? getCatalogScatterBorder(coords.wcsX, coords.wcsY) : undefined;
+        const {x, y} = this.getPairValues(widgetStore.xColumnName, widgetStore.yColumnName);
+        // An online catalog can have fewer rows in its table than it holds.
+        const numVisibleRows = profileStore.extraRows ? undefined : profileStore.rows.visibleRowCount;
+        const shown = (values: ArrayLike<number> | undefined) => (numVisibleRows === undefined ? (values ?? []) : Array.prototype.slice.call(values ?? [], 0, numVisibleRows));
+        const [xData, yData] = [shown(x), shown(y)];
+        return {xData, yData, border: x?.length && y?.length ? getCatalogScatterBorder(x, y) : undefined};
     }
 
-    @computed get initHistogramXBorder(): XBorder | undefined {
-        const widgetStore = this.widgetStore;
-        const profileStore = this.profileStore;
-        if (!widgetStore || !profileStore || !widgetStore.xColumnName) {
-            return undefined;
-        }
-        const {start, binSize, bins} = this.histogramData;
-        if (!bins.length || !Number.isFinite(start)) {
-            return undefined;
-        }
-        const end = start + bins.length * binSize;
-        const padding = start === end ? (end === 0 ? 1 : Math.abs(end * 0.05)) : 0;
-        return {xMin: start - padding, xMax: end + padding};
+    /** The values that the histogram counts. */
+    @computed private get histogramValues(): ArrayLike<number> | undefined {
+        const {widgetStore, profileStore} = this;
+        return widgetStore?.xColumnName && profileStore ? this.getColumnValues(widgetStore.xColumnName) : undefined;
     }
 
-    @computed get scatterData() {
-        const widgetStore = this.widgetStore;
-        const profileStore = this.profileStore;
-        if (!widgetStore || !profileStore || !widgetStore.xColumnName || !widgetStore.yColumnName) {
-            return {xData: [] as number[], yData: [] as number[], border: undefined};
-        }
-
-        const numVisibleRows = profileStore.rows.visibleRowCount;
-
-        const coords = profileStore.get2DPlotData(widgetStore.xColumnName, widgetStore.yColumnName, profileStore.rows.data);
-        const xData = coords.wcsX ? coords.wcsX.slice(0, numVisibleRows) : [];
-        const yData = coords.wcsY ? coords.wcsY.slice(0, numVisibleRows) : [];
-
-        if (!coords.wcsX || !coords.wcsY) {
-            return {xData, yData, border: undefined};
-        }
-        const border = getCatalogScatterBorder(coords.wcsX, coords.wcsY);
-        return {xData, yData, border};
-    }
     @computed get histogramData() {
-        const widgetStore = this.widgetStore;
-        const profileStore = this.profileStore;
-        if (!widgetStore || !profileStore || !widgetStore.xColumnName) {
+        const values = this.histogramValues;
+        const {widgetStore, profileStore} = this;
+        if (!widgetStore || !profileStore || !values) {
             return {bins: [] as Point2D[], binSize: 0, start: 0, binIndices: [] as number[][]};
         }
-
-        const numVisibleRows = profileStore.rows.visibleRowCount;
-
-        const coords = profileStore.get1DPlotData(widgetStore.xColumnName);
-        if (!coords.wcsData) {
-            return {bins: [] as Point2D[], binSize: 0, start: 0, binIndices: [] as number[][]};
-        }
-        const slicedData = coords.wcsData.slice(0, numVisibleRows);
-        const nBinX = widgetStore.nBinX ? widgetStore.nBinX : this.numBinsX;
-        const result = computeHistogramBins(slicedData, nBinX);
-        return {bins: result.bins, binSize: result.binSize, start: result.start, binIndices: result.binIndices};
+        const shown = profileStore.extraRows ? values : Array.prototype.slice.call(values, 0, profileStore.rows.visibleRowCount);
+        return computeHistogramBins(shown, widgetStore.nBinX ? widgetStore.nBinX : this.numBinsX);
     }
 
     @computed get isPlotButtonEnabled(): boolean {
         const emptyColumn = CatalogPlotComponent.emptyColumn;
-        const profileStore = this.profileStore;
         const widgetStore = this.widgetStore;
-        if (!profileStore || !widgetStore) {
+        if (!this.profileStore || !widgetStore || this.isLoadingRows) {
             return false;
         }
 
         if (widgetStore?.plotType === CatalogPlotType.Histogram) {
-            return widgetStore.xColumnName !== emptyColumn && !profileStore.rows.isLoading && !profileStore.rows.isStreaming;
+            return widgetStore.xColumnName !== emptyColumn;
         } else if (widgetStore?.plotType === CatalogPlotType.D2Scatter) {
-            return widgetStore.xColumnName !== emptyColumn && widgetStore.yColumnName !== emptyColumn && !profileStore.rows.isLoading && !profileStore.rows.isStreaming;
+            return widgetStore.xColumnName !== emptyColumn && widgetStore.yColumnName !== emptyColumn;
         } else {
             return false;
         }
@@ -354,14 +394,8 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     }
 
     @computed get numBinsX(): number {
-        const widgetStore = this.widgetStore;
-        const profileStore = this.profileStore;
-        if (!widgetStore || !profileStore || !widgetStore.xColumnName) {
-            return DEFAULT_NUM_BINS;
-        }
-        const coords = profileStore.get1DPlotData(widgetStore.xColumnName);
-        const nBinX = coords.wcsData?.length ? Math.ceil(Math.sqrt(coords.wcsData.length)) : DEFAULT_NUM_BINS;
-        return nBinX;
+        const numValues = this.histogramValues?.length;
+        return numValues ? Math.ceil(Math.sqrt(numValues)) : DEFAULT_NUM_BINS;
     }
 
     private updateStatistic = () => {
@@ -371,40 +405,43 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             return;
         }
         const selectedPointIndices = profileStore.rows.getSortedIndices(profileStore.selectedPointIndices);
-        const coords = profileStore.get1DPlotData(widgetStore.statisticColumnName);
+        const values = this.getColumnValues(widgetStore.statisticColumnName);
         // No rows yet, as while a restored catalog is still loading: nothing to report.
-        if (!coords.wcsData?.length) {
+        if (!values?.length) {
             widgetStore.initStatistic();
             return;
         }
-        const data: number[] = [];
-        let size = coords.wcsData.length;
-        let count = size;
-        const selectedSize = selectedPointIndices.length;
-        if (selectedSize > 0) {
-            count = size = selectedSize;
-            for (let index = 0; index < selectedSize; index++) {
-                const selected = selectedPointIndices[index];
-                if (isNaN(coords.wcsData[selected])) {
-                    count = count - 1;
-                } else {
-                    data.push(coords.wcsData[selected]);
-                }
-            }
-        } else {
-            for (let i = 0; i < coords.wcsData.length; i++) {
-                if (isNaN(coords.wcsData[i])) {
-                    count = count - 1;
-                } else {
-                    data.push(coords.wcsData[i]);
+        // No arrays here, because a catalog can have millions of rows.
+        const size = selectedPointIndices.length || values.length;
+        const valueAt = (i: number) => values[selectedPointIndices.length ? selectedPointIndices[i] : i];
+        let count = 0;
+        let sum = 0;
+        let sumSq = 0;
+        let min = Infinity;
+        let max = -Infinity;
+        for (let i = 0; i < size; i++) {
+            const value = valueAt(i);
+            if (!isNaN(value)) {
+                count++;
+                sum += value;
+                sumSq += value * value;
+                // Infinity is not a limit.
+                if (Number.isFinite(value)) {
+                    min = Math.min(min, value);
+                    max = Math.max(max, value);
                 }
             }
         }
-        const mean = _.mean(data);
-        const std = Math.sqrt(_.sum(_.map(data, i => Math.pow(i - mean, 2))) / count);
-        const rms = Math.sqrt(_.sum(_.map(data, i => Math.pow(i, 2))) / count);
-        const minMax = minMaxArray(data);
-        widgetStore.setStatistic({mean: mean, count: size, validCount: count, std: std, min: minMax.minVal, max: minMax.maxVal, rms: rms});
+        const mean = sum / count;
+        let sumSqDiff = 0;
+        for (let i = 0; i < size; i++) {
+            const value = valueAt(i);
+            if (!isNaN(value)) {
+                sumSqDiff += (value - mean) ** 2;
+            }
+        }
+        const hasLimits = min <= max;
+        widgetStore.setStatistic({mean, count: size, validCount: count, std: Math.sqrt(sumSqDiff / count), min: hasLimits ? min : NaN, max: hasLimits ? max : NaN, rms: Math.sqrt(sumSq / count)});
     };
 
     private handleColumnNameChange = (type: "X" | "Y" | "S", column: string) => {
@@ -420,22 +457,11 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         } else if (type === "S") {
             widgetStore.setStatisticColumn(column);
         }
-        if (widgetStore.plotType === CatalogPlotType.D2Scatter) {
-            if (widgetStore.xColumnName === CatalogPlotComponent.emptyColumn || widgetStore.yColumnName === CatalogPlotComponent.emptyColumn || type === "S") {
-                return;
-            }
-            const initBorder = this.initScatterBorder;
-            if (initBorder) {
-                widgetStore.setScatterborder(initBorder);
-            }
-            widgetStore.initLinearFitting();
-        } else if (widgetStore.plotType === CatalogPlotType.Histogram) {
-            if (column === CatalogPlotComponent.emptyColumn) {
-                return;
-            }
-            const initBorder = this.initHistogramXBorder;
-            if (initBorder) {
-                widgetStore.setHistogramXBorder(initBorder);
+        if (type !== "S") {
+            // The plot shows the whole range of the new column, whose values can still be on their way.
+            widgetStore.resetBorder();
+            if (widgetStore.plotType === CatalogPlotType.D2Scatter) {
+                widgetStore.initLinearFitting();
             }
         }
     };
@@ -526,22 +552,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     };
 
     private onAutoscale = () => {
-        const widgetsStore = this.widgetStore;
-        if (!widgetsStore) {
-            return;
-        }
-
-        if (widgetsStore.plotType === CatalogPlotType.D2Scatter) {
-            const initBorder = this.initScatterBorder;
-            if (initBorder) {
-                widgetsStore.setScatterborder(initBorder);
-            }
-        } else {
-            const initBorder = this.initHistogramXBorder;
-            if (initBorder) {
-                widgetsStore.setHistogramXBorder(initBorder);
-            }
-        }
+        this.widgetStore?.resetBorder();
     };
 
     private onDoubleClick = () => {
@@ -558,6 +569,45 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             this.onDoubleClick();
         }
     };
+
+    /** Selects rows when the row numbers of the plot are those of the table. */
+    @action private selectInTableOrder(select: () => void) {
+        if (this.hasTableOrder) {
+            select();
+        } else {
+            this.pendingSelection = select;
+        }
+    }
+
+    @action private runPendingSelection() {
+        const select = this.pendingSelection;
+        this.pendingSelection = undefined;
+        select?.();
+    }
+
+    /** Selects the rows of some bins of the histogram that are side by side. */
+    private selectHistogramRows(rows: number[]) {
+        const values = this.histogramValues;
+        if (!values || this.hasTableOrder || !rows.length) {
+            this.selectCatalogPoints(rows);
+            return;
+        }
+        let min = Infinity;
+        let max = -Infinity;
+        for (const row of rows) {
+            min = Math.min(min, values[row]);
+            max = Math.max(max, values[row]);
+        }
+        this.selectInTableOrder(() => {
+            const selected: number[] = [];
+            Array.prototype.forEach.call(this.histogramValues ?? [], (value: number, row: number) => {
+                if (value >= min && value <= max) {
+                    selected.push(row);
+                }
+            });
+            this.selectCatalogPoints(selected);
+        });
+    }
 
     private selectCatalogPoints(rawIndices: number[]) {
         const profileStore = this.profileStore;
@@ -581,7 +631,9 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         }
     };
 
-    private onBoxSelected = (xMin: number, xMax: number, yMin: number, yMax: number) => {
+    private onBoxSelected = (xMin: number, xMax: number, yMin: number, yMax: number) => this.selectInTableOrder(() => this.selectBox(xMin, xMax, yMin, yMax));
+
+    private selectBox(xMin: number, xMax: number, yMin: number, yMax: number) {
         const scatter = this.scatterData;
         const numPoints = Math.min(scatter.xData.length, scatter.yData.length);
         const selected: number[] = [];
@@ -591,12 +643,15 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             }
         }
         this.selectCatalogPoints(selected);
-    };
+    }
 
     private onLassoSelected = (polygon: Point2D[]) => {
-        if (polygon.length < 3) {
-            return;
+        if (polygon.length >= 3) {
+            this.selectInTableOrder(() => this.selectLasso(polygon));
         }
+    };
+
+    private selectLasso(polygon: Point2D[]) {
         const scatter = this.scatterData;
         const widgetStore = this.widgetStore;
         const border = widgetStore?.isScatterAutoScaled ? scatter.border : widgetStore?.scatterBorder;
@@ -633,7 +688,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             }
         }
         this.selectCatalogPoints(selected);
-    };
+    }
 
     private onGraphClicked = (x: number, y: number, _data: {x: number; y: number; z?: number}[]) => {
         const selectionMode: DragMode[] = [DragMode.Select, DragMode.Lasso];
@@ -646,7 +701,9 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         if (nearestIndex < 0) {
             return;
         }
-        this.selectCatalogPoints([nearestIndex]);
+        const {xData, yData} = this.scatterData;
+        const point = {x: xData[nearestIndex], y: yData[nearestIndex]};
+        this.selectInTableOrder(() => this.selectCatalogPoints([this.getNearestScatterPointIndex(point.x, point.y)].filter(index => index >= 0)));
     };
 
     private handlePlotClick = () => {
@@ -689,34 +746,36 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         return <MenuItem key={fileId} text={text} onClick={itemProps.handleClick} active={itemProps.modifiers.active} />;
     };
 
+    /** The values of the linear fit */
+    @computed private get fitData(): {x?: ArrayLike<number>; y?: ArrayLike<number>} | undefined {
+        const {widgetStore} = this;
+        return widgetStore?.plotType === CatalogPlotType.D2Scatter && widgetStore.xColumnName && widgetStore.yColumnName ? this.getPairValues(widgetStore.xColumnName, widgetStore.yColumnName) : undefined;
+    }
+
     private handleFittingClick = (selectedPointIndices: number[]) => {
         const widgetStore = this.widgetStore;
         const profileStore = this.profileStore;
         if (!widgetStore || !profileStore || !widgetStore.xColumnName || !widgetStore.yColumnName) {
             return;
         }
-        const coords = profileStore.get2DPlotData(widgetStore.xColumnName, widgetStore.yColumnName, profileStore.rows.data);
-        if (!coords.wcsX || !coords.wcsY) {
+        const {x: xValues, y: yValues} = this.fitData ?? {};
+        if (!xValues || !yValues) {
             return;
         }
-        const x: number[] = [],
-            y: number[] = [];
-        if (selectedPointIndices.length === 0) {
-            for (let index = 0; index < coords.wcsX.length; index++) {
-                if (!isNaN(coords.wcsX[index]) && !isNaN(coords.wcsY[index])) {
-                    x.push(coords.wcsX[index]);
-                    y.push(coords.wcsY[index]);
-                }
-            }
-        } else {
-            for (let index = 0; index < selectedPointIndices.length; index++) {
-                const selected = selectedPointIndices[index];
-                if (!isNaN(coords.wcsX[selected]) && !isNaN(coords.wcsY[selected])) {
-                    x.push(coords.wcsX[selected]);
-                    y.push(coords.wcsY[selected]);
-                }
+        const size = selectedPointIndices.length || xValues.length;
+        const allX = new Float64Array(size);
+        const allY = new Float64Array(size);
+        let numPoints = 0;
+        for (let index = 0; index < size; index++) {
+            const row = selectedPointIndices.length ? selectedPointIndices[index] : index;
+            if (!isNaN(xValues[row]) && !isNaN(yValues[row])) {
+                allX[numPoints] = xValues[row];
+                allY[numPoints] = yValues[row];
+                numPoints++;
             }
         }
+        const x = allX.slice(0, numPoints);
+        const y = allY.slice(0, numPoints);
         // A line needs two points. With fewer, as when a refit follows a selection down to one point,
         // no line is drawn rather than one from coefficients that mean nothing; fitting stays on, so
         // the next selection that can be fitted is.
@@ -725,7 +784,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             widgetStore.setFitting(null);
             return;
         }
-        const result = GSL.getFittingParameters(new Float64Array(x), new Float64Array(y));
+        const result = GSL.getFittingParameters(x, y);
         const minMaxX = minMaxArray(x);
         widgetStore.setMinMaxX(minMaxX);
         widgetStore.setFitting(result);
@@ -833,9 +892,10 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
     };
 
     private exportHistogramData = () => {
+        this.profileStore?.extraRows?.plots.drawLoadedRows();
         const histData = this.histogramData;
         const columnName = this.widgetStore?.xColumnName ?? "histogram";
-        const comment = `# Catalog Histogram: ${columnName}\n# bin_center\tcount`;
+        const comment = `# Catalog Histogram: ${columnName}\n# ${describeCatalogPlotRows({...this.rowsState, numSelected: 0})}\n# bin_center\tcount`;
         const rows = histData.bins.map(bin => `${toExponential(bin.x, 10)}\t${bin.y}`);
         const content = comment + "\n" + rows.join("\n");
         exportTsvFile("catalog", `histogram-${columnName}`, content);
@@ -861,10 +921,12 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
         if (!widgetStore) {
             return;
         }
+        this.profileStore?.extraRows?.plots.drawLoadedRows();
         const scatter = this.scatterData;
         const xColumnName = widgetStore.xColumnName ?? "x";
         const yColumnName = widgetStore.yColumnName ?? "y";
         let comment = `# Catalog Scatter: ${xColumnName} vs ${yColumnName}`;
+        comment += `\n# ${describeCatalogPlotRows({...this.rowsState, numSelected: 0})}`;
         comment += `\n# xLabel: ${xColumnName}`;
         comment += `\n# yLabel: ${yColumnName}`;
 
@@ -922,6 +984,11 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
             />
         );
     };
+
+    /** The text that says which rows the plot has. It is an observer of its own, because it changes more often than the plot. */
+    private renderRowsText() {
+        return <CatalogPlotRowsText getRows={() => this.rowsState} getNumWithoutValue={() => this.numRowsWithoutValue} />;
+    }
 
     public render() {
         const profileStore = this.profileStore;
@@ -1173,7 +1240,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                             this.pendingHistogramClickHandle = setTimeout(() => {
                                 this.pendingHistogramClickHandle = undefined;
                                 if (this.histogramData === histData) {
-                                    this.selectCatalogPoints(binIndices);
+                                    this.selectHistogramRows(binIndices);
                                 }
                             }, DOUBLE_CLICK_THRESHOLD);
                         }
@@ -1323,6 +1390,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                             <ProfilerInfoComponent info={infoStrings} type="pre-line" separator="newLine" />
                         </div>
                         <div className={Classes.DIALOG_FOOTER_ACTIONS}>
+                            {this.renderRowsText()}
                             <Tooltip content={"Show only selected sources at image and table viewer"}>
                                 <FormGroup label={"Selected only"} inline={true} disabled={isDisabled}>
                                     <Switch checked={catalogDisplayStore.isShowingSelectedData} onChange={this.handleShowSelectedDataChanged} disabled={isDisabled} data-testid="catalog-plot-selected-only-switch" />
@@ -1467,6 +1535,7 @@ export class CatalogPlotComponent extends React.Component<WidgetProps> {
                         <ProfilerInfoComponent info={infoStrings} type="pre-line" separator="newLine" />
                     </div>
                     <div className={Classes.DIALOG_FOOTER_ACTIONS}>
+                        {this.renderRowsText()}
                         <Tooltip content={"Show only selected sources at image and table viewer"}>
                             <FormGroup label={"Selected only"} inline={true} disabled={isDisabled}>
                                 <Switch checked={catalogDisplayStore.isShowingSelectedData} onChange={this.handleShowSelectedDataChanged} disabled={isDisabled} data-testid="catalog-plot-selected-only-switch" />
