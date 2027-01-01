@@ -4,6 +4,7 @@ import {flowResult, runInAction} from "mobx";
 import {type Point2D} from "models";
 import {type AppStore} from "stores";
 import {CURSOR_REGION_ID, type FrameStore, type RegionStore, TextAnnotationStore} from "stores/Frame";
+import {ellipseInReference, type ImageEllipse} from "stores/Frame/Region/ellipseInReference";
 import {isAddedByScript} from "stores/Frame/Region/regionOrigin";
 import {isAnnulusRegionType, refuseAnnulusAxes} from "utilities/region/region";
 import {errorCodeOf, messageOf} from "utilities/scripting/errors";
@@ -133,6 +134,29 @@ export function selectRegions(appStore: AppStore, fileId: number, regionIds: num
     const frame = imageOf(appStore, fileId);
     const regions = regionsWithIds(frame, regionIds, "regionIds");
     frame.regionSet.setSelectionByIds(regions.map(region => region.regionId));
+}
+
+/**
+ * Draws ellipses of an image, such as the components of a fit, as annotations. Their numbers are in the pixels of this image, also if it is
+ * matched and another image has the regions.
+ *
+ * @throws A `ScriptingError` when the image is not open, or when the spatial reference has no place for one of them. Nothing is drawn then.
+ */
+export async function addEllipses(appStore: AppStore, fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<{regionId: number; regionType: CARTA.RegionType}[]> {
+    const frame = imageOf(appStore, fileId);
+    const isPoint = (value: Point2D | undefined) => Number.isFinite(value?.x) && Number.isFinite(value?.y);
+    if (!Array.isArray(ellipses) || !ellipses.every(ellipse => isPoint(ellipse?.center) && isPoint(ellipse.radii) && Number.isFinite(ellipse.rotation))) {
+        throw new ScriptingError("invalid_settings", "Each ellipse needs a center, two radii and a rotation", "ellipses");
+    }
+    const drawn = ellipses.map(ellipse => {
+        const converted = ellipseInReference(frame, ellipse);
+        if (!converted) {
+            throw new ScriptingError("unsupported_region", `An ellipse of image ${fileId} has no place on image ${frame.spatialReference?.frameInfo.fileId}, to which it is matched`);
+        }
+        return {...converted, name: ellipse.name ?? ""};
+    });
+    const regions = await Promise.all(drawn.map(({isPolygon, points, rotation, name}) => frame.regionSet.addRegionAsync(isPolygon ? CARTA.RegionType.ANNPOLYGON : CARTA.RegionType.ANNELLIPSE, points, rotation, name)));
+    return regions.map(({regionId, regionType}) => ({regionId, regionType}));
 }
 
 /**

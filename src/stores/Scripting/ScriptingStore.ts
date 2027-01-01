@@ -5,6 +5,7 @@ import {observable} from "mobx";
 import {InvalidWorkspaceError, type Point2D, type Workspace, WorkspaceExistsError, WorkspaceWriteError} from "models";
 import {ApiService} from "services";
 import {type AppStore} from "stores";
+import {type ImageEllipse} from "stores/Frame/Region/ellipseInReference";
 import {exportScreenshot} from "utilities";
 import {getSvgText} from "utilities/export/svgExport";
 
@@ -70,7 +71,7 @@ import {getPreferences, resetPreferences, type ScriptingPreference, setPreferenc
 import {fitProfile, type ProfileFitSettings, type ProfileSmoothingSettings, type ScriptingProfile, smoothProfile} from "./ProfileTools";
 import {showSpectralProfile, type ShowSpectralProfileSettings} from "./ProfileWidget";
 import {PvPreviewJob, type PvPreviewJobSettings, PvPreviews} from "./PvPreviewJobs";
-import {clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, setAnnulusAxes, stateOf, type TextBoxOptions} from "./RegionTools";
+import {addEllipses, clearRegions, type ClearRegionsOptions, exportRegions, type ExportRegionsSettings, measureText, type ScriptingState, selectRegions, setAnnulusAxes, stateOf, type TextBoxOptions} from "./RegionTools";
 import {type ChangesOptions, isReadingAction, ScriptActivity, type SessionChanges} from "./ScriptActivity";
 import {ScriptConnection} from "./ScriptConnection";
 import {ScriptingError, type ScriptingJob, type ScriptingJobKind, type ScriptingJobState, type ScriptingJobSummary} from "./ScriptingJob";
@@ -767,6 +768,15 @@ export class ScriptingStore {
     };
 
     /**
+     * Draws ellipses of an image as annotations. Their numbers are in the pixels of this image, also if another image has its regions.
+     *
+     * @throws A `ScriptingError` when the image is not open, or when the image that has the regions has no place for one of them.
+     */
+    addEllipses = (fileId: number, ellipses: (ImageEllipse & {name?: string})[]): Promise<{regionId: number; regionType: CARTA.RegionType}[]> => {
+        return addEllipses(this.appStore, fileId, ellipses);
+    };
+
+    /**
      * Deletes all regions and annotations of an image, and returns their number.
      *
      * @throws A `ScriptingError` when the image is not open, or when other images have the same regions and `canDeleteShared` is not set.
@@ -1388,6 +1398,7 @@ export class ScriptingStore {
         getState: {params: ["isDetailed"], job: false},
         selectRegions: {params: ["fileId", "regionIds"], job: false},
         setAnnulusAxes: {params: ["fileId", "regionId", "outerSize", "innerSize"], job: false},
+        addEllipses: {params: ["fileId", "ellipses"], job: false},
         clearRegions: {params: ["fileId", "options"], job: false},
         exportRegions: {params: ["fileId", "settings"], job: false},
         measureText: {params: ["fileId", "regionId", "options"], job: false},

@@ -1,4 +1,5 @@
 import {rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 
 import {ConnectionStatus} from "enums";
@@ -65,8 +66,33 @@ describe("regions for scripts", () => {
             animatorStore: {animationMode: 0, playMode: 0, step: 1, frameRate: 5, isAnimationActive: false},
             activeImageIndex: 0
         };
-        return {store: new ScriptingStore(appStore as unknown as AppStore), first, exportRegions};
+        return {store: new ScriptingStore(appStore as unknown as AppStore), first, second, exportRegions};
     }
+
+    test("draw the ellipses of a matched image in the pixels of its reference, which has the regions", async () => {
+        const {store, first, second} = createSession({isMatched: true});
+        // The reference shows the image at half the scale, rotated by 90 degrees and moved.
+        rs.spyOn(AST, "transformPoint").mockImplementation((_transform: unknown, x: number, y: number) => ({x: 100 - y / 2, y: 50 + x / 2}));
+        Object.assign(first, {hasSquarePixels: true});
+        Object.assign(second, {hasSquarePixels: true, spatialTransformAST: 1});
+        const ellipse = {center: {x: 4, y: 6}, radii: {x: 2, y: 1}, rotation: 10, name: "Fit 1"};
+        const [{regionId}] = await store.addEllipses(4, [ellipse]);
+        const region = first.getRegion(regionId)!;
+        expect(region).toMatchObject({regionType: RegionType.ANNELLIPSE, name: "Fit 1", center: {x: 97, y: 52}, size: {x: 1, y: 0.5}});
+        expect(region.rotation).toBeCloseTo(100);
+
+        const [{regionId: ownId}] = await store.addEllipses(3, [ellipse]);
+        expect(first.getRegion(ownId)).toMatchObject({center: {x: 4, y: 6}, rotation: 10});
+
+        Object.assign(first, {hasSquarePixels: false});
+        expect(await store.addEllipses(3, [ellipse, {...ellipse, rotation: 180}])).toMatchObject([{regionType: RegionType.ANNPOLYGON}, {regionType: RegionType.ANNELLIPSE}]);
+
+        // Nothing is drawn if one has no place.
+        rs.spyOn(AST, "transformPoint").mockReturnValue({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE});
+        const {length} = first.regionSet.regions;
+        await expect(store.addEllipses(4, [ellipse])).rejects.toMatchObject({reason: "unsupported_region"});
+        expect(first.regionSet.regions).toHaveLength(length);
+    });
 
     test("read and change the axes of an annulus", () => {
         const {store, first} = createSession();

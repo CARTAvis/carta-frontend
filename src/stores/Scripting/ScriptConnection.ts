@@ -36,7 +36,7 @@ const ACTION_TEXTS: readonly [RegExp, string][] = [
     [/^setSpectral|^setOffsetCoordinates|^setWcsOverlay|^restoreDefaults/, "Changed the coordinates or the axes"],
     [/^setMask/, "Changed the mask of an image"],
     [/^setScaleBar|^setBeam/, "Changed the scale bar or the beam"],
-    [/^add(Region|(Ann)?Annulus)/, "Added a region"],
+    [/^add(Region|Ellipses|(Ann)?Annulus)/, "Added a region"],
     [/^importRegion/, "Imported regions"],
     [/^exportRegions/, "Exported regions"],
     [/^(deleteRegion|clearRegions)/, "Deleted regions"],
