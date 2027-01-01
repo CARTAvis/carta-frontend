@@ -1,26 +1,13 @@
 import {type CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {filterProcessedColumnData, type ProcessedColumnData, ProtobufProcessing} from "utilities";
+import {type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
 import {type RowRange} from "./PlotRowSource";
 import {type StreamingRowSource} from "./StreamingRowSource";
 
-/** About as many values as the backend sends in the time that another request takes. So many that nobody needs are read between two rows. */
-const MAX_GAP_VALUES = 200_000;
 /** The lines that are read when nobody knows how many are in view. */
 const DEFAULT_LINES = 100;
-
-/** Returns what one request reads of `rows`, which are in ascending order, from the place `first` on. */
-export function nextRangeOf(rows: readonly number[], first: number, columns: number[]): RowRange {
-    const maxGap = MAX_GAP_VALUES / Math.max(1, columns.length);
-    const start = rows[first];
-    let end = start;
-    for (let i = first + 1; i < rows.length && rows[i] - end <= maxGap; i++) {
-        end = rows[i];
-    }
-    return {columns, start, size: end - start + 1};
-}
 
 /** The place of a selected row in the columns that were read with it. */
 interface HeldRow {
@@ -35,6 +22,8 @@ interface HeldRow {
 export class SelectedRowSource {
     @observable.ref private view = {first: 0, last: DEFAULT_LINES};
     @observable.ref private held: {key: string; rows: Map<number, HeldRow>} = {key: "", rows: new Map()};
+    /** The rows of an answer that is not complete */
+    private arrived = new Map<number, HeldRow>();
 
     constructor(
         private readonly table: StreamingRowSource,
@@ -73,22 +62,32 @@ export class SelectedRowSource {
     }
 
     @computed get nextRange(): RowRange | undefined {
-        return this.missing.length ? nextRangeOf(this.missing, 0, this.getTableColumns()) : undefined;
+        const {missing} = this;
+        return missing.length ? {columns: this.getTableColumns(), start: 0, size: missing.length, rows: missing} : undefined;
     }
 
-    @action accept(response: CARTA.CatalogFilterResponse) {
-        const end = response.subsetEndIndex;
-        const start = end - response.subsetDataSize;
-        // The rows between them are not kept.
-        const selected = this.getRows().filter(row => row >= start && row < end);
-        const places = selected.map(row => row - start);
-        const columns = new Map(Array.from(ProtobufProcessing.processCatalogData(response.columns), ([index, column]) => [index, filterProcessedColumnData(column, places)]));
-        const rows = new Map(this.rows);
-        selected.forEach((row, place) => rows.set(row, {place, columns}));
-        this.held = {key: this.key, rows};
+    /** Whether a request for these rows brings all that are missing. */
+    isWanted(rows: readonly number[] = []): boolean {
+        const requested = new Set(rows);
+        return this.missing.every(row => requested.has(row));
+    }
+
+    /** Takes a part of the answer to a request for `requested`. The table gets the rows with the last part. */
+    @action accept(response: CARTA.CatalogFilterResponse, requested: readonly number[], isLast: boolean) {
+        const start = response.subsetEndIndex - response.subsetDataSize;
+        if (start === 0) {
+            this.arrived.clear();
+        }
+        const columns = ProtobufProcessing.processCatalogData(response.columns);
+        requested.slice(start, response.subsetEndIndex).forEach((row, place) => this.arrived.set(row, {place, columns}));
+        if (isLast) {
+            this.held = {key: this.key, rows: new Map([...this.rows, ...this.arrived])};
+            this.arrived.clear();
+        }
     }
 
     @action clear() {
+        this.arrived.clear();
         this.held = {key: "", rows: new Map()};
     }
 }

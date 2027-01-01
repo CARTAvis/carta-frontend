@@ -4,8 +4,11 @@ import {action, computed, makeObservable, observable} from "mobx";
 import {type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
 import {type PlotDemand, PlotRowSource, type RowRange} from "./PlotRowSource";
-import {nextRangeOf, SelectedRowSource} from "./SelectedRowSource";
+import {SelectedRowSource} from "./SelectedRowSource";
 import {type StreamingRowSource} from "./StreamingRowSource";
+
+/** The rows that one request for a reading asks for. It takes little time to send, so the table can go in between. */
+const READING_ROWS = 100_000;
 
 interface ExtraRequest {
     source: "plots" | "selected" | "reading" | "stop";
@@ -118,9 +121,18 @@ export class CatalogExtraRows {
         }
         if (this.readings.length) {
             const [reading] = this.readings;
-            return {source: "reading", reading, range: nextRangeOf(reading.rows, this.numRead, reading.columns)};
+            const rows = reading.rows.slice(this.numRead, this.numRead + READING_ROWS);
+            return {source: "reading", reading, range: {columns: reading.columns, start: 0, size: rows.length, rows}};
         }
         return this.plots.nextRange && {source: "plots", range: this.plots.nextRange};
+    }
+
+    /** Whether a request that is under way brings what its source still needs. */
+    private isWanted({source, range, next}: ExtraRequest): boolean {
+        if (source === "plots") {
+            return this.plots.isWanted(range.columns, next);
+        }
+        return source !== "selected" || this.selected.isWanted(range.rows);
     }
 
     /** Whether there is a request to send. */
@@ -132,8 +144,7 @@ export class CatalogExtraRows {
         if (!wanted) {
             return request !== undefined && request.source !== "stop";
         }
-        const isOnItsWay = request?.key === this.key && request.source === wanted.source && request.reading === wanted.reading && (wanted.source !== "plots" || this.plots.isWanted(request.range.columns, request.next));
-        return !isOnItsWay;
+        return !(request?.key === this.key && request.source === wanted.source && request.reading === wanted.reading && this.isWanted(request));
     }
 
     /** Whether `next` has something to do. */
@@ -151,7 +162,7 @@ export class CatalogExtraRows {
             return;
         }
         // Nobody needs the rest any more, such as after a plot was closed. A request without rows stops the backend.
-        const {source, reading, range} = this.wanted ?? {source: "stop" as const, reading: undefined, range: {columns: [], start: 0, size: 0}};
+        const {source, reading, range} = this.wanted ?? {source: "stop" as const, reading: undefined, range: {columns: [], start: 0, size: 0} as RowRange};
         const {filters, sortColumn, sortingType} = this.table.activeQuery;
         const requestId = send(
             new CARTA.CatalogFilterRequest({
@@ -160,6 +171,7 @@ export class CatalogExtraRows {
                 columnIndices: range.columns,
                 subsetStartIndex: range.start,
                 subsetDataSize: range.size,
+                rows: range.rows?.slice(),
                 sortColumn: sortingType === null ? undefined : sortColumn,
                 sortingType
             })
@@ -186,33 +198,29 @@ export class CatalogExtraRows {
             this.fail(response.outcome.message || "The server did not send the rows");
             return true;
         }
-        const wantedBefore = this.wanted?.range;
+        const {columns, size, rows} = request.range;
+        const startBefore = this.plots.nextRange?.start;
         if (request.source === "plots") {
-            this.plots.accept(response, request.range.columns);
+            this.plots.accept(response, columns);
         } else if (request.source === "selected") {
-            this.selected.accept(response);
+            this.selected.accept(response, rows ?? [], isLast);
         } else if (request.reading === this.readings[0]) {
-            this.acceptReading(response);
+            this.acceptReading(response, rows ?? []);
         }
-        const wanted = this.wanted?.range;
-        if (isLast && !response.subsetDataSize && wanted && wanted.start === wantedBefore?.start) {
+        const isShort = rows ? response.subsetEndIndex < size : !response.subsetDataSize && startBefore !== undefined && this.plots.nextRange?.start === startBefore;
+        if (isLast && isShort) {
             // The same request again would bring nothing either.
             this.fail("The server sent fewer rows than the catalog has");
         }
         return true;
     }
 
-    private acceptReading(response: CARTA.CatalogFilterResponse) {
+    private acceptReading(response: CARTA.CatalogFilterResponse, requested: readonly number[]) {
         const [{rows, take, resolve}] = this.readings;
-        const end = response.subsetEndIndex;
-        const start = end - response.subsetDataSize;
         const columns = ProtobufProcessing.processCatalogData(response.columns);
-        let i = this.numRead;
-        for (; i < rows.length && rows[i] < end; i++) {
-            take(rows[i], columns, rows[i] - start);
-        }
-        this.numRead = i;
-        if (i === rows.length) {
+        requested.slice(response.subsetEndIndex - response.subsetDataSize, response.subsetEndIndex).forEach((row, place) => take(row, columns, place));
+        this.numRead += response.subsetDataSize;
+        if (this.numRead >= rows.length) {
             this.readings = this.readings.slice(1);
             this.numRead = 0;
             resolve();

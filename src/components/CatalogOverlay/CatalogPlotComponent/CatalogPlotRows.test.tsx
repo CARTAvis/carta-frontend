@@ -89,13 +89,14 @@ function openPlot(xColumnName: string, yColumnName?: string): CatalogPlotCompone
     return plot;
 }
 
-/** Answers a request with one part of its rows, as the backend does. The values are those of the file in the order `rowAt`. */
+/** Answers a request with one part of its rows, as the backend does. The values are those of the file in the order `rowAt`, or only those of a list. */
 function respond({requestId, request}: Sent, {size = Infinity, start = request.subsetStartIndex!, numMatching = 200, rowAt = (row: number) => row} = {}) {
-    const requestEnd = Math.min(request.subsetStartIndex! + request.subsetDataSize!, numMatching);
+    const places = request.rows ?? [];
+    const requestEnd = Math.min(request.subsetStartIndex! + request.subsetDataSize!, places.length || numMatching);
     const end = Math.max(start, Math.min(requestEnd, start + size));
     const columns: {[column: number]: CARTA.ColumnData.$Properties} = {};
     for (const column of request.columnIndices ?? []) {
-        const values = Float64Array.from({length: end - start}, (_, i) => ValueAt(rowAt(start + i), column));
+        const values = Float64Array.from({length: end - start}, (_, i) => ValueAt(rowAt(places.length ? places[start + i] : start + i), column));
         columns[column] = {dataType: CARTA.ColumnType.Double, binaryData: new Uint8Array(values.buffer)};
     }
     const message = new CARTA.CatalogFilterResponse({fileId: CATALOG, filterDataSize: numMatching, requestEndIndex: requestEnd, subsetDataSize: end - start, subsetEndIndex: end, progress: end >= requestEnd ? 1 : 0.5, columns});
@@ -332,34 +333,76 @@ describe("the rows of a catalog plot", () => {
         profileStore.setSelectedPointIndices([3, 1000, 4000, 400_000], false);
         expect(sent).toEqual([]);
 
-        // Rows that are near share a request, and the rows between them are not kept.
+        let numBuilt = 0;
+        const stop = autorun(() => profileStore.selectedData && numBuilt++);
         displayStore.setShowSelectedData(true);
-        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 1000, subsetDataSize: 3001});
-        Answer({numMatching: 500_000});
-        expect(Array.from(profileStore.extraRows.selected.rows.keys())).toEqual([1000, 4000]);
-        expect(LastRequest()).toMatchObject({subsetStartIndex: 400_000, subsetDataSize: 1});
-        Answer({numMatching: 500_000});
+        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 0, subsetDataSize: 3, rows: [1000, 4000, 400_000]});
+        numBuilt = 0;
+        Answer({numMatching: 500_000, size: 1});
+        Answer({numMatching: 500_000, start: 1, size: 1});
+        Answer({numMatching: 500_000, start: 2});
+        stop();
 
+        // Once for the whole answer, because this takes long with many selected rows.
+        expect(numBuilt).toBe(1);
         expect(profileStore.selectedData.get(ID)?.data).toEqual([3, 1000, 4000, 400_000]);
         expect(profileStore.rows.visibleRowCount).toBe(50);
-        expect(sent.length).toBe(2);
+        expect(sent.length).toBe(1);
         expect(textOf(openPlot("FLUX"))).toBe("Loading: 0 of 500,000 rows");
+    });
+
+    test("rows that are not in view any more are not waited for", () => {
+        const profileStore = openCatalog(500_000);
+        const {selected} = profileStore.extraRows;
+        profileStore.setSelectedPointIndices(
+            Array.from({length: 1000}, (_, i) => 100 + 400 * i),
+            false
+        );
+        selected.setView(0, 9);
+        STORE.getCatalogDisplayStore(CATALOG)!.setShowSelectedData(true);
+        const [first] = sent;
+        // Fewer lines need no other request, and other ones do.
+        selected.setView(2, 9);
+        expect(sent.length).toBe(1);
+        selected.setView(500, 502);
+        expect(sent.length).toBe(2);
+        expect(LastRequest()?.rows).toEqual([200_100, 200_500, 200_900]);
+        respond(first, {numMatching: 500_000});
+        expect(selected.rows.size).toBe(0);
+        Answer({numMatching: 500_000});
+        expect([...selected.rows.keys()]).toEqual([200_100, 200_500, 200_900]);
+        expect(sent.length).toBe(2);
+    });
+
+    test("a script asks for very many rows in some requests, and hears of missing ones", async () => {
+        const profileStore = openCatalog(500_000);
+        const rows = Array.from({length: 150_000}, (_, i) => 100 + 3 * i);
+        profileStore.setSelectedPointIndices(rows, false);
+        const reading = getCatalogRows(CATALOG, {isSelectedOnly: true, columns: ["ID"]});
+        expect(LastRequest()?.rows).toEqual(rows.slice(0, 100_000));
+        Answer({numMatching: 500_000});
+        expect(LastRequest()?.rows).toEqual(rows.slice(100_000));
+        Answer({numMatching: 500_000});
+        expect((await reading).columns[0].values).toEqual(rows);
+
+        const refused = expect(getCatalogRows(CATALOG, {isSelectedOnly: true, columns: ["ID"]})).rejects.toMatchObject({message: expect.stringContaining("fewer rows")});
+        const {requestId} = sent[sent.length - 1];
+        STORE.handleFilterStream({requestId, message: new CARTA.CatalogFilterResponse({fileId: CATALOG, filterDataSize: 500_000, progress: 1})});
+        await refused;
     });
 
     test("a script gets selected rows that the table has not read, also if the user scrolls meanwhile", async () => {
         const profileStore = openCatalog(500_000);
         profileStore.setSelectedPointIndices([400_000, 120, 3, 60], false);
         const reading = getCatalogRows(CATALOG, {isSelectedOnly: true, columns: ["FLUX", "ID"]});
-        expect(LastRequest()).toMatchObject({columnIndices: [FLUX, ID], subsetStartIndex: 60, subsetDataSize: 61});
-        Answer({numMatching: 500_000, size: 20});
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX, ID], subsetStartIndex: 0, subsetDataSize: 3, rows: [60, 120, 400_000]});
+        Answer({numMatching: 500_000, size: 1});
 
         STORE.requestMoreRows(CATALOG);
         expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 50});
         Answer({numMatching: 500_000});
         // Only what is still missing
-        expect(LastRequest()).toMatchObject({columnIndices: [FLUX, ID], subsetStartIndex: 120, subsetDataSize: 1});
-        Answer({numMatching: 500_000});
-        expect(LastRequest()).toMatchObject({subsetStartIndex: 400_000, subsetDataSize: 1});
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX, ID], subsetStartIndex: 0, subsetDataSize: 2, rows: [120, 400_000]});
         Answer({numMatching: 500_000});
 
         const rows = [3, 60, 120, 400_000];

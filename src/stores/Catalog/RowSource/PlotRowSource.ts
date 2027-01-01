@@ -26,6 +26,8 @@ export interface RowRange {
     columns: number[];
     start: number;
     size: number;
+    /** Only these rows, in ascending order. Then `start` counts in this list. */
+    rows?: readonly number[];
 }
 
 /** The values of a column, in the order and with the filters that they were asked for with. */
