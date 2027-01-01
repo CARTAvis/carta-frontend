@@ -1,5 +1,5 @@
 export * from "./AnnotationStore";
-export * from "./AxisPlaces/AxisPlaces";
+export * from "./AxisPlaces/axisPositions";
 export * from "./ColorbarStore/ColorbarStore";
 export * from "./ContourStore/ContourConfigStore";
 export * from "./ContourStore/ContourStore";
@@ -8,6 +8,7 @@ export * from "./imageContents";
 export * from "./ImageMask/imageMask";
 export * from "./imageOverlayRules";
 export * from "./ImagePixels/imagePixels";
+export * from "./ImagePixels/PixelChanges";
 export * from "./MapLines/MapLines";
 export * from "./OverlayBeamStore/OverlayBeamStore";
 export * from "./OverlayScaleBarStore/OverlayScaleBarStore";

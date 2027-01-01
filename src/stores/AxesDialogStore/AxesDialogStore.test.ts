@@ -4,7 +4,7 @@ import {CARTA} from "carta-protobuf";
 import {AppToaster} from "components/Shared";
 import {DialogId} from "enums";
 import {type AppStore, DialogStore} from "stores";
-import {AxisPlaces, type FrameStore} from "stores/Frame";
+import {type FrameStore} from "stores/Frame";
 
 import {AxesDialogStore} from "./AxesDialogStore";
 
@@ -36,10 +36,8 @@ describe("AxesDialogStore", () => {
     test("opens the file of an image again beside it, starting from its places", async () => {
         const appendFile = rs.fn(async (..._args: unknown[]) => {});
         const store = new AxesDialogStore({appendFile} as unknown as AppStore);
-        const axisPlaces = new AxisPlaces(() => description);
         const frameInfo = {directory: "data", openedFilename: "turned.fits", hdu: "1", lelExpr: false, generated: false, fileInfo: {name: "turned"}, fileInfoExtended: {description}};
-        const frame = {frameInfo, axisPlaces, filename: "turned.fits"} as unknown as FrameStore;
-        axisPlaces.required = new Map([[3, 2]]);
+        const frame = {frameInfo, axesSelection: {...description.selectedAxes, positions: [{axis: 3, index: 2}]}, filename: "turned.fits"} as unknown as FrameStore;
         store.showImage(frame);
         await store.open();
         expect(appendFile).toHaveBeenCalledWith("data", "turned.fits", "1", false, true, false, {...description.selectedAxes, positions: [{axis: 3, index: 2}]});

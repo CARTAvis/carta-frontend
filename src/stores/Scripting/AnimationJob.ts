@@ -83,7 +83,7 @@ export function animationStateOf({animatorStore, activeFrame, activeImageIndex}:
         channels: activeFrame ? [activeFrame.animationChannelRange[0], activeFrame.animationChannelRange[1]] : null,
         channel: channel ?? null,
         stokes: (activeFrame && FULL_POLARIZATIONS.get(activeFrame.polarizations[polarizationIndexOf(activeFrame, stokes ?? 0)])) ?? null,
-        axisIndices: activeFrame ? axisIndicesOf(activeFrame, activeFrame.axisPlaces?.shown) : {},
+        axisIndices: activeFrame ? axisIndicesOf(activeFrame, activeFrame.backendPixels.axisPositions) : {},
         imageIndex: activeImageIndex
     };
 }
@@ -114,7 +114,7 @@ function isAtChosenTime({activeFrame, timeSeriesStore}: AppStore): boolean {
     if (!timeAxis || timeIndex === undefined) {
         return true;
     }
-    return timeIndex === (timeAxis.isChannelAxis ? frame.shownChannel : frame.axisPlaces.shown.get(timeAxis.axis));
+    return timeIndex === (timeAxis.isChannelAxis ? frame.shownChannel : frame.backendPixels.axisPositions.get(timeAxis.axis));
 }
 
 /** Follows the positions of an animation that plays its range once, and tells when it is at the end. */
@@ -302,7 +302,7 @@ export class AnimationJob extends ScriptingJob {
                 case AnimationMode.FRAME:
                     return appStore.activeImageIndex;
                 case AnimationMode.AXIS:
-                    return frame.axisPlaces.shown.get(axis ?? -1) ?? 0;
+                    return frame.backendPixels.axisPositions.get(axis ?? -1) ?? 0;
                 default:
                     // The index is the time that was chosen. The image has it a moment later.
                     return isAtChosenTime(appStore) ? timeSeriesStore.currentIndex : -1;

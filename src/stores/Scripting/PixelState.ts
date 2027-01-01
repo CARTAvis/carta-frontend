@@ -5,7 +5,7 @@ import type {FrameStore} from "stores/Frame";
 
 /** Whether the image gets other pixels now: those of another place on an axis, or with another mask. */
 export function isChangingPixels(frame: FrameStore): boolean {
-    return !!frame.axisPlaces?.isMoving || frame.isChangingMasks;
+    return frame.isChangingPixels || frame.isChangingMasks;
 }
 
 /**

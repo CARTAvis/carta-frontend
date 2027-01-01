@@ -292,9 +292,8 @@ export class AnimatorStore {
                 this.animateHandle = undefined;
             }
         } else {
-            const endFrame: CARTA.AnimationFrame.$Properties = {
-                ...frame.requested
-            };
+            const {channel, stokes} = frame.requested;
+            const endFrame: CARTA.AnimationFrame.$Properties = {channel, stokes};
 
             const stopMessage: CARTA.StopAnimation.$Properties = {
                 fileId: frame.frameInfo.fileId,
@@ -334,7 +333,7 @@ export class AnimatorStore {
             if (!frame || !frame.isChosenPlaneShown) {
                 return;
             }
-            const nextState = getNextPlaybackState(frame.axisPlaces.required.get(axis) ?? 0, length, this.step, this.playMode, this.animationDirection);
+            const nextState = getNextPlaybackState(frame.chosen.pixels.axisPositions.get(axis) ?? 0, length, this.step, this.playMode, this.animationDirection);
             this.animationDirection = nextState.direction;
             void appStore.goToAxisPosition(frame, axis, nextState.index);
         }

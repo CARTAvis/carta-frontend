@@ -166,7 +166,7 @@ describe("AnimatorComponent", () => {
     ])("changes the polarization input %i to the polarization at index %i", (input, expected) => {
         // I, Q, U, V, Ptotal and Plinear. The input shows Plinear, which has the raw value 14.
         const frame = {
-            axisPlaces: {axes: new Map()},
+            axesWithPlaces: new Map(),
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 4}},
             polarizations: [1, 2, 3, 4, 13, 14],
             chosen: {channel: 0, stokes: 14},
@@ -202,7 +202,7 @@ describe("AnimatorComponent", () => {
     });
 
     test("names the image whose times the slider has, and labels times without a date as the file has them", () => {
-        const frame = {filename: "times.fits", axisPlaces: {axes: new Map()}, frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
+        const frame = {filename: "times.fits", axesWithPlaces: new Map(), frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}};
         const elements = [0, 30].map((value, timeIndex) => ({frame, timeIndex, isoUtc: "", label: `${value} s`}));
         const timeSeriesStore = {source: frame as unknown, elements, currentIndex: 1};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
@@ -248,15 +248,17 @@ describe("AnimatorComponent", () => {
             filename: "cube.fits",
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 1, description: {axes: [{}, {}, time, energy]}}},
             sliderAxes: [{axis: 3, name: "ENERGY", length: 5}],
-            axisPlaces: {
-                axes: new Map([
-                    [2, time],
-                    [3, energy]
-                ]),
-                required: new Map([
-                    [2, 0],
-                    [3, 1]
-                ])
+            axesWithPlaces: new Map([
+                [2, time],
+                [3, energy]
+            ]),
+            chosen: {
+                pixels: {
+                    axisPositions: new Map([
+                        [2, 0],
+                        [3, 1]
+                    ])
+                }
             }
         };
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
@@ -293,7 +295,7 @@ describe("AnimatorComponent", () => {
 
     test.each([false, true])("selects the appropriate control with step two and channel-map mode %s", isChannelMapEnabled => {
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue({
-            activeFrame: {axisPlaces: {axes: new Map()}, frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
+            activeFrame: {axesWithPlaces: new Map(), frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}}},
             activeImageIndex: 0,
             imageViewConfigStore: {imageNum: 2},
             widgetsStore: {animatorWidgets: new Map()},

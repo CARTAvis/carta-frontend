@@ -4,7 +4,8 @@ import {CARTA} from "carta-protobuf";
 import {ConnectionStatus} from "enums";
 import {Deferred, RequestError} from "services";
 import type {AppStore} from "stores/AppStore/AppStore";
-import {AxisPlaces, type AxisPositions, type FrameStore, type ImageGeneration} from "stores/Frame";
+import {axisPositionMessagesOf, type AxisPositions, type FrameStore, type ImageGeneration} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {type WorkspaceFileLocation, WorkspaceRecoveryAction, type WorkspaceRecoveryChoice} from "stores/Workspace/WorkspaceRecoveryStore";
 
 import {SessionRestoreStore, withClosedSources} from "./SessionRestoreStore";
@@ -19,16 +20,19 @@ const LINE = {
 };
 
 function makeFrame(fileId: number, name: string, settings: object = {}): FrameStore {
-    return {
+    const {description} = settings as {description?: CARTA.ImageDescription.$Properties};
+    const frame = {
         frameInfo: {fileId, directory: "data", hdu: "", lelExpr: false, renderMode: 0, generated: false, fileInfo: {name}, fileInfoExtended: {width: 10, height: 20, depth: 5, stokes: 1}},
         stokesFiles: [],
         hasAipsBeamSupport: false,
-        chosen: {channel: 0, stokes: 0},
         setFile: rs.fn(),
         masks: [],
-        axisPlaces: new AxisPlaces(() => (settings as {description?: CARTA.ImageDescription.$Properties}).description),
+        get axesSelection() {
+            return description && {...description.selectedAxes, positions: axisPositionMessagesOf(frame.chosen.pixels.axisPositions)};
+        },
         ...settings
     } as unknown as FrameStore;
+    return withPlanes(frame, {description});
 }
 
 function makeGenerated(fileId: number, name: string, generation: ImageGeneration): FrameStore {
@@ -577,7 +581,8 @@ describe("SessionRestoreStore", () => {
         lose();
         // While the connection is lost, only the image keeps the place.
         const send = rs.fn();
-        await source.axisPlaces.move(new Map([[3, 2]]), {send, show: rs.fn(), isAvailable: () => store.isAvailable(source)});
+        source.pixelChanges.choose({axisPositions: new Map([[3, 2]])});
+        await source.pixelChanges.send({send, show: rs.fn(), isAvailable: () => store.isAvailable(source)});
         const beamTable = [{majorAxis: 7}];
         appStore.backendService.loadFile.mockImplementationOnce((_directory, _name, _hdu, fileId) => {
             log.push(`open ${fileId}`);
@@ -587,7 +592,7 @@ describe("SessionRestoreStore", () => {
 
         expect(send).not.toHaveBeenCalled();
         expect(appStore.backendService.loadFile.mock.calls[0][6]).toEqual({...selectedAxes, positions: [{axis: 3, index: 2}]});
-        expect([source.axisPlaces.isMoving, source.axisPlaces.shown.get(3)]).toEqual([false, 2]);
+        expect([source.isChangingPixels, source.backendPixels.axisPositions.get(3)]).toEqual([false, 2]);
         expect(log).toEqual(["open 0", "show 0", "at 3,0", "moment 6 of 0", "show 6"]);
         expect(appStore.showRestoredImage).toHaveBeenCalledWith(source, true);
         expect(source.frameInfo.beamTable).toEqual(beamTable);

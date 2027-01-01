@@ -2,7 +2,7 @@ import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 
 import {AppStore} from "stores";
-import {AxisPlaces} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 
 import {axesSelectionOf, axisIndicesOf, axisRangeSettingsOf, axisRangesOf, getAxisValues, getFileAxes, getImageAxes, setAxisIndex} from "./ImageAxes";
 
@@ -31,16 +31,15 @@ describe("the axes of an image for scripts", () => {
 
     beforeEach(() => {
         description = {axes: [RA, DEC, FREQ, STOKES, TIME], selectedAxes: {x: 0, y: 1, channel: 2, stokes: 3}};
-        frame = {
-            frameInfo: {fileId: 3, fileInfoExtended: {stokes: 4, description}},
-            chosen: {channel: 5, stokes: 1},
-            axisPlaces: new AxisPlaces(() => description)
-        };
+        frame = withPlanes({frameInfo: {fileId: 3, fileInfoExtended: {stokes: 4, description}}}, {channel: 5, stokes: 1, description});
         appStore = {
             frames: [frame],
             isLoadingWorkspace: false,
             isImageAvailable: () => true,
-            setAxisPositions: rs.fn((_frame: unknown, positions: ReadonlyMap<number, number>) => frame.axisPlaces.move(positions, {isAvailable: () => true, send: async () => ({}), show: () => undefined})),
+            setAxisPositions: rs.fn(async (_frame: unknown, axisPositions: ReadonlyMap<number, number>) => {
+                frame.pixelChanges.choose({axisPositions});
+                frame.pixelChanges.confirm({axisPositions});
+            }),
             backendService: {getFileInfo: rs.fn(async () => ({fileInfoExtended: {"0": {description}, "1": {description: {axes: [RA, DEC], selectedAxes: {x: 0, y: 1}}}}}))}
         };
         // The names are those of the store.
@@ -92,7 +91,7 @@ describe("the axes of an image for scripts", () => {
 
     test("have nothing to send for an axis with one place", async () => {
         description.axes = [RA, DEC, FREQ, STOKES, {...TIME, length: 1}];
-        frame.axisPlaces = new AxisPlaces(() => description);
+        withPlanes(frame, {channel: 5, stokes: 1, description});
         expect(await setAxisIndex(appStore, 3, "time", 0)).toBe(0);
         expect(appStore.setAxisPositions).not.toHaveBeenCalled();
         expect(axisIndicesOf(frame)).toEqual({});

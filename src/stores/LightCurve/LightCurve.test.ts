@@ -44,16 +44,19 @@ const MakeFrame = (
     obsTimeMjdUtc: mjd,
     timeAxis: times && {axis: 3, isChannelAxis, unit: "d", times: times.map(value => ({value, mjdUtc: mjd + value}))},
     requiredTimeIndex: times && 0,
-    chosen: {channel: 5, stokes: 0},
-    axisPlaces: {
-        required: new Map(
-            times && !isChannelAxis
-                ? [
-                      [3, 0],
-                      [4, 2]
-                  ]
-                : []
-        )
+    chosen: {
+        channel: 5,
+        stokes: 0,
+        pixels: {
+            axisPositions: new Map(
+                times && !isChannelAxis
+                    ? [
+                          [3, 0],
+                          [4, 2]
+                      ]
+                    : []
+            )
+        }
     },
     masks: [],
     hasStokes: polarizations.length > 0,

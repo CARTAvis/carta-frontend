@@ -810,7 +810,7 @@ export class FileBrowserStore {
 
     /** Returns the places to save on an axis with a slider. The default is all of them. */
     getSaveAxisRange(axis: number): AxisPlaceRange {
-        return this.saveAxisRanges.get(axis) ?? {first: 0, last: (AppStore.Instance.activeFrame?.axisPlaces.axes.get(axis)?.length ?? 1) - 1};
+        return this.saveAxisRanges.get(axis) ?? {first: 0, last: (AppStore.Instance.activeFrame?.axesWithPlaces.get(axis)?.length ?? 1) - 1};
     }
 
     @action setSaveAxisRange = (axis: number, range: AxisPlaceRange) => {

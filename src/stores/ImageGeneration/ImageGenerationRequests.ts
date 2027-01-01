@@ -446,7 +446,7 @@ export function requestPlaneOf(frame: FrameStore | null | undefined, plane?: Wor
     if (plane !== undefined) {
         return plane ?? undefined;
     }
-    return frame?.chosen;
+    return frame ? {channel: frame.chosen.channel, stokes: frame.chosen.stokes} : undefined;
 }
 
 /**

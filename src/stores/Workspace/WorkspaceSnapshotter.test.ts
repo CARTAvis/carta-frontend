@@ -4,7 +4,8 @@ import {CARTA} from "carta-protobuf";
 
 import {BeamOverlayMode, CatalogDatabase, CatalogSystemType, CatalogType, ImageType, OverlayCorner, PreferenceKeys, RegionId, ScaleBarUnit, WorkspaceItemKind} from "enums";
 import {AppStore, MirrorSiteStore, PhotometryStore, PreferenceStore, SESSION_PREFERENCE_KEYS, WorkspaceIdRegistry, WorkspaceSnapshotter} from "stores";
-import {AxisPlaces, OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {readCatalogTable} from "utilities";
 import {closedSchema} from "utilities/schema/closedSchema";
@@ -14,7 +15,7 @@ const WORKSPACE_SCHEMA = closedSchema(require("carta-schemas/workspace_schema_10
 
 /** What the snapshotter reads off an image it is capturing. */
 function createFrame(fileId: number, overrides: Record<string, any> = {}) {
-    return {
+    const frame = {
         id: fileId,
         frameInfo: {
             fileId,
@@ -31,8 +32,6 @@ function createFrame(fileId: number, overrides: Record<string, any> = {}) {
         isAxisZoomable: false,
         effectiveZoomLevel: {x: 2, y: 2},
         zoomAxis: "both",
-        // An image that is not shown keeps the channel and Stokes of its last tiles until it is shown.
-        chosen: {channel: 3, stokes: 1},
         spectralCoordsSupported: new Map([["Radio velocity (km/s)", {}]]),
         spectralCoordinate: "Radio velocity (km/s)",
         spectralCoordinateSecondary: "Channel",
@@ -52,6 +51,7 @@ function createFrame(fileId: number, overrides: Record<string, any> = {}) {
         vectorOverlayConfig: {toConfig: rs.fn(() => undefined), toUnappliedConfig: rs.fn(() => undefined)},
         ...overrides
     };
+    return withPlanes(frame, {channel: 3, stokes: 1});
 }
 
 /** What the snapshotter reads off a loaded catalog. */
@@ -1120,9 +1120,7 @@ describe("WorkspaceSnapshotter", () => {
             const {appStore} = createSession();
             const description = {axes: [8, 8, 4, 5].map(length => ({length})), selectedAxes: {y: 1, channel: 2}};
             const moment = createMomentImage(10, momentRequestOf(createFrame(8), RegionId.IMAGE), CARTA.Moment.MAX_OF_THE_SPECTRUM);
-            const axisPlaces = new AxisPlaces(() => description);
-            axisPlaces.required = new Map([[3, 2]]);
-            Object.assign(moment, {axisPlaces, masks: []});
+            withPlanes(Object.assign(moment, {masks: []}), {description, axisPositions: new Map([[3, 2]])});
             WorkspaceIdRegistry.Instance.register(WorkspaceItemKind.Image, 11);
             const fitting = {type: "fitting", source: moment, regionId: -1, initialValues: [], fixedParams: [], offset: 0, solver: 0, masks: [], axisPositions: new Map([[3, 2]])};
             const residual = createFrame(11, {frameInfo: {fileId: 11, directory: "", hdu: "", fileInfo: {name: "residual.fits"}, generated: true}, generation: {request: fitting, fittingImage: "residual"}});
@@ -1472,12 +1470,12 @@ describe("WorkspaceSnapshotter", () => {
         const saved = () => new WorkspaceSnapshotter().capture().workspace;
         const description = {axes: [8, 8, 4, 5].map(length => ({length})), selectedAxes: {y: 1, channel: 2}};
         Object.assign(frame.frameInfo, {fileInfoExtended: {...frame.frameInfo.fileInfoExtended, description}});
-        frame.axisPlaces = new AxisPlaces(() => description);
+        withPlanes(frame, {description});
         expect(saved().files?.[0]).not.toHaveProperty("axes");
         expect(saved().files?.[0]).not.toHaveProperty("axisPositions");
 
         frame.hasChosenAxes = true;
-        frame.axisPlaces.required = new Map([[3, 2]]);
+        frame.pixelChanges.choose({axisPositions: new Map([[3, 2]])});
         Object.assign(appStore.animatorStore, {animationMode: 4, animatedAxis: 3});
         const workspace = saved();
         expect(workspace.files?.[0]).toMatchObject({axes: {x: 0, y: 1, channel: 2}, axisPositions: [{axis: 3, index: 2}]});

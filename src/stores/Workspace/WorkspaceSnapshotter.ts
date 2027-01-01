@@ -60,7 +60,7 @@ function captureScaleBar(scaleBar: OverlayScaleBarStore): WorkspaceScaleBar {
 /** Returns the axes that were chosen for an image, and its places on the slider axes. A field with nothing to tell is left out. */
 function savedAxesOf(frame: FrameStore): Pick<WorkspaceFile, "axes" | "axisPositions"> {
     const {x, y, channel, stokes} = frame.frameInfo.fileInfoExtended?.description?.selectedAxes ?? {};
-    const positions = frame.axisPlaces ? savedPositionsOf(frame.axisPlaces.required) : [];
+    const positions = savedPositionsOf(frame.chosen.pixels.axisPositions);
     return {
         ...(frame.hasChosenAxes ? {axes: {x: x ?? 0, y: y ?? 0, ...(channel == null ? {} : {channel}), ...(stokes == null ? {} : {stokes})}} : {}),
         ...(positions.some(({index}) => index > 0) ? {axisPositions: positions} : {})
@@ -736,7 +736,7 @@ export class WorkspaceSnapshotter {
         // A closed generated image is saved without its masks and places.
         const {source} = request;
         const isBare = this.closedImageIds.has(source) && source.frameInfo.generated;
-        return savedPixelsOf(request, {masks: isBare ? [] : source.masks, axisPositions: isBare ? new Map(Array.from(source.axisPlaces?.axes.keys() ?? [], axis => [axis, 0])) : source.axisPlaces?.required});
+        return savedPixelsOf(request, {masks: isBare ? [] : source.masks, axisPositions: isBare ? new Map(Array.from(source.axesWithPlaces.keys(), axis => [axis, 0])) : source.chosen.pixels.axisPositions});
     }
 
     /** Returns a request as the workspace saves it, with its image and region named by their workspace IDs. */

@@ -301,7 +301,8 @@ export class TileService {
      * Follows the image to another place, such as another time. The tiles that are here stay in the caches for when it comes back.
      * @returns whether the image has moved since the last request. Its plane is another one then.
      */
-    private followPlace({frameInfo: {fileId}, axisPlaces: {placeKey}}: FrameStore): boolean {
+    private followPlace({frameInfo: {fileId}, backendPixels}: FrameStore): boolean {
+        const placeKey = Array.from(backendPixels.axisPositions, ([axis, index]) => `${axis}:${index}`).join();
         const previous = this.places.get(fileId);
         this.places.set(fileId, placeKey);
         if (previous === undefined || previous === placeKey) {

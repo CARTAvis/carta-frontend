@@ -190,7 +190,7 @@ export function calculationOf(
             continue;
         }
         const {timeAxis} = frame;
-        const positions = Array.from(frame.axisPlaces.required, ([axis, index]) => ({axis, index})).filter(({axis}) => axis !== timeAxis?.axis);
+        const positions = Array.from(frame.chosen.pixels.axisPositions, ([axis, index]) => ({axis, index})).filter(({axis}) => axis !== timeAxis?.axis);
         const times = timeAxis && {axis: timeAxis.axis, bounds: {min: 0, max: timeAxis.times.length - 1}};
         const channel = timeAxis?.isChannelAxis ? 0 : channelOf(frame);
         images.push({frame, message: {plane: {fileId: frame.frameInfo.fileId, channel, stokes: stokesSelectionOf(frame, stokes)}, positions, ...(times ? {times} : {})}});

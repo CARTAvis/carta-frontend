@@ -47,10 +47,10 @@ describe("TileService", () => {
     let subscription: {unsubscribe: () => void};
     let decompressions: {coordinate: number; finish: (isFailed?: boolean) => void}[];
 
-    let placeKey = "";
+    let axisPositions = new Map<number, number>();
     let shouldAskForQuartiles = false;
     const imageAt = (channel: number, stokes = 0, id = fileId) =>
-        ({requested: {channel, stokes}, axisPlaces: {placeKey}, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
+        ({requested: {channel, stokes}, backendPixels: {axisPositions}, renderConfig: {shouldAskForQuartiles}, frameInfo: {fileId: id, fileInfoExtended: {stokes: 2}}}) as unknown as FrameStore;
     const view = (channel: number, tiles: TileCoordinate[], isNewPlane = false, stokes = 0) => {
         service.requestTiles(imageAt(channel, stokes), {tiles, focusPoint, quality}, isNewPlane);
         return nextRequest - 1;
@@ -89,7 +89,7 @@ describe("TileService", () => {
             send.mockReset();
             send.mockImplementation(() => nextRequest++);
         }
-        placeKey = "";
+        axisPositions = new Map();
         shouldAskForQuartiles = false;
         shown = [];
         subscription = service.frameStream.subscribe(({frame, showHeld}) => {
@@ -202,12 +202,12 @@ describe("TileService", () => {
                 tiles.forEach(tile => receive(0, tile));
                 return end();
             };
-            placeKey = "4:0";
+            axisPositions = new Map([[4, 0]]);
             answer(view(0, [coarse, right]), [coarse, right]);
             expect(drawn(0)).toEqual([coarse, right]);
 
             // Also without being told that the plane is new
-            placeKey = "4:1";
+            axisPositions = new Map([[4, 1]]);
             const request = view(0, [coarse, right]);
             expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: codesOf(coarse, right)});
             const end = start(request, [planeMessage(0)]);
@@ -218,7 +218,7 @@ describe("TileService", () => {
             end();
             expect(drawn(0)).toEqual([coarse, right]);
 
-            placeKey = "4:0";
+            axisPositions = new Map([[4, 0]]);
             const back = view(0, [coarse, right], true);
             expect(lastView()).toMatchObject({newPlane: planeMessage(0), newTiles: []});
             expect(service.remainingTiles).toBe(0);
@@ -228,14 +228,14 @@ describe("TileService", () => {
         });
 
         test("ignores what is left of the old place: its frame, its contours and the tiles in a worker", () => {
-            placeKey = "4:0";
+            axisPositions = new Map([[4, 0]]);
             const end = start(view(0, [coarse]), [planeMessage(0)]);
             receive(0, coarse, {isCompressed: true});
             const [old] = decompressions;
             const show = rs.fn();
             expect(service.holdUntilShown({fileId, channel: 0, stokes: 0}, show)).toBe(true);
 
-            placeKey = "4:1";
+            axisPositions = new Map([[4, 1]]);
             const request = view(0, [coarse], true);
             old.finish();
             end();
@@ -247,16 +247,16 @@ describe("TileService", () => {
         });
 
         test("does not take a frame of another place for one of its own, when the image is back at the first place", () => {
-            placeKey = "4:0";
+            axisPositions = new Map([[4, 0]]);
             start(view(0, []), [planeMessage(0)])();
-            placeKey = "4:1";
+            axisPositions = new Map([[4, 1]]);
             const end = start(view(0, [coarse]), [planeMessage(0)]);
             receive(0, coarse, {isCompressed: true});
             // The histogram is that of the other place.
             const frameId = end();
             expect(shown).toHaveLength(1);
 
-            placeKey = "4:0";
+            axisPositions = new Map([[4, 0]]);
             const request = view(0, []);
             expect(shown.slice(1).flatMap(({planes}) => planes.map(({failure}) => failure?.code))).toEqual([CARTA.ErrorCode.ERROR_CANCELLED]);
             // The backend waits for the answer.

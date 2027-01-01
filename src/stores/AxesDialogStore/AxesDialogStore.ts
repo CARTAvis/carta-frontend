@@ -82,11 +82,11 @@ export class AxesDialogStore {
 
     /** Shows the axes of an open image, at the places that it has now. The image stays open beside the new one. */
     showImage(frame: FrameStore) {
-        const {frameInfo, axisPlaces, filename, cursorInfo} = frame;
+        const {frameInfo, axesSelection, filename, cursorInfo} = frame;
         const description = frameInfo.fileInfoExtended.description!;
         this.show({
             filename,
-            description: {...description, selectedAxes: axisPlaces.selection ?? description.selectedAxes},
+            description: {...description, selectedAxes: axesSelection ?? description.selectedAxes},
             actionText: "Append",
             cursor: cursorInfo?.posImageSpace,
             open: axes => this.openAgain(frame, axes)

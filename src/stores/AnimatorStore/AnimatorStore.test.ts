@@ -150,7 +150,7 @@ describe("AnimatorStore animation mode", () => {
         const makeImage = (names: string[], energy = 0) => ({
             frameInfo: {fileInfoExtended: {depth: 1, stokes: 1}},
             sliderAxes: names.map((name, i) => ({axis: 4 + i, name, length: 5})),
-            axisPlaces: {required: new Map(names.map((_, i) => [4 + i, energy]))},
+            chosen: {channel: 0, stokes: 0, pixels: {axisPositions: new Map(names.map((_, i) => [4 + i, energy]))}},
             isChosenPlaneShown: true
         });
 

@@ -8,7 +8,8 @@ import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION, WorkspaceExistsError} from "models/Workspace";
 import {ApiService, Deferred, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, NoticeLog, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
-import {AxisPlaces} from "stores/Frame";
+import type {ImageMask} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
@@ -1702,7 +1703,7 @@ describe("AppStore.waitForImageData", () => {
 
     /** Shows an image that has reached its channel, and returns it. */
     function showImage() {
-        const frame = observable({frameInfo: {fileId: 99}, axisPlaces: new AxisPlaces(() => undefined), isChosenPlaneShown: true, isWaitingForContours: false, isWaitingForVectorOverlay: false});
+        const frame = withPlanes(observable({frameInfo: {fileId: 99}, isChosenPlaneShown: true, isWaitingForContours: false, isWaitingForVectorOverlay: false}));
         rs.spyOn(appStore.imageViewConfigStore, "visibleFrames", "get").mockReturnValue([frame] as never);
         return frame;
     }
@@ -1712,14 +1713,14 @@ describe("AppStore.waitForImageData", () => {
         expect(appStore.pendingDrawing).toEqual([]);
         runInAction(() => {
             frame.isChosenPlaneShown = false;
-            frame.axisPlaces.required = new Map([[3, 1]]);
+            frame.pixelChanges.choose({axisPositions: new Map([[3, 1]])});
             frame.isWaitingForContours = true;
             frame.isWaitingForVectorOverlay = true;
         });
         expect(appStore.pendingDrawing).toEqual(["channel", "axisPositions", "contours", "vectorOverlay"]);
         runInAction(() => {
             frame.isChosenPlaneShown = true;
-            frame.axisPlaces.confirm(frame.axisPlaces.required);
+            frame.pixelChanges.confirm(frame.chosen.pixels);
             frame.isWaitingForContours = false;
             frame.isWaitingForVectorOverlay = false;
         });
@@ -1779,19 +1780,18 @@ describe("AppStore.startingWorkspace", () => {
 describe("AppStore after a reconnect", () => {
     const appStore = AppStore.Instance;
     const {backendService, tileService} = appStore;
-    const createFrame = (fileId: number, properties: object = {}) =>
-        Object.assign(Object.create(FrameStore.prototype), {
+    const createFrame = (fileId: number, {masks, ...properties}: {masks?: ImageMask[]; [name: string]: unknown} = {}, description?: CARTA.ImageDescription.$Properties) => {
+        const frame = withPlanes(Object.create(FrameStore.prototype), {channel: 4, description, masks});
+        frame.requested = {...frame.requested, channel: 1};
+        return Object.assign(frame, {
             frameInfo: {fileId, directory: "data", lelExpr: false, hdu: "", generated: false, fileInfo: {name: `image${fileId}.fits`}, fileInfoExtended: {width: 10, height: 10, depth: 9, stokes: 1}},
-            requested: {channel: 1, stokes: 0},
-            chosen: {channel: 4, stokes: 0},
             contourConfig: {isEnabled: false},
             vectorOverlayConfig: {isEnabled: false},
             applyContours: rs.fn(),
             applyVectorOverlay: rs.fn(),
-            masks: [],
-            axisPlaces: new AxisPlaces(() => undefined),
             ...properties
         }) as FrameStore;
+    };
     const openImages = (...frames: FrameStore[]) => runInAction(() => (appStore.imageViewConfigStore as any).imageList.replace(frames.map(store => ({type: ImageType.FRAME, store}))));
     const setStatus = (status: ConnectionStatus) => runInAction(() => (backendService.connectionStatus = status));
     let connect: MockInstance;
@@ -1853,8 +1853,9 @@ describe("AppStore after a reconnect", () => {
                 contourStores: new Map([[1, {expectNew: rs.fn()}]]),
                 vectorOverlayStore: {expectNew: rs.fn()},
                 mapLines: {expectNew: rs.fn()},
-                setMasks(this: {masks: unknown}, masks: unknown) {
-                    this.masks = masks;
+                setMasks(this: FrameStore, masks: ImageMask[]) {
+                    this.pixelChanges.choose({masks});
+                    this.pixelChanges.confirm({masks});
                 },
                 ...properties
             });
@@ -1954,12 +1955,15 @@ describe("AppStore after a reconnect", () => {
     describe("at another place of an axis that is not shown", () => {
         const description = {axes: [10, 10, 9, 4].map(length => ({length})), selectedAxes: {x: 0, y: 1, channel: 2}};
         const createTimeCube = () =>
-            createFrame(0, {
-                renderConfig: {updateCubeHistogram: rs.fn(), isUsingCubeHistogram: false, isUsingCubeHistogramContours: false},
-                contourStores: new Map([[1, {expectNew: rs.fn()}]]),
-                mapLines: {expectNew: rs.fn()},
-                axisPlaces: new AxisPlaces(() => description)
-            });
+            createFrame(
+                0,
+                {
+                    renderConfig: {updateCubeHistogram: rs.fn(), isUsingCubeHistogram: false, isUsingCubeHistogramContours: false},
+                    contourStores: new Map([[1, {expectNew: rs.fn()}]]),
+                    mapLines: {expectNew: rs.fn()}
+                },
+                description
+            );
         let forgetTiles: MockInstance;
         let setAxisPositions: MockInstance<typeof backendService.setAxisPositions>;
 
@@ -1982,7 +1986,7 @@ describe("AppStore after a reconnect", () => {
             expect(frame.contourStores.get(1)?.expectNew).toHaveBeenCalledTimes(1);
             expect(appStore.regionAnalyses.forgetPixelResults).toHaveBeenCalledWith(frame);
             expect(forgetTiles).not.toHaveBeenCalled();
-            expect(requestTiles.mock.calls.map(([image, , isNewPlane]) => [image.axisPlaces.placeKey, isNewPlane])).toEqual([["3:2", true]]);
+            expect(requestTiles.mock.calls.map(([image, , isNewPlane]) => [Array.from(image.backendPixels.axisPositions), isNewPlane])).toEqual([[[[3, 2]], true]]);
         });
 
         test("tells once on the screen that the coordinates stay those of the first place, if they depend on it", async () => {
@@ -2002,7 +2006,7 @@ describe("AppStore after a reconnect", () => {
             expect(await appStore.goToAxisPosition(frame, 3, 2)).toBe(false);
             expect(appStore.animatorStore.stopAnimation).toHaveBeenCalledTimes(1);
             expect(rs.mocked(AppToaster.show).mock.lastCall?.[0].message).toBe("Could not go to another place of image0.fits: the file is gone");
-            expect(frame.axisPlaces.isMoving).toBe(false);
+            expect(frame.isChangingPixels).toBe(false);
         });
 
         test("a moment of an earlier place is made there, and the image goes back and asks for its tiles again", async () => {
@@ -2021,7 +2025,7 @@ describe("AppStore after a reconnect", () => {
         test("a place that was chosen while the image was opened again is sent when it is there", () => {
             const frame = createTimeCube();
             openImages(frame);
-            runInAction(() => (frame.axisPlaces.required = new Map([[3, 1]])));
+            frame.pixelChanges.choose({axisPositions: new Map([[3, 1]])});
             appStore.showRestoredImage(frame, false);
             expect(setAxisPositions.mock.calls).toEqual([[0, [{axis: 3, index: 1}]]]);
         });

@@ -32,7 +32,7 @@ function makeFrame(name: string) {
         [3, {length: 5}],
         [4, {length: 3}]
     ]);
-    return {frameInfo: {fileInfo: {name}}, numChannels: 1, regionSet: {regions: []}, restFreqStore: {customRestFreq: {value: 1, unit: "GHz"}}, axisPlaces: {axes}};
+    return {frameInfo: {fileInfo: {name}}, numChannels: 1, regionSet: {regions: []}, restFreqStore: {customRestFreq: {value: 1, unit: "GHz"}}, axesWithPlaces: axes};
 }
 
 describe("FileBrowserStore places of a saved image", () => {

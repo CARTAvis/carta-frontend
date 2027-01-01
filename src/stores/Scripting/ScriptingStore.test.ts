@@ -7,7 +7,8 @@ import {AnimationMode, ConnectionStatus, ImageType, Polarizations, RegionId, Spe
 import {WorkspaceExistsError} from "models/Workspace";
 import {ApiService, RequestError, SplatalogueService} from "services";
 import {type AppStore, type HistogramResult, type ImageFittingResult, NoticeLog, type RegionStatisticsResult, ScriptingStore, type SpatialProfileResult, type SpectralProfileResult, WorkspaceRestorer} from "stores";
-import {AxisPlaces, type ImageMask} from "stores/Frame";
+import {type ImageMask} from "stores/Frame";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {RegionAnalysisStore} from "stores/RegionAnalysis/RegionAnalysisStore";
 
 import ErrorCode = CARTA.ErrorCode;
@@ -68,33 +69,34 @@ function createSession() {
         [POINT_REGION, makeRegion(POINT_REGION, RegionType.POINT, [{x: 3, y: 4}])],
         [TEXT_REGION, makeRegion(TEXT_REGION, RegionType.ANNTEXT, RECTANGLE_POINTS, {isClosedRegion: true, isAnnotation: true})]
     ]);
-    const frame = observable(
-        {
-            frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100, description: AXES}},
-            axisPlaces: new AxisPlaces(() => AXES),
-            masks: [] as ImageMask[],
-            stokesNumbers: [0, 1, 2, 3],
-            isChangingMasks: false,
-            restFreqStore: {restFreqInHz: 1.4e9},
-            hasStokes: true,
-            polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
-            requiredPolarization: Polarizations.I,
-            chosen: {channel: 2, stokes: 0},
-            requiredUnit: "Jy/beam",
-            numChannels: 4,
-            headerUnit: "Jy/beam",
-            isCoordChannel: false,
-            channelValues: [100, 101, -1.7e308, 103],
-            spectralUnitStr: "km/s",
-            spectralType: SpectralType.VRAD,
-            spectralSystem: SpectralSystem.LSRK,
-            spatialReference: null,
-            cursorRegion: regions.get(POINT_REGION),
-            renderConfig: {},
-            getRegion: (regionId: number) => regions.get(regionId)
-        },
-        {},
-        {deep: false}
+    const frame = withPlanes(
+        observable(
+            {
+                frameInfo: {fileId: 1, fileInfoExtended: {stokes: 4, depth: 4, width: 100, height: 100, description: AXES}},
+                masks: [] as ImageMask[],
+                stokesNumbers: [0, 1, 2, 3],
+                isChangingMasks: false,
+                restFreqStore: {restFreqInHz: 1.4e9},
+                hasStokes: true,
+                polarizations: [Polarizations.I, Polarizations.Q, Polarizations.U, Polarizations.V, Polarizations.Ptotal, Polarizations.Pangle],
+                requiredPolarization: Polarizations.I,
+                requiredUnit: "Jy/beam",
+                numChannels: 4,
+                headerUnit: "Jy/beam",
+                isCoordChannel: false,
+                channelValues: [100, 101, -1.7e308, 103],
+                spectralUnitStr: "km/s",
+                spectralType: SpectralType.VRAD,
+                spectralSystem: SpectralSystem.LSRK,
+                spatialReference: null,
+                cursorRegion: regions.get(POINT_REGION),
+                renderConfig: {},
+                getRegion: (regionId: number) => regions.get(regionId)
+            },
+            {},
+            {deep: false}
+        ),
+        {channel: 2, description: AXES}
     );
     const state = observable({frames: [frame] as unknown[], isLoadingWorkspace: false, connectionStatus: ConnectionStatus.ACTIVE}, {frames: observable.shallow});
     const progressStream = new Subject<{request: unknown; progress: {progress: number}}>();
@@ -322,7 +324,8 @@ describe("ScriptingStore", () => {
 
             rs.spyOn(appStore.regionAnalyses as never, "refresh").mockImplementation(() => {});
             let arrive = () => {};
-            const moved = frame.axisPlaces.move(new Map([[2, 2]]), {
+            frame.pixelChanges.choose({axisPositions: new Map([[2, 2]])});
+            const moved = frame.pixelChanges.send({
                 isAvailable: () => true,
                 send: () => new Promise(resolve => (arrive = () => resolve({}))),
                 // The widgets are not part of this test.

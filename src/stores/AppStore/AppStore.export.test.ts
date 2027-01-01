@@ -5,7 +5,6 @@ import * as imageView from "components/ImageView/ImageViewComponent";
 import {AppToaster} from "components/Shared";
 import {ImageType} from "enums/imageView";
 import {AppStore} from "stores";
-import {AxisPlaces} from "stores/Frame";
 import * as exportUtilities from "utilities/export/export";
 import * as svgExport from "utilities/export/imageViewSvgExport";
 import * as svgDownload from "utilities/export/svgExport";
@@ -28,7 +27,7 @@ describe("AppStore image export lifecycle", () => {
         runInAction(() => {
             store.activeImage = {
                 type: ImageType.FRAME,
-                store: {frameInfo: {fileId: 1}, axisPlaces: new AxisPlaces(() => undefined), chosen: {channel: 0, stokes: 0}, isChosenPlaneShown: true, overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}
+                store: {frameInfo: {fileId: 1}, chosen: {channel: 0, stokes: 0}, isChosenPlaneShown: true, overlayStore: {padding: {left: 0, right: 0, top: 0, bottom: 0}}, vectorOverlayStore: {}}
             } as any;
         });
         rs.spyOn(store as any, "canExportActiveImage").mockReturnValue(true);
@@ -127,7 +126,6 @@ describe("AppStore image export lifecycle", () => {
         const frame = observable({
             frameInfo: {fileId: 1},
             overlayStore: {},
-            axisPlaces: new AxisPlaces(() => undefined),
             chosen: {channel: 0, stokes: 0},
             isChosenPlaneShown: true,
             isWaitingForVectorOverlay: true,

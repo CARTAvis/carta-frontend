@@ -173,7 +173,7 @@ export function getImageAxes(appStore: AppStore, fileId: number): ImageAxisState
         if (role === "polarization") {
             return frame.chosen.stokes < frame.frameInfo.fileInfoExtended.stokes ? frame.chosen.stokes : null;
         }
-        return frame.axisPlaces.required.get(axis) ?? 0;
+        return frame.chosen.pixels.axisPositions.get(axis) ?? 0;
     });
 }
 
@@ -260,7 +260,7 @@ export async function setAxisIndex(appStore: AppStore, fileId: number, name: str
     const axis = axisNumberOf(description, name, "axis");
     checkIsFixed(description, axis, "axis");
     checkIndex(index, description.axes?.[axis].length ?? 1, namesOf(description)[axis], "index");
-    if (!frame.axisPlaces.axes.has(axis)) {
+    if (!frame.axesWithPlaces.has(axis)) {
         // It has only one place.
         return index;
     }
@@ -268,7 +268,7 @@ export async function setAxisIndex(appStore: AppStore, fileId: number, name: str
         throw new ScriptingError("connection_lost", "The image is not on the backend, because the connection was lost");
     }
     await appStore.setAxisPositions(frame, new Map([[axis, index]]));
-    return frame.axisPlaces.shown.get(axis) ?? index;
+    return frame.backendPixels.axisPositions.get(axis) ?? index;
 }
 
 /** @throws A `ScriptingError` if the image is not open, or for an axis whose pixels have no value of their own. */
@@ -287,9 +287,9 @@ export function getAxisValues(appStore: AppStore, fileId: number, name: string):
 }
 
 /** Returns places by the names of the axes, which have more than one place. The default is what a calculation gets if it is sent now. */
-export function axisIndicesOf({axisPlaces, frameInfo}: FrameStore, places = axisPlaces?.sent): Record<string, number> {
+export function axisIndicesOf({requested, frameInfo}: FrameStore, places = requested.pixels.axisPositions): Record<string, number> {
     const description = frameInfo.fileInfoExtended.description;
-    if (!places?.size || !description) {
+    if (!places.size || !description) {
         return {};
     }
     const names = namesOf(description);
@@ -339,7 +339,7 @@ export function axisRangesOf(frame: FrameStore, ranges: unknown): CARTA.AxisRang
         }
         taken.add(axis);
         if (range === "current") {
-            const index = frame.axisPlaces.required.get(axis) ?? 0;
+            const index = frame.chosen.pixels.axisPositions.get(axis) ?? 0;
             return {axis, bounds: {min: index, max: index}, stride: 1};
         }
         const length = description.axes?.[axis].length ?? 1;

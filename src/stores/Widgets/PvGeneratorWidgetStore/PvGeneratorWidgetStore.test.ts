@@ -10,7 +10,8 @@ import {closedSchema} from "utilities/schema/closedSchema";
 
 import {TelemetryService} from "../../../services";
 import {AppStore, PreferenceStore, PV_DEFAULT_WIDTH} from "../..";
-import {AxisPlaces, type ImageMask, type RegionStore} from "../../Frame";
+import {type ImageMask, type RegionStore} from "../../Frame";
+import {withPlanes} from "../../Frame/ImagePixels/planes.fixture";
 import {ACTIVE_FILE_ID} from "../RegionWidgetStore/RegionWidgetStore";
 
 import {PvGeneratorWidgetStore} from "./PvGeneratorWidgetStore";
@@ -28,7 +29,7 @@ describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
             isTemporary: false,
             nameString: "line"
         };
-        const frame = {
+        const frame = withPlanes({
             isSpectralAxisNonlinear,
             numChannels: 11,
             channelValueBounds: {min: 0, max: 10},
@@ -38,7 +39,7 @@ describe("PvGeneratorWidgetStore on a nonlinear spectral axis", () => {
             regionSet: {focusedRegion: undefined, regions: [region]},
             resetPvRequestState: rs.fn(),
             setIsRequestingPV: rs.fn()
-        };
+        });
         const appStore = {activeFrame: frame, frames: [frame], getFrame: rs.fn(() => frame), focusedRegion: undefined, requestPV: rs.fn(), requestPreviewPV: rs.fn()};
         rs.spyOn(AppStore, "Instance", "get").mockReturnValue(appStore as unknown as AppStore);
         rs.spyOn(TelemetryService.Instance, "addTelemetryEntry").mockResolvedValue(undefined);
@@ -213,21 +214,22 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
             isTemporary: false,
             nameString: "line"
         };
-        const frame = {
-            channelValueBounds: {min: 0, max: 9},
-            spectralCoordinate: "Frequency (GHz)",
-            spectralSystem: "LSRK",
-            findChannelIndexByValue: rs.fn((value: number) => value),
-            frameInfo: {fileId: 3, fileInfoExtended: {width: 1000, height: 1000, depth: 10, description: {bytesPerPixel: 4}}},
-            getRegion: rs.fn((regionId: number) => (regionId === 1 ? region : undefined)),
-            regionSet: {focusedRegion: undefined, regions: [region]},
-            resetPvRequestState: rs.fn(),
-            setIsRequestingPV: rs.fn(),
-            chosen: {channel: 0, stokes: 0},
-            stokesNumbers: [0],
-            masks: [] as ImageMask[],
-            axisPlaces: new AxisPlaces(() => ({axes: [{length: 9}, {length: 9}, {length: 5}], selectedAxes: {x: 0, y: 1}}))
-        };
+        const frame = withPlanes(
+            {
+                channelValueBounds: {min: 0, max: 9},
+                spectralCoordinate: "Frequency (GHz)",
+                spectralSystem: "LSRK",
+                findChannelIndexByValue: rs.fn((value: number) => value),
+                frameInfo: {fileId: 3, fileInfoExtended: {width: 1000, height: 1000, depth: 10, description: {bytesPerPixel: 4}}},
+                getRegion: rs.fn((regionId: number) => (regionId === 1 ? region : undefined)),
+                regionSet: {focusedRegion: undefined, regions: [region]},
+                resetPvRequestState: rs.fn(),
+                setIsRequestingPV: rs.fn(),
+                stokesNumbers: [0],
+                masks: [] as ImageMask[]
+            },
+            {description: {axes: [{length: 9}, {length: 9}, {length: 5}], selectedAxes: {x: 0, y: 1}}}
+        );
         const panel = {type: "pv-preview", parentId: "pv-generator-0", defaultX: 10, defaultY: 20, defaultWidth: 300, defaultHeight: 200, setDefaultPosition: rs.fn(), setDefaultSize: rs.fn()};
         const previewFrame = {renderConfig: {toConfig: rs.fn(() => ({colorMap: "viridis"})), applyConfig: rs.fn()}};
         const widgetsStore = {pvGeneratorWidgets: new Map(), floatingWidgets: [panel], spectralProfilerList: [], closePvPreviewViewer: rs.fn()};
@@ -506,13 +508,16 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
         const ids = {imageIdOf: () => 1};
         const pixels = {masks: [{stokes: 0, min: 2, max: undefined, isInsideHidden: false}], axisPositions: new Map([[2, 3]])};
         frame.masks = pixels.masks;
-        frame.axisPlaces.required = frame.axisPlaces.sent = pixels.axisPositions;
+        frame.pixelChanges.choose(pixels);
+        frame.pixelChanges.confirm(pixels);
         await store.requestPV(true, "pv-generator-0");
         // The cube is saved with the same, so the request does not repeat them.
         expect(store.toWorkspaceConfig(ids).preview?.request).not.toHaveProperty("masks");
 
         frame.masks = [];
-        frame.axisPlaces.required = frame.axisPlaces.sent = new Map([[2, 0]]);
+        const others = {masks: [], axisPositions: new Map([[2, 0]])};
+        frame.pixelChanges.choose(others);
+        frame.pixelChanges.confirm(others);
         const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));
         expect(config.preview.request).toMatchObject({masks: [{stokes: 0, min: 2, hides: "outside"}], axisPositions: [{axis: 2, index: 3}]});
         const validate = new Ajv({strictTypes: false}).compile({$ref: "#/definitions/plot-widget-config", definitions: closedSchema(require("carta-schemas/workspace_schema_100.json")).definitions});
@@ -540,10 +545,10 @@ describe("PvGeneratorWidgetStore with a PV preview in a workspace", () => {
     test("saves the plane that the cube showed when the preview was asked for, and keeps the saved plane after a restore", async () => {
         const {store, appStore} = createSession(1);
         const cube = appStore.activeFrame as unknown as {chosen: {channel: number; stokes: number}};
-        Object.assign(cube, {chosen: {channel: 4, stokes: 1}});
+        withPlanes(cube, {channel: 4, stokes: 1});
         await store.requestPV(true, "pv-generator-0");
         // The cube shows another plane by the time the workspace is saved.
-        Object.assign(cube, {chosen: {channel: 0, stokes: 0}});
+        withPlanes(cube);
         const ids = {imageIdOf: (fileId: number) => (fileId === 3 ? 1 : undefined)};
 
         const config = JSON.parse(JSON.stringify(store.toWorkspaceConfig(ids)));

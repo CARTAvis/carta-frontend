@@ -1,7 +1,7 @@
 import {isEqual} from "lodash";
 import type {WorkspaceAxisPosition, WorkspaceMask} from "models";
 
-import type {AxisPositions} from "./AxisPlaces/AxisPlaces";
+import type {AxisPositions} from "./AxisPlaces/axisPositions";
 import {type ImageMask, maskProblemOf} from "./ImageMask/imageMask";
 import type {PixelState} from "./ImagePixels/imagePixels";
 import type {FrameStore} from "./FrameStore";
@@ -34,8 +34,8 @@ export function masksOf(saved: WorkspaceMask[], frame: FrameStore): ImageMask[] 
 
 /** Returns saved places as an image can have them. */
 export function axisPositionsOf(saved: WorkspaceAxisPosition[], frame: FrameStore): AxisPositions {
-    const valid = saved.filter(position => Number.isInteger(position?.axis) && Number.isInteger(position.index) && position.index >= 0 && frame.axisPlaces.axes.has(position.axis));
-    return new Map(valid.map(({axis, index}) => [axis, Math.min(index, (frame.axisPlaces.axes.get(axis)?.length ?? 1) - 1)]));
+    const valid = saved.filter(position => Number.isInteger(position?.axis) && Number.isInteger(position.index) && position.index >= 0 && frame.axesWithPlaces.has(position.axis));
+    return new Map(valid.map(({axis, index}) => [axis, Math.min(index, (frame.axesWithPlaces.get(axis)?.length ?? 1) - 1)]));
 }
 
 /** Returns the saved masks and places of a request, as far as it has them. */

@@ -90,6 +90,7 @@ import {DesktopUpdateStore} from "stores/DesktopUpdate/DesktopUpdateStore";
 import {
     axisPositionMessagesOf,
     type AxisPositions,
+    checkPositions,
     type CompassAnnotationStore,
     CURSOR_REGION_ID,
     type ExistingRegionSettings,
@@ -1882,7 +1883,7 @@ export class AppStore {
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
         const masks = options.masks ?? frame.masks;
-        const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
+        const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -2016,7 +2017,7 @@ export class AppStore {
         const region = requestShapeOf(frame, message.regionId, options);
         const plane = requestPlaneOf(frame, options.plane);
         const masks = options.masks ?? frame.masks;
-        const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
+        const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
 
         const isStillWanted = options.isStillWanted ?? (() => true);
         const shouldThrow = options.shouldThrow ?? this.isLoadingWorkspace;
@@ -2284,7 +2285,7 @@ export class AppStore {
             const region = requestShapeOf(frame, message.regionId, options);
             const plane = requestPlaneOf(frame, options.plane);
             const masks = options.masks ?? frame.masks;
-            const axisPositions = options.axisPositions ?? frame.axisPlaces.sent;
+            const axisPositions = options.axisPositions ?? frame.requested.pixels.axisPositions;
             const request = fittingCalculationOf(message, frame, region, plane, this.reserveFileId);
             this.imageFittingStore.sentRequest = request;
             const ack: CARTA.FittingCalculationAck.$Properties = yield this.sendWith(frame, {masks, axisPositions}, () => this.backendService.requestFitting(request));
@@ -3032,7 +3033,7 @@ export class AppStore {
             renderConfig.updateCubeHistogram(null, 0);
             PhotometryStore.Instance.forget(frame);
         }
-        if (frame.axisPlaces.isMoving) {
+        if (frame.isChangingPixels) {
             // Chosen while the image was opened
             this.setAxisPositions(frame, new Map()).catch(error => this.alertStore.showAlert(`Could not go to the selected place of ${frame.filename}: ${error.message}`));
         }
@@ -3111,7 +3112,7 @@ export class AppStore {
      * gets its own ones back. The backend handles the messages in their order, and a calculation keeps the pixels that it began with.
      */
     async sendWith<T>(frame: FrameStore, {masks, axisPositions}: Partial<PixelState>, send: () => Promise<T>): Promise<T> {
-        const own = {masks: frame.masks, axisPositions: frame.axisPlaces.sent};
+        const own = {masks: frame.masks, axisPositions: frame.requested.pixels.axisPositions};
         const setters: ((state: PixelState) => Promise<unknown>)[] = [];
         if (masks && !_.isEqual(masks, own.masks)) {
             setters.push(state => this.sendMasks(frame, state.masks));
@@ -3177,7 +3178,9 @@ export class AppStore {
         if (this.animatorStore.isAnimatedByServer(frame)) {
             this.animatorStore.stopAnimation();
         }
-        await frame.axisPlaces.move(positions, {
+        checkPositions(positions, frame.axesWithPlaces);
+        frame.pixelChanges.choose({axisPositions: new Map([...frame.chosen.pixels.axisPositions, ...positions])});
+        await frame.pixelChanges.send({
             isAvailable: () => this.isOpenOnBackend(frame),
             send: changed => this.backendService.setAxisPositions(frame.frameInfo.fileId, axisPositionMessagesOf(changed)),
             show: action(({beamTable}) => {
@@ -4559,7 +4562,7 @@ export class AppStore {
         if (this.channelMapStore.isWaitingForRange) {
             pending.push("channel");
         }
-        if ((isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).some(frame => frame.axisPlaces.isMoving)) {
+        if ((isChannelMapEnabled ? this.channelMapStore.mappedFrames : frames).some(frame => frame.isChangingPixels)) {
             pending.push("axisPositions");
         }
         // The lines of an animation are not of the plane that the image is set to.

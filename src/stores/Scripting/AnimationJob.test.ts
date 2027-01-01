@@ -4,6 +4,7 @@ import {action, observable, runInAction} from "mobx";
 
 import {AnimationMode, ConnectionStatus, PlayMode, Polarizations} from "enums";
 import {type AnimationSettings, type AppStore, ScriptingStore} from "stores";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 
 function errorOf(call: () => unknown): unknown {
     try {
@@ -16,24 +17,25 @@ function errorOf(call: () => unknown): unknown {
 
 describe("animation jobs", () => {
     function createSession({stokes = 1, imageNum = 1} = {}) {
-        const frame = observable(
-            {
-                frameInfo: {fileId: 3, fileInfoExtended: {stokes}},
-                numChannels: 10,
-                polarizations: [Polarizations.I, Polarizations.Q].slice(0, stokes),
-                requested: {channel: 5, stokes: 0},
-                shownChannel: 5,
-                shownStokes: 0,
-                chosen: {channel: 5, stokes: 0},
-                get spectralGroup(): unknown[] {
-                    return [frame];
+        const frame = withPlanes(
+            observable(
+                {
+                    frameInfo: {fileId: 3, fileInfoExtended: {stokes}},
+                    numChannels: 10,
+                    polarizations: [Polarizations.I, Polarizations.Q].slice(0, stokes),
+                    shownChannel: 5,
+                    shownStokes: 0,
+                    get spectralGroup(): unknown[] {
+                        return [frame];
+                    },
+                    animationChannelRange: [0, 9],
+                    setAnimationRange: action((range: number[]) => (frame.animationChannelRange = range)),
+                    setChannels: action((channel: number, polarization: number) => Object.assign(frame, {chosen: {...frame.chosen, channel, stokes: polarization}}))
                 },
-                animationChannelRange: [0, 9],
-                setAnimationRange: action((range: number[]) => (frame.animationChannelRange = range)),
-                setChannels: action((channel: number, polarization: number) => Object.assign(frame, {chosen: {channel, stokes: polarization}}))
-            },
-            {},
-            {deep: false}
+                {},
+                {deep: false}
+            ),
+            {channel: 5}
         );
         const animator = observable(
             {
@@ -72,12 +74,12 @@ describe("animation jobs", () => {
                 isImageAvailable: () => true,
                 backendService: observable({connectionStatus: ConnectionStatus.ACTIVE}),
                 setActiveImageByIndex: action((index: number) => (appStore.activeImageIndex = index)),
-                planeRequests: {sendNow: action((frames: (typeof frame)[]) => frames.forEach(image => Object.assign(image, {requested: {channel: image.chosen.channel, stokes: image.chosen.stokes}})))}
+                planeRequests: {sendNow: action((frames: (typeof frame)[]) => frames.forEach(image => (image.requested = image.chosen)))}
             },
             {},
             {deep: false}
         );
-        const show = (...channels: number[]) => channels.forEach(channel => runInAction(() => Object.assign(frame, {requested: {channel, stokes: 0}, shownChannel: channel})));
+        const show = (...channels: number[]) => channels.forEach(channel => runInAction(() => Object.assign(frame, {requested: {...frame.requested, channel}, shownChannel: channel})));
         return {store: new ScriptingStore(appStore as unknown as AppStore), appStore, animator, frame, show};
     }
 
@@ -189,22 +191,14 @@ describe("animation jobs", () => {
                 {kind: CARTA.AxisKind.AXIS_TIME, type: "TIME", length: 3}
             ];
             frame.frameInfo.fileInfoExtended.description = {axes, selectedAxes: {x: 0, y: 1, channel: 2}};
-            const shown = observable.box(
-                new Map([
+            frame.pixelChanges.confirm({
+                axisPositions: new Map([
                     [3, 3],
                     [4, 0]
-                ]),
-                {deep: false}
-            );
-            Object.assign(frame, {sliderAxes: [{axis: 3, name: "ENERGY", length: 4}], timeAxis: {axis: 4}});
-            Object.defineProperty(frame, "axisPlaces", {
-                value: {
-                    get shown() {
-                        return shown.get();
-                    }
-                }
+                ])
             });
-            const goTo = (index: number, axis = 3) => runInAction(() => shown.set(new Map([...shown.get(), [axis, index]])));
+            Object.assign(frame, {sliderAxes: [{axis: 3, name: "ENERGY", length: 4}], timeAxis: {axis: 4}});
+            const goTo = (index: number, axis = 3) => frame.pixelChanges.confirm({axisPositions: new Map([...frame.backendPixels.axisPositions, [axis, index]])});
             appStore.setAxisPositions = rs.fn(async (_frame: unknown, places: Map<number, number>) => goTo(places.get(3) ?? -1));
             animator.setAnimationMode = action((mode: AnimationMode, name?: string) => Object.assign(animator, {animationMode: mode, animatedAxis: name === "ENERGY" ? 3 : undefined}));
             const elements = [0, 1, 2].map(timeIndex => ({frame, timeIndex}));

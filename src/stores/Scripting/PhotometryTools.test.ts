@@ -35,14 +35,16 @@ const MakeRegion = (regionId: number, regionType: CARTA.RegionType, more = {}) =
 });
 const REGIONS = [MakeRegion(1, CARTA.RegionType.ELLIPSE), MakeRegion(2, CARTA.RegionType.LINE), MakeRegion(3, CARTA.RegionType.ANNTEXT, {isAnnotation: true})];
 
+/** The chosen plane */
+const At = (channel: number, positions: [number, number][] = []) => ({chosen: {channel, stokes: 0, pixels: {axisPositions: new Map(positions)}}});
+
 const MakeFrame = (fileId: number, more: object = {}) => ({
     id: fileId,
     filename: `image${fileId}.fits`,
     frameInfo: {fileId, beamTable: [{majorAxis: 2}], fileInfoExtended: {stokes: 1}},
     isPreview: false,
-    chosen: {channel: 5, stokes: 0},
+    ...At(5),
     numChannels: 10,
-    axisPlaces: {required: new Map()},
     masks: [],
     hasStokes: false,
     polarizations: [] as number[],
@@ -56,7 +58,7 @@ const WithStokes = (...polarizations: number[]) => ({hasStokes: true, polarizati
 
 describe("photometry of scripts", () => {
     const late = MakeFrame(1, {obsTimeMjdUtc: 12});
-    const cube = MakeFrame(2, {timeAxis: {axis: 3, unit: "d", times: [{mjdUtc: 11}, {mjdUtc: 13}]}, axisPlaces: {required: new Map([[3, 1]])}});
+    const cube = MakeFrame(2, {timeAxis: {axis: 3, unit: "d", times: [{mjdUtc: 11}, {mjdUtc: 13}]}, ...At(5, [[3, 1]])});
     const early = MakeFrame(3, {obsTimeMjdUtc: 10});
     const single = MakeFrame(4);
     const undated = MakeFrame(5, {timeAxis: {axis: 2, isChannelAxis: true, unit: "s", times: [{value: 0}, {value: 60}]}});
@@ -242,8 +244,8 @@ describe("photometry of scripts", () => {
 
     test("use the matching channel in images that are matched in the spectrum, and the shown one in the others", async () => {
         const matched = MakeFrame(11, {obsTimeMjdUtc: 1});
-        const short = MakeFrame(12, {obsTimeMjdUtc: 2, numChannels: 4, chosen: {channel: 1, stokes: 0}});
-        const other = MakeFrame(13, {obsTimeMjdUtc: 3, chosen: {channel: 2, stokes: 0}});
+        const short = MakeFrame(12, {obsTimeMjdUtc: 2, numChannels: 4, ...At(1)});
+        const other = MakeFrame(13, {obsTimeMjdUtc: 3, ...At(2)});
         const source = MakeFrame(10, {obsTimeMjdUtc: 0, spectralSiblings: [matched, short]});
         appStore.spectralMatchingType = SpectralType.CHANNEL;
         state.frames = [source, matched, short, other];

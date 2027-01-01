@@ -1912,7 +1912,7 @@ describe("FrameStore coordinates from the backend", () => {
         const times = {x: 0, y: 1, channel: 4, stokes: 3, positions: [{axis: 2, index: 2}]};
         const frame = open("FREQ", times);
         expect(frame.intensityConfig.freqGHz).toEqual([1.2, 1.2, 1.2]);
-        frame.axisPlaces.confirm(new Map([[2, 1]]));
+        frame.pixelChanges.confirm({axisPositions: new Map([[2, 1]])});
         expect(frame.intensityConfig.freqGHz).toEqual([1.1, 1.1, 1.1]);
         expect(open("VOPT", times).intensityConfig.freqGHz).toBeUndefined();
     });
@@ -2517,7 +2517,7 @@ describe("FrameStore.show", () => {
         stop();
         expect(seen.slice(1)).toEqual([[2, [1, 2], true]]);
         expect(frame.shown).toEqual({channel: 2, stokes: 1, pixels: frame.backendPixels, histogram});
-        expect([frame.requested, frame.renderConfig.stokesIndex, frame.renderConfig.histogram]).toEqual([{channel: 2, stokes: 1}, 1, histogram]);
+        expect([frame.requested, frame.renderConfig.stokesIndex, frame.renderConfig.histogram]).toMatchObject([{channel: 2, stokes: 1}, 1, histogram]);
     });
 
     test("uses the place of a computed polarization in the list of the image", () => {
@@ -2584,7 +2584,8 @@ describe("FrameStore.show", () => {
         expect(frame.renderConfig.histogram).toBeUndefined();
 
         frame.show({channel: 1, stokes: 0, histogram});
-        frame.axisPlaces.confirm(new Map([[3, 1]]));
+        frame.pixelChanges.choose({axisPositions: new Map([[3, 1]])});
+        frame.pixelChanges.confirm({axisPositions: new Map([[3, 1]])});
         // Some tiles are there, but not the histogram.
         frame.show({channel: 1, stokes: 0});
         expect(frame.isChosenPlaneShown).toBe(false);
@@ -2599,7 +2600,8 @@ describe("FrameStore.show", () => {
         frame.show({channel: 1, stokes: 0, isPartial: true});
         expect(frame.shown?.histogram).toEqual(histogram);
 
-        frame.axisPlaces.confirm(new Map([[3, 1]]));
+        frame.pixelChanges.choose({axisPositions: new Map([[3, 1]])});
+        frame.pixelChanges.confirm({axisPositions: new Map([[3, 1]])});
         frame.show({channel: 1, stokes: 0, isPartial: true});
         expect(frame.shown).toEqual({channel: 1, stokes: 0, pixels: frame.backendPixels, histogram: undefined});
     });
@@ -2621,10 +2623,10 @@ describe("FrameStore.show", () => {
         expect(frame.isChosenPlaneShown).toBe(true);
 
         // Another place, first chosen, and then known to the backend
-        const place = new Map([[3, 1]]);
-        runInAction(() => (frame.axisPlaces.required = place));
+        const place = {axisPositions: new Map([[3, 1]])};
+        frame.pixelChanges.choose(place);
         expect(frame.isChosenPlaneShown).toBe(false);
-        frame.axisPlaces.confirm(place);
+        frame.pixelChanges.confirm(place);
         expect(frame.isChosenPlaneShown).toBe(false);
         frame.show({channel: 2, stokes: 1, histogram});
         expect(frame.isChosenPlaneShown).toBe(true);

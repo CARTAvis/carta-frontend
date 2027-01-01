@@ -50,14 +50,17 @@ import {BackendService, CatalogWebGLService, ContourWebGLService, NO_CHANNEL, TI
 import {AppStore, ChannelMapInnerOverlayStore, ChannelMapOuterOverlayStore, ImageViewOverlayStore, INITIAL_LAYOUT_ITEM, LogStore, type OverlayStore, PreferenceStore, PvPreviewOverlayStore} from "stores";
 import {axesNameOf, axisLabelOf, isUsualSelection} from "stores/AxesDialogStore/axisSelection";
 import {
-    AxisPlaces,
+    axisPositionMessagesOf,
     type AxisPositions,
     ColorbarStore,
     ContourConfigStore,
     ContourStore,
     isSamePlane,
+    openedPositionsOf,
+    PixelChanges,
     type Pixels,
-    PixelsOfImage,
+    type PlaceAxes,
+    placeAxesOf,
     type Plane,
     type PlaneNumbers,
     type RegionStore,
@@ -360,17 +363,15 @@ export class FrameStore {
     @observable axisZoomLevel: Point2D = {x: 1, y: 1};
     @observable zoomAxis: ZoomAxis = "x";
     /** The plane that the user chose last */
-    @observable.ref chosen: PlaneNumbers = {channel: 0, stokes: 0};
-    /** The plane that the backend was asked for last. It is on the screen when `shown` has it too. */
-    @observable.ref requested: PlaneNumbers = {channel: 0, stokes: 0};
-    /** The pixels of the file as it is now, with the masks that the image has now */
-    @observable.ref private pixelsOfFile = new PixelsOfImage(this);
+    @observable.ref chosen: Plane;
+    /** The plane that the backend was asked for last. It is on the screen when `shown` has it too. A calculation that starts now is of its pixels. */
+    @observable.ref requested: Plane;
+    /** The pixels that the backend has now. What arrives is of these, until the backend answers that it has the requested ones. */
+    @observable.ref backendPixels: Pixels;
+    /** Changes the pixels of the planes above. `AppStore` tells the backend, too. */
+    readonly pixelChanges: PixelChanges;
     /** What is on the screen. Undefined until the first plane of the image arrives. Each change makes a new object. */
     @observable.ref shown: ShownPlane | undefined = undefined;
-    /** The masks that the backend has for the image, at most one for each Stokes */
-    @observable.ref masks: readonly ImageMask[] = [];
-    /** The places on the axes that the image neither shows nor steps through, such as time. `AppStore.setAxisPositions` changes them. */
-    readonly axisPlaces: AxisPlaces;
     @observable animationChannelRange: NumberRange;
     @observable currentFrameView: FrameView | null = null;
     @observable currentCompressionQuality: number = 100;
@@ -795,12 +796,29 @@ export class FrameStore {
 
     /** Only keeps the masks. `AppStore.applyMasks` tells the backend, too. */
     @action setMasks = (masks: readonly ImageMask[]) => {
-        this.masks = masks;
+        this.pixelChanges.choose({masks});
+        this.pixelChanges.confirm({masks});
     };
 
-    /** The pixels that the backend has now. What comes from it is of these. */
-    @computed get backendPixels(): Pixels {
-        return this.pixelsOfFile.of({masks: this.masks, axisPositions: this.axisPlaces.shown});
+    /** The masks that the backend has for the image */
+    get masks(): readonly ImageMask[] {
+        return this.backendPixels.masks;
+    }
+
+    /** Whether the backend does not have the chosen pixels yet. */
+    @computed get isChangingPixels(): boolean {
+        return this.chosen.pixels !== this.backendPixels;
+    }
+
+    /** The axes with more than one place that the image neither shows nor steps through, such as time. `AppStore.setAxisPositions` goes to other places. */
+    @computed get axesWithPlaces(): PlaceAxes {
+        return placeAxesOf(this.imageDescription);
+    }
+
+    /** What the axes are used for, with the chosen places, to open the image again. Undefined if the backend does not say it. */
+    get axesSelection(): CARTA.ImageAxesSelection.$Properties | undefined {
+        const selected = this.imageDescription?.selectedAxes;
+        return selected ? {...selected, positions: axisPositionMessagesOf(this.chosen.pixels.axisPositions)} : undefined;
     }
 
     /** Whether the beams belong to channels. Each channel of the channel map then shows its own. */
@@ -1110,7 +1128,7 @@ export class FrameStore {
     @computed private get frequencyOfPlaceInGHz(): number | undefined {
         const axes = this.imageDescription?.axes ?? [];
         const index = this.otherChannelAxis ? axes.findIndex(({kind, type}) => kind === CARTA.AxisKind.AXIS_SPECTRAL && type?.trim().startsWith("FREQ")) : -1;
-        const place = this.axisPlaces.shown.get(index);
+        const place = this.backendPixels.axisPositions.get(index);
         const value = place === undefined ? undefined : otherChannelAxisOf(axes[index]).values[place];
         const frequency = value === undefined ? NaN : GetFreqInGHz(axes[index].unit ?? undefined, value);
         return isFinite(frequency) ? frequency : undefined;
@@ -1296,7 +1314,7 @@ export class FrameStore {
     @computed get hasCoordinatesOfOnePlace(): boolean {
         return AST.dependsOnAxes(
             this.frameInfo.fileInfoExtended.astFrameSet,
-            Array.from(this.axisPlaces.axes.keys(), axis => axis + 1)
+            Array.from(this.axesWithPlaces.keys(), axis => axis + 1)
         );
     }
 
@@ -1371,15 +1389,15 @@ export class FrameStore {
     @computed get timeAxis(): {axis: number; isChannelAxis: boolean; unit: string; times: TimeOfAxis[]} | undefined {
         const channelAxis = this.imageDescription?.selectedAxes?.channel;
         const axes = this.imageDescription?.axes ?? [];
-        const axis = axes.findIndex(({kind, length}, i) => kind === CARTA.AxisKind.AXIS_TIME && (length ?? 0) > 1 && (i === channelAxis || this.axisPlaces.axes.has(i)));
+        const axis = axes.findIndex(({kind, length}, i) => kind === CARTA.AxisKind.AXIS_TIME && (length ?? 0) > 1 && (i === channelAxis || this.axesWithPlaces.has(i)));
         return axis < 0 ? undefined : {axis, isChannelAxis: axis === channelAxis, unit: axes[axis].unit ?? "", times: timesOfAxis(axes[axis])};
     }
 
-    /** The axes of `axisPlaces` with their names for the user. The time comes first. */
+    /** The axes of `axesWithPlaces` with their names for the user. The time comes first. */
     @computed get placeAxes(): {axis: number; name: string; length: number}[] {
         const axes = this.imageDescription?.axes ?? [];
         const names = new Map<string, number>();
-        return Array.from(this.axisPlaces.axes, ([axis, {length}]) => ({axis, name: axisLabelOf(axes, axis), length: length ?? 0}))
+        return Array.from(this.axesWithPlaces, ([axis, {length}]) => ({axis, name: axisLabelOf(axes, axis), length: length ?? 0}))
             .sort((a, b) => Number(b.axis === this.timeAxis?.axis) - Number(a.axis === this.timeAxis?.axis))
             .map(({axis, name, length}) => {
                 const count = (names.get(name) ?? 0) + 1;
@@ -1395,7 +1413,7 @@ export class FrameStore {
 
     /** The place on the time axis that the user chose, or undefined without a time axis. */
     get requiredTimeIndex(): number | undefined {
-        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.chosen.channel : this.axisPlaces.required.get(this.timeAxis.axis));
+        return this.timeAxis && (this.timeAxis.isChannelAxis ? this.chosen.channel : this.chosen.pixels.axisPositions.get(this.timeAxis.axis));
     }
 
     get dirXLabel(): string {
@@ -1718,7 +1736,8 @@ export class FrameStore {
 
     /** The plane that the image shows */
     private get requestedPlane() {
-        return {fileId: this.frameInfo.fileId, ...this.requested};
+        const {channel, stokes} = this.requested;
+        return {fileId: this.frameInfo.fileId, channel, stokes};
     }
 
     /** Whether the channel map draws the contours of this image, in all of its channels. */
@@ -1901,7 +1920,7 @@ export class FrameStore {
     /** Notes the plane that the backend is asked for. */
     @action request({channel, stokes}: PlaneNumbers) {
         if (channel !== this.requested.channel || stokes !== this.requested.stokes) {
-            this.requested = {channel, stokes};
+            this.requested = {...this.requested, channel, stokes};
         }
     }
 
@@ -1917,8 +1936,8 @@ export class FrameStore {
 
     /** Whether the plane that was chosen last is on the screen: its channel, its Stokes and its places on the other axes. It is there too if it could not be read. */
     @computed get isChosenPlaneShown(): boolean {
-        const {shown, axisPlaces} = this;
-        return this.isPreview || (!!shown && !axisPlaces.isMoving && isSamePlane(shown, {...this.chosen, pixels: this.backendPixels}));
+        const {shown} = this;
+        return this.isPreview || (!!shown && !this.isChangingPixels && isSamePlane(shown, this.chosen));
     }
 
     /** Whether the clip range of the chosen plane is there too. The quantiles of a clip rule can come after the plane. */
@@ -1933,7 +1952,7 @@ export class FrameStore {
 
     /** The image has another mask, or its file can have changed. The shown plane has to arrive again. */
     @action expectNewPixels() {
-        this.pixelsOfFile = new PixelsOfImage(this);
+        this.pixelChanges.forgetFile();
     }
 
     /** The rest frequency of the file in Hz, or NaN if it has none, such as in a cube of velocities. */
@@ -1986,7 +2005,9 @@ export class FrameStore {
         const preferenceStore = PreferenceStore.Instance;
 
         this.frameInfo = frameInfo;
-        this.axisPlaces = new AxisPlaces(() => this.imageDescription);
+        this.pixelChanges = new PixelChanges(this);
+        this.backendPixels = this.pixelChanges.of({masks: [], axisPositions: openedPositionsOf(this.imageDescription)});
+        this.chosen = this.requested = {channel: 0, stokes: 0, pixels: this.backendPixels};
         if (this.isAxisZoomable) {
             this.zoomAxis = this.defaultZoomAxis;
         }
@@ -2606,7 +2627,7 @@ export class FrameStore {
 
     /** The pixels of the axes that are not shown, both from 1, as AST counts them */
     private get otherAxisPixels(): Map<number, number> {
-        return new Map(Array.from(this.axisPlaces.shown, ([axis, index]) => [axis + 1, index + 1]));
+        return new Map(Array.from(this.backendPixels.axisPositions, ([axis, index]) => [axis + 1, index + 1]));
     }
 
     /** For each shown axis of a mixed plane, what its dates are counted from. Undefined if it is no time axis, or if the file does not say when its times begin. */
@@ -3577,7 +3598,7 @@ export class FrameStore {
         }
 
         if (sanitizedChannel !== this.chosen.channel || stokes !== this.chosen.stokes) {
-            this.chosen = {channel: sanitizedChannel, stokes};
+            this.chosen = {...this.chosen, channel: sanitizedChannel, stokes};
         }
         this.channelSelectionToken = {};
 

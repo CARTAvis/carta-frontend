@@ -39,7 +39,7 @@ const PlaceInput = ({label, text, isValid, onCommit, onStep}: PlaceInputProps) =
 
 /** The first and the last place to save on an axis that has a slider, such as the time */
 export const AxisRangeComponent = observer(({frame, axis, name}: {frame: FrameStore; axis: number; name: string}) => {
-    const imageAxis = frame.axisPlaces.axes.get(axis);
+    const imageAxis = frame.axesWithPlaces.get(axis);
     const values = React.useMemo(() => otherChannelAxisOf(imageAxis ?? {}), [imageAxis]);
     if (!imageAxis) {
         return null;
@@ -47,7 +47,7 @@ export const AxisRangeComponent = observer(({frame, axis, name}: {frame: FrameSt
     const fileBrowserStore = FileBrowserStore.Instance;
     const range = fileBrowserStore.getSaveAxisRange(axis);
     const lastPlace = values.values.length - 1;
-    const current = frame.axisPlaces.required.get(axis) ?? 0;
+    const current = frame.chosen.pixels.axisPositions.get(axis) ?? 0;
     const unit = values.isDate ? "UTC" : values.unit;
     const format = (place: number) => formatChannelAxisValue({...values, unit: ""}, values.values[place]).replace("T", " ");
     const renderInput = (end: keyof AxisPlaceRange, label: string) => {

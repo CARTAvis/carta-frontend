@@ -333,7 +333,7 @@ class SessionRestoreRound {
     }
 
     private async open(frame: FrameStore): Promise<void> {
-        const {frameInfo, stokesFiles, hasAipsBeamSupport, axisPlaces} = frame;
+        const {frameInfo, stokesFiles, hasAipsBeamSupport} = frame;
         const {backendService} = this.appStore;
         const location = this.locations.get(frame);
         const directory = location?.directory ?? frameInfo.directory;
@@ -344,9 +344,9 @@ class SessionRestoreRound {
         } else {
             // The backend names a complex image by the expression of its amplitude, so take the name that opened it.
             // The user can choose others while the image is opened. Those are sent when it is there.
-            const positions = axisPlaces.required;
+            const {axisPositions} = frame.chosen.pixels;
             // The usual axes are not sent, so that another file is refused for its size and not for an axis that it does not have.
-            const axes = frame.hasChosenAxes || Array.from(positions.values()).some(index => index > 0) ? axisPlaces.selection : undefined;
+            const axes = frame.hasChosenAxes || Array.from(axisPositions.values()).some(index => index > 0) ? frame.axesSelection : undefined;
             try {
                 ack = await backendService.loadFile(directory, location?.filename ?? frameInfo.openedFilename ?? frameInfo.fileInfo.name, hdu, frameInfo.fileId, frameInfo.lelExpr, hasAipsBeamSupport, axes);
             } catch (error) {
@@ -355,11 +355,11 @@ class SessionRestoreRound {
                 }
                 throw error;
             }
-            if (!isEqual(positions, axisPlaces.shown)) {
+            if (!isEqual(axisPositions, frame.backendPixels.axisPositions)) {
                 this.noteChange(frame);
             }
             runInAction(() => {
-                axisPlaces.confirm(positions);
+                frame.pixelChanges.confirm({axisPositions});
                 // The beams can depend on the place.
                 frameInfo.beamTable = ack?.beamTable ?? [];
             });

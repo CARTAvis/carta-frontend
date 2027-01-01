@@ -4,6 +4,7 @@ import {observable, runInAction} from "mobx";
 
 import {ConnectionStatus, Polarizations, RegionId, SpectralSystem, SpectralType, SpectralUnit} from "enums";
 import {type AppStore, channelRangeOf, type ImageGenerationResult, ScriptingStore} from "stores";
+import {withPlanes} from "stores/Frame/ImagePixels/planes.fixture";
 import {ImageRequestCancelledError, type ImageRequestOptions, type MomentImageRequest, PV_DEFAULT_WIDTH, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {PreferenceStore} from "stores/PreferenceStore/PreferenceStore";
 
@@ -56,47 +57,49 @@ function createSession() {
         ],
         {deep: false}
     );
-    const frame = observable(
-        {
-            frameInfo: {fileId: 1, fileInfoExtended: {width: 100, height: 100, stokes: 2}},
-            numChannels: 10,
-            hasStokes: true,
-            polarizations: [Polarizations.I, Polarizations.Q],
-            requiredPolarization: Polarizations.I,
-            chosen: {channel: 4, stokes: 0},
-            isRequestingMoments: false,
-            isRequestingPV: false,
-            requestingMomentsProgress: 0,
-            requestingPVProgress: 0,
-            isSpectralAxisNonlinear: false,
-            restFreqStore: undefined,
-            spectralType: SpectralType.FREQ,
-            spectralUnit: SpectralUnit.GHZ,
-            spectralSystem: SpectralSystem.LSRK,
-            spectralCoordsSupported: new Map([
-                ["Frequency (GHz)", {type: SpectralType.FREQ, unit: SpectralUnit.GHZ}],
-                ["Radio velocity (km/s)", {type: SpectralType.VRAD, unit: SpectralUnit.KMS}]
-            ]),
-            spectralSystemsSupported: [SpectralSystem.LSRK, SpectralSystem.BARY],
-            getRegion: (regionId: number) => regions.get(regionId),
-            findChannelPositionInCoordinate: rs.fn((value: number, _type?: unknown, _unit?: unknown, _system?: unknown): number | undefined => value),
-            resetMomentRequestState: rs.fn(),
-            setIsRequestingMoments: rs.fn(),
-            resetPvRequestState: rs.fn(),
-            setIsRequestingPV: rs.fn(),
-            setIsRequestPVCancelling: rs.fn()
-        },
-        {
-            getRegion: false,
-            findChannelPositionInCoordinate: false,
-            resetMomentRequestState: false,
-            setIsRequestingMoments: false,
-            resetPvRequestState: false,
-            setIsRequestingPV: false,
-            setIsRequestPVCancelling: false,
-            spectralCoordsSupported: false,
-            spectralSystemsSupported: false
-        }
+    const frame = withPlanes(
+        observable(
+            {
+                frameInfo: {fileId: 1, fileInfoExtended: {width: 100, height: 100, stokes: 2}},
+                numChannels: 10,
+                hasStokes: true,
+                polarizations: [Polarizations.I, Polarizations.Q],
+                requiredPolarization: Polarizations.I,
+                isRequestingMoments: false,
+                isRequestingPV: false,
+                requestingMomentsProgress: 0,
+                requestingPVProgress: 0,
+                isSpectralAxisNonlinear: false,
+                restFreqStore: undefined,
+                spectralType: SpectralType.FREQ,
+                spectralUnit: SpectralUnit.GHZ,
+                spectralSystem: SpectralSystem.LSRK,
+                spectralCoordsSupported: new Map([
+                    ["Frequency (GHz)", {type: SpectralType.FREQ, unit: SpectralUnit.GHZ}],
+                    ["Radio velocity (km/s)", {type: SpectralType.VRAD, unit: SpectralUnit.KMS}]
+                ]),
+                spectralSystemsSupported: [SpectralSystem.LSRK, SpectralSystem.BARY],
+                getRegion: (regionId: number) => regions.get(regionId),
+                findChannelPositionInCoordinate: rs.fn((value: number, _type?: unknown, _unit?: unknown, _system?: unknown): number | undefined => value),
+                resetMomentRequestState: rs.fn(),
+                setIsRequestingMoments: rs.fn(),
+                resetPvRequestState: rs.fn(),
+                setIsRequestingPV: rs.fn(),
+                setIsRequestPVCancelling: rs.fn()
+            },
+            {
+                getRegion: false,
+                findChannelPositionInCoordinate: false,
+                resetMomentRequestState: false,
+                setIsRequestingMoments: false,
+                resetPvRequestState: false,
+                setIsRequestingPV: false,
+                setIsRequestPVCancelling: false,
+                spectralCoordsSupported: false,
+                spectralSystemsSupported: false
+            }
+        ),
+        {channel: 4}
     );
     const state = observable({frames: [frame] as unknown[], isLoadingWorkspace: false, isAnimationActive: false, connectionStatus: ConnectionStatus.ACTIVE}, {frames: observable.shallow});
     const moments = deferred<unknown[]>();

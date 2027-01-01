@@ -143,7 +143,7 @@ describe("AppStore with several images and a simulated backend", () => {
     /** The part of a text that says which pixels a value is of */
     const pixelsOf = (frame: FrameStore, channel: number, stokes: number = frame.chosen.stokes) => {
         const mask = frame.masks.map(({stokes: masked, min}) => `${masked}:${min}`).join() || "none";
-        return ` in ${nameOf(frame)} of version ${server.settings.fileVersion}, mask ${mask}, time ${frame.axisPlaces.required.get(TIME_AXIS) ?? 0}, Stokes ${stokes}, channel ${channel}`;
+        return ` in ${nameOf(frame)} of version ${server.settings.fileVersion}, mask ${mask}, time ${frame.chosen.pixels.axisPositions.get(TIME_AXIS) ?? 0}, Stokes ${stokes}, channel ${channel}`;
     };
 
     /** Every value that an image shows, as the text of what it was calculated from */
@@ -181,7 +181,7 @@ describe("AppStore with several images and a simulated backend", () => {
 
     const waiting = () => [
         ...appStore.frames.flatMap(frame =>
-            Object.entries({plane: !frame.isChosenPlaneShown, time: frame.axisPlaces.isMoving, mask: frame.isChangingMasks, "clip rule": frame.renderConfig.isClipRulePending, contours: frame.isWaitingForContours}).flatMap(
+            Object.entries({plane: !frame.isChosenPlaneShown, time: frame.isChangingPixels, mask: frame.isChangingMasks, "clip rule": frame.renderConfig.isClipRulePending, contours: frame.isWaitingForContours}).flatMap(
                 ([name, isWaiting]) => (isWaiting ? [`${name} of ${nameOf(frame)}`] : [])
             )
         ),

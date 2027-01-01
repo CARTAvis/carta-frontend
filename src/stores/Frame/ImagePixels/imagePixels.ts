@@ -1,4 +1,4 @@
-import type {AxisPositions} from "../AxisPlaces/AxisPlaces";
+import type {AxisPositions} from "../AxisPlaces/axisPositions";
 import type {FrameStore} from "../FrameStore";
 import type {ImageMask} from "../ImageMask/imageMask";
 

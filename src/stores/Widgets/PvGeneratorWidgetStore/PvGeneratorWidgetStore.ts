@@ -335,7 +335,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
     };
 
     private requestPreview = async (frame: FrameStore, chosen: PvRequestSettings, pvGeneratorId: string, message: CARTA.PvPreviewRequest.$Properties, onFailure?: (err: unknown) => void): Promise<boolean> => {
-        const pixels = {masks: chosen.masks ?? frame.masks, axisPositions: chosen.axisPositions ?? frame.axisPlaces.sent};
+        const pixels = {masks: chosen.masks ?? frame.masks, axisPositions: chosen.axisPositions ?? frame.requested.pixels.axisPositions};
         const settings = {...chosen, ...pixels};
         const shownRequest = this.previewRequest;
         runInAction(() => (this.previewRequest = settings));
@@ -590,7 +590,7 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
                           xyRebin: request.xyRebin,
                           zRebin: request.zRebin,
                           ...(request.plane ? {plane: {channel: request.plane.channel, stokes: request.plane.stokes}} : {}),
-                          ...savedPixelsOf(request, {masks: source?.masks, axisPositions: source?.axisPlaces.required})
+                          ...savedPixelsOf(request, {masks: source?.masks, axisPositions: source?.chosen.pixels.axisPositions})
                       }
                   }
                 : {}),

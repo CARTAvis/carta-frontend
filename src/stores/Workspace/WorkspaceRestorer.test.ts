@@ -51,7 +51,7 @@ import {
     type WorkspaceRestoreProgress,
     WorkspaceRestorer
 } from "stores";
-import {AxisPlaces, OverlayBeamStore, OverlayScaleBarStore} from "stores/Frame";
+import {OverlayBeamStore, OverlayScaleBarStore, placeAxesOf} from "stores/Frame";
 import {type FittingImageRequest, type ImageRequestOptions, type MomentImageRequest, type PvImageRequest} from "stores/ImageGeneration/ImageGenerationRequests";
 import {ACTIVE_FILE_ID} from "stores/Widgets";
 import {hashCatalogRows} from "utilities";
@@ -2445,7 +2445,7 @@ describe("WorkspaceRestorer", () => {
             const makeSession = (description: object = timesDescription) => {
                 frameOverrides = {
                     frameInfo: {fileId: 0, fileInfo: {name: "image.fits"}, fileInfoExtended: {width: 100, height: 100, description}},
-                    axisPlaces: new AxisPlaces(() => description),
+                    axesWithPlaces: placeAxesOf(description),
                     sliderAxes: [{axis: 3, name: "TIME", length: 5}]
                 };
                 const {appStore} = createSession();
@@ -3680,7 +3680,7 @@ describe("WorkspaceRestorer", () => {
         test.each(["hips", "moment"])("puts the masks and the places on the slider axes back on a generated image (%s)", async type => {
             const session = createGeneratingSession();
             const description = {axes: [{length: 30}, {length: 20}, {length: 4}, {length: 5}], selectedAxes: {x: 0, y: 1, channel: 2, stokes: -1}};
-            Object.assign(frameOverrides, {axisPlaces: new AxisPlaces(() => description), stokesNumbers: [0]});
+            Object.assign(frameOverrides, {axesWithPlaces: placeAxesOf(description), stokesNumbers: [0]});
             const calls: unknown[] = [];
             const [applyMasks, setAxisPositions] = ["masks", "places"].map(name => rs.fn(async (_frame: unknown, value: unknown) => void calls.push([name, value])));
             Object.assign(session.appStore, {applyMasks, setAxisPositions});
