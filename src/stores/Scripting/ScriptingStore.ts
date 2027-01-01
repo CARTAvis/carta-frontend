@@ -455,11 +455,11 @@ export class ScriptingStore {
     };
 
     /**
-     * Returns the rows that the table of a catalog holds, in its order, or only the selected ones.
+     * Returns the rows that the table of a catalog holds, in its order, or only the selected ones. Selected rows that the table has not read are read first.
      *
-     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, or when a column is not there or not read.
+     * @throws A `ScriptingError` when there is no such catalog, when it reads rows, when a column is not there or not read, or when the rows cannot be read.
      */
-    getCatalogRows = (catalogId: number, options?: CatalogRowsOptions): ScriptingCatalogRows => {
+    getCatalogRows = (catalogId: number, options?: CatalogRowsOptions): Promise<ScriptingCatalogRows> => {
         return getCatalogRows(catalogId, options);
     };
 

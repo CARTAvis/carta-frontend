@@ -560,21 +560,21 @@ export abstract class AbstractCatalogProfileStore {
             return;
         }
         this.selectedPointIndices.forEach((row, i) => {
-            const rows = held.get(row);
-            rows?.columns.forEach(({data, wholeNumbers}, index) => {
+            const heldRow = held.get(row);
+            heldRow?.columns.forEach(({data, wholeNumbers}, index) => {
                 const column = selectedData.get(index);
                 if (!column?.data || !data) {
                     return;
                 }
-                column.data[i] = data[row - rows.start] as never;
+                column.data[i] = data[heldRow.place] as never;
                 if (wholeNumbers && !column.wholeNumbers) {
                     const isUnsigned = wholeNumbers instanceof BigUint64Array;
                     const numbers = (column.data as number[]).map(value => (Number.isFinite(value) ? value : 0));
                     column.wholeNumbers = isUnsigned ? BigUint64Array.from(numbers, BigInt) : BigInt64Array.from(numbers, BigInt);
                 }
                 if (column.wholeNumbers) {
-                    const value = data[row - rows.start] as number;
-                    column.wholeNumbers[i] = wholeNumbers?.[row - rows.start] ?? BigInt(Number.isFinite(value) ? value : 0);
+                    const value = data[heldRow.place] as number;
+                    column.wholeNumbers[i] = wholeNumbers?.[heldRow.place] ?? BigInt(Number.isFinite(value) ? value : 0);
                 }
             });
         });

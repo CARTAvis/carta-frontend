@@ -3,7 +3,9 @@ import {render, screen} from "@testing-library/react";
 import {CARTA} from "carta-protobuf";
 
 import {CatalogPlotType, CatalogType, ImageType} from "enums";
+import {CatalogWebGLService} from "services";
 import {AppStore, CatalogOnlineQueryProfileStore, CatalogProfileStore, CatalogStore, WidgetsStore} from "stores";
+import {getCatalogRows} from "stores/Scripting/CatalogTables";
 import {type ProcessedColumnData} from "utilities";
 import * as exportUtilities from "utilities/export/export";
 
@@ -308,21 +310,96 @@ describe("the rows of a catalog plot", () => {
     });
 
     test("the table can show selected rows alone that it has not read", () => {
-        const profileStore = openCatalog(5000);
+        const profileStore = openCatalog(500_000);
         const displayStore = STORE.getCatalogDisplayStore(CATALOG)!;
-        profileStore.setSelectedPointIndices([3, 1000, 1002, 4000], false);
+        profileStore.setSelectedPointIndices([3, 1000, 4000, 400_000], false);
         expect(sent).toEqual([]);
 
+        // Rows that are near share a request, and the rows between them are not kept.
         displayStore.setShowSelectedData(true);
-        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 1000, subsetDataSize: 3});
-        Answer({numMatching: 5000});
-        expect(LastRequest()).toMatchObject({subsetStartIndex: 4000, subsetDataSize: 1});
-        Answer({numMatching: 5000});
+        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 1000, subsetDataSize: 3001});
+        Answer({numMatching: 500_000});
+        expect(Array.from(profileStore.extraRows.selected.rows.keys())).toEqual([1000, 4000]);
+        expect(LastRequest()).toMatchObject({subsetStartIndex: 400_000, subsetDataSize: 1});
+        Answer({numMatching: 500_000});
 
-        expect(profileStore.selectedData.get(ID)?.data).toEqual([3, 1000, 1002, 4000]);
+        expect(profileStore.selectedData.get(ID)?.data).toEqual([3, 1000, 4000, 400_000]);
         expect(profileStore.rows.visibleRowCount).toBe(50);
         expect(sent.length).toBe(2);
-        expect(textOf(openPlot("FLUX"))).toBe("Loading: 0 of 5,000 rows");
+        expect(textOf(openPlot("FLUX"))).toBe("Loading: 0 of 500,000 rows");
+    });
+
+    test("a script gets selected rows that the table has not read, also if the user scrolls meanwhile", async () => {
+        const profileStore = openCatalog(500_000);
+        profileStore.setSelectedPointIndices([400_000, 120, 3, 60], false);
+        const reading = getCatalogRows(CATALOG, {isSelectedOnly: true, columns: ["FLUX", "ID"]});
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX, ID], subsetStartIndex: 60, subsetDataSize: 61});
+        Answer({numMatching: 500_000, size: 20});
+
+        STORE.requestMoreRows(CATALOG);
+        expect(LastRequest()).toMatchObject({columnIndices: [ID, FLUX, MAG], subsetStartIndex: 50});
+        Answer({numMatching: 500_000});
+        // Only what is still missing
+        expect(LastRequest()).toMatchObject({columnIndices: [FLUX, ID], subsetStartIndex: 120, subsetDataSize: 1});
+        Answer({numMatching: 500_000});
+        expect(LastRequest()).toMatchObject({subsetStartIndex: 400_000, subsetDataSize: 1});
+        Answer({numMatching: 500_000});
+
+        const rows = [3, 60, 120, 400_000];
+        expect(await reading).toEqual({
+            rows,
+            numRows: 4,
+            columns: [
+                {name: "FLUX", type: "Double", values: rows.map(row => ValueAt(row, FLUX))},
+                {name: "ID", type: "Double", values: rows.map(row => ValueAt(row, ID))}
+            ]
+        });
+        // The numbers of the rows alone need no request.
+        const numSent = sent.length;
+        expect(await getCatalogRows(CATALOG, {isSelectedOnly: true, columns: []})).toEqual({rows, numRows: 4, columns: []});
+        expect(sent.length).toBe(numSent);
+    });
+
+    test("two scripts at once get their own rows, before a plot goes on", async () => {
+        const profileStore = openCatalog();
+        const plot = openPlot("FLUX");
+        profileStore.setSelectedPointIndices([100, 150], false);
+        const readings = [getCatalogRows(CATALOG, {isSelectedOnly: true, columns: ["ID"], maxRows: 1}), getCatalogRows(CATALOG, {isSelectedOnly: true, columns: ["ID"], start: 1})];
+        for (let i = 0; i < 10 && NumDrawn(plot) < 200; i++) {
+            Answer();
+        }
+        expect((await Promise.all(readings)).map(({rows, columns}) => [rows, columns[0].values])).toEqual([
+            [[100], [100]],
+            [[150], [150]]
+        ]);
+        expect(NumDrawn(plot)).toBe(200);
+    });
+
+    test("a script is told when the selected rows cannot be read", async () => {
+        const profileStore = openCatalog();
+        const read = () => {
+            profileStore.setSelectedPointIndices([100], false);
+            return expect(getCatalogRows(CATALOG, {isSelectedOnly: true})).rejects;
+        };
+        let refused = read().toMatchObject({reason: "catalog_busy", message: expect.stringContaining("the order changed")});
+        STORE.requestSortedRows(CATALOG, "FLUX", CARTA.SortingType.Descending);
+        Answer();
+        await refused;
+
+        refused = read().toMatchObject({message: expect.stringContaining("connection")});
+        STORE.resetRequests("lost");
+        await refused;
+        profileStore.extraRows.resume();
+
+        canSend = false;
+        await read().toMatchObject({message: expect.stringContaining("could not be sent")});
+        canSend = true;
+
+        refused = read().toMatchObject({message: expect.stringContaining("closed")});
+        rs.spyOn(AppStore.Instance.backendService, "closeCatalogFile").mockReturnValue(true);
+        rs.spyOn(CatalogWebGLService.Instance, "clearTexture").mockImplementation(() => {});
+        STORE.close(CATALOG);
+        await refused;
     });
 
     test("the text files say which rows they have", () => {

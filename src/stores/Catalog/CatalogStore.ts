@@ -600,6 +600,7 @@ export class CatalogStore {
         this.catalogGLData.delete(fileId);
         CatalogWebGLService.Instance.clearTexture(fileId);
         this.catalogImageIds.delete(fileId);
+        this.catalogProfileStores.get(fileId)?.extraRows?.clear();
         this.catalogProfileStores.delete(fileId);
         return true;
     }

@@ -1,19 +1,30 @@
 import {type CARTA} from "carta-protobuf";
 import {action, computed, makeObservable, observable} from "mobx";
 
-import {type ProcessedColumnData, ProtobufProcessing} from "utilities";
+import {filterProcessedColumnData, type ProcessedColumnData, ProtobufProcessing} from "utilities";
 
 import {type RowRange} from "./PlotRowSource";
 import {type StreamingRowSource} from "./StreamingRowSource";
 
-/** The most rows of one request. */
-const MAX_ROWS = 1000;
-/** Rows that are not selected are read too if they are so few between two selected ones. A request for each row takes longer. */
-const MAX_GAP = 100;
+/** About as many values as the backend sends in the time that another request takes. So many that nobody needs are read between two rows. */
+const MAX_GAP_VALUES = 200_000;
+/** The lines that are read before the table tells which are in view. */
+const FIRST_VIEW = 100;
 
-/** Rows of the file, from `start` on. */
-interface HeldRows {
-    start: number;
+/** Returns what one request reads of `rows`, which are in ascending order, from the place `first` on. */
+export function nextRangeOf(rows: readonly number[], first: number, columns: number[]): RowRange {
+    const maxGap = MAX_GAP_VALUES / Math.max(1, columns.length);
+    const start = rows[first];
+    let end = start;
+    for (let i = first + 1; i < rows.length && rows[i] - end <= maxGap; i++) {
+        end = rows[i];
+    }
+    return {columns, start, size: end - start + 1};
+}
+
+/** The place of a selected row in the columns that were read with it. */
+interface HeldRow {
+    place: number;
     columns: Map<number, ProcessedColumnData>;
 }
 
@@ -22,8 +33,8 @@ interface HeldRows {
  * asked for.
  */
 export class SelectedRowSource {
-    @observable.ref private view = {first: 0, last: MAX_GAP};
-    @observable.ref private held: {key: string; rows: Map<number, HeldRows>} = {key: "", rows: new Map()};
+    @observable.ref private view = {first: 0, last: FIRST_VIEW};
+    @observable.ref private held: {key: string; rows: Map<number, HeldRow>} = {key: "", rows: new Map()};
 
     constructor(
         private readonly table: StreamingRowSource,
@@ -48,37 +59,32 @@ export class SelectedRowSource {
     }
 
     /** The rows that are held, by their number. */
-    @computed get rows(): ReadonlyMap<number, HeldRows> {
+    @computed get rows(): ReadonlyMap<number, HeldRow> {
         return this.held.key === this.key ? this.held.rows : new Map();
     }
 
-    @computed get nextRange(): RowRange | undefined {
+    /** The rows in view that are missing, in ascending order */
+    @computed private get missing(): number[] {
         const {first, last} = this.view;
-        const missing = this.getRows()
+        return this.getRows()
             .slice(Math.max(0, first), last + 1)
             .filter(row => row >= this.table.loadedRowCount && !this.rows.has(row))
             .sort((a, b) => a - b);
-        if (!missing.length) {
-            return undefined;
-        }
-        const start = missing[0];
-        let end = start;
-        for (const row of missing) {
-            if (row - end > MAX_GAP || row - start >= MAX_ROWS) {
-                break;
-            }
-            end = row;
-        }
-        return {columns: this.getTableColumns(), start, size: end - start + 1};
+    }
+
+    @computed get nextRange(): RowRange | undefined {
+        return this.missing.length ? nextRangeOf(this.missing, 0, this.getTableColumns()) : undefined;
     }
 
     @action accept(response: CARTA.CatalogFilterResponse) {
-        const start = response.subsetEndIndex - response.subsetDataSize;
-        const added: HeldRows = {start, columns: ProtobufProcessing.processCatalogData(response.columns)};
+        const end = response.subsetEndIndex;
+        const start = end - response.subsetDataSize;
+        // The rows between them are not kept.
+        const selected = this.getRows().filter(row => row >= start && row < end);
+        const places = selected.map(row => row - start);
+        const columns = new Map(Array.from(ProtobufProcessing.processCatalogData(response.columns), ([index, column]) => [index, filterProcessedColumnData(column, places)]));
         const rows = new Map(this.rows);
-        for (let row = start; row < response.subsetEndIndex; row++) {
-            rows.set(row, added);
-        }
+        selected.forEach((row, place) => rows.set(row, {place, columns}));
         this.held = {key: this.key, rows};
     }
 
