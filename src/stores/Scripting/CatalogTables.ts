@@ -141,6 +141,13 @@ export function getCatalogRows(catalogId: number, {isSelectedOnly = false, colum
         : catalogHeader.filter(isHeld);
     const all = isSelectedOnly ? rows.getSortedIndices(profileStore.selectedPointIndices.slice().sort((a, b) => a - b)) : shown;
     const given = all.slice(start, maxRows === undefined ? undefined : start + maxRows);
+    if (headers.length && profileStore.extraRows && given.some(row => row >= profileStore.rows.visibleRowCount)) {
+        throw new ScriptingError(
+            "invalid_settings",
+            `The table of catalog ${catalogId} has read only ${profileStore.rows.visibleRowCount} rows, and some selected rows come after them. Ask for no columns to get their numbers`,
+            "options.columns"
+        );
+    }
     return {
         rows: given.map(toNumber),
         numRows: all.length,

@@ -3436,7 +3436,9 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
         const savedRowCount = countRowRanges(catalogInfo.selection.rowRanges);
         const savedRows = catalogInfo.selection.rowRanges.reduce((most, range) => (Number.isInteger(range?.[1]) ? Math.max(most, range[1] + 1) : most), 0);
         const requiredRows = Math.min(savedRows, profileStore.rows.matchingRowCount);
-        const loadedRows = Math.max(0, ...[...profileStore.rows.data.values()].map(column => column?.data?.length ?? 0));
+        // Rows that a plot selected, and that the table had not read, are not read for the selection.
+        const isPastTable = profileStore.isFileBasedCatalog && savedRows > (catalogInfo.tableConfig?.loadedRows ?? Infinity);
+        const loadedRows = isPastTable ? profileStore.rows.matchingRowCount : Math.max(0, ...[...profileStore.rows.data.values()].map(column => column?.data?.length ?? 0));
         if (loadedRows < requiredRows) {
             this.report(WorkspaceItemKind.CatalogSelection, description, `Could not restore the selected rows of the catalog ${description}: the rows were not fully loaded`);
             displayStore?.setShowSelectedData(false);
