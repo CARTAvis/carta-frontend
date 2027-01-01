@@ -399,9 +399,11 @@ export class CatalogOverlayComponent extends React.Component<WidgetProps> {
                 break;
             case CatalogPlotType.D2Scatter:
                 catalogStore.widgetBindings.openPlot(catalogFileId, {xColumnName: catalogDisplayStore.xAxis, yColumnName: catalogDisplayStore.yAxis, plotType: catalogDisplayStore.catalogPlotType});
+                catalogStore.requestPlotRows(catalogFileId);
                 break;
             case CatalogPlotType.Histogram:
                 catalogStore.widgetBindings.openPlot(catalogFileId, {xColumnName: catalogDisplayStore.xAxis, plotType: catalogDisplayStore.catalogPlotType});
+                catalogStore.requestPlotRows(catalogFileId);
                 break;
             default:
                 break;
