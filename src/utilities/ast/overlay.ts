@@ -50,7 +50,7 @@ export function configureAstOverlayWcs(wcs: AST.FrameSet, frame: FrameStore, set
         if (shownSky && shownFormats && settings.isWcsCoordinates) {
             const labels = `${frame.dirX > 2 || frame.dirXLabel === "" ? "" : `Label(${frame.dirX})=${frame.dirXLabel},`} ${frame.dirY > 2 || frame.dirYLabel === "" ? "" : `Label(${frame.dirY})=${frame.dirYLabel},`}`;
             AST.set(wcs, `Format(${frame.dirX})=${settings.numbers.withPrecision(shownFormats.x)}, Format(${frame.dirY})=${settings.numbers.withPrecision(shownFormats.y)},${labels}`);
-            setAstSystem(wcs, shownSky.system, shownSky);
+            setAstSystem(wcs, shownSky);
         }
     }
 

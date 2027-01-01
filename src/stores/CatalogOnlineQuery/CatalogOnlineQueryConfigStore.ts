@@ -350,7 +350,7 @@ export class CatalogOnlineQueryConfigStore {
         return precision ?? (overlay.numbers.hasCustomPrecision ? overlay.numbers.precision.toString() : "*");
     }
 
-    /** Converts an image coordinate to degrees. x and y are undefined for a point with no world coordinate, such as outside the sky. */
+    /** Converts an image coordinate to degrees in a system with its standard equinox, or in the shown one if it is left out. x and y are undefined for a point with no world coordinate, such as outside the sky. */
     convertToDeg(pixelCoords: Point2D, system?: SystemType, precision?: string): {x: string | undefined; y: string | undefined} {
         const frame = this.activeFrame;
         const overlay = AppStore.Instance.overlaySettings;
@@ -360,9 +360,8 @@ export class CatalogOnlineQueryConfigStore {
             // The coordinates that are shown can be those of the image.
             const wcsCopy = AST.copy(frame.wcsInfoForTransformation ?? frame.wcsInfo);
             const astString = new ASTSettingsString();
-            const sys = system ?? frame.shownSky?.system ?? SystemType.ICRS;
             if (frame.isXY || frame.isYX) {
-                setAstSystem(wcsCopy, sys, frame.shownSky ?? overlay.global);
+                setAstSystem(wcsCopy, system ? {system} : (frame.shownSky ?? {system: SystemType.ICRS}));
                 astString.add(`Format(${frame.dirX})`, format);
                 astString.add(`Format(${frame.dirY})`, format);
             }

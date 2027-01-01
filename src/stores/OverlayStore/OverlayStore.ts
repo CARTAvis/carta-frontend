@@ -5,7 +5,7 @@ import {AstColorsIndex, LabelType, NumberFormatType, PreferenceKeys, SystemType}
 import {type Persisted, type WorkspaceWcsOverlayText} from "models";
 import {AlertStore, AppStore, PreferenceStore, type PvGeneratorWidgetStore} from "stores";
 import {type FrameStore, type OverlayBeamStore, type OverlayScaleBarStore} from "stores/Frame";
-import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, type HeaderSky, isSkySystem, setAstStringSystem, toFixed} from "utilities";
+import {ASTSettingsString, clamp, getColorForTheme, getDefaultWcsFormats, isSkySystem, setAstStringSystem, type SkySystem, toFixed} from "utilities";
 import {isValidSetting, type SettingRule} from "utilities/settings/settingRules";
 
 import {OVERLAY_SETTING_RULES} from "./overlaySettingRules";
@@ -239,7 +239,7 @@ export class OverlayGlobalSettings {
 
         const sky = frame?.shownSky;
         if (sky && sky.system !== SystemType.Image) {
-            setAstStringSystem(astString, sky.system, sky);
+            setAstStringSystem(astString, sky);
         }
 
         const labelFrameSet = frame?.isOffsetCoord ? (frame?.wcsInfoOffset ?? frame?.wcsInfo) : frame?.wcsInfo;
@@ -332,18 +332,18 @@ export class OverlayGlobalSettings {
     }
 
     /**
-     * The system of a sky image, with the equinox and epoch of the header that count for it. In AUTO, it is the one of the file, or that
-     * of the image that it is matched to. A system that the user chose is for all images. Undefined for an image without sky coordinates.
+     * The system of a sky image. In AUTO, it is the one of the file, with its equinox and epoch, or that of the image that it is matched
+     * to. A system that the user chose is for all images, with the standard equinox. Undefined for an image without sky coordinates.
      */
-    getShownSky(frame: FrameStore): (HeaderSky & {system: SystemType}) | undefined {
+    getShownSky(frame: FrameStore): (SkySystem & {system: SystemType}) | undefined {
         if (!frame.isValidWcs) {
             return undefined;
         }
         if (this.system !== SystemType.Auto) {
-            return {system: this.system, defaultSystem: this.defaultSystem, defaultEquinox: this.defaultEquinox, defaultEpoch: this.defaultEpoch};
+            return {system: this.system};
         }
         const {defaultWcsSystem, defaultWcsEquinox, defaultWcsEpoch} = frame.spatialReference ?? frame;
-        return {system: defaultWcsSystem, defaultSystem: defaultWcsSystem, defaultEquinox: defaultWcsEquinox, defaultEpoch: defaultWcsEpoch};
+        return {system: defaultWcsSystem, equinox: defaultWcsEquinox, epoch: defaultWcsEpoch};
     }
 
     /** The name of the system of the coordinates that the image shows, for texts. Undefined if it has none, or if it is not known. */

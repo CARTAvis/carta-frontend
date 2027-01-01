@@ -403,7 +403,7 @@ export class SpatialProfilerComponent extends React.Component<WidgetProps> {
         const astString = new ASTSettingsString();
         const sky = this.frame.shownSky;
         if (sky) {
-            setAstStringSystem(astString, sky.system, sky);
+            setAstStringSystem(astString, sky);
         }
 
         if (this.widgetStore.isXProfile && this.profilePoint?.y != null) {

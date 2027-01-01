@@ -38,6 +38,8 @@ export const ICRS: Sky = {types: ["RA---TAN", "DEC--TAN"], cards: ["RADESYS = 'I
 export const GALACTIC: Sky = {types: ["GLON-TAN", "GLAT-TAN"], cards: [], position: [149.316, -27.2511]};
 export const FK4_1975: Sky = {types: ["RA---TAN", "DEC--TAN"], cards: ["RADESYS = 'FK4'", "EQUINOX = 1975.0", "MJD-OBS = 42413.0"], position: [39.62, 29.89]};
 
+export const FK5_1975: Sky = {types: ["RA---TAN", "DEC--TAN"], cards: ["RADESYS = 'FK5'", "EQUINOX = 1975.0"], position: [39.6284, 29.8931]};
+
 export function openSkyImage({
     declination = 30,
     referencePixel = {x: 50, y: 50},

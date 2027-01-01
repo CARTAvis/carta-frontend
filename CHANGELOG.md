@@ -147,6 +147,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed numeric inputs that kept showing a value that is not used ([#3259](https://github.com/CARTAvis/carta-frontend/issues/3259)).
 * Fixed the PV generator ([#3258](https://github.com/CARTAvis/carta-frontend/issues/3258)), the moment generator ([#3260](https://github.com/CARTAvis/carta-frontend/issues/3260)), the histogram bounds ([#3257](https://github.com/CARTAvis/carta-frontend/issues/3257)), image fitting with locked values ([#3268](https://github.com/CARTAvis/carta-frontend/issues/3268)), and the buttons and dates of the animator ([#3271](https://github.com/CARTAvis/carta-frontend/issues/3271)).
 * Fixed the view after unmatching images with different pixel sizes ([#3262](https://github.com/CARTAvis/carta-frontend/issues/3262)), drawing regions from annotations and world coordinates in rotated images ([#3266](https://github.com/CARTAvis/carta-frontend/issues/3266)), sorting and filtering of catalogs ([#3267](https://github.com/CARTAvis/carta-frontend/issues/3267)), the names and lines of exported plots ([#3269](https://github.com/CARTAvis/carta-frontend/issues/3269)), and the file browser ([#3270](https://github.com/CARTAvis/carta-frontend/issues/3270)).
+* Fixed the center of VizieR queries for FK5 images with another equinox than J2000.0, which was sent in the equinox of the image.
 * Fixed queries of SIMBAD and VizieR when a mirror does not work: CARTA tries other mirrors by itself, and tells which one it uses.
 * Fixed the endless wait for spectral lines when Splatalogue does not answer. It stops after 60 seconds.
 * Fixed the direction of the beam in the image view when the image is rotated or flipped, such as an image that is matched to another one.
@@ -342,6 +343,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed regions and the image not following a drag in a popped-out image viewer ([#2824](https://github.com/CARTAvis/carta-frontend/issues/2824)).
 ### Changed
 * With the coordinate system Auto, each image is shown in the system of its own file, with its equinox and number format. Before, all images changed to the system of the image that was opened last. A matched image is shown in the system of its reference image.
+* A chosen system FK5, FK4 or Ecliptic always has its standard equinox: J2000.0, or B1950.0 for FK4. Before, it could be the equinox of the image that was opened last. Auto shows the equinox of the file.
 * For images that the sky systems do not change, such as PV and UV images, the lists of coordinate systems offer only the coordinates of the image and pixels. The system chosen for the sky images is kept.
 * Widgets, settings windows and dialogs that are too narrow for their content fade out at the side where more can be scrolled to. The lists above a plot keep their width and scroll in the same way.
 * The Image List shortens long file names in the middle, and keeps the parts that differ between the images, such as the band. Its column for the name is wider.

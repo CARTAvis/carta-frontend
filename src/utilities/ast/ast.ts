@@ -11,11 +11,11 @@ export function isSkySystem(value: unknown): value is SystemType {
     return SKY_SYSTEMS.includes(value);
 }
 
-/** The system, equinox and epoch of the header of an image, which count when an image is shown in that system */
-export interface HeaderSky {
-    defaultSystem: SystemType;
-    defaultEquinox: string;
-    defaultEpoch: string;
+/** A coordinate system. The equinox and epoch are those of a file. Without them, the standard ones of the system count. */
+export interface SkySystem {
+    system: SystemType | CatalogSystemType;
+    equinox?: string;
+    epoch?: string;
 }
 
 export class ASTSettingsString {
@@ -69,70 +69,25 @@ function getValidAstEpoch(value: string | null | undefined): string | undefined 
 }
 
 /**
- * Set the `System` on an AST settings string and add `Equinox`/`Epoch` for that system when applicable.
+ * Adds the system to an AST settings string, with its equinox and epoch. Pixel systems have none.
  *
- * Behavior:
- * - For image/pixel systems (`Image`, `Pixel0`, `Pixel1`): only `System` is added, and no `Equinox`/`Epoch` are appended.
- * - For other systems: `System` is added, and `Equinox`/`Epoch` are determined by the system and defaults.
- * - If `system` equals the `defaultSystem` in `headerSky`:
- *   - `FK4`: use `defaultEquinox` and `defaultEpoch` from `headerSky`.
- *   - `FK5`/`Ecliptic`: use `defaultEquinox` and the epoch from the standard values for the system.
- *   - Others: use the standard values returned by `getEquinoxEpochForSystem`.
- * - If `system` differs from `defaultSystem`: always use the standard values returned by `getEquinoxEpochForSystem`.
- *
- * @param astString - The AST settings string to update
- * @param system - The coordinate system to set and to use for Equinox/Epoch values
- * @param headerSky - The system, equinox and epoch of a header
+ * FK4 uses the equinox and epoch of the file if they are given, and FK5 and Ecliptic its equinox. All others are the standard ones.
  */
-export function setAstStringSystem(astString: ASTSettingsString, system: SystemType | CatalogSystemType | undefined, headerSky: HeaderSky): void {
-    if (system === undefined) {
-        return;
-    }
-
-    const {defaultSystem, defaultEquinox, defaultEpoch} = headerSky;
-
+export function setAstStringSystem(astString: ASTSettingsString, {system, equinox, epoch}: SkySystem): void {
     astString.add("System", system);
-
-    // For Image (pixel) coordinates, do not add Equinox or Epoch
-    if (system === SystemType.Image || system === CatalogSystemType.Pixel0 || system === CatalogSystemType.Pixel1) {
-        return;
-    }
-
-    const values = getEquinoxEpochForSystem(system);
-
-    if (system === defaultSystem) {
-        if (system === SystemType.FK4) {
-            astString.add("Equinox", defaultEquinox);
-            astString.add("Epoch", defaultEpoch);
-        } else if (system === SystemType.FK5 || system === SystemType.Ecliptic) {
-            astString.add("Equinox", defaultEquinox);
-            astString.add("Epoch", values?.epoch);
-        } else {
-            astString.add("Equinox", values?.equinox);
-            astString.add("Epoch", values?.epoch);
-        }
-    } else {
-        astString.add("Equinox", values?.equinox);
-        astString.add("Epoch", values?.epoch);
+    const standard = getEquinoxEpochForSystem(system);
+    if (standard) {
+        const hasOwnEquinox = system === SystemType.FK4 || system === SystemType.FK5 || system === SystemType.Ecliptic;
+        astString.add("Equinox", (hasOwnEquinox && equinox) || standard.equinox);
+        astString.add("Epoch", (system === SystemType.FK4 && epoch) || standard.epoch);
     }
 }
 
-/**
- * Set the `System` on an AST `FrameSet` and apply `Equinox`/`Epoch` for that system when applicable.
- *
- * Builds an internal settings string via `setAstStringSystem` and calls `AST.set` on
- * the provided `FrameSet` only if the settings string is non-empty.
- *
- * @param astTransform - The AST `FrameSet` to configure
- * @param system - The coordinate system to set and to use for Equinox/Epoch values
- * @param headerSky - The system, equinox and epoch of a header
- */
-export function setAstSystem(astTransform: AST.FrameSet, system: SystemType | CatalogSystemType, headerSky: HeaderSky): void {
+/** Sets the system of an AST `FrameSet` as {@link setAstStringSystem} does. */
+export function setAstSystem(astTransform: AST.FrameSet, sky: SkySystem): void {
     const astString = new ASTSettingsString();
-    setAstStringSystem(astString, system, headerSky);
-    if (astString.toString().length > 0) {
-        AST.set(astTransform, astString.toString());
-    }
+    setAstStringSystem(astString, sky);
+    AST.set(astTransform, astString.toString());
 }
 
 /**

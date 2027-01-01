@@ -2316,7 +2316,7 @@ export class FrameStore {
         if (this.wcsInfoForTransformation) {
             // It stays in the last system of the sky while the image shows pixels.
             if (!isImage) {
-                setAstSystem(this.wcsInfoForTransformation, sky.system, sky);
+                setAstSystem(this.wcsInfoForTransformation, sky);
             }
             AST.set(this.wcsInfoForTransformation, `Format(${this.dirX})=${formats.x}.${WCS_PRECISION}, Format(${this.dirY})=${formats.y}.${WCS_PRECISION}`);
         }
@@ -2329,7 +2329,7 @@ export class FrameStore {
             for (const wcs of [this.wcsInfo, this.wcsInfoOffset]) {
                 if (wcs) {
                     AST.set(wcs, `Format(${this.dirX})=${numbers.withPrecision(formats.x)}, Format(${this.dirY})=${numbers.withPrecision(formats.y)}`);
-                    setAstSystem(wcs, sky.system, sky);
+                    setAstSystem(wcs, sky);
                 }
             }
         }
@@ -2770,13 +2770,12 @@ export class FrameStore {
 
             while (precisionX < FrameStore.CursorInfoMaxPrecision && precisionY < FrameStore.CursorInfoMaxPrecision) {
                 const astString = new ASTSettingsString();
-                const overlaySettings = AppStore.Instance.overlaySettings;
                 const formats = this.shownFormats;
                 astString.add(`Format(${this.dirX})`, formats && `${formats.x}.${precisionX}`);
                 astString.add(`Format(${this.dirY})`, formats && `${formats.y}.${precisionY}`);
                 // The two axes of a mixed plane have no common system.
                 if (!this.isMixedPlane) {
-                    setAstStringSystem(astString, this.shownSky?.system ?? SystemType.Image, this.shownSky ?? overlaySettings.global);
+                    setAstStringSystem(astString, this.shownSky ?? {system: SystemType.Image});
                 }
 
                 const formattedNeighbourhood = normalizedNeighbourhood.map(pos => AST.getFormattedCoordinates(this.wcsInfo, pos.x, pos.y, astString.toString(), true));
@@ -2793,7 +2792,7 @@ export class FrameStore {
                         settings.add(`Format(${this.dirX})`, formats && `${formats.x}.${precisionX + extra}`);
                         settings.add(`Format(${this.dirY})`, formats && `${formats.y}.${precisionY + extra}`);
                         if (!this.isMixedPlane) {
-                            setAstStringSystem(settings, this.shownSky?.system ?? SystemType.Image, this.shownSky ?? overlaySettings.global);
+                            setAstStringSystem(settings, this.shownSky ?? {system: SystemType.Image});
                         }
                         cursorPosFormatted = AST.getFormattedCoordinates(this.wcsInfo, normalizedNeighbourhood[0].x, normalizedNeighbourhood[0].y, settings.toString(), true);
                     } else {

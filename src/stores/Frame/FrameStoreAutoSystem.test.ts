@@ -4,14 +4,15 @@ import {runInAction} from "mobx";
 import type {Point2D} from "models";
 
 import {NumberFormatType, SystemType} from "enums";
+import {CatalogApiService} from "services";
 // Load the stores first, because of circular imports
-import {AppStore} from "stores";
+import {AppStore, CatalogOnlineQueryConfigStore} from "stores";
 
 import {useRealAst} from "../../ast_wrapper/realAst.testUtils";
 import * as AST from "../../ast_wrapper/wrapper";
 import type {FrameStore} from "../index";
 
-import {drawnOverlay, FK4_1975, GALACTIC, ICRS, openSkyImage} from "./frame.testUtils";
+import {drawnOverlay, FK4_1975, FK5_1975, GALACTIC, ICRS, openSkyImage} from "./frame.testUtils";
 
 const CENTER = {x: 50, y: 50};
 const DEGREES = {x: NumberFormatType.Degrees, y: NumberFormatType.Degrees};
@@ -138,6 +139,77 @@ describe("the coordinate system AUTO", () => {
 
         matched.clearSpatialReference();
         expect(shownBy(matched)).toEqual(before);
+    });
+
+    describe("with images of other equinoxes", () => {
+        // From astropy, for the positions in the headers
+        const fk5InJ2000 = [40.0, 30.0];
+        const fk4InB1950 = [39.24914, 29.78251];
+        const near = ([x, y]: number[]) => [expect.closeTo(x, 4), expect.closeTo(y, 4)];
+
+        test.each([
+            ["FK5", SystemType.FK5, FK5_1975, fk5InJ2000, "2000.0"],
+            ["FK4", SystemType.FK4, FK4_1975, fk4InB1950, "1950.0"]
+        ])("shows the standard equinox of a chosen %s, and in AUTO that of the file", async (_name, system, sky, expected, equinox) => {
+            for (const skies of [
+                [sky, ICRS],
+                [ICRS, sky]
+            ]) {
+                const frames = open(...skies);
+                const frame = frames[skies.indexOf(sky)];
+                const before = frames.map(shownBy);
+                expect(degreesAt(frame)).toEqual(near(sky.position!));
+
+                await global.setSystem(system);
+                expect(degreesAt(frame)).toEqual(near(expected));
+                frames.forEach(({wcsInfo}) => expect(AST.getString(wcsInfo!, "Equinox")).toBe(equinox));
+                expect(drawnOverlay(frame).style).toMatch(new RegExp(`Equinox=[BJ]${equinox}`));
+                // The cursor and the regions have the same equinox as the axes.
+                const {x, y} = frame.getCursorInfo(CENTER).infoWCS!;
+                const region = AST.getWCSValueFromFormattedString(frame.wcsInfoForTransformation!, {x, y});
+                expect([(region.x * 180) / Math.PI, (region.y * 180) / Math.PI]).toEqual([expect.closeTo(expected[0], 2), expect.closeTo(expected[1], 2)]);
+
+                await global.setSystem(SystemType.Auto);
+                expect(frames.map(shownBy)).toEqual(before);
+                runInAction(() => imageViewConfigStore.removeAllImages());
+                overlaySettings.clearDefaults();
+            }
+        });
+
+        test("shows a matched image with the equinox of its reference, and both with the standard one of a chosen system", async () => {
+            const [matched, reference] = open(ICRS, FK5_1975);
+            expect(matched.setSpatialReference(reference)).toBe(true);
+            const equinoxes = () => [reference, matched].map(({wcsInfo}) => AST.getString(wcsInfo!, "Equinox"));
+            const fileEquinox = AST.getString(reference.wcsInfo!, "Equinox");
+            expect(Number(fileEquinox)).toBeCloseTo(1975, 2);
+            expect(equinoxes()).toEqual([fileEquinox, fileEquinox]);
+            expect(degreesAt(matched)).toEqual(near(FK5_1975.position!));
+            await global.setSystem(SystemType.FK5);
+            expect(equinoxes()).toEqual(["2000.0", "2000.0"]);
+            expect(degreesAt(matched)).toEqual(near(fk5InJ2000));
+        });
+
+        test("ignores the equinox that a workspace saved", () => {
+            const [frame] = open(FK5_1975);
+            const config = overlaySettings.toConfig();
+            overlaySettings.applyConfig({...config, global: {...config.global, system: SystemType.FK5, defaultSystem: SystemType.FK5, defaultEquinox: "1975.0", defaultEpoch: "1975.0"}});
+            expect(degreesAt(frame)).toEqual(near(fk5InJ2000));
+        });
+
+        test.each([SystemType.Auto, SystemType.FK5, SystemType.Image])("sends the center of a catalog query in J2000 and ICRS while the system is %s", async system => {
+            const [fk5] = open(FK5_1975);
+            appStore.setActiveImage(imageViewConfigStore.getImage(0));
+            await global.setSystem(system);
+            const queryStore = CatalogOnlineQueryConfigStore.Instance;
+            runInAction(() => (queryStore.centerPixelCoord = {...CENTER}));
+            expect(queryStore.activeFrame).toBe(fk5);
+            const centerOf = (type: "simbad" | "vizier") => {
+                const {x, y} = CatalogApiService.captureQuery(type)!.center;
+                return [x, y];
+            };
+            expect(centerOf("simbad")).toEqual(near([40, 30]));
+            expect(centerOf("vizier")).toEqual(near(fk5InJ2000));
+        });
     });
 
     test("keeps the number format that the user chose for all images", () => {
