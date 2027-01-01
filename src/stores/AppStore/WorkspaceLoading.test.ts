@@ -523,6 +523,58 @@ describe("AppStore workspace restore report", () => {
     });
 });
 
+describe("AppStore.restoreSavedSession", () => {
+    const appStore = AppStore.Instance;
+    const session = {workspaceVersion: 100, frontendVersion: "7.0.0", name: "", editable: false, files: []} as unknown as Workspace;
+    let toaster: any;
+
+    beforeEach(() => {
+        toaster = rs.spyOn(AppToaster, "show").mockImplementation(rs.fn());
+        rs.spyOn(console, "error").mockImplementation(rs.fn());
+        runInAction(() => (appStore.activeWorkspace = undefined));
+    });
+    afterEach(() => {
+        rs.restoreAllMocks();
+        appStore.closeWorkspaceRestoreReport();
+        runInAction(() => (appStore.activeWorkspace = undefined));
+    });
+
+    test("checks the copy as a stored workspace", async () => {
+        const restore = rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+            return [];
+        });
+        expect(await appStore.restoreSavedSession({...session, files: "none"} as any)).toBe(false);
+        expect(restore).not.toHaveBeenCalled();
+        expect(appStore.lastWorkspaceLoad).toEqual({error: expect.stringContaining("is not valid")});
+        expect(toaster).toHaveBeenCalledTimes(1);
+
+        expect(await appStore.restoreSavedSession({...session, workspaceVersion: 999, files: "none"} as any)).toBe(false);
+        expect(appStore.lastWorkspaceLoad).toEqual({error: expect.stringContaining("newer version")});
+
+        expect(await appStore.restoreSavedSession(session)).toBe(true);
+        expect(appStore.activeWorkspace).toBeUndefined();
+    });
+
+    test("tells what the copy does not have", async () => {
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+            return [];
+        });
+        await appStore.restoreSavedSession(session, [{kind: WorkspaceItemKind.Setting, subject: "width", message: "width is NaN, and must be number", hint: "Change it"}]);
+        expect(appStore.workspaceRestoreReport?.issues).toEqual([{kind: WorkspaceItemKind.Setting, subject: "width", message: "The copy of the session does not have all: width is NaN, and must be number", isNote: true}]);
+    });
+
+    test("leaves a workspace alone that replaced the session while it was restored", async () => {
+        rs.spyOn(WorkspaceRestorer.prototype, "restore").mockImplementation(function* () {
+            runInAction(() => (appStore.activeWorkspace = {...session, name: "newer"}));
+            WorkspaceRestorer.claimGeneration();
+            yield Promise.resolve();
+            return [];
+        });
+        expect(await appStore.restoreSavedSession(session)).toBe(false);
+        expect(appStore.activeWorkspace?.name).toBe("newer");
+    });
+});
+
 describe("AppStore load error alerts", () => {
     const appStore = AppStore.Instance;
 

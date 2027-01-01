@@ -1716,6 +1716,8 @@ export interface WorkspaceIssue {
      * item out. Undefined when the item is in the session, but not as it was saved.
      */
     outcome?: WorkspaceIssueOutcome;
+    /** Everything that the workspace has is in the session, and the user can still want to know this. */
+    isNote?: boolean;
     /**
      * How the restore report names the item, such as "The image cube.fits". The report shows the
      * label next to the outcome tag. So the label does not need to say "Skipped" or "Could not".

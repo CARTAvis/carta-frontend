@@ -1194,7 +1194,13 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
      * @param outcome - why the item is not in the session at all. Leave it out when the item is in
      *                  the session, but not as it was saved.
      */
-    private report(kind: WorkspaceItemKind, subject: string, message: string, outcome?: WorkspaceIssueOutcome, details?: Pick<WorkspaceIssue, "label" | "reason" | "imageIds" | "causeImageId" | "catalogIds" | "causeCatalogId">): void {
+    private report(
+        kind: WorkspaceItemKind,
+        subject: string,
+        message: string,
+        outcome?: WorkspaceIssueOutcome,
+        details?: Pick<WorkspaceIssue, "label" | "reason" | "imageIds" | "causeImageId" | "catalogIds" | "causeCatalogId" | "isNote">
+    ): void {
         this.issues.push({kind, subject, message, outcome, ...details});
     }
 
@@ -1316,7 +1322,9 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
             this.report(
                 WorkspaceItemKind.Layout,
                 "AIPS beam support",
-                `${images} opened with AIPS beam support ${isSupported ? "on" : "off"}, as the workspace saved ${count === 1 ? "it" : "them"}. Images that you open later use AIPS beam support ${valueInEffect}`
+                `${images} opened with AIPS beam support ${isSupported ? "on" : "off"}, as the workspace saved ${count === 1 ? "it" : "them"}. Images that you open later use AIPS beam support ${valueInEffect}`,
+                undefined,
+                {isNote: true}
             );
         }
         this.aipsBeamSupportOverrides.clear();
@@ -1432,7 +1440,7 @@ export class WorkspaceRestorer implements WorkspaceIdReader {
                 `${name} is another image than the one that the workspace was saved with: it has ${difference}. Its regions, position, channel, polarization, masks, value ranges, contours and vector overlay were left out`
             );
         } else if (isFileChanged(fileInfo.contents, contents)) {
-            this.report(WorkspaceItemKind.Image, name, `The file ${name} has changed since the workspace was saved. All that was saved for it is shown on it`);
+            this.report(WorkspaceItemKind.Image, name, `The file ${name} has changed since the workspace was saved. All that was saved for it is shown on it`, undefined, {isNote: true});
         }
     }
 

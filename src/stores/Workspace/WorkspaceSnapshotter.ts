@@ -189,10 +189,11 @@ export class WorkspaceSnapshotter {
     /**
      * Capture the session as a workspace.
      *
+     * @param hasCursor - whether to save the place of the cursor. Without it, nothing that follows the cursor is read.
      * @returns the workspace, detached from the session's own state, and one entry per item that
      *          could not be captured as it stands.
      */
-    public capture(): WorkspaceSnapshot {
+    public capture(hasCursor: boolean = true): WorkspaceSnapshot {
         this.collectGeneratedImages();
         this.captureImages();
         this.captureGeneratedImages();
@@ -200,7 +201,7 @@ export class WorkspaceSnapshotter {
         this.captureCatalogs();
         this.captureViews();
         this.captureLayout();
-        this.captureSelection();
+        this.captureSelection(hasCursor);
         this.capturePreferences();
         const workspace = this.detach();
         this.leaveOutInvalidSettings(workspace);
@@ -1211,7 +1212,7 @@ export class WorkspaceSnapshotter {
     }
 
     /** Stage 6: the state that only makes sense once everything it names has been captured. */
-    private captureSelection(): void {
+    private captureSelection(hasCursor: boolean): void {
         this.workspace.selectedFile = this.imageIdOf(this.appStore.activeFrame);
         // Save the open dialogs from the bottom one to the top one, so that a restore stacks them in this order.
         const dialogStore = this.appStore.dialogStore;
@@ -1231,8 +1232,8 @@ export class WorkspaceSnapshotter {
         const isCursorFrozen = this.appStore.isCursorFrozen === true;
         // A restore puts the cursor back only on a saved image. So leave out the position on an image
         // that the workspace does not save, such as a PV preview.
-        const isOnSavedImage = this.imageIdOf(this.appStore.activeFrame) !== undefined;
-        const cursorPosition = isOnSavedImage ? this.appStore.activeFrame?.cursorInfo?.posImageSpace : undefined;
+        const isSaved = hasCursor && this.imageIdOf(this.appStore.activeFrame) !== undefined;
+        const cursorPosition = isSaved ? this.appStore.activeFrame?.cursorInfo?.posImageSpace : undefined;
         // Leave out a position that is not a number, such as a point that matching could not transform.
         // The workspace schema checks the position, so such a value would stop the workspace from saving.
         const isValidPosition = cursorPosition !== undefined && !isAstBadPoint(cursorPosition);

@@ -3,12 +3,15 @@ import {observable, runInAction} from "mobx";
 import {AppToaster} from "components/Shared";
 import {LastSessionMode} from "enums";
 import {type AppStore, PreferenceStore} from "stores";
+import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 
 import {LastSessionStore} from "./LastSessionStore";
 import type {SavedSession, SavedSessions} from "./SavedSessions";
 import {SessionPeers} from "./SessionPeers";
 
 const SESSION: SavedSession = {id: "old", owner: "", time: 2, images: ["a.fits"], numRegions: 0, workspace: {files: []} as any};
+
+const FRAME = {filename: "b.fits", regionSet: {regions: []}};
 
 /** Keeps the sessions in memory, as the browser does for all windows. */
 class FakeSessions {
@@ -18,7 +21,12 @@ class FakeSessions {
         sessions.forEach(session => this.map.set(session.id, {...session}));
     }
 
-    list = async (owner: string) => [...this.map.values()].filter(session => session.owner === owner).sort((a, b) => b.time - a.time);
+    list = async (owner: string) =>
+        [...this.map.values()]
+            .filter(session => session.owner === owner)
+            .map(session => ({...session}))
+            .sort((a, b) => b.time - a.time);
+    put = async (session: SavedSession) => void this.map.set(session.id, session);
     remove = async (id: string) => void this.map.delete(id);
     update = async (id: string, change: (session: SavedSession) => boolean) => {
         const session = this.map.get(id);
@@ -34,15 +42,18 @@ function makeStore(
         previousId = null,
         isBrowserReload = false,
         namedId,
-        issues = []
-    }: {namedId?: string; mode?: LastSessionMode; open?: string[]; previousId?: string | null; isBrowserReload?: boolean; issues?: any[]} = {}
+        issues = [],
+        filesId = ""
+    }: {filesId?: string; namedId?: string; mode?: LastSessionMode; open?: string[]; previousId?: string | null; isBrowserReload?: boolean; issues?: any[]} = {}
 ) {
     const appStore = {
         apiService: {accessToken: undefined},
+        backendService: {filesId},
         preferenceStore: {lastSessionMode: mode, setPreference: rs.fn()},
         restoreSavedSession: rs.fn(async () => true),
         lastWorkspaceLoad: {report: {issues}},
         frames: observable.array<unknown>([], {deep: false}),
+        isCursorFrozen: false,
         isFileLoading: false,
         isLoadingWorkspace: false,
         scripting: {connection: {isShown: false}}
@@ -73,7 +84,8 @@ describe("LastSessionStore", () => {
     });
 
     test("starts empty after Start new, and the menu still has the session", async () => {
-        const {appStore, store} = makeStore(new FakeSessions(SESSION));
+        const sessions = new FakeSessions(SESSION);
+        const {appStore, store} = makeStore(sessions);
         const started = store.start(false);
         await rs.waitFor(() => expect(store.offeredSessions).toHaveLength(1));
         store.answerOffer(undefined, false);
@@ -82,13 +94,18 @@ describe("LastSessionStore", () => {
         expect(appStore.preferenceStore.setPreference).not.toHaveBeenCalled();
         await store.loadRecentSessions();
         expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
+
+        // The next start does not offer it again.
+        const next = makeStore(sessions);
+        expect(await next.store.start(false)).toBe(false);
+        expect(next.store.offeredSessions).toEqual([]);
     });
 
     test("closes the question when a script opens an image, and leaves the image", async () => {
         const {appStore, store} = makeStore(new FakeSessions(SESSION));
         const started = store.start(false);
         await rs.waitFor(() => expect(store.offeredSessions).toHaveLength(1));
-        runInAction(() => appStore.frames.push({}));
+        runInAction(() => appStore.frames.push(FRAME));
         expect(await started).toBe(false);
         expect(store.offeredSessions).toEqual([]);
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
@@ -99,7 +116,7 @@ describe("LastSessionStore", () => {
     test("does not replace the image that a script opened during the start", async () => {
         const {appStore, store} = makeStore(new FakeSessions(SESSION), {mode: LastSessionMode.Always});
         const started = store.start(false);
-        runInAction(() => appStore.frames.push({}));
+        runInAction(() => appStore.frames.push(FRAME));
         expect(await started).toBe(false);
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
     });
@@ -115,7 +132,7 @@ describe("LastSessionStore", () => {
         // The last step before the restore is the claim.
         sessions.update = async (id, change) => {
             const isDone = await update(id, change);
-            runInAction(() => appStore.frames.push({}));
+            runInAction(() => appStore.frames.push(FRAME));
             return isDone;
         };
         const started = store.start(false);
@@ -145,7 +162,7 @@ describe("LastSessionStore", () => {
         let time = 0;
         rs.spyOn(store as any, "takeCopy").mockImplementation(() => (appStore.frames.length ? {...SESSION, id: "mine", time: ++time} : null));
         await store.start(false);
-        runInAction(() => appStore.frames.push({}));
+        runInAction(() => appStore.frames.push(FRAME));
         const id = await store.saveBeforeClose(false);
         expect(id).toBeTruthy();
 
@@ -199,16 +216,19 @@ describe("LastSessionStore", () => {
     });
 
     test("opens a session of the menu here only if the window is empty", async () => {
+        const sessions = new FakeSessions({...SESSION, isClosed: true, shouldAsk: true});
         const openWindow = rs.spyOn(window, "open").mockReturnValue(null);
-        const {appStore, store} = makeStore(new FakeSessions({...SESSION, isClosed: true}), {mode: LastSessionMode.Never});
+        const {appStore, store} = makeStore(sessions, {mode: LastSessionMode.Never});
         await store.start(false);
         await store.loadRecentSessions();
         await store.reopen(store.recentSessions[0]);
         expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
 
-        runInAction(() => appStore.frames.push({}));
+        runInAction(() => appStore.frames.push(FRAME));
         await store.reopen(SESSION);
         expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
+        // The new window does not ask about it.
+        expect(sessions.map.get("old")).toMatchObject({shouldAsk: false});
         expect(openWindow).toHaveBeenCalledWith(expect.stringContaining("lastSession=old"), "_blank");
         expect(showToast).toHaveBeenCalledTimes(1);
     });
@@ -226,8 +246,12 @@ describe("LastSessionStore", () => {
         expect(await store.saveBeforeClose(false)).toBe("");
     });
 
-    test("asks about a session whose last restore did not finish", async () => {
-        const {appStore, store} = makeStore(new FakeSessions({...SESSION, claimedBy: "crashed"}), {mode: LastSessionMode.Always});
+    test.each([
+        ["did not finish", {claimedBy: "crashed"}, {}],
+        ["ended the program, or did not bring everything back", {shouldAsk: true}, {}],
+        ["ended the window of the desktop app that had it", {shouldAsk: true}, {namedId: "old"}]
+    ])("asks about a session whose last restore %s", async (_name, state, options) => {
+        const {appStore, store} = makeStore(new FakeSessions({...SESSION, ...state}), {mode: LastSessionMode.Always, ...options});
         const started = store.start(false);
         await rs.waitFor(() => expect(store.offeredSessions).toHaveLength(1));
         expect(appStore.restoreSavedSession).not.toHaveBeenCalled();
@@ -241,7 +265,8 @@ describe("LastSessionStore", () => {
         ["another window still shows it", {open: ["old"]}, false, SESSION],
         ["another window has just restored it", {open: ["other"]}, false, {...SESSION, claimedBy: "other"}],
         ["the user closed its window", {}, false, {...SESSION, isClosed: true}],
-        ["it belongs to another user", {}, false, {...SESSION, owner: "somebody"}]
+        ["it belongs to another user", {}, false, {...SESSION, owner: "somebody"}],
+        ["it is of a server with other files", {filesId: "here"}, false, {...SESSION, filesId: "there"}]
     ])("does not offer a session if %s", async (_, options, hasTarget, session) => {
         const {appStore, store} = makeStore(new FakeSessions(session), options);
         expect(await store.start(hasTarget)).toBe(false);
@@ -256,6 +281,85 @@ describe("LastSessionStore", () => {
         await store.loadRecentSessions();
         expect(store.recentSessions.map(({id}) => id)).toEqual(["old"]);
         expect(sessions.map.get("old")?.claimedBy).toBeUndefined();
+        expect(sessions.map.get("old")?.shouldAsk).toBe(true);
+    });
+
+    test("offers a session on a server with the same files, or if one of them did not tell which it has", async () => {
+        for (const [filesId, savedId] of [
+            ["here", "here"],
+            ["here", undefined],
+            ["", "here"]
+        ]) {
+            const {appStore, store} = makeStore(new FakeSessions({...SESSION, filesId: savedId}), {mode: LastSessionMode.Always, filesId});
+            expect(await store.start(false)).toBe(true);
+            expect(appStore.restoreSavedSession).toHaveBeenCalledTimes(1);
+        }
+    });
+
+    describe("with copies of its own", () => {
+        beforeEach(() => void rs.useFakeTimers());
+        afterEach(() => void rs.useRealTimers());
+
+        async function makeRestored(issues: object[] = []) {
+            const sessions = new FakeSessions(SESSION);
+            const puts: ((value?: unknown) => void)[] = [];
+            Object.assign(sessions, {put: (copy: SavedSession) => new Promise<void>(resolve => puts.push(() => resolve(void sessions.map.set(copy.id, copy))))});
+            const made = makeStore(sessions, {mode: LastSessionMode.Always, issues, filesId: "here"});
+            const capture = rs.spyOn(WorkspaceSnapshotter.prototype, "capture").mockReturnValue({workspace: {files: []}, issues: [{message: "no script"}]} as any);
+            made.appStore.restoreSavedSession.mockImplementation(async () => {
+                runInAction(() => made.appStore.frames.push({filename: "a.fits", regionSet: {regions: []}}));
+                return true;
+            });
+            await made.store.start(false);
+            const finishPut = async () => {
+                puts.shift()!();
+                await rs.advanceTimersByTimeAsync(0);
+            };
+            const own = () => [...sessions.map.values()].find(({id}) => id !== "old");
+            return {...made, sessions, puts, capture, finishPut, own};
+        }
+
+        test("asks at the next start until the restored session has run for a while", async () => {
+            const {finishPut, own, puts, store} = await makeRestored();
+            await finishPut();
+            expect(own()).toMatchObject({shouldAsk: true, filesId: "here", issues: [{message: "no script"}]});
+            await rs.advanceTimersByTimeAsync(60000);
+            expect(puts).toHaveLength(1);
+            await finishPut();
+            expect(own()).toMatchObject({shouldAsk: false});
+            store.saveBeforeClose(false);
+        });
+
+        test("does not ask when the user closed the window soon after the restore", async () => {
+            const {finishPut, own, capture} = await makeRestored();
+            await finishPut();
+            // The cursor is saved only when the user leaves.
+            expect(capture).toHaveBeenLastCalledWith(false);
+            rs.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+            document.dispatchEvent(new Event("visibilitychange"));
+            await finishPut();
+            expect(own()).toMatchObject({shouldAsk: false});
+            expect(capture).toHaveBeenLastCalledWith(true);
+        });
+
+        test("saves the last copy after one that is being saved", async () => {
+            const {appStore, finishPut, own} = await makeRestored();
+            runInAction(() => appStore.frames.push({filename: "b.fits", regionSet: {regions: []}}));
+            rs.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+            document.dispatchEvent(new Event("visibilitychange"));
+            await finishPut();
+            await finishPut();
+            expect(own()?.images).toEqual(["a.fits", "b.fits"]);
+        });
+
+        test("replaces the old copy only if nothing but a note is in the report", async () => {
+            const noted = await makeRestored([{message: "The file has changed", isNote: true}]);
+            await noted.finishPut();
+            expect(noted.sessions.map.has("old")).toBe(false);
+            const missing = await makeRestored([{message: "a.fits is missing"}]);
+            await missing.finishPut();
+            expect(missing.sessions.map.get("old")).toMatchObject({shouldAsk: true});
+        });
     });
 });
 
@@ -279,5 +383,16 @@ describe("SessionPeers", () => {
         await rs.advanceTimersByTimeAsync(16000);
         expect(onClosed.mock.calls).toEqual([["2"]]);
         first.dispose();
+    });
+
+    test("gives the answers to each question that waits", async () => {
+        const channel: any = {postMessage: rs.fn(), close: rs.fn()};
+        const peers = new SessionPeers("1", channel);
+        const first = peers.findOpen();
+        channel.onmessage({data: {type: "here", from: "2", id: "1"}});
+        const second = peers.findOpen();
+        channel.onmessage({data: {type: "here", from: "3", id: "1"}});
+        await rs.advanceTimersByTimeAsync(1000);
+        expect([await first, await second]).toEqual([new Set(["2", "3"]), new Set(["3"])]);
     });
 });

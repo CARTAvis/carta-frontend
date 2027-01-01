@@ -113,6 +113,8 @@ export class BackendService {
     @observable endToEndPing: number = NaN;
     @observable serverName: string = "";
     @observable serverVersion: string = "";
+    /** Names the files that the server shows. Empty if the server does not tell. */
+    filesId: string = "";
     /** Why this frontend cannot work with the server. Empty if it can. */
     @observable incompatibility: string = "";
 
@@ -790,6 +792,7 @@ export class BackendService {
 
     private onRegisterViewerAck(eventId: number, ack: CARTA.RegisterViewerAck) {
         this.sessionId = ack.sessionId;
+        this.filesId = ack.filesId;
         runInAction(() => {
             this.serverFeatureFlags = ack.serverFeatureFlags;
             this.serverName = ack.serverName;

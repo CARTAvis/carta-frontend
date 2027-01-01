@@ -10,7 +10,8 @@ const MAX_MISSED = 2;
 /** Knows which other windows of CARTA are open in this browser. They answer each other, also at an address without HTTPS. */
 export class SessionPeers {
     private readonly channel: Channel | undefined;
-    private readonly answers = new Set<string>();
+    /** The answers to each question that still waits */
+    private readonly questions = new Set<Set<string>>();
     private readonly missed = new Map<string, number>();
     private timer: ReturnType<typeof setInterval> | undefined;
 
@@ -24,7 +25,7 @@ export class SessionPeers {
                 if (data.type === "ask") {
                     channel.postMessage({type: "here", from: ownId, id: data.id});
                 } else {
-                    this.answers.add(data.from);
+                    this.questions.forEach(answers => answers.add(data.from));
                 }
             };
         }
@@ -32,10 +33,12 @@ export class SessionPeers {
 
     /** Returns the IDs of the other windows that are open now. */
     async findOpen(): Promise<Set<string>> {
-        this.answers.clear();
+        const answers = new Set<string>();
+        this.questions.add(answers);
         this.channel?.postMessage({type: "ask", from: this.ownId, id: this.ownId});
         await new Promise(resolve => setTimeout(resolve, ANSWER_TIME));
-        return new Set(this.answers);
+        this.questions.delete(answers);
+        return answers;
     }
 
     /** Calls `onClosed` with the ID of each window that closes while this one stays open. */

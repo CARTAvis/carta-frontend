@@ -3265,9 +3265,10 @@ export class AppStore {
      * is read by its name.
      * @param options - `checkWindowSize` asks the restore to report when the browser window does not
      * have the size that the workspace was saved in. `isUnattended` is for scripts: the restore skips the
-     * items that fail without asking, and the report dialog does not open.
+     * items that fail without asking, and the report dialog does not open. `savedIssues` is what the
+     * workspace does not have, for the report.
      */
-    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean; isUnattended?: boolean}) {
+    public *loadWorkspace(name: string, isKey = false, prepared?: {workspace: Workspace; leftOut?: WorkspaceLeftOutItems}, options?: {checkWindowSize?: boolean; isUnattended?: boolean; savedIssues?: WorkspaceIssue[]}) {
         this.lastWorkspaceLoad = undefined;
         this.isLoadingWorkspace = true;
         this.loadingWorkspaceName = isKey ? "" : name;
@@ -3301,7 +3302,7 @@ export class AppStore {
 
             this.hasRestoreChangedSession = true;
             const restorer = new WorkspaceRestorer(workspace, generation, prepared?.leftOut, options);
-            const restoreIssues: WorkspaceIssue[] = yield* restorer.restore();
+            const restoreIssues: WorkspaceIssue[] = [...(yield* restorer.restore()), ...(options?.savedIssues ?? [])];
             if (!WorkspaceRestorer.isCurrentGeneration(generation)) {
                 return false;
             }
@@ -3341,9 +3342,25 @@ export class AppStore {
     }
 
     /** Opens a copy of a session that the browser kept. The session then has no workspace, because the user has not saved it as one. */
-    restoreSavedSession = async (workspace: Workspace): Promise<boolean> => {
-        const isRestored = await flowResult(this.loadWorkspace("Previous session", false, {workspace}));
-        this.setActiveWorkspace(undefined);
+    restoreSavedSession = async (stored: Workspace, issues: readonly WorkspaceIssue[] = []): Promise<boolean> => {
+        let message = "The session cannot be opened, because its copy in the browser is not valid";
+        let workspace: Workspace | undefined;
+        try {
+            workspace = ApiService.readWorkspace(stored);
+        } catch (err) {
+            message = `The session cannot be opened. ${(err as Error).message}`;
+        }
+        if (!workspace) {
+            runInAction(() => (this.lastWorkspaceLoad = {error: message}));
+            AppToaster.show(ErrorToast(message));
+            return false;
+        }
+        const savedIssues = issues.map(({kind, subject, message}) => ({kind, subject, message: `The copy of the session does not have all: ${message}`, isNote: true}));
+        const isRestored = await flowResult(this.loadWorkspace("Previous session", false, {workspace}, {savedIssues}));
+        // Another workspace can have replaced it in the meantime.
+        if (isRestored) {
+            this.setActiveWorkspace(undefined);
+        }
         return isRestored;
     };
 

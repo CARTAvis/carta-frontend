@@ -18,6 +18,8 @@ const TAB_KEY = "cartaSessionId";
 /** The time between two copies while the session changes. */
 const SAVE_INTERVAL = 5000;
 const NOTICE_TIMEOUT = 15000;
+/** A session that ends the program in this time after its restore must not do so at each start. */
+const TRIAL_TIME = 60000;
 
 /** How the page was opened */
 interface PageStart {
@@ -77,6 +79,9 @@ export class LastSessionStore {
     private isFailureShown = false;
     private isKeeping = false;
     private saving: Promise<boolean> | undefined;
+    /** The copy to save next. Undefined if there is none. */
+    private unsaved: SavedSession | null | undefined;
+    private trialEnd = 0;
 
     constructor(
         private readonly appStore: AppStore,
@@ -121,10 +126,17 @@ export class LastSessionStore {
         if (shouldRemember) {
             this.appStore.preferenceStore.setPreference(PreferenceKeys.GLOBAL_LAST_SESSION, session ? LastSessionMode.Always : LastSessionMode.Never);
         }
+        // With another session, the rest can still be for other windows, but not one that needs a question again.
+        const refused = this.offeredSessions.filter(offered => offered.id !== session?.id && (!session || LastSessionStore.shouldAsk(offered)));
+        refused.forEach(({id}) => this.sessions.update(id, saved => ((saved.isClosed = true), true)).catch(console.warn));
+        this.closeOffer(session);
+    };
+
+    @action private closeOffer(session: SavedSession | undefined): void {
         this.offeredSessions = [];
         this.answer?.(session);
         this.answer = undefined;
-    };
+    }
 
     restorePrevious = async () => {
         if (this.previousSession && !this.appStore.isOpenFileDisabled) {
@@ -151,6 +163,8 @@ export class LastSessionStore {
             await this.restore(session);
             return;
         }
+        // The user has just asked for it, so the new window does not ask again.
+        this.release(session, false).catch(console.warn);
         const url = newWindowUrl(window.location.href);
         url.searchParams.set("lastSession", session.id);
         // The desktop app opens the window itself. Then the page gets no window back.
@@ -171,7 +185,7 @@ export class LastSessionStore {
             return undefined;
         }
         await this.saving;
-        const copy = this.takeCopy();
+        const copy = this.takeCopy(true);
         // An older copy does not have the last work, so it does not count.
         if (!(await this.save(copy))) {
             return undefined;
@@ -187,8 +201,15 @@ export class LastSessionStore {
 
     private async listUnopened(): Promise<SavedSession[]> {
         const [all, open] = await Promise.all([this.sessions.list(this.owner!), this.peers.findOpen()]);
+        const {filesId: ownFilesId} = this.appStore.backendService;
+        const isOfServer = ({filesId}: SavedSession) => !filesId || !ownFilesId || filesId === ownFilesId;
         // An open window also has the copy that it was restored from, until it makes its own.
-        return all.filter(({id, claimedBy}) => !open.has(id) && !(claimedBy && open.has(claimedBy)));
+        return all.filter(session => isOfServer(session) && !open.has(session.id) && !(session.claimedBy && open.has(session.claimedBy)));
+    }
+
+    /** Whether the session may fail again: its last restore did not finish, ended the program soon after it, or did not bring everything back. */
+    private static shouldAsk({claimedBy, shouldAsk}: SavedSession): boolean {
+        return !!(claimedBy || shouldAsk);
     }
 
     private showNotice(session: SavedSession): void {
@@ -200,11 +221,15 @@ export class LastSessionStore {
         const {previousId, isBrowserReload, namedId} = this.page;
         const free = await this.listUnopened();
         const named = free.find(({id}) => id === namedId);
+        const mode = this.appStore.preferenceStore.lastSessionMode;
         if (named) {
-            if (!this.isInUse && (await this.claim(named))) {
+            if (!this.isInUse && LastSessionStore.shouldAsk(named) && mode !== LastSessionMode.Never) {
+                return this.ask([named]);
+            }
+            if (!this.isInUse && !LastSessionStore.shouldAsk(named) && (await this.claim(named))) {
                 return named;
             }
-            // Its last restore did not finish, or a script works here already.
+            // The user wants no questions, another window has just taken it, or a script works here already.
             this.showNotice(named);
             return undefined;
         }
@@ -216,12 +241,11 @@ export class LastSessionStore {
         }
         const left = free.filter(({isClosed}) => !isClosed);
 
-        const mode = this.appStore.preferenceStore.lastSessionMode;
         if (mode === LastSessionMode.Never) {
             return undefined;
         }
         if (ofTab) {
-            if (isBrowserReload && !ofTab.claimedBy && !hasTarget) {
+            if (isBrowserReload && !LastSessionStore.shouldAsk(ofTab) && !hasTarget) {
                 return ofTab;
             }
             this.showNotice(ofTab);
@@ -234,18 +258,22 @@ export class LastSessionStore {
             if (namedId === "") {
                 return undefined;
             }
-            // The windows of the desktop app start at the same time, and each takes another session. One that failed before is not tried again.
-            for (const session of left) {
-                if (!session.claimedBy && (await this.claim(session))) {
+            // The windows of the desktop app start at the same time, and each takes another session.
+            for (const session of left.some(LastSessionStore.shouldAsk) ? [] : left) {
+                if (await this.claim(session)) {
                     return session;
                 }
             }
         }
+        return this.ask(left);
+    }
+
+    private ask(sessions: SavedSession[]): Promise<SavedSession | undefined> {
         const answer = new Promise<SavedSession | undefined>(resolve => (this.answer = resolve));
-        runInAction(() => (this.offeredSessions = left));
+        runInAction(() => (this.offeredSessions = sessions));
         const dispose = when(
             () => this.isInUse,
-            () => this.answerOffer(undefined, false)
+            () => this.closeOffer(undefined)
         );
         return answer.finally(dispose);
     }
@@ -266,26 +294,34 @@ export class LastSessionStore {
         await this.sessions.update(session.id, saved => ((saved.claimedBy = this.id), true));
         if (!canReplace && this.isInUse) {
             // A script has opened an image in the meantime.
-            await this.release(session);
+            await this.release(session, !!session.shouldAsk);
             this.showNotice(session);
             return false;
         }
         runInAction(() => (this.previousSession = undefined));
         // It is not a workspace of the user, so nothing can be written back to it.
-        const isRestored = await this.appStore.restoreSavedSession({...session.workspace, name: "", editable: false});
-        const hasIssues = !!this.appStore.lastWorkspaceLoad?.report?.issues.length;
-        if (isRestored && !hasIssues) {
+        const isRestored = await this.appStore.restoreSavedSession({...session.workspace, name: "", editable: false}, session.issues);
+        const isMissingSomething = this.appStore.lastWorkspaceLoad?.report?.issues.some(({isNote}) => !isNote);
+        if (isRestored) {
+            this.trialEnd = Date.now() + TRIAL_TIME;
+            setTimeout(() => this.save(this.takeCopy()), TRIAL_TIME);
+        }
+        if (isRestored && !isMissingSomething) {
             this.restoredId = session.id;
         } else {
             // Something is missing, such as a file. Keep the copy for another try.
-            await this.release(session);
+            await this.release(session, true);
         }
         return isRestored;
     }
 
     /** Lets another try take the session. */
-    private release({id}: SavedSession): Promise<boolean> {
-        return this.sessions.update(id, session => (delete session.claimedBy, true));
+    private release({id}: SavedSession, shouldAsk: boolean): Promise<boolean> {
+        return this.sessions.update(id, session => {
+            delete session.claimedBy;
+            session.shouldAsk = shouldAsk;
+            return true;
+        });
     }
 
     private keepCopies(): void {
@@ -299,13 +335,18 @@ export class LastSessionStore {
         );
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "hidden") {
-                this.save(this.takeCopy());
+                this.save(this.takeCopy(true));
             }
         });
     }
 
-    /** Returns null for a session without images, and undefined while the session cannot be copied, such as during an animation. */
-    private takeCopy(): SavedSession | null | undefined {
+    /**
+     * Returns null for a session without images, and undefined while the session cannot be copied, such as during an animation.
+     *
+     * @param isLeaving - Whether the user leaves the page. Then the session did not end the program, and the place of the cursor is saved.
+     *                    It is left out else, so that a copy is not made each time that the cursor moves.
+     */
+    private takeCopy(isLeaving: boolean = false): SavedSession | null | undefined {
         const {appStore} = this;
         if (appStore.isLoadingWorkspace || appStore.isResumingSession) {
             return undefined;
@@ -316,18 +357,38 @@ export class LastSessionStore {
         if (appStore.workspaceCaptureBlocker) {
             return undefined;
         }
-        const {workspace} = new WorkspaceSnapshotter().capture();
+        const {workspace, issues} = new WorkspaceSnapshotter().capture(isLeaving || appStore.isCursorFrozen);
         const numRegions = [...new Set(appStore.frames.map(frame => frame.regionSet))].reduce((sum, {regions}) => sum + regions.filter(({regionId}) => regionId !== CURSOR_REGION_ID).length, 0);
-        return {id: this.id, owner: this.owner!, time: Date.now(), images: appStore.frames.map(({filename}) => filename), numRegions, workspace};
+        return {
+            id: this.id,
+            owner: this.owner!,
+            time: Date.now(),
+            images: appStore.frames.map(({filename}) => filename),
+            numRegions,
+            workspace,
+            filesId: appStore.backendService.filesId,
+            issues,
+            shouldAsk: !isLeaving && Date.now() < this.trialEnd
+        };
     }
 
-    /** Returns false if the browser could not store the copy. */
-    private async save(copy: SavedSession | null | undefined): Promise<boolean> {
-        if (copy === undefined || (copy === null && !this.hasCopy) || this.saving) {
-            return true;
+    /** Saves the copy, after one that is being saved. Returns false if the browser could not store it. */
+    private save(copy: SavedSession | null | undefined): Promise<boolean> {
+        if (copy === undefined || (copy === null && !this.hasCopy && !this.saving)) {
+            return Promise.resolve(true);
         }
-        this.saving = this.write(copy);
-        const isSaved = await this.saving;
+        this.unsaved = copy;
+        this.saving ??= this.saveUnsaved();
+        return this.saving;
+    }
+
+    private async saveUnsaved(): Promise<boolean> {
+        let isSaved = true;
+        while (this.unsaved !== undefined) {
+            const copy = this.unsaved;
+            this.unsaved = undefined;
+            isSaved = await this.write(copy);
+        }
         this.saving = undefined;
         if (!isSaved && !this.isFailureShown) {
             AppToaster.show(WarningToast("The browser could not keep a copy of this session. It may have no room left. Save a workspace to keep your work."));

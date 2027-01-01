@@ -1,5 +1,5 @@
 import {type DBSchema, type IDBPDatabase, openDB} from "idb";
-import type {Workspace} from "models";
+import type {Workspace, WorkspaceIssue} from "models";
 
 /** A copy of a session that the browser keeps. It is not one of the workspaces that the user saved. */
 export interface SavedSession {
@@ -12,8 +12,14 @@ export interface SavedSession {
     images: string[];
     numRegions: number;
     workspace: Workspace;
-    /** The user closed the window of the session while other windows stayed open. */
+    /** The files that the server showed, as `RegisterViewerAck.files_id`. Empty if it did not tell. */
+    filesId?: string;
+    /** What the copy does not have */
+    issues?: WorkspaceIssue[];
+    /** The user closed the window of the session while other windows stayed open, or did not want the session back. Only the menu has it then. */
     isClosed?: boolean;
+    /** The session was restored a moment ago, or not everything in it came back. It can fail again, so it does not come back without a question. */
+    shouldAsk?: boolean;
     /** The page that restores the session now, or that failed to do so */
     claimedBy?: string;
 }
