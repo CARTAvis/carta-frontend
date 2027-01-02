@@ -301,3 +301,53 @@ describe("plot line drawing", () => {
         expect(points.some(point => !isPixelCenter(point))).toBe(true);
     });
 });
+
+describe("getSpatialMapping", () => {
+    const q = String.fromCharCode(39);
+    const DEC = ["DEC--SIN", 30, 1 / 3600];
+    const RA = ["RA---SIN", 180, -1 / 3600];
+    const FREQ = ["FREQ", 1.4e9, 1e6];
+
+    const skyFrameSetOf = axes => {
+        const fitsChan = AST.emptyFitsChan();
+        const cards = [`NAXIS   = ${axes.length}`, `RADESYS = ${q}ICRS${q}`];
+        axes.forEach(([ctype, value, step], i) => {
+            const n = i + 1;
+            cards.push(`NAXIS${n}  = 200`, `CTYPE${n}  = ${q}${ctype}${q}`, `CUNIT${n}  = ${q}${ctype === "FREQ" ? "Hz" : "deg"}${q}`, `CRVAL${n}  = ${value}`, `CDELT${n}  = ${step}`, `CRPIX${n}  = 100.5`);
+        });
+        cards.forEach(card => AST.putFits(fitsChan, card));
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, false);
+        return axes.length > 2 ? AST.getSkyFrameSet(frameSet) : frameSet;
+    };
+
+    test.each([
+        ["the right ascension first", [RA, DEC, FREQ], 1],
+        ["the declination first", [DEC, RA, FREQ], 2]
+    ])("the sky of a cube with %s has its axes in the order of the image", (_case, axes, longitudeAxis) => {
+        const sky = skyFrameSetOf(axes);
+        expect(AST.getString(sky, "LonAxis")).toBe(`${longitudeAxis}`);
+        // The reference pixel is at right ascension 180 and declination 30
+        const {x, y} = AST.transformPoint(sky, 100.5, 100.5, true);
+        const [longitude, latitude] = longitudeAxis === 1 ? [x, y] : [y, x];
+        expect(Math.abs(longitude)).toBeCloseTo(Math.PI, 8);
+        expect(latitude).toBeCloseTo(Math.PI / 6, 8);
+    });
+
+    test.each([
+        ["an image with the declination first to one with the right ascension first", [DEC, RA], [RA, DEC], {x: 60, y: 140}],
+        ["an image with the right ascension first to one with the declination first", [RA, DEC], [DEC, RA], {x: 60, y: 140}],
+        ["a cube with the declination first to an image with the right ascension first", [DEC, RA, FREQ], [RA, DEC], {x: 60, y: 140}],
+        ["two images with the declination first", [DEC, RA], [DEC, RA], {x: 140, y: 60}],
+        ["two images with the right ascension first", [RA, DEC], [RA, DEC], {x: 140, y: 60}]
+    ])("maps %s by the position on the sky", (_case, srcAxes, destAxes, expected) => {
+        const [src, dest] = [skyFrameSetOf(srcAxes), skyFrameSetOf(destAxes)];
+        const mapping = AST.getSpatialMapping(src, dest);
+
+        const mapped = AST.transformPoint(mapping, 140, 60, true);
+        expect(mapped.x).toBeCloseTo(expected.x, 6);
+        expect(mapped.y).toBeCloseTo(expected.y, 6);
+        const back = AST.transformPoint(mapping, expected.x, expected.y, false);
+        expect(back.x).toBeCloseTo(140, 6);
+        expect(back.y).toBeCloseTo(60, 6);
+    });
+});

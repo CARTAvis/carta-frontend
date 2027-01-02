@@ -494,6 +494,30 @@ describe("FrameStore", () => {
         });
     });
 
+    describe("getBeamAxisAngle", () => {
+        const step = 1e-5;
+        // A position angle of 30 degrees on images with the north up, and with the north on the right
+        test.each([
+            ["the east on the left", 1, 2, (x: number, y: number) => ({x: -step * x, y: step * y}), 120],
+            ["the east on the right", 1, 2, (x: number, y: number) => ({x: step * x, y: step * y}), 60],
+            ["the declination first and the east at the bottom", 2, 1, (x: number, y: number) => ({x: step * x, y: -step * y}), -30],
+            ["the declination first and the east at the top", 2, 1, (x: number, y: number) => ({x: step * x, y: step * y}), 30]
+        ])("follows the sky on an image with %s", (_case, spatialX, spatialY, toSky, expected) => {
+            const original = (AST.transformPoint as Mock).getMockImplementation();
+            (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => toSky(x, y));
+            try {
+                const frame = new FrameStore({
+                    ...STOKES_CUBEFRAME_INFO,
+                    fileInfoExtended: {...STOKES_CUBEFRAME_INFO.fileInfoExtended, axesNumbers: {...STOKES_CUBEFRAME_INFO.fileInfoExtended.axesNumbers, spatialX, spatialY}}
+                } as FrameInfo);
+                Object.defineProperty(frame, "isValidWcs", {value: true});
+                expect(frame.getBeamAxisAngle(30)).toBe(expected);
+            } finally {
+                (AST.transformPoint as Mock).mockImplementation(original as any);
+            }
+        });
+    });
+
     describe("shouldShowBeamForAllChannels", () => {
         const createFrame = (beamTable = STOKES_CUBEFRAME_INFO.beamTable, ...additionalHeaders: CARTA.HeaderEntry.$Properties[]) =>
             new FrameStore({

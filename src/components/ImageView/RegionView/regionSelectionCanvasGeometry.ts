@@ -62,7 +62,7 @@ function getCompassSelectionCanvasPoints(region: CompassAnnotationStore, context
         return path[path.length - 1];
     };
 
-    const approxPoints = region.getCompassApproximation(frame.wcsInfoForTransformation, !!frame.spatialReference, frame.spatialTransformAST || undefined);
+    const approxPoints = region.getCompassApproximation(frame.wcsInfoForTransformation, frame, !!frame.spatialReference, frame.spatialTransformAST || undefined);
     // The arrows are not drawn when the origin is outside the sky. Each end is then the origin.
     return [originPoint, getCompassEndpoint(approxPoints.northApproximatePoints), getCompassEndpoint(approxPoints.eastApproximatePoints)];
 }

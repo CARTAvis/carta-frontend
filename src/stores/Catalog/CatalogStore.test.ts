@@ -1,4 +1,5 @@
 import {type MockInstance, rs} from "@rstest/core";
+import * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
 import {autorun, runInAction} from "mobx";
 
@@ -34,6 +35,19 @@ function restorePlotBinding(widgetId: string, workspaceCatalogId: number, catalo
         new Map([[workspaceCatalogId, catalogFileId]])
     );
 }
+
+test.each(["1", "2"])("passes catalog sky coordinates to AST in image order for longitude axis %s", longitudeAxis => {
+    const getString = rs.spyOn(AST, "getString").mockImplementation((_frame, attribute) => (attribute === "LonAxis" ? longitudeAxis : ""));
+    const transform = rs.spyOn(AST, "transformPointArrays").mockImplementation((_frame, x, y) => ({x, y}));
+    try {
+        const result = CatalogStore["transformCatalogData"]([180], [30], 1 as AST.FrameSet, "deg", "deg", {system: CatalogSystemType.ICRS, equinox: undefined, epoch: undefined});
+        expect(result.xImageCoords[0]).toBeCloseTo(longitudeAxis === "1" ? Math.PI : Math.PI / 6);
+        expect(result.yImageCoords[0]).toBeCloseTo(longitudeAxis === "1" ? Math.PI / 6 : Math.PI);
+    } finally {
+        transform.mockRestore();
+        getString.mockRestore();
+    }
+});
 
 describe("CatalogStore.plotImageOverlay", () => {
     const catalogStore = CatalogStore.Instance;

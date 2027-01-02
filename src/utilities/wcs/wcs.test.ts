@@ -59,7 +59,8 @@ import {
     getTransformedChannelList,
     getUnformattedWCSPoint,
     isAstBadPoint,
-    isAstBadWCSPoint
+    isAstBadWCSPoint,
+    isSkyMirrored
 } from "./wcs";
 
 describe("spectral WCS conversion helpers", () => {
@@ -323,5 +324,32 @@ describe("a channel that AST cannot match", () => {
     test("frees the copies of the transforms", () => {
         getTransformedChannel(source, target, SpectralType.FREQ, 1);
         expect(AST.deleteObject).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe("isSkyMirrored", () => {
+    const astTransform = {} as AST.FrameSet;
+    const step = 1e-5;
+    // The longitude goes to the left and the latitude goes up, as on most images
+    const standard = (x: number, y: number) => ({x: 1 - step * x, y: 0.5 + step * y});
+    // The north pole is at the pixel (0, 0), with the longitude 0 below it
+    const atPole = (x: number, y: number) => ({x: Math.atan2(-x, -y), y: Math.PI / 2 - step * Math.hypot(x, y)});
+    const mirror = (wcs: typeof standard) => (x: number, y: number) => wcs(-x, y);
+    const swap = (wcs: typeof standard) => (x: number, y: number) => {
+        const sky = wcs(x, y);
+        return {x: sky.y, y: sky.x};
+    };
+
+    test.each([
+        ["the east on the left", standard, false, false],
+        ["the east on the right", mirror(standard), false, true],
+        ["the latitude first and the east on the left", swap(standard), true, false],
+        ["the latitude first and the east on the right", swap(mirror(standard)), true, true],
+        ["the pole at the pixel", atPole, false, false],
+        ["the pole at the pixel, in a mirror", mirror(atPole), false, true],
+        ["no world coordinates", () => ({x: -Number.MAX_VALUE, y: -Number.MAX_VALUE}), false, false]
+    ])("checks an image with %s", (_case, wcs, isLatitudeFirst, isMirrored) => {
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => wcs(x, y));
+        expect(isSkyMirrored(astTransform, {x: 0, y: 0}, isLatitudeFirst)).toBe(isMirrored);
     });
 });
