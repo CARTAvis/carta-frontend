@@ -64,10 +64,8 @@ export class BeamProfileOverlayComponent extends React.Component<BeamProfileOver
         const a = beamProperties.x / 2.0;
         const b = beamProperties.y / 2.0;
         const scale = {x: zoom.x / devicePixelRatio, y: zoom.y / devicePixelRatio};
-        let theta = ((90.0 - beamProperties.angle) * Math.PI) / 180.0;
-        if (frame.spatialTransform) {
-            theta -= frame.spatialTransform.rotation;
-        }
+        // The Y axis of the canvas points down
+        const theta = (-frame.getBeamAxisAngle(beamProperties.angle) * Math.PI) / 180.0;
 
         // Bounding box of a rotated ellipse: https://math.stackexchange.com/questions/91132/how-to-get-the-limits-of-rotated-ellipse
         const sinTheta = Math.sin(theta);

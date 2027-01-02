@@ -449,6 +449,27 @@ export function isAstBadWCSPoint(point: WCSPoint2D | null | undefined) {
     return !point || !point.x || !point.y || point.x === "<bad>" || point.y === "<bad>";
 }
 
+/**
+ * Whether an image shows the sky as in a mirror near a pixel, such as with the north up and the east on the right.
+ * It compares directions in 3D, so that it also works at the poles. It returns false when AST cannot convert the pixel.
+ *
+ * @param isLatitudeFirst - Whether the first axis of the WCS is the latitude.
+ */
+export function isSkyMirrored(astTransform: AST.FrameSet, pixel: Point2D, isLatitudeFirst: boolean): boolean {
+    const points = [pixel, add2D(pixel, {x: 0.5, y: 0}), add2D(pixel, {x: 0, y: 0.5})].map(point => transformPoint(astTransform, point));
+    if (points.some(isAstBadPoint)) {
+        return false;
+    }
+    const [center, right, up] = points.map(({x, y}) => {
+        const [longitude, latitude] = isLatitudeFirst ? [y, x] : [x, y];
+        return [Math.cos(latitude) * Math.cos(longitude), Math.cos(latitude) * Math.sin(longitude), Math.sin(latitude)];
+    });
+    const [rx, ry, rz] = right.map((value, i) => value - center[i]);
+    const [ux, uy, uz] = up.map((value, i) => value - center[i]);
+    // The triple product is negative when the east is counterclockwise from the north
+    return center[0] * (ry * uz - rz * uy) + center[1] * (rz * ux - rx * uz) + center[2] * (rx * uy - ry * ux) > 0;
+}
+
 export function getApproximateEllipsePoints(astTransform: AST.FrameSet, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {
     const dTheta = (2.0 * Math.PI) / targetVertexCount;
     const xCoords = new Float64Array(targetVertexCount);

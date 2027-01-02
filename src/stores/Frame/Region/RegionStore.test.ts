@@ -490,11 +490,17 @@ describe("annotations outside the sky", () => {
     const makeCompass = (origin: Point2D) => new CompassAnnotationStore(BACKEND_SERVICE as any, 1, frame, [origin, {x: 5, y: 5}], CARTA.RegionType.ANNCOMPASS, 1);
 
     test("a compass has no arrows when its origin is outside the sky", () => {
-        expect(makeCompass({x: 11, y: 0}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [], eastApproximatePoints: []});
+        expect(makeCompass({x: 11, y: 0}).getCompassApproximation(wcsInfo, frame)).toEqual({northApproximatePoints: [], eastApproximatePoints: []});
     });
 
     test("an arrow of a compass ends where it leaves the sky", () => {
-        expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
+        expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo, frame)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
+    });
+
+    test("the arrows of a compass follow the axis order of the image that is shown", () => {
+        (AST.getAxisPointArray as Mock).mockImplementation((_transform, _count, axis: number) => [axis, axis]);
+        const shown = {dirX: 2, dirY: 1};
+        expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo, shown)).toEqual({northApproximatePoints: [1, 1], eastApproximatePoints: [2, 2]});
     });
 
     test("filters AST bad points out of getRegionApproximation", () => {

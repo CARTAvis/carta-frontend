@@ -354,8 +354,12 @@ export class CompassAnnotationStore extends RegionStore {
         this.modifiedTimestamp = getUniqueTimestamp();
     };
 
-    /** Returns the paths of the arrows. They are empty when the origin has no world coordinate, such as outside the sky. */
-    public getCompassApproximation(wcsInfo: AST.FrameSet, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
+    /**
+     * Returns the paths of the arrows. They are empty when the origin has no world coordinate, such as outside the sky.
+     * @param wcsInfo - The WCS of the image that is shown.
+     * @param axes - The axis numbers of the longitude and the latitude in that WCS. A matched image can have another order than its reference.
+     */
+    public getCompassApproximation(wcsInfo: AST.FrameSet, axes: Pick<FrameStore, "dirX" | "dirY">, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]} {
         const originPoint = isSpatiallyMatched && spatialTransform ? transformPoint(spatialTransform, this.controlPoints[0], false) : this.controlPoints[0];
 
         // Early return for invalid WCS or an origin outside the sky - rendering component handles this case separately
@@ -381,8 +385,8 @@ export class CompassAnnotationStore extends RegionStore {
         const angularWidth = Math.abs(xPixelSizeRad * width);
         const angularHeight = Math.abs(yPixelSizeRad * height);
 
-        const eastApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, this.activeFrame.dirX, transformed.x, transformed.y, angularWidth);
-        const northApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, this.activeFrame.dirY, transformed.x, transformed.y, angularHeight);
+        const eastApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, axes.dirX, transformed.x, transformed.y, angularWidth);
+        const northApproximatePoints = AST.getAxisPointArray(wcsInfo, NUMBER_OF_POINT_TRANSFORMED, axes.dirY, transformed.x, transformed.y, angularHeight);
         return {northApproximatePoints: getValidPath(northApproximatePoints, true), eastApproximatePoints: getValidPath(eastApproximatePoints, true)};
     }
 

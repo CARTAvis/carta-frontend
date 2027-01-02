@@ -224,7 +224,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * The moment generator now warns when the mask unit conversion varies across channels or fails at the middle channel ([#3219](https://github.com/CARTAvis/carta-frontend/issues/3219)).
 * Fixed the profile fitting of a zoomed and smoothed spectral profile using other samples than the plotted ones, which left out channels at the edges, and left the fit columns of the TSV export empty with Binning or Decimation ([#3323](https://github.com/CARTAvis/carta-frontend/pull/3323)).
 * Fixed spatially matched images with the east on the right not being flipped, and their rectangles and ellipses getting a wrong angle when the matching is turned off ([#3343](https://github.com/CARTAvis/carta-frontend/issues/3343)).
-* Fixed images and cubes with the declination first disappearing when they are spatially matched ([#3342](https://github.com/CARTAvis/carta-frontend/issues/3342)).
+* Fixed images and cubes with the declination first disappearing when they are spatially matched, and the direction of the beam on images with the declination first or the east on the right ([#3342](https://github.com/CARTAvis/carta-frontend/issues/3342)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

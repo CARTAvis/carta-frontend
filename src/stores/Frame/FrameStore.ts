@@ -78,6 +78,7 @@ import {
     isAstBad,
     isAstBadPoint,
     isRestFrameSpectralType,
+    isSkyMirrored,
     isUniformlySpaced,
     isValidRedshift,
     isWCSStringFormatValid,
@@ -653,6 +654,19 @@ export class FrameStore {
             }
         }
         return null;
+    };
+
+    /**
+     * Returns the angle of the major axis of a beam on the spatial reference, or on this image when it is not matched.
+     * It is in degrees, counterclockwise from the X axis. The position angle of a beam goes from the north to the east,
+     * so it depends on which axis is the declination and on which side the east is.
+     */
+    getBeamAxisAngle = (positionAngle: number): number => {
+        const {width, height} = this.frameInfo.fileInfoExtended;
+        const isMirrored = this.isValidWcs && isSkyMirrored(this.wcsInfo, {x: (width - 1) / 2, y: (height - 1) / 2}, this.isYX);
+        const northAngle = this.isYX ? 0 : 90;
+        const axisAngle = northAngle + (isMirrored ? -positionAngle : positionAngle);
+        return this.spatialTransform?.transformRotation(axisAngle) ?? axisAngle;
     };
 
     @computed get beamAllChannels(): CARTA.Beam.$Properties[] {
