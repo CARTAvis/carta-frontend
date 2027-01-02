@@ -1,7 +1,7 @@
 import {Colors} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
 import type {ChartArea} from "chart.js";
-import {action, computed, makeObservable, observable, override} from "mobx";
+import {action, comparer, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {ColorMap, LineSettings, PlotType, RegionsType, ScatterSettings, type SpectralSystem, StokesAnalysisSettingsTabs, StokesCoordinate} from "enums";
@@ -75,6 +75,8 @@ export class StokesAnalysisWidgetStore
     extends RegionWidgetStore
     implements ConfigurableStore<StokesAnalysisWidgetConfig, Persisted<StokesAnalysisWidgetConfig>>, WorkspaceLayoutConfigurable<StokesAnalysisWorkspaceLayoutConfig>, WorkspaceConfigurableWidget<WorkspaceStokesAnalysisWidgetConfig>
 {
+    private readonly disposers: IReactionDisposer[] = [];
+
     widgetId: string = "";
     @observable sharedMinX: number | undefined = undefined;
     @observable sharedMaxX: number | undefined = undefined;
@@ -201,9 +203,7 @@ export class StokesAnalysisWidgetStore
     };
 
     @action setSpectralCoordinate = (coordStr: string) => {
-        if (this.effectiveFrame?.setSpectralCoordinate(coordStr)) {
-            this.clearSharedXBounds();
-        }
+        this.effectiveFrame?.setSpectralCoordinate(coordStr);
     };
 
     @action setSpectralSystem = (specsys: SpectralSystem) => {
@@ -260,7 +260,25 @@ export class StokesAnalysisWidgetStore
         super(RegionsType.CLOSED_AND_POINT);
         makeObservable(this);
         this.scatterOutRangePointsZIndex = DEFAULTS.scatterOutRangePointsZIndex;
+
+        // The coordinate also changes outside this widget, such as when the rest frequency is removed
+        this.disposers.push(
+            reaction(
+                () => ({frame: this.effectiveFrame, coordinate: this.effectiveFrame?.spectralCoordinate}),
+                (current, previous) => {
+                    if (current.frame === previous.frame) {
+                        this.clearSharedXBounds();
+                    }
+                },
+                {equals: comparer.shallow}
+            )
+        );
     }
+
+    public dispose = () => {
+        this.disposers.forEach(disposer => disposer());
+        this.disposers.length = 0;
+    };
 
     @action setQUScatterPlotXBounds = (minVal: number, maxVal: number) => {
         this.quScatterMinX = minVal;

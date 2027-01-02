@@ -1,6 +1,6 @@
 import type {NumberRange, OptionProps} from "@blueprintjs/core";
 import {CARTA} from "carta-protobuf";
-import {action, autorun, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
+import {action, autorun, comparer, computed, type IReactionDisposer, makeObservable, observable, override, reaction} from "mobx";
 import tinycolor from "tinycolor2";
 
 import {VERTICAL_RANGE_PADDING} from "components/Shared";
@@ -211,12 +211,7 @@ export class SpectralProfileWidgetStore
      * @param coordStr - A string of <i>Spectral type (unit)</i> like Frequency (GHz).
      */
     @action setSpectralCoordinate = (coordStr: string) => {
-        if (this.effectiveFrame?.setSpectralCoordinate(coordStr)) {
-            if (!this.isXAxisRestFrameSupported) {
-                this.isXAxisRestFrameEnabled = false;
-            }
-            this.resetSpectralDisplayState();
-        }
+        this.effectiveFrame?.setSpectralCoordinate(coordStr);
     };
 
     @action setSpectralCoordinateSecondary = (coordStr: string) => {
@@ -723,6 +718,22 @@ export class SpectralProfileWidgetStore
                     this.clearYBounds();
                     this.fittingStore.reset();
                 }
+            )
+        );
+
+        // The coordinate also changes outside this widget, such as when the rest frequency is removed
+        this.disposers.push(
+            reaction(
+                () => ({frame: this.effectiveFrame, coordinate: this.effectiveFrame?.spectralCoordinate}),
+                (current, previous) => {
+                    if (current.frame === previous.frame) {
+                        if (!this.isXAxisRestFrameSupported) {
+                            this.isXAxisRestFrameEnabled = false;
+                        }
+                        this.resetSpectralDisplayState();
+                    }
+                },
+                {equals: comparer.shallow}
             )
         );
 
