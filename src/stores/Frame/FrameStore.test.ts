@@ -772,6 +772,63 @@ describe("FrameStore", () => {
         });
     });
 
+    describe("spectral coordinates that need a rest frequency", () => {
+        const radioVelocity = "Radio velocity (km/s)";
+        const frequencyCoordinate = "Frequency (GHz)";
+        const makeFrame = (ctype: string, unit: string, restFreq?: number) => {
+            const frameInfo = MakeSpectralAxisFrameInfo({name: "CTYPE3", value: ctype}, {name: "CUNIT3", value: unit});
+            if (restFreq !== undefined) {
+                frameInfo.fileInfoExtended.headerEntries.push({name: "RESTFRQ", value: `${restFreq}`, numericValue: restFreq} as any);
+            }
+            return new FrameStore(frameInfo);
+        };
+        const enterRestFreq = (frame: FrameStore, value: number) => {
+            frame.restFreqStore.setCustomUnit(FrequencyUnit.GHZ);
+            frame.restFreqStore.setCustomVal(value);
+        };
+
+        test.each([
+            ["a frequency axis without RESTFRQ", "FREQ", "Hz", undefined, radioVelocity],
+            ["a frequency axis with RESTFRQ = 0", "FREQ", "Hz", 0, radioVelocity],
+            ["a velocity axis without RESTFRQ", "VRAD", "km/s", undefined, frequencyCoordinate]
+        ])("are offered for %s once the user enters a rest frequency", (_, ctype, unit, restFreq, coordinate) => {
+            const frame = makeFrame(ctype, unit, restFreq);
+            expect(frame.spectralCoordsSupported?.has(coordinate)).toBe(false);
+            expect(frame.setSpectralCoordinate(coordinate)).toBe(false);
+
+            enterRestFreq(frame, 115.27);
+
+            expect(frame.spectralCoordsSupported?.has(coordinate)).toBe(true);
+            expect(frame.setSpectralCoordinate(coordinate)).toBe(true);
+            expect(frame.spectralCoordinate).toBe(coordinate);
+        });
+
+        test("are offered from the start with a positive RESTFRQ", () => {
+            expect(makeFrame("FREQ", "Hz", 115.27e9).spectralCoordsSupported?.has(radioVelocity)).toBe(true);
+        });
+
+        test("are left when the rest frequency is removed", () => {
+            const frame = makeFrame("FREQ", "Hz", 115.27e9);
+            frame.setSpectralCoordinate(radioVelocity);
+            frame.setSpectralCoordinateSecondary(radioVelocity);
+
+            enterRestFreq(frame, 0);
+
+            expect(frame.spectralCoordsSupported?.has(radioVelocity)).toBe(false);
+            expect(frame.spectralCoordinate).toBe(frequencyCoordinate);
+            expect(frame.spectralCoordinateSecondary).toBe(frequencyCoordinate);
+        });
+
+        test("keep a coordinate that needs none when the rest frequency is removed", () => {
+            const frame = makeFrame("FREQ", "Hz", 115.27e9);
+            frame.setSpectralCoordinate("Vacuum wavelength (mm)");
+
+            enterRestFreq(frame, 0);
+
+            expect(frame.spectralCoordinate).toBe("Vacuum wavelength (mm)");
+        });
+    });
+
     describe("swapped spectral WCS updates", () => {
         beforeEach(() => {
             rs.clearAllMocks();
