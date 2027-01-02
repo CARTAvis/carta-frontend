@@ -69,6 +69,19 @@ describe("InMemoryRowSource", () => {
         expect(source.filterIndexMap).toEqual([1]);
     });
 
+    test.each([
+        [1, [0, 2]],
+        [0, [1]]
+    ])("filters a true/false column by %s", (value, expected) => {
+        const catalogControlHeader = new Map<string, ControlHeader>([["GOOD", {columnIndex: 0, dataIndex: 0, display: true, filter: "", columnWidth: null}]]);
+        const data = new Map<number, ProcessedColumnData>([[0, {dataType: CARTA.ColumnType.Bool, data: [true, false, true]}]]);
+        const source = new InMemoryRowSource(3, data, {catalogControlHeader, hasFilter: false});
+
+        source.applyFilters(filters("GOOD", {comparisonOperator: CARTA.ComparisonOperator.Equal, value}));
+
+        expect(source.filterIndexMap).toEqual(expected);
+    });
+
     test("filters text by what it contains", () => {
         const {source} = openSource();
 

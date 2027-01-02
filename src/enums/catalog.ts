@@ -1,7 +1,9 @@
 export enum CatalogType {
     VIZIER,
     SIMBAD,
-    FILE
+    FILE,
+    /** Made from columns in memory, such as by a snippet */
+    TABLE
 }
 
 export enum CatalogDatabase {

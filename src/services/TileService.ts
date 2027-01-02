@@ -1,7 +1,7 @@
 import {CARTA} from "carta-protobuf";
 import {LRUCache} from "mnemonist";
 import {action, computed, makeObservable, observable} from "mobx";
-import {Subject} from "rxjs";
+import {firstValueFrom, Subject, throwError, timeout} from "rxjs";
 
 import {type Point2D, TileCoordinate} from "models";
 import {BackendService, TileWebGLService} from "services";
@@ -23,6 +23,14 @@ export interface CompressedTile {
     compressionQuality: number | null | undefined;
 }
 
+/** The decompressed pixels of a tile. */
+export interface TilePixels {
+    coordinate: TileCoordinate;
+    width: number;
+    height: number;
+    data: Float32Array;
+}
+
 export interface TileStreamDetails {
     tileCount: number | undefined;
     fileId: number | null | undefined;
@@ -35,6 +43,8 @@ export const TEXTURE_SIZE = 4096;
 export const TILE_SIZE = 256;
 export const MAX_TEXTURES = 8;
 const SINGLE_TILE_DECOMPRESION_SYNC_ID = -1;
+/** How long to wait for the next tile */
+const READ_TIMEOUT_MS = 60_000;
 
 const MAX_TILE_WORKERS = 8;
 const MIN_TILE_WORKERS = 1;
@@ -81,6 +91,15 @@ export class TileService {
     private textureArray: Array<WebGLTexture | null>;
     private textureCoordinateQueue: Array<number | undefined>;
     private readonly workers: Worker[];
+    /** What to do with the pixels of each tile that is decompressed for {@link readTiles}, by the ID of the read. */
+    private readonly pendingReads = new Map<number, (data: Float32Array) => void>();
+    /** Emits when a tile arrives, and when requests are added or dropped. */
+    private readonly requestsChanged = new Subject<void>();
+    /**
+     * The files whose channel has changed, with the channels from before, until a tile shows that the backend has made
+     * the change. A tile of one of the earlier channels does not show that, because it can be from before the change.
+     */
+    private readonly changingFiles = new Map<number, Set<string>>();
     private compressionRequestCounter: number;
     private pendingSynchronisedTiles: Map<string, Set<number>>;
     private receivedSynchronisedTiles: Map<string, Map<number, Map<number, RasterTile>>>;
@@ -177,6 +196,10 @@ export class TileService {
             this.workers[i].onmessage = (event: MessageEvent) => {
                 if (event.data?.[0] === "ready") {
                     this.setWorkerReady(i);
+                } else if (event.data?.[0] === "decompress" && event.data[3] !== undefined) {
+                    // The worker passes the ID of a read back as it is. A read does not change the tiles on screen.
+                    this.pendingReads.get(event.data[3])?.(new Float32Array(event.data[1], 0, event.data[2].width * event.data[2].subsetHeight));
+                    this.pendingReads.delete(event.data[3]);
                 } else if (event.data?.[0] === "decompress") {
                     const buffer = event.data[1];
                     const eventArgs = event.data[2] as TileMessageArgs;
@@ -277,6 +300,9 @@ export class TileService {
             this.pendingSynchronisedTiles.set(key, new Set(tiles.map(tile => tile.encode())));
             this.receivedSynchronisedTiles.delete(key);
             this.clearRequestQueue(fileId);
+            if (areChannelsChanged) {
+                this.noteChannelChange(fileId);
+            }
             this.channelMap.set(fileId, {channel, stokes});
             this.clearCompressedCache(fileId);
         }
@@ -407,8 +433,20 @@ export class TileService {
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
 
+        this.noteChannelChange(fileId);
         this.channelMap.set(fileId, {channel, stokes});
+        this.clearRequestQueue(fileId);
         this.backendService.setChannels(fileId, channel, stokes, {});
+    }
+
+    /** Call it before the new channel is set. */
+    private noteChannelChange(fileId: number) {
+        const earlierChannels = this.changingFiles.get(fileId) ?? new Set();
+        const current = this.channelMap.get(fileId);
+        if (current) {
+            earlierChannels.add(`${fileId}_${current.stokes}_${current.channel}`);
+        }
+        this.changingFiles.set(fileId, earlierChannels);
     }
 
     clearGPUCache(fileId: number | null | undefined) {
@@ -489,6 +527,7 @@ export class TileService {
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
         this.channelMap.delete(fileId);
+        this.changingFiles.delete(fileId);
         // remove all entries from the map with fileId in the key
         this.completedChannels.forEach((isCompleted, key) => {
             if (isTileKeyForFile(key, fileId)) {
@@ -535,6 +574,7 @@ export class TileService {
         let remainingTiles = 0;
         this.pendingRequests.forEach(value => (remainingTiles += value.size));
         this.remainingTiles = remainingTiles;
+        this.requestsChanged.next();
     };
 
     private clearTile = (tile: RasterTile, _key: any) => {
@@ -622,6 +662,10 @@ export class TileService {
             this.channelMap.set(tileMessage.fileId, {channel: tileMessage.channel, stokes: tileMessage.stokes});
         }
 
+        if (tileMessage.tiles?.length && !this.changingFiles.get(tileMessage.fileId ?? NaN)?.has(key)) {
+            this.changingFiles.delete(tileMessage.fileId ?? NaN);
+        }
+
         for (const tile of tileMessage.tiles ?? []) {
             const encodedCoordinate = TileCoordinate.encode(tile.x ?? NaN, tile.y ?? NaN, tile.layer ?? NaN);
             const gpuCacheCoordinate = TileCoordinate.addFileIdAndChannel(encodedCoordinate, tileMessage?.fileId ?? NaN, tileMessage?.channel ?? NaN);
@@ -658,12 +702,6 @@ export class TileService {
         tileCoordinate: number,
         syncId?: number | null | undefined
     ) {
-        const compressedArray = tile.imageData;
-        const workerIndex = this.compressionRequestCounter % this.workers.length;
-        const nanEncodings32 = new Int32Array((tile.nanEncodings ?? new Uint8Array()).slice(0).buffer);
-        const compressedView = new Uint8Array(Math.max(compressedArray?.byteLength ?? NaN, (tile.width ?? NaN) * (tile.height ?? NaN) * 4));
-        compressedView.set(compressedArray ?? new Uint8Array());
-
         const key = `${fileId}_${stokes}_${channel}`;
         const pendingCompressionMap = this.pendingDecompressions.get(key);
         if (!pendingCompressionMap) {
@@ -675,23 +713,86 @@ export class TileService {
             pendingCompressionMap.get(syncId as number)?.set(tileCoordinate, true);
         }
 
+        this.postToWorker(tile, precision, {fileId, channel, stokes, tileCoordinate, syncId});
+    }
+
+    /** Sends a tile to a worker. The reply has `readId` when it is given, and otherwise puts the tile on screen. */
+    private postToWorker(tile: CARTA.TileData.$Properties, precision: number | null | undefined, plane: Pick<TileMessageArgs, "fileId" | "channel" | "stokes" | "tileCoordinate" | "syncId">, readId?: number) {
+        const compressedArray = tile.imageData;
+        const workerIndex = this.compressionRequestCounter % this.workers.length;
+        const nanEncodings32 = new Int32Array((tile.nanEncodings ?? new Uint8Array()).slice(0).buffer);
+        const compressedView = new Uint8Array(Math.max(compressedArray?.byteLength ?? NaN, (tile.width ?? NaN) * (tile.height ?? NaN) * 4));
+        compressedView.set(compressedArray ?? new Uint8Array());
+
         const eventArgs: TileMessageArgs = {
-            fileId,
-            channel,
-            stokes,
+            ...plane,
             width: tile.width,
             subsetHeight: tile.height,
             subsetLength: compressedArray?.byteLength ?? NaN,
             compression: precision,
             nanEncodings: nanEncodings32,
-            tileCoordinate,
             layer: tile.layer,
-            requestId: this.compressionRequestCounter,
-            syncId
+            requestId: this.compressionRequestCounter
         };
 
-        this.workers[workerIndex].postMessage(["decompress", compressedView.buffer, eventArgs], [compressedView.buffer, nanEncodings32.buffer]);
+        this.workers[workerIndex].postMessage(["decompress", compressedView.buffer, eventArgs, readId], [compressedView.buffer, nanEncodings32.buffer]);
         this.compressionRequestCounter++;
+    }
+
+    /**
+     * Reads the pixels of tiles, without changing what is on screen. Requests the tiles that are not in the cache of
+     * compressed tiles, and waits for them. Blank pixels are -FLT_MAX.
+     *
+     * @param channel - the channel that the image shows. The backend only sends tiles of that channel.
+     * @throws an error when the image changes to another channel or polarization, an animation starts, or the image is
+     *         closed before all tiles have arrived.
+     */
+    async readTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, compressionQuality: number): Promise<TilePixels[]> {
+        const compressedTiles = await this.loadCompressedTiles(tiles, fileId, channel, stokes, compressionQuality);
+        return Promise.all(
+            compressedTiles.map(async ({tile, compressionQuality: precision}, i) => {
+                const readId = this.compressionRequestCounter;
+                const data = await new Promise<Float32Array>(resolve => {
+                    this.pendingReads.set(readId, resolve);
+                    this.postToWorker(tile, precision, {fileId, channel, stokes, tileCoordinate: tiles[i].encode()}, readId);
+                });
+                return {coordinate: tiles[i], width: tile.width ?? 0, height: tile.height ?? 0, data};
+            })
+        );
+    }
+
+    private async loadCompressedTiles(tiles: TileCoordinate[], fileId: number, channel: number, stokes: number, compressionQuality: number): Promise<CompressedTile[]> {
+        const key = `${fileId}_${stokes}_${channel}`;
+        // Keep the tiles here, because the cache can drop them while others are on their way
+        const loadedTiles = new Map<number, CompressedTile>();
+        for (let isFirst = true; ; isFirst = false) {
+            const current = this.channelMap.get(fileId);
+            if (this.isAnimationEnabled || (current && (current.channel !== channel || current.stokes !== stokes))) {
+                throw new Error("The image changed to another channel or polarization, or an animation started, before its pixels were loaded");
+            }
+            for (const tile of tiles) {
+                const compressedTile = this.getCompressedCache(fileId).peek(TileCoordinate.addFileIdAndChannel(tile.encode(), fileId, channel));
+                if (compressedTile) {
+                    loadedTiles.set(tile.encode(), compressedTile);
+                }
+            }
+            const missingTiles = tiles.filter(tile => !loadedTiles.has(tile.encode()));
+            if (!missingTiles.length) {
+                return tiles.map(tile => loadedTiles.get(tile.encode()) as CompressedTile);
+            }
+            const droppedTiles = missingTiles.filter(tile => !this.pendingRequests.get(key)?.has(tile.encode()));
+            if (droppedTiles.length && !isFirst) {
+                throw new Error("The request for the pixels was cancelled");
+            } else if (droppedTiles.length && this.changingFiles.has(fileId)) {
+                // The backend can answer a request for tiles before an earlier change of the channel. So send them with the
+                // channel, together with those still on their way, because it only keeps the last change.
+                this.getRequiredRequestTiles(droppedTiles, fileId, channel, stokes);
+                this.backendService.setChannels(fileId, channel, stokes, {fileId, compressionQuality, compressionType: CARTA.CompressionType.ZFP, tiles: [...(this.pendingRequests.get(key)?.keys() ?? [])]});
+            } else if (droppedTiles.length) {
+                this.requestTiles(droppedTiles, fileId, channel, stokes, droppedTiles[0], compressionQuality);
+            }
+            await firstValueFrom(this.requestsChanged.pipe(timeout({first: READ_TIMEOUT_MS, with: () => throwError(() => new Error("The pixels did not arrive in time"))})));
+        }
     }
 
     private updateStream(

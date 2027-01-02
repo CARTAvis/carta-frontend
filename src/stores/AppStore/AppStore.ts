@@ -15,6 +15,7 @@ import {AppToaster, ErrorToast, SuccessToast, WarningToast} from "components/Sha
 import {
     AnimationMode,
     BrowserMode,
+    CatalogSystemType,
     CatalogType,
     ConnectionStatus,
     DialogId,
@@ -61,6 +62,7 @@ import {ApiService, BackendService, ScriptingService, type StreamedMessage, Tele
 import {
     AlertStore,
     AnimatorStore,
+    CatalogOnlineQueryProfileStore,
     CatalogOnlineQueryStore,
     CatalogProfileStore,
     CatalogStore,
@@ -90,6 +92,7 @@ import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStor
 import {type HookEvent, HookStore} from "stores/Hook/HookStore";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
+import {RegionDataRequests} from "stores/RegionData/RegionDataRequests";
 import {AUTO_HISTOGRAM_CONFIG_KEY, getHistogramConfigKey, HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
 import {CHECK_WINDOW_SIZE_PARAM} from "stores/Workspace/WorkspaceFieldOfView";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -97,6 +100,7 @@ import {type WorkspaceRecoveryStore} from "stores/Workspace/WorkspaceRecoverySto
 import {type WorkspaceLeftOutItems, type WorkspaceRepointedSources, WorkspaceRestorer, type WorkspaceSourceChanges} from "stores/Workspace/WorkspaceRestorer";
 import {WorkspaceSnapshotter} from "stores/Workspace/WorkspaceSnapshotter";
 import {
+    type CatalogTableColumn,
     Distinct,
     downloadBlob,
     exportScreenshot,
@@ -104,10 +108,12 @@ import {
     getExportFileName,
     getPasteRegionOffset,
     GetRequiredTiles,
+    GetTileCompressionQuality,
     mapToObject,
     markAsScriptingMap,
     offsetPointsToAvoidCollision,
     parseSnippetParameters,
+    processCatalogTable,
     ProtobufProcessing,
     type RegionClipboardData,
     type RegionClipboardItem,
@@ -1582,6 +1588,50 @@ export class AppStore {
     }
 
     /**
+     * Opens a catalog from columns in memory, such as a list of sources that a snippet has found. Workspaces do not save it.
+     *
+     * @param name - the name of the catalog.
+     * @param columns - the columns, which must all have the same length.
+     * @param options - `frame` is the image to show it on, by default the active one. With `x` and `y`, the names of the
+     *                  columns with the positions, the sources are drawn on the image. `system` is the coordinate system of the
+     *                  positions, by default image pixels with the centre of the first pixel at 0. World coordinates are in
+     *                  degrees unless the columns have other units.
+     * @returns the file ID of the catalog, for `catalogStore`. It is undefined when the image was closed.
+     */
+    addCatalog = async (name: string, columns: CatalogTableColumn[], options: {frame?: FrameStore; x?: string; y?: string; system?: CatalogSystemType} = {}): Promise<number | undefined> => {
+        const {frame = this.activeFrame, x, y, system = CatalogSystemType.Pixel0} = options;
+        if (!frame) {
+            throw new Error("No image file");
+        }
+        const dataSize = columns[0]?.data.length;
+        if (!dataSize || columns.some(column => column.data.length !== dataSize)) {
+            throw new Error("The columns must have the same number of rows, and at least one");
+        }
+        const missingColumn = [x, y].find(column => column !== undefined && !columns.some(c => c.name === column));
+        if (missingColumn !== undefined || (x === undefined) !== (y === undefined)) {
+            throw new Error(missingColumn === undefined ? "Give both x and y, or neither" : `There is no column ${missingColumn}`);
+        }
+        const fileId = await this.catalogStore.open(frame, async catalogFileId => {
+            const {headers, dataMap} = processCatalogTable(columns);
+            const info: CatalogInfo = {fileId: catalogFileId, directory: "", fileInfo: {name, type: CARTA.CatalogFileType.VOTable}, dataSize};
+            const catalog = new CatalogOnlineQueryProfileStore(info, headers, dataMap, CatalogType.TABLE);
+            catalog.setCatalogCoordinateSystem(system);
+            return catalog;
+        });
+        if (fileId === undefined) {
+            return undefined;
+        }
+        if (x !== undefined && y !== undefined) {
+            const displayStore = this.catalogStore.getOrCreateCatalogDisplayStore(fileId);
+            displayStore.setxAxis(x);
+            displayStore.setyAxis(y);
+            this.catalogStore.plotImageOverlay(fileId);
+        }
+        this.hooks.trigger("catalogLoaded", {catalogId: fileId});
+        return fileId;
+    };
+
+    /**
      * Reorders images in the image list.
      * @param oldIndex - The first index of the images to move.
      * @param newIndex - The index to move the image to.
@@ -2367,13 +2417,19 @@ export class AppStore {
                 this.tileService.updateChannelMapActiveChannel(frame.frameInfo.fileId, frame.channel, frame.stokes);
             } else if (this.imageViewConfigStore.visibleFrames.includes(frame)) {
                 const [tiles, midPointTileCoords] = frame.requiredTiles;
-                // If BUNIT = km/s, adopted compressionQuality is set to 32 regardless the preferences setup
-                const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-                const compressionQuality = frame.headerUnit && bunitVariant.includes(frame.headerUnit) ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
+                const compressionQuality = GetTileCompressionQuality(frame.headerUnit, this.preferenceStore.imageCompressionQuality);
                 this.tileService.requestTiles(tiles, frame.frameInfo.fileId, frame.channel, frame.stokes, midPointTileCoords, compressionQuality, true);
             } else {
                 this.tileService.updateHiddenFileChannels(frame.frameInfo.fileId, frame.channel, frame.stokes);
             }
+        }
+    };
+
+    /** Sends the channel of an image that is neither on screen nor matched to one that is. The others are updated when they change. */
+    updateChannelOfHiddenFrame = (frame: FrameStore) => {
+        const isUpdatedOnChange = this.imageViewConfigStore.visibleFrames.some(visibleFrame => visibleFrame === frame || visibleFrame.spectralSiblings.includes(frame));
+        if (!isUpdatedOnChange && (frame.requiredChannel !== frame.channel || frame.requiredStokes !== frame.stokes)) {
+            this.updateChannels([{frame, channel: frame.requiredChannel, stokes: frame.requiredStokes}]);
         }
     };
 
@@ -2422,9 +2478,7 @@ export class AppStore {
                 this.preferenceStore.animationCompressionQuality
             );
         } else if (!this.channelMapStore.isChannelMapEnabled) {
-            // If BUNIT = km/s, adopted compressionQuality is set to 32 regardless the preferences setup
-            const bunitVariant = ["km/s", "km s-1", "km s^-1", "km.s-1"];
-            const compressionQuality = bunitVariant.includes(headerUnit) ? Math.max(this.preferenceStore.imageCompressionQuality, 32) : this.preferenceStore.imageCompressionQuality;
+            const compressionQuality = GetTileCompressionQuality(headerUnit, this.preferenceStore.imageCompressionQuality);
             this.tileService.requestTiles(tiles, fileId, channel, stokes, focusPoint, compressionQuality);
         }
     };
@@ -2485,6 +2539,8 @@ export class AppStore {
         window["carta"] = this;
         window["utils"] = Utils;
         window["enums"] = Enums;
+        window["CARTA"] = CARTA;
+        window["AST"] = AST;
 
         // Assign service instances
         this.backendService = BackendService.Instance;
@@ -2908,6 +2964,11 @@ export class AppStore {
                 profileStore = new SpatialProfileStore(spatialProfileData.fileId ?? -1, spatialProfileData.regionId ?? -1);
                 this.spatialProfiles.set(key, profileStore);
             }
+            // A spectral profile of the last pixel can arrive after the cursor moved, but not after the values of the new pixel. Some backends still send it later for HDF5 images
+            const hasCursorMoved = spatialProfileData.regionId === CURSOR_REGION_ID && profileStore.x !== undefined && (profileStore.x !== spatialProfileData.x || profileStore.y !== spatialProfileData.y);
+            if (hasCursorMoved) {
+                this.resetCursorRegionSpectralProfileProgress(spatialProfileData.fileId ?? -1);
+            }
             profileStore.updateFromStream(spatialProfileData);
 
             // The backend sends a cursor value for each polarization that a spatial profiler shows. Use
@@ -3227,6 +3288,8 @@ export class AppStore {
             // A matched image keeps its hidden regions. Its visible regions resume on the reference.
             const regions = new Map<string, CARTA.RegionInfo.$Properties>();
             for (const region of frame.frameRegionSet.regions) {
+                // The answer to a change from before the connection was lost never comes, and the backend gets the region here
+                region.lastUpdate = undefined;
                 if (frame.spatialReference && region.regionId <= RegionIdType.CURSOR) {
                     continue;
                 }
@@ -4552,6 +4615,22 @@ export class AppStore {
 
     // region requirements calculations
 
+    /** Requests for statistics and spectral profiles that do not need a widget. */
+    readonly regionDataRequests = new RegionDataRequests({
+        isOpen: frame => this.frames.includes(frame),
+        updateChannel: this.updateChannelOfHiddenFrame,
+        updateStatsRequirements: (fileId, repeatedRegionId) => {
+            if (repeatedRegionId !== undefined) {
+                this.statsRequirements?.get(fileId)?.delete(repeatedRegionId);
+            }
+            this.recalculateStatsRequirements();
+        },
+        updateSpectralRequirements: () => this.recalculateSpectralRequirements(),
+        spectralRequirementsOf: (fileId, regionId) => this.spectralRequirements?.get(fileId)?.get(regionId),
+        spectralProfilesOf: (fileId, regionId) => this.spectralProfiles.get(fileId)?.get(regionId),
+        cursorPixelOf: fileId => this.spatialProfiles.get(`${fileId}-${CURSOR_REGION_ID}`)
+    });
+
     private initRequirements = () => {
         this.spectralRequirements = new Map<number, Map<number, CARTA.SetSpectralRequirements>>();
         this.spatialRequirements = new Map<number, Map<number, CARTA.SetSpatialRequirements>>();
@@ -4577,6 +4656,7 @@ export class AppStore {
         }
 
         const updatedRequirements = StatsWidgetStore.calculateRequirementsMap(this.widgetsStore.statsWidgets);
+        this.regionDataRequests.addStatsRequirements(updatedRequirements);
         const diffList = StatsWidgetStore.diffStatsRequirements(this.statsRequirements, updatedRequirements);
         this.statsRequirements = updatedRequirements;
 
@@ -4667,6 +4747,7 @@ export class AppStore {
         if (this.widgetsStore.stokesAnalysisWidgets.size > 0) {
             StokesAnalysisWidgetStore.addToRequirementsMap(updatedRequirements, this.widgetsStore.stokesAnalysisWidgets);
         }
+        this.regionDataRequests.addSpectralRequirements(updatedRequirements);
         const diffList = SpectralProfileWidgetStore.diffSpectralRequirements(this.spectralRequirements, updatedRequirements);
         this.spectralRequirements = updatedRequirements;
 

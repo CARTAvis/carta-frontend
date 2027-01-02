@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
-import {configure, observable, reaction, runInAction} from "mobx";
+import {configure, observable, ObservableMap, reaction, runInAction} from "mobx";
 
 import {AppToaster} from "components/Shared";
 import {CatalogOverlay, CatalogSystemType, CatalogType, ImageType, SystemType, WorkspaceItemKind} from "enums";
@@ -8,6 +8,7 @@ import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
+import {SpectralProfileStore} from "stores/SpectralProfileStore/SpectralProfileStore";
 import {LayerListWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
@@ -472,6 +473,31 @@ describe("AppStore.handleSpatialProfileStream", () => {
 
         expect(frame.setCursorValue.mock.calls).toEqual([[{x: 1, y: 2}, 3, 1.25]]);
         runInAction(() => imageList.clear());
+    });
+
+    test("a spectral profile that came after the cursor moved does not count for the new pixel", () => {
+        rs.restoreAllMocks();
+        const appStore = AppStore.Instance;
+        const frame = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: 7}, requiredStokes: 0, setCursorValue: rs.fn()});
+        const {imageList} = appStore.imageViewConfigStore as any;
+        runInAction(() => imageList.replace([{type: ImageType.FRAME, store: frame}]));
+        const moveTo = (x: number) => appStore.handleSpatialProfileStream({fileId: 7, regionId: 0, x, y: 2, channel: 0, stokes: 0, value: 1});
+        const profileStore = new SpectralProfileStore(7, 0);
+        runInAction(() => appStore.spectralProfiles.set(7, new ObservableMap([[0, profileStore]])));
+        const getProgress = () => profileStore.getProfile("z", CARTA.StatsType.Sum)?.progress;
+
+        moveTo(1);
+        profileStore.setProfile({coordinate: "z", statsType: CARTA.StatsType.Sum, values: new Float32Array(1), progress: 1});
+        // The backend sends the values again when the channel changes, without a spectral profile
+        moveTo(1);
+        expect(getProgress()).toBe(1);
+        moveTo(2);
+        expect(getProgress()).toBe(0);
+
+        runInAction(() => {
+            appStore.spectralProfiles.delete(7);
+            imageList.clear();
+        });
     });
 });
 
@@ -1573,6 +1599,12 @@ describe("AppStore.resumeSession", () => {
         const resumeSession = await resume([reference, matched], Promise.resolve());
 
         expect(resumeSession.mock.calls[0][0].images?.map(image => Object.keys(image.regions ?? {}))).toEqual([["1"], ["2"]]);
+    });
+
+    test("does not wait any more for the answer to a region change from before the connection was lost", async () => {
+        const region = {regionId: 1, regionType: CARTA.RegionType.RECTANGLE, controlPoints: [], rotation: 0, lastUpdate: new Promise(() => {})};
+        await resume([createFrame(0, {frameRegionSet: {regions: [region]}})], Promise.resolve());
+        expect(region.lastUpdate).toBeUndefined();
     });
 
     test("names the image without a vector overlay, so that the overlay of file 0 stays", async () => {

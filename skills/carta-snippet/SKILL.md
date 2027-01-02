@@ -10,6 +10,8 @@ A snippet is the body of an async JavaScript function that runs in the CARTA pag
 - `app` (also `carta`): the whole application state and its actions
 - `enums`: the enums of the frontend
 - `utils`: the utility functions and constants of the frontend, from `src/utilities/`
+- `CARTA`: the messages and enums of the protocol, such as `CARTA.RegionType`
+- `AST`: the WebAssembly module that CARTA uses for coordinates
 - `parameters`: arguments from the URL, `{}` when there are none
 
 There is no stable, documented API behind `app`. It is the frontend's own store, and it changes between versions. So look up each function before you use it, and don't write one from memory.
@@ -54,7 +56,7 @@ Read the version that the user runs. `app.frontendVersion` gives it in the brows
 | Messages in the log                                     | `src/stores/LogStore/LogStore.ts`                                  |
 | Constants, such as lists of colour maps                 | `src/utilities/`                                                   |
 
-`app.ui`, `app.hooks` and `parameters` are newer than 6.1.0-beta.1. If `src/stores/CustomUI` and `src/stores/Hook` are missing, that version doesn't have them.
+`app.ui`, `app.hooks` and `parameters` are newer than 6.1.0-beta.1. If `src/stores/CustomUI` and `src/stores/Hook` are missing, that version doesn't have them. The same goes for `CARTA`, `AST` and the functions under [Data](#data), if `src/stores/RegionData` is missing.
 
 ## Look around in a running CARTA
 
@@ -88,7 +90,7 @@ An enum with numbers also has the reverse entries, so `enums.FrameScaling[1]` is
 
 An enum can have values that an action ignores without an error, such as `CUSTOM` in `FrameScaling`. So for a list of choices, look for the list that CARTA itself uses: `utils.SUPPORTED_SCALING_TYPES` is a map from each scaling to its label, and `utils.COLOR_MAPS_ALL` has the names of the colour maps.
 
-`enums` doesn't have the enums of the protocol, written `CARTA.X` in the source, such as `CARTA.RegionType` and `CARTA.FileType`. Pass their numbers, with a comment that gives the name. They are in the [protocol documentation](https://carta-protobuf.readthedocs.io/en/latest/enums.html).
+`enums` doesn't have the enums of the protocol. Those are under `CARTA`, as in the source: `CARTA.RegionType.RECTANGLE`. They are in the [protocol documentation](https://carta-protobuf.readthedocs.io/en/latest/enums.html). In a version without `CARTA`, pass their numbers, with a comment that gives the name.
 
 ## Images and regions
 
@@ -101,9 +103,8 @@ if (!frame) {
 frame.setChannel(1);
 await app.waitForImageData(); // Until the image has been drawn
 
-const RECTANGLE = 3; // CARTA.RegionType.RECTANGLE
 const region = await frame.regionSet.addRegionAsync(
-    RECTANGLE,
+    CARTA.RegionType.RECTANGLE,
     [
         {x: 20, y: 20},
         {x: 10, y: 6}
@@ -122,6 +123,19 @@ region.setColor("#ff0000");
 - `regionSet.regions` includes the cursor, with `regionId` 0. Remove a region with `app.deleteRegion(region)`.
 - `frame.channel` is the channel on screen, and `frame.requiredChannel` is the one that was asked for last.
 - Call the actions (`setChannel`), and don't assign to properties (`frame.channel = 1`). An assignment doesn't request the data from the backend.
+
+## Data
+
+These functions give data to a snippet without an open widget:
+
+- `await frame.getPixels({xMin, xMax, yMin, yMax, mip})` gives the pixels on the current channel, averaged over `mip` by `mip` pixels. What you leave out comes from the current view. The first pixel is at `x`, `y` in the image, and each next one is `mip` further.
+- `await frame.getRegionStats(regionId)` gives the statistics of a region by name, such as `Mean`, and those of the whole image without an ID.
+- `await frame.getSpectralProfile(regionId, CARTA.StatsType.Mean)` gives one value for each channel. `frame.channelValues` has their spectral coordinates.
+- `await app.addCatalog(name, columns, {x, y, system})` opens a catalog from arrays, and draws it on the image.
+
+They throw an error when the image or the region is closed before the data arrives, and `getPixels` also when the channel changes. `getSpectralProfile(0)` gives the profile of the pixel that the cursor is on when you call it. It throws an error when the cursor is outside the image, or when CARTA moves on to another pixel before the profile arrives. The pixels come from the compressed tiles that CARTA shows, so they are good for finding and fitting sources. Use `getRegionStats` for exact values.
+
+`utils.traceContours(data, width, height, level)` gives the outlines of the areas above a level, and `utils.simplifyPolygon` leaves out the points that an outline doesn't need. They count positions from the centre of the first pixel, as `getPixels` does.
 
 ## Widgets, dialogs and forms
 
@@ -211,7 +225,7 @@ app.hooks.delete("log-value");
 - `fileLoaded` passes the new `frame`. It also runs for images that CARTA makes, such as moment maps, and for those of a workspace, which sets its saved settings afterwards (`app.isLoadingWorkspace`).
 - Use `debounce` or `throttle`, in milliseconds, for events that fire often: the cursor, pan, zoom, regions, animation and statistics. Both drop events, so leave them out when you need every value.
 - A handler that changes what its own event reports calls itself again. Compare with the current value first.
-- Some data is only requested while something shows it. `statsUpdated` and `spectralProfileUpdated` need an open widget that uses them.
+- Some data is only requested while something shows it. `statsUpdated` and `spectralProfileUpdated` need an open widget that uses them, or a call of `frame.getRegionStats` or `frame.getSpectralProfile` for each new value.
 
 ## Run, save and share
 

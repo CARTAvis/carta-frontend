@@ -70,6 +70,8 @@ export class RegionStore {
     @observable.shallow controlPoints: Point2D[] = [];
     @observable rotation: number = 0;
     @observable isEditing: boolean = false;
+    /** Settles when the backend has answered the last change of the region. */
+    lastUpdate: Promise<unknown> | undefined;
     @observable isCreating: boolean = false;
     @observable isLocked: boolean = false;
     @observable opacity: RegionOpacity = RegionOpacity.Visible;
@@ -975,7 +977,12 @@ export class RegionStore {
             } else {
                 try {
                     AppStore.Instance.resetRegionSpectralProfileProgress(this.regionId);
-                    await this.backendService.setRegion(this.fileId, this.regionId, this, isRequestingPreview);
+                    const update = this.backendService.setRegion(this.fileId, this.regionId, this, isRequestingPreview);
+                    // The backend does not acknowledge a preview
+                    if (!isRequestingPreview) {
+                        this.lastUpdate = update;
+                    }
+                    await update;
                     console.log("Region updated");
                     if (!isRequestingPreview) {
                         HookStore.Instance.trigger("regionChanged", {fileId: this.fileId, region: this});
