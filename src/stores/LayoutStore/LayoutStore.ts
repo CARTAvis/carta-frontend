@@ -6,6 +6,7 @@ import {LayoutDialogMode, PreferenceKeys} from "enums";
 import {LayoutConfig, type LayoutPersistence, PresetLayout, UserDataWriteError} from "models";
 import {ApiService} from "services";
 import {AlertStore, AppStore} from "stores";
+import {HookStore} from "stores/Hook/HookStore";
 
 const MAX_LAYOUT = 10;
 
@@ -187,6 +188,7 @@ export class LayoutStore {
 
         appStore.widgetsStore.updateImageWidgetTitle();
         this.currentLayoutName = layoutName;
+        HookStore.Instance.trigger("layoutChanged", {name: layoutName});
 
         return true;
     };

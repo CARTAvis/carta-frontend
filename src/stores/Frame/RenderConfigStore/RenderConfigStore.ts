@@ -1,9 +1,9 @@
 import {type CARTA} from "carta-protobuf";
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, comparer, computed, makeObservable, observable, reaction} from "mobx";
 import type {ConfigurableStore, WorkspaceRenderConfig} from "models";
 
 import {FrameScaling, PreferenceKeys} from "enums";
-import {AppStore, type PreferenceStore} from "stores";
+import {AppStore, HookStore, type PreferenceStore} from "stores";
 import {type FrameStore} from "stores/Frame";
 import {clamp, COLOR_MAPS_ALL, COLOR_MAPS_MONO, COLOR_MAPS_SELECTED, getColorsForValues, getColorsFromHex, getPercentiles, isSupportedFrameScaling, sanitizeScalingParameter, scaleValueInverse, SUPPORTED_SCALING_TYPES} from "utilities";
 
@@ -84,6 +84,32 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
         this.customColormapHexEnd = preference.colormapHex;
         this.customColormapHexStart = preference.colormapHexStart;
         makeObservable(this);
+        this.triggerHooksOnChange();
+    }
+
+    /** Watch the values, because matched images and workspaces change them without the setters. */
+    private triggerHooksOnChange() {
+        const options = {equals: comparer.shallow};
+        reaction(
+            () => [this.scaleMinVal, this.scaleMaxVal],
+            ([min, max]) => HookStore.Instance.trigger("renderRangeChanged", {fileId: this.frame?.frameInfo?.fileId, range: {min, max}}),
+            options
+        );
+        reaction(
+            () => [this.colorMap, this.isInverted, this.customColormapHexStart, this.customColormapHexEnd],
+            () => HookStore.Instance.trigger("colorMapChanged", {fileId: this.frame?.frameInfo?.fileId, colorMap: this.colorMap, isInverted: this.isInverted}),
+            options
+        );
+        reaction(
+            () => [this.scaling, this.getScalingParameter(this.scaling)],
+            () => HookStore.Instance.trigger("scalingChanged", {fileId: this.frame?.frameInfo?.fileId, scaling: this.scaling, parameter: this.getScalingParameter(this.scaling)}),
+            options
+        );
+        reaction(
+            () => [this.bias, this.contrast],
+            ([bias, contrast]) => HookStore.Instance.trigger("biasContrastChanged", {fileId: this.frame?.frameInfo?.fileId, bias, contrast}),
+            options
+        );
     }
 
     public static isScalingValid(scaling: FrameScaling): boolean {
@@ -353,7 +379,6 @@ export class RenderConfigStore implements ConfigurableStore<WorkspaceRenderConfi
     @action setCustomScale = (minVal: number, maxVal: number) => {
         this.scaleMin[this.stokesIndex] = minVal;
         this.scaleMax[this.stokesIndex] = maxVal;
-
         this.selectedPercentile[this.stokesIndex] = -1;
         this.updateSiblings();
     };

@@ -5,6 +5,7 @@ import {AnimationMode, NumericInputType, PlayMode} from "enums";
 import {type FrameView, getNextPlaybackState, type PlaybackDirection, type Point2D} from "models";
 import {AppStore, PreferenceStore, TimeSeriesStore} from "stores";
 import {type FrameStore} from "stores/Frame";
+import {HookStore} from "stores/Hook/HookStore";
 import {clamp, GetRequiredTiles, getTransformedChannelList, mapToObject} from "utilities";
 
 type AnimationFrames = {
@@ -132,6 +133,7 @@ export class AnimatorStore {
             }
             this.animationDirection = 1;
             this.isAnimationActive = true;
+            HookStore.Instance.trigger("animationStarted", {});
             this.animate();
             this.animateHandle = setInterval(this.animate, this.frameInterval);
             return;
@@ -201,6 +203,7 @@ export class AnimatorStore {
                 return;
             }
             appStore.tileService.setAnimationEnabled(true);
+            HookStore.Instance.trigger("animationStarted", {});
             console.log("Animation started successfully");
         } catch (err) {
             console.error(err);
@@ -260,6 +263,7 @@ export class AnimatorStore {
             });
             appStore.updateChannels(updates);
         }
+        HookStore.Instance.trigger("animationStopped", {});
     };
 
     @action animate = () => {

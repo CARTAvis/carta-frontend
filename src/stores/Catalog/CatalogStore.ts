@@ -1,12 +1,12 @@
 import * as AST from "ast_wrapper";
 import type {CARTA} from "carta-protobuf";
 import {isEqual} from "lodash";
-import {action, computed, makeObservable, observable} from "mobx";
+import {action, comparer, computed, makeObservable, observable, reaction} from "mobx";
 
 import {CatalogOverlay, CatalogPlotType, CatalogSystemType, WorkspaceItemKind} from "enums";
 import {type WorkspaceCatalogImageOverlay, type WorkspaceCatalogSelection} from "models";
 import {CatalogWebGLService, type StreamedMessage} from "services";
-import {AppStore, CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type CatalogProfileStore, WidgetsStore} from "stores";
+import {AppStore, CatalogDisplayStore, type CatalogOnlineQueryProfileStore, type CatalogProfileStore, HookStore, WidgetsStore} from "stores";
 import {CatalogWidgetBindingStore} from "stores/Catalog/CatalogWidgetBindingStore";
 import {type FrameStore} from "stores/Frame";
 import {WorkspaceIdRegistry} from "stores/Workspace/WorkspaceIdRegistry";
@@ -66,6 +66,8 @@ export class CatalogStore {
     @observable catalogProfileStores: Map<number, CatalogProfileStore | CatalogOnlineQueryProfileStore> = new Map();
     // Catalog display state is scoped to the catalog, not to an overlay widget.
     @observable catalogDisplayStores: Map<number, CatalogDisplayStore> = new Map();
+    /** Catalogs with a new filter or order whose rows have not come yet. */
+    private readonly pendingFilterChanges = new Set<number>();
     private static readonly CatalogRestoreTimeout = 30_000;
     /**
      * The catalog requests whose rows are still arriving, keyed by catalog file ID.
@@ -81,6 +83,7 @@ export class CatalogStore {
         supersededMessage: "The catalog restore was superseded",
         onFailure: catalogFileId => {
             this.catalogProfileStores.get(catalogFileId)?.rows.abandon();
+            this.pendingFilterChanges.delete(catalogFileId);
         }
     });
 
@@ -157,6 +160,7 @@ export class CatalogStore {
             profileStore.updateTableStatus(false);
             this.sendFilterRequest(catalogFileId, request);
         }
+        this.noteFilterChanged(catalogFileId, !request);
     }
 
     /** Ask again for the rows the table shows, with the columns it now shows. Keep the rows. Keep the overlay when the rows held can still place it. */
@@ -167,6 +171,7 @@ export class CatalogStore {
             return;
         }
         const filters = profileStore.getTableFilters();
+        const previousConfigs = profileStore.rows.activeQuery.filters.configs;
         const overlayAxes = {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis};
         const request = profileStore.rows.fetchColumns(filters, overlayAxes, profileStore.columnIndices);
         if (!request) {
@@ -174,10 +179,11 @@ export class CatalogStore {
             // as for a file catalog. So filter the rows again when the shown columns change the
             // applied filters. A filter that the user has not applied yet stays out.
             const applied = profileStore.getAppliedFilters();
-            if (!isEqual(applied.configs, profileStore.rows.activeQuery.filters.configs)) {
+            if (!isEqual(applied.configs, previousConfigs)) {
                 this.clearSelectedRows(profileStore, displayStore);
                 this.removeImageOverlay(catalogFileId);
                 profileStore.rows.applyFilters(applied, overlayAxes, profileStore.columnIndices);
+                this.noteFilterChanged(catalogFileId, true);
             }
             return;
         }
@@ -187,6 +193,9 @@ export class CatalogStore {
         }
         profileStore.updateTableStatus(false);
         this.sendFilterRequest(catalogFileId, request);
+        if (!isEqual(profileStore.rows.activeQuery.filters.configs, previousConfigs)) {
+            this.noteFilterChanged(catalogFileId, false);
+        }
     }
 
     /** Sort the table again after the user changes the sort order. A file catalog asks the backend for its rows again. An online catalog sorts the rows it holds. */
@@ -201,6 +210,7 @@ export class CatalogStore {
         if (request) {
             this.sendFilterRequest(catalogFileId, request);
         }
+        this.noteFilterChanged(catalogFileId, !request);
     }
 
     /**
@@ -245,6 +255,16 @@ export class CatalogStore {
             this.sendFilterRequest(catalogFileId, request);
         }
         displayStore.resetMaps();
+        this.noteFilterChanged(catalogFileId, !request);
+    }
+
+    /** Tell the hooks about a new filter or order once its rows are here. */
+    private noteFilterChanged(catalogFileId: number, areRowsReady: boolean): void {
+        if (areRowsReady) {
+            HookStore.Instance.trigger("catalogFilterChanged", {catalogId: catalogFileId});
+        } else {
+            this.pendingFilterChanges.add(catalogFileId);
+        }
     }
 
     /** Accept only the current stream, then update its rows and finish its request. */
@@ -310,6 +330,9 @@ export class CatalogStore {
         }
         if (progress === 1) {
             this.catalogRequests.complete(catalogFileId, requestId);
+            if (this.pendingFilterChanges.delete(catalogFileId)) {
+                this.noteFilterChanged(catalogFileId, true);
+            }
         }
     };
 
@@ -367,6 +390,11 @@ export class CatalogStore {
         this.addCatalog(fileId, profileStore.catalogInfo.dataSize);
         this.getOrCreateCatalogDisplayStore(fileId);
         this.catalogProfileStores.set(fileId, profileStore);
+        reaction(
+            () => profileStore.selectedPointIndices.slice(),
+            selectedIndices => HookStore.Instance.trigger("catalogSelectionChanged", {catalogId: fileId, selectedIndices}),
+            {equals: comparer.shallow}
+        );
         this.widgetBindings.validateColumns(fileId);
         this.widgetBindings.catalogOpened(fileId, isFirstOnImage);
     }
@@ -506,6 +534,8 @@ export class CatalogStore {
         CatalogWebGLService.Instance.clearTexture(fileId);
         this.catalogImageIds.delete(fileId);
         this.catalogProfileStores.delete(fileId);
+        this.pendingFilterChanges.delete(fileId);
+        HookStore.Instance.trigger("catalogClosed", {catalogId: fileId});
         return true;
     }
 
@@ -782,7 +812,13 @@ export class CatalogStore {
     @action getOrCreateCatalogDisplayStore(fileId: number): CatalogDisplayStore {
         let displayStore = this.catalogDisplayStores.get(fileId);
         if (!displayStore) {
-            displayStore = new CatalogDisplayStore(fileId);
+            const newStore = new CatalogDisplayStore(fileId);
+            displayStore = newStore;
+            reaction(
+                () => ({isShown: newStore.hasPlottedImageOverlay, xAxis: newStore.plottedImageOverlayXAxis, yAxis: newStore.plottedImageOverlayYAxis, system: newStore.plottedImageOverlaySystem}),
+                overlay => HookStore.Instance.trigger("catalogOverlayChanged", {catalogId: fileId, ...overlay}),
+                {equals: comparer.shallow}
+            );
             this.catalogDisplayStores.set(fileId, displayStore);
         }
         return displayStore;

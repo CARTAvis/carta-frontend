@@ -13,6 +13,11 @@ rs.mock("stores", () => ({
             resetRegionSpectralProfileProgress: rs.fn()
         }
     },
+    HookStore: {
+        Instance: {
+            trigger: rs.fn()
+        }
+    },
     PreferenceStore: {
         Instance: {
             lowBandwidthMode: false
@@ -29,9 +34,10 @@ rs.mock("models", () => ({
     isValidWcsPoint: rs.fn(() => true)
 }));
 
+import {HookStore} from "stores";
 import {MIN_EDITED_REGION_DIMENSION, SIMPLE_SHAPE_RIGHT_POINT_INDEX, SIMPLE_SHAPE_ROTATION_POINT_INDEX, SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX, SIMPLE_SHAPE_TOP_POINT_INDEX, SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX} from "utilities";
 
-import {CompassAnnotationStore, RulerAnnotationStore} from "../AnnotationStore";
+import {CompassAnnotationStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore} from "../AnnotationStore";
 
 import {CURSOR_REGION_ID, RegionStore} from "./RegionStore";
 
@@ -516,4 +522,39 @@ describe("annotations outside the sky", () => {
         }));
         restore.push(() => (AST.transformPointArrays as Mock).mockImplementation(original as any));
     }
+});
+
+describe("RegionStore style hook", () => {
+    const corners = [
+        {x: 5, y: 5},
+        {x: 2, y: 2}
+    ];
+
+    test.each([
+        ["fires for a region", 1, 2],
+        ["does not fire for a region that is still being drawn", -1, 0]
+    ])("%s", (_name, regionId, count) => {
+        const region = MakeRegion(CARTA.RegionType.RECTANGLE, corners, {regionId});
+        const trigger = HookStore.Instance.trigger as Mock;
+        trigger.mockClear();
+        region.setName("source");
+        region.setLocked(!region.isLocked);
+        expect(trigger.mock.calls.filter(([event]) => event === "regionStyleChanged")).toHaveLength(count);
+    });
+
+    test("fires for the styles that only an annotation has, and not when a compass is resized", () => {
+        const trigger = HookStore.Instance.trigger as Mock;
+        const getCount = (change: () => void) => {
+            trigger.mockClear();
+            change();
+            return trigger.mock.calls.filter(([event]) => event === "regionStyleChanged").length;
+        };
+        const text = new TextAnnotationStore(BACKEND_SERVICE as any, 1, MakeFrame(), corners, CARTA.RegionType.ANNTEXT, 1);
+        const point = new PointAnnotationStore(BACKEND_SERVICE as any, 1, MakeFrame(), [corners[0]], CARTA.RegionType.ANNPOINT, 1);
+        const compass = new CompassAnnotationStore(BACKEND_SERVICE as any, 1, MakeFrame(), corners, CARTA.RegionType.ANNCOMPASS, 1);
+        expect(getCount(() => text.setText("source"))).toBe(1);
+        expect(getCount(() => point.setPointShape(CARTA.PointAnnotationShape.CIRCLE))).toBe(1);
+        expect(getCount(() => compass.setLabel("north", true))).toBe(1);
+        expect(getCount(() => compass.setLength(50))).toBe(0);
+    });
 });

@@ -6,7 +6,7 @@ import {CARTA} from "carta-protobuf";
 import {type ChartConfiguration} from "chart.js";
 import * as _ from "lodash";
 import Long from "long";
-import {action, autorun, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
+import {action, autorun, comparer, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
 import * as Path from "path-browserify";
 import * as Semver from "semver";
 
@@ -87,6 +87,7 @@ import {
 } from "stores";
 import {CustomUIStore, toCustomUIHostId} from "stores/CustomUI/CustomUIStore";
 import {type CompassAnnotationStore, CURSOR_REGION_ID, type FrameInfo, FrameStore, type ImageGenerationRequest, type PointAnnotationStore, type RegionStore, type RulerAnnotationStore, type TextAnnotationStore} from "stores/Frame";
+import {type HookEvent, HookStore} from "stores/Hook/HookStore";
 import {ImageGenerationJobStore} from "stores/ImageGeneration/ImageGenerationJobStore";
 import {ImageRequestCancelledError, type ImageRequestOptions, momentProblemOf, pvProblemOf, regionShapeOf, requestPlaneOf} from "stores/ImageGeneration/ImageGenerationRequests";
 import {AUTO_HISTOGRAM_CONFIG_KEY, getHistogramConfigKey, HistogramWidgetStore, type PvGeneratorWidgetStore, SpatialProfileWidgetStore, SpectralProfileWidgetStore, StatsWidgetStore, StokesAnalysisWidgetStore} from "stores/Widgets";
@@ -301,6 +302,7 @@ export class AppStore {
     readonly imageFittingStore: ImageFittingStore;
     readonly channelMapStore: ChannelMapStore;
     readonly customUIStore: CustomUIStore;
+    readonly hooks: HookStore;
     /** Management of the virtual time-series axis. */
     readonly timeSeriesStore: TimeSeriesStore;
     /** Management of HiPS data queries. */
@@ -344,6 +346,7 @@ export class AppStore {
     @observable imageRatio: number = 1;
     @observable isExportingImage: boolean = false;
     @observable private isCanvasUpdated: boolean = false;
+    private renderedPlanes: string = "";
     /** The device pixel ratio of the screen. Unlike `pixelRatio`, it does not include the `imageRatio` of an image export. */
     @observable devicePixelRatio: number = devicePixelRatio;
 
@@ -935,6 +938,7 @@ export class AppStore {
             this.fileBrowserStore.saveStartingDirectory(newFrame.frameInfo.directory);
         }
 
+        this.hooks.trigger("fileLoaded", {frame: newFrame, fileId: newFrame.frameInfo.fileId, isAppend: this.frames.length > 1});
         return true;
     };
 
@@ -986,7 +990,8 @@ export class AppStore {
      * before the request goes out. If the user cancels the restore while the request is in flight,
      * `isLoadingWorkspace` is already false when the error arrives.
      */
-    private alertLoadError(message: string, isRestoring: boolean) {
+    private alertLoadError(task: "imageLoad" | "catalogLoad", message: string, isRestoring: boolean) {
+        this.triggerTaskFailed(task, undefined, message);
         if (!isRestoring) {
             this.alertStore.showAlert(message);
         }
@@ -1056,7 +1061,7 @@ export class AppStore {
             yield this.delay(10);
             return this.getFrame(ack.fileId);
         } catch (err) {
-            this.alertLoadError(`Error loading file: ${err}`, isRestoring);
+            this.alertLoadError("imageLoad", `Error loading file: ${err}`, isRestoring);
             this.endFileLoading();
             throw err;
         } finally {
@@ -1083,9 +1088,14 @@ export class AppStore {
                     throw new Error(ack.message || "the query returned no image");
                 }
                 AppToaster.show({icon: "warning-sign", message: `HiPS data query failed: ${ack.message}`, intent: "danger", timeout: 3000});
+                this.triggerTaskFailed("imageLoad", undefined, `HiPS data query failed: ${ack.message}`);
             }
-            if (ack.openFileAck && !this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
-                AppToaster.show({icon: "warning-sign", message: "HiPS data query failed: Load file failed.", intent: "danger", timeout: 3000});
+            if (ack.openFileAck) {
+                if (!this.addFrame(ack.openFileAck, "", false, "", true, true, false)) {
+                    AppToaster.show({icon: "warning-sign", message: "HiPS data query failed: Load file failed.", intent: "danger", timeout: 3000});
+                } else {
+                    this.hooks.trigger("remoteFileLoaded", {frame: this.activeFrame, fileId: ack.openFileAck?.fileId});
+                }
             }
             // The file ID 0 is a valid ID: it is the first image of the session.
             const fileId = ack.openFileAck?.fileId;
@@ -1104,7 +1114,7 @@ export class AppStore {
             // Look the image up again, in case it was closed in the meantime.
             return hipsImage ? (this.getFrame(hipsImage.frameInfo.fileId) ?? undefined) : undefined;
         } catch (err) {
-            this.alertLoadError(`HiPS data query failed: ${err}`, isRestoring);
+            this.alertLoadError("imageLoad", `HiPS data query failed: ${err}`, isRestoring);
             throw err;
         } finally {
             this.openingImageCount--;
@@ -1132,7 +1142,7 @@ export class AppStore {
             return ack.openFileAck?.fileId;
         } catch (err) {
             console.error(err);
-            this.alertLoadError(`Error loading files: ${err}`, isRestoring);
+            this.alertLoadError("imageLoad", `Error loading files: ${err}`, isRestoring);
             this.endFileLoading();
             throw err;
         } finally {
@@ -1207,6 +1217,7 @@ export class AppStore {
         try {
             const ack = yield this.backendService.saveFile(fileId, directory, filename, fileType, regionId, channels, stokes, !shouldDropDegenerateAxes, restFreq, shouldOverwrite);
             AppToaster.show({icon: "saved", message: `${filename} saved.`, intent: "success", timeout: 3000});
+            this.hooks.trigger("fileSaved", {fileId, path: `${directory}/${filename}`});
             this.fileBrowserStore.hideFileBrowser();
             this.endFileSaving();
             return ack.fileId;
@@ -1429,6 +1440,10 @@ export class AppStore {
                 }
 
                 frame.dispose?.();
+                this.hooks.trigger("fileClosed", {fileId});
+                if (!this.frames.length) {
+                    this.hooks.trigger("allFilesClosed", {});
+                }
             }
         }
     };
@@ -1466,6 +1481,7 @@ export class AppStore {
             this.widgetsStore.pvGeneratorWidgets.forEach((value, key) => {
                 this.widgetsStore.removeFloatingWidget(key);
             });
+            const closedFileIds = this.frames.map(frame => frame.frameInfo.fileId);
             this.frames.forEach(frame => {
                 frame.dispose?.();
                 frame.clearContours(false);
@@ -1481,6 +1497,11 @@ export class AppStore {
             this.overlaySettings.clearDefaults();
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets();
+            this.renderedPlanes = "";
+            closedFileIds.forEach(fileId => this.hooks.trigger("fileClosed", {fileId}));
+            if (closedFileIds.length) {
+                this.hooks.trigger("allFilesClosed", {});
+            }
         }
     };
 
@@ -1549,11 +1570,12 @@ export class AppStore {
             if (profileStore) {
                 TelemetryService.Instance.addTelemetryEntry(TelemetryAction.CatalogLoading, {column: profileStore.catalogHeader.length, row: profileStore.catalogInfo.dataSize, remote: false});
                 this.fileBrowserStore.hideFileBrowser();
+                this.hooks.trigger("catalogLoaded", {catalogId: fileId});
             }
             return fileId;
         } catch (err) {
             console.error(err);
-            this.alertLoadError(`Error loading catalogs: ${err}`, isRestoring);
+            this.alertLoadError("catalogLoad", `Error loading catalogs: ${err}`, isRestoring);
             this.endFileLoading();
             throw err;
         }
@@ -1653,6 +1675,7 @@ export class AppStore {
                 this.fileBrowserStore.setImportingRegions(false);
                 this.fileBrowserStore.resetLoadingStates();
                 this.fileBrowserStore.hideFileBrowser();
+                this.hooks.trigger("regionsImported", {fileId: frame.frameInfo.fileId, count: regions.length});
             }
         } catch (err) {
             console.error(err);
@@ -1740,6 +1763,7 @@ export class AppStore {
             yield this.backendService.exportRegion(directory, file, fileType, coordType, frame.frameInfo.fileId, regionStyles, shouldOverwrite);
             AppToaster.show(SuccessToast("saved", `Exported regions for ${frame.filename} using ${coordType === CARTA.CoordinateType.WORLD ? "world" : "pixel"} coordinates`));
             this.fileBrowserStore.hideFileBrowser();
+            this.hooks.trigger("regionsExported", {fileId: frame.frameInfo.fileId, count: exportRegions.length});
         } catch (err) {
             throw err;
         }
@@ -1749,8 +1773,14 @@ export class AppStore {
      * Deletes all regions including annotations.
      */
     @action deleteAllRegions = () => {
+        const frame = this.activeFrame;
+        const hasRegions = !!frame?.regionSet.editableRegionsList.length;
         this.deleteAllMatchingRegions(() => true);
         AppToaster.show(SuccessToast("console", `Regions deleted successfully.`, 3000));
+        // Locked regions stay
+        if (frame && hasRegions && !frame.regionSet.editableRegionsList.length) {
+            this.hooks.trigger("allRegionsDeleted", {fileId: frame.frameInfo.fileId});
+        }
     };
 
     /**
@@ -1882,6 +1912,7 @@ export class AppStore {
                         AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
                     }
                 }
+                this.triggerAfterRequest("momentGenerated", {fileId: frame.frameInfo.fileId, momentImageIds: ack.openFileAcks.map(a => a.fileId)});
             }
             frame.resetMomentRequestState();
             this.endFileLoading();
@@ -1889,11 +1920,23 @@ export class AppStore {
             frame.resetMomentRequestState();
             this.endFileLoading();
             console.error(err);
+            if (!(err instanceof ImageRequestCancelledError)) {
+                this.triggerTaskFailed("moment", frame.frameInfo.fileId, err);
+            }
             if (shouldThrow) {
                 throw err;
             }
         }
         return momentImages;
+    }
+
+    /** Reports generated images once the image and its job are idle, so that a hook can request the next ones. */
+    private triggerAfterRequest(event: "momentGenerated" | "pvGenerated", payload: object) {
+        setTimeout(() => this.hooks.trigger(event, payload));
+    }
+
+    private triggerTaskFailed(task: "moment" | "pv" | "imageFit" | "imageLoad" | "catalogLoad", fileId: number | null | undefined, reason: unknown) {
+        this.hooks.trigger("taskFailed", {task, fileId, message: reason instanceof Error ? reason.message : String(reason)});
     }
 
     /** Close images the backend made that are no longer wanted, without showing them first. */
@@ -1986,6 +2029,7 @@ export class AppStore {
                 } else {
                     AppToaster.show({icon: "warning-sign", message: "Load file failed.", intent: "danger", timeout: 3000});
                 }
+                this.triggerAfterRequest("pvGenerated", {fileId: frame.frameInfo.fileId, pvImageId: ack.openFileAck.fileId});
             }
             frame.resetPvRequestState();
             frame.setIsRequestPVCancelling(false);
@@ -1998,6 +2042,9 @@ export class AppStore {
             frame.setIsRequestPVCancelling(false);
             this.endFileLoading();
             console.error(err);
+            if (!isCancelled && !(err instanceof ImageRequestCancelledError)) {
+                this.triggerTaskFailed("pv", frame.frameInfo.fileId, err);
+            }
             if (options.shouldThrow && isCancelled) {
                 throw new ImageRequestCancelledError();
             }
@@ -2096,10 +2143,14 @@ export class AppStore {
 
         const fittingImages: FrameStore[] = [];
         let failure: unknown;
+        let completedFit: CARTA.FittingResponse.$Properties | undefined;
         try {
             const ack = yield this.backendService.requestFitting(message);
             if (!ack.success && isRestoring) {
                 throw new Error(ack.message || "the fit did not succeed");
+            }
+            if (!ack.success && !this.imageFittingStore.isCancelling) {
+                this.triggerTaskFailed("imageFit", message.fileId, ack.message);
             }
             if (ack.success && !isStillWanted()) {
                 this.discardGeneratedImages([ack.modelImage, ack.residualImage].filter(image => !!image));
@@ -2164,6 +2215,7 @@ export class AppStore {
                         AppToaster.show({icon: "warning-sign", message: "Load residual image failed.", intent: "danger", timeout: 3000});
                     }
                 }
+                completedFit = ack;
             }
             if (message.initialValues?.length && ack.resultValues?.length < message.initialValues.length && !isRestoring) {
                 AppToaster.show(WarningToast(`Image fitting: generated initial values of ${ack.resultValues.length} component(s) instead of ${message.initialValues.length}.`));
@@ -2172,6 +2224,9 @@ export class AppStore {
                 AppToaster.show(WarningToast(`Image fitting: ${ack.message}.`));
             }
         } catch (err) {
+            if (!this.imageFittingStore.isCancelling) {
+                this.triggerTaskFailed("imageFit", message.fileId, err);
+            }
             if (isRestoring) {
                 failure = err;
             } else {
@@ -2184,6 +2239,9 @@ export class AppStore {
             this.endFileLoading();
         }
         this.imageFittingStore.resetFittingState();
+        if (completedFit) {
+            this.hooks.trigger("imageFitCompleted", {fileId: message.fileId, results: completedFit});
+        }
         if (failure !== undefined) {
             throw failure;
         }
@@ -2230,11 +2288,14 @@ export class AppStore {
     }
 
     @action toggleCursorFrozen = () => {
-        this.isCursorFrozen = !this.isCursorFrozen;
+        this.setCursorFrozen(!this.isCursorFrozen);
     };
 
     @action setCursorFrozen = (isFrozen: boolean) => {
-        this.isCursorFrozen = isFrozen;
+        if (isFrozen !== this.isCursorFrozen) {
+            this.isCursorFrozen = isFrozen;
+            this.hooks.trigger("cursorFrozenToggled", {frozen: isFrozen});
+        }
     };
 
     @action toggleCursorMirror = () => {
@@ -2449,6 +2510,7 @@ export class AppStore {
         this.imageFittingStore = ImageFittingStore.Instance;
         this.channelMapStore = ChannelMapStore.Instance;
         this.timeSeriesStore = TimeSeriesStore.Instance;
+        this.hooks = HookStore.Instance;
         this.customUIStore = CustomUIStore.Instance;
         const isCustomUIShown = (id: string, surface: "widget" | "dialog") => {
             const hostId = toCustomUIHostId(id);
@@ -2493,6 +2555,61 @@ export class AppStore {
                     }
                 }
             }
+        );
+
+        reaction(
+            () => this.backendService.connectionStatus,
+            status => this.hooks.trigger("connectionStatusChanged", {status})
+        );
+        const watchMatching = (event: HookEvent, getImages: () => (FrameStore | null | undefined)[]) =>
+            reaction(getImages, ([referenceFrame, ...matchedFrames]) => this.hooks.trigger(event, {referenceFrame: referenceFrame ?? null, matchedFileIds: matchedFrames.map(f => f?.frameInfo.fileId)}), {equals: comparer.shallow});
+        watchMatching("spatialMatchChanged", () => [this.spatialReference, ...(this.spatialReference?.spatialSiblings ?? [])]);
+        watchMatching("spectralMatchChanged", () => [this.spectralReference, ...(this.spectralReference?.spectralSiblings ?? [])]);
+        watchMatching("rasterScalingMatchChanged", () => [this.rasterScalingReference, ...(this.rasterScalingReference?.secondaryRasterScalingImages ?? [])]);
+
+        reaction(
+            () => this.activeWorkspace,
+            (workspace, previousWorkspace) => {
+                if (previousWorkspace && !workspace) {
+                    this.hooks.trigger("workspaceClosed", {name: previousWorkspace.name});
+                }
+            }
+        );
+        // The last data can arrive without a new drawing, such as a contour level without contours
+        reaction(
+            () => this.isLoadingImageData,
+            isLoading => {
+                if (!isLoading) {
+                    this.setCanvasUpdated();
+                }
+            }
+        );
+        reaction(
+            () => this.isDarkTheme,
+            isDark => this.hooks.trigger("themeChanged", {isDark})
+        );
+        reaction(
+            () => new Map([...this.preferenceStore.preferences, ...this.preferenceStore.sessionPreferences]),
+            (values, previousValues) => {
+                for (const key of new Set([...values.keys(), ...previousValues.keys()])) {
+                    if (!_.isEqual(values.get(key), previousValues.get(key))) {
+                        this.hooks.trigger("preferenceChanged", {key, value: values.get(key)});
+                    }
+                }
+            }
+        );
+        // Wait for the information of the file, because it sets the HDU
+        reaction(
+            () => {
+                const {browserMode, getfileListByMode: fileList, selectedFile, selectedHDU, isLoadingInfo} = this.fileBrowserStore;
+                return selectedFile && !isLoadingInfo ? {mode: BrowserMode[browserMode], directory: fileList?.directory, filename: selectedFile.name, hdu: selectedHDU} : null;
+            },
+            selection => {
+                if (selection) {
+                    this.hooks.trigger("fileSelected", selection);
+                }
+            },
+            {equals: comparer.shallow}
         );
 
         this.spatialProfiles = new Map<string, SpatialProfileStore>();
@@ -2801,6 +2918,7 @@ export class AppStore {
                 frame?.setCursorValue({x: spatialProfileData.x ?? 0, y: spatialProfileData.y ?? 0}, spatialProfileData.channel ?? 0, spatialProfileData.value ?? 0);
             }
         }
+        this.hooks.trigger("spatialProfileUpdated", {fileId: spatialProfileData.fileId, profile: spatialProfileData});
     };
 
     @action handleSpectralProfileStream = (spectralProfileData: CARTA.SpectralProfileData) => {
@@ -2828,6 +2946,7 @@ export class AppStore {
                 profileStore.setProfile(ProtobufProcessing.processSpectralProfile(profile, spectralProfileData.progress));
             }
         }
+        this.hooks.trigger("spectralProfileUpdated", {fileId: spectralProfileData.fileId, regionId: spectralProfileData.regionId, profile: spectralProfileData});
     };
 
     @action handleRegionHistogramStream = (regionHistogramData: CARTA.RegionHistogramData) => {
@@ -2881,6 +3000,7 @@ export class AppStore {
         if (this.channelMapStore.isChannelMapEnabled && regionHistogramData.regionId === RegionIdType.IMAGE && regionHistogramData.stokes === this.activeFrame?.stokes) {
             this.updateHistogram(regionHistogramData.fileId, regionHistogramData.stokes, regionHistogramData.channel);
         }
+        this.hooks.trigger("histogramUpdated", {fileId: regionHistogramData.fileId, regionId: regionHistogramData.regionId, histogram: regionHistogramData});
     };
 
     @action handleTileStream = (tileStreamDetails: TileStreamDetails) => {
@@ -2966,6 +3086,7 @@ export class AppStore {
         }
 
         regionStatsMap.set(regionStatsData.stokes, regionStatsData);
+        this.hooks.trigger("statsUpdated", {fileId: regionStatsData.fileId, regionId: regionStatsData.regionId, stats: regionStatsData});
     };
 
     handleContourImageStream = (contourImageData: CARTA.ContourImageData) => {
@@ -3268,6 +3389,8 @@ export class AppStore {
             }
             fittingStore.resetFittingState();
         }
+
+        this.hooks.trigger("sessionResumed", {sessionId: this.backendService.sessionId});
     };
 
     @flow.bound
@@ -3326,6 +3449,7 @@ export class AppStore {
             const workspaceName = this.loadingWorkspaceName;
             this.finishLoadingWorkspace();
             this.activeWorkspace = workspace;
+            this.hooks.trigger("workspaceLoaded", {name});
             const {repointed} = restorer;
             if (restoreIssues.length || repointed.images.size || repointed.catalogs.size || newerVersion !== undefined) {
                 this.showWorkspaceRestoreReport({name: workspaceName, issues: restoreIssues, repointed, storedName: !isKey && workspace.editable !== false ? name : undefined, newerVersion});
@@ -3588,6 +3712,7 @@ export class AppStore {
         const savedWorkspace = yield this.apiService.setWorkspace(name, workspace);
         if (savedWorkspace) {
             this.activeWorkspace = savedWorkspace;
+            this.hooks.trigger("workspaceSaved", {name});
             return true;
         }
         return false;
@@ -3732,7 +3857,11 @@ export class AppStore {
      * @param activeImage - The image to set as the active image.
      */
     @action setActiveImage = (activeImage: ImageItem | null) => {
+        const hasChanged = !this.isActiveImage(activeImage);
         this.activeImage = activeImage;
+        if (hasChanged) {
+            this.hooks.trigger("activeImageChanged", {frame: activeImage?.store ?? null, fileId: (activeImage?.store as {frameInfo?: {fileId: number}})?.frameInfo?.fileId});
+        }
     };
 
     /** The index of the active image in the image list. */
@@ -3764,7 +3893,7 @@ export class AppStore {
      * @param image - The image to check.
      * @returns Whether the given image is the active image.
      */
-    isActiveImage = (image: ImageItem): boolean => {
+    isActiveImage = (image: ImageItem | null): boolean => {
         return image?.type === this.activeImage?.type && image?.store === this.activeImage?.store;
     };
 
@@ -4311,6 +4440,7 @@ export class AppStore {
                                 if (blob) {
                                     const joinedNames = this.imageViewConfigStore.visibleFrames.map(f => f.filename).join("-");
                                     downloadBlob(blob, `${getExportFileName(joinedNames, "image")}.png`);
+                                    this.hooks.trigger("imageExported", {fileId: this.activeFrame?.frameInfo?.fileId});
                                 }
                             }, "image/png");
                         }
@@ -4367,11 +4497,7 @@ export class AppStore {
     // 4. Use a MobX "when" to wait for re-rendering of raster, contour and vector overlay canvas
     waitForImageData = async () => {
         await this.delay(500);
-        await when(() => {
-            const isLoadingTiles = this.tileService.remainingTiles > 0;
-            const isLoadingContours = this.imageViewConfigStore.visibleFrames.some(frame => frame.contourProgress >= 0 && frame.contourProgress < 1);
-            return !isLoadingTiles && !isLoadingContours;
-        });
+        await when(() => !this.isLoadingImageData);
         const shownOverlays = () => [...this.vectorOverlayFrames.values()].flat().map(frame => frame.vectorOverlayStore);
         try {
             await when(() => !shownOverlays().some(overlay => overlay.isLoading), {timeout: VECTOR_OVERLAY_TIMEOUT});
@@ -4387,7 +4513,30 @@ export class AppStore {
     setCanvasUpdated = () => {
         clearTimeout(this.canvasUpdatedTimer);
         this.canvasUpdatedTimer = undefined;
-        this.canvasUpdatedTimer = setTimeout(() => this.setIsCanvasUpdated(true), EXPORT_IMAGE_DELAY);
+        this.canvasUpdatedTimer = setTimeout(() => {
+            this.setIsCanvasUpdated(true);
+            this.triggerImageRendered();
+        }, EXPORT_IMAGE_DELAY);
+    };
+
+    @computed private get isLoadingImageData(): boolean {
+        return this.tileService.remainingTiles > 0 || this.imageViewConfigStore.visibleFrames.some(frame => frame.contourProgress >= 0 && frame.contourProgress < 1);
+    }
+
+    /** Report each newly shown plane once. An export draws the image again, so a hook that exports would otherwise never stop. */
+    private triggerImageRendered = () => {
+        const frames = this.imageViewConfigStore.visibleFrames;
+        const isWaiting = (frame: FrameStore) => frame.channel !== frame.requiredChannel || frame.stokes !== frame.requiredStokes || (frame.contourProgress >= 0 && !frame.hasContoursOfPlane);
+        if (this.isLoadingImageData || frames.some(isWaiting)) {
+            return;
+        }
+        const planes = frames.map(frame => `${frame.frameInfo.fileId}/${frame.channel}/${frame.stokes}`).join();
+        if (planes !== this.renderedPlanes) {
+            this.renderedPlanes = planes;
+            if (planes) {
+                this.hooks.trigger("imageRendered", {images: frames.map(({frameInfo, channel, stokes}) => ({fileId: frameInfo.fileId, channel, stokes}))});
+            }
+        }
     };
 
     fetchParameter = (val: any) => {

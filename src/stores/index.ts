@@ -18,6 +18,7 @@ export * from "./FileBrowserStore/FileBrowserStore";
 export * from "./Frame";
 export * from "./HelpStore/HelpStore";
 export * from "./HipsQueryStore/HipsQueryStore";
+export * from "./Hook/HookStore";
 export * from "./ImageFittingStore/ImageFittingStore";
 export * from "./ImageGeneration/ImageGenerationJobStore";
 export * from "./ImageGeneration/ImageGenerationRequests";

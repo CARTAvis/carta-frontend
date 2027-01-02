@@ -1,11 +1,11 @@
 import type * as AST from "ast_wrapper";
 import {CARTA} from "carta-protobuf";
-import {action, computed, makeObservable, observable, runInAction} from "mobx";
+import {action, comparer, computed, makeObservable, observable, reaction, runInAction} from "mobx";
 
 import {RegionId, RegionMode, RegionOpacity} from "enums";
 import {type Point2D, Transform2D} from "models";
 import {type BackendService} from "services";
-import {FileBrowserStore, type PreferenceStore} from "stores";
+import {FileBrowserStore, HookStore, type PreferenceStore} from "stores";
 import {CompassAnnotationStore, CURSOR_REGION_ID, type FrameStore, PointAnnotationStore, RulerAnnotationStore, TextAnnotationStore, VectorAnnotationStore} from "stores/Frame";
 import {getNextRegionOpacity, isAstBadPoint, scale2D, transformPoint} from "utilities";
 
@@ -62,6 +62,17 @@ export class RegionSetStore {
         this.addPointRegion(frame.center, true);
         this.focusedRegion = this.regions[0] ?? null;
         makeObservable(this);
+
+        reaction(
+            () => ({region: this.focusedRegion, regionIds: Array.from(this.selectedRegionIds)}),
+            ({region, regionIds}) => {
+                // A region that is still being drawn has a negative ID
+                if (region && region.regionId > CURSOR_REGION_ID) {
+                    HookStore.Instance.trigger("regionSelected", {fileId: this.frame.frameInfo.fileId, region, regionIds});
+                }
+            },
+            {equals: (previous, next) => previous.region === next.region && comparer.shallow(previous.regionIds, next.regionIds)}
+        );
     }
 
     @computed get selectedRegionCount(): number {
@@ -592,6 +603,11 @@ export class RegionSetStore {
             }
         }
 
+        // An imported region already has its ID. Any other region gives this event when it gets one.
+        if (!region.isTemporary) {
+            HookStore.Instance.trigger("regionCreated", {fileId: this.frame.frameInfo.fileId, region});
+        }
+
         return region;
     };
 
@@ -840,6 +856,7 @@ export class RegionSetStore {
             this.regions = this.regions.filter(r => r !== region);
             if (!region.isTemporary) {
                 this.backendService.removeRegion(region.regionId);
+                HookStore.Instance.trigger("regionRemoved", {fileId: this.frame.frameInfo.fileId, regionId: region.regionId});
             }
         }
     };
