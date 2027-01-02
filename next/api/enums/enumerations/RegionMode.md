@@ -2,7 +2,7 @@
 
 # Enumeration: RegionMode
 
-Defined in: [src/enums/region.ts:1](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L1)
+Defined in: [src/enums/region.ts:1](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:1](https://github.com/CARTAvis/carta-frontend/b
 CREATING: 1;
 ```
 
-Defined in: [src/enums/region.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L3)
+Defined in: [src/enums/region.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L3)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/region.ts:3](https://github.com/CARTAvis/carta-frontend/b
 MOVING: 0;
 ```
 
-Defined in: [src/enums/region.ts:2](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L2)
+Defined in: [src/enums/region.ts:2](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L2)

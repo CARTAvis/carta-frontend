@@ -2,7 +2,7 @@
 
 # Enumeration: CatalogMapType
 
-Defined in: [src/enums/catalog.ts:74](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L74)
+Defined in: [src/enums/catalog.ts:76](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L76)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:74](https://github.com/CARTAvis/carta-frontend
 COLOR: 2;
 ```
 
-Defined in: [src/enums/catalog.ts:77](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L77)
+Defined in: [src/enums/catalog.ts:79](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L79)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:77](https://github.com/CARTAvis/carta-frontend
 ORIENTATION: 3;
 ```
 
-Defined in: [src/enums/catalog.ts:78](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L78)
+Defined in: [src/enums/catalog.ts:80](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L80)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/catalog.ts:78](https://github.com/CARTAvis/carta-frontend
 SIZE_AREA: 1;
 ```
 
-Defined in: [src/enums/catalog.ts:76](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L76)
+Defined in: [src/enums/catalog.ts:78](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L78)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/catalog.ts:76](https://github.com/CARTAvis/carta-frontend
 SIZE_DIAMETER: 0;
 ```
 
-Defined in: [src/enums/catalog.ts:75](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L75)
+Defined in: [src/enums/catalog.ts:77](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L77)
 
 ***
 
@@ -52,4 +52,4 @@ Defined in: [src/enums/catalog.ts:75](https://github.com/CARTAvis/carta-frontend
 SIZE_DIAMETER_ANGULAR: 4;
 ```
 
-Defined in: [src/enums/catalog.ts:79](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L79)
+Defined in: [src/enums/catalog.ts:81](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L81)

@@ -2,7 +2,7 @@
 
 # Class: SimpleTableComponent
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Shared/Tables/SimpleTableComponent.tsx#L23)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:23](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Shared/Tables/SimpleTableComponent.tsx#L23)
 
 ## Extends
 
@@ -32,7 +32,7 @@ new SimpleTableComponent(): SimpleTableComponent;
 render(): any;
 ```
 
-Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Shared/Tables/SimpleTableComponent.tsx#L54)
+Defined in: [src/components/Shared/Tables/SimpleTableComponent.tsx:54](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Shared/Tables/SimpleTableComponent.tsx#L54)
 
 #### Returns
 

@@ -2,7 +2,7 @@
 
 # Interface: FrameInfo
 
-Defined in: [src/stores/Frame/FrameStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L103)
+Defined in: [src/stores/Frame/FrameStore.ts:124](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L124)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:103](https://github.com/CARTAvis/car
 beamTable: $Properties[];
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:118](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L118)
+Defined in: [src/stores/Frame/FrameStore.ts:139](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L139)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:118](https://github.com/CARTAvis/car
 directory: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L111)
+Defined in: [src/stores/Frame/FrameStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L132)
 
 The folder of the image file. It is empty for a generated image, which only the backend holds.
 
@@ -34,7 +34,7 @@ The folder of the image file. It is empty for a generated image, which only the 
 fileFeatureFlags: number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:116](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L116)
+Defined in: [src/stores/Frame/FrameStore.ts:137](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L137)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:116](https://github.com/CARTAvis/car
 fileId: number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:104](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L104)
+Defined in: [src/stores/Frame/FrameStore.ts:125](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L125)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:104](https://github.com/CARTAvis/car
 fileInfo: FileInfo;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:114](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L114)
+Defined in: [src/stores/Frame/FrameStore.ts:135](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L135)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:114](https://github.com/CARTAvis/car
 fileInfoExtended: FileInfoExtended;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L115)
+Defined in: [src/stores/Frame/FrameStore.ts:136](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L136)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:115](https://github.com/CARTAvis/car
 generated: boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:119](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L119)
+Defined in: [src/stores/Frame/FrameStore.ts:140](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L140)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:119](https://github.com/CARTAvis/car
 hdu: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:113](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L113)
+Defined in: [src/stores/Frame/FrameStore.ts:134](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L134)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:113](https://github.com/CARTAvis/car
 lelExpr: boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:112](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L112)
+Defined in: [src/stores/Frame/FrameStore.ts:133](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L133)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:112](https://github.com/CARTAvis/car
 openedFilename?: string;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:109](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L109)
+Defined in: [src/stores/Frame/FrameStore.ts:130](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L130)
 
 The file name that opened the image. The backend opens a complex image as an expression of its
 amplitude, and `fileInfo` then has the expression. Undefined for an image that no file opened.
@@ -117,7 +117,7 @@ amplitude, and `fileInfo` then has the expression. Undefined for an image that n
 preview?: boolean;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:120](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L120)
+Defined in: [src/stores/Frame/FrameStore.ts:141](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L141)
 
 ***
 
@@ -127,7 +127,7 @@ Defined in: [src/stores/Frame/FrameStore.ts:120](https://github.com/CARTAvis/car
 previewSourceFileId?: number;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L121)
+Defined in: [src/stores/Frame/FrameStore.ts:142](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L142)
 
 ***
 
@@ -137,4 +137,4 @@ Defined in: [src/stores/Frame/FrameStore.ts:121](https://github.com/CARTAvis/car
 renderMode: RenderMode;
 ```
 
-Defined in: [src/stores/Frame/FrameStore.ts:117](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/FrameStore.ts#L117)
+Defined in: [src/stores/Frame/FrameStore.ts:138](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/FrameStore.ts#L138)

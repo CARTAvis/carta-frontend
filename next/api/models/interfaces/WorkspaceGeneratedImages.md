@@ -2,7 +2,7 @@
 
 # Interface: WorkspaceGeneratedImages
 
-Defined in: [src/models/Workspace.ts:542](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Workspace.ts#L542)
+Defined in: [src/models/Workspace.ts:542](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Workspace.ts#L542)
 
 One request that made images, and the images from it that the session still showed.
 
@@ -17,7 +17,7 @@ per image, because one request for moments makes one image for each moment.
 images: WorkspaceGeneratedFile[];
 ```
 
-Defined in: [src/models/Workspace.ts:544](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Workspace.ts#L544)
+Defined in: [src/models/Workspace.ts:544](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Workspace.ts#L544)
 
 ***
 
@@ -27,4 +27,4 @@ Defined in: [src/models/Workspace.ts:544](https://github.com/CARTAvis/carta-fron
 request: WorkspaceGenerationRequest;
 ```
 
-Defined in: [src/models/Workspace.ts:543](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Workspace.ts#L543)
+Defined in: [src/models/Workspace.ts:543](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Workspace.ts#L543)

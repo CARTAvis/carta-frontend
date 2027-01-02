@@ -2,7 +2,7 @@
 
 # Enumeration: AlertType
 
-Defined in: [src/enums/alert.ts:1](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/alert.ts#L1)
+Defined in: [src/enums/alert.ts:1](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/alert.ts#L1)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/alert.ts:1](https://github.com/CARTAvis/carta-frontend/bl
 Info: 0;
 ```
 
-Defined in: [src/enums/alert.ts:2](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/alert.ts#L2)
+Defined in: [src/enums/alert.ts:2](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/alert.ts#L2)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/alert.ts:2](https://github.com/CARTAvis/carta-frontend/bl
 Interactive: 1;
 ```
 
-Defined in: [src/enums/alert.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/alert.ts#L3)
+Defined in: [src/enums/alert.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/alert.ts#L3)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/enums/alert.ts:3](https://github.com/CARTAvis/carta-frontend/bl
 Retry: 2;
 ```
 
-Defined in: [src/enums/alert.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/alert.ts#L4)
+Defined in: [src/enums/alert.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/alert.ts#L4)

@@ -2,7 +2,7 @@
 
 # Enumeration: OnlineDataQueryDialogTabs
 
-Defined in: [src/enums/tab.ts:80](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/tab.ts#L80)
+Defined in: [src/enums/tab.ts:80](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/tab.ts#L80)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/tab.ts:80](https://github.com/CARTAvis/carta-frontend/blo
 Catalog: 0;
 ```
 
-Defined in: [src/enums/tab.ts:81](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/tab.ts#L81)
+Defined in: [src/enums/tab.ts:81](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/tab.ts#L81)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [src/enums/tab.ts:81](https://github.com/CARTAvis/carta-frontend/blo
 Hips: 1;
 ```
 
-Defined in: [src/enums/tab.ts:82](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/tab.ts#L82)
+Defined in: [src/enums/tab.ts:82](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/tab.ts#L82)

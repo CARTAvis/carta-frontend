@@ -2,7 +2,7 @@
 
 # Class: RegionSetStore
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L39)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:39](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L39)
 
 ## Constructors
 
@@ -16,7 +16,7 @@ new RegionSetStore(
 ): RegionSetStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L57)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:57](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L57)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:57](https://github.com/CA
 focusedRegion: RegionStore | null;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L41)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:41](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L41)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:41](https://github.com/CA
 isHoverImage: Boolean = false;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L46)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:46](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L46)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:46](https://github.com/CA
 isLocked: boolean = false;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L45)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:45](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L45)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:45](https://github.com/CA
 mode: RegionMode = RegionMode.MOVING;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L43)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:43](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L43)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:43](https://github.com/CA
 newRegionType: RegionType;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L44)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:44](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L44)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:44](https://github.com/CA
 regions: RegionStore[] = [];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L40)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:40](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L40)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:40](https://github.com/CA
 selectedRegionIds: Set<number>;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L42)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:42](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L42)
 
 ## Accessors
 
@@ -116,7 +116,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:42](https://github.com/CA
 get areAllEditableRegionsLocked(): boolean;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:96](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L96)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:107](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L107)
 
 ##### Returns
 
@@ -132,7 +132,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:96](https://github.com/CA
 get areAllSelectedRegionsLocked(): boolean;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:83](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L83)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:94](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L94)
 
 ##### Returns
 
@@ -148,7 +148,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:83](https://github.com/CA
 get editableRegionsList(): RegionStore[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:75](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L75)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:86](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L86)
 
 ##### Returns
 
@@ -164,7 +164,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:75](https://github.com/CA
 get editableRegionsOpacity(): RegionOpacity;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L92)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:103](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L103)
 
 ##### Returns
 
@@ -180,7 +180,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:92](https://github.com/CA
 get isNewRegionAnnotation(): boolean;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:482](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L482)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:493](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L493)
 
 ##### Returns
 
@@ -196,7 +196,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:482](https://github.com/C
 get regionList(): object[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:455](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L455)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:466](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L466)
 
 Returns an array of region IDs and types in the region set.
 
@@ -214,7 +214,7 @@ Returns an array of region IDs and types in the region set.
 get regionMap(): Map<number, RegionStore>;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:464](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L464)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:475](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L475)
 
 Returns a map associating region IDs with their corresponding RegionStore instances.
 
@@ -232,7 +232,7 @@ Returns a map associating region IDs with their corresponding RegionStore instan
 get regionsAndAnnotationsForRender(): RegionStore[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:478](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L478)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:489](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L489)
 
 ##### Returns
 
@@ -248,7 +248,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:478](https://github.com/C
 get selectedRegionCount(): number;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:67](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L67)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:78](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L78)
 
 ##### Returns
 
@@ -264,7 +264,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:67](https://github.com/CA
 get selectedRegionsList(): RegionStore[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:71](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L71)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:82](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L82)
 
 ##### Returns
 
@@ -280,7 +280,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:71](https://github.com/CA
 get selectedRegionsOpacity(): RegionOpacity;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:88](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L88)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:99](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L99)
 
 ##### Returns
 
@@ -296,7 +296,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:88](https://github.com/CA
 get visibleEditableRegionsList(): RegionStore[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:79](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L79)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:90](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L90)
 
 ##### Returns
 
@@ -314,7 +314,7 @@ addAnnCompassRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:541](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L541)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:552](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L552)
 
 #### Parameters
 
@@ -347,7 +347,7 @@ addAnnEllipticalRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:517](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L517)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:528](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L528)
 
 #### Parameters
 
@@ -379,7 +379,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:517](https://github.com/C
 addAnnLineRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:525](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L525)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:536](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L536)
 
 #### Parameters
 
@@ -407,7 +407,7 @@ addAnnPointRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:509](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L509)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:520](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L520)
 
 #### Parameters
 
@@ -435,7 +435,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:509](https://github.com/C
 addAnnPolygonalRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:521](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L521)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:532](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L532)
 
 #### Parameters
 
@@ -459,7 +459,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:521](https://github.com/C
 addAnnPolylineRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:529](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L529)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:540](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L540)
 
 #### Parameters
 
@@ -488,7 +488,7 @@ addAnnRectangularRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:513](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L513)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:524](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L524)
 
 #### Parameters
 
@@ -520,7 +520,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:513](https://github.com/C
 addAnnRulerRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:545](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L545)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:556](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L556)
 
 #### Parameters
 
@@ -549,7 +549,7 @@ addAnnTextRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:537](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L537)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:548](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L548)
 
 #### Parameters
 
@@ -581,7 +581,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:537](https://github.com/C
 addAnnVectorRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:533](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L533)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:544](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L544)
 
 #### Parameters
 
@@ -610,7 +610,7 @@ addEllipticalRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:494](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L494)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:505](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L505)
 
 #### Parameters
 
@@ -653,7 +653,7 @@ addExistingRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:549](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L549)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:560](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L560)
 
 #### Parameters
 
@@ -719,7 +719,7 @@ addExistingRegionAsync(
 ): Promise<RegionStore | undefined>;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:604](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L604)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:620](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L620)
 
 Adds a region like [addExistingRegion](#addexistingregion), and resolves when the backend answers. See
 [addExistingRegionsAsync](#addexistingregionsasync).
@@ -776,7 +776,7 @@ a positive ID to ask the backend for, or -1 (the default) for a new ID.
 addExistingRegionsAsync(regions): Promise<(RegionStore | undefined)[]>;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:635](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L635)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:651](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L651)
 
 Adds regions like [addExistingRegion](#addexistingregion), and resolves when the backend has answered for
 all of them. The regions are added at once and get their IDs at once, so that the views draw
@@ -811,7 +811,7 @@ the regions in the given order, with undefined for each region the backend refus
 addLineRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:502](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L502)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:513](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L513)
 
 #### Parameters
 
@@ -835,7 +835,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:502](https://github.com/C
 addPointRegion(center, isCursorRegion?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:486](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L486)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:497](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L497)
 
 #### Parameters
 
@@ -859,7 +859,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:486](https://github.com/C
 addPolygonalRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:498](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L498)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:509](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L509)
 
 #### Parameters
 
@@ -883,7 +883,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:498](https://github.com/C
 addPolylineRegion(points, isTemporary?): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:506](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L506)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:517](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L517)
 
 #### Parameters
 
@@ -912,7 +912,7 @@ addRectangularRegion(
 ): RegionStore;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:490](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L490)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:501](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L501)
 
 #### Parameters
 
@@ -949,7 +949,7 @@ addRegionAsync(
 ): Promise<RegionStore>;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:679](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L679)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:695](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L695)
 
 Adds a new region and returns the corresponding RegionStore object.
 
@@ -998,7 +998,7 @@ coordinate outside the image projection. No region is added then.
 applyRegionBoxSelection(regionIds): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:207](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L207)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:218](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L218)
 
 #### Parameters
 
@@ -1018,7 +1018,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:207](https://github.com/C
 beginRegionDrag(origin): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:398](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L398)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:409](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L409)
 
 #### Parameters
 
@@ -1038,7 +1038,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:398](https://github.com/C
 clearSelection(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:115](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L115)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:126](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L126)
 
 #### Returns
 
@@ -1052,7 +1052,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:115](https://github.com/C
 deleteRegion(region): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:818](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L818)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:834](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L834)
 
 #### Parameters
 
@@ -1072,7 +1072,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:818](https://github.com/C
 endRegionDrag(origin): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:411](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L411)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:422](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L422)
 
 #### Parameters
 
@@ -1092,7 +1092,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:411](https://github.com/C
 getTempRegionId(): number;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:443](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L443)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:454](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L454)
 
 #### Returns
 
@@ -1106,7 +1106,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:443](https://github.com/C
 isRegionInMultiSelection(region): boolean;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:111](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L111)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:122](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L122)
 
 #### Parameters
 
@@ -1130,7 +1130,7 @@ migrateRegionsFromExistingSet(
 ): RegionStore[];
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:864](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L864)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:881](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L881)
 
 Copies the regions of a matched image to this set.
 
@@ -1162,7 +1162,7 @@ the regions that are not copied, because this image cannot show all of their poi
 replaceRegionId(previousRegionId, regionId): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:161](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L161)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:172](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L172)
 
 #### Parameters
 
@@ -1190,7 +1190,7 @@ selectAdjacentRegionFromList(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:282](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L282)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:293](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L293)
 
 #### Parameters
 
@@ -1218,7 +1218,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:282](https://github.com/C
 selectAllRegions(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:235](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L235)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:246](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L246)
 
 #### Returns
 
@@ -1232,7 +1232,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:235](https://github.com/C
 selectNextRegion(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:786](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L786)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:802](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L802)
 
 #### Returns
 
@@ -1246,7 +1246,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:786](https://github.com/C
 selectPreviousRegion(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:790](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L790)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:806](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L806)
 
 #### Returns
 
@@ -1264,7 +1264,7 @@ selectRegionFromList(
 ): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:251](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L251)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:262](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L262)
 
 #### Parameters
 
@@ -1298,7 +1298,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:251](https://github.com/C
 selectSingleRegion(region): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:147](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L147)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:158](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L158)
 
 #### Parameters
 
@@ -1318,7 +1318,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:147](https://github.com/C
 setEditableRegionsOpacity(opacity): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:810](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L810)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:826](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L826)
 
 #### Parameters
 
@@ -1338,7 +1338,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:810](https://github.com/C
 setFocusedRegion(region): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:754](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L754)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:770](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L770)
 
 #### Parameters
 
@@ -1358,7 +1358,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:754](https://github.com/C
 setIsHover(isHover): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:438](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L438)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:449](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L449)
 
 #### Parameters
 
@@ -1378,7 +1378,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:438](https://github.com/C
 setLocked(shouldLock?): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:983](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L983)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:1000](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L1000)
 
 #### Parameters
 
@@ -1398,7 +1398,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:983](https://github.com/C
 setMode(mode): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:851](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L851)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:868](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L868)
 
 #### Parameters
 
@@ -1418,7 +1418,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:851](https://github.com/C
 setNewRegionType(type): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:847](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L847)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:864](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L864)
 
 #### Parameters
 
@@ -1438,7 +1438,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:847](https://github.com/C
 setSelectionByIds(ids, focusRegionId?): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:121](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L121)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:132](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L132)
 
 #### Parameters
 
@@ -1462,7 +1462,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:121](https://github.com/C
 toggleEditableRegionsLocked(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:805](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L805)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:821](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L821)
 
 #### Returns
 
@@ -1476,7 +1476,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:805](https://github.com/C
 toggleEditableRegionsVisibility(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:814](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L814)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:830](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L830)
 
 #### Returns
 
@@ -1490,7 +1490,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:814](https://github.com/C
 toggleMode(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:855](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L855)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:872](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L872)
 
 #### Returns
 
@@ -1504,7 +1504,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:855](https://github.com/C
 toggleRegionSelection(region): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:189](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L189)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:200](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L200)
 
 #### Parameters
 
@@ -1524,7 +1524,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:189](https://github.com/C
 toggleSelectedRegionsLocked(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:799](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L799)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:815](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L815)
 
 #### Returns
 
@@ -1538,7 +1538,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:799](https://github.com/C
 toggleSelectedRegionsVisibility(): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:794](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L794)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:810](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L810)
 
 #### Returns
 
@@ -1552,7 +1552,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:794](https://github.com/C
 translateRegionDrag(origin, delta): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:419](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L419)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:430](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L430)
 
 #### Parameters
 
@@ -1576,7 +1576,7 @@ Defined in: [src/stores/Frame/Region/RegionSetStore.ts:419](https://github.com/C
 updateCursorRegionPosition(pos): void;
 ```
 
-Defined in: [src/stores/Frame/Region/RegionSetStore.ts:426](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/stores/Frame/Region/RegionSetStore.ts#L426)
+Defined in: [src/stores/Frame/Region/RegionSetStore.ts:437](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/stores/Frame/Region/RegionSetStore.ts#L437)
 
 #### Parameters
 

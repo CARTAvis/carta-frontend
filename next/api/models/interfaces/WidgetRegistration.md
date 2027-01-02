@@ -2,7 +2,7 @@
 
 # Interface: WidgetRegistration
 
-Defined in: [src/models/Widget/Widget.ts:70](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Widget/Widget.ts#L70)
+Defined in: [src/models/Widget/Widget.ts:71](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Widget/Widget.ts#L71)
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [src/models/Widget/Widget.ts:70](https://github.com/CARTAvis/carta-f
 component: ComponentType<DockedWidgetComponentProps>;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:73](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Widget/Widget.ts#L73)
+Defined in: [src/models/Widget/Widget.ts:74](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Widget/Widget.ts#L74)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/models/Widget/Widget.ts:73](https://github.com/CARTAvis/carta-f
 config: DefaultWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:71](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Widget/Widget.ts#L71)
+Defined in: [src/models/Widget/Widget.ts:72](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Widget/Widget.ts#L72)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/models/Widget/Widget.ts:71](https://github.com/CARTAvis/carta-f
 createStore?: () => object;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:75](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Widget/Widget.ts#L75)
+Defined in: [src/models/Widget/Widget.ts:76](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Widget/Widget.ts#L76)
 
 Creates the store for each instance of the widget. A widget without `createStore` either has only one instance, or creates its stores itself.
 
@@ -48,4 +48,4 @@ Creates the store for each instance of the widget. A widget without `createStore
 settingsConfig?: DefaultWidgetConfig;
 ```
 
-Defined in: [src/models/Widget/Widget.ts:72](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/models/Widget/Widget.ts#L72)
+Defined in: [src/models/Widget/Widget.ts:73](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/models/Widget/Widget.ts#L73)

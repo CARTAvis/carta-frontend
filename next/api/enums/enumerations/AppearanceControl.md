@@ -2,7 +2,7 @@
 
 # Enumeration: AppearanceControl
 
-Defined in: [src/enums/region.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L31)
+Defined in: [src/enums/region.ts:31](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L31)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/region.ts:31](https://github.com/CARTAvis/carta-frontend/
 Color: "color";
 ```
 
-Defined in: [src/enums/region.ts:32](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L32)
+Defined in: [src/enums/region.ts:32](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L32)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/region.ts:32](https://github.com/CARTAvis/carta-frontend/
 Compass: "compass";
 ```
 
-Defined in: [src/enums/region.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L38)
+Defined in: [src/enums/region.ts:38](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L38)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/region.ts:38](https://github.com/CARTAvis/carta-frontend/
 DashLength: "dashLength";
 ```
 
-Defined in: [src/enums/region.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L34)
+Defined in: [src/enums/region.ts:34](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L34)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/region.ts:34](https://github.com/CARTAvis/carta-frontend/
 Font: "font";
 ```
 
-Defined in: [src/enums/region.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L35)
+Defined in: [src/enums/region.ts:35](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L35)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/region.ts:35](https://github.com/CARTAvis/carta-frontend/
 LineWidth: "lineWidth";
 ```
 
-Defined in: [src/enums/region.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L33)
+Defined in: [src/enums/region.ts:33](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L33)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/region.ts:33](https://github.com/CARTAvis/carta-frontend/
 Point: "point";
 ```
 
-Defined in: [src/enums/region.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L36)
+Defined in: [src/enums/region.ts:36](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L36)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [src/enums/region.ts:36](https://github.com/CARTAvis/carta-frontend/
 Ruler: "ruler";
 ```
 
-Defined in: [src/enums/region.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L39)
+Defined in: [src/enums/region.ts:39](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L39)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [src/enums/region.ts:39](https://github.com/CARTAvis/carta-frontend/
 TextAlignment: "textAlignment";
 ```
 
-Defined in: [src/enums/region.ts:40](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L40)
+Defined in: [src/enums/region.ts:40](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L40)
 
 ***
 
@@ -92,4 +92,4 @@ Defined in: [src/enums/region.ts:40](https://github.com/CARTAvis/carta-frontend/
 VectorPointer: "vectorPointer";
 ```
 
-Defined in: [src/enums/region.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/region.ts#L37)
+Defined in: [src/enums/region.ts:37](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/region.ts#L37)

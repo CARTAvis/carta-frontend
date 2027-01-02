@@ -2,7 +2,7 @@
 
 # Class: StokesDialogComponent
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L18)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:18](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L18)
 
 ## Extends
 
@@ -16,7 +16,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:18](h
 new StokesDialogComponent(props): StokesDialogComponent;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L82)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:82](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L82)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:82](h
 failedFileNames: string[] = [];
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L30)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:30](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L30)
 
 The names of the selected files whose information cannot be read.
 
@@ -52,7 +52,7 @@ The names of the selected files whose information cannot be read.
 pendingFileNum: number = 0;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L28)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:28](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L28)
 
 The number of selected files whose information has not come yet.
 
@@ -64,7 +64,7 @@ The number of selected files whose information has not come yet.
 stokes: Map<string, $Properties>;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L25)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:25](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L25)
 
 The files to merge, by file name and HDU. A file can have a polarization in each of its HDUs.
 
@@ -76,7 +76,7 @@ The files to merge, by file name and HDU. A file can have a polarization in each
 stokesHeader: Map<string, $Properties>;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L26)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:26](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L26)
 
 ## Accessors
 
@@ -88,7 +88,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:26](h
 get canLoad(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L78)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:78](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L78)
 
 ##### Returns
 
@@ -104,7 +104,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:78](h
 get fileNames(): string[];
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L69)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:69](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L69)
 
 The names to show. The HDU follows the name of a file that is in the table more than once.
 
@@ -122,7 +122,7 @@ The names to show. The HDU follows the name of a file that is in the table more 
 get isStokesDialogVisible(): boolean;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L74)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:74](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L74)
 
 ##### Returns
 
@@ -136,7 +136,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:74](h
 componentWillUnmount(): void;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:129](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L129)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:129](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L129)
 
 #### Returns
 
@@ -150,7 +150,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:129](
 render(): any;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:134](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L134)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:134](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L134)
 
 #### Returns
 
@@ -164,7 +164,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:134](
 setStokes(stokes): void;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L60)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:60](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L60)
 
 #### Parameters
 
@@ -184,7 +184,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:60](h
 setStokesHeader(fileName, fileInfoExtended): void;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L64)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:64](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L64)
 
 #### Parameters
 
@@ -208,7 +208,7 @@ Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:64](h
 updateStokesType(key, type): void;
 ```
 
-Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L39)
+Defined in: [src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx:39](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/components/Dialogs/StokesDialog/StokesDialogComponent.tsx#L39)
 
 #### Parameters
 

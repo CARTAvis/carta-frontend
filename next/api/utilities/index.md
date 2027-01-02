@@ -20,6 +20,7 @@
 
 - [CatalogAxisEligibilityResult](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/CatalogAxisEligibilityResult.md)
 - [CatalogScatterBorder](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/CatalogScatterBorder.md)
+- [CatalogTableColumn](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/CatalogTableColumn.md)
 - [CoordinateDescriptor](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/CoordinateDescriptor.md)
 - [HistogramPlotData](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/HistogramPlotData.md)
 - [PendingRequestTrackerOptions](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/PendingRequestTrackerOptions.md)
@@ -50,7 +51,7 @@
 type CatalogCoordinateSystem = object;
 ```
 
-Defined in: [src/utilities/catalog/types.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/types.ts#L5)
+Defined in: [src/utilities/catalog/types.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/types.ts#L5)
 
 #### Properties
 
@@ -60,7 +61,7 @@ Defined in: [src/utilities/catalog/types.ts:5](https://github.com/CARTAvis/carta
 epoch: string | null | undefined;
 ```
 
-Defined in: [src/utilities/catalog/types.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/types.ts#L8)
+Defined in: [src/utilities/catalog/types.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/types.ts#L8)
 
 ##### equinox
 
@@ -68,7 +69,7 @@ Defined in: [src/utilities/catalog/types.ts:8](https://github.com/CARTAvis/carta
 equinox: string | null | undefined;
 ```
 
-Defined in: [src/utilities/catalog/types.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/types.ts#L7)
+Defined in: [src/utilities/catalog/types.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/types.ts#L7)
 
 ##### system
 
@@ -76,7 +77,7 @@ Defined in: [src/utilities/catalog/types.ts:7](https://github.com/CARTAvis/carta
 system: CatalogSystemType;
 ```
 
-Defined in: [src/utilities/catalog/types.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/types.ts#L6)
+Defined in: [src/utilities/catalog/types.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/types.ts#L6)
 
 ***
 
@@ -88,7 +89,7 @@ type CatalogMirror =
   | VizierMirror;
 ```
 
-Defined in: [src/utilities/catalog/types.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/types.ts#L3)
+Defined in: [src/utilities/catalog/types.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/types.ts#L3)
 
 ***
 
@@ -101,7 +102,7 @@ type ColumnArray =
   | (number | undefined)[];
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/Processed/Processed.ts#L5)
+Defined in: [src/utilities/Processed/Processed.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/Processed/Processed.ts#L5)
 
 ***
 
@@ -111,7 +112,7 @@ Defined in: [src/utilities/Processed/Processed.ts:5](https://github.com/CARTAvis
 type CoordinateFieldUnit = "hour" | "degree" | "radian" | "ambiguous";
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L13)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:13](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L13)
 
 How the first sexagesimal field is scaled. `Ambiguous` means the evidence available at
 recognition time cannot decide it: a bare "12:30:00" is 12 hours or 12 degrees depending on
@@ -126,7 +127,7 @@ It is narrowed by [resolveDescriptorForAxis](#resolvedescriptorforaxis) once an 
 type CoordinateFormatKind = "decimal" | "sexagesimal" | "dot-sexagesimal" | "compact-sexagesimal";
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L15)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:15](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L15)
 
 ***
 
@@ -136,7 +137,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:15](https://github.com/CA
 type LineSegment2D = [Point2D, Point2D];
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L4)
+Defined in: [src/utilities/math2d/math2d.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L4)
 
 ***
 
@@ -146,7 +147,7 @@ Defined in: [src/utilities/math2d/math2d.ts:4](https://github.com/CARTAvis/carta
 type Rect2D = object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L5)
+Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L5)
 
 #### Properties
 
@@ -156,7 +157,7 @@ Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta
 height: number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L5)
+Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L5)
 
 ##### width
 
@@ -164,7 +165,7 @@ Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta
 width: number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L5)
+Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L5)
 
 ##### x
 
@@ -172,7 +173,7 @@ Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta
 x: number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L5)
+Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L5)
 
 ##### y
 
@@ -180,7 +181,7 @@ Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta
 y: number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L5)
+Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L5)
 
 ***
 
@@ -190,7 +191,7 @@ Defined in: [src/utilities/math2d/math2d.ts:5](https://github.com/CARTAvis/carta
 type ReturnPath = string | StructuredReturnPath;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L18)
+Defined in: [src/utilities/scripting/returnPath.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L18)
 
 ***
 
@@ -209,7 +210,7 @@ type SimpleShapeAnchor =
   | "bottom-right";
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L18)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L18)
 
 ***
 
@@ -219,7 +220,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:18](https://github.com
 type StructuredReturnPath = string[] | Record<string, string>;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:17](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L17)
+Defined in: [src/utilities/scripting/returnPath.ts:17](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L17)
 
 ***
 
@@ -237,7 +238,7 @@ type TypedArray =
   | Float64Array;
 ```
 
-Defined in: [src/utilities/Processed/Processed.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/Processed/Processed.ts#L4)
+Defined in: [src/utilities/Processed/Processed.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/Processed/Processed.ts#L4)
 
 ***
 
@@ -247,7 +248,7 @@ Defined in: [src/utilities/Processed/Processed.ts:4](https://github.com/CARTAvis
 type VizierResource = object;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L8)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L8)
 
 #### Properties
 
@@ -257,7 +258,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:8](https:/
 coosys: VizierCoosys;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L12)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:12](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L12)
 
 ##### description
 
@@ -265,7 +266,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:12](https:
 description: string | null;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L11)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:11](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L11)
 
 ##### id
 
@@ -273,7 +274,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:11](https:
 id: string | null;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L9)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:9](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L9)
 
 ##### name
 
@@ -281,7 +282,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:9](https:/
 name: string | null;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L10)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L10)
 
 ##### table
 
@@ -289,7 +290,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:10](https:
 table: VizierTable;
 ```
 
-Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L13)
+Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:13](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts#L13)
 
 ## Variables
 
@@ -299,7 +300,7 @@ Defined in: [src/utilities/CatalogApiProcessed/CatalogApiProcessed.ts:13](https:
 const AUTO_COLOR_OPTIONS: string[];
 ```
 
-Defined in: [src/utilities/color/constants.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L52)
+Defined in: [src/utilities/color/constants.ts:52](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L52)
 
 ***
 
@@ -309,7 +310,7 @@ Defined in: [src/utilities/color/constants.ts:52](https://github.com/CARTAvis/ca
 const CATALOG_ARCMIN_UNITS: string[];
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L35)
+Defined in: [src/utilities/catalog/constants.ts:35](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L35)
 
 ***
 
@@ -319,7 +320,7 @@ Defined in: [src/utilities/catalog/constants.ts:35](https://github.com/CARTAvis/
 const CATALOG_ARCSEC_UNITS: string[];
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:36](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L36)
+Defined in: [src/utilities/catalog/constants.ts:36](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L36)
 
 ***
 
@@ -329,7 +330,7 @@ Defined in: [src/utilities/catalog/constants.ts:36](https://github.com/CARTAvis/
 const CATALOG_DEGREE_UNITS: string[];
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L34)
+Defined in: [src/utilities/catalog/constants.ts:34](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L34)
 
 ***
 
@@ -339,7 +340,7 @@ Defined in: [src/utilities/catalog/constants.ts:34](https://github.com/CARTAvis/
 const CATALOG_HOUR_UNITS: string[];
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:38](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L38)
+Defined in: [src/utilities/catalog/constants.ts:38](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L38)
 
 ***
 
@@ -349,7 +350,7 @@ Defined in: [src/utilities/catalog/constants.ts:38](https://github.com/CARTAvis/
 const CATALOG_MIRROR_URLS: Readonly<Record<CatalogMirror, string>>;
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L21)
+Defined in: [src/utilities/catalog/constants.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L21)
 
 ***
 
@@ -359,7 +360,7 @@ Defined in: [src/utilities/catalog/constants.ts:21](https://github.com/CARTAvis/
 const CATALOG_MIRRORS_BY_DATABASE: object;
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L26)
+Defined in: [src/utilities/catalog/constants.ts:26](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L26)
 
 #### Type Declaration
 
@@ -383,7 +384,7 @@ VizieR: readonly VizierMirror[];
 const CATALOG_RADIAN_UNITS: string[];
 ```
 
-Defined in: [src/utilities/catalog/constants.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/constants.ts#L37)
+Defined in: [src/utilities/catalog/constants.ts:37](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/constants.ts#L37)
 
 ***
 
@@ -393,7 +394,7 @@ Defined in: [src/utilities/catalog/constants.ts:37](https://github.com/CARTAvis/
 const COLOR_MAPS_ALL: string[];
 ```
 
-Defined in: [src/utilities/color/constants.ts:61](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L61)
+Defined in: [src/utilities/color/constants.ts:61](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L61)
 
 All provided colormaps.
 
@@ -405,7 +406,7 @@ All provided colormaps.
 const COLOR_MAPS_MONO: Map<string, string>;
 ```
 
-Defined in: [src/utilities/color/constants.ts:97](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L97)
+Defined in: [src/utilities/color/constants.ts:97](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L97)
 
 Some commonly used single-color gradients.
 
@@ -417,7 +418,7 @@ Some commonly used single-color gradients.
 const COLOR_MAPS_SELECTED: string[];
 ```
 
-Defined in: [src/utilities/color/constants.ts:66](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L66)
+Defined in: [src/utilities/color/constants.ts:66](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L66)
 
 The selected colormaps shown in the option.
 
@@ -429,7 +430,7 @@ The selected colormaps shown in the option.
 const COORDINATE_SNIFF_SAMPLE_SIZE: 100 = 100;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:210](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L210)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:210](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L210)
 
 ***
 
@@ -439,7 +440,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:210](https://github.com/C
 const COORDINATE_SNIFF_SCAN_LIMIT: number;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:213](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L213)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:213](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L213)
 
 ***
 
@@ -449,7 +450,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:213](https://github.com/C
 const DEFAULT_COLOR: string;
 ```
 
-Defined in: [src/utilities/color/constants.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L27)
+Defined in: [src/utilities/color/constants.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L27)
 
 ***
 
@@ -459,7 +460,7 @@ Defined in: [src/utilities/color/constants.ts:27](https://github.com/CARTAvis/ca
 const FLOAT32_MAX: 3.4028234663852886e+38 = 3.4028234663852886e38;
 ```
 
-Defined in: [src/utilities/math/math.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L6)
+Defined in: [src/utilities/math/math.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L6)
 
 The largest 32-bit float.
 
@@ -471,7 +472,7 @@ The largest 32-bit float.
 const GL2: new () => WebGL2RenderingContext = WebGL2RenderingContext;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L4)
+Defined in: [src/utilities/webgl/webgl.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L4)
 
 #### Returns
 
@@ -485,7 +486,7 @@ Defined in: [src/utilities/webgl/webgl.ts:4](https://github.com/CARTAvis/carta-f
 const MIN_EDITED_REGION_DIMENSION: 0.001 = 1e-3;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L16)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:16](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L16)
 
 ***
 
@@ -495,7 +496,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:16](https://github.com
 const NUMBER_FORMAT_LABEL: Map<NumberFormatType, string>;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L10)
+Defined in: [src/utilities/wcs/wcs.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L10)
 
 ***
 
@@ -505,7 +506,7 @@ Defined in: [src/utilities/wcs/wcs.ts:10](https://github.com/CARTAvis/carta-fron
 const PARAMETERIZED_SCALINGS: ReadonlyArray<FrameScaling>;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L87)
+Defined in: [src/utilities/scaling/scaling.ts:87](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L87)
 
 ***
 
@@ -515,7 +516,7 @@ Defined in: [src/utilities/scaling/scaling.ts:87](https://github.com/CARTAvis/ca
 const PASTE_OFFSET: 20 = 20;
 ```
 
-Defined in: [src/utilities/region/region.ts:29](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L29)
+Defined in: [src/utilities/region/region.ts:29](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L29)
 
 ***
 
@@ -525,7 +526,7 @@ Defined in: [src/utilities/region/region.ts:29](https://github.com/CARTAvis/cart
 const POWER_ALPHA_EPSILON: 0.000001 = 1e-6;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L14)
+Defined in: [src/utilities/scaling/scaling.ts:14](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L14)
 
 ***
 
@@ -535,7 +536,7 @@ Defined in: [src/utilities/scaling/scaling.ts:14](https://github.com/CARTAvis/ca
 const RADIUS_UNITS_PER_DEGREE: Record<RadiusUnits, number>;
 ```
 
-Defined in: [src/utilities/catalog/radius.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/radius.ts#L4)
+Defined in: [src/utilities/catalog/radius.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/radius.ts#L4)
 
 How many of each radius unit make up one degree.
 
@@ -547,7 +548,7 @@ How many of each radius unit make up one degree.
 const SCALING_PARAMETER_KEYS: ReadonlyArray<[keyof ScalingParameters, FrameScaling]>;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:79](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L79)
+Defined in: [src/utilities/scaling/scaling.ts:79](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L79)
 
 The serialised name of each scaling that takes a parameter. These names are part of the stored
 format, so they are written out rather than derived from the enum.
@@ -560,7 +561,7 @@ format, so they are written out rather than derived from the enum.
 const SELECTABLE_COLORS: string[];
 ```
 
-Defined in: [src/utilities/color/constants.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L30)
+Defined in: [src/utilities/color/constants.ts:30](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L30)
 
 ***
 
@@ -570,7 +571,7 @@ Defined in: [src/utilities/color/constants.ts:30](https://github.com/CARTAvis/ca
 const SIMPLE_SHAPE_BOTTOM_LEFT_POINT_INDEX: 5 = 5;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:12](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L12)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:12](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L12)
 
 ***
 
@@ -580,7 +581,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:12](https://github.com
 const SIMPLE_SHAPE_BOTTOM_POINT_INDEX: 2 = 2;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:9](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L9)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:9](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L9)
 
 ***
 
@@ -590,7 +591,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:9](https://github.com/
 const SIMPLE_SHAPE_BOTTOM_RIGHT_POINT_INDEX: 7 = 7;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L14)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:14](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L14)
 
 ***
 
@@ -600,7 +601,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:14](https://github.com
 const SIMPLE_SHAPE_LEFT_POINT_INDEX: 3 = 3;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L10)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L10)
 
 ***
 
@@ -610,7 +611,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:10](https://github.com
 const SIMPLE_SHAPE_RIGHT_POINT_INDEX: 1 = 1;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L8)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L8)
 
 ***
 
@@ -620,7 +621,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:8](https://github.com/
 const SIMPLE_SHAPE_ROTATION_POINT_INDEX: 8 = 8;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L15)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:15](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L15)
 
 ***
 
@@ -630,7 +631,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:15](https://github.com
 const SIMPLE_SHAPE_TOP_LEFT_POINT_INDEX: 4 = 4;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L11)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:11](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L11)
 
 ***
 
@@ -640,7 +641,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:11](https://github.com
 const SIMPLE_SHAPE_TOP_POINT_INDEX: 0 = 0;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L7)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L7)
 
 ***
 
@@ -650,7 +651,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:7](https://github.com/
 const SIMPLE_SHAPE_TOP_RIGHT_POINT_INDEX: 6 = 6;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L13)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:13](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L13)
 
 ***
 
@@ -660,7 +661,7 @@ Defined in: [src/utilities/region/simpleShapePointEdit.ts:13](https://github.com
 const SPEED_OF_LIGHT: 299792458 = 299792458;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:4](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L4)
+Defined in: [src/utilities/cosmology/cosmology.ts:4](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L4)
 
 Speed of light in metres per second.
 
@@ -672,7 +673,7 @@ Speed of light in metres per second.
 const SPEED_OF_LIGHT_KMS: number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L7)
+Defined in: [src/utilities/cosmology/cosmology.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L7)
 
 Speed of light in kilometres per second.
 
@@ -684,7 +685,7 @@ Speed of light in kilometres per second.
 const SUPPORTED_AUTO_COLORS_REGEX: RegExp;
 ```
 
-Defined in: [src/utilities/color/constants.ts:56](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L56)
+Defined in: [src/utilities/color/constants.ts:56](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L56)
 
 ***
 
@@ -694,7 +695,7 @@ Defined in: [src/utilities/color/constants.ts:56](https://github.com/CARTAvis/ca
 const SUPPORTED_COLORS: string[];
 ```
 
-Defined in: [src/utilities/color/constants.ts:50](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L50)
+Defined in: [src/utilities/color/constants.ts:50](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L50)
 
 ***
 
@@ -704,7 +705,7 @@ Defined in: [src/utilities/color/constants.ts:50](https://github.com/CARTAvis/ca
 const SUPPORTED_SCALING_TYPES: ReadonlyMap<FrameScaling, string>;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L16)
+Defined in: [src/utilities/scaling/scaling.ts:16](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L16)
 
 ***
 
@@ -714,7 +715,7 @@ Defined in: [src/utilities/scaling/scaling.ts:16](https://github.com/CARTAvis/ca
 const SWATCH_COLORS: string[];
 ```
 
-Defined in: [src/utilities/color/constants.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L5)
+Defined in: [src/utilities/color/constants.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L5)
 
 ***
 
@@ -724,7 +725,7 @@ Defined in: [src/utilities/color/constants.ts:5](https://github.com/CARTAvis/car
 const TEMPLATE_NODES: object;
 ```
 
-Defined in: [src/utilities/templates/templates.tsx:3](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/templates/templates.tsx#L3)
+Defined in: [src/utilities/templates/templates.tsx:3](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/templates/templates.tsx#L3)
 
 #### Type Declaration
 
@@ -748,7 +749,7 @@ WebGLErrorMessage: any;
 const TRANSPARENT_COLOR: "#00000000" = "#00000000";
 ```
 
-Defined in: [src/utilities/color/constants.ts:28](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/constants.ts#L28)
+Defined in: [src/utilities/color/constants.ts:28](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/constants.ts#L28)
 
 ## Functions
 
@@ -758,7 +759,7 @@ Defined in: [src/utilities/color/constants.ts:28](https://github.com/CARTAvis/ca
 function add2D(a, b): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L15)
+Defined in: [src/utilities/math2d/math2d.ts:15](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L15)
 
 #### Parameters
 
@@ -782,7 +783,7 @@ Defined in: [src/utilities/math2d/math2d.ts:15](https://github.com/CARTAvis/cart
 function angle2D(a, b): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:422](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L422)
+Defined in: [src/utilities/math2d/math2d.ts:422](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L422)
 
 #### Parameters
 
@@ -810,7 +811,7 @@ function autoDetecting(
 ): object;
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:158](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L158)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:158](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L158)
 
 #### Parameters
 
@@ -867,7 +868,7 @@ yIntercept: number;
 function average2D(points): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:62](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L62)
+Defined in: [src/utilities/math2d/math2d.ts:62](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L62)
 
 #### Parameters
 
@@ -887,7 +888,7 @@ Defined in: [src/utilities/math2d/math2d.ts:62](https://github.com/CARTAvis/cart
 function awaited<T>(promise): Generator<Promise<T>, T, any>;
 ```
 
-Defined in: [src/utilities/flow/flow.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/flow/flow.ts#L7)
+Defined in: [src/utilities/flow/flow.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/flow/flow.ts#L7)
 
 Wait for a promise inside a generator driven by mobx's flow.
 
@@ -918,7 +919,7 @@ Delegating through this puts the type back at the point where the value is used.
 function awaitedFlow<T>(flowResult): Generator<Promise<T>, T, any>;
 ```
 
-Defined in: [src/utilities/flow/flow.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/flow/flow.ts#L18)
+Defined in: [src/utilities/flow/flow.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/flow/flow.ts#L18)
 
 Wait for a mobx flow inside a generator driven by mobx's flow.
 
@@ -955,7 +956,7 @@ function binarySearchByX(sortedArray, x):
   | null;
 ```
 
-Defined in: [src/utilities/array/array.ts:58](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/array/array.ts#L58)
+Defined in: [src/utilities/array/array.ts:58](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/array/array.ts#L58)
 
 #### Parameters
 
@@ -983,7 +984,7 @@ readonly [`Point2D`](https://cartavis.org/carta-frontend/next/api/models/classes
 function binning(data, binWidth): number[];
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L19)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:19](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L19)
 
 #### Parameters
 
@@ -1011,7 +1012,7 @@ function booleanFiltering(
 ): number[];
 ```
 
-Defined in: [src/utilities/table/table.ts:130](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/table/table.ts#L130)
+Defined in: [src/utilities/table/table.ts:130](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/table/table.ts#L130)
 
 #### Parameters
 
@@ -1039,7 +1040,7 @@ Defined in: [src/utilities/table/table.ts:130](https://github.com/CARTAvis/carta
 function buildSwappedZWcsSettings(__namedParameters): string;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:158](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L158)
+Defined in: [src/utilities/wcs/wcs.ts:158](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L158)
 
 #### Parameters
 
@@ -1063,7 +1064,7 @@ function catalogColumnsHolding(
 ): string[];
 ```
 
-Defined in: [src/utilities/catalog/contentHash.ts:125](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/contentHash.ts#L125)
+Defined in: [src/utilities/catalog/contentHash.ts:125](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/contentHash.ts#L125)
 
 Returns the names of the columns that hold at least `rowCount` rows, in name order.
 
@@ -1093,7 +1094,7 @@ Returns the names of the columns that hold at least `rowCount` rows, in name ord
 function ceilToPower(val, power): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:100](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L100)
+Defined in: [src/utilities/math/math.ts:100](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L100)
 
 #### Parameters
 
@@ -1121,7 +1122,7 @@ function clamp(
 ): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L21)
+Defined in: [src/utilities/math/math.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L21)
 
 #### Parameters
 
@@ -1154,7 +1155,7 @@ function closestCatalogIndexToCursor(
 ): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:432](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L432)
+Defined in: [src/utilities/math2d/math2d.ts:432](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L432)
 
 #### Parameters
 
@@ -1198,7 +1199,7 @@ minIndex: number;
 function closestPointIndexToCursor(cursor, points): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:396](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L396)
+Defined in: [src/utilities/math2d/math2d.ts:396](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L396)
 
 #### Parameters
 
@@ -1226,7 +1227,7 @@ function closestPointOnLine(
 ): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:147](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L147)
+Defined in: [src/utilities/math2d/math2d.ts:147](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L147)
 
 #### Parameters
 
@@ -1276,7 +1277,7 @@ function closeTo(
 ): boolean;
 ```
 
-Defined in: [src/utilities/math/math.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L25)
+Defined in: [src/utilities/math/math.ts:25](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L25)
 
 #### Parameters
 
@@ -1304,7 +1305,7 @@ Defined in: [src/utilities/math/math.ts:25](https://github.com/CARTAvis/carta-fr
 function computeHistogramBins(data, numBins): object;
 ```
 
-Defined in: [src/utilities/array/array.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/array/array.ts#L6)
+Defined in: [src/utilities/array/array.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/array/array.ts#L6)
 
 #### Parameters
 
@@ -1358,7 +1359,7 @@ function convertFreqMHzToSettingWCS(
 ): number | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:120](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L120)
+Defined in: [src/utilities/wcs/wcs.ts:120](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L120)
 
 #### Parameters
 
@@ -1400,7 +1401,7 @@ function convertFreqMHzToSettingWCSArray(
 ): number[] | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:124](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L124)
+Defined in: [src/utilities/wcs/wcs.ts:124](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L124)
 
 #### Parameters
 
@@ -1436,7 +1437,7 @@ Defined in: [src/utilities/wcs/wcs.ts:124](https://github.com/CARTAvis/carta-fro
 function convertMjdToUtc(mjd, timesys?): number;
 ```
 
-Defined in: [src/utilities/time/time.ts:132](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L132)
+Defined in: [src/utilities/time/time.ts:132](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L132)
 
 Converts an MJD expressed in the given TIMESYS scale to MJD in UTC.
 
@@ -1462,7 +1463,7 @@ Converts an MJD expressed in the given TIMESYS scale to MJD in UTC.
 function convertMjdUtcToScale(mjdUtc, scale): number;
 ```
 
-Defined in: [src/utilities/time/time.ts:462](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L462)
+Defined in: [src/utilities/time/time.ts:462](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L462)
 
 #### Parameters
 
@@ -1490,7 +1491,7 @@ function convertRadius(
 ): number;
 ```
 
-Defined in: [src/utilities/catalog/radius.ts:17](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/radius.ts#L17)
+Defined in: [src/utilities/catalog/radius.ts:17](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/radius.ts#L17)
 
 A search radius in other units, to six significant figures, as the online query dialog shows it
 and a SIMBAD query sends it.
@@ -1530,7 +1531,7 @@ function convertRestFrameSpectralValue(
 ): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:127](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L127)
+Defined in: [src/utilities/cosmology/cosmology.ts:127](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L127)
 
 #### Parameters
 
@@ -1572,7 +1573,7 @@ function convertSettingWCSToFreqMHz(
 ): number | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:128](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L128)
+Defined in: [src/utilities/wcs/wcs.ts:128](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L128)
 
 #### Parameters
 
@@ -1614,7 +1615,7 @@ function convertSettingWCSToFreqMHzArray(
 ): number[] | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:132](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L132)
+Defined in: [src/utilities/wcs/wcs.ts:132](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L132)
 
 #### Parameters
 
@@ -1656,7 +1657,7 @@ function convertToNativeWCS(
 ): number | undefined;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:116](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L116)
+Defined in: [src/utilities/wcs/wcs.ts:116](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L116)
 
 #### Parameters
 
@@ -1692,7 +1693,7 @@ Defined in: [src/utilities/wcs/wcs.ts:116](https://github.com/CARTAvis/carta-fro
 function copyToClipboard(value): Promise<boolean>;
 ```
 
-Defined in: [src/utilities/export/export.ts:131](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L131)
+Defined in: [src/utilities/export/export.ts:131](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L131)
 
 #### Parameters
 
@@ -1721,7 +1722,7 @@ function copyToFP32Texture(
 ): void;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:103](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L103)
+Defined in: [src/utilities/webgl/webgl.ts:103](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L103)
 
 #### Parameters
 
@@ -1769,7 +1770,7 @@ Defined in: [src/utilities/webgl/webgl.ts:103](https://github.com/CARTAvis/carta
 function countRowRanges(ranges): number;
 ```
 
-Defined in: [src/utilities/array/array.ts:181](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/array/array.ts#L181)
+Defined in: [src/utilities/array/array.ts:181](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/array/array.ts#L181)
 
 Returns the number of rows in runs that `toRowRanges` made. A row in two runs is counted once, and a run that is not valid is not counted.
 
@@ -1797,7 +1798,7 @@ function createFP32Texture(
 ): WebGLTexture | null;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:88](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L88)
+Defined in: [src/utilities/webgl/webgl.ts:88](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L88)
 
 #### Parameters
 
@@ -1833,7 +1834,7 @@ Defined in: [src/utilities/webgl/webgl.ts:88](https://github.com/CARTAvis/carta-
 function createScalingParameters(): Map<FrameScaling, number>;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:90](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L90)
+Defined in: [src/utilities/scaling/scaling.ts:90](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L90)
 
 A parameter map holding the default for every scaling that takes one.
 
@@ -1854,7 +1855,7 @@ function createTextureFromArray(
 ): WebGLTexture | null;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:135](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L135)
+Defined in: [src/utilities/webgl/webgl.ts:135](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L135)
 
 #### Parameters
 
@@ -1886,7 +1887,7 @@ Defined in: [src/utilities/webgl/webgl.ts:135](https://github.com/CARTAvis/carta
 function cross2D(a, b): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L11)
+Defined in: [src/utilities/math2d/math2d.ts:11](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L11)
 
 #### Parameters
 
@@ -1910,7 +1911,7 @@ Defined in: [src/utilities/math2d/math2d.ts:11](https://github.com/CARTAvis/cart
 function displayVelocityFromRedshift(redshift, convention): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:189](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L189)
+Defined in: [src/utilities/cosmology/cosmology.ts:189](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L189)
 
 Returns the radial velocity of a redshift, rounded to 12 significant digits for display. A velocity
 that was typed in comes back with errors in the last digits, such as -500.0000000000037 for -500.
@@ -1941,7 +1942,7 @@ function Distinct(
 ): boolean;
 ```
 
-Defined in: [src/utilities/array/array.ts:122](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/array/array.ts#L122)
+Defined in: [src/utilities/array/array.ts:122](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/array/array.ts#L122)
 
 #### Parameters
 
@@ -1969,7 +1970,7 @@ Defined in: [src/utilities/array/array.ts:122](https://github.com/CARTAvis/carta
 function divide2D(a, b): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L35)
+Defined in: [src/utilities/math2d/math2d.ts:35](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L35)
 
 #### Parameters
 
@@ -1997,7 +1998,7 @@ function doesLineSegmentIntersectRect(
 ): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:270](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L270)
+Defined in: [src/utilities/math2d/math2d.ts:270](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L270)
 
 Tests whether a line segment intersects an axis-aligned rectangle.
 
@@ -2037,7 +2038,7 @@ True when the segment crosses, touches, or lies inside the rectangle.
 function doRectsIntersect(a, b): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:228](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L228)
+Defined in: [src/utilities/math2d/math2d.ts:228](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L228)
 
 Tests whether two axis-aligned rectangles overlap or touch.
 
@@ -2073,7 +2074,7 @@ function doSelectionRectAndRegionPointsIntersect(
 ): boolean;
 ```
 
-Defined in: [src/utilities/region/region.ts:446](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L446)
+Defined in: [src/utilities/region/region.ts:446](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L446)
 
 Tests whether a selection rectangle intersects sampled region geometry.
 
@@ -2118,7 +2119,7 @@ function doSelectionRectAndRulerPathsIntersect(
 ): boolean;
 ```
 
-Defined in: [src/utilities/region/region.ts:470](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L470)
+Defined in: [src/utilities/region/region.ts:470](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L470)
 
 Tests whether a selection rectangle intersects ruler annotation paths.
 
@@ -2160,7 +2161,7 @@ True when the selection rectangle intersects the ruler geometry.
 function dot2D(a, b): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L7)
+Defined in: [src/utilities/math2d/math2d.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L7)
 
 #### Parameters
 
@@ -2188,7 +2189,7 @@ function downloadBlob(
 ): void;
 ```
 
-Defined in: [src/utilities/export/export.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L33)
+Defined in: [src/utilities/export/export.ts:33](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L33)
 
 Downloads data as a file, and frees the data after the download starts.
 
@@ -2224,7 +2225,7 @@ The window that downloads the file, such as the window of a popped out widget.
 function equalIfBothFinite(a, b): boolean;
 ```
 
-Defined in: [src/utilities/math/math.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L34)
+Defined in: [src/utilities/math/math.ts:34](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L34)
 
 #### Parameters
 
@@ -2253,7 +2254,7 @@ function exportScreenshot(
 ): Promise<string | false | undefined>;
 ```
 
-Defined in: [src/utilities/export/export.ts:97](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L97)
+Defined in: [src/utilities/export/export.ts:97](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L97)
 
 Takes a screenshot of the image viewer, or of the whole app.
 
@@ -2295,7 +2296,7 @@ function exportTsvFile(
 ): null;
 ```
 
-Defined in: [src/utilities/export/export.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L43)
+Defined in: [src/utilities/export/export.ts:43](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L43)
 
 #### Parameters
 
@@ -2323,7 +2324,7 @@ Defined in: [src/utilities/export/export.ts:43](https://github.com/CARTAvis/cart
 function exportTxtFile(fileName, content): null;
 ```
 
-Defined in: [src/utilities/export/export.ts:56](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L56)
+Defined in: [src/utilities/export/export.ts:56](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L56)
 
 #### Parameters
 
@@ -2347,7 +2348,7 @@ Defined in: [src/utilities/export/export.ts:56](https://github.com/CARTAvis/cart
 function filterProcessedColumnData(columnData, selectedIndices): ProcessedColumnData;
 ```
 
-Defined in: [src/utilities/table/table.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/table/table.ts#L37)
+Defined in: [src/utilities/table/table.ts:37](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/table/table.ts#L37)
 
 #### Parameters
 
@@ -2371,7 +2372,7 @@ Defined in: [src/utilities/table/table.ts:37](https://github.com/CARTAvis/carta-
 function findDeep(obj, pred): any;
 ```
 
-Defined in: [src/utilities/parsing/parsing.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/parsing/parsing.ts#L43)
+Defined in: [src/utilities/parsing/parsing.ts:132](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L132)
 
 #### Parameters
 
@@ -2395,7 +2396,7 @@ Defined in: [src/utilities/parsing/parsing.ts:43](https://github.com/CARTAvis/ca
 function floorToPower(val, power): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:104](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L104)
+Defined in: [src/utilities/math/math.ts:104](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L104)
 
 #### Parameters
 
@@ -2424,7 +2425,7 @@ function formatCatalogPlotTick(
 ): string;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:34](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/catalogScatter.ts#L34)
+Defined in: [src/utilities/catalog/catalogScatter.ts:34](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/catalogScatter.ts#L34)
 
 #### Parameters
 
@@ -2456,7 +2457,7 @@ readonly `object`\[] = `[]`
 function formatIsoUtcTickLabels(isoUtcValues): string[];
 ```
 
-Defined in: [src/utilities/time/time.ts:192](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L192)
+Defined in: [src/utilities/time/time.ts:192](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L192)
 
 Formats ISO UTC timestamps as compact, unambiguous time-series slider labels.
 The labels add date, year, seconds, or fractional seconds only when needed to
@@ -2480,7 +2481,7 @@ distinguish the supplied timestamps.
 function formatMjdUtcAsIso(mjd, digits?): string;
 ```
 
-Defined in: [src/utilities/time/time.ts:144](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L144)
+Defined in: [src/utilities/time/time.ts:144](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L144)
 
 Formats an MJD in UTC as an ISO-8601 date-time string.
 
@@ -2510,7 +2511,7 @@ function formatMjdUtcAsIsoInScale(
 ): string;
 ```
 
-Defined in: [src/utilities/time/time.ts:149](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L149)
+Defined in: [src/utilities/time/time.ts:149](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L149)
 
 Formats a canonical MJD UTC value as an ISO-8601 date-time in the selected scale.
 
@@ -2540,7 +2541,7 @@ Formats a canonical MJD UTC value as an ISO-8601 date-time in the selected scale
 function formattedArcsec(arcsec, decimals?): string | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:134](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L134)
+Defined in: [src/utilities/units/units.ts:134](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L134)
 
 #### Parameters
 
@@ -2570,7 +2571,7 @@ function formattedExponential(
 ): string;
 ```
 
-Defined in: [src/utilities/units/units.ts:88](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L88)
+Defined in: [src/utilities/units/units.ts:88](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L88)
 
 #### Parameters
 
@@ -2606,7 +2607,7 @@ Defined in: [src/utilities/units/units.ts:88](https://github.com/CARTAvis/carta-
 function formattedFrequency(freqGHz): string | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:107](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L107)
+Defined in: [src/utilities/units/units.ts:107](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L107)
 
 #### Parameters
 
@@ -2626,7 +2627,7 @@ Defined in: [src/utilities/units/units.ts:107](https://github.com/CARTAvis/carta
 function formattedNotation(value): string | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:81](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L81)
+Defined in: [src/utilities/units/units.ts:81](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L81)
 
 #### Parameters
 
@@ -2646,7 +2647,7 @@ Defined in: [src/utilities/units/units.ts:81](https://github.com/CARTAvis/carta-
 function formattedSpectralValue(value, axisScale?): string;
 ```
 
-Defined in: [src/utilities/units/units.ts:124](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L124)
+Defined in: [src/utilities/units/units.ts:124](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L124)
 
 Format a spectral value with 4 decimals, or in exponential notation if the axis scale is too small for 4 decimals, such as a wavelength in m.
 
@@ -2672,7 +2673,7 @@ Format a spectral value with 4 decimals, or in exponential notation if the axis 
 function formatTimeSeriesTickLabels(values, settings): string[];
 ```
 
-Defined in: [src/utilities/time/time.ts:582](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L582)
+Defined in: [src/utilities/time/time.ts:582](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L582)
 
 Formats time-series slider labels without changing their canonical MJD UTC values.
 
@@ -2698,7 +2699,7 @@ readonly [`TimeLabelValue`](https://cartavis.org/carta-frontend/next/api/utiliti
 function frequencyFromVelocity(velocity, refFreq): number;
 ```
 
-Defined in: [src/utilities/units/units.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L18)
+Defined in: [src/utilities/units/units.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L18)
 
 #### Parameters
 
@@ -2722,7 +2723,7 @@ Defined in: [src/utilities/units/units.ts:18](https://github.com/CARTAvis/carta-
 function frequencyStringFromVelocity(velocity, refFreq): string | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L22)
+Defined in: [src/utilities/units/units.ts:22](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L22)
 
 #### Parameters
 
@@ -2746,7 +2747,7 @@ Defined in: [src/utilities/units/units.ts:22](https://github.com/CARTAvis/carta-
 function fromRowRanges(ranges, rowCount): number[];
 ```
 
-Defined in: [src/utilities/array/array.ts:170](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/array/array.ts#L170)
+Defined in: [src/utilities/array/array.ts:170](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/array/array.ts#L170)
 
 Returns the rows of runs that `toRowRanges` made, in increasing order. Rows from `rowCount` on are
 left out, and so is a run that is not valid.
@@ -2778,7 +2779,7 @@ function gaussian(
 ): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:133](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L133)
+Defined in: [src/utilities/math/math.ts:133](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L133)
 
 #### Parameters
 
@@ -2810,7 +2811,7 @@ Defined in: [src/utilities/math/math.ts:133](https://github.com/CARTAvis/carta-f
 function getAngleInRad(arcsec): number;
 ```
 
-Defined in: [src/utilities/units/units.ts:129](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L129)
+Defined in: [src/utilities/units/units.ts:129](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L129)
 
 #### Parameters
 
@@ -2837,7 +2838,7 @@ function getApproximateEllipsePoints(
 ): Point2D[];
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:452](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L452)
+Defined in: [src/utilities/wcs/wcs.ts:452](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L452)
 
 #### Parameters
 
@@ -2882,7 +2883,7 @@ function getApproximatePolygonPoints(
 ): Point2D[];
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:472](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L472)
+Defined in: [src/utilities/wcs/wcs.ts:472](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L472)
 
 #### Parameters
 
@@ -2918,7 +2919,7 @@ function getAutoSelectedCatalogAxisColumn(
 ): string | undefined;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:180](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/axisColumns.ts#L180)
+Defined in: [src/utilities/catalog/axisColumns.ts:180](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/axisColumns.ts#L180)
 
 The column the axis should default to, or undefined when no name matched well enough to guess.
 Demoted and unmatched columns stay selectable in the menu but are never chosen automatically.
@@ -2954,7 +2955,7 @@ function getCatalogAxisEligibility(
 ): CatalogAxisEligibilityResult;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:136](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/axisColumns.ts#L136)
+Defined in: [src/utilities/catalog/axisColumns.ts:136](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/axisColumns.ts#L136)
 
 #### Parameters
 
@@ -2986,7 +2987,7 @@ nothing — or only blanks — is what makes a unitless string column `Unknown` 
 function getCatalogDataTypeDisplayName(type): string;
 ```
 
-Defined in: [src/utilities/catalog/columnTypeLabel.ts:3](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/columnTypeLabel.ts#L3)
+Defined in: [src/utilities/catalog/columnTypeLabel.ts:3](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/columnTypeLabel.ts#L3)
 
 #### Parameters
 
@@ -3006,7 +3007,7 @@ Defined in: [src/utilities/catalog/columnTypeLabel.ts:3](https://github.com/CART
 function getCatalogScatterBorder(xArray, yArray): CatalogScatterBorder;
 ```
 
-Defined in: [src/utilities/catalog/catalogScatter.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/catalogScatter.ts#L21)
+Defined in: [src/utilities/catalog/catalogScatter.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/catalogScatter.ts#L21)
 
 #### Parameters
 
@@ -3030,7 +3031,7 @@ Defined in: [src/utilities/catalog/catalogScatter.ts:21](https://github.com/CART
 function getColorForTheme(color): string;
 ```
 
-Defined in: [src/utilities/color/color.ts:46](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/color.ts#L46)
+Defined in: [src/utilities/color/color.ts:46](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/color.ts#L46)
 
 #### Parameters
 
@@ -3050,7 +3051,7 @@ Defined in: [src/utilities/color/color.ts:46](https://github.com/CARTAvis/carta-
 function getColorsForValues(colorMap): object;
 ```
 
-Defined in: [src/utilities/color/color.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/color.ts#L27)
+Defined in: [src/utilities/color/color.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/color.ts#L27)
 
 #### Parameters
 
@@ -3086,7 +3087,7 @@ function getColorsFromHex(
 ): object;
 ```
 
-Defined in: [src/utilities/color/color.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/color.ts#L37)
+Defined in: [src/utilities/color/color.ts:37](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/color.ts#L37)
 
 #### Parameters
 
@@ -3126,7 +3127,7 @@ size: number;
 function getComparisonOperatorAndValue(filterString): object;
 ```
 
-Defined in: [src/utilities/parsing/parsing.ts:61](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/parsing/parsing.ts#L61)
+Defined in: [src/utilities/parsing/parsing.ts:150](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L150)
 
 Parses the filter string of a numeric table column. Gives no values when the filter is not valid.
 
@@ -3162,7 +3163,7 @@ function getCoordinateDescriptorFromUnits(units):
   | undefined;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:179](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L179)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:179](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L179)
 
 Derives a descriptor from the column's declared units. Units are authoritative: when a column
 says "hms" there is nothing left to guess.
@@ -3186,7 +3187,7 @@ says "hms" there is nothing left to guess.
 function getDataTypeString(dataType): string;
 ```
 
-Defined in: [src/utilities/table/table.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/table/table.ts#L6)
+Defined in: [src/utilities/table/table.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/table/table.ts#L6)
 
 #### Parameters
 
@@ -3206,7 +3207,7 @@ Defined in: [src/utilities/table/table.ts:6](https://github.com/CARTAvis/carta-f
 function getDefaultScalingParameter(scaling): number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L53)
+Defined in: [src/utilities/scaling/scaling.ts:53](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L53)
 
 #### Parameters
 
@@ -3226,7 +3227,7 @@ Defined in: [src/utilities/scaling/scaling.ts:53](https://github.com/CARTAvis/ca
 function getDefaultWcsFormats(wcsType, system): object;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:274](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L274)
+Defined in: [src/utilities/wcs/wcs.ts:274](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L274)
 
 #### Parameters
 
@@ -3262,7 +3263,7 @@ y: NumberFormatType;
 function getDegreesPerCatalogUnit(units): number;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:462](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L462)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:462](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L462)
 
 How many degrees one unit of a column's declared units is worth. This is the scale the sky
 transform applies on its way into AST, shared with it so the two cannot drift: a range check
@@ -3295,7 +3296,7 @@ degrees, as the transform does.
 function getDiscreteSliderTicks(count, includedIndex?): object;
 ```
 
-Defined in: [src/utilities/slider/slider.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/slider/slider.ts#L5)
+Defined in: [src/utilities/slider/slider.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/slider/slider.ts#L5)
 
 Calculates label positions for a discrete zero-based slider.
 
@@ -3333,7 +3334,7 @@ values: number[];
 function getEstimatedPoints(xInput, yInput): object[];
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:112](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L112)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:112](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L112)
 
 #### Parameters
 
@@ -3357,7 +3358,7 @@ Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:112](https:/
 function getExportFileName(imageName, content): string;
 ```
 
-Defined in: [src/utilities/export/export.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L18)
+Defined in: [src/utilities/export/export.ts:18](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L18)
 
 #### Parameters
 
@@ -3381,7 +3382,7 @@ Defined in: [src/utilities/export/export.ts:18](https://github.com/CARTAvis/cart
 function getFormattedWCSPoint(astTransform, pixelCoords): WCSPoint2D | null;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:293](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L293)
+Defined in: [src/utilities/wcs/wcs.ts:293](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L293)
 
 Converts an image coordinate to a formatted world coordinate.
 
@@ -3411,7 +3412,7 @@ pixel at x = 1e308 can overflow, which AST would format as "INF".
 function getHasFilter(controlHeader, columns): boolean;
 ```
 
-Defined in: [src/utilities/table/table.ts:172](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/table/table.ts#L172)
+Defined in: [src/utilities/table/table.ts:172](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/table/table.ts#L172)
 
 Whether any shown column has a filter that applies to its values.
 
@@ -3443,7 +3444,7 @@ The data type of each column, by its data index.
 function getHeaderNumericValue(headerEntry): number;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:206](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L206)
+Defined in: [src/utilities/wcs/wcs.ts:206](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L206)
 
 #### Parameters
 
@@ -3463,7 +3464,7 @@ Defined in: [src/utilities/wcs/wcs.ts:206](https://github.com/CARTAvis/carta-fro
 function getHistogramPlotData(histogram, xBounds?): HistogramPlotData | null;
 ```
 
-Defined in: [src/utilities/math/histogramPlotData.ts:15](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/histogramPlotData.ts#L15)
+Defined in: [src/utilities/math/histogramPlotData.ts:15](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/histogramPlotData.ts#L15)
 
 #### Parameters
 
@@ -3493,7 +3494,7 @@ Defined in: [src/utilities/math/histogramPlotData.ts:15](https://github.com/CART
 function getIndexByValue(values, targetValue): number | null;
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L27)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L27)
 
 #### Parameters
 
@@ -3517,7 +3518,7 @@ Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:27](https://
 function getInitIndexMap(numVisibleRows): number[];
 ```
 
-Defined in: [src/utilities/sorting/sorting.ts:70](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/sorting/sorting.ts#L70)
+Defined in: [src/utilities/sorting/sorting.ts:70](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/sorting/sorting.ts#L70)
 
 #### Parameters
 
@@ -3541,7 +3542,7 @@ function getInterpolatedPathAtDistance(
 ): Point2D[];
 ```
 
-Defined in: [src/utilities/region/region.ts:375](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L375)
+Defined in: [src/utilities/region/region.ts:375](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L375)
 
 Builds a path from an origin to the first point reaching a target radial distance.
 
@@ -3582,7 +3583,7 @@ Path points ending at the interpolated target distance when reached.
 function getMovedSimpleShapeSide(input): SimpleShapePointEditResult | null;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:94](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L94)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:94](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L94)
 
 Computes updated simple-shape geometry after dragging an edge or corner handle.
 
@@ -3612,7 +3613,7 @@ Updated center and size, or null when the selected point is not resizable.
 function getNextRegionOpacity(current): RegionOpacity;
 ```
 
-Defined in: [src/utilities/region/region.ts:37](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L37)
+Defined in: [src/utilities/region/region.ts:37](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L37)
 
 Returns the next opacity state in the region visibility cycle.
 
@@ -3638,7 +3639,7 @@ The next opacity state: visible, semi-transparent, or invisible.
 function getOwnerWindow(element): Window;
 ```
 
-Defined in: [src/utilities/window/window.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/window/window.ts#L5)
+Defined in: [src/utilities/window/window.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/window/window.ts#L5)
 
 The window that shows an element. A popped-out widget runs in the code of the main window, but its
 elements belong to the popout window.
@@ -3661,7 +3662,7 @@ elements belong to the popout window.
 function getPasteRegionOffset(pasteOffsetUnit, zoomLevel): number;
 ```
 
-Defined in: [src/utilities/region/region.ts:286](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L286)
+Defined in: [src/utilities/region/region.ts:286](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L286)
 
 Converts the abstract [PASTE_OFFSET](#paste_offset) constant into an image-pixel offset
 appropriate for the current zoom level and user preference.
@@ -3705,7 +3706,7 @@ function getPasteShiftDelta(
 ): Point2D;
 ```
 
-Defined in: [src/utilities/region/region.ts:247](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L247)
+Defined in: [src/utilities/region/region.ts:247](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L247)
 
 Computes the translation delta used to offset a pasted region away from its
 source position.
@@ -3750,7 +3751,7 @@ Translation delta `{x, y}` to apply to the region's control points.
 function getPathSegments(points, isClosed?): LineSegment2D[];
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:286](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L286)
+Defined in: [src/utilities/math2d/math2d.ts:286](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L286)
 
 Converts a point path into adjacent line segments.
 
@@ -3782,7 +3783,7 @@ Adjacent segment pairs, or an empty array for fewer than two points.
 function getPercentiles(histogram, ranks): number[];
 ```
 
-Defined in: [src/utilities/math/math.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L57)
+Defined in: [src/utilities/math/math.ts:57](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L57)
 
 #### Parameters
 
@@ -3806,7 +3807,7 @@ Defined in: [src/utilities/math/math.ts:57](https://github.com/CARTAvis/carta-fr
 function getPixelScale(headerEntries, axisNumber): number | null;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:218](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L218)
+Defined in: [src/utilities/wcs/wcs.ts:218](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L218)
 
 #### Parameters
 
@@ -3830,7 +3831,7 @@ Defined in: [src/utilities/wcs/wcs.ts:218](https://github.com/CARTAvis/carta-fro
 function getPixelSizes(frame, rounding?): object;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:248](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L248)
+Defined in: [src/utilities/wcs/wcs.ts:248](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L248)
 
 Calculates the pixel sizes (in arcseconds per pixel) along the rendered X and Y axes by
 measuring WCS geodesic distances around the reference pixel (CRPIX).
@@ -3876,7 +3877,7 @@ y: number;
 function getPixelValueFromWCS(astTransform, formattedWCSPoint): Point2D | null;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:335](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L335)
+Defined in: [src/utilities/wcs/wcs.ts:335](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L335)
 
 Converts a formatted world coordinate to image coordinates.
 
@@ -3906,7 +3907,7 @@ point. For example, a SIN projection cannot show the far side of the sky. AST th
 function getRectCorners(rect): Point2D[];
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:251](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L251)
+Defined in: [src/utilities/math2d/math2d.ts:251](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L251)
 
 Returns the four corners of an axis-aligned rectangle in clockwise order.
 
@@ -3932,7 +3933,7 @@ Top-left, top-right, bottom-right, and bottom-left points.
 function getRectFromPoints(start, end): Rect2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:239](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L239)
+Defined in: [src/utilities/math2d/math2d.ts:239](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L239)
 
 Builds a positive-size axis-aligned rectangle from any two opposite corners.
 
@@ -3964,7 +3965,7 @@ Rectangle with non-negative width and height.
 function getReferencePixel(frame): Point2D;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:233](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L233)
+Defined in: [src/utilities/wcs/wcs.ts:233](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L233)
 
 #### Parameters
 
@@ -3984,7 +3985,7 @@ Defined in: [src/utilities/wcs/wcs.ts:233](https://github.com/CARTAvis/carta-fro
 function getRegionCenterFromPoints(points, regionType): Point2D;
 ```
 
-Defined in: [src/utilities/region/region.ts:548](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L548)
+Defined in: [src/utilities/region/region.ts:548](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L548)
 
 Computes a region center from raw control points.
 
@@ -4025,7 +4026,7 @@ function getRegionPixelProperties(
 ): string;
 ```
 
-Defined in: [src/utilities/region/region.ts:85](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L85)
+Defined in: [src/utilities/region/region.ts:85](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L85)
 
 Returns a human-readable pixel-coordinate description of a region, formatted
 for display in the region list or status bar.
@@ -4064,7 +4065,7 @@ A formatted string describing the region in pixel coordinates.
 function getRegionSelectionPoints(region): Point2D[];
 ```
 
-Defined in: [src/utilities/region/region.ts:344](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L344)
+Defined in: [src/utilities/region/region.ts:344](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L344)
 
 Builds representative points used for region selection hit testing.
 
@@ -4094,7 +4095,7 @@ Points in image pixel coordinates used by selection geometry tests.
 function getRegionSelectionSegments(region, points): LineSegment2D[];
 ```
 
-Defined in: [src/utilities/region/region.ts:411](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L411)
+Defined in: [src/utilities/region/region.ts:411](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L411)
 
 Converts region selection points into line segments for hit testing.
 
@@ -4134,7 +4135,7 @@ function getRegionWcsProperties(
 ): string | undefined;
 ```
 
-Defined in: [src/utilities/region/region.ts:137](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L137)
+Defined in: [src/utilities/region/region.ts:137](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L137)
 
 #### Parameters
 
@@ -4170,7 +4171,7 @@ function GetRequiredTiles(
 ): TileCoordinate[];
 ```
 
-Defined in: [src/utilities/tiling/tiling.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/tiling/tiling.ts#L39)
+Defined in: [src/utilities/tiling/tiling.ts:44](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/tiling/tiling.ts#L44)
 
 #### Parameters
 
@@ -4198,7 +4199,7 @@ Defined in: [src/utilities/tiling/tiling.ts:39](https://github.com/CARTAvis/cart
 function getResizedSimpleShapeFromCenter(input): Point2D;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:214](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L214)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:214](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L214)
 
 Computes simple-shape size after resizing outward from the center.
 
@@ -4224,7 +4225,7 @@ Updated shape size.
 function getResizedSimpleShapeFromCorner(input): SimpleShapePointEditResult;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:169](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L169)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:169](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L169)
 
 Computes simple-shape geometry after resizing from a corner handle.
 
@@ -4262,7 +4263,7 @@ function getRestFrameSpectralTransform(
   | undefined;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:104](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L104)
+Defined in: [src/utilities/cosmology/cosmology.ts:104](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L104)
 
 #### Parameters
 
@@ -4299,7 +4300,7 @@ function getRotatedBoxPoints(
 ): Point2D[];
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:327](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L327)
+Defined in: [src/utilities/math2d/math2d.ts:327](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L327)
 
 Returns eight sampled points around a rotated box.
 
@@ -4346,7 +4347,7 @@ Rotated corner and edge-midpoint coordinates.
 function getScalingForParameterPreference(preferenceKey): FrameScaling | undefined;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L57)
+Defined in: [src/utilities/scaling/scaling.ts:57](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L57)
 
 #### Parameters
 
@@ -4366,7 +4367,7 @@ Defined in: [src/utilities/scaling/scaling.ts:57](https://github.com/CARTAvis/ca
 function getScalingParameter(parameters, scaling): number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:94](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L94)
+Defined in: [src/utilities/scaling/scaling.ts:94](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L94)
 
 #### Parameters
 
@@ -4392,7 +4393,7 @@ function getScalingParameterConfig(scaling):
   | undefined;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L49)
+Defined in: [src/utilities/scaling/scaling.ts:49](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L49)
 
 #### Parameters
 
@@ -4417,7 +4418,7 @@ function getShaderFromString(
 ): WebGLShader | null;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L6)
+Defined in: [src/utilities/webgl/webgl.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L6)
 
 #### Parameters
 
@@ -4449,7 +4450,7 @@ function getShaderProgram(
 ): WebGLProgram | null;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L25)
+Defined in: [src/utilities/webgl/webgl.ts:25](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L25)
 
 #### Parameters
 
@@ -4477,7 +4478,7 @@ Defined in: [src/utilities/webgl/webgl.ts:25](https://github.com/CARTAvis/carta-
 function getSimpleShapeAnchorName(selectedPointIndex): string;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:120](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L120)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:120](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L120)
 
 Looks up the anchor name for a simple-shape edit point index.
 
@@ -4503,7 +4504,7 @@ Anchor name, or an empty string when the point index is not recognized.
 function getSimpleShapeAnchorPointIndex(anchor): number;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:130](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L130)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:130](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L130)
 
 Looks up the edit point index for a simple-shape anchor.
 
@@ -4529,7 +4530,7 @@ Edit point index, or -1 when the anchor is not recognized.
 function getSimpleShapeAnchorSizeScale(regionType): number;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:153](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L153)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:153](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L153)
 
 Returns the size scale used to place handles for a simple-shape region type.
 
@@ -4558,7 +4559,7 @@ Multiplier used when deriving handle positions from stored size.
 function getSimpleShapePointSelectionOrder(shouldIncludeRotator): number[];
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:140](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L140)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:140](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L140)
 
 Returns the keyboard traversal order for simple-shape edit points.
 
@@ -4591,7 +4592,7 @@ function getSortedIndexMap(
 ): number[];
 ```
 
-Defined in: [src/utilities/sorting/sorting.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/sorting/sorting.ts#L5)
+Defined in: [src/utilities/sorting/sorting.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/sorting/sorting.ts#L5)
 
 #### Parameters
 
@@ -4644,7 +4645,7 @@ function getSwappedDirAxisInfo(
 ): SwappedDirAxisInfo;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:136](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L136)
+Defined in: [src/utilities/wcs/wcs.ts:136](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L136)
 
 #### Parameters
 
@@ -4678,13 +4679,39 @@ Defined in: [src/utilities/wcs/wcs.ts:136](https://github.com/CARTAvis/carta-fro
 
 ***
 
+### GetTileCompressionQuality()
+
+```ts
+function GetTileCompressionQuality(headerUnit, preferredQuality): number;
+```
+
+Defined in: [src/utilities/tiling/tiling.ts:40](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/tiling/tiling.ts#L40)
+
+The compression quality to request tiles with. Velocities need more precision than the preference gives.
+
+#### Parameters
+
+##### headerUnit
+
+`string` | `undefined`
+
+##### preferredQuality
+
+`number`
+
+#### Returns
+
+`number`
+
+***
+
 ### getTimeLabelFormatName()
 
 ```ts
 function getTimeLabelFormatName(settings): string;
 ```
 
-Defined in: [src/utilities/time/time.ts:587](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L587)
+Defined in: [src/utilities/time/time.ts:587](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L587)
 
 Returns a human-readable name for the configured time label format.
 
@@ -4706,7 +4733,7 @@ Returns a human-readable name for the configured time label format.
 function getTimeSeriesTickLabelResult(values, settings): TimeLabelResult;
 ```
 
-Defined in: [src/utilities/time/time.ts:551](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L551)
+Defined in: [src/utilities/time/time.ts:551](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L551)
 
 Formats time-series slider labels and reports collisions without changing canonical MJD UTC values.
 
@@ -4732,7 +4759,7 @@ readonly [`TimeLabelValue`](https://cartavis.org/carta-frontend/next/api/utiliti
 function getTimestamp(format?): any;
 ```
 
-Defined in: [src/utilities/export/export.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L7)
+Defined in: [src/utilities/export/export.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L7)
 
 #### Parameters
 
@@ -4757,7 +4784,7 @@ function getTransformedChannel(
 ): any;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:352](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L352)
+Defined in: [src/utilities/wcs/wcs.ts:352](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L352)
 
 #### Parameters
 
@@ -4795,7 +4822,7 @@ function getTransformedChannelList(
 ): number[];
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:391](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L391)
+Defined in: [src/utilities/wcs/wcs.ts:391](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L391)
 
 #### Parameters
 
@@ -4831,7 +4858,7 @@ Defined in: [src/utilities/wcs/wcs.ts:391](https://github.com/CARTAvis/carta-fro
 function getTransformedRegionProperties(region, spatialTransformAST): object;
 ```
 
-Defined in: [src/utilities/region/region.ts:194](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L194)
+Defined in: [src/utilities/region/region.ts:194](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L194)
 
 Transforms a region's control points and rotation from one coordinate frame to
 another using the supplied AST spatial mapping.
@@ -4881,7 +4908,7 @@ rotation: number;
 function getUnformattedWCSPoint(astTransform, pixelCoords): any;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:307](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L307)
+Defined in: [src/utilities/wcs/wcs.ts:307](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L307)
 
 Converts an image coordinate to a world coordinate in radians. Returns null when the point has no world coordinate.
 
@@ -4907,7 +4934,7 @@ Converts an image coordinate to a world coordinate in radians. Returns null when
 function getUnixTimestamp(): number;
 ```
 
-Defined in: [src/utilities/export/export.ts:11](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/export/export.ts#L11)
+Defined in: [src/utilities/export/export.ts:11](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/export/export.ts#L11)
 
 #### Returns
 
@@ -4921,7 +4948,7 @@ Defined in: [src/utilities/export/export.ts:11](https://github.com/CARTAvis/cart
 function getValueFromArcsecString(formattedString): number | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:165](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L165)
+Defined in: [src/utilities/units/units.ts:165](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L165)
 
 #### Parameters
 
@@ -4941,7 +4968,7 @@ Defined in: [src/utilities/units/units.ts:165](https://github.com/CARTAvis/carta
 function getVariablePrecision(value): number;
 ```
 
-Defined in: [src/utilities/units/units.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L53)
+Defined in: [src/utilities/units/units.ts:53](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L53)
 
 #### Parameters
 
@@ -4961,7 +4988,7 @@ Defined in: [src/utilities/units/units.ts:53](https://github.com/CARTAvis/carta-
 function hanningSmoothing(data): number[];
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:7](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L7)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:7](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L7)
 
 #### Parameters
 
@@ -4981,7 +5008,7 @@ Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:7](https://g
 function hasCoordinateValuesToInspect(values, sampleSize?): boolean;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:257](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L257)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:257](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L257)
 
 Whether a sample holds anything a descriptor could be derived from.
 
@@ -5012,7 +5039,7 @@ readonly (`string` | `number` | `null` | `undefined`)\[] | `undefined`
 function hashCatalogContent(catalogHeader, catalogData): string;
 ```
 
-Defined in: [src/utilities/catalog/contentHash.ts:64](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/contentHash.ts#L64)
+Defined in: [src/utilities/catalog/contentHash.ts:64](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/contentHash.ts#L64)
 
 A short digest of everything a catalog holds: the names of its columns, and every value in each
 of them.
@@ -5049,7 +5076,7 @@ function hashCatalogRows(
 ): string | undefined;
 ```
 
-Defined in: [src/utilities/catalog/contentHash.ts:102](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/contentHash.ts#L102)
+Defined in: [src/utilities/catalog/contentHash.ts:102](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/contentHash.ts#L102)
 
 A short digest of the first rows of some columns of a catalog. A workspace saves it with a row
 selection, so that a restore can tell whether the rows up to the last selected row are still the
@@ -5095,7 +5122,7 @@ function hasPointMoved(
 ): boolean;
 ```
 
-Defined in: [src/utilities/math/math.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L30)
+Defined in: [src/utilities/math/math.ts:30](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L30)
 
 Whether a finite point is away from another point along any of the axes.
 
@@ -5125,7 +5152,7 @@ Whether a finite point is away from another point along any of the axes.
 function histogram(data, binN): object;
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:55](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L55)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:55](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L55)
 
 Compute the histogram of a set of data.
 
@@ -5169,7 +5196,7 @@ hist: number[];
 function histogramGaussianFit(y, bins): object;
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:86](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L86)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:86](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L86)
 
 #### Parameters
 
@@ -5205,7 +5232,7 @@ stddev: number = intensitySmoothedStddev;
 function initWebGL(): WebGLRenderingContext | null;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:116](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L116)
+Defined in: [src/utilities/webgl/webgl.ts:116](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L116)
 
 #### Returns
 
@@ -5219,7 +5246,7 @@ Defined in: [src/utilities/webgl/webgl.ts:116](https://github.com/CARTAvis/carta
 function initWebGL2(): WebGL2RenderingContext | null;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:126](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L126)
+Defined in: [src/utilities/webgl/webgl.ts:126](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L126)
 
 #### Returns
 
@@ -5233,7 +5260,7 @@ Defined in: [src/utilities/webgl/webgl.ts:126](https://github.com/CARTAvis/carta
 function isAstBad(value): boolean;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:436](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L436)
+Defined in: [src/utilities/wcs/wcs.ts:436](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L436)
 
 Whether a value is not a finite number, or is AST's bad value. A null value, which a scripting client sends for NaN, is bad too.
 
@@ -5255,7 +5282,7 @@ Whether a value is not a finite number, or is AST's bad value. A null value, whi
 function isAstBadPoint(point): boolean;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:440](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L440)
+Defined in: [src/utilities/wcs/wcs.ts:440](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L440)
 
 #### Parameters
 
@@ -5275,7 +5302,7 @@ Defined in: [src/utilities/wcs/wcs.ts:440](https://github.com/CARTAvis/carta-fro
 function isAstBadWCSPoint(point): boolean;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:448](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L448)
+Defined in: [src/utilities/wcs/wcs.ts:448](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L448)
 
 Whether a formatted world coordinate is missing, or is AST's text for a point it cannot convert, such as a pixel
 outside the sky. AST gives an empty string when it cannot format a value.
@@ -5298,7 +5325,7 @@ outside the sky. AST gives an empty string when it cannot format a value.
 function isAutoColor(color): boolean;
 ```
 
-Defined in: [src/utilities/color/color.ts:42](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/color/color.ts#L42)
+Defined in: [src/utilities/color/color.ts:42](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/color/color.ts#L42)
 
 #### Parameters
 
@@ -5318,7 +5345,7 @@ Defined in: [src/utilities/color/color.ts:42](https://github.com/CARTAvis/carta-
 function isCatalogLatitudeAxis(axis): boolean;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:423](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L423)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:423](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L423)
 
 Pixel axes are unbounded, and longitudes need no help: see [rejectOutOfRangeLatitude](#rejectoutofrangelatitude).
 
@@ -5340,7 +5367,7 @@ Pixel axes are unbounded, and longitudes need no help: see [rejectOutOfRangeLati
 function isCatalogNumericDataType(dataType): boolean;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:127](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/axisColumns.ts#L127)
+Defined in: [src/utilities/catalog/axisColumns.ts:127](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/axisColumns.ts#L127)
 
 #### Parameters
 
@@ -5360,7 +5387,7 @@ Defined in: [src/utilities/catalog/axisColumns.ts:127](https://github.com/CARTAv
 function isExcludedCoordinateName(name): boolean;
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:198](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/axisColumns.ts#L198)
+Defined in: [src/utilities/catalog/axisColumns.ts:198](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/axisColumns.ts#L198)
 
 #### Parameters
 
@@ -5380,7 +5407,7 @@ Defined in: [src/utilities/catalog/axisColumns.ts:198](https://github.com/CARTAv
 function isPointInPolygon(point, polygon): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:302](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L302)
+Defined in: [src/utilities/math2d/math2d.ts:302](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L302)
 
 Tests whether a point is inside a polygon using an even-odd ray cast.
 
@@ -5412,7 +5439,7 @@ True when the point is inside the polygon.
 function isPointInRect(point, rect): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:217](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L217)
+Defined in: [src/utilities/math2d/math2d.ts:217](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L217)
 
 Tests whether a point lies inside or on the boundary of an axis-aligned rect.
 
@@ -5444,7 +5471,7 @@ True when the point is inside the rectangle bounds.
 function isRectangleRegionType(regionType): boolean;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:263](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L263)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:263](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L263)
 
 Checks whether a region type is a rectangle or rectangle annotation.
 
@@ -5470,7 +5497,7 @@ True for rectangle region types.
 function isRestFrameSpectralType(spectralType): boolean;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L10)
+Defined in: [src/utilities/cosmology/cosmology.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L10)
 
 #### Parameters
 
@@ -5490,7 +5517,7 @@ Defined in: [src/utilities/cosmology/cosmology.ts:10](https://github.com/CARTAvi
 function isScriptingMap(value): value is Record<string, unknown>;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L52)
+Defined in: [src/utilities/scripting/returnPath.ts:52](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L52)
 
 #### Parameters
 
@@ -5510,7 +5537,7 @@ Defined in: [src/utilities/scripting/returnPath.ts:52](https://github.com/CARTAv
 function isStringColumnType(dataType): boolean;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:482](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L482)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:482](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L482)
 
 #### Parameters
 
@@ -5530,7 +5557,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:482](https://github.com/C
 function isSupportedFrameScaling(value): value is FrameScaling;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L27)
+Defined in: [src/utilities/scaling/scaling.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L27)
 
 #### Parameters
 
@@ -5550,7 +5577,7 @@ Defined in: [src/utilities/scaling/scaling.ts:27](https://github.com/CARTAvis/ca
 function isTextRegionType(regionType): boolean;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:273](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L273)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:273](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L273)
 
 Checks whether a region type is a text annotation.
 
@@ -5576,7 +5603,7 @@ True for text annotation regions.
 function isUniformlySpaced(values, relativeTolerance?): boolean;
 ```
 
-Defined in: [src/utilities/math/math.ts:142](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L142)
+Defined in: [src/utilities/math/math.ts:142](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L142)
 
 #### Parameters
 
@@ -5600,7 +5627,7 @@ Defined in: [src/utilities/math/math.ts:142](https://github.com/CARTAvis/carta-f
 function isValidIanaTimeZone(timeZone): boolean;
 ```
 
-Defined in: [src/utilities/time/time.ts:259](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L259)
+Defined in: [src/utilities/time/time.ts:259](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L259)
 
 #### Parameters
 
@@ -5620,7 +5647,7 @@ Defined in: [src/utilities/time/time.ts:259](https://github.com/CARTAvis/carta-f
 function isValidRedshift(redshift): boolean;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:26](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L26)
+Defined in: [src/utilities/cosmology/cosmology.ts:26](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L26)
 
 Return whether a redshift is physically valid for frequency conversion.
 
@@ -5642,7 +5669,7 @@ Return whether a redshift is physically valid for frequency conversion.
 function isValidVelocity(velocityKms, convention): boolean;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:35](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L35)
+Defined in: [src/utilities/cosmology/cosmology.ts:35](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L35)
 
 Return whether a velocity is valid for the selected velocity convention.
 The bounds are convention-specific because radio and optical velocities are
@@ -5670,7 +5697,7 @@ spectroscopic conventions, while relativistic velocity is bounded by c.
 function isWCSStringFormatValid(wcsString, format): boolean;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:191](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L191)
+Defined in: [src/utilities/wcs/wcs.ts:191](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L191)
 
 #### Parameters
 
@@ -5699,7 +5726,7 @@ function LayerToMip(
 ): number;
 ```
 
-Defined in: [src/utilities/tiling/tiling.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/tiling/tiling.ts#L31)
+Defined in: [src/utilities/tiling/tiling.ts:31](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/tiling/tiling.ts#L31)
 
 #### Parameters
 
@@ -5727,7 +5754,7 @@ Defined in: [src/utilities/tiling/tiling.ts:31](https://github.com/CARTAvis/cart
 function length2D(a): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:48](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L48)
+Defined in: [src/utilities/math2d/math2d.ts:48](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L48)
 
 #### Parameters
 
@@ -5752,7 +5779,7 @@ function lineSegmentsIntersect(
 ): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:197](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L197)
+Defined in: [src/utilities/math2d/math2d.ts:197](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L197)
 
 Tests whether two line segments intersect, including endpoint touches and
 collinear overlaps.
@@ -5801,7 +5828,7 @@ function loadImageTexture(
 ): Promise<WebGLTexture>;
 ```
 
-Defined in: [src/utilities/webgl/webgl.ts:63](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/webgl/webgl.ts#L63)
+Defined in: [src/utilities/webgl/webgl.ts:63](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/webgl/webgl.ts#L63)
 
 #### Parameters
 
@@ -5834,7 +5861,7 @@ function lorentzian(
 ): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:138](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L138)
+Defined in: [src/utilities/math/math.ts:138](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L138)
 
 #### Parameters
 
@@ -5866,7 +5893,7 @@ Defined in: [src/utilities/math/math.ts:138](https://github.com/CARTAvis/carta-f
 function magDir2D(a): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:57](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L57)
+Defined in: [src/utilities/math2d/math2d.ts:57](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L57)
 
 #### Parameters
 
@@ -5910,7 +5937,7 @@ mag: number = size;
 function mapTimeSysToAstScale(timesys): AstTimeScale | null;
 ```
 
-Defined in: [src/utilities/time/time.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L43)
+Defined in: [src/utilities/time/time.ts:43](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L43)
 
 Maps a FITS TIMESYS header value to an AST TimeScale attribute value.
 Defaults to UTC when the header is absent. Returns null for unrecognized
@@ -5934,7 +5961,7 @@ time scales, in which case the observation time should be considered invalid.
 function mapToObject<K, T>(map): object;
 ```
 
-Defined in: [src/utilities/parsing/parsing.ts:33](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/parsing/parsing.ts#L33)
+Defined in: [src/utilities/parsing/parsing.ts:122](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L122)
 
 #### Type Parameters
 
@@ -5964,7 +5991,7 @@ Defined in: [src/utilities/parsing/parsing.ts:33](https://github.com/CARTAvis/ca
 function markAsScriptingMap<T>(value): T;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:47](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L47)
+Defined in: [src/utilities/scripting/returnPath.ts:47](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L47)
 
 #### Type Parameters
 
@@ -5990,7 +6017,7 @@ Defined in: [src/utilities/scripting/returnPath.ts:47](https://github.com/CARTAv
 function midpoint2D(a, b): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L23)
+Defined in: [src/utilities/math2d/math2d.ts:23](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L23)
 
 #### Parameters
 
@@ -6014,7 +6041,7 @@ Defined in: [src/utilities/math2d/math2d.ts:23](https://github.com/CARTAvis/cart
 function minMax2D(points): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:88](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L88)
+Defined in: [src/utilities/math2d/math2d.ts:88](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L88)
 
 #### Parameters
 
@@ -6046,7 +6073,7 @@ minPoint: Point2D;
 function minMaxArray(data): object;
 ```
 
-Defined in: [src/utilities/math/math.ts:108](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L108)
+Defined in: [src/utilities/math/math.ts:108](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L108)
 
 #### Parameters
 
@@ -6078,7 +6105,7 @@ minVal: number;
 function minMaxPointArrayX(points): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:104](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L104)
+Defined in: [src/utilities/math2d/math2d.ts:104](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L104)
 
 #### Parameters
 
@@ -6110,7 +6137,7 @@ minVal: number;
 function minMaxPointArrayY(points): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:118](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L118)
+Defined in: [src/utilities/math2d/math2d.ts:118](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L118)
 
 #### Parameters
 
@@ -6142,7 +6169,7 @@ minVal: number;
 function minMaxPointArrayZ(points): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:132](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L132)
+Defined in: [src/utilities/math2d/math2d.ts:132](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L132)
 
 #### Parameters
 
@@ -6178,7 +6205,7 @@ function MipToLayer(
 ): number;
 ```
 
-Defined in: [src/utilities/tiling/tiling.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/tiling/tiling.ts#L22)
+Defined in: [src/utilities/tiling/tiling.ts:22](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/tiling/tiling.ts#L22)
 
 #### Parameters
 
@@ -6206,7 +6233,7 @@ Defined in: [src/utilities/tiling/tiling.ts:22](https://github.com/CARTAvis/cart
 function multiply2D(a, b): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:31](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L31)
+Defined in: [src/utilities/math2d/math2d.ts:31](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L31)
 
 #### Parameters
 
@@ -6230,7 +6257,7 @@ Defined in: [src/utilities/math2d/math2d.ts:31](https://github.com/CARTAvis/cart
 function normal2D(a, b): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L39)
+Defined in: [src/utilities/math2d/math2d.ts:39](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L39)
 
 #### Parameters
 
@@ -6254,7 +6281,7 @@ Defined in: [src/utilities/math2d/math2d.ts:39](https://github.com/CARTAvis/cart
 function normalising(a, b): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:53](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L53)
+Defined in: [src/utilities/math/math.ts:53](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L53)
 
 #### Parameters
 
@@ -6278,7 +6305,7 @@ Defined in: [src/utilities/math/math.ts:53](https://github.com/CARTAvis/carta-fr
 function normalize2D(a): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:52](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L52)
+Defined in: [src/utilities/math2d/math2d.ts:52](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L52)
 
 #### Parameters
 
@@ -6298,7 +6325,7 @@ Defined in: [src/utilities/math2d/math2d.ts:52](https://github.com/CARTAvis/cart
 function normalizeCatalogUnits(units): string | undefined;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:444](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L444)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:444](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L444)
 
 #### Parameters
 
@@ -6318,7 +6345,7 @@ Defined in: [src/utilities/catalog/coordinateFormat.ts:444](https://github.com/C
 function normalizeDateObsString(dateObs): string;
 ```
 
-Defined in: [src/utilities/time/time.ts:78](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L78)
+Defined in: [src/utilities/time/time.ts:78](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L78)
 
 Normalizes a FITS DATE-OBS string to the ISO-8601 form understood by AST.
 Handles the legacy 'DD/MM/YY' format (which by FITS convention refers to
@@ -6346,7 +6373,7 @@ function numericFiltering(
 ): number[];
 ```
 
-Defined in: [src/utilities/table/table.ts:67](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/table/table.ts#L67)
+Defined in: [src/utilities/table/table.ts:67](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/table/table.ts#L67)
 
 #### Parameters
 
@@ -6374,7 +6401,7 @@ Defined in: [src/utilities/table/table.ts:67](https://github.com/CARTAvis/carta-
 function observedFrequencyFactorFromRedshift(redshift): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:206](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L206)
+Defined in: [src/utilities/cosmology/cosmology.ts:206](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L206)
 
 Return the frequency factor for converting a rest frequency to an observed frequency.
 The factor is 1 / (1 + z).
@@ -6397,7 +6424,7 @@ The factor is 1 / (1 + z).
 function observedFrequencyFactorFromVelocity(velocityKms, convention): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:212](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L212)
+Defined in: [src/utilities/cosmology/cosmology.ts:212](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L212)
 
 Convert a radial velocity to the rest-frequency-to-observed-frequency factor.
 
@@ -6429,7 +6456,7 @@ function offsetPointsToAvoidCollision(
 ): Point2D[];
 ```
 
-Defined in: [src/utilities/region/region.ts:317](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L317)
+Defined in: [src/utilities/region/region.ts:317](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L317)
 
 Shifts a region's control points until its center no longer overlaps any
 existing region, using repeated applications of [getPasteShiftDelta](#getpasteshiftdelta).
@@ -6488,7 +6515,7 @@ A new set of control points that does not collide with any existing region, or t
 function parseBoolean(value, isDefault): boolean;
 ```
 
-Defined in: [src/utilities/parsing/parsing.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/parsing/parsing.ts#L6)
+Defined in: [src/utilities/parsing/parsing.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L10)
 
 #### Parameters
 
@@ -6512,7 +6539,7 @@ Defined in: [src/utilities/parsing/parsing.ts:6](https://github.com/CARTAvis/car
 function parseCoordinateValue(value, descriptor): number;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:401](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L401)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:401](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L401)
 
 Reads one value in the units its column declares, which is what the sky transform expects: it
 applies [getDegreesPerCatalogUnit](#getdegreespercatalogunit) on the way into AST, so scaling here as well would
@@ -6549,7 +6576,7 @@ inspects the column name.
 function parseIsoInScaleToMjdUtc(iso, scale): number;
 ```
 
-Defined in: [src/utilities/time/time.ts:120](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L120)
+Defined in: [src/utilities/time/time.ts:120](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L120)
 
 Parses a complete ISO-8601 date-time in the selected scale and returns the corresponding MJD in UTC.
 
@@ -6575,7 +6602,7 @@ Parses a complete ISO-8601 date-time in the selected scale and returns the corre
 function parseIsoUtcToMjdUtc(isoUtc): number;
 ```
 
-Defined in: [src/utilities/time/time.ts:105](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L105)
+Defined in: [src/utilities/time/time.ts:105](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L105)
 
 Parses a complete ISO-8601 UTC date-time and returns the corresponding MJD in UTC.
 
@@ -6597,7 +6624,7 @@ Parses a complete ISO-8601 UTC date-time and returns the corresponding MJD in UT
 function parseNumber(val, initVal): number | undefined;
 ```
 
-Defined in: [src/utilities/parsing/parsing.ts:16](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/parsing/parsing.ts#L16)
+Defined in: [src/utilities/parsing/parsing.ts:20](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L20)
 
 #### Parameters
 
@@ -6621,7 +6648,7 @@ Defined in: [src/utilities/parsing/parsing.ts:16](https://github.com/CARTAvis/ca
 function parseObsDateToMjdUtc(dateObs, timesys?): number;
 ```
 
-Defined in: [src/utilities/time/time.ts:92](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/time/time.ts#L92)
+Defined in: [src/utilities/time/time.ts:92](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/time/time.ts#L92)
 
 Parses a FITS DATE-OBS string expressed in the given TIMESYS scale and
 returns the corresponding MJD in UTC. Returns NaN when the date string or
@@ -6649,7 +6676,7 @@ time scale cannot be interpreted.
 function parseReturnPath(value): ReturnPath;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:56](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L56)
+Defined in: [src/utilities/scripting/returnPath.ts:56](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L56)
 
 #### Parameters
 
@@ -6663,13 +6690,66 @@ Defined in: [src/utilities/scripting/returnPath.ts:56](https://github.com/CARTAv
 
 ***
 
+### parseSnippetArgValue()
+
+```ts
+function parseSnippetArgValue(value): any;
+```
+
+Defined in: [src/utilities/parsing/parsing.ts:39](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L39)
+
+#### Parameters
+
+##### value
+
+`string`
+
+#### Returns
+
+`any`
+
+***
+
+### parseSnippetParameters()
+
+```ts
+function parseSnippetParameters(searchParams): 
+  | {
+  name: string;
+  parameters: {
+   [key: string]: any;
+  };
+}
+  | undefined;
+```
+
+Defined in: [src/utilities/parsing/parsing.ts:77](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L77)
+
+#### Parameters
+
+##### searchParams
+
+`URLSearchParams`
+
+#### Returns
+
+\| \{
+`name`: `string`;
+`parameters`: \{
+\[`key`: `string`]: `any`;
+};
+}
+\| `undefined`
+
+***
+
 ### parseStructuredPath()
 
 ```ts
 function parseStructuredPath(path): object;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L27)
+Defined in: [src/utilities/scripting/returnPath.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L27)
 
 Splits the optional marker off a path of a list or dict return path. A missing optional path gives
 null instead of an error. A plain string return path does not use the marker.
@@ -6704,7 +6784,7 @@ path: string;
 function perpVector2D(dir): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:44](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L44)
+Defined in: [src/utilities/math2d/math2d.ts:44](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L44)
 
 #### Parameters
 
@@ -6724,7 +6804,7 @@ Defined in: [src/utilities/math2d/math2d.ts:44](https://github.com/CARTAvis/cart
 function pixelToFluxDensityUnit(pixelUnit): string;
 ```
 
-Defined in: [src/utilities/units/units.ts:189](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L189)
+Defined in: [src/utilities/units/units.ts:189](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L189)
 
 #### Parameters
 
@@ -6744,7 +6824,7 @@ Defined in: [src/utilities/units/units.ts:189](https://github.com/CARTAvis/carta
 function pointDistance(p1, p2): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:385](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L385)
+Defined in: [src/utilities/math2d/math2d.ts:385](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L385)
 
 #### Parameters
 
@@ -6768,7 +6848,7 @@ Defined in: [src/utilities/math2d/math2d.ts:385](https://github.com/CARTAvis/car
 function pointDistanceSquared(p1, p2): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:390](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L390)
+Defined in: [src/utilities/math2d/math2d.ts:390](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L390)
 
 #### Parameters
 
@@ -6792,7 +6872,7 @@ Defined in: [src/utilities/math2d/math2d.ts:390](https://github.com/CARTAvis/car
 function polarizationAngle(q, u): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:48](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L48)
+Defined in: [src/utilities/math/math.ts:48](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L48)
 
 #### Parameters
 
@@ -6816,7 +6896,7 @@ Defined in: [src/utilities/math/math.ts:48](https://github.com/CARTAvis/carta-fr
 function polarizedIntensity(q, u): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:43](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L43)
+Defined in: [src/utilities/math/math.ts:43](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L43)
 
 #### Parameters
 
@@ -6840,7 +6920,7 @@ Defined in: [src/utilities/math/math.ts:43](https://github.com/CARTAvis/carta-fr
 function polygonPerimeter(points, isClosed?): number;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:410](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L410)
+Defined in: [src/utilities/math2d/math2d.ts:410](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L410)
 
 #### Parameters
 
@@ -6858,13 +6938,47 @@ Defined in: [src/utilities/math2d/math2d.ts:410](https://github.com/CARTAvis/car
 
 ***
 
+### processCatalogTable()
+
+```ts
+function processCatalogTable(columns): object;
+```
+
+Defined in: [src/utilities/catalog/catalogTable.ts:25](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/catalogTable.ts#L25)
+
+Converts columns to the headers and data that the catalog stores use.
+
+#### Parameters
+
+##### columns
+
+[`CatalogTableColumn`](https://cartavis.org/carta-frontend/next/api/utilities/interfaces/CatalogTableColumn.md)\[]
+
+#### Returns
+
+`object`
+
+##### dataMap
+
+```ts
+dataMap: Map<number, ProcessedColumnData>;
+```
+
+##### headers
+
+```ts
+headers: CatalogHeader[];
+```
+
+***
+
 ### profilePreprocessing()
 
 ```ts
 function profilePreprocessing(data): number[];
 ```
 
-Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:41](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/fitting_heuristics/fitting_heuristics.ts#L41)
+Defined in: [src/utilities/fitting_heuristics/fitting_heuristics.ts:41](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/fitting_heuristics/fitting_heuristics.ts#L41)
 
 #### Parameters
 
@@ -6888,7 +7002,7 @@ function rankCatalogAxisColumns(
 ): string[];
 ```
 
-Defined in: [src/utilities/catalog/axisColumns.ts:172](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/axisColumns.ts#L172)
+Defined in: [src/utilities/catalog/axisColumns.ts:172](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/axisColumns.ts#L172)
 
 Orders columns by how likely the user meant each one for this axis. Names live here and only
 here: this is the layer that guesses intent, and it never decides whether a column is usable.
@@ -6923,7 +7037,7 @@ readonly `string`\[]
 function recognizeCoordinateString(value, expectedKind?): RecognizedCoordinate | undefined;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:82](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L82)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:82](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L82)
 
 Recognizes the shape of a single coordinate string. This is the only place that knows the
 accepted grammar; both [sniffCoordinateDescriptor](#sniffcoordinatedescriptor) and [parseCoordinateValue](#parsecoordinatevalue) go
@@ -6955,7 +7069,7 @@ value: "205405.689" is 20h54m05.689s or 205405.689 degrees, and only the metadat
 function redshiftFromRelativisticVelocity(velocityKms): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:166](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L166)
+Defined in: [src/utilities/cosmology/cosmology.ts:166](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L166)
 
 Convert a relativistic radial velocity in km/s to redshift.
 
@@ -6981,7 +7095,7 @@ function redshiftFromRestFrameShift(
 ): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:77](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L77)
+Defined in: [src/utilities/cosmology/cosmology.ts:77](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L77)
 
 #### Parameters
 
@@ -7009,7 +7123,7 @@ Defined in: [src/utilities/cosmology/cosmology.ts:77](https://github.com/CARTAvi
 function redshiftFromVelocity(velocityKms, convention): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:60](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L60)
+Defined in: [src/utilities/cosmology/cosmology.ts:60](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L60)
 
 Convert a radial velocity in km/s to redshift using an explicit velocity convention.
 Positive values indicate recession and negative values indicate approach.
@@ -7040,7 +7154,7 @@ redshift is greater than -1. It therefore has no symmetric lower bound at -c.
 function rejectOutOfRangeLatitude(degrees): number;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:440](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L440)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:440](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L440)
 
 Drops a latitude that lies beyond a pole.
 
@@ -7072,7 +7186,7 @@ The bound is exclusive: a source at either pole is a real position AST transform
 function relativisticVelocityFromRedshift(redshift): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:176](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L176)
+Defined in: [src/utilities/cosmology/cosmology.ts:176](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L176)
 
 Convert redshift to a relativistic radial velocity in km/s.
 
@@ -7094,7 +7208,7 @@ Convert redshift to a relativistic radial velocity in km/s.
 function requestElementFrame(element, callback): number;
 ```
 
-Defined in: [src/utilities/window/window.ts:13](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/window/window.ts#L13)
+Defined in: [src/utilities/window/window.ts:13](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/window/window.ts#L13)
 
 Requests an animation frame from the window that shows an element. The browser gives a hidden window
 no frames, so a popped-out widget must not wait for one from the main window.
@@ -7121,7 +7235,7 @@ no frames, so a popped-out widget must not wait for one from the main window.
 function resolveDescriptorForAxis(descriptor, axis): ResolvedCoordinateDescriptor;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:380](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L380)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:380](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L380)
 
 Narrows an ambiguous descriptor using the axis the column has been bound to. This is the single
 point where intent is allowed to influence interpretation, and it happens after the user (or
@@ -7149,7 +7263,7 @@ auto-select) has chosen where the column goes.
 function restFrameShiftValidationMessage(mode, convention): string;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:87](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L87)
+Defined in: [src/utilities/cosmology/cosmology.ts:87](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L87)
 
 #### Parameters
 
@@ -7173,7 +7287,7 @@ Defined in: [src/utilities/cosmology/cosmology.ts:87](https://github.com/CARTAvi
 function restFrequencyFactorFromRedshift(redshift): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:198](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L198)
+Defined in: [src/utilities/cosmology/cosmology.ts:198](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L198)
 
 Return the frequency factor for converting an observed frequency to a rest frequency.
 The factor is 1 + z.
@@ -7196,7 +7310,7 @@ The factor is 1 + z.
 function rotate2D(point, theta): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:70](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L70)
+Defined in: [src/utilities/math2d/math2d.ts:70](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L70)
 
 #### Parameters
 
@@ -7236,7 +7350,7 @@ function rotateAboutPoint2D(
 ): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:76](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L76)
+Defined in: [src/utilities/math2d/math2d.ts:76](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L76)
 
 #### Parameters
 
@@ -7264,7 +7378,7 @@ Defined in: [src/utilities/math2d/math2d.ts:76](https://github.com/CARTAvis/cart
 function round2D(a): object;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:428](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L428)
+Defined in: [src/utilities/math2d/math2d.ts:428](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L428)
 
 #### Parameters
 
@@ -7296,7 +7410,7 @@ y: number;
 function roundToPower(val, power): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:96](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L96)
+Defined in: [src/utilities/math/math.ts:96](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L96)
 
 #### Parameters
 
@@ -7324,7 +7438,7 @@ function sanitizeScalingParameter(
 ): number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:121](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L121)
+Defined in: [src/utilities/scaling/scaling.ts:121](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L121)
 
 #### Parameters
 
@@ -7352,7 +7466,7 @@ Defined in: [src/utilities/scaling/scaling.ts:121](https://github.com/CARTAvis/c
 function scale2D(a, s): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:27](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L27)
+Defined in: [src/utilities/math2d/math2d.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L27)
 
 #### Parameters
 
@@ -7380,7 +7494,7 @@ function scaleAboutPoint2D(
 ): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:80](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L80)
+Defined in: [src/utilities/math2d/math2d.ts:80](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L80)
 
 #### Parameters
 
@@ -7413,7 +7527,7 @@ function scaleAndRotateAboutPoint2D(
 ): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:84](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L84)
+Defined in: [src/utilities/math2d/math2d.ts:84](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L84)
 
 #### Parameters
 
@@ -7453,7 +7567,7 @@ function scaleValue(
 ): number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:182](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L182)
+Defined in: [src/utilities/scaling/scaling.ts:182](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L182)
 
 #### Parameters
 
@@ -7505,7 +7619,7 @@ function scaleValueInverse(
 ): number;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:225](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L225)
+Defined in: [src/utilities/scaling/scaling.ts:225](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L225)
 
 #### Parameters
 
@@ -7549,7 +7663,7 @@ Defined in: [src/utilities/scaling/scaling.ts:225](https://github.com/CARTAvis/c
 function scalingParametersFromConfig(config): Map<FrameScaling, number>;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:110](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L110)
+Defined in: [src/utilities/scaling/scaling.ts:110](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L110)
 
 Parameters a config leaves out fall back to their defaults, and the rest are range checked.
 
@@ -7571,7 +7685,7 @@ Parameters a config leaves out fall back to their defaults, and the rest are ran
 function scalingParametersToConfig(parameters): ScalingParameters;
 ```
 
-Defined in: [src/utilities/scaling/scaling.ts:98](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scaling/scaling.ts#L98)
+Defined in: [src/utilities/scaling/scaling.ts:98](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scaling/scaling.ts#L98)
 
 #### Parameters
 
@@ -7591,7 +7705,7 @@ Defined in: [src/utilities/scaling/scaling.ts:98](https://github.com/CARTAvis/ca
 function scriptingMapToObject(entries): Record<string, unknown>;
 ```
 
-Defined in: [src/utilities/scripting/returnPath.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/scripting/returnPath.ts#L5)
+Defined in: [src/utilities/scripting/returnPath.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/scripting/returnPath.ts#L5)
 
 #### Parameters
 
@@ -7611,7 +7725,7 @@ Defined in: [src/utilities/scripting/returnPath.ts:5](https://github.com/CARTAvi
 function setAstCatalogSystem(astTransform, catalogCoordinateSystem): void;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:131](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/ast/ast.ts#L131)
+Defined in: [src/utilities/ast/ast.ts:131](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/ast/ast.ts#L131)
 
 Set an AST transform to the coordinate frame declared by a catalog. Catalog source metadata is
 authoritative here; the overlay's display defaults describe the image UI and must not change how
@@ -7643,7 +7757,7 @@ function setAstStringSystem(
 ): void;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:74](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/ast/ast.ts#L74)
+Defined in: [src/utilities/ast/ast.ts:74](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/ast/ast.ts#L74)
 
 Set the `System` on an AST settings string and add `Equinox`/`Epoch` for that system when applicable.
 
@@ -7695,7 +7809,7 @@ function setAstSystem(
 ): void;
 ```
 
-Defined in: [src/utilities/ast/ast.ts:118](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/ast/ast.ts#L118)
+Defined in: [src/utilities/ast/ast.ts:118](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/ast/ast.ts#L118)
 
 Set the `System` on an AST `FrameSet` and apply `Equinox`/`Epoch` for that system when applicable.
 
@@ -7735,7 +7849,7 @@ The overlay global settings containing defaults
 function simplePolygonPointTest(points, pointIndex): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:365](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L365)
+Defined in: [src/utilities/math2d/math2d.ts:365](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L365)
 
 #### Parameters
 
@@ -7759,7 +7873,7 @@ Defined in: [src/utilities/math2d/math2d.ts:365](https://github.com/CARTAvis/car
 function simplePolygonTest(points): boolean;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:342](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L342)
+Defined in: [src/utilities/math2d/math2d.ts:342](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L342)
 
 #### Parameters
 
@@ -7773,6 +7887,32 @@ Defined in: [src/utilities/math2d/math2d.ts:342](https://github.com/CARTAvis/car
 
 ***
 
+### simplifyPolygon()
+
+```ts
+function simplifyPolygon(points, tolerance): Point2D[];
+```
+
+Defined in: [src/utilities/contour/contour.ts:63](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/contour/contour.ts#L63)
+
+Leaves out the points of a closed polygon that are within a distance of the line without them (Douglas-Peucker).
+
+#### Parameters
+
+##### points
+
+[`Point2D`](https://cartavis.org/carta-frontend/next/api/models/classes/Point2D.md)\[]
+
+##### tolerance
+
+`number`
+
+#### Returns
+
+[`Point2D`](https://cartavis.org/carta-frontend/next/api/models/classes/Point2D.md)\[]
+
+***
+
 ### smoothStep()
 
 ```ts
@@ -7783,7 +7923,7 @@ function smoothStep(
 ): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L14)
+Defined in: [src/utilities/math/math.ts:14](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L14)
 
 #### Parameters
 
@@ -7817,7 +7957,7 @@ function smoothStepOffset(
 ): number;
 ```
 
-Defined in: [src/utilities/math/math.ts:8](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math/math.ts#L8)
+Defined in: [src/utilities/math/math.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math/math.ts#L8)
 
 #### Parameters
 
@@ -7855,7 +7995,7 @@ function sniffCoordinateDescriptor(values, sampleSize?):
   | undefined;
 ```
 
-Defined in: [src/utilities/catalog/coordinateFormat.ts:344](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/catalog/coordinateFormat.ts#L344)
+Defined in: [src/utilities/catalog/coordinateFormat.ts:344](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/catalog/coordinateFormat.ts#L344)
 
 Derives a descriptor from the data itself, for columns that declare no units. Only the values
 are consulted; the column name is deliberately not an input here, because a name states intent
@@ -7897,7 +8037,7 @@ readonly (`string` | `number` | `null` | `undefined`)\[] | `undefined`
 function speedOfLightForSpectralUnit(unit): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L14)
+Defined in: [src/utilities/cosmology/cosmology.ts:14](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L14)
 
 #### Parameters
 
@@ -7921,7 +8061,7 @@ function stringFiltering(
 ): number[];
 ```
 
-Defined in: [src/utilities/table/table.ts:153](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/table/table.ts#L153)
+Defined in: [src/utilities/table/table.ts:153](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/table/table.ts#L153)
 
 #### Parameters
 
@@ -7943,13 +8083,33 @@ Defined in: [src/utilities/table/table.ts:153](https://github.com/CARTAvis/carta
 
 ***
 
+### stripSnippetParameters()
+
+```ts
+function stripSnippetParameters(searchParams): boolean;
+```
+
+Defined in: [src/utilities/parsing/parsing.ts:107](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L107)
+
+#### Parameters
+
+##### searchParams
+
+`URLSearchParams`
+
+#### Returns
+
+`boolean`
+
+***
+
 ### subtract2D()
 
 ```ts
 function subtract2D(a, b): Point2D;
 ```
 
-Defined in: [src/utilities/math2d/math2d.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/math2d/math2d.ts#L19)
+Defined in: [src/utilities/math2d/math2d.ts:19](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/math2d/math2d.ts#L19)
 
 #### Parameters
 
@@ -7973,7 +8133,7 @@ Defined in: [src/utilities/math2d/math2d.ts:19](https://github.com/CARTAvis/cart
 function TileSort(a, b): number;
 ```
 
-Defined in: [src/utilities/tiling/tiling.ts:5](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/tiling/tiling.ts#L5)
+Defined in: [src/utilities/tiling/tiling.ts:5](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/tiling/tiling.ts#L5)
 
 #### Parameters
 
@@ -7997,7 +8157,7 @@ Defined in: [src/utilities/tiling/tiling.ts:5](https://github.com/CARTAvis/carta
 function TileSortEncoded(a, b): number;
 ```
 
-Defined in: [src/utilities/tiling/tiling.ts:17](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/tiling/tiling.ts#L17)
+Defined in: [src/utilities/tiling/tiling.ts:17](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/tiling/tiling.ts#L17)
 
 #### Parameters
 
@@ -8021,7 +8181,7 @@ Defined in: [src/utilities/tiling/tiling.ts:17](https://github.com/CARTAvis/cart
 function toExponential(val, decimals?): string;
 ```
 
-Defined in: [src/utilities/units/units.ts:30](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L30)
+Defined in: [src/utilities/units/units.ts:30](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L30)
 
 #### Parameters
 
@@ -8045,7 +8205,7 @@ Defined in: [src/utilities/units/units.ts:30](https://github.com/CARTAvis/carta-
 function toFixed(val, decimals?): string;
 ```
 
-Defined in: [src/utilities/units/units.ts:39](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L39)
+Defined in: [src/utilities/units/units.ts:39](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L39)
 
 #### Parameters
 
@@ -8069,7 +8229,7 @@ Defined in: [src/utilities/units/units.ts:39](https://github.com/CARTAvis/carta-
 function toFormattedNotationByDiff(value, delta): string | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:73](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L73)
+Defined in: [src/utilities/units/units.ts:73](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L73)
 
 #### Parameters
 
@@ -8093,7 +8253,7 @@ Defined in: [src/utilities/units/units.ts:73](https://github.com/CARTAvis/carta-
 function toRowRanges(rows): [number, number][];
 ```
 
-Defined in: [src/utilities/array/array.ts:131](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/array/array.ts#L131)
+Defined in: [src/utilities/array/array.ts:131](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/array/array.ts#L131)
 
 Returns the rows as runs of consecutive rows, in increasing order. Each run is the first and the
 last row, both included. For example, \[5, 0, 2, 1] becomes \[\[0, 2], \[5, 5]]. Rows that are not
@@ -8111,6 +8271,47 @@ readonly `number`\[]
 
 ***
 
+### traceContours()
+
+```ts
+function traceContours(
+   data, 
+   width, 
+   height, 
+   level
+): Point2D[][];
+```
+
+Defined in: [src/utilities/contour/contour.ts:8](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/contour/contour.ts#L8)
+
+Traces the contours of an image at a level, with marching squares. NaN pixels, and those outside the image, count as below the level.
+
+#### Parameters
+
+##### data
+
+`ArrayLike`\<`number`>
+
+##### width
+
+`number`
+
+##### height
+
+`number`
+
+##### level
+
+`number`
+
+#### Returns
+
+[`Point2D`](https://cartavis.org/carta-frontend/next/api/models/classes/Point2D.md)\[]\[]
+
+the points of each closed contour, in pixels, with the centre of the first pixel at 0. A hole has a contour of its own.
+
+***
+
 ### transformPoint()
 
 ```ts
@@ -8121,7 +8322,7 @@ function transformPoint(
 ): any;
 ```
 
-Defined in: [src/utilities/wcs/wcs.ts:229](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/wcs/wcs.ts#L229)
+Defined in: [src/utilities/wcs/wcs.ts:229](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/wcs/wcs.ts#L229)
 
 #### Parameters
 
@@ -8153,7 +8354,7 @@ function translateRegionPoints(
 ): Point2D[];
 ```
 
-Defined in: [src/utilities/region/region.ts:520](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/region.ts#L520)
+Defined in: [src/utilities/region/region.ts:520](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/region.ts#L520)
 
 Returns translated control points for a region without mutating the input.
 
@@ -8195,7 +8396,7 @@ A new control point array translated according to the region type.
 function trimFitsComment(val): string;
 ```
 
-Defined in: [src/utilities/parsing/parsing.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/parsing/parsing.ts#L24)
+Defined in: [src/utilities/parsing/parsing.ts:113](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/parsing/parsing.ts#L113)
 
 #### Parameters
 
@@ -8215,7 +8416,7 @@ Defined in: [src/utilities/parsing/parsing.ts:24](https://github.com/CARTAvis/ca
 function trimTrailingDecimals(value): string;
 ```
 
-Defined in: [src/utilities/units/units.ts:49](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L49)
+Defined in: [src/utilities/units/units.ts:49](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L49)
 
 #### Parameters
 
@@ -8235,7 +8436,7 @@ Defined in: [src/utilities/units/units.ts:49](https://github.com/CARTAvis/carta-
 function usesSimpleShapeBoxSize(regionType): boolean;
 ```
 
-Defined in: [src/utilities/region/simpleShapePointEdit.ts:253](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/region/simpleShapePointEdit.ts#L253)
+Defined in: [src/utilities/region/simpleShapePointEdit.ts:253](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/region/simpleShapePointEdit.ts#L253)
 
 Checks whether a simple-shape region stores size as full box dimensions.
 
@@ -8261,7 +8462,7 @@ True for rectangle and text annotation region types.
 function velocityFromFrequency(freq, refFreq): number;
 ```
 
-Defined in: [src/utilities/units/units.ts:6](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L6)
+Defined in: [src/utilities/units/units.ts:6](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L6)
 
 #### Parameters
 
@@ -8285,7 +8486,7 @@ Defined in: [src/utilities/units/units.ts:6](https://github.com/CARTAvis/carta-f
 function velocityFromRedshift(redshift, convention): number;
 ```
 
-Defined in: [src/utilities/cosmology/cosmology.ts:148](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/cosmology/cosmology.ts#L148)
+Defined in: [src/utilities/cosmology/cosmology.ts:148](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/cosmology/cosmology.ts#L148)
 
 Convert redshift to radial velocity in km/s using an explicit velocity convention.
 
@@ -8311,7 +8512,7 @@ Convert redshift to radial velocity in km/s using an explicit velocity conventio
 function velocityStringFromFrequency(freq, refFreq): string | null;
 ```
 
-Defined in: [src/utilities/units/units.ts:10](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L10)
+Defined in: [src/utilities/units/units.ts:10](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L10)
 
 #### Parameters
 
@@ -8335,7 +8536,7 @@ Defined in: [src/utilities/units/units.ts:10](https://github.com/CARTAvis/carta-
 function wavelengthToFrequency(meter): number | undefined;
 ```
 
-Defined in: [src/utilities/units/units.ts:157](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/utilities/units/units.ts#L157)
+Defined in: [src/utilities/units/units.ts:157](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/utilities/units/units.ts#L157)
 
 #### Parameters
 

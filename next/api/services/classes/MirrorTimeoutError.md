@@ -2,7 +2,7 @@
 
 # Class: MirrorTimeoutError
 
-Defined in: [src/services/CatalogApiService.ts:14](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/CatalogApiService.ts#L14)
+Defined in: [src/services/CatalogApiService.ts:15](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/services/CatalogApiService.ts#L15)
 
 A mirror that did not answer an online catalog query in time.
 
@@ -22,7 +22,7 @@ new MirrorTimeoutError(
 ): MirrorTimeoutError;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/CatalogApiService.ts#L19)
+Defined in: [src/services/CatalogApiService.ts:20](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/services/CatalogApiService.ts#L20)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ true when the query did not wait for the mirror. This happens when the mirror ti
 readonly didTimeOutEarlier: boolean;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/CatalogApiService.ts#L22)
+Defined in: [src/services/CatalogApiService.ts:23](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/services/CatalogApiService.ts#L23)
 
 true when the query did not wait for the mirror. This happens when the mirror timed out on an earlier query.
 
@@ -70,6 +70,6 @@ true when the query did not wait for the mirror. This happens when the mirror ti
 readonly mirrorUrl: string;
 ```
 
-Defined in: [src/services/CatalogApiService.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/services/CatalogApiService.ts#L21)
+Defined in: [src/services/CatalogApiService.ts:22](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/services/CatalogApiService.ts#L22)
 
 the mirror that did not answer.

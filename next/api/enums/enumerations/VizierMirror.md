@@ -2,7 +2,7 @@
 
 # Enumeration: VizierMirror
 
-Defined in: [src/enums/catalog.ts:18](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L18)
+Defined in: [src/enums/catalog.ts:20](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L20)
 
 ## Enumeration Members
 
@@ -12,7 +12,7 @@ Defined in: [src/enums/catalog.ts:18](https://github.com/CARTAvis/carta-frontend
 ADAC: "vizier.nao.ac.jp";
 ```
 
-Defined in: [src/enums/catalog.ts:20](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L20)
+Defined in: [src/enums/catalog.ts:22](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L22)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: [src/enums/catalog.ts:20](https://github.com/CARTAvis/carta-frontend
 CDS: "vizier.cds.unistra.fr";
 ```
 
-Defined in: [src/enums/catalog.ts:19](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L19)
+Defined in: [src/enums/catalog.ts:21](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L21)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/enums/catalog.ts:19](https://github.com/CARTAvis/carta-frontend
 CFA_HARVARD: "vizier.cfa.harvard.edu";
 ```
 
-Defined in: [src/enums/catalog.ts:24](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L24)
+Defined in: [src/enums/catalog.ts:26](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L26)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [src/enums/catalog.ts:24](https://github.com/CARTAvis/carta-frontend
 IDIA: "vizier.idia.ac.za";
 ```
 
-Defined in: [src/enums/catalog.ts:25](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L25)
+Defined in: [src/enums/catalog.ts:27](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L27)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/enums/catalog.ts:25](https://github.com/CARTAvis/carta-frontend
 INASAN: "vizier.inasan.ru";
 ```
 
-Defined in: [src/enums/catalog.ts:22](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L22)
+Defined in: [src/enums/catalog.ts:24](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L24)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/enums/catalog.ts:22](https://github.com/CARTAvis/carta-frontend
 IUCAA: "vizier.iucaa.in";
 ```
 
-Defined in: [src/enums/catalog.ts:21](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L21)
+Defined in: [src/enums/catalog.ts:23](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L23)
 
 ***
 
@@ -72,4 +72,4 @@ Defined in: [src/enums/catalog.ts:21](https://github.com/CARTAvis/carta-frontend
 NAOC: "vizier.china-vo.org";
 ```
 
-Defined in: [src/enums/catalog.ts:23](https://github.com/CARTAvis/carta-frontend/blob/2b1dff437a2d9171368d65db495ff80cb6604c24/src/enums/catalog.ts#L23)
+Defined in: [src/enums/catalog.ts:25](https://github.com/CARTAvis/carta-frontend/blob/a3e7bf9326e59a625c7435036a706ab56624c0d0/src/enums/catalog.ts#L25)
