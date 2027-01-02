@@ -339,11 +339,13 @@ describe("2D Gaussian fit", () => {
 describe("polynomial fit", () => {
     const x = [-1, -0.5, -0.1, 0.2, 0.6, 1, 1.5, 2];
     const truth = [0.5, -0.8, -0.1];
-    const exact = x.map(value => truth[0] + truth[1] * value + truth[2] * value ** 2);
+    const middle = 0.5;
+    const exact = x.map(value => truth[0] + truth[1] * (value - middle) + truth[2] * (value - middle) ** 2);
 
     test("gives the coefficients from the constant up, and what is left of each point", () => {
         const y = exact.map((value, i) => value + (i === 3 ? 0.1 : 0));
-        const {coefficients, residual} = GSL.fitPolynomial(x, y, 2, x.map((_, i) => (i === 3 ? 1e4 : 1)));
+        const {center, coefficients, residual} = GSL.fitPolynomial(x, y, 2, x.map((_, i) => (i === 3 ? 1e4 : 1)));
+        expect(center).toBe(middle);
         truth.forEach((value, k) => expect(coefficients[k]).toBeCloseTo(value, 6));
         expect(residual[3]).toBeCloseTo(0.1, 6);
     });
@@ -368,6 +370,17 @@ describe("polynomial fit", () => {
             expect(error / spread).toBeGreaterThan(0.93);
             expect(error / spread).toBeLessThan(1.07);
         });
+    });
+
+    test("frequencies with a narrow range far from 0 are fitted precisely", () => {
+        const truth = [1, 2e-7, 3e-14, 4e-21];
+        const offsets = Array.from({length: 1001}, (_, i) => (i - 500) * 1e4);
+        const y = offsets.map(offset => truth.reduce((sum, value, k) => sum + value * offset ** k, 0));
+        const frequencies = offsets.map(offset => 1e11 + offset);
+        const {center, coefficients, residual} = GSL.fitPolynomial(frequencies, y, 3);
+        expect(center).toBe(1e11);
+        truth.forEach((value, k) => expect(coefficients[k] / value).toBeCloseTo(1, 10));
+        expect(Math.max(...residual.map(Math.abs))).toBeLessThan(1e-12);
     });
 
     test("input that can't be fitted gives null", () => {
