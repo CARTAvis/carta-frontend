@@ -225,6 +225,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed the profile fitting of a zoomed and smoothed spectral profile using other samples than the plotted ones, which left out channels at the edges, and left the fit columns of the TSV export empty with Binning or Decimation ([#3323](https://github.com/CARTAvis/carta-frontend/pull/3323)).
 * Fixed missing grid lines, axis numbers and axis titles for some images with SIP distortion ([#3333](https://github.com/CARTAvis/carta-frontend/issues/3333)).
 ### Changed
+* Updated the astronomical coordinate library AST from 9.1.1 to 9.7.0. This corrects ecliptic coordinates, and FK5 coordinates of FK4 images, by about 0.02 arcsec: the old version wrongly included the ICRS frame bias in the precession of FK5 coordinates ([#3341](https://github.com/CARTAvis/carta-frontend/pull/3341)).
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).
 * Migrated catalog scatter and histogram plots from Plotly to Chart.js, with WebGL scatter rendering, box/lasso selection, Shift-drag panning, and updated export behavior ([#586](https://github.com/CARTAvis/carta-frontend/issues/586)).
