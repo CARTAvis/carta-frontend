@@ -1270,18 +1270,17 @@ export class AppStore {
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets(fileId);
 
-            // clear pv preview frames
-            const previewFrame = this.previewFrames.get(fileId);
-            let pvGeneratorWidgetId;
-
-            for (const [key, value] of this.widgetsStore.pvGeneratorWidgets) {
-                if (_.isEqual(value?.previewFrame, previewFrame)) {
-                    pvGeneratorWidgetId = key;
+            // Close the PV previews that were made from this image. They have their own IDs.
+            for (const [previewId, previewFrame] of [...this.previewFrames]) {
+                if (previewFrame.frameInfo.previewSourceFileId === fileId) {
+                    const widgetStore = [...this.widgetsStore.pvGeneratorWidgets.values()].find(store => store.previewFrame === previewFrame);
+                    if (widgetStore) {
+                        widgetStore.removePreviewFrame(previewId);
+                    } else {
+                        this.removePreviewFrame(previewId);
+                    }
                 }
             }
-
-            this.widgetsStore.pvGeneratorWidgets.get(pvGeneratorWidgetId)?.removePreviewFrame(parseInt(pvGeneratorWidgetId.split("-")[2]));
-            this.previewFrames.delete(fileId);
 
             // clear existing requirements for the frame
             this.spectralRequirements.delete(fileId);
@@ -1405,7 +1404,7 @@ export class AppStore {
             this.previewFrames.forEach((previewFrameStore, previewFrameId) => {
                 this.removePreviewFrame(previewFrameId);
             });
-            // Clear the active image after the previews are closed. Closing a preview makes the first
+            // Clear the active image after the previews are closed. Closing an active preview makes the first
             // image of the image view active, and that image is closed below. A closed image that
             // stays active breaks the WCS of the next image that opens.
             this.setActiveImage(null);
@@ -1435,7 +1434,7 @@ export class AppStore {
 
     /**
      * Closes a PV preview.
-     * @param previewId - The file id of the image cube from which the PV preview was created.
+     * @param previewId - The ID of the PV preview, which is not the ID of an image.
      */
     @action removePreviewFrame = (previewId: number) => {
         const previewFrame = this.previewFrames.get(previewId);
@@ -1445,7 +1444,10 @@ export class AppStore {
                 this.hoveredFrame = null;
             }
             this.backendService.closePvPreview(previewId);
-            this.setActiveImage(this.imageViewConfigStore.visibleImages[0]);
+            // Another image that is active stays active
+            if (this.activeImage?.store === previewFrame) {
+                this.setActiveImage(this.imageViewConfigStore.visibleImages[0]);
+            }
         }
     };
 
@@ -1969,14 +1971,30 @@ export class AppStore {
             this.startFileLoading();
             const ack = yield this.backendService.requestPV(message);
             this.restartTaskProgress();
-            if (!ack.cancel && ack.previewData) {
-                const pvGeneratorWidgetStore = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
+            const pvGeneratorWidgetStore = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
+            if (!this.frames.includes(frame)) {
+                // The image was closed during the calculation. The backend still keeps the preview. A newer
+                // request of the generator uses the same preview ID, so leave the preview to that request.
+                const previewId = message.previewSettings?.previewId;
+                if (typeof previewId === "number" && !pvGeneratorWidgetStore?.hasPreviewRequestOfOtherImage(frame.frameInfo.fileId)) {
+                    if (pvGeneratorWidgetStore?.previewFrame) {
+                        pvGeneratorWidgetStore.removePreviewFrame(previewId);
+                    } else {
+                        this.backendService.closePvPreview(previewId);
+                    }
+                }
+            } else if (!ack.cancel && ack.previewData) {
                 if (pvGeneratorWidgetStore) {
-                    if (pvGeneratorWidgetStore.previewFrame) {
-                        pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator = pvGeneratorWidgetStore.previewFrame.updatePreviewData(ack.previewData);
+                    const preview = pvGeneratorWidgetStore.previewFrame;
+                    if (preview) {
+                        // A generator can reuse its viewer for a different cube.
+                        if (preview.frameInfo.previewSourceFileId !== message.fileId) {
+                            preview.setFrameInfo({...preview.frameInfo, previewSourceFileId: message.fileId ?? undefined});
+                        }
+                        preview.updatePreviewDataGenerator = preview.updatePreviewData(ack.previewData);
                         pvGeneratorWidgetStore.setPvCutRegionId(message.regionId ?? null);
                         // The initial next() function call executes the FrameStore.updatePreviewData until the first yield keyword
-                        pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator.next();
+                        preview.updatePreviewDataGenerator.next();
                     } else {
                         const newFrame = this.addPreviewFrame(ack.previewData, "", "", message.fileId ?? undefined, pvGeneratorWidgetStore);
                         pvGeneratorWidgetStore.setPreviewFrame(newFrame ?? null);
