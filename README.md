@@ -70,6 +70,14 @@ The RPM package install location for the frontend is `/usr/share/carta/frontend/
 The RPM repo also provides a `carta` metapackage which automatically installs the CARTA frontend and backend packages. In addition to the latest release versions, beta versions are provided in a parallel set of packages.
 
 
+## Skill for writing code snippets
+
+[`skills/carta-snippet`](skills/carta-snippet/SKILL.md) is a skill that teaches Claude and other AI agents to write CARTA code snippets, with custom widgets, plots and hooks. You don't need a copy of this repository to use it. To install it for Claude Code, run:
+```
+curl -fsSL --create-dirs -o ~/.claude/skills/carta-snippet/SKILL.md https://raw.githubusercontent.com/CARTAvis/carta-frontend/dev/skills/carta-snippet/SKILL.md
+```
+Then ask Claude for a snippet, or type `/carta-snippet`. The skill looks up functions in the source code of your CARTA version, and keeps a small copy of it (about 25 MB) in `~/.cache/carta-snippet`. Run the command again to update the skill.
+
 ## Development
 
 If you wish to modify or develop the CARTA frontend, you may build a production or non-production frontend from source. Here are the instructions to do so:

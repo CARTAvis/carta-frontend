@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Added hooks for running code from a snippet when something changes in CARTA, such as the active image, channel or a region, with `app.hooks` ([#2846](https://github.com/CARTAvis/carta-frontend/pull/2846)).
 * Added URL parameters for running a saved code snippet, with arguments, when CARTA opens ([#3252](https://github.com/CARTAvis/carta-frontend/pull/3252)).
 * Added support for site-wide code snippets that a server shares with all users ([#3252](https://github.com/CARTAvis/carta-frontend/pull/3252)).
+* Added a skill that helps AI agents to write code snippets ([#3256](https://github.com/CARTAvis/carta-frontend/pull/3256)).
 ### Fixed
 * Fixed isolated samples disappearing between missing values in step and line plots ([#2623](https://github.com/CARTAvis/carta-frontend/issues/2623)).
 * Fixed catalog overlay sources with NaN sizes still being plotted in angular size mode ([#2967](https://github.com/CARTAvis/carta-frontend/issues/2967)).
