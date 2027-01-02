@@ -152,6 +152,11 @@ EMSCRIPTEN_KEEPALIVE AstSpecFrame* getSpectralFrame(AstFrameSet* frameSet)
     return result;
 }
 
+// Returns the number of the longitude axis of a frame, or 1 when it is not a sky frame
+static int getLongitudeAxis(AstFrame* frame) {
+    return astIsASkyFrame(frame) ? astGetI(frame, "LonAxis") : 1;
+}
+
 EMSCRIPTEN_KEEPALIVE AstFrameSet* getSkyFrameSet(AstFrameSet* frameSet)
 {
     if (!frameSet || !astIsAFrameSet(frameSet))
@@ -181,7 +186,7 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* getSkyFrameSet(AstFrameSet* frameSet)
         cout << "Sky frame not found." << endl;
         return nullptr;
     }
-    AstSkyFrame *skyFrame = static_cast<AstSkyFrame*>astGetFrame(found, AST__CURRENT);
+    AstFrame *skyFrame = static_cast<AstFrame*>astGetFrame(found, AST__CURRENT);
     if (!skyFrame)
     {
         cout << "Getting sky frame failed." << endl;
@@ -199,6 +204,20 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* getSkyFrameSet(AstFrameSet* frameSet)
         return nullptr;
     }
 
+    // astFindFrame gives the longitude first, but the 2D mapping keeps the order of the image
+    AstFrame* imageFrame = static_cast<AstFrame*> astGetFrame(frameSet, AST__CURRENT);
+    AstFrame* imageSkyFrame = static_cast<AstFrame*> astPickAxes(imageFrame, 2, outaxes, nullptr);
+    if (getLongitudeAxis(imageSkyFrame) != getLongitudeAxis(skyFrame)) {
+        const int swappedAxes[] = {2, 1};
+        // The input can share the sky frame, so change a copy
+        AstFrame* sharedSkyFrame = skyFrame;
+        skyFrame = static_cast<AstFrame*> astCopy(sharedSkyFrame);
+        astAnnul(sharedSkyFrame);
+        astPermAxes(skyFrame, swappedAxes);
+    }
+    astAnnul(imageSkyFrame);
+    astAnnul(imageFrame);
+
     // Create frame set with base frame, sky frame, 2D mapping
     AstFrameSet *skyFrameSet = astFrameSet(baseFrame, "");
     if (!skyFrameSet)
@@ -212,8 +231,26 @@ EMSCRIPTEN_KEEPALIVE AstFrameSet* getSkyFrameSet(AstFrameSet* frameSet)
 }
 
 EMSCRIPTEN_KEEPALIVE AstCmpMap* getSpatialMapping(AstFrameSet* src, AstFrameSet* dest) {
+    // The images can have the longitude and the latitude in a different order
+    AstFrame* srcFrame = static_cast<AstFrame*> astGetFrame(src, AST__CURRENT);
+    AstFrame* destFrame = static_cast<AstFrame*> astGetFrame(dest, AST__CURRENT);
+    const bool swapsSkyAxes = getLongitudeAxis(srcFrame) != getLongitudeAxis(destFrame);
+    astAnnul(srcFrame);
+    astAnnul(destFrame);
+
     astInvert(dest);
-    AstCmpMap* spatialMapping = astCmpMap(src, dest, 1, "");
+    AstCmpMap* spatialMapping;
+    if (swapsSkyAxes) {
+        const int swappedAxes[] = {2, 1};
+        AstPermMap* swapMap = astPermMap(2, swappedAxes, 2, swappedAxes, nullptr, "");
+        AstCmpMap* srcToDestSky = astCmpMap(src, swapMap, 1, "");
+        spatialMapping = astCmpMap(srcToDestSky, dest, 1, "");
+        // The mapping keeps its own references to these objects.
+        astAnnul(srcToDestSky);
+        astAnnul(swapMap);
+    } else {
+        spatialMapping = astCmpMap(src, dest, 1, "");
+    }
     astInvert(dest);
 
     if (!astOK)
