@@ -1432,6 +1432,32 @@ describe("AppStore closing one image", () => {
         rs.restoreAllMocks();
     });
 
+    test("a reused PV preview follows the cube of the successful request", async () => {
+        const app = AppStore.Instance;
+        const id = "pv-generator-0";
+        const generator = new PvGeneratorWidgetStore();
+        const preview = {
+            frameInfo: {previewSourceFileId: 1},
+            setFrameInfo(this: FrameStore, info: FrameStore["frameInfo"]) {
+                this.frameInfo = info;
+            },
+            updatePreviewData: () => ({next: rs.fn()})
+        } as unknown as FrameStore;
+        const source = {frameInfo: {fileId: 2}, resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()} as unknown as FrameStore;
+        rs.spyOn(app.backendService, "requestPV").mockResolvedValue({previewData: {previewId: 0}});
+        runInAction(() => {
+            app.widgetsStore.pvGeneratorWidgets.set(id, generator);
+            generator.setPreviewFrame(preview);
+        });
+        try {
+            await app.requestPreviewPV({fileId: 2, regionId: 3}, source, id);
+            expect(generator.previewFrame?.frameInfo.previewSourceFileId).toBe(2);
+        } finally {
+            runInAction(() => app.widgetsStore.pvGeneratorWidgets.delete(id));
+            rs.restoreAllMocks();
+        }
+    });
+
     // An image and a preview can have the same ID, because each kind counts from 0
     test.each([
         ["keeps the PV preview of another image with the same ID as the preview", 0, 1, true],

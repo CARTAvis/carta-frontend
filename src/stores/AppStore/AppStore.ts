@@ -1971,11 +1971,16 @@ export class AppStore {
             if (!ack.cancel && ack.previewData) {
                 const pvGeneratorWidgetStore = WidgetsStore.Instance.pvGeneratorWidgets.get(id);
                 if (pvGeneratorWidgetStore) {
-                    if (pvGeneratorWidgetStore.previewFrame) {
-                        pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator = pvGeneratorWidgetStore.previewFrame.updatePreviewData(ack.previewData);
+                    const preview = pvGeneratorWidgetStore.previewFrame;
+                    if (preview) {
+                        // A generator can reuse its viewer for a different cube.
+                        if (preview.frameInfo.previewSourceFileId !== message.fileId) {
+                            preview.setFrameInfo({...preview.frameInfo, previewSourceFileId: message.fileId ?? undefined});
+                        }
+                        preview.updatePreviewDataGenerator = preview.updatePreviewData(ack.previewData);
                         pvGeneratorWidgetStore.setPvCutRegionId(message.regionId ?? null);
                         // The initial next() function call executes the FrameStore.updatePreviewData until the first yield keyword
-                        pvGeneratorWidgetStore.previewFrame.updatePreviewDataGenerator.next();
+                        preview.updatePreviewDataGenerator.next();
                     } else {
                         const newFrame = this.addPreviewFrame(ack.previewData, "", "", message.fileId ?? undefined, pvGeneratorWidgetStore);
                         pvGeneratorWidgetStore.setPreviewFrame(newFrame ?? null);
