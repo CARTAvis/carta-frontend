@@ -95,8 +95,11 @@ export class TileService {
     private readonly pendingReads = new Map<number, (data: Float32Array) => void>();
     /** Emits when a tile arrives, and when requests are added or dropped. */
     private readonly requestsChanged = new Subject<void>();
-    /** The files whose channel has changed without any tile of the new channel so far. */
-    private readonly changingFiles = new Set<number>();
+    /**
+     * The files whose channel has changed, with the channels from before, until a tile shows that the backend has made
+     * the change. A tile of one of the earlier channels does not show that, because it can be from before the change.
+     */
+    private readonly changingFiles = new Map<number, Set<string>>();
     private compressionRequestCounter: number;
     private pendingSynchronisedTiles: Map<string, Set<number>>;
     private receivedSynchronisedTiles: Map<string, Map<number, Map<number, RasterTile>>>;
@@ -297,11 +300,11 @@ export class TileService {
             this.pendingSynchronisedTiles.set(key, new Set(tiles.map(tile => tile.encode())));
             this.receivedSynchronisedTiles.delete(key);
             this.clearRequestQueue(fileId);
+            if (areChannelsChanged) {
+                this.noteChannelChange(fileId);
+            }
             this.channelMap.set(fileId, {channel, stokes});
             this.clearCompressedCache(fileId);
-        }
-        if (areChannelsChanged) {
-            this.changingFiles.add(fileId);
         }
 
         const newRequests = this.getRequiredRequestTiles(tiles, fileId, channel, stokes);
@@ -430,10 +433,20 @@ export class TileService {
         this.clearCompressedCache(fileId);
         this.clearGPUCache(fileId);
 
+        this.noteChannelChange(fileId);
         this.channelMap.set(fileId, {channel, stokes});
-        this.changingFiles.add(fileId);
         this.clearRequestQueue(fileId);
         this.backendService.setChannels(fileId, channel, stokes, {});
+    }
+
+    /** Call it before the new channel is set. */
+    private noteChannelChange(fileId: number) {
+        const earlierChannels = this.changingFiles.get(fileId) ?? new Set();
+        const current = this.channelMap.get(fileId);
+        if (current) {
+            earlierChannels.add(`${fileId}_${current.stokes}_${current.channel}`);
+        }
+        this.changingFiles.set(fileId, earlierChannels);
     }
 
     clearGPUCache(fileId: number | null | undefined) {
@@ -649,7 +662,7 @@ export class TileService {
             this.channelMap.set(tileMessage.fileId, {channel: tileMessage.channel, stokes: tileMessage.stokes});
         }
 
-        if (tileMessage.tiles?.length) {
+        if (tileMessage.tiles?.length && !this.changingFiles.get(tileMessage.fileId ?? NaN)?.has(key)) {
             this.changingFiles.delete(tileMessage.fileId ?? NaN);
         }
 

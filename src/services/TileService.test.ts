@@ -301,6 +301,19 @@ describe("TileService.readTiles", () => {
         expect(requestedTiles()).toEqual(encode([nextTile]));
     });
 
+    test("a late tile from before the channel changed and changed back does not count as the change", () => {
+        service.requestTiles([tiles[0]], fileId, 0, 0, {x: 0, y: 0}, 11);
+        service.updateHiddenFileChannels(fileId, 1, 0);
+        service.updateHiddenFileChannels(fileId, 0, 0);
+        AddRequiredTiles.mockClear();
+        SetChannels.mockClear();
+        receive(tiles[0]);
+
+        read().catch(() => {});
+        expect(requestedTiles()).toEqual([]);
+        expect(SetChannels.mock.calls.map(([, channel, , {tiles: encodedTiles}]) => [channel, encodedTiles])).toEqual([[0, encode(tiles)]]);
+    });
+
     test("a cancelled read of an image that is not shown leaves no tiles pending", async () => {
         const pixels = read();
         service.updateHiddenFileChannels(fileId, 1, 0);
