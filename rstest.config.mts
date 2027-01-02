@@ -22,12 +22,9 @@ export default defineConfig({
         include: ["src/**/*.{js,jsx,ts,tsx}"],
         exclude: ["src/**/*.d.ts", "src/index.tsx", "src/registerServiceWorker.ts", "src/setupTests.js"]
     },
-    tools: {
-        // An alias cannot replace this module, because its path in tsconfig.json comes first
-        rspack: (_config, {appendPlugins, rspack}) => appendPlugins(new rspack.NormalModuleReplacementPlugin(/^ast_wrapper$/, fromRoot("src/__mocks__/ast_wrapper.js")))
-    },
     resolve: {
         alias: {
+            ast_wrapper: fromRoot("src/__mocks__/ast_wrapper.js"),
             "carta-protobuf": fromRoot("protobuf/build"),
             carta_computation: fromRoot("src/__mocks__/carta_computation.js"),
             gsl_wrapper: fromRoot("src/__mocks__/gsl_wrapper.js"),

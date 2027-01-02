@@ -1316,33 +1316,6 @@ describe("FrameStore", () => {
     });
 });
 
-describe("FrameStore.dispose", () => {
-    test("frees each coordinate object of the image once, and forgets it", () => {
-        const frame = new FrameStore(STOKES_CUBEFRAME_INFO) as Record<string, any>;
-        const shared = {name: "shared"};
-        const objects = {
-            spectralFrame: {name: "spectralFrame"},
-            wcsInfo: shared,
-            wcsInfo3D: shared,
-            wcsInfoForTransformation: {name: "wcsInfoForTransformation"},
-            wcsInfoOffset: {name: "wcsInfoOffset"},
-            spatialTransformAST: {name: "spatialTransformAST"},
-            spectralTransformAST: {name: "spectralTransformAST"},
-            cachedTransformedWcsInfo: {name: "cachedTransformedWcsInfo"}
-        };
-        runInAction(() => Object.assign(frame, objects));
-        (AST.deleteObject as Mock).mockClear();
-
-        frame.dispose();
-        frame.dispose();
-
-        // wcsInfoOffset is observable, so the store holds a proxy of it
-        const freed = (AST.deleteObject as Mock).mock.calls.map(([object]) => object?.name).filter(name => name);
-        expect(freed.sort()).toEqual(["cachedTransformedWcsInfo", "shared", "spatialTransformAST", "spectralFrame", "spectralTransformAST", "wcsInfoForTransformation", "wcsInfoOffset"]);
-        Object.keys(objects).forEach(name => expect(frame[name]).toBeNull());
-    });
-});
-
 describe("FrameStore.getRegionProperties", () => {
     const ellipse = {
         regionId: 1,

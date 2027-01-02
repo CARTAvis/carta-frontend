@@ -14,7 +14,7 @@ import {closeTo, divide2D, formattedArcsec, getFormattedWCSPoint, getPixelValueF
 import "./RectangularRegionForm.scss";
 
 @observer
-export class RectangularRegionForm extends React.Component<{region: RegionStore; frame: FrameStore; wcsInfo: AST.FrameSet | null}> {
+export class RectangularRegionForm extends React.Component<{region: RegionStore; frame: FrameStore; wcsInfo: AST.FrameSet}> {
     private get textScale(): Point2D {
         const zoom = (this.props.frame.spatialReference ?? this.props.frame).effectiveZoomLevel;
         return {x: AppStore.Instance.imageRatio / zoom.x, y: AppStore.Instance.imageRatio / zoom.y};

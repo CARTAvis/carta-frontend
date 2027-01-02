@@ -205,7 +205,7 @@ export class FrameStore {
     public readonly pixelUnitSizeArcsec: Point2D | null;
 
     private spectralTransformAST: AST.FrameSet | null = null;
-    private cachedTransformedWcsInfo: AST.FrameSet | null = null;
+    private cachedTransformedWcsInfo: AST.FrameSet = -1;
     /** The image that the zoom was last fitted to, which can be a matched image, and the zoom of that fit. */
     private lastFit: {frame: FrameStore; zoom: number} | undefined;
     private zoomTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
@@ -550,9 +550,9 @@ export class FrameStore {
                 y: -this.spatialTransform.translation.y / this.spatialTransform.scale
             };
             adjTranslation = rotate2D(adjTranslation, -this.spatialTransform.rotation);
-            if (this.cachedTransformedWcsInfo) {
+            if ((this.cachedTransformedWcsInfo as number) > 0) {
                 AST.deleteObject(this.cachedTransformedWcsInfo);
-                this.cachedTransformedWcsInfo = null;
+                this.cachedTransformedWcsInfo = -1;
             }
 
             if (this.spatialReference.isOffsetCoord && !this.wcsInfoOffset) {
@@ -1855,19 +1855,14 @@ export class FrameStore {
         this.cursorMovementHandle = undefined;
 
         // Release AST handles owned by this frame to avoid leaking objects in the WASM heap.
-        const owned = {
-            spectralFrame: this.spectralFrame,
-            wcsInfo: this.wcsInfo,
-            wcsInfo3D: this.wcsInfo3D,
-            wcsInfoForTransformation: this.wcsInfoForTransformation,
-            wcsInfoOffset: this.wcsInfoOffset,
-            spatialTransformAST: this.spatialTransformAST,
-            spectralTransformAST: this.spectralTransformAST,
-            cachedTransformedWcsInfo: this.cachedTransformedWcsInfo
-        };
-        new Set(Object.values(owned)).forEach(object => AST.deleteObject(object));
-        // A request that began before the image was closed can still ask for them.
-        Object.keys(owned).forEach(name => (this[name] = null));
+        const astHandles = [this.spectralFrame, this.wcsInfo, this.wcsInfo3D, this.wcsInfoForTransformation, this.wcsInfoOffset, this.spatialTransformAST, this.spectralTransformAST, this.cachedTransformedWcsInfo] as unknown[];
+        const deletedHandles = new Set<number>();
+        astHandles.forEach(handle => {
+            if (typeof handle === "number" && handle > 0 && !deletedHandles.has(handle)) {
+                AST.deleteObject(handle as unknown as AST.AstObject);
+                deletedHandles.add(handle);
+            }
+        });
     };
 
     updateWcsSystem = (formatStringX: string | undefined, formatStyingY: string | undefined, explicitSystem: SystemType | undefined) => {
@@ -2659,7 +2654,7 @@ export class FrameStore {
         let controlMap = this.controlMaps.get(frame);
         if (!controlMap) {
             const tStart = performance.now();
-            controlMap = new ControlMap(this, frame, null, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
+            controlMap = new ControlMap(this, frame, -1, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
             this.controlMaps.set(frame, controlMap);
             const tEnd = performance.now();
             const dt = tEnd - tStart;
@@ -2684,7 +2679,7 @@ export class FrameStore {
         let controlMap = this.catalogControlMaps.get(frame);
         if (!controlMap) {
             const tStart = performance.now();
-            controlMap = new CatalogControlMap(this, frame, null, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
+            controlMap = new CatalogControlMap(this, frame, -1, preferenceStore.contourControlMapWidth, preferenceStore.contourControlMapWidth);
             this.catalogControlMaps.set(frame, controlMap);
             const tEnd = performance.now();
             const dt = tEnd - tStart;

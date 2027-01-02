@@ -290,7 +290,7 @@ export function getDefaultWcsFormats(wcsType: string, system: SystemType | undef
  * convert or format the point. For example, a pixel outside the sky of an all-sky image has no world coordinate, and a
  * pixel at x = 1e308 can overflow, which AST would format as "INF".
  */
-export function getFormattedWCSPoint(astTransform: AST.FrameSet | null, pixelCoords: Point2D): WCSPoint2D | null {
+export function getFormattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D): WCSPoint2D | null {
     if (!astTransform || isAstBadPoint(pixelCoords)) {
         return null;
     }
@@ -304,7 +304,7 @@ export function getFormattedWCSPoint(astTransform: AST.FrameSet | null, pixelCoo
 }
 
 /** Converts an image coordinate to a world coordinate in radians. Returns null when the point has no world coordinate. */
-export function getUnformattedWCSPoint(astTransform: AST.FrameSet | null, pixelCoords: Point2D) {
+export function getUnformattedWCSPoint(astTransform: AST.FrameSet, pixelCoords: Point2D) {
     if (astTransform) {
         if (OverlaySettings.Instance.isImgCoordinates) {
             // need second frame(WCS frame) in the frame to get WCS point
@@ -329,9 +329,10 @@ export function getUnformattedWCSPoint(astTransform: AST.FrameSet | null, pixelC
  * Converts a formatted world coordinate to image coordinates.
  *
  * @returns null when there is no transform, when AST cannot read the formatted value, or when AST cannot convert the
- * point. For example, a SIN projection cannot show the far side of the sky. AST then returns NaN.
+ * point. For example, a SIN projection cannot show the far side of the sky. AST then returns -Number.MAX_VALUE, which
+ * `isFinite` does not catch.
  */
-export function getPixelValueFromWCS(astTransform: AST.FrameSet | null, formattedWCSPoint: WCSPoint2D): Point2D | null {
+export function getPixelValueFromWCS(astTransform: AST.FrameSet, formattedWCSPoint: WCSPoint2D): Point2D | null {
     // A script can send back the null point of getWCSFromImagePos
     if (formattedWCSPoint?.x == null || formattedWCSPoint?.y == null) {
         return null;
@@ -448,7 +449,7 @@ export function isAstBadWCSPoint(point: WCSPoint2D | null | undefined) {
     return !point || !point.x || !point.y || point.x === "<bad>" || point.y === "<bad>";
 }
 
-export function getApproximateEllipsePoints(astTransform: AST.Mapping, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {
+export function getApproximateEllipsePoints(astTransform: AST.FrameSet, centerReferenceImage: Point2D, radA: number, radB: number, rotation: number, targetVertexCount: number): Point2D[] {
     const dTheta = (2.0 * Math.PI) / targetVertexCount;
     const xCoords = new Float64Array(targetVertexCount);
     const yCoords = new Float64Array(targetVertexCount);
@@ -468,7 +469,7 @@ export function getApproximateEllipsePoints(astTransform: AST.Mapping, centerRef
     return approximatePoints;
 }
 
-export function getApproximatePolygonPoints(astTransform: AST.Mapping, controlPoints: Point2D[], targetVertexCount: number, isClosed: boolean = true): Point2D[] {
+export function getApproximatePolygonPoints(astTransform: AST.FrameSet, controlPoints: Point2D[], targetVertexCount: number, isClosed: boolean = true): Point2D[] {
     const totalLength = polygonPerimeter(controlPoints, isClosed);
     const idealSubdivisionLength = totalLength / targetVertexCount;
 

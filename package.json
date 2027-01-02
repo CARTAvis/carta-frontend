@@ -71,7 +71,6 @@
         "rxjs": "^7.8.2",
         "semver": "^7.8.6",
         "source-map-explorer": "^2.5.3",
-        "starlink-ast": "file:vendor/starlink-ast-0.1.0.tgz",
         "stats-js": "^1.0.1",
         "tinycolor2": "^1.6.0",
         "typescript": "^6.0.3",

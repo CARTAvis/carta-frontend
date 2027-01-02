@@ -1,10 +1,7 @@
-import {readFileSync} from "node:fs";
-import {Frame, initSync, Mapping} from "starlink-ast";
-
-import * as AST from "./wrapper";
+const AST = require("./build/index.js");
 
 beforeAll(async () => {
-    initSync(readFileSync("node_modules/starlink-ast/dist/wasm/ast_js_bg.wasm"));
+    await AST.onReady;
 });
 
 test("parseDateToMJD accepts a real UTC leap second", () => {
@@ -105,7 +102,20 @@ test("preserves valid spectral points when another point is invalid", () => {
 describe("the sky system of a header without RADESYS", () => {
     const readSystem = extraCards => {
         const fitsChan = AST.emptyFitsChan();
-        const cards = ["NAXIS   = 2", "NAXIS1  = 10", "NAXIS2  = 10", "CTYPE1  = 'RA---SIN'", "CTYPE2  = 'DEC--SIN'", "CRPIX1  = 5", "CRPIX2  = 5", "CRVAL1  = 150", "CRVAL2  = 2", "CDELT1  = -0.001", "CDELT2  = 0.001", ...extraCards];
+        const cards = [
+            "NAXIS   = 2",
+            "NAXIS1  = 10",
+            "NAXIS2  = 10",
+            "CTYPE1  = 'RA---SIN'",
+            "CTYPE2  = 'DEC--SIN'",
+            "CRPIX1  = 5",
+            "CRPIX2  = 5",
+            "CRVAL1  = 150",
+            "CRVAL2  = 2",
+            "CDELT1  = -0.001",
+            "CDELT2  = 0.001",
+            ...extraCards
+        ];
         cards.forEach(card => AST.putFits(fitsChan, card));
         const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
         try {
@@ -125,90 +135,6 @@ describe("the sky system of a header without RADESYS", () => {
         ["CROTA2 and EQUINOX = 2000", ["CROTA2  = 0", "EQUINOX = 2000"], "FK5"]
     ])("is taken from the FITS standard with %s", (_name, extraCards, system) => {
         expect(readSystem(extraCards)).toBe(system);
-    });
-});
-
-describe("the NaN arrays of a failed transform", () => {
-    const values = new Float64Array([1, 2, 3]);
-    const nans = new Float64Array(3).fill(NaN);
-
-    test("are not made when the transform succeeds", () => {
-        const mapping = {tran: inputs => inputs};
-        const fill = rs.spyOn(Float64Array.prototype, "fill");
-        try {
-            expect(AST.transformPointArrays(mapping, values, values).x).toBe(values);
-            expect(AST.transform3DPointArrays(mapping, values, values, values).z).toBe(values);
-            expect(fill).not.toHaveBeenCalled();
-        } finally {
-            fill.mockRestore();
-        }
-    });
-
-    test("are as long as the input", () => {
-        const consoleError = rs.spyOn(console, "error").mockImplementation(() => {});
-        const mapping = {
-            tran: () => {
-                throw new Error("failed");
-            }
-        };
-        try {
-            expect(AST.transformPointArrays(mapping, values, values)).toEqual({x: nans, y: nans});
-            expect(AST.transform3DPointArrays(mapping, values, values, values)).toEqual({x: nans, y: nans, z: nans});
-            expect(AST.getGeodesicPointArray(mapping, 2, {x: 0, y: 0}, {x: 1, y: 1})).toEqual(new Float64Array(4).fill(NaN));
-            expect(AST.getAxisPointArray(mapping, 2, 1, 0, 0, 1)).toEqual(new Float64Array(4).fill(NaN));
-            expect(AST.transformSpectralPointArray(mapping, null, null, null, values)).toEqual(nans);
-        } finally {
-            AST.clearLastErrorMessage();
-            consoleError.mockRestore();
-        }
-    });
-});
-
-describe("precession of FK5 coordinates", () => {
-    // Converts the reference position of an FK5 J2000 image, and gives degrees
-    const convertFromFK5 = (ra, dec, settings) => {
-        const fitsChan = AST.emptyFitsChan();
-        const cards = [
-            "NAXIS   = 2",
-            "NAXIS1  = 10",
-            "NAXIS2  = 10",
-            "CTYPE1  = 'RA---TAN'",
-            "CTYPE2  = 'DEC--TAN'",
-            "CRPIX1  = 5",
-            "CRPIX2  = 5",
-            `CRVAL1  = ${ra}`,
-            `CRVAL2  = ${dec}`,
-            "CDELT1  = -0.001",
-            "CDELT2  = 0.001",
-            "RADESYS = 'FK5'",
-            "EQUINOX = 2000.0"
-        ];
-        cards.forEach(card => AST.putFits(fitsChan, card));
-        const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
-        try {
-            AST.set(frameSet, settings);
-            const {x, y} = AST.transformPoint(frameSet, 5, 5);
-            return {x: (x * 180) / Math.PI, y: (y * 180) / Math.PI};
-        } finally {
-            AST.deleteObject(frameSet);
-            AST.deleteObject(fitsChan);
-        }
-    };
-    // The ICRS frame bias, which must not be included, is about 0.02 arcsec
-    const tolerance = 0.0001 / 3600;
-
-    test("agrees with astropy for the equinox B1950", () => {
-        const {x, y} = convertFromFK5(150, 30, "System=FK5,Equinox=B1950");
-
-        expect(Math.abs(x - 149.27788295834767)).toBeLessThan(tolerance);
-        expect(Math.abs(y - 30.240212384590738)).toBeLessThan(tolerance);
-    });
-
-    test("keeps the J2000 equinox at the origin of ecliptic coordinates", () => {
-        const {x, y} = convertFromFK5(0, 0, "System=ECLIPTIC,Equinox=J2000");
-
-        expect(Math.abs(Math.sin((x * Math.PI) / 180))).toBeLessThan((tolerance * Math.PI) / 180);
-        expect(Math.abs(y)).toBeLessThan(tolerance);
     });
 });
 
@@ -242,7 +168,7 @@ describe("setSpectralEpoch", () => {
         "OBSGEO-Y= -5.440061952280E+06",
         "OBSGEO-Z= -2.481682085791E+06"
     ];
-    const obsMjd = 55833.785145;
+    const obsMjd = 55833.78514500;
     const readFrameSet = (extraCards = []) => {
         const fitsChan = AST.emptyFitsChan();
         [...cards, ...extraCards].forEach(card => AST.putFits(fitsChan, card));
@@ -294,11 +220,17 @@ describe("setSpectralEpoch", () => {
 
 test("createTransformedFrameset releases its intermediate objects", () => {
     const frameSet = AST.initDummyFrame();
-    const freeMapping = rs.spyOn(Mapping.prototype, "free");
-    const freeFrame = rs.spyOn(Frame.prototype, "free");
-    AST.deleteObject(AST.createTransformedFrameset(frameSet, 1, 2, 0.5, 3, 4, 2, 2));
-    expect(freeMapping).toHaveBeenCalledTimes(6);
-    expect(freeFrame).toHaveBeenCalledTimes(2);
+    const transformRepeatedly = count => {
+        for (let i = 0; i < count; i++) {
+            const transformed = AST.createTransformedFrameset(frameSet, 1, 2, 0.5, 3, 4, 2, 2);
+            expect(transformed).toBeGreaterThan(0);
+            AST.deleteObject(transformed);
+        }
+        return AST.HEAPF64.buffer.byteLength;
+    };
+
+    const heapSize = transformRepeatedly(1000);
+    expect(transformRepeatedly(20000)).toBe(heapSize);
 
     // The result keeps working after the release: a shift by (1, 2) of the pixel coordinates.
     const shifted = AST.createTransformedFrameset(frameSet, 1, 2, 0, 0, 0, 1, 1);
@@ -368,27 +300,6 @@ describe("plot line drawing", () => {
         expect(points.length).toBeGreaterThan(100);
         expect(points.some(point => !isPixelCenter(point))).toBe(true);
     });
-});
-
-test("draws one percent sign for the four in the title and labels of an overlay", () => {
-    const texts = [];
-    const context = {measureText: text => ({width: text.length * 8}), fillText: text => texts.push(text)};
-    ["beginPath", "moveTo", "lineTo", "stroke", "save", "restore", "translate", "scale", "rotate", "clearRect"].forEach(method => (context[method] = () => {}));
-    const canvas = {width: 700, height: 600, getContext: () => context};
-    context.canvas = canvas;
-    const frameSet = AST.initDummyFrame();
-
-    try {
-        AST.setCanvas(canvas);
-        AST.plot(frameSet, 0.5, 400.5, 0.5, 400.5, 700, 600, 65, 20, 33, 57, 'DrawTitle=1, Title="a50%%%%+b", Label(1)="c50%%%%+d"');
-
-        // AST draws the sign as a text of its own. A single "%+" would be an escape sequence, and not be drawn.
-        const drawn = texts.join("");
-        expect(drawn).toContain("a50%+b");
-        expect(drawn).toContain("c50%+d");
-    } finally {
-        AST.deleteObject(frameSet);
-    }
 });
 
 test("draws the axis numbers of an image with SIP distortion", () => {

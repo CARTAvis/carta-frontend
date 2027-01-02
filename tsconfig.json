@@ -2,9 +2,6 @@
   "compilerOptions": {
     "target": "es6",
     "paths": {
-      "ast_wrapper": [
-        "./src/ast_wrapper/index"
-      ],
       "components": [
         "./src/components/index"
       ],

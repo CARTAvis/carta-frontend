@@ -12,7 +12,7 @@ import {type RegionStore} from "stores/Frame";
 import {closeTo, getFormattedWCSPoint, getPixelValueFromWCS, hasPointMoved, isWCSStringFormatValid} from "utilities";
 
 @observer
-export class PolygonRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet | null}> {
+export class PolygonRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet}> {
     private static readonly RegionPixelEps = 1.0e-3;
 
     private handleNameChange = ev => {

@@ -12,7 +12,7 @@ import {type CompassAnnotationStore, type RegionStore} from "stores/Frame";
 import {getFormattedWCSPoint, getPixelValueFromWCS, isWCSStringFormatValid} from "utilities";
 
 @observer
-export class CompassRulerRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet | null}, {lengthResetCount: number}> {
+export class CompassRulerRegionForm extends React.Component<{region: RegionStore; wcsInfo: AST.FrameSet}, {lengthResetCount: number}> {
     state = {lengthResetCount: 0};
     private lengthInputRef = React.createRef<HTMLInputElement>();
     private shouldRefocusLength = false;
