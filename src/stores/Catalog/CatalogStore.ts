@@ -823,7 +823,9 @@ export class CatalogStore {
                 yWCSValues[i] = yWcsData[i] * yFraction;
             }
 
-            const results = AST.transformPointArrays(wcsCopy, xWCSValues, yWCSValues, false);
+            // Catalog columns are longitude then latitude. AST expects the sky axes in image order.
+            const isLatitudeFirst = AST.getString(wcsCopy, "LonAxis") === "2";
+            const results = isLatitudeFirst ? AST.transformPointArrays(wcsCopy, yWCSValues, xWCSValues, false) : AST.transformPointArrays(wcsCopy, xWCSValues, yWCSValues, false);
             AST.deleteObject(wcsCopy);
             return {xImageCoords: results.x, yImageCoords: results.y};
         }
