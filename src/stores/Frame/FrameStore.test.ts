@@ -1092,6 +1092,14 @@ describe("FrameStore", () => {
             configureFrameSetIndexMocks();
         });
 
+        test("a frequency PV image without a rest frequency starts on a supported coordinate", () => {
+            const fileInfoExtended = {...pvFrameInfo.fileInfoExtended, headerEntries: pvFrameInfo.fileInfoExtended.headerEntries.filter(entry => entry.name !== "RESTFRQ")};
+            const frame = new FrameStore({...pvFrameInfo, fileInfoExtended} as FrameInfo);
+            expect(frame.spectralCoordinate).toBe("Frequency (GHz)");
+            expect(frame.spectralCoordinateSecondary).toBe("Frequency (GHz)");
+            expect(frame.spectralCoordsSupported?.has(frame.spectralCoordinate)).toBe(true);
+        });
+
         test("defaults PV shift input to radio radial velocity", () => {
             const frame = new FrameStore(pvFrameInfo);
 

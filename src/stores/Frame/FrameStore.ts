@@ -1729,7 +1729,8 @@ export class FrameStore {
 
         // init spectral settings
         if (this.spectralAxis && IsSpectralTypeSupported(this.spectralAxis.type.code as string) && IsSpectralUnitSupported(this.spectralAxis.type.unit as string)) {
-            if (this.isPVImage) {
+            // A frequency PV image cannot start in velocity without a rest frequency.
+            if (this.isPVImage && this.spectralCoordsSupported?.has(GenCoordinateLabel(SpectralType.VRAD, SPECTRAL_DEFAULT_UNIT.get(SpectralType.VRAD) ?? null))) {
                 this.spectralType = SpectralType.VRAD;
                 this.spectralTypeSecondary = SpectralType.VRAD;
                 this.spectralUnit = SPECTRAL_DEFAULT_UNIT.get(this.spectralType) ?? null;
