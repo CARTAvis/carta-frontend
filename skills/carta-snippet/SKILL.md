@@ -14,6 +14,12 @@ A snippet is the body of an async JavaScript function that runs in the CARTA pag
 
 There is no stable, documented API behind `app`. It is the frontend's own store, and it changes between versions. So look up each function before you use it, and don't write one from memory.
 
+Start each snippet that you write with this comment, so that anyone who opens it knows where it came from. The examples below leave it out.
+
+```javascript
+// Created by AI with the carta-snippet skill
+```
+
 ## Get the source
 
 Read the version that the user runs. `app.frontendVersion` gives it in the browser console, or ask. A release `X` is the tag `vX`, and a version that ends in `-dev` is the branch `dev`.
