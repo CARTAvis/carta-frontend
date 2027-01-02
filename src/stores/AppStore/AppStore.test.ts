@@ -1443,17 +1443,87 @@ describe("AppStore closing one image", () => {
             },
             updatePreviewData: () => ({next: rs.fn()})
         } as unknown as FrameStore;
-        const source = {frameInfo: {fileId: 2}, resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()} as unknown as FrameStore;
+        const source = Object.assign(frameOf(2), {resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()});
         rs.spyOn(app.backendService, "requestPV").mockResolvedValue({previewData: {previewId: 0}});
         runInAction(() => {
             app.widgetsStore.pvGeneratorWidgets.set(id, generator);
             generator.setPreviewFrame(preview);
+            (app.imageViewConfigStore as any).imageList.push({type: ImageType.FRAME, store: source});
         });
         try {
             await app.requestPreviewPV({fileId: 2, regionId: 3}, source, id);
             expect(generator.previewFrame?.frameInfo.previewSourceFileId).toBe(2);
         } finally {
-            runInAction(() => app.widgetsStore.pvGeneratorWidgets.delete(id));
+            runInAction(() => {
+                (app.imageViewConfigStore as any).imageList.clear();
+                app.widgetsStore.pvGeneratorWidgets.delete(id);
+            });
+            rs.restoreAllMocks();
+        }
+    });
+
+    test.each([
+        ["closes its preview on the backend", false, 2, true],
+        ["closes the older preview of the generator, which has lost its data on the backend", true, 2, true],
+        ["keeps the preview for a newer request of another image", true, 3, false]
+    ])("a PV preview that comes after its image is closed %s", async (_case, hasPreview, lastRequestedFileId, isPreviewClosed) => {
+        const app = AppStore.Instance;
+        const id = "pv-generator-0";
+        const generator = new PvGeneratorWidgetStore();
+        const preview = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: PREVIEW_PV_FILEID, previewSourceFileId: 1}, dispose: rs.fn()}) as FrameStore;
+        const source = Object.assign(frameOf(2), {resetPvRequestState: rs.fn(), setIsRequestPVCancelling: rs.fn()});
+        rs.spyOn(app.backendService, "requestPV").mockResolvedValue({previewData: {previewId: 0}});
+        const closePvPreview = rs.spyOn(app.backendService, "closePvPreview").mockReturnValue(true);
+        const openViewer = rs.spyOn(app.widgetsStore, "openPvPreviewViewer").mockImplementation(rs.fn());
+        const showToast = rs.spyOn(AppToaster, "show").mockResolvedValue();
+        runInAction(() => {
+            (generator as any).previewRequest = {fileId: lastRequestedFileId};
+            app.widgetsStore.pvGeneratorWidgets.set(id, generator);
+            if (hasPreview) {
+                app.previewFrames.set(0, preview);
+                generator.setPreviewFrame(preview);
+            }
+        });
+        try {
+            await app.requestPreviewPV({fileId: 2, regionId: 3, previewSettings: {previewId: 0}}, source, id);
+            expect(openViewer).not.toHaveBeenCalled();
+            expect(showToast).not.toHaveBeenCalled();
+            expect(closePvPreview.mock.calls).toEqual(isPreviewClosed ? [[0]] : []);
+            expect(generator.previewFrame).toBe(isPreviewClosed ? null : preview);
+            expect(app.previewFrames.size).toBe(isPreviewClosed ? 0 : 1);
+            expect(source.resetPvRequestState).toHaveBeenCalled();
+        } finally {
+            runInAction(() => {
+                app.previewFrames.clear();
+                app.widgetsStore.pvGeneratorWidgets.delete(id);
+            });
+            rs.restoreAllMocks();
+        }
+    });
+
+    test.each([
+        ["keeps another image active", false],
+        ["makes the first image active when the preview was active", true]
+    ])("closing a PV preview %s", (_case, isPreviewActive) => {
+        const app = AppStore.Instance;
+        rs.spyOn(app.backendService, "closePvPreview").mockReturnValue(true);
+        const imageList = (app.imageViewConfigStore as any).imageList;
+        const frames = [0, 1, 2].map(frameOf);
+        const preview = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: PREVIEW_PV_FILEID, previewSourceFileId: 1}, dispose: rs.fn()}) as FrameStore;
+        runInAction(() => {
+            frames.forEach(frame => imageList.push({type: ImageType.FRAME, store: frame}));
+            app.previewFrames.set(0, preview);
+            app.setActiveImage(isPreviewActive ? {type: ImageType.PV_PREVIEW, store: preview} : {type: ImageType.FRAME, store: frames[2]});
+        });
+        try {
+            app.removePreviewFrame(0);
+            expect(app.activeImage?.store).toBe(frames[isPreviewActive ? 0 : 2]);
+        } finally {
+            runInAction(() => {
+                app.setActiveImage(null);
+                imageList.clear();
+                app.previewFrames.clear();
+            });
             rs.restoreAllMocks();
         }
     });

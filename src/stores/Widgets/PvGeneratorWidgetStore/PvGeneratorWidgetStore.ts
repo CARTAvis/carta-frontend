@@ -399,6 +399,11 @@ export class PvGeneratorWidgetStore extends RegionWidgetStore implements Workspa
         this.pvCutRegionId = regionId;
     };
 
+    /** Whether the last preview request is for another image than the given one. */
+    hasPreviewRequestOfOtherImage = (fileId: number): boolean => {
+        return this.previewRequest !== undefined && this.previewRequest.fileId !== fileId;
+    };
+
     @action removePreviewFrame = (id: number) => {
         AppStore.Instance.removePreviewFrame(id);
         this.setPreviewFrame(null);
