@@ -4,6 +4,7 @@ import axios from "axios";
 import * as CARTACompute from "carta_computation";
 import {CARTA} from "carta-protobuf";
 import {type ChartConfiguration} from "chart.js";
+import * as GSL from "gsl_wrapper";
 import * as _ from "lodash";
 import Long from "long";
 import {action, autorun, comparer, computed, flow, flowResult, makeObservable, observable, ObservableMap, reaction, runInAction, untracked, when} from "mobx";
@@ -2541,6 +2542,7 @@ export class AppStore {
         window["enums"] = Enums;
         window["CARTA"] = CARTA;
         window["AST"] = AST;
+        window["GSL"] = GSL;
 
         // Assign service instances
         this.backendService = BackendService.Instance;

@@ -163,3 +163,235 @@ describe("Savitzky-Golay smoothing", () => {
         }
     });
 });
+
+/** Repeatable normal noise, by Box-Muller on a linear congruential generator */
+const createNoise = () => {
+    let seed = 1;
+    const uniform = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+    };
+    return () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
+};
+
+describe("noise map", () => {
+    const width = 256;
+    const height = 192;
+    const createImage = getValue => Float32Array.from({length: width * height}, (_, i) => getValue(i % width, Math.floor(i / width)));
+
+    test("follows noise and background that vary across the image", () => {
+        const noise = createNoise();
+        const {background, rms} = GSL.noiseMap(createImage((x, y) => (x < 128 ? 1 : 4) * noise() + y / 100), width, height);
+        const row = 96 * width;
+        expect(rms[row + 32]).toBeGreaterThan(0.85);
+        expect(rms[row + 32]).toBeLessThan(1.15);
+        expect(rms[row + 224]).toBeGreaterThan(3.4);
+        expect(rms[row + 224]).toBeLessThan(4.6);
+        expect(Math.abs(background[16 * width + 32] - 0.16)).toBeLessThan(0.3);
+        expect(Math.abs(background[176 * width + 32] - 1.76)).toBeLessThan(0.3);
+    });
+
+    test("bright sources and blank areas don't change the noise around them", () => {
+        const noise = createNoise();
+        const image = createImage((x, y) => (x > 200 ? NaN : noise() + 1000 * Math.exp(-((x - 100) ** 2 + (y - 96) ** 2) / 30)));
+        const {background, rms} = GSL.noiseMap(image, width, height);
+        expect(rms.every(value => value > 0.6 && value < 1.5)).toBe(true);
+        expect(background.every(value => Math.abs(value) < 0.6)).toBe(true);
+    });
+
+    test("a block that is full of emission gets the noise of its neighbours", () => {
+        const noise = createNoise();
+        const isInBlock = (x, y) => x >= 96 && x < 128 && y >= 64 && y < 96;
+        const {background, rms} = GSL.noiseMap(createImage((x, y) => noise() + (isInBlock(x, y) ? 100 + 50 * Math.sin(x) : 0)), width, height);
+        expect(rms[80 * width + 112]).toBeLessThan(1.5);
+        expect(Math.abs(background[80 * width + 112])).toBeLessThan(0.6);
+    });
+
+    test.each([
+        ["columns", x => x],
+        ["rows", (_, y) => y],
+        ["squares", (x, y) => x + y]
+    ])("alternating %s are not taken for a constant image", (_, getIndex) => {
+        const image = Float32Array.from({length: 32 * 32}, (_, i) => (getIndex(i % 32, Math.floor(i / 32)) % 2 ? 1 : -1));
+        const {background, rms} = GSL.noiseMap(image, 32, 32);
+        expect(rms[0]).toBeCloseTo(1);
+        expect(background[0]).toBeCloseTo(0);
+    });
+
+    test("there is no map of a blank or constant image", () => {
+        expect(GSL.noiseMap(createImage(() => NaN), width, height)).toBeNull();
+        expect(GSL.noiseMap(createImage(() => 3), width, height)).toBeNull();
+    });
+});
+
+describe("2D Gaussian fit", () => {
+    const FWHM_TO_SIGMA = 1 / Math.sqrt(8 * Math.log(2));
+    /** The model of the backend's image fitting, with the angle from the y axis, counterclockwise */
+    const getValue = ({amp, center, fwhm, pa}, x, y) => {
+        const angle = (pa * Math.PI) / 180;
+        const [dx, dy] = [x - center.x, y - center.y];
+        const along = -dx * Math.sin(angle) + dy * Math.cos(angle);
+        const across = dx * Math.cos(angle) + dy * Math.sin(angle);
+        return amp * Math.exp(-0.5 * ((along / (fwhm.x * FWHM_TO_SIGMA)) ** 2 + (across / (fwhm.y * FWHM_TO_SIGMA)) ** 2));
+    };
+    const createPixels = (components, noise = () => 0) => {
+        const [x, y, values] = [[], [], []];
+        for (let i = 0; i < 40 * 30; i++) {
+            x.push(i % 40);
+            y.push(Math.floor(i / 40));
+            values.push(components.reduce((sum, component) => sum + getValue(component, x[i], y[i]), noise()));
+        }
+        return [x, y, values];
+    };
+    const expectComponent = (actual, expected, tolerance) => {
+        expect(Math.abs(actual.amp - expected.amp)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.center.x - expected.center.x)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.center.y - expected.center.y)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.fwhm.x - expected.fwhm.x)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.fwhm.y - expected.fwhm.y)).toBeLessThan(tolerance);
+        expect(Math.abs(actual.pa - expected.pa)).toBeLessThan(tolerance);
+    };
+
+    test.each([0, 30, 90, 150])("recovers two blended sources at a position angle of %d degrees", pa => {
+        const truth = [
+            {amp: 10, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa},
+            {amp: 6, center: {x: 23.7, y: 15.9}, fwhm: {x: 7, y: 4}, pa: 60}
+        ];
+        const start = truth.map(({amp, center}) => ({amp: amp * 0.8, center: {x: center.x + 0.7, y: center.y - 0.5}, fwhm: {x: 6, y: 6}, pa: 0}));
+        const {components, residual, hasConverged} = GSL.fitGaussians2D(...createPixels(truth), start);
+        expect(hasConverged).toBe(true);
+        // An angle of 0 is the same as one of 180
+        components[0].pa = pa === 0 && components[0].pa > 90 ? components[0].pa - 180 : components[0].pa;
+        components.forEach((component, i) => expectComponent(component, truth[i], 1e-3));
+        expect(Math.max(...residual.map(Math.abs))).toBeLessThan(1e-3);
+    });
+
+    test("the errors match the scatter of repeated fits", () => {
+        const noise = createNoise();
+        const truth = {amp: 20, center: {x: 20, y: 15}, fwhm: {x: 9, y: 5}, pa: 30};
+        const toValues = ({amp, center, fwhm, pa}) => [amp, center.x, center.y, fwhm.x, fwhm.y, pa];
+        const fits = Array.from({length: 200}, () => GSL.fitGaussians2D(...createPixels([truth], noise), [truth]));
+        toValues(truth).forEach((expected, k) => {
+            const scatter = Math.sqrt(fits.reduce((sum, {components}) => sum + (toValues(components[0])[k] - expected) ** 2, 0) / fits.length);
+            const error = fits.reduce((sum, {errors}) => sum + toValues(errors[0])[k], 0) / fits.length;
+            expect(error / scatter).toBeGreaterThan(0.8);
+            expect(error / scatter).toBeLessThan(1.25);
+        });
+    });
+
+    test.each([0, 0.4])("the errors of values that a single row of pixels doesn't constrain are NaN, with the center at %d", centerY => {
+        const x = Array.from({length: 121}, (_, i) => i - 60);
+        const values = x.map((value, i) => Math.exp(-0.1 * value ** 2) + 0.01 * Math.sin(i));
+        const row = x.map(() => 0);
+        const start = {amp: 0.8, center: {x: 0.3, y: centerY}, fwhm: {x: 4, y: 4}, pa: 0};
+        const [free] = GSL.fitGaussians2D(x, row, values, [start]).errors;
+        expect([free.amp, free.center.y, free.fwhm.x, free.fwhm.y, free.pa]).toEqual(Array(5).fill(NaN));
+        const [fixed] = GSL.fitGaussians2D(x, row, values, [start], true).errors;
+        expect([fixed.amp, fixed.center.y]).toEqual([NaN, NaN]);
+        expect(fixed.center.x).toBeGreaterThan(0);
+    });
+
+    test("a source without enough pixels doesn't hide the errors of the others", () => {
+        const truth = {amp: 10, center: {x: 15, y: 14}, fwhm: {x: 9, y: 5}, pa: 30};
+        const outside = {amp: 1, center: {x: 500, y: 500}, fwhm: {x: 5, y: 5}, pa: 0};
+        const noise = createNoise();
+        const {errors} = GSL.fitGaussians2D(...createPixels([truth], noise), [truth, outside]);
+        expect(errors[0].amp).toBeGreaterThan(0);
+        expect(errors[0].fwhm.x).toBeGreaterThan(0);
+        expect(errors[1].center).toEqual({x: NaN, y: NaN});
+    });
+
+    test("very small values are fitted as well as others", () => {
+        const truth = {amp: 1, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa: 30};
+        const [x, y, values] = createPixels([truth]);
+        const start = {amp: 0.8e-17, center: {x: 16, y: 14}, fwhm: {x: 6, y: 6}, pa: 0};
+        const {components, residual} = GSL.fitGaussians2D(x, y, values.map(value => value * 1e-17), [start]);
+        expectComponent({...components[0], amp: components[0].amp * 1e17}, truth, 1e-3);
+        expect(Math.max(...residual.map(Math.abs))).toBeLessThan(1e-20);
+    });
+
+    test("a fit that does not fit in memory gives null, and the next fit still works", () => {
+        const truth = {amp: 10, center: {x: 15, y: 14}, fwhm: {x: 9, y: 5}, pa: 30};
+        const [x, y, values] = createPixels([truth]);
+        const large = new Float64Array(400_000).fill(1);
+        expect(GSL.fitGaussians2D(large, large, large, new Array(150).fill(truth))).toBeNull();
+        expectComponent(GSL.fitGaussians2D(x, y, values, [truth]).components[0], truth, 1e-3);
+    });
+
+    test("a fixed shape is kept", () => {
+        const truth = {amp: 10, center: {x: 15.2, y: 14.6}, fwhm: {x: 9, y: 5}, pa: 30};
+        const {components, errors} = GSL.fitGaussians2D(...createPixels([truth]), [{...truth, amp: 5, center: {x: 16, y: 14}}], true);
+        expectComponent(components[0], truth, 1e-3);
+        expect(errors[0].fwhm).toEqual({x: 0, y: 0});
+    });
+
+    test("input that can't be fitted gives null, and the next fit still works", () => {
+        const truth = {amp: 10, center: {x: 15, y: 14}, fwhm: {x: 9, y: 5}, pa: 30};
+        const [x, y, values] = createPixels([truth]);
+        expect(GSL.fitGaussians2D(x.slice(0, 5), y.slice(0, 5), values.slice(0, 5), [truth])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values.with(3, NaN), [truth])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values, [{...truth, fwhm: {x: 0, y: 5}}])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values, [])).toBeNull();
+        expect(GSL.fitGaussians2D(x, y, values, [truth])).not.toBeNull();
+    });
+});
+
+describe("polynomial fit", () => {
+    const x = [-1, -0.5, -0.1, 0.2, 0.6, 1, 1.5, 2];
+    const truth = [0.5, -0.8, -0.1];
+    const middle = 0.5;
+    const exact = x.map(value => truth[0] + truth[1] * (value - middle) + truth[2] * (value - middle) ** 2);
+
+    test("gives the coefficients from the constant up, and what is left of each point", () => {
+        const y = exact.map((value, i) => value + (i === 3 ? 0.1 : 0));
+        const {center, coefficients, residual} = GSL.fitPolynomial(x, y, 2, x.map((_, i) => (i === 3 ? 1e4 : 1)));
+        expect(center).toBe(middle);
+        truth.forEach((value, k) => expect(coefficients[k]).toBeCloseTo(value, 6));
+        expect(residual[3]).toBeCloseTo(0.1, 6);
+    });
+
+    test.each([
+        ["given uncertainties", true],
+        ["the scatter of the points", false]
+    ])("the errors from %s match the spread of repeated fits", (_, isWeighted) => {
+        const noise = createNoise();
+        const sigmas = x.map((_, i) => (isWeighted && i % 2 ? 0.2 : 0.05));
+        const fits = Array.from({length: 2000}, () =>
+            GSL.fitPolynomial(
+                x,
+                exact.map((value, i) => value + sigmas[i] * noise()),
+                2,
+                isWeighted ? sigmas : undefined
+            )
+        );
+        truth.forEach((value, k) => {
+            const spread = Math.sqrt(fits.reduce((sum, {coefficients}) => sum + (coefficients[k] - value) ** 2, 0) / fits.length);
+            const error = Math.sqrt(fits.reduce((sum, {errors}) => sum + errors[k] ** 2, 0) / fits.length);
+            expect(error / spread).toBeGreaterThan(0.93);
+            expect(error / spread).toBeLessThan(1.07);
+        });
+    });
+
+    test("frequencies with a narrow range far from 0 are fitted precisely", () => {
+        const truth = [1, 2e-7, 3e-14, 4e-21];
+        const offsets = Array.from({length: 1001}, (_, i) => (i - 500) * 1e4);
+        const y = offsets.map(offset => truth.reduce((sum, value, k) => sum + value * offset ** k, 0));
+        const frequencies = offsets.map(offset => 1e11 + offset);
+        const {center, coefficients, residual} = GSL.fitPolynomial(frequencies, y, 3);
+        expect(center).toBe(1e11);
+        truth.forEach((value, k) => expect(coefficients[k] / value).toBeCloseTo(1, 10));
+        expect(Math.max(...residual.map(Math.abs))).toBeLessThan(1e-12);
+    });
+
+    test("input that can't be fitted gives null", () => {
+        expect(GSL.fitPolynomial([1, 1, 2], [1, 2, 3], 2)).toBeNull();
+        // The logarithm of a flux that is not positive
+        expect(GSL.fitPolynomial([1, 2, 3], [1, Math.log10(0), Math.log10(-1)], 1)).toBeNull();
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, 0, 1])).toBeNull();
+        // Catalogs use a negative error for a missing one
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, -1, 1])).toBeNull();
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, 1])).toBeNull();
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1.5)).toBeNull();
+        expect(Array.from(GSL.fitPolynomial([1, 2], [1, 2], 1).errors)).toEqual([NaN, NaN]);
+    });
+});

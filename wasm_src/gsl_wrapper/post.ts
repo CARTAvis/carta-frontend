@@ -1,6 +1,15 @@
 declare var Module: any;
 declare var addOnPostRun: any;
 
+interface Gaussian2D {
+    amp: number;
+    center: {x: number; y: number};
+    /** Full widths at half maximum */
+    fwhm: {x: number; y: number};
+    /** Position angle in degrees */
+    pa: number;
+}
+
 addOnPostRun(function () {
     // Move all cwrap calls here
     Module.linearRegression = Module.cwrap("linearRegression", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number"]);
@@ -10,6 +19,9 @@ addOnPostRun(function () {
     Module.filterDecimation = Module.cwrap("filterDecimation", "number", ["number", "number", "number", "number", "number"]);
     Module.filterBinning = Module.cwrap("filterBinning", "number", ["number", "number", "number", "number"]);
     Module.filterSavitzkyGolay = Module.cwrap("filterSavitzkyGolay", "number", ["number", "number", "number", "number", "number", "number"]);
+    Module.fittingGaussians2D = Module.cwrap("fittingGaussians2D", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
+    Module.fittingPolynomial = Module.cwrap("fittingPolynomial", "number", ["number", "number", "number", "number", "number", "number", "number", "number"]);
+    Module.noiseMapRaw = Module.cwrap("noiseMap", "number", ["number", "number", "number", "number", "number", "number"]);
     Module.fittingGaussian = Module.cwrap("fitting", "string", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
 
     // Move all function definitions that use cwrapped functions here
@@ -275,6 +287,115 @@ addOnPostRun(function () {
         Module._free(Module.resultIntegral);
         Module._free(Module.resultResidual);
         return result;
+    };
+
+    /**
+     * Measures the background and the noise around each pixel of an image, in blocks that are at most 256 pixels of it
+     * each, and interpolates between the blocks. Sources are clipped away. NaN pixels are left out.
+     *
+     * @param blockSize - the width of a block in pixels. It should be a few times wider than the sources.
+     * @returns the two maps, or null when the image is blank or constant, or does not fit in memory.
+     */
+    Module.noiseMap = function (image: Float32Array, width: number, height: number, blockSize: number = 32): {background: Float32Array; rms: Float32Array} | null {
+        if (!image || !(width > 0) || !(height > 0) || image.length !== width * height || !(blockSize >= 6)) {
+            return null;
+        }
+        const bytes = image.length * 4;
+        const pointer = Module._malloc(3 * bytes);
+        if (!pointer) {
+            return null;
+        }
+        Module.HEAPF32.set(image, pointer / 4);
+        const status = Module.noiseMapRaw(pointer, width, height, Math.round(blockSize), pointer + bytes, pointer + 2 * bytes);
+        // The heap can have moved, so take the views now.
+        const getMap = (index: number) => new Float32Array(Module.HEAPF32.buffer, pointer + index * bytes, image.length).slice();
+        const result = status ? null : {background: getMap(1), rms: getMap(2)};
+        Module._free(pointer);
+        return result;
+    };
+
+    /**
+     * Fits the sum of one or more 2D Gaussians to pixels. The pixels can be any set, and need not fill a rectangle.
+     * There is no background term, so subtract the background first.
+     *
+     * A component has the fields and units of `CARTA.GaussianComponent`, which the image fitting of the backend uses: `fwhm.x`
+     * is the axis at the angle `pa`, in degrees from the y axis, counterclockwise. The result has the major axis as `fwhm.x`.
+     * The errors assume that the noise of each pixel is independent. In an image with a beam they are too small. An error is NaN
+     * when the pixels do not constrain the value, such as the position across a single row of pixels.
+     *
+     * @param components - the initial values.
+     * @param areShapesFixed - whether to keep `fwhm` and `pa`, and fit only the center and the amplitude.
+     * @returns null when the input is not valid, has fewer pixels than parameters, or does not fit in memory.
+     */
+    Module.fitGaussians2D = function (x: ArrayLike<number>, y: ArrayLike<number>, values: ArrayLike<number>, components: Gaussian2D[], areShapesFixed: boolean = false) {
+        const n = values?.length;
+        // GSL stops at a fixed gradient, which very small values are below from the start. So fit values of up to 1.
+        const scale = Array.from(values ?? []).reduce((max, value) => Math.max(max, Math.abs(value)), 0) || 1;
+        const scaledValues = Array.from(values ?? [], value => value / scale);
+        const initial = (components ?? []).flatMap(({amp, center, fwhm, pa}) => [amp / scale, center.x, center.y, fwhm.x, fwhm.y, pa]);
+        const input = Float64Array.from([x, y, scaledValues].flatMap(array => Array.from(array ?? [])).concat(initial));
+        const isValid = x?.length === n && y?.length === n && initial.length > 0 && n >= components.length * (areShapesFixed ? 3 : 6);
+        if (!isValid || !input.every(isFinite) || !components.every(({fwhm}) => fwhm.x > 0 && fwhm.y > 0)) {
+            return null;
+        }
+        const pointer = Module._malloc((input.length + 2 * initial.length + n) * 8);
+        if (!pointer) {
+            return null;
+        }
+        Module.HEAPF64.set(input, pointer / 8);
+        const at = (index: number) => pointer + index * 8;
+        const end = input.length;
+        const status = Module.fittingGaussians2D(at(0), at(n), at(2 * n), n, at(3 * n), components.length, areShapesFixed ? 1 : 0, at(end), at(end + initial.length), at(end + 2 * initial.length));
+        const output = new Float64Array(Module.HEAPF64.buffer, at(end), 2 * initial.length + n).slice();
+        Module._free(pointer);
+        const GSL_ENOMEM = 8;
+        if (status === GSL_ENOMEM) {
+            return null;
+        }
+        const toComponents = (first: number): Gaussian2D[] =>
+            components.map((_, i) => {
+                const [amp, centerX, centerY, fwhmX, fwhmY, pa] = output.subarray(first + i * 6);
+                return {amp: amp * scale, center: {x: centerX, y: centerY}, fwhm: {x: fwhmX, y: fwhmY}, pa};
+            });
+        return {components: toComponents(0), errors: toComponents(initial.length), residual: output.subarray(2 * initial.length).map(value => value * scale), hasConverged: status === 0};
+    };
+
+    /**
+     * Fits a polynomial to points. For a spectral energy distribution, fit the logarithm of the flux against that of the
+     * frequency: order 1 is then a power law with the spectral index as its slope, and order 2 adds the curvature.
+     * The coefficients are for the powers of `x - center`, because those of x lose precision when x is far from 0 for its range.
+     *
+     * @param order - the highest power of x.
+     * @param yErrors - the uncertainty of each value of y. Without it, all points count the same and the errors of the
+     *                  coefficients come from the scatter of the points, so they are NaN when there are no points to spare.
+     * @returns the coefficients, starting with the constant, with their errors, the middle of x as `center`, and the residual of each point. It is null when
+     *          the input is not valid, has too few different values of x, or does not fit in memory.
+     */
+    Module.fitPolynomial = function (x: ArrayLike<number>, y: ArrayLike<number>, order: number, yErrors?: ArrayLike<number>): {center: number; coefficients: Float64Array; errors: Float64Array; residual: Float64Array} | null {
+        const n = x?.length;
+        const weights = Array.from(yErrors ?? [], error => (error > 0 ? 1 / error ** 2 : NaN));
+        const isValid = Number.isInteger(order) && order >= 0 && y?.length === n && (!yErrors || weights.length === n) && new Set(Array.from(x ?? [])).size > order;
+        const [min, max] = Array.from(x ?? []).reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
+        const center = min + (max - min) / 2;
+        const scale = (max - min) / 2 || 1;
+        const scaledX = Array.from(x ?? [], value => (value - center) / scale);
+        const input = Float64Array.from([scaledX, y, weights].flatMap(array => Array.from(array ?? [])));
+        if (!isValid || !input.every(isFinite) || !weights.every(weight => weight > 0)) {
+            return null;
+        }
+        const count = order + 1;
+        const pointer = Module._malloc((input.length + 2 * count + n) * 8);
+        if (!pointer) {
+            return null;
+        }
+        Module.HEAPF64.set(input, pointer / 8);
+        const at = (index: number) => pointer + index * 8;
+        const end = input.length;
+        const status = Module.fittingPolynomial(at(0), at(n), yErrors ? at(2 * n) : 0, n, order, at(end), at(end + count), at(end + 2 * count));
+        const output = new Float64Array(Module.HEAPF64.buffer, at(end), 2 * count + n).slice();
+        Module._free(pointer);
+        const unscale = (value: number, power: number) => value / scale ** power;
+        return status ? null : {center, coefficients: output.slice(0, count).map(unscale), errors: output.slice(count, 2 * count).map(Math.sqrt).map(unscale), residual: output.slice(2 * count)};
     };
 
     console.log("GSL WebAssembly module loaded");
