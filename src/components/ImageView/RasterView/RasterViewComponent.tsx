@@ -478,10 +478,12 @@ export class RasterViewComponent extends React.Component<RasterViewComponentProp
             this.gl.uniform2f(shaderUniforms.RotationOrigin, rotationOriginCanvasSpace.x, rotationOriginCanvasSpace.y);
             this.gl.uniform1f(shaderUniforms.RotationAngle, -frame.spatialTransform.rotation);
             this.gl.uniform1f(shaderUniforms.ScaleAdjustment, frame.spatialTransform.scale);
+            this.gl.uniform1i(shaderUniforms.IsFlipped, frame.spatialTransform.isFlipped ? 1 : 0);
         } else {
             this.gl.uniform2f(shaderUniforms.RotationOrigin, 0, 0);
             this.gl.uniform1f(shaderUniforms.RotationAngle, 0);
             this.gl.uniform1f(shaderUniforms.ScaleAdjustment, 1);
+            this.gl.uniform1i(shaderUniforms.IsFlipped, 0);
         }
 
         let zoom;

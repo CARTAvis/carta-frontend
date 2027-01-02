@@ -24,6 +24,7 @@ rs.mock("models", () => ({
         scale = MOCK_TRANSFORM_STATE.scale;
         rotation = MOCK_TRANSFORM_STATE.rotation;
         isValid = MOCK_TRANSFORM_STATE.isValid;
+        transformRotation = (rotation: number, isForward: boolean) => rotation + (isForward ? 1 : -1) * MOCK_TRANSFORM_STATE.rotation;
     }
 }));
 rs.mock("services", () => ({}));

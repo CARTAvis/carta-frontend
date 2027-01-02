@@ -210,7 +210,7 @@ export function getTransformedRegionProperties(region: RegionTransformSource, sp
             }
             return {
                 controlPoints: [center, scale2D(region.size, 1.0 / transform.scale)],
-                rotation: region.rotation - (transform.rotation * 180) / Math.PI
+                rotation: transform.transformRotation(region.rotation, false)
             };
         }
         default:

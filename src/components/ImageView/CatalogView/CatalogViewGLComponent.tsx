@@ -8,7 +8,7 @@ import {CatalogDisplayMode, CatalogOverlayShape, CatalogTextureType, ImageViewLa
 import {CatalogWebGLService} from "services";
 import {AppStore, CatalogStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {closestCatalogIndexToCursor, COLOR_MAPS_ALL, GL2, requestElementFrame, rotate2D, scale2D, subtract2D} from "utilities";
+import {closestCatalogIndexToCursor, COLOR_MAPS_ALL, GL2, requestElementFrame} from "utilities";
 
 import "./CatalogViewGLComponent.scss";
 
@@ -183,6 +183,7 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
         let rangeOffset = {x: 0.0, y: 0.0};
         let rotationAngle = 0.0;
         let scaleAdjustment = 1.0;
+        let isFlipped = false;
         const destinationFrame = this.props.frame;
         catalogStore.visibleCatalogFiles.get(destinationFrame)?.forEach(fileId => {
             const catalog = catalogStore.catalogGLData.get(fileId);
@@ -223,7 +224,7 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
                     if (!sourceFrame.spatialTransform) {
                         return;
                     }
-                    const originAdjustedOffset = subtract2D(sourceFrame.spatialTransform.origin, scale2D(rotate2D(sourceFrame.spatialTransform.origin, sourceFrame.spatialTransform.rotation), sourceFrame.spatialTransform.scale));
+                    const transformedZero = sourceFrame.spatialTransform.transformCoordinate({x: 0, y: 0});
 
                     rangeScale = {
                         x: 1.0 / (baseRequiredView.xMax - baseRequiredView.xMin),
@@ -231,11 +232,12 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
                     };
 
                     rangeOffset = {
-                        x: (sourceFrame.spatialTransform.translation.x - baseRequiredView.xMin + originAdjustedOffset.x) * rangeScale.x,
-                        y: (sourceFrame.spatialTransform.translation.y - baseRequiredView.yMin + originAdjustedOffset.y) * rangeScale.y
+                        x: (transformedZero.x - baseRequiredView.xMin) * rangeScale.x,
+                        y: (transformedZero.y - baseRequiredView.yMin) * rangeScale.y
                     };
                     rotationAngle = -sourceFrame.spatialTransform.rotation;
                     scaleAdjustment = sourceFrame.spatialTransform.scale;
+                    isFlipped = sourceFrame.spatialTransform.isFlipped;
                 } else {
                     const baseRequiredView = sourceFrame.requiredFrameView;
                     rangeScale = {
@@ -249,12 +251,14 @@ export class CatalogViewGLComponent extends React.Component<CatalogViewGLCompone
                     };
                     rotationAngle = 0.0;
                     scaleAdjustment = 1.0;
+                    isFlipped = false;
                 }
 
                 this.gl.uniform2f(shaderUniforms.RangeOffset, rangeOffset.x, rangeOffset.y);
                 this.gl.uniform2f(shaderUniforms.RangeScale, rangeScale.x, rangeScale.y);
                 this.gl.uniform1f(shaderUniforms.ScaleAdjustment, scaleAdjustment);
                 this.gl.uniform1f(shaderUniforms.RotationAngle, rotationAngle);
+                this.gl.uniform1i(shaderUniforms.IsFlipped, isFlipped ? 1 : 0);
                 this.gl.uniform2f(shaderUniforms.ZoomLevel, effectiveZoomLevel.x, effectiveZoomLevel.y);
                 this.gl.uniform1f(shaderUniforms.PixelRatio, frameAspectRatio);
 

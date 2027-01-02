@@ -485,7 +485,7 @@ describe("RegionSetStore migration to a matched image", () => {
         const sampledPoints: Point2D[] = [];
         (Transform2D as unknown as Mock).mockImplementation(function (_transform, point: Point2D) {
             sampledPoints.push(point);
-            return {scale: 2, rotation: 0, isValid: true};
+            return {scale: 2, rotation: 0, isValid: true, transformRotation: (rotation: number) => rotation};
         });
 
         target.migrateRegionsFromExistingSet(source, 1 as any, isForward);
@@ -494,6 +494,24 @@ describe("RegionSetStore migration to a matched image", () => {
         const migrated = target.regions.find(region => region.regionType === CARTA.RegionType.RECTANGLE);
         expect(migrated?.center).toEqual(newCenter);
         expect(migrated?.size).toEqual(newSize);
+    });
+
+    test.each([true, false])("gives a region the rotation that the transform converts (forward: %s)", isForward => {
+        const {regionSet: source} = MakeRegionSet();
+        const frame = MakeFrame();
+        const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
+        frame.regionSet = target;
+        source.regions.find(region => region.regionType === CARTA.RegionType.RECTANGLE)?.setRotation(30);
+        (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
+        const transformRotation = rs.fn((rotation: number) => -rotation);
+        (Transform2D as unknown as Mock).mockImplementation(function () {
+            return {scale: 1, rotation: 0, isValid: true, isFlipped: true, transformRotation};
+        });
+
+        target.migrateRegionsFromExistingSet(source, 1 as any, isForward);
+
+        expect(transformRotation.mock.calls[0]).toEqual([30, isForward]);
+        expect(target.regions.find(region => region.regionType === CARTA.RegionType.RECTANGLE)?.rotation).toBe(-30);
     });
 
     test("does not copy a line that has an end the image cannot show", () => {
@@ -529,7 +547,7 @@ describe("RegionSetStore migration to a matched image", () => {
         const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
         frame.regionSet = target;
         (Transform2D as unknown as Mock).mockImplementation(function () {
-            return {scale: 1, rotation: 0, isValid: true};
+            return {scale: 1, rotation: 0, isValid: true, transformRotation: (rotation: number) => rotation};
         });
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
         source.regions.forEach((region, index) => (region.modifiedTimestamp = index + 1));
@@ -570,7 +588,7 @@ describe("RegionSetStore migration to a matched image", () => {
         const {regionSet: source} = MakeRegionSet();
         const {regionSet: target} = MakeRegionSet();
         (Transform2D as unknown as Mock).mockImplementation(function () {
-            return {scale: 1, rotation: 0, isValid: true};
+            return {scale: 1, rotation: 0, isValid: true, transformRotation: (rotation: number) => rotation};
         });
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => ({x, y}));
 
@@ -588,7 +606,7 @@ describe("RegionSetStore migration to a matched image", () => {
         const target = new RegionSetStore(frame, PREFERENCE as any, BACKEND_SERVICE as any);
         frame.regionSet = target;
         (Transform2D as unknown as Mock).mockImplementation(function () {
-            return {scale: 1, rotation: 0, isValid: true};
+            return {scale: 1, rotation: 0, isValid: true, transformRotation: (rotation: number) => rotation};
         });
         (AST.transformPoint as Mock).mockImplementation((_transform, x: number, y: number) => (x > 100 ? {x: -Number.MAX_VALUE, y: -Number.MAX_VALUE} : {x, y}));
         source.addPolygonalRegion([

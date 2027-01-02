@@ -14,6 +14,7 @@ interface ShaderUniforms {
     SelectedSourceColor: WebGLUniformLocation | null;
     ShowSelectedSource: WebGLUniformLocation | null;
     RotationAngle: WebGLUniformLocation | null;
+    IsFlipped: WebGLUniformLocation | null;
     RangeOffset: WebGLUniformLocation | null;
     RangeScale: WebGLUniformLocation | null;
     ScaleAdjustment: WebGLUniformLocation | null;
@@ -230,6 +231,7 @@ export class CatalogWebGLService {
                 OmapEnabled: this.gl.getUniformLocation(shaderProgram, "uOmapEnabled"),
                 CmapEnabled: this.gl.getUniformLocation(shaderProgram, "uCmapEnabled"),
                 RotationAngle: this.gl.getUniformLocation(shaderProgram, "uRotationAngle"),
+                IsFlipped: this.gl.getUniformLocation(shaderProgram, "uIsFlipped"),
                 RangeOffset: this.gl.getUniformLocation(shaderProgram, "uRangeOffset"),
                 RangeScale: this.gl.getUniformLocation(shaderProgram, "uRangeScale"),
                 ScaleAdjustment: this.gl.getUniformLocation(shaderProgram, "uScaleAdjustment"),

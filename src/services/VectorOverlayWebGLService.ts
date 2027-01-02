@@ -10,6 +10,7 @@ interface ShaderUniforms {
     RangeOffset: WebGLUniformLocation | null;
     RotationOffset: WebGLUniformLocation | null;
     RotationAngle: WebGLUniformLocation | null;
+    IsFlipped: WebGLUniformLocation | null;
     ScaleAdjustment: WebGLUniformLocation | null;
     ZoomLevel: WebGLUniformLocation | null;
     PixelRatio: WebGLUniformLocation | null;
@@ -74,6 +75,7 @@ export class VectorOverlayWebGLService {
                 RotationOffset: this.gl.getUniformLocation(shaderProgram, "uRotationOffset"),
                 ScaleAdjustment: this.gl.getUniformLocation(shaderProgram, "uScaleAdjustment"),
                 RotationAngle: this.gl.getUniformLocation(shaderProgram, "uRotationAngle"),
+                IsFlipped: this.gl.getUniformLocation(shaderProgram, "uIsFlipped"),
                 ZoomLevel: this.gl.getUniformLocation(shaderProgram, "uZoomLevel"),
                 PixelRatio: this.gl.getUniformLocation(shaderProgram, "uPixelRatio"),
                 CanvasSpaceLineWidth: this.gl.getUniformLocation(shaderProgram, "uCanvasSpaceLineWidth"),

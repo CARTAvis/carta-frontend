@@ -550,6 +550,7 @@ export class FrameStore {
                 y: -this.spatialTransform.translation.y / this.spatialTransform.scale
             };
             adjTranslation = rotate2D(adjTranslation, -this.spatialTransform.rotation);
+            const flipX = this.spatialTransform.isFlipped ? -1.0 : 1.0;
             if ((this.cachedTransformedWcsInfo as number) > 0) {
                 AST.deleteObject(this.cachedTransformedWcsInfo);
                 this.cachedTransformedWcsInfo = -1;
@@ -562,12 +563,12 @@ export class FrameStore {
 
             this.cachedTransformedWcsInfo = AST.createTransformedFrameset(
                 wcsInfo,
-                adjTranslation.x,
+                flipX * adjTranslation.x,
                 adjTranslation.y,
                 -this.spatialTransform.rotation,
                 this.spatialTransform.origin.x,
                 this.spatialTransform.origin.y,
-                1.0 / this.spatialTransform.scale,
+                flipX / this.spatialTransform.scale,
                 1.0 / this.spatialTransform.scale
             );
             return this.cachedTransformedWcsInfo;
@@ -2940,18 +2941,11 @@ export class FrameStore {
         this.wcsInfoOffset = AST.createOffsetFrameset(this.wcsInfo, centerInRad.x, centerInRad.y, this.offsetCenter.x, this.offsetCenter.y, this.skyRefIs);
         for (const frame of this.secondarySpatialImages) {
             const frameCenterInRad = frame.offsetCenter ? getUnformattedWCSPoint(frame.wcsInfo, frame.offsetCenter) : undefined;
-            if (frame.isOffsetCoord && frameCenterInRad && frame.spatialTransform) {
+            if (frame.isOffsetCoord && frame.offsetCenter && frameCenterInRad && frame.spatialTransform) {
                 if (frame.wcsInfoOffset) {
                     AST.deleteObject(frame.wcsInfoOffset);
                 }
-                frame.wcsInfoOffset = AST.createOffsetFrameset(
-                    frame.wcsInfo,
-                    frameCenterInRad.x,
-                    frameCenterInRad.y,
-                    this.offsetCenter.x - frame.spatialTransform.translation.x,
-                    this.offsetCenter.y - frame.spatialTransform.translation.y,
-                    this.skyRefIs
-                );
+                frame.wcsInfoOffset = AST.createOffsetFrameset(frame.wcsInfo, frameCenterInRad.x, frameCenterInRad.y, frame.offsetCenter.x, frame.offsetCenter.y, this.skyRefIs);
             }
         }
     };

@@ -29,6 +29,7 @@ interface ShaderUniforms {
     CanvasHeight: WebGLUniformLocation | null;
     RotationOrigin: WebGLUniformLocation | null;
     RotationAngle: WebGLUniformLocation | null;
+    IsFlipped: WebGLUniformLocation | null;
     ScaleAdjustment: WebGLUniformLocation | null;
     TileSize: WebGLUniformLocation | null;
     TileScaling: WebGLUniformLocation | null;
@@ -112,6 +113,7 @@ export class TileWebGLService {
                 ScaleAdjustment: this.gl.getUniformLocation(this.shaderProgram, "uScaleAdjustment"),
                 RotationOrigin: this.gl.getUniformLocation(this.shaderProgram, "uRotationOrigin"),
                 RotationAngle: this.gl.getUniformLocation(this.shaderProgram, "uRotationAngle"),
+                IsFlipped: this.gl.getUniformLocation(this.shaderProgram, "uIsFlipped"),
                 TileSize: this.gl.getUniformLocation(this.shaderProgram, "uTileSize"),
                 TileScaling: this.gl.getUniformLocation(this.shaderProgram, "uTileScaling"),
                 TileOffset: this.gl.getUniformLocation(this.shaderProgram, "uTileOffset"),

@@ -12,6 +12,11 @@ vec2 scaleAndRotate2D(vec2 vector, float theta, float scale) {
     return rotate2D(vector, theta) * scale;
 }
 
+// Flip X of an image that is a mirror image of its spatial reference
+vec2 flip2D(vec2 vector, bool isFlipped) {
+    return isFlipped ? vec2(-vector.x, vector.y) : vector;
+}
+
 vec2 imageToGL(vec2 imageVec) {
     return 2.0 * imageVec - 1.0;
 }

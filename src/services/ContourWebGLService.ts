@@ -8,6 +8,7 @@ interface ShaderUniforms {
     RangeScale: WebGLUniformLocation | null;
     RangeOffset: WebGLUniformLocation | null;
     RotationAngle: WebGLUniformLocation | null;
+    IsFlipped: WebGLUniformLocation | null;
     ScaleAdjustment: WebGLUniformLocation | null;
     DashLength: WebGLUniformLocation | null;
     LineColor: WebGLUniformLocation | null;
@@ -72,6 +73,7 @@ export class ContourWebGLService {
                 RangeOffset: this.gl.getUniformLocation(shaderProgram, "uRangeOffset"),
                 ScaleAdjustment: this.gl.getUniformLocation(shaderProgram, "uScaleAdjustment"),
                 RotationAngle: this.gl.getUniformLocation(shaderProgram, "uRotationAngle"),
+                IsFlipped: this.gl.getUniformLocation(shaderProgram, "uIsFlipped"),
                 DashLength: this.gl.getUniformLocation(shaderProgram, "uDashLength"),
                 LineColor: this.gl.getUniformLocation(shaderProgram, "uLineColor"),
                 LineThickness: this.gl.getUniformLocation(shaderProgram, "uLineThickness"),

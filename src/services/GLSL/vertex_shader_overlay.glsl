@@ -4,6 +4,7 @@ uniform vec2 uRangeScale;
 uniform vec2 uRangeOffset;
 uniform float uRotationOffset;
 uniform float uRotationAngle;
+uniform bool uIsFlipped;
 uniform float uScaleAdjustment;
 uniform vec2 uZoomLevel;
 uniform float uPixelRatio;
@@ -84,9 +85,9 @@ void main() {
     // Convert the screen-space offset back into image space before applying the
     // frame's spatial transform below.
     vec2 referenceOffset = vec2(screenOffset.x / (uPixelRatio * uZoomLevel.x), screenOffset.y / uZoomLevel.y);
-    vec2 positionOffset = rotate2D(referenceOffset, -uRotationAngle) / uScaleAdjustment;
+    vec2 positionOffset = flip2D(rotate2D(referenceOffset, -uRotationAngle), uIsFlipped) / uScaleAdjustment;
     vec2 posImageSpace = centerPoint + positionOffset;
-    vec2 posRefSpace = scaleAndRotate2D(posImageSpace, uRotationAngle, uScaleAdjustment);
+    vec2 posRefSpace = scaleAndRotate2D(flip2D(posImageSpace, uIsFlipped), uRotationAngle, uScaleAdjustment);
     // Convert from image space to GL space [-1, 1]
     vec2 adjustedPosition = (posRefSpace * uRangeScale + uRangeOffset) * 2.0 - 1.0;
 
