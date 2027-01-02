@@ -503,6 +503,46 @@ describe("annotations outside the sky", () => {
         expect(makeCompass({x: 1, y: 2}).getCompassApproximation(wcsInfo)).toEqual({northApproximatePoints: [1, 2, 2, 2], eastApproximatePoints: [1, 2, 2, 2]});
     });
 
+    test.each([
+        ["the image shows image coordinates", {shown: 2, sky: 1, drawn: 1}],
+        // The pixels of the matched image are 10 times smaller. The view and CRPIX are those of the reference image.
+        ["it is drawn on a matched image with smaller pixels", {shown: 1, sky: 1, drawn: 3}]
+    ])("the arrows of a compass keep their length when %s", (_case, {shown, sky, drawn}) => {
+        // Distance of 1 pixel in arcsec: on the sky, in image coordinates (where 1 pixel is 1 radian), and on the matched image
+        const pixelSizes = {1: 1, 2: (180 / Math.PI) * 3600, 3: 0.1};
+        const headerEntries = [
+            {name: "CRPIX1", value: "1"},
+            {name: "CRPIX2", value: "1"}
+        ];
+        const imageFrame = MakeFrame({...frame, dirXNumber: 1, dirYNumber: 2, wcsInfo: shown, wcsInfoForTransformation: sky, frameInfo: {fileInfoExtended: {headerEntries}}});
+        const geodesicDistance = (AST.geodesicDistance as Mock).getMockImplementation();
+        (AST.geodesicDistance as Mock).mockImplementation((transform: keyof typeof pixelSizes) => pixelSizes[transform]);
+        (AST.getAxisPointArray as Mock).mockClear();
+        try {
+            new CompassAnnotationStore(
+                BACKEND_SERVICE as any,
+                1,
+                imageFrame,
+                [
+                    {x: 1, y: 2},
+                    {x: 5, y: 5}
+                ],
+                CARTA.RegionType.ANNCOMPASS,
+                1
+            ).getCompassApproximation(drawn as unknown as AST.FrameSet);
+
+            // 40 pixels of 1 arcsec, in radians
+            const calls = (AST.getAxisPointArray as Mock).mock.calls;
+            expect(calls).toHaveLength(2);
+            calls.forEach(call => {
+                expect(call[0]).toBe(drawn);
+                expect(call[5]).toBeCloseTo((40 / 3600) * (Math.PI / 180), 12);
+            });
+        } finally {
+            (AST.geodesicDistance as Mock).mockImplementation(geodesicDistance as any);
+        }
+    });
+
     test("filters AST bad points out of getRegionApproximation", () => {
         mockTransformForApproximation();
         const ellipse = MakeRegion(CARTA.RegionType.ELLIPSE, [
