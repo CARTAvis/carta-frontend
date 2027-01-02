@@ -1270,18 +1270,17 @@ export class AppStore {
             // adjust requirements for stores
             this.widgetsStore.removeFrameFromRegionWidgets(fileId);
 
-            // clear pv preview frames
-            const previewFrame = this.previewFrames.get(fileId);
-            let pvGeneratorWidgetId;
-
-            for (const [key, value] of this.widgetsStore.pvGeneratorWidgets) {
-                if (_.isEqual(value?.previewFrame, previewFrame)) {
-                    pvGeneratorWidgetId = key;
+            // Close the PV previews that were made from this image. They have their own IDs.
+            for (const [previewId, previewFrame] of [...this.previewFrames]) {
+                if (previewFrame.frameInfo.previewSourceFileId === fileId) {
+                    const widgetStore = [...this.widgetsStore.pvGeneratorWidgets.values()].find(store => store.previewFrame === previewFrame);
+                    if (widgetStore) {
+                        widgetStore.removePreviewFrame(previewId);
+                    } else {
+                        this.removePreviewFrame(previewId);
+                    }
                 }
             }
-
-            this.widgetsStore.pvGeneratorWidgets.get(pvGeneratorWidgetId)?.removePreviewFrame(parseInt(pvGeneratorWidgetId.split("-")[2]));
-            this.previewFrames.delete(fileId);
 
             // clear existing requirements for the frame
             this.spectralRequirements.delete(fileId);
@@ -1435,7 +1434,7 @@ export class AppStore {
 
     /**
      * Closes a PV preview.
-     * @param previewId - The file id of the image cube from which the PV preview was created.
+     * @param previewId - The ID of the PV preview, which is not the ID of an image.
      */
     @action removePreviewFrame = (previewId: number) => {
         const previewFrame = this.previewFrames.get(previewId);

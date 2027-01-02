@@ -8,7 +8,7 @@ import {type Workspace, WorkspaceConfig} from "models";
 import {WORKSPACE_VERSION} from "models/Workspace";
 import {ApiService, type RuntimeConfig} from "services";
 import {AppStore, CatalogOnlineQueryStore, CatalogProfileStore, FrameStore, PREVIEW_PV_FILEID, scaleZoomForImageRatio, WorkspaceSnapshotter} from "stores";
-import {LayerListWidgetStore} from "stores/Widgets";
+import {LayerListWidgetStore, PvGeneratorWidgetStore} from "stores/Widgets";
 import {CatalogAxisEligibility, isScriptingMap, ScriptingMapKeyCollisionError} from "utilities";
 
 // Without this, the actions of the store are read-only, and a test cannot spy on them.
@@ -1430,6 +1430,42 @@ describe("AppStore closing one image", () => {
 
         expect(appStore.hoveredFrame).toBeNull();
         rs.restoreAllMocks();
+    });
+
+    // An image and a preview can have the same ID, because each kind counts from 0
+    test.each([
+        ["keeps the PV preview of another image with the same ID as the preview", 0, 1, true],
+        ["closes the PV preview that was made from it", 1, 1, false]
+    ])("%s", (_case, closedFileId, sourceFileId, isPreviewKept) => {
+        const appStore = AppStore.Instance;
+        rs.spyOn(appStore.backendService, "closeFile").mockReturnValue(true);
+        rs.spyOn(appStore.tileService, "handleFileClosed").mockImplementation(rs.fn());
+        const closePvPreview = rs.spyOn(appStore.backendService, "closePvPreview").mockReturnValue(true);
+        const imageList = (appStore.imageViewConfigStore as any).imageList;
+        const frames = [0, 1].map(frameOf);
+        const preview = Object.assign(Object.create(FrameStore.prototype), {frameInfo: {fileId: PREVIEW_PV_FILEID, previewSourceFileId: sourceFileId}, dispose: rs.fn()}) as FrameStore;
+        const widgetStore = new PvGeneratorWidgetStore();
+        runInAction(() => {
+            frames.forEach(frame => imageList.push({type: ImageType.FRAME, store: frame}));
+            appStore.previewFrames.set(0, preview);
+            appStore.widgetsStore.pvGeneratorWidgets.set("pv-generator-0", widgetStore);
+            widgetStore.setPreviewFrame(preview);
+        });
+
+        try {
+            (appStore as any).removeFrame(frames[closedFileId]);
+
+            expect(appStore.previewFrames.has(0)).toBe(isPreviewKept);
+            expect(widgetStore.previewFrame).toBe(isPreviewKept ? preview : null);
+            expect(closePvPreview.mock.calls).toEqual(isPreviewKept ? [] : [[0]]);
+        } finally {
+            runInAction(() => {
+                imageList.clear();
+                appStore.previewFrames.clear();
+                appStore.widgetsStore.pvGeneratorWidgets.delete("pv-generator-0");
+            });
+            rs.restoreAllMocks();
+        }
     });
 
     test("resets layer list rest-frequency frame selection when removing all frames", () => {
