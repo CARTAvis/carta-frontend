@@ -1611,7 +1611,10 @@ export class FrameStore {
     }
 
     get headerRestFreq(): number {
-        return this.frameInfo?.fileInfoExtended?.headerEntries?.find(entry => entry.name === "RESTFRQ")?.numericValue ?? NaN;
+        const entries = this.frameInfo?.fileInfoExtended?.headerEntries;
+        // RESTFRQ is the FITS standard keyword. Older images have RESTFREQ instead.
+        const entry = entries?.find(entry => entry.name === "RESTFRQ") ?? entries?.find(entry => entry.name === "RESTFREQ");
+        return entry?.numericValue ?? NaN;
     }
 
     @computed get centerWCS(): WCSPoint2D | null {
@@ -3240,7 +3243,7 @@ export class FrameStore {
         const entries = this.frameInfo.fileInfoExtended.headerEntries;
         const spectralType = this.spectralAxis.type.code;
         if (IsSpectralTypeSupported(spectralType)) {
-            // check RESTFRQ
+            // check RESTFRQ or RESTFREQ
             if (isFinite(this.headerRestFreq)) {
                 this.spectralCoordsSupported = SPECTRAL_COORDS_SUPPORTED;
             } else {
