@@ -928,6 +928,14 @@ export class WorkspaceSnapshotter {
         if (layout?.docked) {
             WorkspaceSnapshotter.removeDockedPvPreviews(layout.docked);
         }
+        if (!layout) {
+            this.issues.push({
+                kind: WorkspaceItemKind.Layout,
+                subject: "Layout",
+                message: "Could not save the layout: no widgets are docked other than those of code snippets",
+                hint: "Dock at least one other widget, then save the workspace"
+            });
+        }
         this.saveRestFrequencyImages(layout);
         this.workspace.layout = layout;
         // The custom texts describe the images, so the workspace saves them apart from the layout copy.

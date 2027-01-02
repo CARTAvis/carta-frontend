@@ -77,6 +77,13 @@ describe("LayoutConfig.createConfigToSave", () => {
         ]);
     });
 
+    test("leaves out the floating widgets of snippets", () => {
+        const session = CreateSession() as any;
+        session.widgetsStore.floatingWidgets = [{id: "plot", type: "custom", defaultWidth: 300, defaultHeight: 200}];
+
+        expect(LayoutConfig.createConfigToSave(session as never, MODEL_JSON, "regular")?.floating).toEqual([]);
+    });
+
     test("saves the floating widgets from the bottom one to the top one, with a position at the edge, in the layout copy of a workspace", () => {
         const config = LayoutConfig.createConfigToSave(CreateSession(WidgetSettings) as never, MODEL_JSON, "workspace");
 

@@ -8,6 +8,7 @@ import {
     CatalogPlotComponent,
     ChannelMapControlComponent,
     CursorInfoComponent,
+    CustomWidgetComponent,
     HistogramComponent,
     HistogramSettingsPanelComponent,
     ImageViewComponent,
@@ -106,7 +107,8 @@ const CreateWidgetMap = () =>
         [SpectralLineQueryComponent.WidgetConfig.type, {config: SpectralLineQueryComponent.WidgetConfig, component: SpectralLineQueryComponent, createStore: () => new SpectralLineQueryWidgetStore()}],
         [CursorInfoComponent.WidgetConfig.type, {config: CursorInfoComponent.WidgetConfig, component: CursorInfoComponent, createStore: () => new EmptyWidgetStore()}],
         [PvGeneratorComponent.WidgetConfig.type, {config: PvGeneratorComponent.WidgetConfig, settingsConfig: PvPreviewComponent.WidgetConfig, component: PvGeneratorComponent, createStore: () => new PvGeneratorWidgetStore()}],
-        [PvPreviewComponent.WidgetConfig.type, {config: PvPreviewComponent.WidgetConfig, component: PvPreviewComponent}]
+        [PvPreviewComponent.WidgetConfig.type, {config: PvPreviewComponent.WidgetConfig, component: PvPreviewComponent}],
+        [CustomWidgetComponent.WidgetConfig.type, {config: CustomWidgetComponent.WidgetConfig, component: CustomWidgetComponent}]
     ]);
 
 let widgetMap: Map<string, WidgetRegistration> | undefined;

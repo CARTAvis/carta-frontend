@@ -1286,6 +1286,16 @@ describe("WorkspaceSnapshotter", () => {
         expect(workspace.layout).toMatchObject({layoutVersion: 2});
     });
 
+    test("saves the rest of the workspace and says so when the layout can't be saved", () => {
+        const {appStore} = createSession();
+        (appStore.layoutStore.currentLayoutConfig as Mock).mockReturnValue(undefined);
+
+        const {workspace, issues} = new WorkspaceSnapshotter().capture();
+
+        expect(workspace).not.toHaveProperty("layout");
+        expect(issues).toContainEqual(expect.objectContaining({subject: "Layout"}));
+    });
+
     test("leaves the floating viewer of a PV preview out of the layout, because a restore makes the preview again", () => {
         const {appStore} = createSession();
         (appStore.layoutStore.currentLayoutConfig as Mock).mockReturnValue({

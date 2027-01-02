@@ -102,6 +102,18 @@ export class LayoutStore {
         return this.layoutModel.getLayouts().size > 1;
     }
 
+    /** Returns whether the layout has a tab with this ID. */
+    public hasTab = (id: string): boolean => {
+        void this.layoutRevision;
+        return !!this.layoutModel?.getNodeById(id);
+    };
+
+    @action public closeTab = (id: string) => {
+        if (this.hasTab(id)) {
+            this.layoutModel?.doAction(Actions.deleteTab(id));
+        }
+    };
+
     private clearCurrentLayout = () => {
         const appStore = AppStore.Instance;
         appStore.widgetsStore.removeFloatingWidgets();
@@ -252,7 +264,7 @@ export class LayoutStore {
 
         const configToSave = LayoutConfig.createConfigToSave(appStore, currentModelJson, "regular");
         if (!configToSave) {
-            appStore.alertStore.showAlert("Saving layout failed! Creating layout configuration for saving failed.");
+            appStore.alertStore.showAlert("Saving layout failed! Widgets of code snippets are not saved, so dock at least one other widget first.");
             return false;
         }
 

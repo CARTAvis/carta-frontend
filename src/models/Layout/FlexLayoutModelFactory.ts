@@ -316,7 +316,7 @@ function extractRowNode(node: any, persistence: LayoutPersistence): any {
         }
     }
 
-    return result;
+    return children.length && !result.content.length ? null : result;
 }
 
 function extractTabSetNode(node: any, persistence: LayoutPersistence): any {
@@ -330,25 +330,30 @@ function extractTabSetNode(node: any, persistence: LayoutPersistence): any {
         result.width = node.weight;
     }
 
-    if (node.selected !== undefined && node.selected > 0) {
-        result.activeItemIndex = node.selected;
-    }
     if (persistence === "workspace" && node.maximized === true) {
         result.maximized = true;
     }
 
-    for (const child of children) {
+    let activeItemIndex = 0;
+    children.forEach((child: any, index: number) => {
         const extracted = extractTabNode(child, persistence);
         if (extracted) {
+            if (index === node.selected) {
+                activeItemIndex = result.content.length;
+            }
             result.content.push(extracted);
         }
+    });
+    if (activeItemIndex > 0) {
+        result.activeItemIndex = activeItemIndex;
     }
 
-    return result;
+    return children.length && !result.content.length ? null : result;
 }
 
 function extractTabNode(node: any, persistence: LayoutPersistence): any {
-    if (!node || node.type !== "tab") {
+    // Only the running snippet can fill a custom widget, so it is not saved
+    if (!node || node.type !== "tab" || node.component === "custom") {
         return null;
     }
 

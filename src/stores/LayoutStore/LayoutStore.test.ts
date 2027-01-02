@@ -354,6 +354,21 @@ describe("LayoutStore.saveLayout", () => {
         expect(savedLayouts()).toEqual({mine: {old: true}});
     });
 
+    test("says why a layout with only widgets of snippets docked is not saved", async () => {
+        const setLayout = rs.fn();
+        (MOCK_APP_STORE as any).apiService = {setLayout};
+        const modelJson = {layout: {type: "row", children: [{type: "tabset", children: [{type: "tab", id: "plot", component: "custom"}]}]}};
+        runInAction(() => {
+            layoutStore.layoutModel = {toJson: () => modelJson, removeChangeListener: rs.fn(), getLayouts: () => new Map([["main", {}]])} as any;
+        });
+        layoutStore.setLayoutToBeSaved("new");
+
+        expect(await layoutStore.saveLayout()).toBe(false);
+
+        expect(MOCK_APP_STORE.alertStore.showAlert).toHaveBeenCalledWith(expect.stringContaining("dock at least one other widget"));
+        expect(setLayout).not.toHaveBeenCalled();
+    });
+
     test("reports a layout that is saved", async () => {
         (MOCK_APP_STORE as any).apiService = {setLayout: rs.fn().mockResolvedValue(true)};
         layoutStore.setLayoutToBeSaved("new");
