@@ -230,6 +230,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed images and PV previews staying blank until the next zoom when the color maps load slowly, as in Safari ([#2294](https://github.com/CARTAvis/carta-frontend/issues/2294)).
 * The moment generator now warns when the mask unit conversion varies across channels or fails at the middle channel ([#3219](https://github.com/CARTAvis/carta-frontend/issues/3219)).
 * Fixed the profile fitting of a zoomed and smoothed spectral profile using other samples than the plotted ones, which left out channels at the edges, and left the fit columns of the TSV export empty with Binning or Decimation ([#3323](https://github.com/CARTAvis/carta-frontend/pull/3323)).
+* Fixed ruler annotations showing distances in radians without a unit when the first axis is in degrees, minutes and seconds ([#3332](https://github.com/CARTAvis/carta-frontend/issues/3332)).
 ### Changed
 * Changed the compass label offsets to count from the default label positions, so that an offset of 0 puts a label at its default position ([#3065](https://github.com/CARTAvis/carta-frontend/issues/3065)).
 * Replaced both axes zooming with independent X and Y axis zooming in PV images, PV preview, and rotated cubes ([#2408](https://github.com/CARTAvis/carta-frontend/issues/2408)).

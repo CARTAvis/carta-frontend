@@ -464,7 +464,8 @@ export const RulerAnnotation = observer((props: CompassRulerAnnotationProps) => 
         const distance = ((distanceArcsec / 3600) * Math.PI) / 180.0;
         const unit = AST.getString(wcsInfo, "Unit(1)");
         let distString: string;
-        if (unit.includes("degree") || unit.includes("hh:mm:s")) {
+        // The unit follows the number format of the axis: "degrees", "hh:mm:ss.s" or "ddd:mm:ss.s"
+        if (unit.includes("degree") || unit.includes("hh:mm:s") || unit.includes("ddd:mm:s")) {
             if (distance < Math.PI / 180.0 / 60.0) {
                 distString = (((distance * 180.0) / Math.PI) * 3600.0).toFixed(region.decimals).toString();
                 distString += '"';
