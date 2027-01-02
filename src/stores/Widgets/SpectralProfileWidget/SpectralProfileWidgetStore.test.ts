@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, type Mock, rs, test} from "@rstest/core";
 import {CARTA} from "carta-protobuf";
 import * as GSL from "gsl_wrapper";
-import {observable, runInAction} from "mobx";
+import {observable, runInAction, set} from "mobx";
 
 import {MomentSelectingMode, MultiProfileCategory, Polarizations, PreferenceKeys, RegionId, RestFrameShiftMode, SmoothingType, SpectralType, SpectralUnit, VelocityConvention} from "../../../enums";
 import {NONLINEAR_SPECTRAL_AXIS_UNSUPPORTED_MOMENTS} from "../../../models/MomentDefinition/MomentDefinition";
@@ -87,6 +87,18 @@ describe("SpectralProfileWidgetStore moments on a nonlinear spectral axis", () =
         widgetStore?.dispose();
         runInAction(() => PreferenceStore.Instance.preferences.delete(PreferenceKeys.STATISTICS));
         rs.restoreAllMocks();
+    });
+
+    test("drops the X range and the fit when the spectral coordinate of the image changes, also outside the widget", () => {
+        const {frame, widgetStore} = createWidgetStore(false);
+        runInAction(() => set(frame, "spectralCoordinate", "Radio velocity (km/s)"));
+        widgetStore.setXBounds(10, 20);
+        widgetStore.fittingStore.setHasResult(true);
+
+        runInAction(() => set(frame, "spectralCoordinate", "Frequency (GHz)"));
+
+        expect([widgetStore.minX, widgetStore.maxX]).toEqual([undefined, undefined]);
+        expect(widgetStore.fittingStore.hasResult).toBe(false);
     });
 
     test("restores the extra statistics of a workspace only when they are enabled", () => {

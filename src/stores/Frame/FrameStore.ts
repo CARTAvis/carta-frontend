@@ -231,7 +231,6 @@ export class FrameStore {
     public readonly channelMapInnerOverlayStore: ChannelMapInnerOverlayStore;
     public readonly colorbarStore: ColorbarStore;
 
-    public spectralCoordsSupported: Map<string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}> | null = null;
     public spectralSystemsSupported: Array<SpectralSystem> | null = null;
     public spatialTransformAST: AST.Mapping | null = null;
     private cursorMovementHandle: ReturnType<typeof setTimeout> | undefined = undefined;
@@ -1267,6 +1266,39 @@ export class FrameStore {
         return this.spectralAxis ? `${this.spectralAxis.type.name}${this.spectralAxis.type.unit ? ` (${this.spectralAxis.type.unit})` : ""}` : undefined;
     }
 
+    /** Whether the spectral axis has no CTYPE and is the depth axis. It is shown only as channel then. */
+    private get isSpectralAxisChannelOnly(): boolean {
+        return !this.spectralAxis?.ctype && this.isSpectralChannel;
+    }
+
+    /** The coordinates that the spectral axis can be shown in, by their labels. Those that need a rest frequency are there only while the image has one. */
+    @computed get spectralCoordsSupported(): Map<string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}> | null {
+        if (this.channelInfo && this.spectralAxis && !this.spectralAxis.valid) {
+            // an unknown spectral type is shown as it is; an empty CTYPE is shown as channel only when the spectral axis is the depth axis
+            const coords: [string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}][] = [[SPECTRAL_TYPE_STRING.get(SpectralType.CHANNEL), {type: SpectralType.CHANNEL, unit: null}]];
+            if (!this.isSpectralAxisChannelOnly) {
+                coords.unshift([this.nativeSpectralCoordinate, {type: null, unit: null}]);
+            }
+            return new Map(coords);
+        } else if (!this.spectralAxis || !this.spectralFrame) {
+            return null;
+        }
+
+        const spectralType = this.spectralAxis.type.code;
+        if (!IsSpectralTypeSupported(spectralType)) {
+            return new Map<string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}>([
+                [SPECTRAL_TYPE_STRING.get(SpectralType.NATIVE), {type: null, unit: null}],
+                [SPECTRAL_TYPE_STRING.get(SpectralType.CHANNEL), {type: SpectralType.CHANNEL, unit: null}]
+            ]);
+        }
+        if (this.restFreqStore.restFreqInHz !== undefined) {
+            return SPECTRAL_COORDS_SUPPORTED;
+        }
+        // Without a rest frequency, velocities convert only to velocities, and frequencies and wavelengths only to each other
+        const isVelocity = (type: string | null | undefined) => type === SpectralType.VRAD || type === SpectralType.VOPT;
+        return new Map([...SPECTRAL_COORDS_SUPPORTED].filter(([, {type}]) => type === SpectralType.CHANNEL || isVelocity(type) === isVelocity(spectralType)));
+    }
+
     @computed get spectralCoordinate(): string {
         return !this.spectralType && !this.spectralUnit && this.nativeSpectralCoordinate ? this.nativeSpectralCoordinate : GenCoordinateLabel(this.spectralType, this.spectralUnit);
     }
@@ -1697,7 +1729,8 @@ export class FrameStore {
 
         // init spectral settings
         if (this.spectralAxis && IsSpectralTypeSupported(this.spectralAxis.type.code as string) && IsSpectralUnitSupported(this.spectralAxis.type.unit as string)) {
-            if (this.isPVImage) {
+            // A frequency PV image cannot start in velocity without a rest frequency.
+            if (this.isPVImage && this.spectralCoordsSupported?.has(GenCoordinateLabel(SpectralType.VRAD, SPECTRAL_DEFAULT_UNIT.get(SpectralType.VRAD) ?? null))) {
                 this.spectralType = SpectralType.VRAD;
                 this.spectralTypeSecondary = SpectralType.VRAD;
                 this.spectralUnit = SPECTRAL_DEFAULT_UNIT.get(this.spectralType) ?? null;
@@ -1749,6 +1782,29 @@ export class FrameStore {
                             frame.clearSpectralReference();
                             frame.setSpectralReference(this);
                         }
+                    }
+                }
+            )
+        );
+
+        // A coordinate that needs the rest frequency goes back to that of the header when the rest frequency is removed
+        this.disposers.push(
+            reaction(
+                () => this.spectralCoordsSupported,
+                coords => {
+                    const spectralAxis = this.spectralAxis;
+                    if (!coords || !spectralAxis?.valid || !this.isSpectralCoordinateConvertible) {
+                        return;
+                    }
+                    const spectralType = spectralAxis.type.code as SpectralType;
+                    const headerCoordinate = GenCoordinateLabel(spectralType, GetInitialSpectralUnit(spectralType, spectralAxis.type.unit));
+                    // A matched image does not change its reference
+                    const shouldAlignSpectralSiblings = !this.spectralReference;
+                    if (!coords.has(this.spectralCoordinate)) {
+                        this.setSpectralCoordinate(headerCoordinate, shouldAlignSpectralSiblings);
+                    }
+                    if (!coords.has(this.spectralCoordinateSecondary)) {
+                        this.setSpectralCoordinateSecondary(headerCoordinate, shouldAlignSpectralSiblings);
                     }
                 }
             )
@@ -3037,54 +3093,16 @@ export class FrameStore {
 
     @action private initSupportedSpectralConversion = () => {
         if (this.channelInfo && this.spectralAxis && !this.spectralAxis.valid) {
-            // an unknown spectral type is shown as it is; an empty CTYPE is shown as channel only when the spectral axis is the depth axis
-            const isChannelOnly = !this.spectralAxis.ctype && this.isSpectralChannel;
-            const coords: [string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}][] = [[SPECTRAL_TYPE_STRING.get(SpectralType.CHANNEL), {type: SpectralType.CHANNEL, unit: null}]];
-            if (!isChannelOnly) {
-                coords.unshift([this.nativeSpectralCoordinate, {type: null, unit: null}]);
-            }
-            this.setChannelValues(isChannelOnly ? this.channelInfo.indexes : this.channelInfo.values);
-            this.spectralCoordsSupported = new Map(coords);
+            this.setChannelValues(this.isSpectralAxisChannelOnly ? this.channelInfo.indexes : this.channelInfo.values);
             this.spectralSystemsSupported = [];
             return;
         } else if (!this.spectralAxis || !this.spectralFrame) {
-            this.spectralCoordsSupported = null;
             this.spectralSystemsSupported = null;
             return;
         }
 
-        // generate spectral coordinate options
-        const entries = this.frameInfo.fileInfoExtended.headerEntries;
-        const spectralType = this.spectralAxis.type.code;
-        if (IsSpectralTypeSupported(spectralType)) {
-            // check RESTFRQ
-            if (isFinite(this.headerRestFreq)) {
-                this.spectralCoordsSupported = SPECTRAL_COORDS_SUPPORTED;
-            } else {
-                this.spectralCoordsSupported = new Map<string, {type: SpectralType; unit: SpectralUnit}>();
-                Array.from(SPECTRAL_COORDS_SUPPORTED.keys()).forEach((key: string) => {
-                    const value = SPECTRAL_COORDS_SUPPORTED.get(key);
-                    const isVolecity = spectralType === SpectralType.VRAD || spectralType === SpectralType.VOPT;
-                    const isValueVolecity = value?.type === SpectralType.VRAD || value?.type === SpectralType.VOPT;
-                    if (isVolecity && isValueVolecity) {
-                        // VRAD, VOPT
-                        this.spectralCoordsSupported?.set(key, value);
-                    }
-                    if (value && !isVolecity && !isValueVolecity) {
-                        // FREQ, WAVE, AWAV
-                        this.spectralCoordsSupported?.set(key, value);
-                    }
-                });
-                this.spectralCoordsSupported.set(SPECTRAL_TYPE_STRING.get(SpectralType.CHANNEL), {type: SpectralType.CHANNEL, unit: null});
-            }
-        } else {
-            this.spectralCoordsSupported = new Map<string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}>([
-                [SPECTRAL_TYPE_STRING.get(SpectralType.NATIVE), {type: null, unit: null}],
-                [SPECTRAL_TYPE_STRING.get(SpectralType.CHANNEL), {type: SpectralType.CHANNEL, unit: null}]
-            ]);
-        }
-
         // generate spectral system options
+        const entries = this.frameInfo.fileInfoExtended.headerEntries;
         const spectralSystem = this.spectralAxis.specsys;
         if (IsSpectralSystemSupported(spectralSystem)) {
             const dateObsHeader = entries.find(entry => entry.name?.indexOf("DATE-OBS") !== -1);
