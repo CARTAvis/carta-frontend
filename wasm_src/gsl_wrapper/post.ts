@@ -20,6 +20,7 @@ addOnPostRun(function () {
     Module.filterBinning = Module.cwrap("filterBinning", "number", ["number", "number", "number", "number"]);
     Module.filterSavitzkyGolay = Module.cwrap("filterSavitzkyGolay", "number", ["number", "number", "number", "number", "number", "number"]);
     Module.fittingGaussians2D = Module.cwrap("fittingGaussians2D", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
+    Module.fittingPolynomial = Module.cwrap("fittingPolynomial", "number", ["number", "number", "number", "number", "number", "number", "number", "number"]);
     Module.noiseMapRaw = Module.cwrap("noiseMap", "number", ["number", "number", "number", "number", "number", "number"]);
     Module.fittingGaussian = Module.cwrap("fitting", "string", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
 
@@ -357,6 +358,39 @@ addOnPostRun(function () {
                 return {amp: amp * scale, center: {x: centerX, y: centerY}, fwhm: {x: fwhmX, y: fwhmY}, pa};
             });
         return {components: toComponents(0), errors: toComponents(initial.length), residual: output.subarray(2 * initial.length).map(value => value * scale), hasConverged: status === 0};
+    };
+
+    /**
+     * Fits a polynomial to points. For a spectral energy distribution, fit the logarithm of the flux against that of the
+     * frequency: order 1 is then a power law with the spectral index as its slope, and order 2 adds the curvature.
+     * Orders above 3 lose precision when x is far from 0 for its range, so subtract a value in the middle of x for those.
+     *
+     * @param order - the highest power of x.
+     * @param yErrors - the uncertainty of each value of y. Without it, all points count the same and the errors of the
+     *                  coefficients come from the scatter of the points, so they are NaN when there are no points to spare.
+     * @returns the coefficients, starting with the constant, with their errors and the residual of each point. It is null when
+     *          the input is not valid, has too few different values of x, or does not fit in memory.
+     */
+    Module.fitPolynomial = function (x: ArrayLike<number>, y: ArrayLike<number>, order: number, yErrors?: ArrayLike<number>): {coefficients: Float64Array; errors: Float64Array; residual: Float64Array} | null {
+        const n = x?.length;
+        const weights = Array.from(yErrors ?? [], error => 1 / error ** 2);
+        const isValid = Number.isInteger(order) && order >= 0 && y?.length === n && (!yErrors || weights.length === n) && new Set(Array.from(x ?? [])).size > order;
+        const input = Float64Array.from([x, y, weights].flatMap(array => Array.from(array ?? [])));
+        if (!isValid || !input.every(isFinite) || !weights.every(weight => weight > 0)) {
+            return null;
+        }
+        const count = order + 1;
+        const pointer = Module._malloc((input.length + 2 * count + n) * 8);
+        if (!pointer) {
+            return null;
+        }
+        Module.HEAPF64.set(input, pointer / 8);
+        const at = (index: number) => pointer + index * 8;
+        const end = input.length;
+        const status = Module.fittingPolynomial(at(0), at(n), yErrors ? at(2 * n) : 0, n, order, at(end), at(end + count), at(end + 2 * count));
+        const output = new Float64Array(Module.HEAPF64.buffer, at(end), 2 * count + n).slice();
+        Module._free(pointer);
+        return status ? null : {coefficients: output.slice(0, count), errors: output.slice(count, 2 * count).map(Math.sqrt), residual: output.slice(2 * count)};
     };
 
     console.log("GSL WebAssembly module loaded");

@@ -136,7 +136,7 @@ These functions give data to a snippet without an open widget:
 
 They throw an error when the image or the region is closed before the data arrives, and `getPixels` also when the channel changes. `getSpectralProfile(0)` gives the profile of the pixel that the cursor is on when you call it. It throws an error when the cursor is outside the image, or when CARTA moves on to another pixel before the profile arrives. The pixels come from the compressed tiles that CARTA shows, so they are good for finding and fitting sources. Use `getRegionStats` for exact values.
 
-To analyse pixels, use `GSL.noiseMap` for the background and the noise around each pixel, `GSL.fitGaussians2D` for one or more sources, and `utils.traceContours` with `utils.simplifyPolygon` for outlines. They count positions from the centre of the first pixel, as `getPixels` does. This finds the sources in the view, fits each one, and lists them in a catalog:
+To analyse pixels, use `GSL.noiseMap` for the background and the noise around each pixel, `GSL.fitGaussians2D` for one or more sources, and `utils.traceContours` with `utils.simplifyPolygon` for outlines. `GSL.fitPolynomial(x, y, order, yErrors)` fits values such as the fluxes of a spectral energy distribution, of which you take the logarithms first for a power law. The functions for pixels count positions from the centre of the first pixel, as `getPixels` does. This finds the sources in the view, fits each one, and lists them in a catalog:
 
 ```javascript
 const frame = app.activeFrame;

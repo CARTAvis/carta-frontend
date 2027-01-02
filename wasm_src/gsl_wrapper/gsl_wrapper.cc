@@ -949,4 +949,46 @@ int EMSCRIPTEN_KEEPALIVE fittingGaussians2D(const double* x, const double* y, co
     return status;
 }
 
+/* Fits y = c0 + c1 * x + ... with a weight for each point, or with equal weights when there are none. Gives the variances of the coefficients. */
+int EMSCRIPTEN_KEEPALIVE fittingPolynomial(const double* x, const double* y, const double* weights, const int n, const int order, double* coefficientsOut, double* variancesOut, double* residualOut) {
+    gsl_error_handler_t* previousHandler = gsl_set_error_handler_off();
+    const size_t p = order + 1;
+    gsl_matrix* X = gsl_matrix_alloc(n, p);
+    gsl_matrix* covariance = gsl_matrix_alloc(p, p);
+    gsl_multifit_linear_workspace* work = gsl_multifit_linear_alloc(n, p);
+    int status = GSL_ENOMEM;
+    if (X && covariance && work) {
+        for (int i = 0; i < n; ++i) {
+            double power = 1;
+            for (size_t k = 0; k < p; ++k, power *= x[i]) {
+                gsl_matrix_set(X, i, k, power);
+            }
+        }
+        gsl_vector_const_view values = gsl_vector_const_view_array(y, n);
+        gsl_vector_view coefficients = gsl_vector_view_array(coefficientsOut, p);
+        gsl_vector_view residual = gsl_vector_view_array(residualOut, n);
+        double chisq;
+        if (weights) {
+            gsl_vector_const_view w = gsl_vector_const_view_array(weights, n);
+            status = gsl_multifit_wlinear(X, &w.vector, &values.vector, &coefficients.vector, covariance, &chisq, work);
+        } else {
+            status = gsl_multifit_linear(X, &values.vector, &coefficients.vector, covariance, &chisq, work);
+        }
+        if (!status && gsl_multifit_linear_rank(GSL_DBL_EPSILON, work) < p) {
+            status = GSL_ESING;
+        }
+        if (!status) {
+            gsl_multifit_linear_residuals(X, &values.vector, &coefficients.vector, &residual.vector);
+            for (size_t k = 0; k < p; ++k) {
+                variancesOut[k] = gsl_matrix_get(covariance, k, k);
+            }
+        }
+    }
+    gsl_multifit_linear_free(work);
+    gsl_matrix_free(covariance);
+    gsl_matrix_free(X);
+    gsl_set_error_handler(previousHandler);
+    return status;
+}
+
 }

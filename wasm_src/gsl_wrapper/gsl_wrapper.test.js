@@ -335,3 +335,48 @@ describe("2D Gaussian fit", () => {
         expect(GSL.fitGaussians2D(x, y, values, [truth])).not.toBeNull();
     });
 });
+
+describe("polynomial fit", () => {
+    const x = [-1, -0.5, -0.1, 0.2, 0.6, 1, 1.5, 2];
+    const truth = [0.5, -0.8, -0.1];
+    const exact = x.map(value => truth[0] + truth[1] * value + truth[2] * value ** 2);
+
+    test("gives the coefficients from the constant up, and what is left of each point", () => {
+        const y = exact.map((value, i) => value + (i === 3 ? 0.1 : 0));
+        const {coefficients, residual} = GSL.fitPolynomial(x, y, 2, x.map((_, i) => (i === 3 ? 1e4 : 1)));
+        truth.forEach((value, k) => expect(coefficients[k]).toBeCloseTo(value, 6));
+        expect(residual[3]).toBeCloseTo(0.1, 6);
+    });
+
+    test.each([
+        ["given uncertainties", true],
+        ["the scatter of the points", false]
+    ])("the errors from %s match the spread of repeated fits", (_, isWeighted) => {
+        const noise = createNoise();
+        const sigmas = x.map((_, i) => (isWeighted && i % 2 ? 0.2 : 0.05));
+        const fits = Array.from({length: 2000}, () =>
+            GSL.fitPolynomial(
+                x,
+                exact.map((value, i) => value + sigmas[i] * noise()),
+                2,
+                isWeighted ? sigmas : undefined
+            )
+        );
+        truth.forEach((value, k) => {
+            const spread = Math.sqrt(fits.reduce((sum, {coefficients}) => sum + (coefficients[k] - value) ** 2, 0) / fits.length);
+            const error = Math.sqrt(fits.reduce((sum, {errors}) => sum + errors[k] ** 2, 0) / fits.length);
+            expect(error / spread).toBeGreaterThan(0.93);
+            expect(error / spread).toBeLessThan(1.07);
+        });
+    });
+
+    test("input that can't be fitted gives null", () => {
+        expect(GSL.fitPolynomial([1, 1, 2], [1, 2, 3], 2)).toBeNull();
+        // The logarithm of a flux that is not positive
+        expect(GSL.fitPolynomial([1, 2, 3], [1, Math.log10(0), Math.log10(-1)], 1)).toBeNull();
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, 0, 1])).toBeNull();
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, 1])).toBeNull();
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1.5)).toBeNull();
+        expect(Array.from(GSL.fitPolynomial([1, 2], [1, 2], 1).errors)).toEqual([NaN, NaN]);
+    });
+});
