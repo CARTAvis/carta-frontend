@@ -1166,28 +1166,30 @@ describe("FrameStore", () => {
             expect(frame["spectralFrame"]).toBe(1);
         });
 
-        test("releases the PV FitsChan after building a FrameSet", () => {
+        const frameSetBuilders = ["initPVFrame", "initFrame2D", "initFrame", "initSpectralVsDirectionFrame"];
+
+        test.each(frameSetBuilders)("%s releases the FitsChan after building a FrameSet", builder => {
             const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
             const fitsChan = 41;
             (AST.emptyFitsChan as Mock).mockReturnValue(fitsChan);
             (AST.deleteObject as Mock).mockClear();
 
-            frame["initPVFrame"]();
+            frame[builder]();
 
-            expect(AST.deleteObject).toHaveBeenCalledWith(fitsChan);
+            expect((AST.deleteObject as Mock).mock.calls).toEqual([[fitsChan]]);
         });
 
-        test("releases the PV FitsChan when building a FrameSet fails", () => {
+        test.each(frameSetBuilders)("%s releases the FitsChan when building a FrameSet fails", builder => {
             const frame = new FrameStore(pvFrameInfo) as Record<string, any>;
             const fitsChan = 42;
             (AST.emptyFitsChan as Mock).mockReturnValue(fitsChan);
             (AST.getFrameFromFitsChan as Mock).mockImplementationOnce(() => {
-                throw new Error("failed to parse PV WCS");
+                throw new Error("failed to parse WCS");
             });
             (AST.deleteObject as Mock).mockClear();
 
-            expect(() => frame["initPVFrame"]()).toThrow("failed to parse PV WCS");
-            expect(AST.deleteObject).toHaveBeenCalledWith(fitsChan);
+            expect(() => frame[builder]()).toThrow("failed to parse WCS");
+            expect((AST.deleteObject as Mock).mock.calls).toEqual([[fitsChan]]);
         });
 
         test("uses the actual FrameSet indices when adding rest-frame mappings", () => {
