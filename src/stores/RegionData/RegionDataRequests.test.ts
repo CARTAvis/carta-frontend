@@ -220,7 +220,7 @@ describe("RegionDataRequests", () => {
         const createCursor = () => {
             const region = observable({regionId: RegionId.CURSOR, isClosedRegion: false, regionType: CARTA.RegionType.POINT, center: {x: 10, y: 10}});
             const updateCursorRegion = rs.fn(({x, y}: {x: number; y: number}) => runInAction(() => (region.center = {x: Math.round(x), y: Math.round(y)})));
-            const cursorFrame = {...frame, cursorInfo: {posImageSpace: {x: 10.2, y: 20}}, frameRegionSet: {regions: [region]}, getRegion: () => region, updateCursorRegion} as unknown as FrameStore;
+            const cursorFrame = {...frame, cursorInfo: {posImageSpace: {x: 10.2, y: 20}, isInsideImage: true}, frameRegionSet: {regions: [region]}, getRegion: () => region, updateCursorRegion} as unknown as FrameStore;
             return {cursorFrame, updateCursorRegion};
         };
 
@@ -238,6 +238,13 @@ describe("RegionDataRequests", () => {
             });
             setProfile(SUM, [2, 2, 2], 1);
             expect([...(await profile)]).toEqual([2, 2, 2]);
+        });
+
+        test("there is no profile when the cursor is outside the image, where the region stays at the last pixel inside it", async () => {
+            const {cursorFrame} = createCursor();
+            Object.assign(cursorFrame, {cursorInfo: {posImageSpace: {x: -10, y: -10}, isInsideImage: false}});
+            setProfile(SUM, [1, 1, 1], 1);
+            await expect(requests.requestSpectralProfile(cursorFrame, RegionId.CURSOR, MEAN, "z")).rejects.toThrow("outside");
         });
 
         test("the profile fails when the cursor moves to another pixel first", async () => {

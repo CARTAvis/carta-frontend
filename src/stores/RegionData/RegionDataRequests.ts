@@ -137,7 +137,7 @@ export class RegionDataRequests {
         }
     }
 
-    /** @throws an error when the region has no spectral profile, when it or the image is closed before the answer, or when the cursor moves to another pixel before it. */
+    /** @throws an error when the region has no spectral profile, when it or the image is closed before the answer, or when the cursor is outside the image or moves to another pixel before it. */
     async requestSpectralProfile(frame: FrameStore, regionId: number, statsType: CARTA.StatsType, requestedCoordinate: string): Promise<Float32Array | Float64Array> {
         const fileId = frame.frameInfo.fileId;
         const cursor = regionId === RegionId.CURSOR ? this.sendCursor(frame) : undefined;
@@ -192,6 +192,9 @@ export class RegionDataRequests {
     private sendCursor(frame: FrameStore): {region: RegionStore; pixel: Point2D} | undefined {
         const region = frame.frameRegionSet.regions.find(({regionId}) => regionId === RegionId.CURSOR);
         const position = frame.cursorInfo?.posImageSpace;
+        if (position && !frame.cursorInfo?.isInsideImage) {
+            throw new Error("The cursor is outside the image");
+        }
         if (region && position && !isEqual(region.center, round2D(position))) {
             frame.updateCursorRegion(position);
         }

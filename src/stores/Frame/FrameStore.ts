@@ -726,8 +726,8 @@ export class FrameStore {
      * Returns the spectral profile of a region, with one value for each channel. It does not need a Spectral Profiler widget.
      * `channelValues` has the spectral coordinate of each channel.
      *
-     * @param regionId - the ID of a point or a closed region, or 0 for the cursor. The profile of the cursor fails when it moves
-     *                   to another pixel first.
+     * @param regionId - the ID of a point or a closed region, or 0 for the cursor. The profile of the cursor fails when it is
+     *                   outside the image, or moves to another pixel first.
      * @param statsType - what to calculate over the region. It is not used for a point.
      * @param coordinate - "z" for the current polarization, or with a polarization before it, such as "Qz".
      */
