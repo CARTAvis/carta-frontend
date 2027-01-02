@@ -96,12 +96,6 @@ export class CustomUIStore {
 
     @action private register(id: string, surface: "widget" | "dialog", input: CustomUIDefinitionInput) {
         const existing = this.definitions.get(id);
-        // Name collision: re-registering an existing id replaces it in place (idempotent). But if the
-        // SURFACE changes (widget<->dialog) while the old one is open, close the old surface first so
-        // it isn't orphaned (this fires its onClose).
-        if (existing && existing.surface !== surface) {
-            this.closeOpenSurface(id, existing.surface);
-        }
         this.runCleanup(id);
         let def: CustomUIDefinition = {...input, ...this.copyFormData(id, input.formData), id, surface};
         if (def.schema && def.render) {
@@ -109,6 +103,12 @@ export class CustomUIStore {
             def = {...def, render: undefined};
         }
         this.definitions.set(id, def);
+        // Name collision: re-registering an existing id replaces it in place (idempotent). But if the
+        // SURFACE changes (widget<->dialog) while the old one is open, close the old surface so it
+        // isn't orphaned. This fires its onClose, which can already open the new one.
+        if (existing && existing.surface !== surface) {
+            this.closeOpenSurface(id, existing.surface);
+        }
         // A dialog takes its title from the definition, but a widget or its tab has its own
         if (surface === "widget" && this.openIds.has(id)) {
             this.handlers?.renameWidget(id, def);
@@ -186,15 +186,20 @@ export class CustomUIStore {
     };
 
     /**
-     * Fire the surface's onClose (once, only if it was open) then ask the host to remove it. The host
-     * closer is a no-op when the surface isn't shown, so this is safe to call unconditionally.
+     * Ask the host to remove the surface, then fire its onClose (once, only if it was open), which can
+     * open it again. The host closer is a no-op when the surface isn't shown, so this is safe to call
+     * unconditionally.
      */
     private closeOpenSurface(id: string, surface: "widget" | "dialog") {
-        this.notifyClosed(id);
+        const opening = this.openIds.get(id);
         if (surface === "widget") {
             this.handlers?.closeWidget(id);
         } else {
             this.handlers?.closeDialog(id);
+        }
+        // The host can have reported it already, and onClose can have opened it again
+        if (this.openIds.get(id) === opening) {
+            this.notifyClosed(id);
         }
     }
 
@@ -217,13 +222,11 @@ export class CustomUIStore {
     @action unregister = (id: string) => {
         const def = this.definitions.get(id);
         this.runCleanup(id);
-        // Close the surface if it is still open (this fires its onClose callback), then forget it.
+        // Forget the definition first, so that onClose can't open it again without content
+        this.definitions.delete(id);
         if (def) {
             this.closeOpenSurface(id, def.surface);
         }
-        this.closeCallbacks.delete(id);
-        this.openIds.delete(id);
-        this.definitions.delete(id);
     };
 
     @action clear = () => {

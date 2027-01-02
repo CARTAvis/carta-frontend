@@ -36,6 +36,32 @@ describe("app.ui facade", () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    test.each(["widget", "dialog"])("onClose can open a %s again that the snippet closed, but not one that it unregistered", surface => {
+        const {ui, widgetsStore, dialogStore} = AppStore.Instance;
+        const isShown = () => widgetsStore.floatingWidgets.some(widget => widget.id === "custom-ui-w") || !!dialogStore.dialogVisible.get("custom-ui-w");
+        const register = surface === "widget" ? ui.registerWidget : ui.registerDialog;
+        register("w", {schema: {type: "object"}});
+        const onClose = rs.fn(() => ui.open("w")?.onClose(onClose));
+        ui.open("w")?.onClose(onClose);
+
+        ui.close("w");
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(isShown()).toBe(true);
+
+        ui.unregister("w");
+        expect(onClose).toHaveBeenCalledTimes(2);
+        expect(isShown()).toBe(false);
+    });
+
+    test("onClose can open the dialog that replaces a widget", () => {
+        const {ui, widgetsStore, dialogStore} = AppStore.Instance;
+        ui.registerWidget("w", {schema: {type: "object"}});
+        ui.open("w")?.onClose(() => ui.open("w"));
+        ui.registerDialog("w", {schema: {type: "object"}});
+        expect(widgetsStore.floatingWidgets).toHaveLength(0);
+        expect(dialogStore.dialogVisible.get("custom-ui-w")).toBe(true);
+    });
+
     const dockWidget = (onClose: () => void) => {
         const {ui, widgetsStore, layoutStore} = AppStore.Instance;
         const model = Model.fromJson({global: {}, layout: {type: "row", children: [{type: "tabset", id: "set", children: [{type: "tab", id: "image-view", component: "image-view"}]}]}});
