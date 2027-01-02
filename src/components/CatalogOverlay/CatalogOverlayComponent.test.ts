@@ -413,6 +413,21 @@ describe("CatalogOverlayComponent", () => {
         expect(component["hasPendingAutoScroll"](displayStore)).toBe(false);
     });
 
+    test.each([CatalogPlotType.Histogram, CatalogPlotType.D2Scatter])("the Plot button loads the rows that the table does not hold yet for a %s", plotType => {
+        const {component, catalogFileId, displayStore} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, [{name: "flux"}, {name: "size"}], {catalogPlotType: plotType});
+        displayStore.setxAxis("flux");
+        displayStore.setyAxis("size");
+        const plotWidgets = WidgetsStore.Instance.catalogPlotWidgets;
+        const plotWidgetIds = new Set(plotWidgets.keys());
+        const requestPlotRows = rs.spyOn(CatalogStore.Instance, "requestPlotRows").mockImplementation(() => undefined);
+
+        component["handlePlotClick"]();
+
+        const openedPlots = Array.from(plotWidgets).filter(([id]) => !plotWidgetIds.has(id));
+        expect(openedPlots.map(([, plot]) => [plot.xColumnName, plot.plotType])).toEqual([["flux", plotType]]);
+        expect(requestPlotRows).toHaveBeenCalledWith(catalogFileId);
+    });
+
     test("shows the Show header switch off when the separator hides the header, as after a workspace restore", () => {
         const {component, componentId} = CreateConstructedComponentHarness(CatalogSystemType.ICRS, []);
         const widgetStore = WidgetsStore.Instance.catalogWidgets.get(componentId);
