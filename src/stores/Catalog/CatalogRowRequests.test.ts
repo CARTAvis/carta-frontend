@@ -448,6 +448,30 @@ describe("catalog hooks", () => {
         expect(changed).toHaveBeenCalledTimes(1);
     });
 
+    test.each([
+        ["a file catalog", openFileCatalog, respond],
+        ["an online catalog", openOnlineCatalog, () => {}]
+    ])("catalogFilterChanged fires when a column of %s with a filter is hidden or shown, and not for one without", (_, open, receiveRows) => {
+        const profileStore = open();
+        profileStore.setColumnFilter("> 1", "FLUX");
+        CatalogStore.Instance.requestFilteredRows(CATALOG_FILE_ID);
+        receiveRows();
+        const changed = rs.fn();
+        HookStore.Instance.set("filter", "catalogFilterChanged", changed);
+        const displayStore = CatalogStore.Instance.getCatalogDisplayStore(CATALOG_FILE_ID)!;
+        const counts = [
+            ["FLUX", false],
+            ["FLUX", true],
+            ["RA", false],
+            ["RA", true]
+        ].map(([column, isDisplayed]) => {
+            displayStore.setColumnDisplayed(column as string, isDisplayed as boolean);
+            receiveRows();
+            return changed.mock.calls.length;
+        });
+        expect(counts).toEqual([1, 2, 2, 2]);
+    });
+
     test("catalogOverlayChanged fires when the overlay is drawn and removed, not when it is drawn again", () => {
         openFileCatalog();
         const shown: unknown[] = [];

@@ -171,6 +171,7 @@ export class CatalogStore {
             return;
         }
         const filters = profileStore.getTableFilters();
+        const previousConfigs = profileStore.rows.activeQuery.filters.configs;
         const overlayAxes = {xColumnName: displayStore.xAxis, yColumnName: displayStore.yAxis};
         const request = profileStore.rows.fetchColumns(filters, overlayAxes, profileStore.columnIndices);
         if (!request) {
@@ -178,10 +179,11 @@ export class CatalogStore {
             // as for a file catalog. So filter the rows again when the shown columns change the
             // applied filters. A filter that the user has not applied yet stays out.
             const applied = profileStore.getAppliedFilters();
-            if (!isEqual(applied.configs, profileStore.rows.activeQuery.filters.configs)) {
+            if (!isEqual(applied.configs, previousConfigs)) {
                 this.clearSelectedRows(profileStore, displayStore);
                 this.removeImageOverlay(catalogFileId);
                 profileStore.rows.applyFilters(applied, overlayAxes, profileStore.columnIndices);
+                this.noteFilterChanged(catalogFileId, true);
             }
             return;
         }
@@ -191,6 +193,9 @@ export class CatalogStore {
         }
         profileStore.updateTableStatus(false);
         this.sendFilterRequest(catalogFileId, request);
+        if (!isEqual(profileStore.rows.activeQuery.filters.configs, previousConfigs)) {
+            this.noteFilterChanged(catalogFileId, false);
+        }
     }
 
     /** Sort the table again after the user changes the sort order. A file catalog asks the backend for its rows again. An online catalog sorts the rows it holds. */
