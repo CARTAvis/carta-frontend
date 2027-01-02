@@ -373,7 +373,7 @@ addOnPostRun(function () {
      */
     Module.fitPolynomial = function (x: ArrayLike<number>, y: ArrayLike<number>, order: number, yErrors?: ArrayLike<number>): {center: number; coefficients: Float64Array; errors: Float64Array; residual: Float64Array} | null {
         const n = x?.length;
-        const weights = Array.from(yErrors ?? [], error => 1 / error ** 2);
+        const weights = Array.from(yErrors ?? [], error => (error > 0 ? 1 / error ** 2 : NaN));
         const isValid = Number.isInteger(order) && order >= 0 && y?.length === n && (!yErrors || weights.length === n) && new Set(Array.from(x ?? [])).size > order;
         const [min, max] = Array.from(x ?? []).reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
         const center = min + (max - min) / 2;

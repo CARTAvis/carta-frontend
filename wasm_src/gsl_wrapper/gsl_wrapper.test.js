@@ -388,6 +388,8 @@ describe("polynomial fit", () => {
         // The logarithm of a flux that is not positive
         expect(GSL.fitPolynomial([1, 2, 3], [1, Math.log10(0), Math.log10(-1)], 1)).toBeNull();
         expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, 0, 1])).toBeNull();
+        // Catalogs use a negative error for a missing one
+        expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, -1, 1])).toBeNull();
         expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1, [1, 1])).toBeNull();
         expect(GSL.fitPolynomial([1, 2, 3], [1, 2, 3], 1.5)).toBeNull();
         expect(Array.from(GSL.fitPolynomial([1, 2], [1, 2], 1).errors)).toEqual([NaN, NaN]);
