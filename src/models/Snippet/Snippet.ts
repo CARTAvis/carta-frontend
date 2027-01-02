@@ -9,6 +9,8 @@ export class Snippet {
     tags?: string[];
     categories: string[];
     requires?: string[];
+    /** Set by the server on the snippets that a site shares with all users */
+    siteScoped?: boolean;
 
     public static readonly FRONTEND_VERSION = version;
     public static readonly SNIPPET_VERSION = 1;
