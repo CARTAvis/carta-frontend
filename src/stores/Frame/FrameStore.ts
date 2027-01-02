@@ -1773,8 +1773,6 @@ export class FrameStore {
             }
         }
 
-        this.updateWcsSystem(overlaySettings.numbers.formatStringX, overlaySettings.numbers.formatStringY, overlaySettings.global.explicitSystem); // for image coordinates selected
-
         if (!this.wcsInfo) {
             this.logStore.addWarning(`Problem processing headers in file ${this.filename} for AST`, ["ast"]);
             this.wcsInfo = AST.initDummyFrame();
@@ -1807,6 +1805,9 @@ export class FrameStore {
         this.lastFit = preferenceStore.isZoomRAWMode ? undefined : {frame: this, zoom: initialZoom};
         const pixelSizesArcsec = getPixelSizes(this, 6);
         this.pixelUnitSizeArcsec = this.isNormalImage && isFinite(pixelSizesArcsec.x) && isFinite(pixelSizesArcsec.y) ? pixelSizesArcsec : null;
+
+        // Image coordinates can be selected already. Switch to them only after the pixel sizes are measured on the sky.
+        this.updateWcsSystem(overlaySettings.numbers.formatStringX, overlaySettings.numbers.formatStringY, overlaySettings.global.explicitSystem);
 
         // init spectral settings
         if (this.spectralAxis && IsSpectralTypeSupported(this.spectralAxis.type.code as string) && IsSpectralUnitSupported(this.spectralAxis.type.unit as string)) {

@@ -190,6 +190,37 @@ describe("FrameStore", () => {
         overlay.grid.setVisible(isGridVisible);
     });
 
+    test("measures its pixel sizes on the sky when it is created while image coordinates are shown", async () => {
+        const overlay = AppStore.Instance.overlaySettings;
+        // In image coordinates, AST gives the distance of 1 pixel as 1 radian.
+        let isImageFrame = false;
+        (AST.setI as Mock).mockImplementation((_frame: unknown, _name: string, value: number) => (isImageFrame = value === 1));
+        (AST.geodesicDistance as Mock).mockImplementation((_frame: unknown, x1: number, _y1: number, x2: number) => {
+            if (isImageFrame) {
+                return 206265;
+            }
+            return x1 !== x2 ? 0.18 : 0.36;
+        });
+        try {
+            overlay.global.setValidWcs(true);
+            await overlay.global.setSystem(SystemType.Image);
+            // The frames of earlier tests switched to image coordinates too.
+            isImageFrame = false;
+
+            const frame = new FrameStore(STOKES_CUBEFRAME_INFO);
+
+            expect(frame.pixelUnitSizeArcsec).toEqual({x: 0.18, y: 0.36});
+            expect(frame.framePixelRatio).toBeCloseTo(0.5);
+            // The image shows image coordinates, as the other images do.
+            expect(isImageFrame).toBe(true);
+        } finally {
+            (AST.setI as Mock).mockReset();
+            (AST.geodesicDistance as Mock).mockImplementation(() => 1);
+            await overlay.global.setSystem(SystemType.Auto);
+            overlay.clearDefaults();
+        }
+    });
+
     test("leaves the coordinate system and the number formats of the other images when it has no world coordinates", () => {
         const overlay = AppStore.Instance.overlaySettings;
         (AST.getString as Mock).mockImplementation((_frame: unknown, key: string) => (key === "System" ? SystemType.FK5 : "2000.0"));
