@@ -896,8 +896,7 @@ export class WidgetsStore {
     /**
      * Adds a floating widget that a layout saved.
      *
-     * @param persistence - the kind of layout. A regular layout places a widget at a position of 0 by
-     *                      the default offset, and adds it without a stacking order.
+     * @param persistence - the kind of layout. A regular layout adds a widget without a stacking order.
      */
     createFloatingWidget = (savedConfig: any, persistence: LayoutPersistence) => {
         if (savedConfig.id) {
@@ -921,9 +920,7 @@ export class WidgetsStore {
                 const boundComponentId = isWorkspace && catalogPlotWidgetStore ? CatalogStore.Instance.widgetBindings.displayedForWidget(id).componentId : undefined;
                 config.componentId = boundComponentId ?? config.id;
             }
-            const hasPosition = isWorkspace
-                ? typeof savedConfig.defaultX === "number" && typeof savedConfig.defaultY === "number" && savedConfig.defaultX >= 0 && savedConfig.defaultY >= 0
-                : savedConfig.defaultX > 0 && savedConfig.defaultY > 0;
+            const hasPosition = typeof savedConfig.defaultX === "number" && typeof savedConfig.defaultY === "number" && savedConfig.defaultX >= 0 && savedConfig.defaultY >= 0;
             if (hasPosition) {
                 config.setDefaultPosition(savedConfig.defaultX, savedConfig.defaultY);
             } else {

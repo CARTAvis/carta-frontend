@@ -186,7 +186,7 @@ describe("LayoutStore layout configs", () => {
         MOCK_APP_STORE.widgetsStore.floatingWidgets = [];
 
         // A regular layout is not validated when it is applied, only when it is loaded from the server.
-        expect(saved?.floating).toEqual([{type: "component", id: "log", defaultWidth: 300, defaultHeight: 200, defaultX: "", defaultY: ""}]);
+        expect(saved?.floating).toEqual([{type: "component", id: "log", defaultWidth: 300, defaultHeight: 200, defaultX: 0, defaultY: 0}]);
         expect(layoutStore.applyLayoutConfig(saved, "second")).toBe(true);
         const [dockedConfigs, floatingConfigs] = MOCK_APP_STORE.widgetsStore.initWidgets.mock.calls[0];
         expect(dockedConfigs.map((config: any) => config.id)).toEqual(["image-view", "pv-generator", "channel-map-control"]);

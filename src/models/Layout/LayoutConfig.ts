@@ -199,11 +199,10 @@ export class LayoutConfig {
      * session's images.
      *
      * @param persistence - the kind of layout. A regular layout keeps no maximized stack. It saves
-     *                      the floating widgets in the order of the list of floating widgets, and
-     *                      saves a position of 0 as an empty value. The layout
+     *                      the floating widgets in the order of the list of floating widgets. The layout
      *                      copy of a workspace also keeps the own ID of each widget and the settings
-     *                      that only a workspace needs, a maximized stack, and a floating widget at
-     *                      the left or top edge. It saves the floating widgets in their stacking order.
+     *                      that only a workspace needs, and a maximized stack. It saves the floating
+     *                      widgets in their stacking order.
      */
     public static createConfigToSave = (appStore: AppStore, modelJson: any, persistence: LayoutPersistence) => {
         if (!appStore || !modelJson) {
@@ -246,9 +245,9 @@ export class LayoutConfig {
                 id: config.type,
                 defaultWidth: config.defaultWidth ? config.defaultWidth : "",
                 defaultHeight: config.defaultHeight ? config.defaultHeight : "",
-                // The layout copy of a workspace saves a position of 0 too. It is at the left or top edge.
-                defaultX: (isWorkspace ? typeof config.defaultX === "number" : config.defaultX) ? config.defaultX : "",
-                defaultY: (isWorkspace ? typeof config.defaultY === "number" : config.defaultY) ? config.defaultY : ""
+                // A position of 0 is at the left or top edge.
+                defaultX: config.defaultX ?? "",
+                defaultY: config.defaultY ?? ""
             };
             // add widget settings
             const widgetSettingsConfig = LayoutConfig.widgetSettingsToSave(appStore, config.type, config.id, persistence);
