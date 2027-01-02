@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           CONTAINER_NAME="carta-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NODE_VERSION}"
-          docker pull carta/frontend-builder:emsdk-7.0.1
+          docker pull carta/frontend-builder:emsdk-7.0.1-ast-9.7.0
           docker create \
             --name "$CONTAINER_NAME" \
             --security-opt seccomp=unconfined \
@@ -75,7 +75,7 @@ jobs:
             -e UV_PYTHON \
             -e UV_PYTHON_DOWNLOADS \
             -e RUNNER_TEMP=/tmp \
-            carta/frontend-builder:emsdk-7.0.1 \
+            carta/frontend-builder:emsdk-7.0.1-ast-9.7.0 \
             sleep infinity
           echo "CONTAINER_NAME=$CONTAINER_NAME" >> "$GITHUB_ENV"
           docker start "$CONTAINER_NAME"
@@ -101,6 +101,7 @@ jobs:
                ./wasm_libs/zstd/build/
 
             test -s ./wasm_libs/built/lib/libast.a
+            test -s ./wasm_libs/built/lib/libast_cminpack.a
             test -s ./wasm_libs/built/lib/libgsl.a
             test -s ./wasm_libs/built/lib/libgslcblas.a
             test -s ./wasm_libs/built/lib/libzfp.a

@@ -102,20 +102,7 @@ test("preserves valid spectral points when another point is invalid", () => {
 describe("the sky system of a header without RADESYS", () => {
     const readSystem = extraCards => {
         const fitsChan = AST.emptyFitsChan();
-        const cards = [
-            "NAXIS   = 2",
-            "NAXIS1  = 10",
-            "NAXIS2  = 10",
-            "CTYPE1  = 'RA---SIN'",
-            "CTYPE2  = 'DEC--SIN'",
-            "CRPIX1  = 5",
-            "CRPIX2  = 5",
-            "CRVAL1  = 150",
-            "CRVAL2  = 2",
-            "CDELT1  = -0.001",
-            "CDELT2  = 0.001",
-            ...extraCards
-        ];
+        const cards = ["NAXIS   = 2", "NAXIS1  = 10", "NAXIS2  = 10", "CTYPE1  = 'RA---SIN'", "CTYPE2  = 'DEC--SIN'", "CRPIX1  = 5", "CRPIX2  = 5", "CRVAL1  = 150", "CRVAL2  = 2", "CDELT1  = -0.001", "CDELT2  = 0.001", ...extraCards];
         cards.forEach(card => AST.putFits(fitsChan, card));
         const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
         try {
@@ -135,6 +122,54 @@ describe("the sky system of a header without RADESYS", () => {
         ["CROTA2 and EQUINOX = 2000", ["CROTA2  = 0", "EQUINOX = 2000"], "FK5"]
     ])("is taken from the FITS standard with %s", (_name, extraCards, system) => {
         expect(readSystem(extraCards)).toBe(system);
+    });
+});
+
+describe("precession of FK5 coordinates", () => {
+    // Converts the reference position of an FK5 J2000 image, and gives degrees
+    const convertFromFK5 = (ra, dec, settings) => {
+        const fitsChan = AST.emptyFitsChan();
+        const cards = [
+            "NAXIS   = 2",
+            "NAXIS1  = 10",
+            "NAXIS2  = 10",
+            "CTYPE1  = 'RA---TAN'",
+            "CTYPE2  = 'DEC--TAN'",
+            "CRPIX1  = 5",
+            "CRPIX2  = 5",
+            `CRVAL1  = ${ra}`,
+            `CRVAL2  = ${dec}`,
+            "CDELT1  = -0.001",
+            "CDELT2  = 0.001",
+            "RADESYS = 'FK5'",
+            "EQUINOX = 2000.0"
+        ];
+        cards.forEach(card => AST.putFits(fitsChan, card));
+        const frameSet = AST.getFrameFromFitsChan(fitsChan, true);
+        try {
+            AST.set(frameSet, settings);
+            const {x, y} = AST.transformPoint(frameSet, 5, 5);
+            return {x: (x * 180) / Math.PI, y: (y * 180) / Math.PI};
+        } finally {
+            AST.deleteObject(frameSet);
+            AST.deleteObject(fitsChan);
+        }
+    };
+    // The ICRS frame bias, which must not be included, is about 0.02 arcsec
+    const tolerance = 0.0001 / 3600;
+
+    test("agrees with astropy for the equinox B1950", () => {
+        const {x, y} = convertFromFK5(150, 30, "System=FK5,Equinox=B1950");
+
+        expect(Math.abs(x - 149.27788295834767)).toBeLessThan(tolerance);
+        expect(Math.abs(y - 30.240212384590738)).toBeLessThan(tolerance);
+    });
+
+    test("keeps the J2000 equinox at the origin of ecliptic coordinates", () => {
+        const {x, y} = convertFromFK5(0, 0, "System=ECLIPTIC,Equinox=J2000");
+
+        expect(Math.abs(Math.sin((x * Math.PI) / 180))).toBeLessThan((tolerance * Math.PI) / 180);
+        expect(Math.abs(y)).toBeLessThan(tolerance);
     });
 });
 
@@ -168,7 +203,7 @@ describe("setSpectralEpoch", () => {
         "OBSGEO-Y= -5.440061952280E+06",
         "OBSGEO-Z= -2.481682085791E+06"
     ];
-    const obsMjd = 55833.78514500;
+    const obsMjd = 55833.785145;
     const readFrameSet = (extraCards = []) => {
         const fitsChan = AST.emptyFitsChan();
         [...cards, ...extraCards].forEach(card => AST.putFits(fitsChan, card));
@@ -300,4 +335,83 @@ describe("plot line drawing", () => {
         expect(points.length).toBeGreaterThan(100);
         expect(points.some(point => !isPixelCenter(point))).toBe(true);
     });
+});
+
+test("draws one percent sign for the four in the title and labels of an overlay", () => {
+    const texts = [];
+    const context = {measureText: text => ({width: text.length * 8}), fillText: text => texts.push(text)};
+    ["beginPath", "moveTo", "lineTo", "stroke", "save", "restore", "translate", "scale", "rotate", "clearRect"].forEach(method => (context[method] = () => {}));
+    const canvas = {width: 700, height: 600, getContext: () => context};
+    context.canvas = canvas;
+    const frameSet = AST.initDummyFrame();
+
+    try {
+        AST.setCanvas(canvas);
+        AST.plot(frameSet, 0.5, 400.5, 0.5, 400.5, 700, 600, 65, 20, 33, 57, 'DrawTitle=1, Title="a50%%%%+b", Label(1)="c50%%%%+d"');
+
+        // AST draws the sign as a text of its own. A single "%+" would be an escape sequence, and not be drawn.
+        const drawn = texts.join("");
+        expect(drawn).toContain("a50%+b");
+        expect(drawn).toContain("c50%+d");
+    } finally {
+        AST.deleteObject(frameSet);
+    }
+});
+
+test("draws the axis numbers of an image with SIP distortion", () => {
+    const quote = String.fromCharCode(39);
+    const texts = [];
+    const context = {measureText: text => ({width: text.length * 8}), fillText: text => texts.push(text)};
+    ["beginPath", "moveTo", "lineTo", "stroke", "save", "restore", "translate", "scale", "rotate", "clearRect"].forEach(method => (context[method] = () => {}));
+    const canvas = {width: 700, height: 600, getContext: () => context};
+    context.canvas = canvas;
+
+    // All the terms up to order 5. They move the corners of the image by up to about 40 pixels.
+    const distortion = [];
+    for (let i = 0; i <= 5; i++) {
+        for (let j = 0; i + j <= 5; j++) {
+            if (i + j >= 2) {
+                const value = (0.01 / Math.pow(2048, i + j - 1)).toExponential(6).toUpperCase();
+                distortion.push(`A_${i}_${j}   = ${value}`, `B_${i}_${j}   = ${value}`);
+            }
+        }
+    }
+
+    // The header has no inverse distortion, so AST starts its inverse from the linear terms of the distortion.
+    const fitsChan = AST.emptyFitsChan();
+    [
+        "NAXIS   = 2",
+        "NAXIS1  = 2048",
+        "NAXIS2  = 2048",
+        `CTYPE1  = ${quote}RA---TAN-SIP${quote}`,
+        `CTYPE2  = ${quote}DEC--TAN-SIP${quote}`,
+        `CUNIT1  = ${quote}deg${quote}`,
+        `CUNIT2  = ${quote}deg${quote}`,
+        "CRPIX1  = 1024",
+        "CRPIX2  = 1024",
+        "CRVAL1  = 180.0",
+        "CRVAL2  = -30.0",
+        "CD1_1   = -1.7E-5",
+        "CD1_2   = 1.7E-6",
+        "CD2_1   = 1.7E-6",
+        "CD2_2   = 1.7E-5",
+        "A_ORDER = 5",
+        "B_ORDER = 5",
+        ...distortion
+    ].forEach(card => AST.putFits(fitsChan, card));
+    const frameSet = AST.getFrameFromFitsChan(fitsChan, false);
+
+    try {
+        AST.clearLastErrorMessage();
+        AST.setCanvas(canvas);
+        const status = AST.plot(frameSet, 0.5, 2048.5, 0.5, 2048.5, 700, 600, 65, 20, 33, 57, "Grid=1, Labelling=Exterior, Border=1");
+
+        expect(AST.getLastErrorMessage()).toBe("");
+        expect(status).toBe(0);
+        expect(texts.length).toBeGreaterThan(5);
+    } finally {
+        AST.clearLastErrorMessage();
+        AST.deleteObject(frameSet);
+        AST.deleteObject(fitsChan);
+    }
 });
