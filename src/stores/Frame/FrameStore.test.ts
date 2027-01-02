@@ -250,6 +250,36 @@ describe("FrameStore", () => {
             expect(reference.offsetCenter).toEqual({x: 2, y: 3});
         });
 
+        test("draws the coordinates of a mirror image flipped, and keeps the offset center at its position", () => {
+            // X of the image goes the other way and its pixels are half the size
+            const toReference = (x: number, y: number) => ({x: 30 - x / 2, y: y / 2 + 4});
+            (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform !== "shift" ? {x, y} : isForward ? toReference(x, y) : {x: 2 * (30 - x), y: 2 * (y - 4)}));
+            const [reference, secondary] = [createFrame(1), createFrame(2)];
+            expect(secondary.setSpatialReference(reference)).toBe(true);
+
+            // The frameset converts a point of the reference to the same position in the image
+            const createTransformedFrameset = AST.createTransformedFrameset as Mock;
+            createTransformedFrameset.mockClear();
+            reference.setCenter(3, 5);
+            expect(secondary.transformedWcsInfo).toBeTruthy();
+            const [, offsetX, offsetY, angle, originX, originY, scaleX, scaleY] = createTransformedFrameset.mock.lastCall as number[];
+            const point = {x: 8, y: 9};
+            const inReference = toReference(point.x, point.y);
+            const [dx, dy] = [inReference.x - originX, inReference.y - originY];
+            expect(scaleX * (Math.cos(angle) * dx - Math.sin(angle) * dy) + originX + offsetX).toBeCloseTo(point.x, 8);
+            expect(scaleY * (Math.sin(angle) * dx + Math.cos(angle) * dy) + originY + offsetY).toBeCloseTo(point.y, 8);
+
+            const createOffsetFrameset = AST.createOffsetFrameset as Mock;
+            createOffsetFrameset.mockClear();
+            reference.setOffsetCenter(2, 6);
+            reference.toggleOffsetCoord();
+            // The offset center in the pixels of the reference, and then of the image
+            expect(createOffsetFrameset.mock.calls.slice(-2).map(call => call.slice(3, 5))).toEqual([
+                [2, 6],
+                [56, 4]
+            ]);
+        });
+
         test("keeps the size of the view when an image with smaller pixels is unmatched", () => {
             // The pixels of the matched image are half the size of the pixels of the reference
             (AST.transformPoint as Mock).mockImplementation((transform, x: number, y: number, isForward: boolean) => (transform === "shift" ? {x: isForward ? x / 2 : x * 2, y: isForward ? y / 2 : y * 2} : {x, y}));

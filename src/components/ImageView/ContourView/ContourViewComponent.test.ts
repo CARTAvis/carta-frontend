@@ -78,7 +78,7 @@ describe("contour dash length uniform", () => {
         return {
             ...mockFrame(1),
             spatialReference: reference,
-            spatialTransform: {origin: {x: 0, y: 0}, rotation: 0, scale: 1, translation: {x: 0, y: 0}}
+            spatialTransform: {origin: {x: 0, y: 0}, rotation: 0, scale: 1, translation: {x: 0, y: 0}, isFlipped: false, transformCoordinate: (point: object) => point}
         };
     };
 

@@ -6,7 +6,7 @@ import {VectorOverlaySource} from "enums";
 import {VectorOverlayWebGLService} from "services";
 import {AppStore} from "stores";
 import {type FrameStore} from "stores/Frame";
-import {COLOR_MAPS_ALL, GL2, requestElementFrame, rotate2D, scale2D, subtract2D} from "utilities";
+import {COLOR_MAPS_ALL, GL2, requestElementFrame} from "utilities";
 
 import "./VectorOverlayView.scss";
 
@@ -124,17 +124,18 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             };
 
             // Instead of rotating and scaling about an origin on the GPU (float32), we take this out of the shader, and perform beforehand (float64, and consistent)
-            const originAdjustedOffset = subtract2D(baseFrame.spatialTransform.origin, scale2D(rotate2D(baseFrame.spatialTransform.origin, baseFrame.spatialTransform.rotation), baseFrame.spatialTransform.scale));
+            const transformedZero = baseFrame.spatialTransform.transformCoordinate({x: 0, y: 0});
 
             const rangeOffset = {
-                x: (baseFrame.spatialTransform.translation.x - baseRequiredView.xMin + originAdjustedOffset.x) * rangeScale.x,
-                y: (baseFrame.spatialTransform.translation.y - baseRequiredView.yMin + originAdjustedOffset.y) * rangeScale.y
+                x: (transformedZero.x - baseRequiredView.xMin) * rangeScale.x,
+                y: (transformedZero.y - baseRequiredView.yMin) * rangeScale.y
             };
 
             this.gl.uniform2f(shaderUniforms.RangeScale, rangeScale.x, rangeScale.y);
             this.gl.uniform2f(shaderUniforms.RangeOffset, rangeOffset.x, rangeOffset.y);
             this.gl.uniform1f(shaderUniforms.RotationAngle, -baseFrame.spatialTransform.rotation);
             this.gl.uniform1f(shaderUniforms.ScaleAdjustment, baseFrame.spatialTransform.scale);
+            this.gl.uniform1i(shaderUniforms.IsFlipped, baseFrame.spatialTransform.isFlipped ? 1 : 0);
         } else {
             const baseRequiredView = baseFrame.requiredFrameView;
             const rangeScale = {
@@ -151,6 +152,7 @@ export class VectorOverlayViewComponent extends React.Component<VectorOverlayVie
             this.gl.uniform2f(shaderUniforms.RangeScale, rangeScale.x, rangeScale.y);
             this.gl.uniform1f(shaderUniforms.RotationAngle, 0.0);
             this.gl.uniform1f(shaderUniforms.ScaleAdjustment, 1.0);
+            this.gl.uniform1i(shaderUniforms.IsFlipped, 0);
         }
 
         const zoomFrame = baseFrame.spatialReference ?? baseFrame;

@@ -737,7 +737,7 @@ export class ImageFittingStore {
         }
         return {
             points: [centerInReference, scale2D(size, transform.scale)],
-            rotation: params.rotation + (transform.rotation * 180) / Math.PI
+            rotation: transform.transformRotation(params.rotation)
         };
     };
 
@@ -760,7 +760,7 @@ export class ImageFittingStore {
             if (frame.spatialTransform) {
                 center = frame.spatialTransform.transformCoordinate(center, false);
                 size = scale2D(size, 1.0 / frame.spatialTransform.scale);
-                rotation = (-frame.spatialTransform.rotation * 180) / Math.PI;
+                rotation = frame.spatialTransform.transformRotation(0, false);
             } else {
                 console.log("failed to find fov of the matched image, fit the entire image instead");
                 return null;

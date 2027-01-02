@@ -29,6 +29,7 @@ uniform bool uCmapEnabled;
 uniform bool uOmapEnabled;
 
 uniform float uRotationAngle;
+uniform bool uIsFlipped;
 uniform vec2 uRangeOffset;
 uniform vec2 uRangeScale;
 uniform float uScaleAdjustment;
@@ -196,7 +197,7 @@ void main() {
     positionOffset.x /= uPixelRatio * (uZoomLevel.x / uZoomLevel.y);
 
     // Scale and rotate
-    vec2 posRefSpace = scaleAndRotate2D(posImageSpace, uRotationAngle, uScaleAdjustment) + positionOffset * uScaleAdjustment;
+    vec2 posRefSpace = scaleAndRotate2D(flip2D(posImageSpace, uIsFlipped), uRotationAngle, uScaleAdjustment) + positionOffset * uScaleAdjustment;
     vec2 pos = posRefSpace * uRangeScale + uRangeOffset;
 
     gl_Position = vec4(imageToGL(pos), 0.5, 1.0);

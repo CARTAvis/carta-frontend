@@ -7,6 +7,7 @@ in vec2 aVertexNormal;
 uniform vec2 uRangeScale;
 uniform vec2 uRangeOffset;
 uniform float uRotationAngle;
+uniform bool uIsFlipped;
 uniform float uScaleAdjustment;
 uniform float uLineThickness;
 uniform float uPixelRatio;
@@ -47,7 +48,7 @@ void main(void) {
     }
 
     // Scale and rotate
-    vec2 posRefSpace = scaleAndRotate2D(posImageSpace, uRotationAngle, uScaleAdjustment);
+    vec2 posRefSpace = scaleAndRotate2D(flip2D(posImageSpace, uIsFlipped), uRotationAngle, uScaleAdjustment);
     // Convert from image space to GL space [-1, 1]
     vec2 adjustedPosition = (posRefSpace * uRangeScale + uRangeOffset) * 2.0 - 1.0;
 

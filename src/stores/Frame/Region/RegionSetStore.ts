@@ -909,7 +909,7 @@ export class RegionSetStore {
                             const transform = new Transform2D(spatialTransformAST, isForward ? region.center : centerNewFrame);
                             if (transform.isValid) {
                                 const size = scale2D(region.size, isForward ? transform.scale : 1.0 / transform.scale);
-                                rotation = region.rotation + ((isForward ? 1 : -1) * transform.rotation * 180) / Math.PI;
+                                rotation = transform.transformRotation(region.rotation, isForward);
                                 newControlPoints = [centerNewFrame, size];
                             }
                         }

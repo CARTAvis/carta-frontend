@@ -8,6 +8,7 @@ uniform float uCanvasWidth;
 uniform float uCanvasHeight;
 uniform vec2 uRotationOrigin;
 uniform float uRotationAngle;
+uniform bool uIsFlipped;
 uniform float uScaleAdjustment;
 uniform float uPixelAspectRatio;
 
@@ -27,6 +28,7 @@ vec2 scaleAboutPoint2D(vec2 vector, vec2 origin, float scale) {
 
 void main(void) {
     vec2 tilePosition = aVertexPosition.xy * uTileScaling * uTileSize + uTileOffset;
+    tilePosition = flip2D(tilePosition - uRotationOrigin, uIsFlipped) + uRotationOrigin;
     tilePosition = rotateAboutPoint2D(tilePosition, uRotationOrigin, uRotationAngle);
     // adjust based on pixel scales
     tilePosition = scaleAboutPoint2D(tilePosition, uRotationOrigin, uScaleAdjustment);

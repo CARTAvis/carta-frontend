@@ -223,42 +223,29 @@ export class HotkeyService extends React.Component<{}> {
         }
     };
 
+    /** Returns the step of a region for an arrow key, in pixels of the image that holds the regions. */
     public static getImageDeltaForKeyboardMove = (frame: FrameStore, deltaX: number, deltaY: number, acceleratedMultiplier: number, shouldScaleWithZoom: boolean = true): Point2D => {
-        let activeFrameDelta: Point2D;
+        // A matched image is drawn in the directions of its reference, which also holds the regions. So the step needs no rotation or flip.
+        const reference = frame.spatialTransform ? frame.spatialReference : null;
+        const viewFrame = reference ?? frame;
+        let scaleX: number;
+        let scaleY: number;
         if (!shouldScaleWithZoom) {
-            activeFrameDelta = {
-                x: deltaX * acceleratedMultiplier,
-                y: deltaY * acceleratedMultiplier
-            };
+            // One pixel of the image that is shown
+            scaleX = scaleY = (reference && frame.spatialTransform?.scale) || 1;
         } else {
-            const frameView = frame.requiredFrameView;
+            const frameView = viewFrame.requiredFrameView;
             const imageWidth = frameView ? frameView.xMax - frameView.xMin : NaN;
             const imageHeight = frameView ? frameView.yMax - frameView.yMin : NaN;
             const canUseScreenPixels = frame.renderWidth > 0 && frame.renderHeight > 0 && isFinite(imageWidth) && isFinite(imageHeight);
             if (!canUseScreenPixels) {
-                const zoomMultiplier = Math.max(1, 1 / frame.zoomLevel);
-                activeFrameDelta = {
-                    x: deltaX * acceleratedMultiplier * zoomMultiplier,
-                    y: deltaY * acceleratedMultiplier * zoomMultiplier
-                };
+                scaleX = scaleY = Math.max(1, 1 / viewFrame.zoomLevel);
             } else {
-                activeFrameDelta = {
-                    x: deltaX * acceleratedMultiplier * (imageWidth / frame.renderWidth),
-                    y: deltaY * acceleratedMultiplier * (imageHeight / frame.renderHeight)
-                };
+                scaleX = imageWidth / frame.renderWidth;
+                scaleY = imageHeight / frame.renderHeight;
             }
         }
-
-        if (!frame.spatialReference || !frame.spatialTransform) {
-            return activeFrameDelta;
-        }
-
-        const referenceOrigin = frame.spatialTransform.transformCoordinate({x: 0, y: 0}, true);
-        const referenceShifted = frame.spatialTransform.transformCoordinate(activeFrameDelta, true);
-        return {
-            x: referenceShifted.x - referenceOrigin.x,
-            y: referenceShifted.y - referenceOrigin.y
-        };
+        return {x: deltaX * acceleratedMultiplier * scaleX, y: deltaY * acceleratedMultiplier * scaleY};
     };
 
     public static moveSelectedRegion = (deltaX: number, deltaY: number, acceleratedMultiplier: number, shouldScaleWithZoom: boolean = true) => {

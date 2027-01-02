@@ -1,6 +1,6 @@
 import {rs} from "@rstest/core";
 
-import {AppStore} from "stores";
+import {AppStore, type FrameStore} from "stores";
 
 import {HotkeyService} from "./HotkeyWrapper";
 
@@ -103,5 +103,28 @@ describe("HotkeyService.regionHiddenHotkeys", () => {
         const event = pressRightOn(html);
         expect(moveSelectedRegion).not.toHaveBeenCalled();
         expect(event.defaultPrevented).toBe(false);
+    });
+});
+
+describe("HotkeyService.getImageDeltaForKeyboardMove", () => {
+    const renderSize = {renderWidth: 200, renderHeight: 100};
+    const reference = {...renderSize, zoomLevel: 2, requiredFrameView: {xMin: 0, xMax: 100, yMin: 10, yMax: 60}};
+    const matched = {
+        ...renderSize,
+        zoomLevel: 2,
+        // The view of a rotated image is the box around the view of the reference
+        requiredFrameView: {xMin: 0, xMax: 300, yMin: 0, yMax: 300},
+        spatialReference: reference,
+        spatialTransform: {scale: 0.5, rotation: Math.PI / 6, isFlipped: true}
+    };
+
+    test.each([
+        ["an image without matching", reference, true, {x: 2, y: 1}],
+        ["a matched image", matched, true, {x: 2, y: 1}],
+        ["an image without matching, for a fine step", reference, false, {x: 4, y: 2}],
+        ["a matched image, for a fine step of one of its own pixels", matched, false, {x: 2, y: 1}],
+        ["a matched image without a size", {...matched, renderWidth: 0}, true, {x: 4, y: 2}]
+    ])("gives the direction on the screen on %s", (_case, frame, shouldScaleWithZoom, expectedDelta) => {
+        expect(HotkeyService.getImageDeltaForKeyboardMove(frame as unknown as FrameStore, 2, 1, 2, shouldScaleWithZoom)).toEqual(expectedDelta);
     });
 });
