@@ -46,8 +46,11 @@ export class ColorbarStore {
 
             const numbers: number[] = [];
             let val = min > scaleMinVal ? min : Math.round((min + dy) * roundBase) / roundBase;
-            while (val < scaleMaxVal) {
+            let previousVal = scaleMinVal;
+            // In a very narrow range, the step can be too small to change the value. Stop then.
+            while (val > previousVal && val < scaleMaxVal) {
                 numbers.push(val);
+                previousVal = val;
                 val = Math.round((val + dy) * roundBase) / roundBase;
             }
             return {numbers: numbers, precision: precision};
